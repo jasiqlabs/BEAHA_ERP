@@ -91,3 +91,35 @@ Actual responsive SVG sources added for ten modules, 63 layout targets and 189 v
 
 ## BE-12–21 static visual draft checkpoint
 Static SVG draft sources added for the final ten modules: 67 layout targets and 201 viewport panels. BE-02–21 cumulative 130 layout targets and 390 viewport panels; BE-01 has its existing 60 draft panels. All 21 modules now have actual draft visual assets. Asset SHA-256 and panel maps in owning UIUX documents. These are synthetic source drafts, not rendered inspection, accepted references, exhaustive QA-reference bindings or final module approval. No development or executed QA claimed.
+
+
+## Story dependency re-review and canonical order checkpoint — 26 November 2026
+Reviewed authenticated planning HEAD 2d981bf529c584c46c48696c02bf58adfca206db under exact Harness `de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52` (DESIGN_ONLY), owner-delegated all-module planning. All 21 existing tasks.md files read for story scopes, original QA rows and future-owner acceptance. Fixed remaining BE-02 report/branch-only posting and stale POS draft expectations, BE-10 minimum-price cashier acceptance, compound wallet debit/return receiving outcomes, and BE-21 read-only report permission/retry cases. Preserve original QA IDs and later-owner acceptance; no new module, architecture edge or source scope. Draft counts reconciled: 67 stories, 519 original QA, 22 deferred original IDs with 23 receiving assignments (one compound wallet case has two owners). All QA NOT_RUN. No independent review, resolver or visual approval. Current draft review does not certify complete requirement/UI coverage.
+
+Canonical development sequence remains HLD §4; this is the existing initiative tracker, not a second task backlog. Each link is the owning original task/progress file. All modules remain blocked for source development: full engineering adoption, exact module/task/UIUX approval and delivered prerequisites required. Only BE-01 DLD approved. Actual client tax/DO/provider facts gate affected use only.
+
+| Order | Owning task/progress | Draft stories | Original QA | Design acceptance |
+| --- | --- | ---: | ---: | --- |
+| BE-01 | [identity](modules/identity/tasks.md) | 7 | 61 | DLD approved; UIUX/Planning pending |
+| BE-02 | [locations](modules/locations/tasks.md) | 3 | 23 | DLD/UIUX/Planning pending |
+| BE-03 | [employees](modules/employees/tasks.md) | 3 | 18 | DLD/UIUX/Planning pending |
+| BE-04 | [attendance](modules/attendance/tasks.md) | 3 | 20 | DLD/UIUX/Planning pending |
+| BE-05 | [products](modules/products/tasks.md) | 3 | 20 | DLD/UIUX/Planning pending |
+| BE-06 | [customers](modules/customers/tasks.md) | 3 | 18 | DLD/UIUX/Planning pending |
+| BE-07 | [inventory](modules/inventory/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-08 | [purchases](modules/purchases/tasks.md) | 3 | 20 | DLD/UIUX/Planning pending |
+| BE-09 | [stock-transfers](modules/stock-transfers/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-10 | [discounts](modules/discounts/tasks.md) | 3 | 23 | DLD/UIUX/Planning pending |
+| BE-11 | [wallet](modules/wallet/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-12 | [delivery](modules/delivery/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-13 | [sales](modules/sales/tasks.md) | 3 | 30 | DLD/UIUX/Planning pending |
+| BE-14 | [finance-do](modules/finance-do/tasks.md) | 3 | 32 | DLD/UIUX/Planning pending |
+| BE-15 | [estimates](modules/estimates/tasks.md) | 3 | 19 | DLD/UIUX/Planning pending |
+| BE-16 | [sales-returns](modules/sales-returns/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-17 | [purchase-returns](modules/purchase-returns/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-18 | [leads](modules/leads/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-19 | [complaints](modules/complaints/tasks.md) | 3 | 22 | DLD/UIUX/Planning pending |
+| BE-20 | [journals](modules/journals/tasks.md) | 3 | 24 | DLD/UIUX/Planning pending |
+| BE-21 | [reporting](modules/reporting/tasks.md) | 3 | 35 | DLD/UIUX/Planning pending |
+
+Next: actual BE-01 reference rendering/inspection, state/theme/QA mapping and exact acceptance, then continue eligible later designs sequentially; preserve original integration dispositions and revalidate changed contracts. No merge/deploy/source changes.

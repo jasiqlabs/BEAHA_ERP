@@ -247,7 +247,7 @@
         "module": "BE-02",
         "slug": "locations",
         "stories": 3,
-        "qa": 21,
+        "qa": 23,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -322,7 +322,7 @@
         "module": "BE-07",
         "slug": "inventory",
         "stories": 3,
-        "qa": 21,
+        "qa": 22,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -352,7 +352,7 @@
         "module": "BE-09",
         "slug": "stock-transfers",
         "stories": 3,
-        "qa": 21,
+        "qa": 22,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -367,7 +367,7 @@
         "module": "BE-10",
         "slug": "discounts",
         "stories": 3,
-        "qa": 20,
+        "qa": 23,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -382,7 +382,7 @@
         "module": "BE-11",
         "slug": "wallet",
         "stories": 3,
-        "qa": 20,
+        "qa": 22,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -532,7 +532,7 @@
         "module": "BE-21",
         "slug": "reporting",
         "stories": 3,
-        "qa": 34,
+        "qa": 35,
         "risk": "QUERY",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -545,12 +545,24 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 509,
+    "qa_total": 519,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
       "viewport_panels": 390
     },
-    "visual_reference_status": "ALL_21_HAVE_DRAFT_ASSETS_ACTUAL_RENDER_AND_ACCEPTANCE_PENDING"
+    "visual_reference_status": "ALL_21_HAVE_DRAFT_ASSETS_ACTUAL_RENDER_AND_ACCEPTANCE_PENDING",
+    "dependency_review_checkpoint": {
+      "reviewed_head": "2d981bf529c584c46c48696c02bf58adfca206db",
+      "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
+      "method": "SAME_AGENT_STORY_DEPENDENCY_REVIEW_ALL_21_TASK_FILES",
+      "stories": 67,
+      "original_qa": 519,
+      "deferred_original_qa": 22,
+      "receiving_assignments": 23,
+      "changes": "Correct BE-02 report/branch posting/stale POS draft prerequisites; preserve BE-10 cashier minimum-price QA at BE-13 and add isolated quote contract; split wallet compound receiving acceptance correctly; make BE-21 read-only reporting cases concrete. All receiving QA NOT_RUN; original IDs retained.",
+      "next": "Actual BE-01 visual reference inspection and QA bindings; finish remaining DLD/UIUX/Planning exact approvals sequentially. No READY or source authorization.",
+      "limitations": "Task-file dependency and count review only; not complete detailed requirements/visual re-review or independent QA. Resolver NOT_RUN."
+    }
   }
 }

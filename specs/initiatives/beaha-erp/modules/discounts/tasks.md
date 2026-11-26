@@ -27,8 +27,10 @@ US-002-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-002-QA05 | Cashier; expired coupon | Apply | Coupon has expired | No discount/use | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-002-QA05: DEFERRED_TO_OWNER sales/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-002-QA06 | Cashier; combined discount below minimum | Review quote | Reduce discount; minimum price required | Rejected before post | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-002-QA06: DEFERRED_TO_OWNER sales/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-002-QA07 | Cashier; one coupon applied | Apply second | One coupon per bill | No stacking | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-002-QA07: DEFERRED_TO_OWNER sales/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
+US-002-QA08 | Authorized developer; isolated discount evaluator; synthetic approved selling price and minimum | Evaluate combined item/bill discount and coupon that would reduce effective rate below minimum | No UI; typed minimum-price conflict | Quote rejected; no usage or posting mutation | BACKEND_ONLY (owner quote contract; actual cashier interaction at BE-13)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Expired, inactive or incompatible coupon/minimum specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -68,3 +70,4 @@ Dependencies: US-002 and delivered prerequisite contracts.
 - US-003-QA05 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
 - US-003-QA06 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
 - US-003-QA07 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
+- US-002-QA06 → sales/US-001: Actual cashier minimum-price rejection in POS. Status DEFERRED_TO_OWNER; not PASS.
