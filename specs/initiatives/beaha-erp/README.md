@@ -1,6 +1,6 @@
 # BEAHA ERP — Greenfield initiative
 
-Status: BRD_DELEGATED_APPROVED; PRD_IN_REVIEW / BLOCKED_DECISION; original BR verified. Authorized branch: `feature/beaha-greenfield-planning-20261126`. Original agreement: BEAHA_Software_Development_Deal_Agreement_Final.docx (25 November 2026), SHA-256 `70fd0b73de072a07db8ca9e9d1f6dd8ae40af90f912849f391b82a75e91039fa`, preserved in Project. Client signature/commencement not independently verified.
+Status: BRD_DELEGATED_APPROVED; PRD product baseline accepted, formal stage BLOCKED_DECISION; original BR verified. Authorized branch: `feature/beaha-greenfield-planning-20261126`. Original agreement: BEAHA_Software_Development_Deal_Agreement_Final.docx (25 November 2026), SHA-256 `70fd0b73de072a07db8ca9e9d1f6dd8ae40af90f912849f391b82a75e91039fa`, preserved in Project. Client signature/commencement not independently verified.
 
 ## Canonical sources
 - [Consolidated BRD](brd.md) — normative BR baseline plus owner product requirements, role/location model, complete screen inventory and UX quality; baseline accepted under express owner delegation; conditional defaults remain pending.
@@ -20,7 +20,7 @@ Source DOCX inspected directly with python-docx; normalized text in original ord
 | --- | --- |
 | BR capture | Verified transcription |
 | Consolidated BRD | DELEGATED_APPROVED baseline; conditional decisions remain open |
-| PRD | IN_REVIEW / BLOCKED_DECISION; ERP analyst re-review and corrections completed |
+| PRD | Product baseline accepted after final ERP product-owner review; formal gate BLOCKED_DECISION |
 | HLD | Not started; requires approved PRD |
 | Module planning / applicable DLD / UIUX | Not started; requires approved HLD |
 | User stories / QA | Not started; requires planning and applicable design approval |
@@ -36,3 +36,6 @@ Owner explicitly delegated BRD acceptance and authorized first PRD in current co
 
 ## ERP product-analyst re-review — 26 November 2026
 Re-read authenticated BR, BRD, OTP addendum, PRD, latest Harness main root and PRD skill. Rechecked 148 original Schedule A bullets by section, ten DO steps, nine DO terms and four lenders; clarified record-management actions, brand management, operational coverage, lawful invoice numbering scope, Finance DO terms and commercial support/confidentiality requirements in the same PRD. Proposed 21 functional business owners in PRD §9.1; deterministic read-back check confirms 21 distinct module IDs and exactly one primary owner for each FR-001–033, FR-034/035 and all NFRs shared. This is a business ownership recommendation, not approved HLD, implementation order or technical decomposition; minimal bootstrap not counted. PRD revision 5a72536da74d8b8c7ec16f2463c809fe2d3e4afa, blob 3748c4be8c739454f8449070c7e0085984e2e889. Original BR and approved BRD unchanged. Same-agent expert review only, not independent assurance. Decisions D01–D10 and exact PRD approval remain pending; HLD, final module planning and implementation not started.
+
+## Final product-owner review — 26 November 2026
+User requested final review, corrections and approval. Actual original DOCX reopened, SHA-256 matched, all 9 normalized sections matched the unchanged GitHub BR, 257 source entries and 148 functional bullets retained. Corrected remaining explicit source behavior in FR-009/013/014/024/025/028/029; elevated Light/Dark/System skin to selected internal design baseline, conditional client scope/branding confirmation; added all 29 BRD screen groups mapped to every FR, 21 proposed business owners retained and 33/33 unique primary FR allocations verified. Current exact PRD SHA-256 e38fec768fcb761877971c1e901b23485846591c0e4c722987d8a9fbeb8e81b6, commit 82c35ffd9fe7f7b1636e7824ad772f2ec7766aa6. Product baseline acceptance recorded in initiative.json, not formal PRD approval. D01–D10 remain genuinely unresolved; material permission, tax, finance, privacy and stock rules require client/owner inputs, current Harness release gate remains. Existing BRD approval unchanged, approvals.json does not contain PRD APPROVED or DELEGATED_APPROVED. Same-agent product-owner review, no independent agent or runtime/visual proof. HLD is next only after exact gate clearance. No source changes or main merge.
