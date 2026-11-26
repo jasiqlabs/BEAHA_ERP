@@ -46,7 +46,7 @@
     "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
     "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval."
   },
-  "status": "ALL_21_MODULES_REVIEWED_17_DLD_APPROVED",
+  "status": "ALL_21_MODULES_REVIEWED_20_DLD_APPROVED",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -252,7 +252,7 @@
     }
   },
   "module_planning_batch": {
-    "status": "ALL_21_DLD_REVIEWED_OR_REFINED_EXACT_ACCEPTANCE_PENDING",
+    "status": "20_DLD_APPROVED_BE14_REQUIRED_FACTS_UIUX_PLANNING_PENDING",
     "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
     "modules": [
       {
@@ -607,7 +607,7 @@
         "stories": 3,
         "qa": 34,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/finance-do/uiux-assets/responsive-draft.svg",
           "sha256": "c350be79569ea3f18a405350bee96f77a8296f1607208f1692ccf8dbd10f10e8",
@@ -725,7 +725,7 @@
         "stories": 3,
         "qa": 24,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/leads/uiux-assets/responsive-draft.svg",
           "sha256": "1ab3633767bd3135db160dfb4db859c47b52723276dce49dc331f26c1a1432cd",
@@ -741,10 +741,12 @@
           "remaining": "Exact preceding contract/DTO"
         },
         "dld_alignment_round": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "c7a9d92099eeb81877fce42efcf73651d888c639",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "remaining": "Final exact current-owner review; reporting finance projection affected by BE-14; UIUX and source separate."
+          "status": "DELEGATED_APPROVED",
+          "revision": "b485200b8816ba228e8fe365621212bf50b8423a",
+          "sha256": "98b3b6acde65283bf1017404810779570f319bd399f6882aed6485386c330b8c",
+          "blob": "cccecb51544a55d296c457e14a89316dbc7d82ac",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
         }
       },
       {
@@ -753,7 +755,7 @@
         "stories": 3,
         "qa": 24,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/complaints/uiux-assets/responsive-draft.svg",
           "sha256": "640fdc8b8a62a9015dc673e865ac4cd86a377d4a8850b67458d1781ca9a59eaa",
@@ -769,10 +771,12 @@
           "remaining": "Exact preceding contract/DTO"
         },
         "dld_alignment_round": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "c7a9d92099eeb81877fce42efcf73651d888c639",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "remaining": "Final exact current-owner review; reporting finance projection affected by BE-14; UIUX and source separate."
+          "status": "DELEGATED_APPROVED",
+          "revision": "b485200b8816ba228e8fe365621212bf50b8423a",
+          "sha256": "1dfdad0994ada16ab2a0fc7ed41032c7f8d6638645363c5852745ec9d37a0a8d",
+          "blob": "a53b9f7df52cd53f81e494657fd1ca386de469cd",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
         }
       },
       {
@@ -804,7 +808,7 @@
         "stories": 3,
         "qa": 43,
         "risk": "QUERY",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/reporting/uiux-assets/responsive-draft.svg",
           "sha256": "8d7a67de0ad51473b6416f2d8a2cb80c01fa3a9f85ba75917b3468397f1f8204",
@@ -820,10 +824,12 @@
           "remaining": "Exact per-report owner contracts/columns"
         },
         "dld_alignment_round": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "c7a9d92099eeb81877fce42efcf73651d888c639",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "remaining": "Final exact current-owner review; reporting finance projection affected by BE-14; UIUX and source separate."
+          "status": "DELEGATED_APPROVED",
+          "revision": "b485200b8816ba228e8fe365621212bf50b8423a",
+          "sha256": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4",
+          "blob": "2bb1d310a083f552ff2465a6c91c6af934ef28d5",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
         }
       }
     ],
@@ -854,7 +860,7 @@
       "original_qa": 575,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
-      "dld_approved": 17,
+      "dld_approved": 20,
       "uiux_approved": 0,
       "planning_approved": 0
     }

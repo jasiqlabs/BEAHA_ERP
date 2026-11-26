@@ -443,6 +443,72 @@
         "reviewer": "ChatGPT (GPT-6.2)",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614"
       }
+    },
+    "dld/leads": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/leads/dld.md",
+      "sha256": "98b3b6acde65283bf1017404810779570f319bd399f6882aed6485386c330b8c",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a",
+      "approved_at": "2026-11-26T18:20:46Z",
+      "note": "Exact current-owner design envelope only. No UIUX, Planning, source, independent or runtime approval. Reporting receiving finance projection remains subject to actual BE-14 contract.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "98b3b6acde65283bf1017404810779570f319bd399f6882aed6485386c330b8c",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a"
+      }
+    },
+    "dld/complaints": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/complaints/dld.md",
+      "sha256": "1dfdad0994ada16ab2a0fc7ed41032c7f8d6638645363c5852745ec9d37a0a8d",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a",
+      "approved_at": "2026-11-26T18:20:46Z",
+      "note": "Exact current-owner design envelope only. No UIUX, Planning, source, independent or runtime approval. Reporting receiving finance projection remains subject to actual BE-14 contract.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "1dfdad0994ada16ab2a0fc7ed41032c7f8d6638645363c5852745ec9d37a0a8d",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a"
+      }
+    },
+    "dld/reporting": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/reporting/dld.md",
+      "sha256": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a",
+      "approved_at": "2026-11-26T18:20:46Z",
+      "note": "Exact current-owner design envelope only. No UIUX, Planning, source, independent or runtime approval. Reporting receiving finance projection remains subject to actual BE-14 contract.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a"
+      }
     }
   }
 }

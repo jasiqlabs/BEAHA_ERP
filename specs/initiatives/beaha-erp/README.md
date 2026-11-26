@@ -177,3 +177,7 @@ Exact current-owner purchase, STN and discount DLD approvals recorded from 9c923
 
 ## Agreement alignment — BE-13–17
 Exact current-owner ordinary POS, estimate and sales/purchase return design envelopes approved at 5e84ff7dad80f99aa4756363beefd065e6309614; actual BE-14 lender parser/formula, receipt extension and mailbox/recipient facts remain BLOCKED_REQUIRED_CLIENT_FACTS. D04 actual lawful tax, invoice/receipt/return/refund/credit variants and configuration remain affected activation gates. Verified synthetic arithmetic only: payment conservation 10000−3000−2000=5000, cumulative partial component allocation 33/34/33=100. No application/runtime PASS. 17/21 DLD approvals, 568 original QA, zero full UIUX/Planning. No source, merge, deploy or independent review. Next BE-18/19/21.
+
+### Latest DLD checkpoint — 26 November 2026
+
+All 21 modules reviewed against the canonical agreement, approved PRD and HLD. 20 exact owner-design DLDs delegated-approved; BE-14 Finance DO blocked on actual lender emails, approved calculation/receipt rules and authorized mail setup. BE-21 receiving finance fields require re-review on delivery. Original QA inventory: 575 cases (67 stories); cases are specifications, not executed tests. UIUX final visual acceptance and Planning approvals remain 0/21. No source development, merge or deployment. Evidence: https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a. Continue visual/Planning review from BE-01 and keep BE-14 dependent work blocked until genuine facts are available.
