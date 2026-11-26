@@ -34,13 +34,15 @@
     "delegate": "ChatGPT (GPT-6.2)",
     "allowed_stages": [
       "brd",
-      "prd"
+      "prd",
+      "hld"
     ],
     "owner_statement": "since you are authorized delegated independent owner, independent owner plan. So you approve it and let's invoke the hardest PRD agent.",
-    "note": "Direct owner authorization for delegated BRD and PRD design-stage approval only. No independent reviewer invocation, client signature, HLD approval, release or deployment delegation.",
-    "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we"
+    "note": "Direct owner authorization for delegated BRD, PRD and HLD design approvals only. No implied later module approval, independent reviewer, client signature, release or deployment delegation.",
+    "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we",
+    "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness."
   },
-  "status": "HLD_REVIEWED_DRAFT_AWAITING_APPROVAL",
+  "status": "HLD_DELEGATED_APPROVED_PLANNING_READY_DESIGN_ONLY",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -84,12 +86,12 @@
     "d10_disposition": "Exact new main policy and product-specific design-only adoption recorded; full engineering adoption pending. PRD exact bytes and approval unchanged."
   },
   "hld_review": {
-    "status": "REVIEWED_DRAFT",
+    "status": "DELEGATED_APPROVED",
     "artifact": "hld.md",
-    "commit": "d03fc11894f8056e6cd989ab4e59c28da59fafba",
-    "blob": "045c1b4f094e665fe66066e8bb10e9d8ad55ba43",
+    "commit": "870c5b1e4e930758fc285216a251db475d044d92",
+    "blob": "76bc1f2b12865f27034396a07d0a77f4a0fcde11",
     "prd_sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
-    "harness_pin": "55128bf06756e157419854258239df033b709390",
+    "harness_pin": "50c988d7a04aac84943336257d872c17a4476d15",
     "reviewer": "ChatGPT (GPT-6.2)",
     "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
     "coverage": {
@@ -104,7 +106,7 @@
       "future_dependency_edges": 0
     },
     "architecture": "One business-modular monolith, responsive React/TypeScript web, Node.js/NestJS, PostgreSQL 17, private files; proposed design, not implementation.",
-    "next": "Exact HLD approval before module Planning; full engineering adoption and actual source/release evidence still gated.",
+    "next": "BE-01 Identity, User Management & RBAC — prepare module under jasiq-planning; DLD/UIUX REQUIRED; database CRITICAL; native N/A. No later design approval inferred.",
     "limitations": "No separately invoked independent reviewer. No runtime/visual/DB/provider tests or deployed system. RESOLVER_NOT_RUN.",
     "finance_do_clarification": {
       "source": "Original DOCX §8.9 and Finance DO Workflow & Terms; SHA-256 verified, 10 steps and 9 integration terms",
@@ -148,6 +150,39 @@
       "status": "COMPATIBLE_DESIGN_ONLY",
       "review": "Compared final root, updated PRD/HLD/Planning skills and engineering/UI guidance against product AGENTS, exact approved PRD and HLD v0.2 draft. All new requirements already supported by HLD §2.1–2.3, §7.1, §9.1, §11.1–11.2 and current approved PRD D01–D09. No product stack, scope, approval schema or reference gate change. Seven central exact blobs read back; no runtime/fresh-chat or independent release proof. Existing D10 design-only disposition retained; full engineering adoption remains gated.",
       "approval_status": "REVIEWED_DRAFT_AWAITING_APPROVAL"
+    },
+    "version": "1.0",
+    "sha256": "9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3",
+    "final_review": {
+      "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
+      "owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
+      "open_actionable": 0,
+      "checks": {
+        "hashSelfTest": true,
+        "approvedPrd": true,
+        "approvedBrd": true,
+        "hldBlob": true,
+        "head": true,
+        "designPin": true,
+        "moduleRows": true,
+        "nfrRows": true,
+        "firstModule": true,
+        "finalStatus": true
+      },
+      "review_scope": "Architecture documentation only; client inputs, executable resolver, full engineering adoption and actual QA remain gated."
     }
+  },
+  "next_stage": {
+    "stage": "PLANNING",
+    "module": "BE-01",
+    "slug": "identity",
+    "status": "READY_TO_PLAN",
+    "skill": ".agents/skills/jasiq-planning/SKILL.md",
+    "hard_prerequisites": [],
+    "dld_decision": "REQUIRED",
+    "uiux_decision": "REQUIRED",
+    "database_impact": "CRITICAL",
+    "native": "NOT_APPLICABLE",
+    "note": "Only design work authorized; later BE-02 scope and BE-03 employee integration not implemented or required for BE-01 core. No task ready for source development."
   }
 }
