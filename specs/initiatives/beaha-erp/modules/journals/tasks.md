@@ -31,6 +31,8 @@ US-002-QA06 | Journal actor; all zero lines | Post | Enter positive balanced tot
 US-002-QA07 | Journal actor; account inactive after draft | Post | Select active account | Current eligibility checked | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Two requests same journal/version | Post concurrently | One posted; other original result or conflict | One posting/audit | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Balanced posting audit fails | Post | Journal not posted | Atomic rollback | Desktop Web, Tablet Web, Mobile Web
+US-002-QA10 | Authorized isolated DB test actor using effective app role; posted journal exists | Attempt direct insert/update/delete of posted lines and unbalanced post | No UI; DB constraint rejects mutation | Posted totals/snapshots unchanged; transaction rolls back | BACKEND_ONLY (actual PG17 invariant test)
+US-002-QA11 | Accountant with draft using account X; another administrator deactivates X concurrently | Post after deactivation commits | Choose active account; posting not confirmed | Current account locked and revalidated; draft retained | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unbalanced/zero/both-side line or concurrent stale post specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -45,6 +47,7 @@ US-003-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-003-QA05 | Viewer; posted journal | Attempt edit/delete | Posted record cannot be changed | Original immutable | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Authorized correction actor; original posted record | Post linked balanced correction | Original and correction visible | Two balanced immutable records | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Completed posting response lost | Replay same key | Original journal | No duplicate entry | Desktop Web, Tablet Web, Mobile Web
+US-003-QA08 | Correction actor created linked draft; correction permission revoked before posting | Submit correction | Permission required; no posting | Current correction action rechecked, original unchanged | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt edit posted journal or unrelated branch specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 

@@ -26,6 +26,8 @@ US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-002-QA05 | Admin; new mobile already belongs to other customer | Save correction | Mobile already assigned | Unique constraint | Desktop Web, Tablet Web, Mobile Web
 US-002-QA06 | Two editors same version | Save second | Refresh details | Stale change rejected | Desktop Web, Tablet Web, Mobile Web
+US-002-QA07 | Sales Executive has edit but no directory grant; permitted customer and branch selected | Open allowed specific edit then attempt broad directory | Specific edit fields available; directory denied | No implicit view/history grant | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Authorized editor saved customer in A; A revoked afterward | Check/replay original operation from B | Access to original operation denied | Same-key result reauthorizes original A; no second write or disclosure | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. View-only or duplicate new mobile/stale edit specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 

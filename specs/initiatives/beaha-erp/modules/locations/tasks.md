@@ -13,6 +13,7 @@ US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-001-QA05 | Root; existing normalized branch name | Create duplicate branch | Name already in use | Unique type/name key | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Root; registration facts absent | Try enable legal registration | Complete required registration details | No fake legal identifier | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Delegated registration administrator has A only; same legal registration also linked to B | Attempt change registration details through direct API | Registration cannot be changed with current access | No edit to shared registration; all linked locations must be authorized | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate name and invalid registration facts specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -33,6 +34,7 @@ US-002-QA09 | Staff with open A draft; A revoked | Submit old draft | Access rem
 Draft disposition for US-002-QA09: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-002-QA10 | Warehouse-only operator with W1 grant; A exists; no POS delivered | Open location selector and request A context directly | Only W1 available; branch context denied | BE-02 scope facade rejects A; no implicit branch access | Desktop Web, Tablet Web, Mobile Web
 US-002-QA11 | Delegated location admin editing authorized B; B grant revoked before submit | Submit previously opened location edit | Access removed; refresh permitted locations; no silent reassignment | Current guard rejects mutation and retains original B row | Desktop Web, Tablet Web, Mobile Web
+US-002-QA12 | Delegated admin saved a location grant; original context later revoked | Check previous operation or replay key | Access no longer available; contact administrator | No original scoped result disclosed and no new grant mutation | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forge W2 and revoke B while current-owner mutation is pending; actual posting acceptance remains at BE-13.
 Dependencies: US-001 and delivered prerequisite contracts.
 

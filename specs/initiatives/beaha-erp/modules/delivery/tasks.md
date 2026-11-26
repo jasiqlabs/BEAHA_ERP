@@ -15,6 +15,8 @@ US-001-QA05 | Booking admin; inactive delivery type | Create booking with that t
 US-001-QA06 | Booking admin; missing delivery address or required date | Save | Field-specific correction | No incomplete booking | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Branch A operator; branch B private photo ref | Attach photo | Attachment unavailable | No cross-branch file use | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Authorized uploader; invalid or oversized file | Attach | Choose supported image | Invalid file rejected before posting | Desktop Web, Tablet Web, Mobile Web
+US-001-QA09 | Authorized booking creator; expired unbound image cleanup claimed stage | Attempt attach same stage | Upload expired; select image again | No reference to deleted or claimed object; no booking partial write | Desktop Web, Tablet Web, Mobile Web
+US-001-QA10 | Delivery type active when form opened; deactivated before save | Confirm new booking | Delivery type unavailable; choose active type | No booking using stale inactive type | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid date/type or unauthorized location/file specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -45,6 +47,7 @@ US-003-QA06 | Cashier; sale with no delivery | Complete sale | Sale confirmed; n
 Draft disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA07 | Cashier; eligible delivery sale retried | Complete same logical sale | Original sale/booking | Exactly one linked booking | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-003-QA07: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
+US-003-QA08 | Root; branch has unresolved pending or dispatched booking | Attempt branch deactivation | Resolve outstanding delivery first | Delivered obligation checker denies location status change | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unrelated branch or retry same sale specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 

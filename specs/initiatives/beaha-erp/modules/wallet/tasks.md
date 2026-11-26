@@ -14,6 +14,7 @@ US-001-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-001-QA05 | Credit actor; zero/negative amount | Save | Enter positive store credit | No ledger/balance change | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Credit actor; response lost | Retry same logical key | Original credit result | One entry | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Cashier without credit authority | Credit via API | Credit permission required | No mutation | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Credit actor completed in A; scope A revoked | Replay original credit key from B | Access removed; original result unavailable | No second credit or original A result leak | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid amount, unauthorized credit, replay specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -28,6 +29,7 @@ US-002-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-002-QA05 | Cashier; shared customer | Lookup permitted balance | Current available balance only | No unrelated ledger | Desktop Web, Tablet Web, Mobile Web
 US-002-QA06 | A-only accountant; B ledger entries exist | View history | Only authorized entries | No B disclosure | Desktop Web, Tablet Web, Mobile Web
 Receiving acceptance (original ID, not new QA): customers/US-003-QA06 | Cashier balance lookup but no ledger grant | View wallet after BE-11 | Balance only | Ledger separate authorization | Desktop Web, Tablet Web, Mobile Web | Owner wallet/US-002; BE-11 owns wallet balance/history distinction.
+US-002-QA07 | A-only ledger viewer without global balance permission; B credit exists | Inspect entries and filtered totals | Only A entries and A-filtered totals; no global balance-after | No inference of B amounts through running balance | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Cashier requests unrestricted ledger or other branch entry specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
