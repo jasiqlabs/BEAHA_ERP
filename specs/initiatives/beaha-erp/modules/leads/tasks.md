@@ -29,6 +29,8 @@ US-002-QA05 | Manager; inactive employee | Assign lead | Select eligible employe
 US-002-QA06 | Manager; employee assigned to wrong location | Assign | Employee unavailable for location | Scope checked | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Sales actor; no follow-up date | Set Follow-up Scheduled | Enter follow-up date/time | No inconsistent scheduled status | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Two actors; same current version | Assign concurrently | One saved; refresh other | One current assignment and accurate history | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Employee active in A but relevant lead permission removed before assignment | Assign inquiry | Employee unavailable for assignment | Current target eligibility checked; no invalid assignment | Desktop Web, Tablet Web, Mobile Web
+US-002-QA10 | Authorized actor sets follow-up date then changes status to Lost | Inspect active follow-up and history | Lost status; prior date retained in history, not active follow-up | No reminder, sale or false schedule created | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Inactive/unassigned employee or missing follow-up date specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 

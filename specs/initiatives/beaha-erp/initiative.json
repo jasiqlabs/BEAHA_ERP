@@ -723,7 +723,7 @@
         "module": "BE-18",
         "slug": "leads",
         "stories": 3,
-        "qa": 22,
+        "qa": 24,
         "risk": "SCHEMA",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -739,13 +739,19 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
           "remaining": "Exact preceding contract/DTO"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "c7a9d92099eeb81877fce42efcf73651d888c639",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Final exact current-owner review; reporting finance projection affected by BE-14; UIUX and source separate."
         }
       },
       {
         "module": "BE-19",
         "slug": "complaints",
         "stories": 3,
-        "qa": 22,
+        "qa": 24,
         "risk": "SCHEMA",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -761,6 +767,12 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
           "remaining": "Exact preceding contract/DTO"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "c7a9d92099eeb81877fce42efcf73651d888c639",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Final exact current-owner review; reporting finance projection affected by BE-14; UIUX and source separate."
         }
       },
       {
@@ -790,7 +802,7 @@
         "module": "BE-21",
         "slug": "reporting",
         "stories": 3,
-        "qa": 40,
+        "qa": 43,
         "risk": "QUERY",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -806,11 +818,17 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
           "remaining": "Exact per-report owner contracts/columns"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "c7a9d92099eeb81877fce42efcf73651d888c639",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Final exact current-owner review; reporting finance projection affected by BE-14; UIUX and source separate."
         }
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 568,
+    "qa_total": 575,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -833,7 +851,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 568,
+      "original_qa": 575,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 17,

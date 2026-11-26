@@ -15,6 +15,7 @@ US-001-QA05 | Service actor; manual eligible complaint without linked invoice | 
 US-001-QA06 | Service actor; permitted original serial and customer | Lookup and register | Only authorized minimal details populated | Correct source reference/snapshot | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Service actor; serial belongs to B, actor A only | Lookup | No permitted result | No customer/invoice disclosure | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Service actor; missing description | Save | Enter complaint description | No incomplete complaint | Desktop Web, Tablet Web, Mobile Web
+US-001-QA09 | Authorized service actor selects verified sold unit linked to customer X but submits customer Y | Save linked complaint | Review customer/device match | No mismatched verified source linkage | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid linkage, other branch, missing description specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -43,6 +44,7 @@ US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Manager; branch/date/status filters | Compare dashboard and list | Pending/resolved counts reconcile | Same authorized predicates | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Service viewer; original linked invoice | Open complaint detail | No unrelated price/cost/payment | Minimal projection only | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | Service actor may view complaint but lacks invoice finance and cost rights | Lookup verified device and open complaint | Required customer/device facts only; finance and cost hidden | Owner projection never returns restricted payment/finance/cost | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged cross-branch serial/invoice/details specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 
