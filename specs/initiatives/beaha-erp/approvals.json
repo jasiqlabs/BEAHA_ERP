@@ -289,6 +289,72 @@
         "reviewer": "ChatGPT (GPT-6.2)",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3286cd9b3a29361d6dd2253ff2842ac1ec51f921"
       }
+    },
+    "dld/purchases": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/purchases/dld.md",
+      "sha256": "5e05c114e8f5aded8a536cec326ecb751d95983ba4334ed5c21a4314ebd2a87e",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c",
+      "approved_at": "2026-11-26T18:12:12Z",
+      "note": "Purchase owner draft and atomic posting envelope accepted; actual D04 lawful tax/document/sample-specific calculation remains gated, not approved. No UIUX, Planning, source, independent or runtime approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "5e05c114e8f5aded8a536cec326ecb751d95983ba4334ed5c21a4314ebd2a87e",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c"
+      }
+    },
+    "dld/stock-transfers": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/stock-transfers/dld.md",
+      "sha256": "6db3b4f3eab3003e02fe2f38af1666fc8b55b5d503a39052bbcbdaf03752bb5e",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c",
+      "approved_at": "2026-11-26T18:12:12Z",
+      "note": "Exact full receipt/dispatch owner contract, actual receiving integration and scanner tests later. No UIUX, Planning, source, independent or runtime approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "6db3b4f3eab3003e02fe2f38af1666fc8b55b5d503a39052bbcbdaf03752bb5e",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c"
+      }
+    },
+    "dld/discounts": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/discounts/dld.md",
+      "sha256": "70908194d9fc3de8703f8c1285cb9af6c900fb20cb6502907cdb4b3d81f87fbb",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c",
+      "approved_at": "2026-11-26T18:12:12Z",
+      "note": "Exact discount rules, split-row protection and three isolated BigInt design-vector arithmetic checks. Actual application calculator/DB/POS tests NOT_RUN. No UIUX, Planning, source, independent or runtime approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "70908194d9fc3de8703f8c1285cb9af6c900fb20cb6502907cdb4b3d81f87fbb",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c"
+      }
     }
   }
 }
