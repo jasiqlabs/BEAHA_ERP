@@ -355,6 +355,94 @@
         "reviewer": "ChatGPT (GPT-6.2)",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c"
       }
+    },
+    "dld/sales": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/sales/dld.md",
+      "sha256": "b2071b3e32a93e951d27247d8e32a19906c786ff1e3d3c9467d084609c0c4975",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614",
+      "approved_at": "2026-11-26T18:16:49Z",
+      "note": "Exact current-owner design envelope only; actual D04 tax/document/refund/credit and sample-specific policies remain gated, BE-14 actual finance extension not approved. No UIUX, Planning, source, independent or runtime approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "b2071b3e32a93e951d27247d8e32a19906c786ff1e3d3c9467d084609c0c4975",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614"
+      }
+    },
+    "dld/estimates": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/estimates/dld.md",
+      "sha256": "5c386bd1e150fb259708ee07f368fa408d30aa707fe94f082b400d08bb35b352",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614",
+      "approved_at": "2026-11-26T18:16:49Z",
+      "note": "Exact current-owner design envelope only; actual D04 tax/document/refund/credit and sample-specific policies remain gated, BE-14 actual finance extension not approved. No UIUX, Planning, source, independent or runtime approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "5c386bd1e150fb259708ee07f368fa408d30aa707fe94f082b400d08bb35b352",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614"
+      }
+    },
+    "dld/sales-returns": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/sales-returns/dld.md",
+      "sha256": "108be645a88830e0f224bbe25572dc68d1847d0443d209463366bc8626ea0556",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614",
+      "approved_at": "2026-11-26T18:16:49Z",
+      "note": "Exact current-owner design envelope only; actual D04 tax/document/refund/credit and sample-specific policies remain gated, BE-14 actual finance extension not approved. No UIUX, Planning, source, independent or runtime approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "108be645a88830e0f224bbe25572dc68d1847d0443d209463366bc8626ea0556",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614"
+      }
+    },
+    "dld/purchase-returns": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/purchase-returns/dld.md",
+      "sha256": "45d42af106f83bde811926b2d66fbc4c7ee4274f742af7660a0865e272f3a9f1",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614",
+      "approved_at": "2026-11-26T18:16:49Z",
+      "note": "Exact current-owner design envelope only; actual D04 tax/document/refund/credit and sample-specific policies remain gated, BE-14 actual finance extension not approved. No UIUX, Planning, source, independent or runtime approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "45d42af106f83bde811926b2d66fbc4c7ee4274f742af7660a0865e272f3a9f1",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/5e84ff7dad80f99aa4756363beefd065e6309614"
+      }
     }
   }
 }
