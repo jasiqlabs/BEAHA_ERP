@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "records": {
+    "brd": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "brd.md",
+      "sha256": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/8704daa5a0dbb4df84a47a88db2b3791132a4cd2",
+      "approved_at": "2026-11-26",
+      "note": "Product-local BRD baseline acceptance; exact timestamp unavailable, date only; owner statement recorded in initiative.json; commit is review evidence, not independent human approval proof. Conditional decisions remain pending.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd",
+        "rounds": 1,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "SAME_AGENT_EXPERT_SELF_REVIEW",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/8704daa5a0dbb4df84a47a88db2b3791132a4cd2",
+        "note": "Baseline completeness only; open PRD decisions are not cleared."
+      }
+    }
+  }
+}
