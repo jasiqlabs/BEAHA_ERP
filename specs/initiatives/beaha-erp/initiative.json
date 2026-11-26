@@ -247,41 +247,41 @@
         "module": "BE-02",
         "slug": "locations",
         "stories": 3,
-        "qa": 12,
+        "qa": 21,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-03",
         "slug": "employees",
         "stories": 3,
-        "qa": 12,
+        "qa": 18,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-04",
         "slug": "attendance",
         "stories": 3,
-        "qa": 12,
+        "qa": 20,
         "risk": "SCHEMA",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-05",
         "slug": "products",
         "stories": 3,
-        "qa": 12,
+        "qa": 20,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-06",
         "slug": "customers",
         "stories": 3,
-        "qa": 12,
+        "qa": 18,
         "risk": "SCHEMA",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-07",
@@ -404,6 +404,7 @@
         "status": "DRAFT_REVIEW_REQUIRED"
       }
     ],
-    "note": "All 21 have product-owned module/DLD/UIUX/tasks drafts. BE02–21 first-pass proposed contracts and original QA drafts; exact detailed designs, actual visual assets, source-specific QA case split and final approvals still required. No delivered source or runtime proof. Independent source closure retained."
+    "note": "All 21 have product-owned module/DLD/UIUX/tasks drafts. BE02–21 first-pass proposed contracts and original QA drafts; exact detailed designs, actual visual assets, source-specific QA case split and final approvals still required. No delivered source or runtime proof. Independent source closure retained.",
+    "qa_total": 338
   }
 }

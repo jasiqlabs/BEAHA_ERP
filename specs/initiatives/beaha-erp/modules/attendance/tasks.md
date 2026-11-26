@@ -11,6 +11,8 @@ Acceptance: US-001-QA01 | Employee; HR/Attendance Administrator; authorized test
 US-001-QA02 | Employee; HR/Attendance Administrator; invalid or conflicting test fixture | Invalid coordinates/radius or unauthorized branch | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Versioned valid settings, no absence without configured roster | Desktop Web, Tablet Web, Mobile Web
 US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-001-QA05 | HR; geofence disabled and unset coordinates | Save settings | Disabled; no coordinates needed | No fake location | Desktop Web, Tablet Web, Mobile Web
+US-001-QA06 | HR; invalid enabled geofence coordinates | Save | Enter valid workplace coordinates | No invalid policy | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid coordinates/radius or unauthorized branch specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -22,6 +24,10 @@ Acceptance: US-002-QA01 | Employee; HR/Attendance Administrator; authorized test
 US-002-QA02 | Employee; HR/Attendance Administrator; invalid or conflicting test fixture | Camera/location denied, outside geofence, invalid upload or concurrent duplicate | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One server timestamp/date mark, protected file; no fake success | Desktop Web, Tablet Web, Mobile Web
 US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-002-QA05 | Employee; required GPS permission denied | Mark with selfie | Allow location access | No mark | Desktop Web, Tablet Web, Mobile Web
+US-002-QA06 | Employee; outside permitted radius | Confirm | Outside permitted workplace | No attendance insert | Desktop Web, Tablet Web, Mobile Web
+US-002-QA07 | Employee; unsupported file | Upload | Choose supported image | No executable attachment | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Two simultaneous marks same employee/date | Confirm both | One confirmed; already marked | Unique day record | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Camera/location denied, outside geofence, invalid upload or concurrent duplicate specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -33,6 +39,8 @@ Acceptance: US-003-QA01 | Employee; HR/Attendance Administrator; authorized test
 US-003-QA02 | Employee; HR/Attendance Administrator; invalid or conflicting test fixture | Direct other employee photo/branch request, unconfigured schedule | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Denied access, accurate present/absent and actual records | Desktop Web, Tablet Web, Mobile Web
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-003-QA05 | HR; no configured roster | View absence | Schedule not configured | No fabricated absent count | Desktop Web, Tablet Web, Mobile Web
+US-003-QA06 | Employee; another employee private photo URL | Open | Image unavailable | Authorized download guard | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Direct other employee photo/branch request, unconfigured schedule specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 

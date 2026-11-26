@@ -21,3 +21,7 @@ Index owner PK/unique identities plus actual scope/status/date/order and FK look
 2. customer detail and correction: verify Authorized actor edits name/address; authorized admin corrects mobile; reject View-only or duplicate new mobile/stale edit; invariant: Versioned correction and audit, original linked history preserved.
 3. scoped downstream history: verify View authorized customer detail; verify later owner history links when delivered; reject Direct other-branch invoice/wallet/serial request; invariant: Minimal identity only; no fake history or leaked data.
 Design selected from approved HLD; exact schema/API/locking review and affected configuration facts still pending. No delegated approval on this draft. 
+
+## Specialist review corrections — 26 November 2026
+SCHEMA: central customer identity unique normalized mobile; administrator correction only, versioned and audited. Minimal permitted exact mobile lookup is not directory view/edit/history grant. Each owner projects its own scoped invoice, serial, wallet/history; no duplicate balance. Preserve original transaction customer snapshots after edits. No unapproved fields, public registration or generic delete.
+These are concrete required corrections for final schema/API/permission contracts, not approval of this draft. Independent source/runtime verification retained. 
