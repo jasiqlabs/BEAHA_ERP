@@ -39,7 +39,7 @@
     "note": "Direct owner authorization for delegated BRD and PRD design-stage approval only. No independent reviewer invocation, client signature, HLD approval, release or deployment delegation.",
     "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we"
   },
-  "status": "PRD_DELEGATED_APPROVED_HLD_READY_DESIGN_ONLY",
+  "status": "HLD_REVIEWED_DRAFT_AWAITING_APPROVAL",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -81,5 +81,29 @@
     "next_stage_gate": "CLEARED_D10_FOR_DESIGN_ONLY",
     "note": "No independent reviewer or executed QA. User reported questions sent; no response received or inferred. Product default decisions approved, not unknown client financial values or production use.",
     "d10_disposition": "Exact new main policy and product-specific design-only adoption recorded; full engineering adoption pending. PRD exact bytes and approval unchanged."
+  },
+  "hld_review": {
+    "status": "REVIEWED_DRAFT",
+    "artifact": "hld.md",
+    "commit": "8bdd06d70436305e31edf865948cea32d7ba59bc",
+    "blob": "4fa2ac53911f1e66454bb0ce8e02c2cfe277532e",
+    "prd_sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
+    "harness_pin": "55128bf06756e157419854258239df033b709390",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
+    "coverage": {
+      "business_modules": 21,
+      "primary_fr": 33,
+      "shared_fr": 2,
+      "nfr": 23,
+      "business_rules": 8,
+      "regulatory_areas": 9,
+      "ui_screen_groups_inherited": 29,
+      "hard_dependency_edges": 70,
+      "future_dependency_edges": 0
+    },
+    "architecture": "One business-modular monolith, responsive React/TypeScript web, Node.js/NestJS, PostgreSQL 17, private files; proposed design, not implementation.",
+    "next": "Exact HLD approval before module Planning; full engineering adoption and actual source/release evidence still gated.",
+    "limitations": "No separately invoked independent reviewer. No runtime/visual/DB/provider tests or deployed system. RESOLVER_NOT_RUN."
   }
 }
