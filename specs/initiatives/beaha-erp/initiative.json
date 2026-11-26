@@ -6,9 +6,25 @@
   "authorized_branch": "feature/beaha-greenfield-planning-20261126",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "4f88a4c3b723788f4892d5b71981c8066ffa8e9f",
-    "status": "BOOTSTRAP_ONLY",
-    "note": "Owner authorized latest main and first PRD; central release review evidence pending; no HLD or source gate clearance."
+    "observed_main_sha": "55128bf06756e157419854258239df033b709390",
+    "approved_pin_sha": "55128bf06756e157419854258239df033b709390",
+    "prior_observed_main_sha": "4f88a4c3b723788f4892d5b71981c8066ffa8e9f",
+    "status": "DESIGN_ONLY",
+    "adoption_authority": "OWNER_DELEGATED_DESIGN",
+    "owner_direction": "Owner 26 November 2026: explicitly requested latest Harness main; requested starting HLD; then directed central main policy relaxation so delegated approvals are effective. Direct central update was authorized in the same conversation. Design-only adoption decision by ChatGPT (GPT-6.2), not independent review or human signature.",
+    "delegate": "ChatGPT (GPT-6.2)",
+    "compatibility_review": "Compatibility review: new central root and unchanged jasiq-hld skill preserve exact PRD approval, modular-monolith default, product ownership, security/finance/stock/permission invariants, responsive Web only, approved references, actual evidence and no CI/merge/deploy. Prior central acceptance remains pending; new root explicitly permits bounded design-only adoption. No contradiction with approved PRD D10 once the scoped adoption decision is recorded; full adoption gate not cleared.",
+    "allowed_stages": [
+      "prd",
+      "hld",
+      "planning",
+      "dld",
+      "uiux"
+    ],
+    "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/e78941b3048cc07e9086e914d4ca41871d33005e",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/55128bf06756e157419854258239df033b709390/AGENTS.md",
+    "limitations": "Full independent Harness release review, final regression, pilots and fresh-context acceptance not completed; no source development, independent closure, QA PASS, deployment or production release.",
+    "stop_or_rollback": "Stop affected work on incompatible newer pin, critical design blocker or missing authorization. Prior pin was BOOTSTRAP_ONLY; no automatic fallback to full adoption."
   },
   "approval_policy": {
     "mode": "OWNER_DELEGATED_DESIGN",
@@ -23,7 +39,7 @@
     "note": "Direct owner authorization for delegated BRD and PRD design-stage approval only. No independent reviewer invocation, client signature, HLD approval, release or deployment delegation.",
     "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we"
   },
-  "status": "PRD_DELEGATED_APPROVED_HLD_BLOCKED_HARNESS_ADOPTION",
+  "status": "PRD_DELEGATED_APPROVED_HLD_READY_DESIGN_ONLY",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -62,7 +78,8 @@
       "D05 four DO samples, approved calculations, recipients, authorized mailbox"
     ],
     "operational_gates": "As §10: real provider/device/hosting/privacy/statutory inputs and release evidence remain pending; no fake defaults.",
-    "next_stage_gate": "BLOCKED_HARNESS_ADOPTION_D10",
-    "note": "No independent reviewer or executed QA. User reported questions sent; no response received or inferred. Product default decisions approved, not unknown client financial values or production use."
+    "next_stage_gate": "CLEARED_D10_FOR_DESIGN_ONLY",
+    "note": "No independent reviewer or executed QA. User reported questions sent; no response received or inferred. Product default decisions approved, not unknown client financial values or production use.",
+    "d10_disposition": "Exact new main policy and product-specific design-only adoption recorded; full engineering adoption pending. PRD exact bytes and approval unchanged."
   }
 }
