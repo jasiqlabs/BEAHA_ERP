@@ -46,7 +46,7 @@
     "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
     "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval."
   },
-  "status": "ALL_21_MODULES_DRAFTED_BE01_DLD_APPROVED",
+  "status": "ALL_21_MODULES_DRAFTED_3_DLD_APPROVED",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -180,7 +180,7 @@
     "stage": "PLANNING",
     "module": "BE-01",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "All 21 draft planning sets present; finish BE01 visual inspection and QA bindings, then individually refine and approve subsequent designs. Pending factual finance/tax/provider inputs affect only relevant activation."
+    "note": "Continue remaining BE-01 visual review and BE-03 onward DLD refinement; BE-02 and BE-06 DLD exact approvals recorded. Do not restart completed work."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -252,7 +252,7 @@
     }
   },
   "module_planning_batch": {
-    "status": "ALL_21_MODULES_DRAFTED_AND_SPECIALIST_REVIEWED_ACCEPTANCE_PENDING",
+    "status": "DESIGN_REVIEW_IN_PROGRESS_3_DLD_APPROVED",
     "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
     "modules": [
       {
@@ -268,7 +268,7 @@
         "stories": 3,
         "qa": 23,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/locations/uiux-assets/responsive-draft.svg",
           "sha256": "3643fc15e6ca1916087a027836614adbda9b26c9763e1e04d753ec0d291f24e7",
@@ -277,11 +277,12 @@
           "status": "DRAFT_SOURCE_NOT_RENDERED"
         },
         "dld_review_round2": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "reviewer": "ChatGPT (GPT-6.2)",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
-          "remaining": "Re-review schema/permissions/registration and confirm exact approval"
+          "status": "DELEGATED_APPROVED",
+          "revision": "7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb",
+          "sha256": "686fcca19123a938b0507cd018f21fd4b64b92396d97f12954b53801f0d13edc",
+          "blob": "4aa0a2129a941f61b8162586366998108dd751bf",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate."
         }
       },
       {
@@ -356,7 +357,7 @@
         "stories": 3,
         "qa": 18,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/customers/uiux-assets/responsive-draft.svg",
           "sha256": "656c8aa72031dd2f330572062f29168d2b812e60cad3f5b68b2e9d1970d16ffa",
@@ -365,11 +366,12 @@
           "status": "DRAFT_SOURCE_NOT_RENDERED"
         },
         "dld_review_round2": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "reviewer": "ChatGPT (GPT-6.2)",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
-          "remaining": "Re-review exact design and digest"
+          "status": "DELEGATED_APPROVED",
+          "revision": "7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb",
+          "sha256": "e9cca456b5283fad1b67088b89b377d6bddb62bfdff13206f2a36efe450a3372",
+          "blob": "dae45d7a16d7d22b40e7c52898776d8c2c3e72c9",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate."
         }
       },
       {
