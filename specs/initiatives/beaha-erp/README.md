@@ -123,3 +123,7 @@ Canonical development sequence remains HLD §4; this is the existing initiative 
 | BE-21 | [reporting](modules/reporting/tasks.md) | 3 | 35 | DLD/UIUX/Planning pending |
 
 Next: actual BE-01 reference rendering/inspection, state/theme/QA mapping and exact acceptance, then continue eligible later designs sequentially; preserve original integration dispositions and revalidate changed contracts. No merge/deploy/source changes.
+
+
+## BE-01 partial visual reference checkpoint — 26 November 2026
+Local rendering recovered. Actual I01 mobile login and I11 mobile role editor extracted from authenticated draft atlas, rendered using CairoSVG 2.8.2 and visually opened. Exact panel wrapper hashes verified; identified and fixed broken menu font glyph and crowded fixture annotation, repeated on 17 mobile panels. Corrected I11 rerender opened; observed defects resolved. Updated draft mobile atlas digest 5dfde852f6536c8311f3fd367dacd86c58a20d9cbe507ce04b21b723ed92fe4e, blob 0b3b7104298547d21857d6c1a3ee127c44ca35df. Detailed evidence in [identity/uiux.md](modules/identity/uiux.md) and initiative.json. This is partial static reference review only, not runtime UI or final reference acceptance. Remaining full mobile/desktop/tablet, state/theme review, exact bindings and final approvals pending. No source, independent QA or release.

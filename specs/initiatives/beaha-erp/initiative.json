@@ -223,14 +223,33 @@
       "viewport_classes": 3
     },
     "limitations": [
-      "Container and Python rendering unavailable; actual rendered visual inspection not run, remaining state and theme pattern acceptance pending",
+      "Local rendering now available for two extracted mobile reference panels; remaining full atlas visual review and state/theme acceptance pending",
       "Provider actual authorized credentials/config and verification pending",
       "RESOLVER_NOT_RUN",
       "Full engineering adoption remains DESIGN_ONLY; no implementation or release",
       "Critical design self-review accepted under new pin; independent source review and actual DB tests remain required",
       "No final UIUX/Planning approval or approved QA-reference bindings"
     ],
-    "approval_authority": "Current owner requested starting and finishing next planning module; authoring authorized, existing explicit approval policy BRD/PRD/HLD only; no independent review or new formal stage approval inferred."
+    "approval_authority": "Current owner requested starting and finishing next planning module; authoring authorized, existing explicit approval policy BRD/PRD/HLD only; no independent review or new formal stage approval inferred.",
+    "visual_sample_review": {
+      "status": "PARTIAL_RENDER_REVIEW_FIX_RERENDER_NOT_FULL_ACCEPTANCE",
+      "reviewed_base": "bc2ab6f8bad1ddebc6b805a5cf16ab96d74851b9",
+      "asset": "modules/identity/uiux-assets/mobile-draft.svg",
+      "prior_sha256": "58b29748f39332a268ea677d9ef024adc9a8bf7e6b3e3e75d6c7c96354dcd914",
+      "sha256": "5dfde852f6536c8311f3fd367dacd86c58a20d9cbe507ce04b21b723ed92fe4e",
+      "blob": "0b3b7104298547d21857d6c1a3ee127c44ca35df",
+      "renderer": "CairoSVG 2.8.2",
+      "panels_opened": [
+        "I01 mobile Light 390x844",
+        "I11 mobile Light 390x844 before and after fix"
+      ],
+      "findings": [
+        "unsupported hamburger glyph",
+        "fixture marker crowds sticky footer"
+      ],
+      "fix": "Use vector icon and move synthetic fixture annotation outside screen viewports; same source repeated on 17 panels. Exact sample wrapper hashes matched local files.",
+      "limitations": "18 other mobile panels and all desktop/tablet panels not rendered/inspected in this session; full required state/theme and QA binding pending; no runtime or independent proof."
+    }
   },
   "module_planning_batch": {
     "status": "ALL_21_MODULES_DRAFTED_AND_SPECIALIST_REVIEWED_ACCEPTANCE_PENDING",
