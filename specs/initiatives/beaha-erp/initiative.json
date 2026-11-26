@@ -16,12 +16,14 @@
     "owner": "BEAHA ERP Project owner (current conversation; identity not independently authenticated)",
     "delegate": "ChatGPT (GPT-6.2)",
     "allowed_stages": [
-      "brd"
+      "brd",
+      "prd"
     ],
     "owner_statement": "since you are authorized delegated independent owner, independent owner plan. So you approve it and let's invoke the hardest PRD agent.",
-    "note": "Delegation accepted for BRD baseline only; no independent reviewer invocation or human signature; PRD drafting authorized, PRD approval remains separate."
+    "note": "Direct owner authorization for delegated BRD and PRD design-stage approval only. No independent reviewer invocation, client signature, HLD approval, release or deployment delegation.",
+    "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we"
   },
-  "status": "PRD_BASELINE_ACCEPTED_GATE_BLOCKED_DECISION",
+  "status": "PRD_DELEGATED_APPROVED_HLD_BLOCKED_HARNESS_ADOPTION",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -30,25 +32,21 @@
     "br_addendum": "br-addendum.md"
   },
   "prd_review": {
-    "status": "PRODUCT_BASELINE_ACCEPTED_NOT_FORMAL_STAGE_APPROVAL",
+    "status": "DELEGATED_APPROVED",
     "artifact": "prd.md",
-    "sha256": "e38fec768fcb761877971c1e901b23485846591c0e4c722987d8a9fbeb8e81b6",
-    "revision": "82c35ffd9fe7f7b1636e7824ad772f2ec7766aa6",
+    "sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
+    "revision": "55b4457a87239acf7b1b515e3f4259517b956531",
     "reviewer": "ChatGPT (GPT-6.2)",
-    "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW",
-    "owner_direction": "review and if any improvement needed, improve it. And let's approve it and then we will move for the next phase of the development",
+    "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW_AND_DETERMINISTIC_READBACK",
     "review_date": "2026-11-26",
     "coverage": {
-      "original_source_sections": 9,
-      "original_entries": 257,
-      "source_bullets": 148,
       "functional_requirements": 35,
       "nonfunctional_requirements": 23,
       "screen_groups": 29,
-      "proposed_modules": 21
+      "modules": 21,
+      "unique_primary_fr": 33
     },
-    "formal_gate": "BLOCKED_DECISION",
-    "unresolved": [
+    "resolved_product_decisions": [
       "D01",
       "D02",
       "D03",
@@ -57,9 +55,14 @@
       "D06",
       "D07",
       "D08",
-      "D09",
-      "D10"
+      "D09"
     ],
-    "note": "This is a scoped product-baseline review, not a formal PRD approval or HLD clearance. Existing BRD delegation unchanged. No independent reviewer, client signature, or executed QA."
+    "client_configuration_pending": [
+      "D04 billing/tax samples and lawful settings",
+      "D05 four DO samples, approved calculations, recipients, authorized mailbox"
+    ],
+    "operational_gates": "As §10: real provider/device/hosting/privacy/statutory inputs and release evidence remain pending; no fake defaults.",
+    "next_stage_gate": "BLOCKED_HARNESS_ADOPTION_D10",
+    "note": "No independent reviewer or executed QA. User reported questions sent; no response received or inferred. Product default decisions approved, not unknown client financial values or production use."
   }
 }
