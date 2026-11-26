@@ -1,0 +1,19 @@
+# BE-15 — Estimates & Quotations: UI/UX design specification draft
+Version 0.1 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+
+## Screen and interaction inventory
+Estimate list/search/create/edit/detail; customer/products/qty/rate/discount/tax/date/notes; generated number and PDF download/print; convert to sales invoice; stale/unavailable or already converted.
+
+| Estimate | FR-030 | BE-15 | Estimate list/create/edit/details, customer/products/qty/rate/discount/tax/date/notes, PDF download/print, convert to sales invoice; No stock deduction or recorded sale until invoice completed |
+
+## Visual and behavior contract
+Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell as direction only, not accepted reference. Desktop 1440×900, tablet 768×1024, phone 390×844 (also verify 360/320, 1024 and zoom). Desktop sidebar and responsive tables/detail/forms; tablet rail and touch, phone drawer/stacked fields and readable list cards; sticky critical action/total where appropriate; no missing action by viewport. Light default, Dark/System, consistent semantic status and paper-light printable docs where contracted. Real keyboard/scanner/camera/print path where applicable; visible focus, meaningful touch targets, accessible form labels and status; no fake logo or synthetic data in production. Role and active location evident; authorized menu only; preserve permitted draft fields on validation, scope switch requires reauthorization, no silent reassignment. Every distinct page/form/dialog/history/status and actual report/PDF variant needs accepted reference or explicitly approved pattern adaptation.
+
+## Primary user journeys and consequential states
+- create and edit estimate: Create quote with customer/items/rate/tax/notes; edit open record; expected result Saved estimate and accurate PDF, zero stock/payment movement. Invalid state: Invalid qty/rate or missing lawful required input; provide specific safe explanation, correction and no false commit.
+- convert estimate: Review current cart and complete allowed sale from estimate; expected result One linked invoice, estimate marked converted only on sale commit. Invalid state: Price/stock changed, concurrent conversion or replay; provide specific safe explanation, correction and no false commit.
+- estimate history: Search/filter and print authorized estimate, view linked invoice; expected result Scoped historical snapshot, no duplicate conversion. Invalid state: Unauthorized branch, converted edit or forged PDF; provide specific safe explanation, correction and no false commit.
+Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D04 document/CA sample gates where applicable; BE-13 sole sales authority.
+
+## Reference acceptance gate
+Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.

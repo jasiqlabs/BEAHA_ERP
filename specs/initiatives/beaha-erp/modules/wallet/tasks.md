@@ -1,0 +1,44 @@
+# BE-11 — Draft stories and QA
+Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+
+## Draft task definitions
+### US-001 — authorized credit
+Outcome: One ledger entry and exact balance, no duplicate credit.
+Requirements: FR-026, FR-034/035, applicable BR/NFR.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Add positive store credit to eligible customer at allowed location. No new scope.
+Acceptance: US-001-QA01 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; authorized test fixture | Add positive store credit to eligible customer at allowed location | Valid operation or review with business-readable confirmed state | One ledger entry and exact balance, no duplicate credit | Desktop Web, Tablet Web, Mobile Web
+US-001-QA02 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; invalid or conflicting test fixture | Invalid amount, unauthorized credit, replay | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One ledger entry and exact balance, no duplicate credit | Desktop Web, Tablet Web, Mobile Web
+US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
+US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid amount, unauthorized credit, replay specifically tested.
+Dependencies: HLD hard prerequisites and exact approved designs.
+
+### US-002 — balance and history
+Outcome: Only required balance or authorized scoped details.
+Requirements: FR-026, FR-034/035, applicable BR/NFR.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Lookup wallet for permitted customer, view authorized history. No new scope.
+Acceptance: US-002-QA01 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; authorized test fixture | Lookup wallet for permitted customer, view authorized history | Valid operation or review with business-readable confirmed state | Only required balance or authorized scoped details | Desktop Web, Tablet Web, Mobile Web
+US-002-QA02 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; invalid or conflicting test fixture | Cashier requests unrestricted ledger or other branch entry | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Only required balance or authorized scoped details | Desktop Web, Tablet Web, Mobile Web
+US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
+US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Cashier requests unrestricted ledger or other branch entry specifically tested.
+Dependencies: US-001 and delivered prerequisite contracts.
+
+### US-003 — later sale/return consumption
+Outcome: One eligible debit only, rollback on failure, never negative.
+Requirements: FR-026, FR-034/035, applicable BR/NFR.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Use partial/full wallet in sale and approved return credit. No new scope.
+Acceptance: US-003-QA01 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; authorized test fixture | Use partial/full wallet in sale and approved return credit | Valid operation or review with business-readable confirmed state | One eligible debit only, rollback on failure, never negative | Desktop Web, Tablet Web, Mobile Web
+US-003-QA02 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; invalid or conflicting test fixture | Two simultaneous debits exceed balance or failed bill | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One eligible debit only, rollback on failure, never negative | Desktop Web, Tablet Web, Mobile Web
+US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
+US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Two simultaneous debits exceed balance or failed bill specifically tested.
+Dependencies: US-002 and delivered prerequisite contracts.
+
+## Execution progress
+| Story | State | Evidence / next |
+| --- | --- | --- |
+| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |

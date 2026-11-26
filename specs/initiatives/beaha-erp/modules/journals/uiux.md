@@ -1,0 +1,19 @@
+# BE-20 — Basic Accounts & Manual Journals: UI/UX design specification draft
+Version 0.1 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+
+## Screen and interaction inventory
+Basic account directory/create/edit/detail; manual journal list/search/date/branch; new journal debit/credit lines, narration/date/account tags, balance/difference; confirm/post/detail/history; balanced reversal/correction via approved manual entry.
+
+| Manual journals | FR-033 | BE-20 | Basic accounts directory/manage; journal entry list/create/detail, debit/credit lines, narration/date/branch/account tags, balance/difference, validation and record; Manual adjustments/expenses/reversals/reconciliations only; total debits=credits; no full accounting suite |
+
+## Visual and behavior contract
+Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell as direction only, not accepted reference. Desktop 1440×900, tablet 768×1024, phone 390×844 (also verify 360/320, 1024 and zoom). Desktop sidebar and responsive tables/detail/forms; tablet rail and touch, phone drawer/stacked fields and readable list cards; sticky critical action/total where appropriate; no missing action by viewport. Light default, Dark/System, consistent semantic status and paper-light printable docs where contracted. Real keyboard/scanner/camera/print path where applicable; visible focus, meaningful touch targets, accessible form labels and status; no fake logo or synthetic data in production. Role and active location evident; authorized menu only; preserve permitted draft fields on validation, scope switch requires reauthorization, no silent reassignment. Every distinct page/form/dialog/history/status and actual report/PDF variant needs accepted reference or explicitly approved pattern adaptation.
+
+## Primary user journeys and consequential states
+- account and draft setup: Create authorized basic account and enter debit/credit journal lines with tags/narration; expected result Valid draft, meaningful difference displayed. Invalid state: Duplicate account, invalid amount or wrong branch; provide specific safe explanation, correction and no false commit.
+- balanced posting: Post equal positive debit and credit totals; expected result Only balanced posted entry, one audit and no duplicate journal. Invalid state: Unbalanced/zero/both-side line or concurrent stale post; provide specific safe explanation, correction and no false commit.
+- history and correction: View scoped journal and create approved linked balanced correction; expected result Immutable original and separately traceable correction. Invalid state: Attempt edit posted journal or unrelated branch; provide specific safe explanation, correction and no false commit.
+Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D04 basic manual journals only, no general ledger/tax filing.
+
+## Reference acceptance gate
+Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.

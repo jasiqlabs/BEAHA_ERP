@@ -1,0 +1,19 @@
+# BE-11 — Customer Wallet / Store Credit: UI/UX design specification draft
+Version 0.1 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+
+## Screen and interaction inventory
+Customer wallet enquiry/balance; authorized credit add; credit/debit ledger and linked invoice; insufficient balance; future POS wallet full/partial/split use and eligible return credit.
+
+| Wallet | FR-026 | BE-11 | Wallet balance/enquiry, restricted credit addition, credit/debit transaction history, linked invoice, POS wallet use/full/partial/split and insufficient balance validation; Internal store credit; separate credit grant; no overdraft |
+
+## Visual and behavior contract
+Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell as direction only, not accepted reference. Desktop 1440×900, tablet 768×1024, phone 390×844 (also verify 360/320, 1024 and zoom). Desktop sidebar and responsive tables/detail/forms; tablet rail and touch, phone drawer/stacked fields and readable list cards; sticky critical action/total where appropriate; no missing action by viewport. Light default, Dark/System, consistent semantic status and paper-light printable docs where contracted. Real keyboard/scanner/camera/print path where applicable; visible focus, meaningful touch targets, accessible form labels and status; no fake logo or synthetic data in production. Role and active location evident; authorized menu only; preserve permitted draft fields on validation, scope switch requires reauthorization, no silent reassignment. Every distinct page/form/dialog/history/status and actual report/PDF variant needs accepted reference or explicitly approved pattern adaptation.
+
+## Primary user journeys and consequential states
+- authorized credit: Add positive store credit to eligible customer at allowed location; expected result One ledger entry and exact balance, no duplicate credit. Invalid state: Invalid amount, unauthorized credit, replay; provide specific safe explanation, correction and no false commit.
+- balance and history: Lookup wallet for permitted customer, view authorized history; expected result Only required balance or authorized scoped details. Invalid state: Cashier requests unrestricted ledger or other branch entry; provide specific safe explanation, correction and no false commit.
+- later sale/return consumption: Use partial/full wallet in sale and approved return credit; expected result One eligible debit only, rollback on failure, never negative. Invalid state: Two simultaneous debits exceed balance or failed bill; provide specific safe explanation, correction and no false commit.
+Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D04 internal credit only; no transfer, cash-out or external provider. Actual return credit authority BE-16.
+
+## Reference acceptance gate
+Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.

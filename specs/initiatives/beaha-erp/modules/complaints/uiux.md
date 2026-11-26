@@ -1,0 +1,19 @@
+# BE-19 — Complaints & Warranty: UI/UX design specification draft
+Version 0.1 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+
+## Screen and interaction inventory
+Complaint dashboard total/pending/resolved; list/search/filter branch/category/brand; create/edit customer/contact/address/product/brand/company/category/serial/IMEI, description; lookup permitted original device/customer/invoice; detail/history/resolution; pending/resolved.
+
+| Complaint | FR-011 | BE-19 | Dashboard; complaint list/search/filter; create/edit; lookup by serial/IMEI, customer/product/brand/company/category; complaint detail and resolution history/action; Pending/resolved; warranty and service; branch scope |
+
+## Visual and behavior contract
+Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell as direction only, not accepted reference. Desktop 1440×900, tablet 768×1024, phone 390×844 (also verify 360/320, 1024 and zoom). Desktop sidebar and responsive tables/detail/forms; tablet rail and touch, phone drawer/stacked fields and readable list cards; sticky critical action/total where appropriate; no missing action by viewport. Light default, Dark/System, consistent semantic status and paper-light printable docs where contracted. Real keyboard/scanner/camera/print path where applicable; visible focus, meaningful touch targets, accessible form labels and status; no fake logo or synthetic data in production. Role and active location evident; authorized menu only; preserve permitted draft fields on validation, scope switch requires reauthorization, no silent reassignment. Every distinct page/form/dialog/history/status and actual report/PDF variant needs accepted reference or explicitly approved pattern adaptation.
+
+## Primary user journeys and consequential states
+- register complaint: Search permitted serial/customer or enter agreed complaint details, save pending record; expected result Scoped pending complaint with actual history. Invalid state: Invalid linkage, other branch, missing description; provide specific safe explanation, correction and no false commit.
+- resolve complaint: Authorized service actor records resolution and confirms; expected result One resolution and accurate pending/resolved history. Invalid state: Unauthorized resolution, stale/repeated update; provide specific safe explanation, correction and no false commit.
+- dashboard/search/detail: Filter by branch/date/product/brand and view authorized record; expected result Counts reconcile with permitted list, no unrelated finance data. Invalid state: Forged cross-branch serial/invoice/details; provide specific safe explanation, correction and no false commit.
+Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. FR-011 and local FR-006 dashboard, no warranty contract engine.
+
+## Reference acceptance gate
+Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.

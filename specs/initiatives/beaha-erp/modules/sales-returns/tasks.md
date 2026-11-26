@@ -1,0 +1,44 @@
+# BE-16 — Draft stories and QA
+Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+
+## Draft task definitions
+### US-001 — eligible return and review
+Outcome: Only actual eligible return and lawful reviewed amounts.
+Requirements: FR-028, FR-034/035, applicable BR/NFR.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Lookup original sale, select full/partial eligible items/serial and reason/condition. No new scope.
+Acceptance: US-001-QA01 | Explicit sales-return/refund/credit actor; authorized accountant/viewer; authorized test fixture | Lookup original sale, select full/partial eligible items/serial and reason/condition | Valid operation or review with business-readable confirmed state | Only actual eligible return and lawful reviewed amounts | Desktop Web, Tablet Web, Mobile Web
+US-001-QA02 | Explicit sales-return/refund/credit actor; authorized accountant/viewer; invalid or conflicting test fixture | Wrong serial, other branch, excess quantity or unauthorized refund | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Only actual eligible return and lawful reviewed amounts | Desktop Web, Tablet Web, Mobile Web
+US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
+US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Wrong serial, other branch, excess quantity or unauthorized refund specifically tested.
+Dependencies: HLD hard prerequisites and exact approved designs.
+
+### US-002 — complete condition-based return
+Outcome: One return; available vs unavailable stock correctly, exact credit/refund record.
+Requirements: FR-028, FR-034/035, applicable BR/NFR.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Complete resalable and damaged examples with approved refund/credit. No new scope.
+Acceptance: US-002-QA01 | Explicit sales-return/refund/credit actor; authorized accountant/viewer; authorized test fixture | Complete resalable and damaged examples with approved refund/credit | Valid operation or review with business-readable confirmed state | One return; available vs unavailable stock correctly, exact credit/refund record | Desktop Web, Tablet Web, Mobile Web
+US-002-QA02 | Explicit sales-return/refund/credit actor; authorized accountant/viewer; invalid or conflicting test fixture | Concurrent cumulative overreturn, failed wallet or inventory effect | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One return; available vs unavailable stock correctly, exact credit/refund record | Desktop Web, Tablet Web, Mobile Web
+US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
+US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent cumulative overreturn, failed wallet or inventory effect specifically tested.
+Dependencies: US-001 and delivered prerequisite contracts.
+
+### US-003 — return history and retry
+Outcome: Original invoice unchanged, no duplicate stock/credit, scoped trace.
+Requirements: FR-028, FR-034/035, applicable BR/NFR.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. View original invoice link and generated return; repeat same key after unknown response. No new scope.
+Acceptance: US-003-QA01 | Explicit sales-return/refund/credit actor; authorized accountant/viewer; authorized test fixture | View original invoice link and generated return; repeat same key after unknown response | Valid operation or review with business-readable confirmed state | Original invoice unchanged, no duplicate stock/credit, scoped trace | Desktop Web, Tablet Web, Mobile Web
+US-003-QA02 | Explicit sales-return/refund/credit actor; authorized accountant/viewer; invalid or conflicting test fixture | Unauthorized history or duplicate serial return | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Original invoice unchanged, no duplicate stock/credit, scoped trace | Desktop Web, Tablet Web, Mobile Web
+US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
+US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized history or duplicate serial return specifically tested.
+Dependencies: US-002 and delivered prerequisite contracts.
+
+## Execution progress
+| Story | State | Evidence / next |
+| --- | --- | --- |
+| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |

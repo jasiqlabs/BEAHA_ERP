@@ -1,0 +1,19 @@
+# BE-17 — Purchase Returns: UI/UX design specification draft
+Version 0.1 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+
+## Screen and interaction inventory
+Purchase return list/history/detail; original purchase lookup; supplier/items/eligible qty/serial/reason; tax and amount/supplier refund-credit review; confirm return record; insufficient stock and duplicate.
+
+| Purchase return | FR-029 | BE-17 | Return list/history/detail, original purchase lookup, supplier/product/qty/serial/reason, tax/refund/credit review, confirmation; Full/partial eligible/available quantity cap, stock deduction; supplier refund/credit recorded |
+
+## Visual and behavior contract
+Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell as direction only, not accepted reference. Desktop 1440×900, tablet 768×1024, phone 390×844 (also verify 360/320, 1024 and zoom). Desktop sidebar and responsive tables/detail/forms; tablet rail and touch, phone drawer/stacked fields and readable list cards; sticky critical action/total where appropriate; no missing action by viewport. Light default, Dark/System, consistent semantic status and paper-light printable docs where contracted. Real keyboard/scanner/camera/print path where applicable; visible focus, meaningful touch targets, accessible form labels and status; no fake logo or synthetic data in production. Role and active location evident; authorized menu only; preserve permitted draft fields on validation, scope switch requires reauthorization, no silent reassignment. Every distinct page/form/dialog/history/status and actual report/PDF variant needs accepted reference or explicitly approved pattern adaptation.
+
+## Primary user journeys and consequential states
+- select eligible purchase return: Find original purchase and full/partial eligible qty/serial; expected result Only eligible available stock shown, no write. Invalid state: Wrong source, serial sold/transferred, other location or overreturn; provide specific safe explanation, correction and no false commit.
+- complete return: Confirm supplier return and approved refund/credit; expected result One exact deduction and supplier record, rollback on failure. Invalid state: Concurrent return/stock removal or invalid tax; provide specific safe explanation, correction and no false commit.
+- return history/replay: Inspect original purchase and return history, retry same key; expected result Scoped immutable source trace, no double deduction. Invalid state: Unauthorized access or duplicate return; provide specific safe explanation, correction and no false commit.
+Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D03/D04 real tax/credit rules pending before live posting; no external settlement integration.
+
+## Reference acceptance gate
+Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
