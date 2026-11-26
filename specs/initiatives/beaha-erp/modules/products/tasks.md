@@ -15,6 +15,7 @@ US-001-QA05 | Admin; code exists on another SKU | Save duplicate | Code already 
 US-001-QA06 | Admin; service selected | Mark serialized | Services do not use physical serial stock | Incompatible classification rejected | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Product has actual stock movement after BE-07 | Change base unit/serialization | Existing stock requires approved correction | No historical reinterpretation | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-001-QA07: DEFERRED_TO_OWNER inventory/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
+US-001-QA08 | Product admin; SKU uses barcode with leading zero and different item code | Save and search barcode | Correct SKU found; leading zero preserved | One canonical SKU; no numeric truncation | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate code/barcode or invalid service serialization specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -29,6 +30,8 @@ US-002-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-002-QA05 | Price admin; minimum exceeds sale rate | Save | Review minimum and selling price | No invalid policy | Desktop Web, Tablet Web, Mobile Web
 US-002-QA06 | Cashier view rates only | Request cost/edit API | Restricted access | Field/action guard | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Tax admin; required approved legal data missing | Enable classification | Tax setup incomplete | No fake rate/exemption | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Admin; product created without selling/minimum rate | Open catalog and request sale pricing | Price not configured; cannot bill this item | No fake zero price or active pricing rule | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Actor may edit selling price but lacks purchase-cost permission | Submit cost field with rate patch | Cost change denied | No unauthorized field change | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized price/cost or inconsistent minimum; missing tax facts specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 

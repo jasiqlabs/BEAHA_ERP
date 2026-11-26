@@ -349,7 +349,7 @@
         "module": "BE-05",
         "slug": "products",
         "stories": 3,
-        "qa": 20,
+        "qa": 23,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -372,6 +372,12 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "reviewer": "ChatGPT (GPT-6.2)",
           "remaining": "D04 configured tax activation exact facts and final DTO/consumer contract"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "cccfa6972a610f4e0391dd2808000a0cc031c510",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Read back exact owner contracts and re-review scope/constraints/receiving compatibility; no source approval."
         }
       },
       {
@@ -401,7 +407,7 @@
         "module": "BE-07",
         "slug": "inventory",
         "stories": 3,
-        "qa": 22,
+        "qa": 25,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -417,6 +423,12 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
           "remaining": "Exact SKU/transition/image contracts"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "cccfa6972a610f4e0391dd2808000a0cc031c510",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Read back exact owner contracts and re-review scope/constraints/receiving compatibility; no source approval."
         }
       },
       {
@@ -732,7 +744,7 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 543,
+    "qa_total": 549,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -755,7 +767,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 543,
+      "original_qa": 549,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 8,

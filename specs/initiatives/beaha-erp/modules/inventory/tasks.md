@@ -30,6 +30,7 @@ US-002-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-002-QA05 | Inventory contract test actor; isolated owner unit state seeded IN_TRANSIT | Invoke eligible outward command for this unit | No UI (owner contract test); safe item unavailable result | No stock movement; BE-09 later validates actual dispatched unit | BACKEND_ONLY (isolated inventory owner transition contract; real STN UI in BE-09)
 US-002-QA06 | Two operators; one available unit | Confirm both removals | One succeeds; other unavailable | Nonnegative balance; single unit transition | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Authorized operator; audit insertion fails | Confirm inward | Stock entry could not be saved | Unit, balance and movement all rollback | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Isolated inventory facade; nonserialized dispatch 5 then receive same full line 5 | Execute both owner legs and replay receipt | No UI; inspect exact transaction result | Source −5, transit 5 then 0, destination +5 once | BACKEND_ONLY (owner contract, actual STN integration at BE-09)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Two simultaneous last-unit removals or ineligible unit specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -44,6 +45,8 @@ US-003-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-003-QA05 | A-only operator; serial and private photo belong to B | Search IMEI and open detail/photo URL | No permitted result | Scope enforced on identifier and file | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Inventory QA; completed movements fixture | Reconcile balances and serial states | Eligible totals match stock history | No negative or double-counted transit | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Authorized stock viewer; BE-07 delivered and BE-13/19 absent | Open serial detail and catalog availability | Actual permitted stock counts and movement history; unavailable future invoice/complaint links not shown | BE-07 owns projection, no future import or foreign writes | Desktop Web, Tablet Web, Mobile Web
+US-003-QA08 | Two authorized product families have same serial text; distinct physical units | Search serial | Select correct product and unit; no automatic match | Scoped candidate set; no false unique unit | Desktop Web, Tablet Web, Mobile Web
+US-003-QA09 | Authorized photo editor; existing unit with image | Replace with valid staged image; try unrelated photo ref | New image only after save; unrelated photo denied | Bind once; previous reference retained protected | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged other-branch direct link/photo and unauthorized cost specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 
