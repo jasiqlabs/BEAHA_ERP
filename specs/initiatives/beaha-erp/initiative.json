@@ -6,14 +6,14 @@
   "authorized_branch": "feature/beaha-greenfield-planning-20261126",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "55128bf06756e157419854258239df033b709390",
-    "approved_pin_sha": "55128bf06756e157419854258239df033b709390",
-    "prior_observed_main_sha": "4f88a4c3b723788f4892d5b71981c8066ffa8e9f",
+    "observed_main_sha": "50c988d7a04aac84943336257d872c17a4476d15",
+    "approved_pin_sha": "50c988d7a04aac84943336257d872c17a4476d15",
+    "prior_observed_main_sha": "55128bf06756e157419854258239df033b709390",
     "status": "DESIGN_ONLY",
     "adoption_authority": "OWNER_DELEGATED_DESIGN",
-    "owner_direction": "Owner 26 November 2026: explicitly requested latest Harness main; requested starting HLD; then directed central main policy relaxation so delegated approvals are effective. Direct central update was authorized in the same conversation. Design-only adoption decision by ChatGPT (GPT-6.2), not independent review or human signature.",
+    "owner_direction": "Owner explicitly requested continuous improvement of shared Harness from this project, direct central main commits and compatible latest-main use for BEAHA and future products (26 November 2026). Scoped DESIGN_ONLY adoption by ChatGPT (GPT-6.2); no human signature or independent review.",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Compatibility review: new central root and unchanged jasiq-hld skill preserve exact PRD approval, modular-monolith default, product ownership, security/finance/stock/permission invariants, responsive Web only, approved references, actual evidence and no CI/merge/deploy. Prior central acceptance remains pending; new root explicitly permits bounded design-only adoption. No contradiction with approved PRD D10 once the scoped adoption decision is recorded; full adoption gate not cleared.",
+    "compatibility_review": "Compared final root, updated PRD/HLD/Planning skills and engineering/UI guidance against product AGENTS, exact approved PRD and HLD v0.2 draft. All new requirements already supported by HLD §2.1–2.3, §7.1, §9.1, §11.1–11.2 and current approved PRD D01–D09. No product stack, scope, approval schema or reference gate change. Seven central exact blobs read back; no runtime/fresh-chat or independent release proof. Existing D10 design-only disposition retained; full engineering adoption remains gated.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -21,10 +21,11 @@
       "dld",
       "uiux"
     ],
-    "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/e78941b3048cc07e9086e914d4ca41871d33005e",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/55128bf06756e157419854258239df033b709390/AGENTS.md",
+    "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/49edbbb1839398578d4eba696f5098d11f7478a8",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/50c988d7a04aac84943336257d872c17a4476d15/AGENTS.md",
     "limitations": "Full independent Harness release review, final regression, pilots and fresh-context acceptance not completed; no source development, independent closure, QA PASS, deployment or production release.",
-    "stop_or_rollback": "Stop affected work on incompatible newer pin, critical design blocker or missing authorization. Prior pin was BOOTSTRAP_ONLY; no automatic fallback to full adoption."
+    "stop_or_rollback": "Stop affected work if incompatible, authority absent or critical evidence missing. Prior compatible DESIGN_ONLY pin retained as historical rollback candidate only under explicit authorization; full adoption never inferred.",
+    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/e78941b3048cc07e9086e914d4ca41871d33005e"
   },
   "approval_policy": {
     "mode": "OWNER_DELEGATED_DESIGN",
@@ -139,6 +140,14 @@
       },
       "method": "SAME_AGENT_ARCHITECT_REVIEW_AND_READBACK",
       "limitations": "No source, actual import graph/runtime/scale tests, independent review or exact HLD approval."
+    },
+    "harness_compatibility_checkpoint": {
+      "reviewed_pin": "50c988d7a04aac84943336257d872c17a4476d15",
+      "authored_pin": "55128bf06756e157419854258239df033b709390",
+      "artifact_blob": "045c1b4f094e665fe66066e8bb10e9d8ad55ba43",
+      "status": "COMPATIBLE_DESIGN_ONLY",
+      "review": "Compared final root, updated PRD/HLD/Planning skills and engineering/UI guidance against product AGENTS, exact approved PRD and HLD v0.2 draft. All new requirements already supported by HLD §2.1–2.3, §7.1, §9.1, §11.1–11.2 and current approved PRD D01–D09. No product stack, scope, approval schema or reference gate change. Seven central exact blobs read back; no runtime/fresh-chat or independent release proof. Existing D10 design-only disposition retained; full engineering adoption remains gated.",
+      "approval_status": "REVIEWED_DRAFT_AWAITING_APPROVAL"
     }
   }
 }
