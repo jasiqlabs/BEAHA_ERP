@@ -439,7 +439,7 @@
         "module": "BE-08",
         "slug": "purchases",
         "stories": 3,
-        "qa": 20,
+        "qa": 22,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -455,13 +455,19 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
           "remaining": "Exact tax/DTO and inventory contracts"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "8fab1a79cee3c8b9536ea0086c097ebb998fc51f",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Exact schema/API/owner constraints and final review; no source approval."
         }
       },
       {
         "module": "BE-09",
         "slug": "stock-transfers",
         "stories": 3,
-        "qa": 22,
+        "qa": 24,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -477,13 +483,19 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
           "remaining": "Exact BE-07 compatible transitions and create/edit/list DTO"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "8fab1a79cee3c8b9536ea0086c097ebb998fc51f",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Exact schema/API/owner constraints and final review; no source approval."
         }
       },
       {
         "module": "BE-10",
         "slug": "discounts",
         "stories": 3,
-        "qa": 23,
+        "qa": 26,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -499,6 +511,12 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
           "remaining": "Exact policy combinations/rounding/DTO"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "8fab1a79cee3c8b9536ea0086c097ebb998fc51f",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Exact schema/API/owner constraints and final review; no source approval."
         }
       },
       {
@@ -748,7 +766,7 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 549,
+    "qa_total": 556,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -771,7 +789,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 549,
+      "original_qa": 556,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 10,

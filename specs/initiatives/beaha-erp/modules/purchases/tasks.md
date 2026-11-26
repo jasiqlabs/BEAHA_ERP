@@ -28,6 +28,7 @@ US-002-QA05 | Two requests same supplier invoice/legal scope | Complete concurre
 US-002-QA06 | Purchase actor; required legal registration missing | Complete | Configure required registration/tax | No posting | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Purchase actor; entered payment exceeds payable | Complete | Payment exceeds total | No inconsistent payment or stock | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Valid purchase; inventory insert rejects duplicate IMEI | Complete | Correct duplicate unit details | Purchase/payment/stock all rollback | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Purchase draft quoted with verified applicable tax policy; policy revision changes before completion | Confirm original quote | Review updated tax/total before posting | No stale policy posting or stock addition | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent duplicate supplier invoice or serial, missing lawful tax setup specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -41,6 +42,7 @@ US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Authorized actor; completed purchase | Attempt edit cost | Use permitted correction/return | Original facts immutable | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | A-only viewer; B purchase link | Open detail | Record unavailable | Scoped cost/document projection | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | Isolated delivered BE-01/02/05/07/08 prefix; BE-13 absent | Start application and complete eligible synthetic approved-config purchase | Purchase usable without POS | No future import/table/series dependency | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized cost/other-branch access or lost response retry specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 

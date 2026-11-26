@@ -30,6 +30,8 @@ US-002-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-002-QA05 | Receiving actor; item has two IMEIs | Scan both identifiers | Item already scanned; count one | Resolve same physical unit | Desktop Web, Tablet Web, Mobile Web
 US-002-QA06 | Destination actor; expected 10, received 9 | Confirm | Receive full matching quantity | No partial movement; remains transit | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Destination actor; unexpected serial | Confirm all lines | Scan expected serials | Whole receipt blocked | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Actual dispatched STN; destination-only receiver has no source stock permission | Receive exact full unit set; attempt general source stock query | Receipt permitted; unrelated source stock denied | One destination addition; no implicit source grant | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Actual nonserialized STN for 5 base units; dispatch then exact receive | Confirm and retry receipt | One completed STN, no second addition | Source −5, transit 5 then 0, destination +5 once | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Wrong/missing/extra serial or partial qty, forged destination specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
