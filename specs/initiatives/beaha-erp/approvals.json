@@ -9,8 +9,8 @@
       "approval_mode": "OWNER_DELEGATED",
       "delegation_source": "initiative.json:approval_policy",
       "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/8704daa5a0dbb4df84a47a88db2b3791132a4cd2",
-      "approved_at": "2026-11-26",
-      "note": "Product-local BRD baseline acceptance; exact timestamp unavailable, date only; owner statement recorded in initiative.json; commit is review evidence, not independent human approval proof. Conditional decisions remain pending.",
+      "approved_at": "2026-11-26T15:04:39Z",
+      "note": "Product-local BRD baseline acceptance; timestamp is observed approval-record commit time, not a human-signature timestamp. Owner statement recorded in initiative.json; commit is review evidence, not independent human approval proof. Conditional decisions remain pending.",
       "quality_review": {
         "status": "COMPLETE",
         "artifact_sha256": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd",
