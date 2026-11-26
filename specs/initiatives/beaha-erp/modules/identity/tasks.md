@@ -5,16 +5,13 @@ Harness 50c988d7a04aac84943336257d872c17a4476d15, DESIGN_ONLY. These are propose
 ## Draft task definitions
 
 ### US-001 — Initialize the shared foundation and first protected administrator
-Outcome: The authorized operator can initialize a clean installation and a protected administrator can access the safe BE-01 workspace without any future module.
+Outcome: The authorized operator can initialize a clean installation and provision the protected administrator without any future module. Protected sign-in and shell access are later same-module stories.
 Requirements: FR-001/003/004/034/035, D01/02, HLD §2/4/5, NFR-08/10/12/13/14/20.
-Scope: Once-only root workspace and HLD repository paths, API, PostgreSQL migrations, Knex, identity owner/public contracts, seed 12 templates and delivered actions, private configuration, typed errors/audit/diagnostics, secure one-time operator bootstrap → shared Web shell and UI I03/04/13 from accepted references → original QA trace. No future module schema, dashboard data or native app.
+Scope: Once-only root workspace and HLD repository paths, API, PostgreSQL migrations, Knex, identity owner/public contracts, seed 12 templates and delivered actions, private configuration, typed errors/audit/diagnostics, secure one-time operator bootstrap → shared Web shell technical scaffolding only (no authenticated UI claims until US-003) → original QA trace. No future module schema, dashboard data or native app.
 Acceptance: US-001-QA01 | authorized operator, fresh isolated PostgreSQL | run approved migration and setup, then inspect role registry | no browser action, successful setup result without exposing credentials | tables/constraints and exactly 12 templates, one protected active administrator, only BE-01 delivered actions | BACKEND_ONLY (operator and DB)
 US-001-QA02 | authorized operator, setup completed | rerun initial setup | no browser action, setup already completed message | no second protected account, no overwritten role/user or duplicate seed | BACKEND_ONLY (operator)
-US-001-QA03 | administrator with valid session; later modules entirely absent | open home | only delivered authorized user and role navigation, no false dashboard counts or future menu | valid session and actual delivered actions, no missing-table/registration error | Desktop Web, Tablet Web, Mobile Web
-US-001-QA04 | ordinary active user with no delivered operational rights | open home and direct unavailable operational route | no assigned operational access; contact administrator, no fake branch | scope-required request denied by server; no future tables/imports | Desktop Web, Tablet Web, Mobile Web
-US-001-QA05 | authorized developer, isolated bootstrap | attempt forbidden reverse/future module import and boot prefix | no user UI | allowed dependency passes, forbidden import detected, actual BE-01 boots with only own migrations | BACKEND_ONLY (architecture)
-US-001-QA06 | authorized admin performing a valid mutation with injected audit failure | save account or role | clear failure with safe next action, no success claim | transaction rolls back; no partial mutation, protected redacted diagnostic | Desktop Web, Tablet Web, Mobile Web
-Verification: Trace QA01–06 to bootstrap, schema, seed, guards, shell and exception/audit contracts; execute isolated PG constraints and boot; inspect real responsive shell against I03/04/13; execute fault injection, no future-owner imports, security review. NOT_RUN.
+US-001-QA03 | authorized developer, isolated bootstrap | attempt forbidden reverse/future module import and boot prefix | no user UI | allowed dependency passes, forbidden import detected, actual BE-01 boots with only own migrations | BACKEND_ONLY (architecture)
+Verification: Trace QA01–03 to bootstrap, schema, seed, guards and architecture contracts; execute isolated PG constraints and prefix boot; no future-owner imports, security review. Actual protected shell and account-write fault assertions belong to US-003/004 after authentication and account functionality delivered. NOT_RUN.
 Dependencies: None.
 
 ### US-002 — Sign in using a registered mobile number and verification code
@@ -48,7 +45,9 @@ US-003-QA03 | active user idle for 30 minutes or absolute session reaches 8 hour
 US-003-QA04 | active session | sign out, then Back/reload and direct protected request | logged-out view, cleared sensitive cached data | cookie cleared and server session revoked; subsequent request denied | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | active user with role access then rights removed | perform next action | menu/action removed or safe denied, stale data cleared | current policy checked, no write after revocation commits | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | active session, logout network timeout | sign out | local private UI cleared, status unconfirmed until safe reconciliation | no false confirmed server revoke; no secret exposed | Desktop Web, Tablet Web, Mobile Web
-US-003-QA07 | malicious cross-site authenticated mutation | send forged request without CSRF/origin | denied response | no mutation, session tokens not exposed | BACKEND_ONLY (direct security test)
+US-003-QA07 | administrator with valid session; later modules entirely absent | open home | only delivered authorized user and role navigation, no false dashboard counts or future menu | valid session and actual delivered actions, no missing-table/registration error | Desktop Web, Tablet Web, Mobile Web
+US-003-QA08 | ordinary active user with no delivered operational rights | open home and direct unavailable operational route | no assigned operational access; contact administrator, no fake branch | scope-required request denied by server; no future tables/imports | Desktop Web, Tablet Web, Mobile Web
+US-003-QA09 | malicious cross-site authenticated mutation | send forged request without CSRF/origin | denied response | no mutation, session tokens not exposed | BACKEND_ONLY (direct security test)
 Verification: Actual cookie, expiry, cross-site and authorization tests; same actor responsive theme and keyboard/focus inspection I03/04/13; real UI/API/cache review. NOT_RUN.
 Dependencies: US-002.
 
@@ -65,6 +64,7 @@ US-004-QA06 | two authorized edits of same user version | save first then stale 
 US-004-QA07 | admin, user create or edit response lost | check status and retry same logical submit | saved result if confirmed, otherwise accurate uncertainty | same idempotency key returns original outcome; no duplicate user/change | Desktop Web, Tablet Web, Mobile Web
 US-004-QA08 | delegated user admin with limited grant ceiling | attempt to assign higher rights or self-escalate | safe denied guidance | no overgrant, no protected role mutation | Desktop Web, Tablet Web, Mobile Web
 US-004-QA09 | authorized admin, existing account | open detail/history after edit | readable actor/time/change and current status, no technical IDs | entity-scoped audit projection, masked sensitive values | Desktop Web, Tablet Web, Mobile Web
+US-004-QA10 | authorized admin performing a valid account mutation with injected audit failure | save account | clear failure with safe next action, no success claim | transaction rolls back; no partial mutation, protected redacted diagnostic | Desktop Web, Tablet Web, Mobile Web
 Verification: Actual DB uniqueness/versions/idempotency and scoped API tests; actual list/detail/form/validation/unknown states I05–07/13 all viewports; no fake location/employee. NOT_RUN.
 Dependencies: US-001, US-003.
 
@@ -93,7 +93,7 @@ US-006-QA04 | admin, existing ordinary default | rename and change description/p
 US-006-QA05 | admin | create duplicate normalized role name | specific role-name error | unique constraint, no duplicate role | Desktop Web, Tablet Web, Mobile Web
 US-006-QA06 | authorized viewer, protected role | open protected detail and try edit/copy | read-only protected indicator, no edit/copy action | server rejects protected mutation/copy | Desktop Web, Tablet Web, Mobile Web
 US-006-QA07 | delegated actor | submit permission outside ceiling or future action key | denied or invalid selection message | no unauthorized/future action grant; audit only successful change | Desktop Web, Tablet Web, Mobile Web
-US-006-QA08 | user assigned view-only role with valid scope in applicable delivered feature | try edit/create via direct API | allowed view only, edit denied | distinct action guard prevents mutation | Desktop Web, Tablet Web, Mobile Web
+US-006-QA08 | user assigned view-only identity role (organization-level, no future scope required) | try edit/create via direct API | allowed view only, edit denied | distinct action guard prevents mutation | Desktop Web, Tablet Web, Mobile Web
 US-006-QA09 | authorized role editor with stale version | save after another edit | refresh/review conflict; valid fields preserved | stale update rejected, no overwrite or extra audit | Desktop Web, Tablet Web, Mobile Web
 Verification: Actual seeded registry and role constraints, grant ceiling, negative API and version tests; visual role list/detail/copy/editor on I09–11/13. Initial BE-01 view-only test uses identity feature only; later location-specific tests transferred by original requirement to BE-02 receiving owner. NOT_RUN.
 Dependencies: US-004.
@@ -125,3 +125,5 @@ Dependencies: US-006, US-005.
 | US-006 | BLOCKED | Draft only; actual role UI references incomplete and approvals pending. |
 | US-007 | BLOCKED | Draft only; same gates and upstream source absent. |
 All QA cases NOT_RUN. No execution status inflated; no exact immutable task-definition approval. Before finalizing, verify correct original requirement IDs, bind each applicable QA/client to actual approved reference bytes (REFERENCE_QA_V1), complete qualified independent DLD review, obtain exact approvals and mark ready only if actual prerequisites satisfied. No parallel tracker. 
+
+Draft re-review 26 November 2026: before approval, moved protected-home/no-access checks to US-003 and audit mutation rollback to US-004 so US-001 needs no undelivered same-module story. Draft-only QA numbering corrected before approval; 61 individual cases remain, no approved ID changed. No runtime execution.
