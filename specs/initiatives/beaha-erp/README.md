@@ -5,6 +5,7 @@ Status: BR_BASELINE_CAPTURED; PRD not started. Authorized branch: `feature/beaha
 ## Canonical sources
 - [BR](br.md) — verbatim requirements, including full Schedule A, platform and delivery/scope clauses; no commercial pricing/identifiers/signatures copied.
 - [BR addendum](br-addendum.md) — separate original owner OTP requirement.
+- [UX research](ux-research.md) — pre-PRD market and design evidence, proposals only, not approved design or new scope.
 - [Product engineering contract](../../../AGENTS.md).
 - [Project setup](../../../docs/PROJECT_SETUP.md).
 
