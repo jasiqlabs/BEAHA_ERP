@@ -16,4 +16,14 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D04 stacking/minimum price; actual promotion values configured by authorized admin, no promotion engine or fake consumption.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Initial product-owned responsive static atlas authored; rendered review and acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft reference checkpoint
+[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/discounts/uiux-assets/responsive-draft.svg`, SHA-256 `6dc8f402d24a3ecd1504a72c2e213c168f004ed1e40785cdcf957edb4397879d`. 6 distinct layout targets, 18 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
+
+- Panel 01: Discount directory
+- Panel 02: Discount rule
+- Panel 03: Coupon setup
+- Panel 04: Usage history
+- Panel 05: Coupon review in POS
+- Panel 06: Coupon blocked

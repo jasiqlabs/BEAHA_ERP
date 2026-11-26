@@ -16,4 +16,14 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D06 privacy/retention and actual camera/GPS/device tests pending before production. No biometric recognition or shift engine.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Initial product-owned responsive static atlas authored; rendered review and acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft reference checkpoint
+[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/attendance/uiux-assets/responsive-draft.svg`, SHA-256 `3ee05da9f6c087943afee5e5acfb6aa6e626afe61e2e8f76062e14ae6aced565`. 6 distinct layout targets, 18 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
+
+- Panel 01: Mark own attendance
+- Panel 02: My attendance history
+- Panel 03: Attendance dashboard
+- Panel 04: Workplace and roster
+- Panel 05: Attendance details
+- Panel 06: Location or image error

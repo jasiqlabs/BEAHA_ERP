@@ -85,3 +85,6 @@ Delivery lifecycle, atomic lawful POS posting, four-lender email DO, quote conve
 
 ## BE-17–21 specialist review checkpoint
 Purchase-return source/available eligibility, lead status/assignment, complaint resolution, balanced manual journal and owner-derived scoped reports reviewed and concrete corrections recorded in owning DLD drafts. All 21 modules now have design drafts and scoped specialist review coverage (BE-01 DLD exact delegated approval, others refined drafts). Draft QA total 509 individual rows. This is not final module acceptance: exact designs, actual reference inspection/approval and immutable QA-reference bindings remain required, followed by actual development and runtime evidence. No fabricated independence or execution.
+
+## BE-02–11 static visual draft checkpoint
+Actual responsive SVG sources added for ten modules, 63 layout targets and 189 viewport panels. SHA-256 and panel map in owning uiux.md. Synthetic fixtures only. Actual rendered inspection, full state review and approved QA-reference bindings pending; no visual acceptance claimed.

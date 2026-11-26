@@ -249,7 +249,14 @@
         "stories": 3,
         "qa": 21,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/locations/uiux-assets/responsive-draft.svg",
+          "sha256": "3643fc15e6ca1916087a027836614adbda9b26c9763e1e04d753ec0d291f24e7",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-03",
@@ -257,7 +264,14 @@
         "stories": 3,
         "qa": 18,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/employees/uiux-assets/responsive-draft.svg",
+          "sha256": "8ddb73f24acfb8746f51e1e8792cad4f5183a9ee32eda97daf67c626932626ea",
+          "targets": 5,
+          "panels": 15,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-04",
@@ -265,7 +279,14 @@
         "stories": 3,
         "qa": 20,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/attendance/uiux-assets/responsive-draft.svg",
+          "sha256": "3ee05da9f6c087943afee5e5acfb6aa6e626afe61e2e8f76062e14ae6aced565",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-05",
@@ -273,7 +294,14 @@
         "stories": 3,
         "qa": 20,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/products/uiux-assets/responsive-draft.svg",
+          "sha256": "c2a76736cad2b7acf08a6f9324a7affba3baec9c4738d99f25813403f2120e78",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-06",
@@ -281,7 +309,14 @@
         "stories": 3,
         "qa": 18,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/customers/uiux-assets/responsive-draft.svg",
+          "sha256": "656c8aa72031dd2f330572062f29168d2b812e60cad3f5b68b2e9d1970d16ffa",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-07",
@@ -289,7 +324,14 @@
         "stories": 3,
         "qa": 21,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/inventory/uiux-assets/responsive-draft.svg",
+          "sha256": "6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-08",
@@ -297,7 +339,14 @@
         "stories": 3,
         "qa": 20,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/purchases/uiux-assets/responsive-draft.svg",
+          "sha256": "6941449be0d9fdb2361481c40b912ad64ddecb5b769d87b15ec8f6315ccd749b",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-09",
@@ -305,7 +354,14 @@
         "stories": 3,
         "qa": 21,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/stock-transfers/uiux-assets/responsive-draft.svg",
+          "sha256": "87ede1d84de63b9f5ad252f476772808ffd51a8a8474a32e4ba643c0aba67106",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-10",
@@ -313,7 +369,14 @@
         "stories": 3,
         "qa": 20,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/discounts/uiux-assets/responsive-draft.svg",
+          "sha256": "6dc8f402d24a3ecd1504a72c2e213c168f004ed1e40785cdcf957edb4397879d",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-11",
@@ -321,7 +384,14 @@
         "stories": 3,
         "qa": 20,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/wallet/uiux-assets/responsive-draft.svg",
+          "sha256": "e6bc6bb03d9b43638c6db8a07e6a489b4af0a7e88f72ee87bc350bd7ce47bb91",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-12",
@@ -405,6 +475,11 @@
       }
     ],
     "note": "All 21 have product-owned module/DLD/UIUX/tasks drafts. BE02–21 first-pass proposed contracts and original QA drafts; exact detailed designs, actual visual assets, source-specific QA case split and final approvals still required. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 509
+    "qa_total": 509,
+    "visual_draft_additions": {
+      "modules": 10,
+      "layout_targets": 63,
+      "viewport_panels": 189
+    }
   }
 }
