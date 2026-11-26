@@ -399,7 +399,14 @@
         "stories": 3,
         "qa": 22,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/delivery/uiux-assets/responsive-draft.svg",
+          "sha256": "cb6912cad4122e8e602855a5897eedafd3eb5e2ab735a45560e299b8cdae2136",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-13",
@@ -407,7 +414,14 @@
         "stories": 3,
         "qa": 30,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/sales/uiux-assets/responsive-draft.svg",
+          "sha256": "f51f64612b117238a285051020a9c88fc25df32e781785354c8a831665ba1355",
+          "targets": 9,
+          "panels": 27,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-14",
@@ -415,7 +429,14 @@
         "stories": 3,
         "qa": 32,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/finance-do/uiux-assets/responsive-draft.svg",
+          "sha256": "c350be79569ea3f18a405350bee96f77a8296f1607208f1692ccf8dbd10f10e8",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-15",
@@ -423,7 +444,14 @@
         "stories": 3,
         "qa": 19,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/estimates/uiux-assets/responsive-draft.svg",
+          "sha256": "8927a36a67deff350fb4e0ee66f5d6622aa9791ffb32b237e92a113f84224667",
+          "targets": 5,
+          "panels": 15,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-16",
@@ -431,7 +459,14 @@
         "stories": 3,
         "qa": 22,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/sales-returns/uiux-assets/responsive-draft.svg",
+          "sha256": "431f800e6ed4be83b3844a65f850d9274ef68ad652d5cab9d5f81caa7b138b43",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-17",
@@ -439,7 +474,14 @@
         "stories": 3,
         "qa": 22,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/purchase-returns/uiux-assets/responsive-draft.svg",
+          "sha256": "572817495841c85c4d6bdb60bee8d96dac1a1249713335d2fb1acccd0012e1a4",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-18",
@@ -447,7 +489,14 @@
         "stories": 3,
         "qa": 22,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/leads/uiux-assets/responsive-draft.svg",
+          "sha256": "1ab3633767bd3135db160dfb4db859c47b52723276dce49dc331f26c1a1432cd",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-19",
@@ -455,7 +504,14 @@
         "stories": 3,
         "qa": 22,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/complaints/uiux-assets/responsive-draft.svg",
+          "sha256": "640fdc8b8a62a9015dc673e865ac4cd86a377d4a8850b67458d1781ca9a59eaa",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-20",
@@ -463,7 +519,14 @@
         "stories": 3,
         "qa": 24,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/journals/uiux-assets/responsive-draft.svg",
+          "sha256": "d9e8aebc17ab9221179d9631a445d28465395919e6f52063060827b3224ac421",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       },
       {
         "module": "BE-21",
@@ -471,15 +534,23 @@
         "stories": 3,
         "qa": 34,
         "risk": "QUERY",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/reporting/uiux-assets/responsive-draft.svg",
+          "sha256": "8d7a67de0ad51473b6416f2d8a2cb80c01fa3a9f85ba75917b3468397f1f8204",
+          "targets": 8,
+          "panels": 24,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        }
       }
     ],
-    "note": "All 21 have product-owned module/DLD/UIUX/tasks drafts. BE02–21 first-pass proposed contracts and original QA drafts; exact detailed designs, actual visual assets, source-specific QA case split and final approvals still required. No delivered source or runtime proof. Independent source closure retained.",
+    "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
     "qa_total": 509,
     "visual_draft_additions": {
-      "modules": 10,
-      "layout_targets": 63,
-      "viewport_panels": 189
-    }
+      "modules": 20,
+      "layout_targets": 130,
+      "viewport_panels": 390
+    },
+    "visual_reference_status": "ALL_21_HAVE_DRAFT_ASSETS_ACTUAL_RENDER_AND_ACCEPTANCE_PENDING"
   }
 }

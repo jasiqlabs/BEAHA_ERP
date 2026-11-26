@@ -16,4 +16,19 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D08 client-configured delivery types; no courier/fleet integration. Independent manual booking before BE-13.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft visual assets — source inventory (not acceptance)
+- `uiux-assets/responsive-draft.svg` — SHA-256 `cb6912cad4122e8e602855a5897eedafd3eb5e2ab735a45560e299b8cdae2136`; 7 targets, 21 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+
+| Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
+|---|---:|---|---:|
+| Delivery dashboard | 1 | 24 / 1488 / 2280 | 36 |
+| Booking directory | 2 | 24 / 1488 / 2280 | 1108 |
+| Create or edit booking | 3 | 24 / 1488 / 2280 | 2180 |
+| Delivery type settings | 4 | 24 / 1488 / 2280 | 3252 |
+| Booking detail and history | 5 | 24 / 1488 / 2280 | 4324 |
+| Delivery confirmation | 6 | 24 / 1488 / 2280 | 5396 |
+| Invalid status or scope | 7 | 24 / 1488 / 2280 | 6468 |
+
+All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.

@@ -16,4 +16,19 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D05: actual samples/formulas/mailbox access/recipient all four mandatory. HLD §7.1 all ten agreement steps/nine terms retained; screenshot workflow only (not official branding or direct API). This module DLD cannot finalize sample-dependent parser or calculation before actual evidence.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft visual assets — source inventory (not acceptance)
+- `uiux-assets/responsive-draft.svg` — SHA-256 `c350be79569ea3f18a405350bee96f77a8296f1607208f1692ccf8dbd10f10e8`; 7 targets, 21 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+
+| Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
+|---|---:|---|---:|
+| Lender configuration | 1 | 24 / 1488 / 2280 | 36 |
+| Finance payment and DO lookup | 2 | 24 / 1488 / 2280 | 1108 |
+| Retrieved finance review | 3 | 24 / 1488 / 2280 | 2180 |
+| Finance completion | 4 | 24 / 1488 / 2280 | 3252 |
+| Finance transactions | 5 | 24 / 1488 / 2280 | 4324 |
+| Invoice email result | 6 | 24 / 1488 / 2280 | 5396 |
+| DO not found or ambiguous | 7 | 24 / 1488 / 2280 | 6468 |
+
+All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.

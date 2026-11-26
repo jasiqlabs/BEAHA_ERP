@@ -16,4 +16,17 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D04 document/CA sample gates where applicable; BE-13 sole sales authority.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft visual assets — source inventory (not acceptance)
+- `uiux-assets/responsive-draft.svg` — SHA-256 `8927a36a67deff350fb4e0ee66f5d6622aa9791ffb32b237e92a113f84224667`; 5 targets, 15 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+
+| Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
+|---|---:|---|---:|
+| Estimate directory | 1 | 24 / 1488 / 2280 | 36 |
+| Create or edit estimate | 2 | 24 / 1488 / 2280 | 1108 |
+| Estimate print preview | 3 | 24 / 1488 / 2280 | 2180 |
+| Convert to invoice | 4 | 24 / 1488 / 2280 | 3252 |
+| Stale or converted estimate | 5 | 24 / 1488 / 2280 | 4324 |
+
+All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.

@@ -19,4 +19,21 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D04 real tax/CA, invoice/receipt sample gates before production; BE-14 later Finance DO. BR-002/003/005. Define exact global lock order and tax fixture in final DLD; no new accounting/gateway.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft visual assets — source inventory (not acceptance)
+- `uiux-assets/responsive-draft.svg` — SHA-256 `f51f64612b117238a285051020a9c88fc25df32e781785354c8a831665ba1355`; 9 targets, 27 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+
+| Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
+|---|---:|---|---:|
+| POS workspace | 1 | 24 / 1488 / 2280 | 36 |
+| Serial and customer selection | 2 | 24 / 1488 / 2280 | 1108 |
+| Quote review | 3 | 24 / 1488 / 2280 | 2180 |
+| Tax and series setup | 4 | 24 / 1488 / 2280 | 3252 |
+| Split and partial payment | 5 | 24 / 1488 / 2280 | 4324 |
+| Sale completion review | 6 | 24 / 1488 / 2280 | 5396 |
+| Sales history | 7 | 24 / 1488 / 2280 | 6468 |
+| Invoice and receipt preview | 8 | 24 / 1488 / 2280 | 7540 |
+| Price or tax blocked | 9 | 24 / 1488 / 2280 | 8612 |
+
+All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.

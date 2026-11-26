@@ -16,4 +16,18 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D03/D04 real tax/credit rules pending before live posting; no external settlement integration.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft visual assets — source inventory (not acceptance)
+- `uiux-assets/responsive-draft.svg` — SHA-256 `572817495841c85c4d6bdb60bee8d96dac1a1249713335d2fb1acccd0012e1a4`; 6 targets, 18 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+
+| Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
+|---|---:|---|---:|
+| Purchase return directory | 1 | 24 / 1488 / 2280 | 36 |
+| Find original purchase | 2 | 24 / 1488 / 2280 | 1108 |
+| Select goods and quantity | 3 | 24 / 1488 / 2280 | 2180 |
+| Supplier credit review | 4 | 24 / 1488 / 2280 | 3252 |
+| Purchase return record | 5 | 24 / 1488 / 2280 | 4324 |
+| Unavailable or excessive quantity | 6 | 24 / 1488 / 2280 | 5396 |
+
+All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.

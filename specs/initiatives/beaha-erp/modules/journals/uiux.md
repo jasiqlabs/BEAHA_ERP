@@ -16,4 +16,19 @@ Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell
 Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D04 basic manual journals only, no general ledger/tax filing.
 
 ## Reference acceptance gate
-Actual high-fidelity visual assets not yet authored/accepted for this module. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft visual assets — source inventory (not acceptance)
+- `uiux-assets/responsive-draft.svg` — SHA-256 `d9e8aebc17ab9221179d9631a445d28465395919e6f52063060827b3224ac421`; 7 targets, 21 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+
+| Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
+|---|---:|---|---:|
+| Basic accounts | 1 | 24 / 1488 / 2280 | 36 |
+| Account setup | 2 | 24 / 1488 / 2280 | 1108 |
+| Journal entry | 3 | 24 / 1488 / 2280 | 2180 |
+| Debit and credit lines | 4 | 24 / 1488 / 2280 | 3252 |
+| Posting confirmation | 5 | 24 / 1488 / 2280 | 4324 |
+| Journal history and correction | 6 | 24 / 1488 / 2280 | 5396 |
+| Unbalanced journal | 7 | 24 / 1488 / 2280 | 6468 |
+
+All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.
