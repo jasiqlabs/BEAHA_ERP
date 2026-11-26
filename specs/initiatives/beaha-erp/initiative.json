@@ -575,7 +575,7 @@
         "module": "BE-13",
         "slug": "sales",
         "stories": 3,
-        "qa": 30,
+        "qa": 33,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -591,13 +591,19 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "69f603a08adf4de09608b916004739592d72f5cc",
           "remaining": "Legal configuration and exact preceding owner contracts"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "1b3c916756d1c5475331ba6d989d51208f211b4e",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Final exact ordinary POS design re-review and digest"
         }
       },
       {
         "module": "BE-14",
         "slug": "finance-do",
         "stories": 3,
-        "qa": 32,
+        "qa": 34,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -613,6 +619,12 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "69f603a08adf4de09608b916004739592d72f5cc",
           "remaining": "Actual approved lender samples/formula/mailbox/recipient and BE-13 contract"
+        },
+        "dld_alignment_round": {
+          "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+          "base": "1b3c916756d1c5475331ba6d989d51208f211b4e",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Four approved actual lender samples, formulas, mailbox/sender, recipient/transport and exact finance receipt contribution"
         }
       },
       {
@@ -772,7 +784,7 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 557,
+    "qa_total": 562,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -795,7 +807,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 557,
+      "original_qa": 562,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 13,

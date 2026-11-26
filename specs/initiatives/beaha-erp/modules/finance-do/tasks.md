@@ -37,6 +37,7 @@ US-002-QA06 | Cashier; cart or customer changed after DO review | Complete | Rev
 US-002-QA07 | Two cashiers; same lender and DO | Complete concurrently | One committed; DO already used for other | Unique lender+DO in sale transaction | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Finance sale participant or receipt insert fails | Complete | Bill not saved | No partial sale/DO/receipt/stock | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Cashier; lost response after commit | Retry original sale key | Original invoice and separate receipts | No duplicate invoice/DO | Desktop Web, Tablet Web, Mobile Web
+US-002-QA10 | Lender sample matched but approved calculation strategy not configured | Review and try complete | Finance setup incomplete; ordinary payment options remain | No finance contribution, DO use, sale or receipts from unsupported rule | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Mismatched cart, missing rule, same DO concurrent bill or failed posting specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -53,6 +54,7 @@ US-003-QA06 | Email provider confirmed not sent | Retry bounded job | Pending/fa
 US-003-QA07 | Email provider acknowledgment unknown | Process intent | Email outcome unknown; review | No blind duplicate send | Desktop Web, Tablet Web, Mobile Web
 US-003-QA08 | Recipient configuration revoked before send | Process intent | Recipient configuration requires review | No unauthorized send | Desktop Web, Tablet Web, Mobile Web
 US-003-QA09 | Authorized finance viewer vs wrong branch | Open DO details/receipts/email status | Only permitted records and fields | No mailbox body or PII leakage | Desktop Web, Tablet Web, Mobile Web
+US-003-QA10 | Finance bill committed; configured recipient changed after review and before send | Execute email intent | Send blocked pending authorized recipient review | No delivery to unverified address; no sale repost | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Confirmed failure, unknown acknowledgement, restart or duplicate retry specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 
