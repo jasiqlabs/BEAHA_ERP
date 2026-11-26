@@ -1,6 +1,6 @@
 # BEAHA ERP — Greenfield initiative
 
-Status: BRD_DELEGATED_APPROVED; PRD v1.0 DELEGATED_APPROVED; HLD READY — DESIGN_ONLY adoption; original BR verified. Authorized branch: `feature/beaha-greenfield-planning-20261126`. Original agreement: BEAHA_Software_Development_Deal_Agreement_Final.docx (25 November 2026), SHA-256 `70fd0b73de072a07db8ca9e9d1f6dd8ae40af90f912849f391b82a75e91039fa`, preserved in Project. Client signature/commencement not independently verified.
+Status: BRD_DELEGATED_APPROVED; PRD v1.0 DELEGATED_APPROVED; HLD REVIEWED_DRAFT — awaiting exact approval; original BR verified. Authorized branch: `feature/beaha-greenfield-planning-20261126`. Original agreement: BEAHA_Software_Development_Deal_Agreement_Final.docx (25 November 2026), SHA-256 `70fd0b73de072a07db8ca9e9d1f6dd8ae40af90f912849f391b82a75e91039fa`, preserved in Project. Client signature/commencement not independently verified.
 
 ## Canonical sources
 - [Consolidated BRD](brd.md) — normative BR baseline plus owner product requirements, role/location model, complete screen inventory and UX quality; baseline accepted under express owner delegation; conditional defaults remain pending.
@@ -21,7 +21,7 @@ Source DOCX inspected directly with python-docx; normalized text in original ord
 | BR capture | Verified transcription |
 | Consolidated BRD | DELEGATED_APPROVED baseline; conditional decisions remain open |
 | PRD | DELEGATED_APPROVED v1.0; exact hash-bound approval; client configuration dependencies retained |
-| HLD | READY — exact PRD approved and D10 cleared for design-only adoption |
+| HLD | REVIEWED_DRAFT — HLD authored, reviewed, exact approval pending |
 | Module planning / applicable DLD / UIUX | Not started; requires approved HLD |
 | User stories / QA | Not started; requires planning and applicable design approval |
 | Development / independent QA / release | Not authorized |
@@ -45,3 +45,6 @@ Explicit owner direction: questions sent to client; resolve internally manageabl
 
 ## Design-only Harness adoption — 26 November 2026
 Owner explicitly authorized latest-main use, HLD and central approval-policy amendment. New main exact pin 55128bf06756e157419854258239df033b709390 permits scoped owner-delegated DESIGN_ONLY adoption. Prior observed main 4f88a4c3b723788f4892d5b71981c8066ffa8e9f was BOOTSTRAP_ONLY. Reviewed actual current root, unchanged HLD skill, product AGENTS.md and exact approved PRD blob 8248df38d82c4f5f8e8e3fa4d692e13f02f21c64; product security/financial/stock/UI and approval constraints preserved. D10 cleared for PRD/HLD/Planning/conditional DLD/UIUX only, with normal stage approvals and actual reference requirements. Approved PRD and approvals.json unchanged. Full independent release/regression/pilot/fresh-chat evidence remains pending, no source development, QA PASS, merge or deploy. Stop on incompatible pin, absent authority or critical blocker; no global migration. Actual authority and compatibility evidence recorded in initiative.json and AGENTS.md. Review is same-agent, not independent. HLD next, not yet authored. Historical blocker statements above are superseded only for design scope.
+
+## HLD solution architecture — 26 November 2026
+Canonical [hld.md](hld.md) authored from exact approved PRD with pinned central HLD skill and engineering/database/UI/background standards. HLD reviewed draft commit 8bdd06d70436305e31edf865948cea32d7ba59bc, blob 4fa2ac53911f1e66454bb0ce8e02c2cfe277532e. One modular monolith, React/TypeScript/Vite, Node.js/NestJS, PostgreSQL 17 and explicit transaction-aware owner facades; private files and one simple client-cloud deployment, no speculative distributed infrastructure. D01–D09 product decisions retained. Review fixes centralized shared legal/tax authority, location-scope prerequisites and future-owner account/finance integration directions. Deterministic read-back confirms 21 distinct business owners, 33/33 unique primary FR mappings, two shared FRs, 23/23 NFRs, 8 BRs, 9 regulatory areas, 29 inherited UX groups, 70 direct dependency edges, zero future-owner edges. Actual Harness main and PRD/approval records unchanged. No separately invoked independent reviewer, actual source/runtime/provider/DB/visual test, or deployment; RESOLVER_NOT_RUN. HLD is REVIEWED_DRAFT awaiting exact approval before Planning; full engineering adoption separately gated. No module stories, detailed contracts, code or main merge performed.
