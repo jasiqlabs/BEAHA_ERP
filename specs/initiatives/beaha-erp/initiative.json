@@ -387,6 +387,13 @@
           "targets": 7,
           "panels": 21,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact SKU/transition/image contracts"
         }
       },
       {
@@ -402,6 +409,13 @@
           "targets": 7,
           "panels": 21,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact tax/DTO and inventory contracts"
         }
       },
       {
@@ -417,6 +431,13 @@
           "targets": 6,
           "panels": 18,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact BE-07 compatible transitions and create/edit/list DTO"
         }
       },
       {
@@ -432,6 +453,13 @@
           "targets": 6,
           "panels": 18,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact policy combinations/rounding/DTO"
         }
       },
       {
@@ -447,6 +475,13 @@
           "targets": 6,
           "panels": 18,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Re-review exact design/digest"
         }
       },
       {
