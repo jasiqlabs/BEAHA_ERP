@@ -85,8 +85,8 @@
   "hld_review": {
     "status": "REVIEWED_DRAFT",
     "artifact": "hld.md",
-    "commit": "f34f807ca7ec92c1b1cf77667ddde50f5c4aed12",
-    "blob": "e338b93164d4ac1a456c7b0f6f86be79ebcc6ab8",
+    "commit": "d03fc11894f8056e6cd989ab4e59c28da59fafba",
+    "blob": "045c1b4f094e665fe66066e8bb10e9d8ad55ba43",
     "prd_sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
     "harness_pin": "55128bf06756e157419854258239df033b709390",
     "reviewer": "ChatGPT (GPT-6.2)",
@@ -111,6 +111,34 @@
       "scope": "Four named lenders; no direct portal/API scraping or live verification",
       "review": "SAME_AGENT_ARCHITECT_READBACK",
       "actualIntegration": "NOT_RUN"
+    },
+    "repository_and_scalability_review": {
+      "status": "REVIEWED_DRAFT",
+      "version": "0.2",
+      "repository": "Single npm workspace, one release, 21 matching business paths, explicit exported owner boundaries and executable verification planned",
+      "scalability": "Measured optimize/vertical/replicated-monolith progression; later service extraction by separate approved initiative; preserve ACID invariants",
+      "coverage": "Exact 29 BRD/PRD screen-family crosswalk, all minimum page/state details retained, existing module/DLD/UIUX/tasks handoff",
+      "checks": {
+        "revision": "d03fc11894f8056e6cd989ab4e59c28da59fafba",
+        "blob": "045c1b4f094e665fe66066e8bb10e9d8ad55ba43",
+        "modules": 21,
+        "repoSlugs": 21,
+        "uniqueSlugs": 21,
+        "primaryFR": 33,
+        "uniqueFR": 33,
+        "missingFR": [],
+        "edges": 70,
+        "futureEdges": [],
+        "NFR": 23,
+        "screenFamilies": 29,
+        "exactCrosswalk": true,
+        "BRDunchanged": true,
+        "PRDunchanged": true,
+        "approvalsUnchanged": true,
+        "harnessUnchanged": true
+      },
+      "method": "SAME_AGENT_ARCHITECT_REVIEW_AND_READBACK",
+      "limitations": "No source, actual import graph/runtime/scale tests, independent review or exact HLD approval."
     }
   }
 }
