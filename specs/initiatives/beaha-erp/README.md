@@ -20,7 +20,7 @@ Source DOCX inspected directly with python-docx; normalized text in original ord
 | --- | --- |
 | BR capture | Verified transcription |
 | Consolidated BRD | DELEGATED_APPROVED baseline; conditional decisions remain open |
-| PRD | IN_REVIEW / BLOCKED_DECISION; first draft committed |
+| PRD | IN_REVIEW / BLOCKED_DECISION; ERP analyst re-review and corrections completed |
 | HLD | Not started; requires approved PRD |
 | Module planning / applicable DLD / UIUX | Not started; requires approved HLD |
 | User stories / QA | Not started; requires planning and applicable design approval |
@@ -33,3 +33,6 @@ Reopened original DOCX and independently of prior chat recomputed its file SHA-2
 
 ## PRD and delegated BRD checkpoint — 26 November 2026
 Owner explicitly delegated BRD acceptance and authorized first PRD in current conversation. Recorded exact BRD SHA-256 918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd, accepted revision 8704daa5a0dbb4df84a47a88db2b3791132a4cd2, approval metadata in initiative.json/approvals.json. No client signature or independent review claimed. Latest Harness main 4f88a4c3b723788f4892d5b71981c8066ffa8e9f, root and jasiq-prd skill read. Bootstrap first PRD only; pending central independent review/regression evidence retained. PRD authored and reviewed in same-agent expert passes; correction/re-read-back: 35 FR, 8 business rules, 23 NFRs plus 4 error requirements, 9 statutory areas, 10 decision groups, 29 BRD screen inventory groups referenced. PRD blob 67b1ef3374063d930064c7a4053f13bdde47bb4c, latest PRD commit 1b3bb950c58a7242b0369b0f4bb7c2de4cb0df4f. Original BR unchanged. Proposed performance/capacity/availability/recovery values not approved SLA or executed tests. Regulatory sources checked; client CA/legal applicability pending. No independent agent invocation; resolver NOT_RUN, runtime/benchmark/visual QA NOT_RUN. PRD remains IN_REVIEW/BLOCKED_DECISION; HLD and implementation not authorized. Next resolve decisions D01–D10, record exact PRD review and approval, then HLD.
+
+## ERP product-analyst re-review — 26 November 2026
+Re-read authenticated BR, BRD, OTP addendum, PRD, latest Harness main root and PRD skill. Rechecked 148 original Schedule A bullets by section, ten DO steps, nine DO terms and four lenders; clarified record-management actions, brand management, operational coverage, lawful invoice numbering scope, Finance DO terms and commercial support/confidentiality requirements in the same PRD. Proposed 21 functional business owners in PRD §9.1; deterministic read-back check confirms 21 distinct module IDs and exactly one primary owner for each FR-001–033, FR-034/035 and all NFRs shared. This is a business ownership recommendation, not approved HLD, implementation order or technical decomposition; minimal bootstrap not counted. PRD revision 5a72536da74d8b8c7ec16f2463c809fe2d3e4afa, blob 3748c4be8c739454f8449070c7e0085984e2e889. Original BR and approved BRD unchanged. Same-agent expert review only, not independent assurance. Decisions D01–D10 and exact PRD approval remain pending; HLD, final module planning and implementation not started.
