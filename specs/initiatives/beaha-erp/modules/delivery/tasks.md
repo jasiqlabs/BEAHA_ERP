@@ -11,6 +11,10 @@ Acceptance: US-001-QA01 | Delivery Executive; Branch Manager; authorized booking
 US-001-QA02 | Delivery Executive; Branch Manager; authorized booking admin; invalid or conflicting test fixture | Invalid date/type or unauthorized location/file | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Unique booking and actual pending history | Desktop Web, Tablet Web, Mobile Web
 US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-001-QA05 | Booking admin; inactive delivery type | Create booking with that type | Select active delivery type | No invalid booking | Desktop Web, Tablet Web, Mobile Web
+US-001-QA06 | Booking admin; missing delivery address or required date | Save | Field-specific correction | No incomplete booking | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Branch A operator; branch B private photo ref | Attach photo | Attachment unavailable | No cross-branch file use | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Authorized uploader; invalid or oversized file | Attach | Choose supported image | Invalid file rejected before posting | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid date/type or unauthorized location/file specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -22,6 +26,9 @@ Acceptance: US-002-QA01 | Delivery Executive; Branch Manager; authorized booking
 US-002-QA02 | Delivery Executive; Branch Manager; authorized booking admin; invalid or conflicting test fixture | Skip dispatch, replay or unauthorized action | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One transition per state, accurate history and counts | Desktop Web, Tablet Web, Mobile Web
 US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-002-QA05 | Delivery actor; pending booking | Mark delivered without dispatch | Dispatch first | No skipped state | Desktop Web, Tablet Web, Mobile Web
+US-002-QA06 | Two actors with same pending version | Dispatch simultaneously | One confirmed; refresh other | Single transition and audit | Desktop Web, Tablet Web, Mobile Web
+US-002-QA07 | Delivery actor; dispatch response lost | Replay same key | Original dispatch result | No duplicate history | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Skip dispatch, replay or unauthorized action specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -33,6 +40,9 @@ Acceptance: US-003-QA01 | Delivery Executive; Branch Manager; authorized booking
 US-003-QA02 | Delivery Executive; Branch Manager; authorized booking admin; invalid or conflicting test fixture | Unrelated branch or retry same sale | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Scoped reconciled totals and exactly one linked booking, no fake booking | Desktop Web, Tablet Web, Mobile Web
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-003-QA05 | Manager; A-only grant | Filter B dashboard | No permitted records | Counts and lists same scope | Desktop Web, Tablet Web, Mobile Web
+US-003-QA06 | Cashier; sale with no delivery | Complete sale | Sale confirmed; no delivery booking | No unintended booking | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | Cashier; eligible delivery sale retried | Complete same logical sale | Original sale/booking | Exactly one linked booking | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unrelated branch or retry same sale specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 

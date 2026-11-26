@@ -79,3 +79,6 @@ Concrete scope, employee identity, attendance/geofence, SKU/pricing/tax and cust
 
 ## BE-07–11 specialist review checkpoint
 Concrete serialized identity, atomic purchase, full STN receipt, discount limit and wallet balance corrections recorded in owning DLD drafts; individual QA expanded, total 380 draft rows. Same-agent review; exact DLD/UIUX/Planning acceptance and actual tests pending. Continue next module.
+
+## BE-12–16 specialist review checkpoint
+Delivery lifecycle, atomic lawful POS posting, four-lender email DO, quote conversion and condition-based sales return corrections added to owning DLD drafts; individual QA expanded, total 445 draft rows. Same-agent design review; exact DLD/UIUX/Planning approvals and actual tests pending. Finance samples/configuration remain gated only for affected integration. Continue next module.
