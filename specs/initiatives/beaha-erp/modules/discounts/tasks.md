@@ -34,6 +34,7 @@ US-002-QA08 | Authorized developer; isolated discount evaluator; synthetic appro
 US-002-QA09 | Isolated evaluator; remaining eligible amounts 9000 and 5000 paise; bill discount 1000 | Allocate proportionally | No UI; exact allocations 643 and 357 paise | Sum equals 1000, stable deterministic remainder | BACKEND_ONLY (pure calculation contract)
 US-002-QA10 | Isolated evaluator; actor has apply action but role not in rule eligibility | Evaluate selected rule | No UI; typed ineligible | No discount or use | BACKEND_ONLY (actual cashier integration at BE-13)
 US-002-QA11 | Isolated evaluator; item rule selected, coupon links a different item rule on same line | Evaluate without explicit replacement review | No UI; typed incompatible selection | No same-layer silent stacking | BACKEND_ONLY (actual cashier integration at BE-13)
+US-002-QA12 | Isolated evaluator; same SKU and price, fixed 100 paise per base unit; quantity 2 as one line vs two equivalent lines | Quote both | No UI; both total discounts 200 paise | Grouped calculation prevents row-splitting inflation; minimum remains enforced | BACKEND_ONLY (pure calculation contract)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Expired, inactive or incompatible coupon/minimum specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 

@@ -495,7 +495,7 @@
         "module": "BE-10",
         "slug": "discounts",
         "stories": 3,
-        "qa": 26,
+        "qa": 27,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -766,7 +766,7 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 556,
+    "qa_total": 557,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -789,7 +789,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 556,
+      "original_qa": 557,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 10,
