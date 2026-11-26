@@ -69,6 +69,28 @@
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/870c5b1e4e930758fc285216a251db475d044d92",
         "note": "Initial architecture review, Finance DO clarification, repository/scalability/UX review, final approval review. Zero remaining actionable HLD design findings identified; actual client inputs, mandatory detailed design, independent review and executed QA remain pending."
       }
+    },
+    "dld/identity": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/identity/dld.md",
+      "sha256": "120675d58f21aff5c63a17a764933f7097258422697dca23784718ac576178b7",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/cf0fb47efc07022cf72ff98ab5aa8beb5f272f4f",
+      "approved_at": "2026-11-26T16:43:43Z",
+      "note": "Critical design-only review under explicit delegation and new Harness; no independent source/runtime/release proof or UIUX approval.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "120675d58f21aff5c63a17a764933f7097258422697dca23784718ac576178b7",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/cf0fb47efc07022cf72ff98ab5aa8beb5f272f4f"
+      }
     }
   }
 }

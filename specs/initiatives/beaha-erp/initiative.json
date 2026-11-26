@@ -178,27 +178,29 @@
   },
   "next_stage": {
     "stage": "PLANNING",
-    "module": "BE-01",
-    "status": "CONTINUE_DESIGN_BATCH",
-    "note": "Independent DLD design review no longer mandatory under explicit delegation. Re-review actual design, preserve pending visual acceptance; continue subsequent drafts."
+    "module": "BE-02",
+    "status": "CONTINUE_DRAFTS_WHILE_BE01_UIUX_PENDING",
+    "note": "BE-01 DLD approved; actual rendered references remain pending. Subsequent design preparation allowed, no source readiness."
   },
   "be01_planning": {
     "module": "BE-01",
     "slug": "identity",
-    "status": "DRAFT_REVIEWED_BLOCKED",
+    "status": "DLD_APPROVED_UIUX_ACCEPTANCE_PENDING",
     "reviewer": "ChatGPT (GPT-6.2)",
     "method": "SAME_AGENT_SCOPED_PRODUCT_ARCHITECT_DB_SECURITY_UIUX_QA_REVIEW_AND_STRUCTURAL_READBACK",
     "review_revision": "a750a5399f2e5d289c0cbcb357211e38be6282bb",
     "artifacts": [
       {
         "path": "modules/identity/module.md",
-        "blob": "cbb4bec5b570804f3ce95a0e10977318507998a1",
-        "status": "DRAFT_UNAPPROVED"
+        "blob": null,
+        "status": "DRAFT_UNAPPROVED_UPDATED"
       },
       {
         "path": "modules/identity/dld.md",
-        "blob": "e533383b998b30db046cba7dbd75d3c7e3b9433d",
-        "status": "BLOCKED_INDEPENDENT_DB_REVIEW"
+        "blob": "8bed5b608911f5b5c49e43d2fa69da77f6d7aec6",
+        "status": "DELEGATED_APPROVED",
+        "sha256": "120675d58f21aff5c63a17a764933f7097258422697dca23784718ac576178b7",
+        "revision": "cf0fb47efc07022cf72ff98ab5aa8beb5f272f4f"
       },
       {
         "path": "modules/identity/uiux.md",
@@ -221,12 +223,12 @@
       "viewport_classes": 3
     },
     "limitations": [
-      "No independent qualified database reviewer invocation exposed",
       "Container and Python rendering unavailable; actual rendered visual inspection not run, remaining state and theme pattern acceptance pending",
-      "No final DLD/UIUX/Planning approval or approved QA-reference bindings",
       "Provider actual authorized credentials/config and verification pending",
       "RESOLVER_NOT_RUN",
-      "Full engineering adoption remains DESIGN_ONLY; no implementation or release"
+      "Full engineering adoption remains DESIGN_ONLY; no implementation or release",
+      "Critical design self-review accepted under new pin; independent source review and actual DB tests remain required",
+      "No final UIUX/Planning approval or approved QA-reference bindings"
     ],
     "approval_authority": "Current owner requested starting and finishing next planning module; authoring authorized, existing explicit approval policy BRD/PRD/HLD only; no independent review or new formal stage approval inferred."
   }
