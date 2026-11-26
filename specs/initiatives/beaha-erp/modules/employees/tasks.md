@@ -13,6 +13,7 @@ US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-001-QA05 | HR without identity create grant | Create profile for unknown account | Select eligible account or contact admin | No unauthorized account creation | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Admin; account already linked | Create second profile | Employee already exists | Unique user_id | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | HR has A only; employee belongs to A and proposed B reassignment | Submit branch change | Cannot assign this branch | No profile or account grant changed | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate user link or forged other branch specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -26,6 +27,7 @@ US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-002-QA05 | Admin; user has no authorized branch | Grant employee portal | Assign valid branch first | No partial grant | Desktop Web, Tablet Web, Mobile Web
 US-002-QA06 | Eligible user; injected profile insertion failure | Grant portal | Could not save access | Profile/grant rollback | Desktop Web, Tablet Web, Mobile Web
+US-002-QA07 | Root edits a role assigned to two active users; one has no authorized branch | Grant employee portal action to role | Review affected users and assign permitted branch first | No partial role grant or profile creation for either user | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Repeat/concurrent assignment or profile insert failure specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -39,6 +41,7 @@ US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Employee holds unrelated cashier role | Deactivate employee profile | Employee portal disabled; account separate | No unrelated role revocation | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | A-only HR; employee belongs to B | Open employee detail | Record unavailable | No PII leakage | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | Active employee has assigned branch A; grant A revoked | Open employee portal directly | Access removed; contact administrator | Effective portal guard denies, profile/history retained | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt change by view-only actor or unassigned branch specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 

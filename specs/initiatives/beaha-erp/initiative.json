@@ -289,7 +289,7 @@
         "module": "BE-03",
         "slug": "employees",
         "stories": 3,
-        "qa": 18,
+        "qa": 21,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -305,13 +305,20 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
           "remaining": "Role-wide portal grant/receiving contract and QA"
+        },
+        "dld_review_round3": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "6bdef24cb4f7ff0c931445b03d04538a9169309e",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "remaining": "Re-review exact receiving callback, scope and DTO"
         }
       },
       {
         "module": "BE-04",
         "slug": "attendance",
         "stories": 3,
-        "qa": 20,
+        "qa": 24,
         "risk": "SCHEMA",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -327,6 +334,13 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
           "remaining": "Day cutoff/accuracy/upload contract and QA"
+        },
+        "dld_review_round3": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "6bdef24cb4f7ff0c931445b03d04538a9169309e",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "remaining": "Re-review exact privacy, mark and cutoff contract"
         }
       },
       {
@@ -349,6 +363,13 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
           "remaining": "Exact SKU/rate/tax DTO and constraints"
+        },
+        "dld_review_round3": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "base": "6bdef24cb4f7ff0c931445b03d04538a9169309e",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "remaining": "D04 configured tax activation exact facts and final DTO/consumer contract"
         }
       },
       {
@@ -709,7 +730,7 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 536,
+    "qa_total": 543,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -732,7 +753,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 536,
+      "original_qa": 543,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 6,
