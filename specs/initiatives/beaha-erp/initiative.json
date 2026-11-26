@@ -252,7 +252,7 @@
     }
   },
   "module_planning_batch": {
-    "status": "DESIGN_REVIEW_IN_PROGRESS_3_DLD_APPROVED",
+    "status": "ALL_21_DLD_REVIEWED_OR_REFINED_EXACT_ACCEPTANCE_IN_PROGRESS",
     "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
     "modules": [
       {
@@ -502,8 +502,8 @@
           "status": "EXACT_DRAFT_REVIEW_REQUIRED",
           "reviewer": "ChatGPT (GPT-6.2)",
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "base": "69f603a08adf4de09608b916004739592d72f5cc",
-          "remaining": "Re-review exact file staging/state/DTO and approve if complete"
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Record final exact design approval"
         }
       },
       {
@@ -607,6 +607,13 @@
           "targets": 6,
           "panels": 18,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact source and tax/credit contracts"
         }
       },
       {
@@ -622,6 +629,13 @@
           "targets": 6,
           "panels": 18,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact preceding contract/DTO"
         }
       },
       {
@@ -637,6 +651,13 @@
           "targets": 6,
           "panels": 18,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact preceding contract/DTO"
         }
       },
       {
@@ -652,13 +673,20 @@
           "targets": 7,
           "panels": 21,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Re-review final exact constraint/DTO design"
         }
       },
       {
         "module": "BE-21",
         "slug": "reporting",
         "stories": 3,
-        "qa": 35,
+        "qa": 40,
         "risk": "QUERY",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -667,11 +695,18 @@
           "targets": 8,
           "panels": 24,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact per-report owner contracts/columns"
         }
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 519,
+    "qa_total": 524,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -689,6 +724,14 @@
       "changes": "Correct BE-02 report/branch posting/stale POS draft prerequisites; preserve BE-10 cashier minimum-price QA at BE-13 and add isolated quote contract; split wallet compound receiving acceptance correctly; make BE-21 read-only reporting cases concrete. All receiving QA NOT_RUN; original IDs retained.",
       "next": "Actual BE-01 visual reference inspection and QA bindings; finish remaining DLD/UIUX/Planning exact approvals sequentially. No READY or source authorization.",
       "limitations": "Task-file dependency and count review only; not complete detailed requirements/visual re-review or independent QA. Resolver NOT_RUN."
+    },
+    "current_round": {
+      "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
+      "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
+      "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
+      "original_qa": 524,
+      "source": "NOT_RUN",
+      "uiux": "FULL_ACCEPTANCE_PENDING"
     }
   }
 }
