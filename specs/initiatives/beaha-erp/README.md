@@ -76,3 +76,6 @@ Owner-directed continuous design preparation: all 21 HLD modules now have canoni
 
 ## BE-02–06 specialist review checkpoint
 Concrete scope, employee identity, attendance/geofence, SKU/pricing/tax and customer identity corrections recorded in owning DLD drafts; individual QA expanded, total 338 draft rows. Review is same-agent; exact DLD/UIUX/Planning acceptance and actual tests pending. Continue next module.
+
+## BE-07–11 specialist review checkpoint
+Concrete serialized identity, atomic purchase, full STN receipt, discount limit and wallet balance corrections recorded in owning DLD drafts; individual QA expanded, total 380 draft rows. Same-agent review; exact DLD/UIUX/Planning acceptance and actual tests pending. Continue next module.

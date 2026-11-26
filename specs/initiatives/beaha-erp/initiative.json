@@ -287,41 +287,41 @@
         "module": "BE-07",
         "slug": "inventory",
         "stories": 3,
-        "qa": 12,
+        "qa": 21,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-08",
         "slug": "purchases",
         "stories": 3,
-        "qa": 12,
+        "qa": 20,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-09",
         "slug": "stock-transfers",
         "stories": 3,
-        "qa": 12,
+        "qa": 21,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-10",
         "slug": "discounts",
         "stories": 3,
-        "qa": 12,
+        "qa": 20,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-11",
         "slug": "wallet",
         "stories": 3,
-        "qa": 12,
+        "qa": 20,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-12",
@@ -405,6 +405,6 @@
       }
     ],
     "note": "All 21 have product-owned module/DLD/UIUX/tasks drafts. BE02–21 first-pass proposed contracts and original QA drafts; exact detailed designs, actual visual assets, source-specific QA case split and final approvals still required. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 338
+    "qa_total": 380
   }
 }
