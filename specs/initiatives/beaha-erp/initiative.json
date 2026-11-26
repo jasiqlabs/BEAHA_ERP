@@ -46,7 +46,7 @@
     "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
     "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval."
   },
-  "status": "ALL_21_MODULES_REVIEWED_8_DLD_APPROVED",
+  "status": "ALL_21_MODULES_REVIEWED_10_DLD_APPROVED",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -180,7 +180,7 @@
     "stage": "PLANNING",
     "module": "BE-01",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "BE-01 full visual reference review pending. BE-03/04 exact DLD newly approved; BE-05 D04 sample/config-dependent design and dependent consumer contracts remain to finalize. No source development under DESIGN_ONLY."
+    "note": "BE-05/07 exact current-owner DLD approved; next BE-08 purchase and BE-09 STN consumer refinement; BE-01 full visual acceptance still pending; real D04/D05 affected facts remain gated."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -351,7 +351,7 @@
         "stories": 3,
         "qa": 23,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/products/uiux-assets/responsive-draft.svg",
           "sha256": "c2a76736cad2b7acf08a6f9324a7affba3baec9c4738d99f25813403f2120e78",
@@ -374,10 +374,12 @@
           "remaining": "D04 configured tax activation exact facts and final DTO/consumer contract"
         },
         "dld_alignment_round": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "cccfa6972a610f4e0391dd2808000a0cc031c510",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "remaining": "Read back exact owner contracts and re-review scope/constraints/receiving compatibility; no source approval."
+          "status": "DELEGATED_APPROVED",
+          "revision": "3286cd9b3a29361d6dd2253ff2842ac1ec51f921",
+          "sha256": "6246227d9c3844320c443842209df82dd8721faf7effc7f381894e0c32131223",
+          "blob": "d96ee371ec411d7c1281a0ea99e7fb446f6e87c2",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
         }
       },
       {
@@ -409,7 +411,7 @@
         "stories": 3,
         "qa": 25,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/inventory/uiux-assets/responsive-draft.svg",
           "sha256": "6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb",
@@ -425,10 +427,12 @@
           "remaining": "Exact SKU/transition/image contracts"
         },
         "dld_alignment_round": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "cccfa6972a610f4e0391dd2808000a0cc031c510",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "remaining": "Read back exact owner contracts and re-review scope/constraints/receiving compatibility; no source approval."
+          "status": "DELEGATED_APPROVED",
+          "revision": "3286cd9b3a29361d6dd2253ff2842ac1ec51f921",
+          "sha256": "287a518f9e504ce24e1f3859496f566eb39f11c73dfa74ca6819daa37ecdc3e1",
+          "blob": "b5e0f3671a0d071c24d0d6e75c39bafb09c71d80",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
         }
       },
       {
@@ -770,7 +774,7 @@
       "original_qa": 549,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
-      "dld_approved": 8,
+      "dld_approved": 10,
       "uiux_approved": 0,
       "planning_approved": 0
     }
