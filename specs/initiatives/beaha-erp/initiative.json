@@ -42,7 +42,7 @@
     "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we",
     "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness."
   },
-  "status": "HLD_DELEGATED_APPROVED_PLANNING_READY_DESIGN_ONLY",
+  "status": "BE01_PLANNING_DRAFTS_REVIEWED_BLOCKED_REQUIRED_DESIGN_EVIDENCE",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -176,13 +176,62 @@
     "stage": "PLANNING",
     "module": "BE-01",
     "slug": "identity",
-    "status": "READY_TO_PLAN",
+    "status": "BLOCKED_REQUIRED_DESIGN_EVIDENCE",
     "skill": ".agents/skills/jasiq-planning/SKILL.md",
     "hard_prerequisites": [],
     "dld_decision": "REQUIRED",
     "uiux_decision": "REQUIRED",
     "database_impact": "CRITICAL",
     "native": "NOT_APPLICABLE",
-    "note": "Only design work authorized; later BE-02 scope and BE-03 employee integration not implemented or required for BE-01 core. No task ready for source development."
+    "note": "BE-01 scope, critical DLD, UIUX draft and draft stories authored/re-reviewed. Qualified independent DB review and actual rendered-reference acceptance remain required before exact DLD/UIUX and Planning approvals; no source readiness under DESIGN_ONLY.",
+    "next_action": "Independent qualified DB review of exact current DLD; render/inspect/correct all reference panels and states, bind all 56 UI QA cases to each named client with actual approved assets, then exact specialist and Planning approvals. Real provider credentials/compatible account config gate affected integration; full engineering adoption gate separate."
+  },
+  "be01_planning": {
+    "module": "BE-01",
+    "slug": "identity",
+    "status": "DRAFT_REVIEWED_BLOCKED",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "SAME_AGENT_SCOPED_PRODUCT_ARCHITECT_DB_SECURITY_UIUX_QA_REVIEW_AND_STRUCTURAL_READBACK",
+    "review_revision": "a750a5399f2e5d289c0cbcb357211e38be6282bb",
+    "artifacts": [
+      {
+        "path": "modules/identity/module.md",
+        "blob": "cbb4bec5b570804f3ce95a0e10977318507998a1",
+        "status": "DRAFT_UNAPPROVED"
+      },
+      {
+        "path": "modules/identity/dld.md",
+        "blob": "e533383b998b30db046cba7dbd75d3c7e3b9433d",
+        "status": "BLOCKED_INDEPENDENT_DB_REVIEW"
+      },
+      {
+        "path": "modules/identity/uiux.md",
+        "blob": "f857b12c1357bdb07b794a668d6dc90ac88ac91e",
+        "status": "BLOCKED_REQUIRED_REFERENCE_REVIEW"
+      },
+      {
+        "path": "modules/identity/tasks.md",
+        "blob": "de7498f166ef4e5143343558f3a1b369b6e76a95",
+        "status": "DRAFT_UNAPPROVED"
+      }
+    ],
+    "coverage": {
+      "stories": 7,
+      "individual_qa": 61,
+      "ui_qa": 56,
+      "backend_only_qa": 5,
+      "screen_groups": 13,
+      "atlas_panels": 60,
+      "viewport_classes": 3
+    },
+    "limitations": [
+      "No independent qualified database reviewer invocation exposed",
+      "Container and Python rendering unavailable; actual rendered visual inspection not run, remaining state and theme pattern acceptance pending",
+      "No final DLD/UIUX/Planning approval or approved QA-reference bindings",
+      "Provider actual authorized credentials/config and verification pending",
+      "RESOLVER_NOT_RUN",
+      "Full engineering adoption remains DESIGN_ONLY; no implementation or release"
+    ],
+    "approval_authority": "Current owner requested starting and finishing next planning module; authoring authorized, existing explicit approval policy BRD/PRD/HLD only; no independent review or new formal stage approval inferred."
   }
 }
