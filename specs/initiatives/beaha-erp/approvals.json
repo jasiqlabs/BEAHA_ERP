@@ -133,6 +133,69 @@
         "reviewer": "ChatGPT (GPT-6.2)",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb"
       }
+    },
+    "dld/wallet": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/wallet/dld.md",
+      "sha256": "b10457f90089a63eacb1769309f9b962c1fe3332f0d4e138834d4df7adb6c6b7",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; renewed owner request to approve and continue all modules",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+      "note": "Exact DLD design only. No UIUX/Planning/source/independent/runtime/release acceptance; receiving integration and operational gates retained.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "b10457f90089a63eacb1769309f9b962c1fe3332f0d4e138834d4df7adb6c6b7",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62"
+      }
+    },
+    "dld/delivery": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/delivery/dld.md",
+      "sha256": "fa0547d1f6facf0fd618a0697086ec2d81a99d00113d98cff14568bd56754dd8",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; renewed owner request to approve and continue all modules",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+      "note": "Exact DLD design only. No UIUX/Planning/source/independent/runtime/release acceptance; receiving integration and operational gates retained.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "fa0547d1f6facf0fd618a0697086ec2d81a99d00113d98cff14568bd56754dd8",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62"
+      }
+    },
+    "dld/journals": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/journals/dld.md",
+      "sha256": "585645fb2ab9a89d625a2338fd7634ed62a3931d46ae9ebf6ea2279fde235f38",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; renewed owner request to approve and continue all modules",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+      "note": "Exact DLD design only. No UIUX/Planning/source/independent/runtime/release acceptance; receiving integration and operational gates retained.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "585645fb2ab9a89d625a2338fd7634ed62a3931d46ae9ebf6ea2279fde235f38",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62"
+      }
     }
   }
 }

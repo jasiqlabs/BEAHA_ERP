@@ -131,3 +131,33 @@ Local rendering recovered. Actual I01 mobile login and I11 mobile role editor ex
 
 ## Foundation group exact DLD review checkpoint
 BE-02 and BE-06 design-only DLD approved following exact schema, API, action/scope, current authorization, race/replay, audit, migration and negative QA review/fix/re-review. Exact artifact revision 7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb; digests and delegated self-review attribution in approvals.json. BE-03 role-wide portal integration, BE-04 day cutoff/accuracy/upload design, and BE-05 exact SKU/tax configuration contract refined but remain REVIEW_REQUIRED. BE-01 prior visual sample retained. Three DLD approvals total; zero final UIUX/Planning approvals; no source or independent/runtime evidence. Current owner renewed design approval delegation; no release authority. Continue other modules without treating these draft prerequisites as delivered.
+
+
+## Grouped all-module review checkpoint — 26 November 2026
+All BE-01–21 DLDs reviewed or retained as exact previously approved design. BE-02/06/11/12/20 newly exact delegated DLD approvals, BE-01 retained; 6/21 DLD approvals, 0/21 final UIUX and 0/21 final module Planning approvals. Same-agent expert design review, not independent. 67 draft user stories and 536 original QA cases; 22 deferred IDs/23 receiving assignments unchanged. Added individual report category QA and concrete authorization, replay, image staging, operational obligation and journal invariant regressions. Earlier counts are historical. Current status per module (canonical initiative.json and owning tasks):
+
+| Module | Draft QA | DLD disposition | Remaining |
+| --- | ---: | --- | --- |
+| BE-01 identity | 61 | DELEGATED_APPROVED | Complete UIUX/Planning and runtime gates |
+| BE-02 locations | 25 | DELEGATED_APPROVED | UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate. |
+| BE-03 employees | 18 | REVIEW_REQUIRED | Role-wide portal grant/receiving contract and QA |
+| BE-04 attendance | 20 | REVIEW_REQUIRED | Day cutoff/accuracy/upload contract and QA |
+| BE-05 products | 20 | REVIEW_REQUIRED | Exact SKU/rate/tax DTO and constraints |
+| BE-06 customers | 20 | DELEGATED_APPROVED | UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate. |
+| BE-07 inventory | 22 | REVIEW_REQUIRED | Exact SKU/transition/image contracts |
+| BE-08 purchases | 20 | REVIEW_REQUIRED | Exact tax/DTO and inventory contracts |
+| BE-09 stock-transfers | 22 | REVIEW_REQUIRED | Exact BE-07 compatible transitions and create/edit/list DTO |
+| BE-10 discounts | 23 | REVIEW_REQUIRED | Exact policy combinations/rounding/DTO |
+| BE-11 wallet | 24 | DELEGATED_APPROVED | UIUX reference acceptance and exact Planning QA binding; source and operational gates separate. |
+| BE-12 delivery | 25 | DELEGATED_APPROVED | UIUX reference acceptance and exact Planning QA binding; source and operational gates separate. |
+| BE-13 sales | 30 | REVIEW_REQUIRED | Legal configuration and exact preceding owner contracts |
+| BE-14 finance-do | 32 | REVIEW_REQUIRED | Actual approved lender samples/formula/mailbox/recipient and BE-13 contract |
+| BE-15 estimates | 19 | REVIEW_REQUIRED | Exact DTO/document and BE-13 quote/conversion |
+| BE-16 sales-returns | 22 | REVIEW_REQUIRED | Return amount/credit/document and source lineage contract |
+| BE-17 purchase-returns | 22 | REVIEW_REQUIRED | Exact source and tax/credit contracts |
+| BE-18 leads | 22 | REVIEW_REQUIRED | Exact preceding contract/DTO |
+| BE-19 complaints | 22 | REVIEW_REQUIRED | Exact preceding contract/DTO |
+| BE-20 journals | 27 | DELEGATED_APPROVED | UIUX reference acceptance and exact Planning QA binding; source and operational gates separate. |
+| BE-21 reporting | 40 | REVIEW_REQUIRED | Exact per-report owner contracts/columns |
+
+All UIUX/Planning acceptance remains pending; no READY tasks, no source, no independent QA or runtime execution. D04/05 actual lawful tax/DO facts remain affected gates. Original agreement/BRD/PRD/HLD, main and pinned Harness unchanged. Continue draft refinements on approved HLD and verified preceding contracts; no false approvals for unresolved design/evidence. Exact approved DLD digests in approvals.json, source revision f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62.

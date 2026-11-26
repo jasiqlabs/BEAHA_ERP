@@ -46,7 +46,7 @@
     "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
     "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval."
   },
-  "status": "ALL_21_MODULES_DRAFTED_3_DLD_APPROVED",
+  "status": "ALL_21_MODULES_REVIEWED_6_DLD_APPROVED",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -180,7 +180,7 @@
     "stage": "PLANNING",
     "module": "BE-01",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "Continue remaining BE-01 visual review and BE-03 onward DLD refinement; BE-02 and BE-06 DLD exact approvals recorded. Do not restart completed work."
+    "note": "Continue BE-01 full UIUX review and dependency-ready exact DLD refinements. BE-02/06/11/12/20 approved in this round; remaining design acceptance pending. No source development under DESIGN_ONLY."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -252,7 +252,7 @@
     }
   },
   "module_planning_batch": {
-    "status": "ALL_21_DLD_REVIEWED_OR_REFINED_EXACT_ACCEPTANCE_IN_PROGRESS",
+    "status": "ALL_21_DLD_REVIEWED_OR_REFINED_EXACT_ACCEPTANCE_PENDING",
     "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
     "modules": [
       {
@@ -468,7 +468,7 @@
         "stories": 3,
         "qa": 24,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/wallet/uiux-assets/responsive-draft.svg",
           "sha256": "e6bc6bb03d9b43638c6db8a07e6a489b4af0a7e88f72ee87bc350bd7ce47bb91",
@@ -477,11 +477,12 @@
           "status": "DRAFT_SOURCE_NOT_RENDERED"
         },
         "dld_review_round2": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "reviewer": "ChatGPT (GPT-6.2)",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "base": "69f603a08adf4de09608b916004739592d72f5cc",
-          "remaining": "Record exact final DLD approval"
+          "status": "DELEGATED_APPROVED",
+          "revision": "f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+          "sha256": "b10457f90089a63eacb1769309f9b962c1fe3332f0d4e138834d4df7adb6c6b7",
+          "blob": "5b28ad15a387d84fa6770eff473e1a183796a409",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; source and operational gates separate."
         }
       },
       {
@@ -490,7 +491,7 @@
         "stories": 3,
         "qa": 25,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/delivery/uiux-assets/responsive-draft.svg",
           "sha256": "cb6912cad4122e8e602855a5897eedafd3eb5e2ab735a45560e299b8cdae2136",
@@ -499,11 +500,12 @@
           "status": "DRAFT_SOURCE_NOT_RENDERED"
         },
         "dld_review_round2": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "reviewer": "ChatGPT (GPT-6.2)",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
-          "remaining": "Record final exact design approval"
+          "status": "DELEGATED_APPROVED",
+          "revision": "f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+          "sha256": "fa0547d1f6facf0fd618a0697086ec2d81a99d00113d98cff14568bd56754dd8",
+          "blob": "89aa11b211aa676fd311a97edf1246785978011a",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; source and operational gates separate."
         }
       },
       {
@@ -666,7 +668,7 @@
         "stories": 3,
         "qa": 27,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/journals/uiux-assets/responsive-draft.svg",
           "sha256": "d9e8aebc17ab9221179d9631a445d28465395919e6f52063060827b3224ac421",
@@ -675,11 +677,12 @@
           "status": "DRAFT_SOURCE_NOT_RENDERED"
         },
         "dld_review_round2": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "reviewer": "ChatGPT (GPT-6.2)",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
-          "remaining": "Re-review final exact constraint/DTO design"
+          "status": "DELEGATED_APPROVED",
+          "revision": "f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+          "sha256": "585645fb2ab9a89d625a2338fd7634ed62a3931d46ae9ebf6ea2279fde235f38",
+          "blob": "8fa44591dc263f124c66636a95b7a805415ff8be",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; source and operational gates separate."
         }
       },
       {
@@ -731,7 +734,10 @@
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
       "original_qa": 536,
       "source": "NOT_RUN",
-      "uiux": "FULL_ACCEPTANCE_PENDING"
+      "uiux": "FULL_ACCEPTANCE_PENDING",
+      "dld_approved": 6,
+      "uiux_approved": 0,
+      "planning_approved": 0
     }
   }
 }
