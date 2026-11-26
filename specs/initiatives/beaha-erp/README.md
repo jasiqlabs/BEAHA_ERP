@@ -1,6 +1,6 @@
 # BEAHA ERP — Greenfield initiative
 
-Status: BRD_DELEGATED_APPROVED; PRD v1.0 DELEGATED_APPROVED; HLD REVIEWED_DRAFT — awaiting exact approval; original BR verified. Authorized branch: `feature/beaha-greenfield-planning-20261126`. Original agreement: BEAHA_Software_Development_Deal_Agreement_Final.docx (25 November 2026), SHA-256 `70fd0b73de072a07db8ca9e9d1f6dd8ae40af90f912849f391b82a75e91039fa`, preserved in Project. Client signature/commencement not independently verified.
+Status: BRD_DELEGATED_APPROVED; PRD v1.0 DELEGATED_APPROVED; HLD DELEGATED_APPROVED v1.0 — BE-01 Planning ready; original BR verified. Authorized branch: `feature/beaha-greenfield-planning-20261126`. Original agreement: BEAHA_Software_Development_Deal_Agreement_Final.docx (25 November 2026), SHA-256 `70fd0b73de072a07db8ca9e9d1f6dd8ae40af90f912849f391b82a75e91039fa`, preserved in Project. Client signature/commencement not independently verified.
 
 ## Canonical sources
 - [Consolidated BRD](brd.md) — normative BR baseline plus owner product requirements, role/location model, complete screen inventory and UX quality; baseline accepted under express owner delegation; conditional defaults remain pending.
@@ -21,7 +21,7 @@ Source DOCX inspected directly with python-docx; normalized text in original ord
 | BR capture | Verified transcription |
 | Consolidated BRD | DELEGATED_APPROVED baseline; conditional decisions remain open |
 | PRD | DELEGATED_APPROVED v1.0; exact hash-bound approval; client configuration dependencies retained |
-| HLD | REVIEWED_DRAFT — HLD authored, reviewed, exact approval pending |
+| HLD | DELEGATED_APPROVED v1.0 — exact approval recorded |
 | Module planning / applicable DLD / UIUX | Not started; requires approved HLD |
 | User stories / QA | Not started; requires planning and applicable design approval |
 | Development / independent QA / release | Not authorized |
@@ -57,3 +57,6 @@ Owner-requested HLD v0.2 strengthens §2.1–2.3 single repository/single applic
 
 ## Shared Harness learning and adoption — 26 November 2026
 Owner explicitly authorized central improvements from BEAHA lessons and latest-main use. Separate central maintenance updated seven shared files and verified exact main 50c988d7a04aac84943336257d872c17a4476d15; prior compatible DESIGN_ONLY pin 55128bf06756e157419854258239df033b709390. Generalized source/decision triage, modular repository/build boundaries, measured scale/extraction, full screen coverage and responsive Web parity, existing-artifact handoff and authorized feedback loop. Current BEAHA HLD v0.2 blob 045c1b4f094e665fe66066e8bb10e9d8ad55ba43 already satisfies these design rules; approved PRD/BRD and approvals unchanged. Current pin recorded in AGENTS.md and initiative.json. Same-agent text review + authenticated readback, not independent or runtime/fresh-chat regression. Central original QA/release requirements remain pending; no other products migrated. HLD remains reviewed draft awaiting exact approval; no source/deployment authority under DESIGN_ONLY.
+
+## HLD 1.0 delegated approval and next stage — 26 November 2026
+Owner explicitly requested completion review, approval and next stage. Final HLD commit 870c5b1e4e930758fc285216a251db475d044d92, blob 76bc1f2b12865f27034396a07d0a77f4a0fcde11, SHA-256 9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3; exact delegated approval commit 4023d684ca0bb36d4432a334d452f1892e1020f6. Current Harness main 50c988d7a04aac84943336257d872c17a4476d15 verified and adopted DESIGN_ONLY. BRD/PRD hashes matched existing approval records; authenticated branch diff contains authorized planning/policy docs only. Re-review retained 21 modules, 33 unique primary FRs + two shared FRs, 70 declared dependency edges with zero future edges, 23 NFRs, eight BRs, nine regulatory areas and exact 29 screen-family mapping. No unresolved actionable architecture design finding identified; same-agent expert review only, no independent review or actual DB/provider/runtime/visual/scale QA, RESOLVER_NOT_RUN. No client signoff or release clearance. Next stage: jasiq-planning, BE-01 Identity, User Management & RBAC (no hard prerequisites). Prepare module → required DLD (CRITICAL) and UIUX (actual approved reference bytes) → user stories/individual QA and exact planning approval. One foundational bootstrap; no later-location or employee tables/registration required for identity core. BE-02 and BE-03 own later integration. Pending billing/DO/provider/hosting facts retain affected gates; full engineering adoption remains separate. No module artifact authored yet and no implementation, merge or deployment. Earlier draft statuses above are historical.
