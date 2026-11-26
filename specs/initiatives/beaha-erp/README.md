@@ -82,3 +82,6 @@ Concrete serialized identity, atomic purchase, full STN receipt, discount limit 
 
 ## BE-12–16 specialist review checkpoint
 Delivery lifecycle, atomic lawful POS posting, four-lender email DO, quote conversion and condition-based sales return corrections added to owning DLD drafts; individual QA expanded, total 445 draft rows. Same-agent design review; exact DLD/UIUX/Planning approvals and actual tests pending. Finance samples/configuration remain gated only for affected integration. Continue next module.
+
+## BE-17–21 specialist review checkpoint
+Purchase-return source/available eligibility, lead status/assignment, complaint resolution, balanced manual journal and owner-derived scoped reports reviewed and concrete corrections recorded in owning DLD drafts. All 21 modules now have design drafts and scoped specialist review coverage (BE-01 DLD exact delegated approval, others refined drafts). Draft QA total 509 individual rows. This is not final module acceptance: exact designs, actual reference inspection/approval and immutable QA-reference bindings remain required, followed by actual development and runtime evidence. No fabricated independence or execution.

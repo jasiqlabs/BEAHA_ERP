@@ -11,6 +11,10 @@ Acceptance: US-001-QA01 | Accountant/Finance Executive with explicit journal act
 US-001-QA02 | Accountant/Finance Executive with explicit journal actions; protected admin; scoped viewer; invalid or conflicting test fixture | Duplicate account, invalid amount or wrong branch | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Valid draft, meaningful difference displayed | Desktop Web, Tablet Web, Mobile Web
 US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-001-QA05 | Account admin; existing normalized account code/name | Create duplicate | Account already exists | Unique account identity | Desktop Web, Tablet Web, Mobile Web
+US-001-QA06 | Journal actor; one line both debit and credit positive | Save line | Enter one side only | Invalid line rejected | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Journal actor; negative or invalid amount | Save | Enter valid positive amount | No invalid amount | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | A-only journal actor; B location | Create draft | Location unavailable | No cross-branch journal | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate account, invalid amount or wrong branch specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -22,6 +26,11 @@ Acceptance: US-002-QA01 | Accountant/Finance Executive with explicit journal act
 US-002-QA02 | Accountant/Finance Executive with explicit journal actions; protected admin; scoped viewer; invalid or conflicting test fixture | Unbalanced/zero/both-side line or concurrent stale post | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Only balanced posted entry, one audit and no duplicate journal | Desktop Web, Tablet Web, Mobile Web
 US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-002-QA05 | Journal actor; debit ≠ credit | Post | Balance difference shown; correct entries | No unbalanced post | Desktop Web, Tablet Web, Mobile Web
+US-002-QA06 | Journal actor; all zero lines | Post | Enter positive balanced totals | No zero post | Desktop Web, Tablet Web, Mobile Web
+US-002-QA07 | Journal actor; account inactive after draft | Post | Select active account | Current eligibility checked | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Two requests same journal/version | Post concurrently | One posted; other original result or conflict | One posting/audit | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Balanced posting audit fails | Post | Journal not posted | Atomic rollback | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unbalanced/zero/both-side line or concurrent stale post specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -33,6 +42,9 @@ Acceptance: US-003-QA01 | Accountant/Finance Executive with explicit journal act
 US-003-QA02 | Accountant/Finance Executive with explicit journal actions; protected admin; scoped viewer; invalid or conflicting test fixture | Attempt edit posted journal or unrelated branch | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Immutable original and separately traceable correction | Desktop Web, Tablet Web, Mobile Web
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-003-QA05 | Viewer; posted journal | Attempt edit/delete | Posted record cannot be changed | Original immutable | Desktop Web, Tablet Web, Mobile Web
+US-003-QA06 | Authorized correction actor; original posted record | Post linked balanced correction | Original and correction visible | Two balanced immutable records | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | Completed posting response lost | Replay same key | Original journal | No duplicate entry | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt edit posted journal or unrelated branch specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 

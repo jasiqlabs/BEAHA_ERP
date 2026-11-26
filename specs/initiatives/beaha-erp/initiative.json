@@ -233,7 +233,7 @@
     "approval_authority": "Current owner requested starting and finishing next planning module; authoring authorized, existing explicit approval policy BRD/PRD/HLD only; no independent review or new formal stage approval inferred."
   },
   "module_planning_batch": {
-    "status": "DRAFTS_CREATED_NOT_APPROVED",
+    "status": "ALL_21_MODULES_DRAFTED_AND_SPECIALIST_REVIEWED_ACCEPTANCE_PENDING",
     "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
     "modules": [
       {
@@ -367,44 +367,44 @@
         "module": "BE-17",
         "slug": "purchase-returns",
         "stories": 3,
-        "qa": 12,
+        "qa": 22,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-18",
         "slug": "leads",
         "stories": 3,
-        "qa": 12,
+        "qa": 22,
         "risk": "SCHEMA",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-19",
         "slug": "complaints",
         "stories": 3,
-        "qa": 12,
+        "qa": 22,
         "risk": "SCHEMA",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-20",
         "slug": "journals",
         "stories": 3,
-        "qa": 12,
+        "qa": 24,
         "risk": "CRITICAL",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       },
       {
         "module": "BE-21",
         "slug": "reporting",
         "stories": 3,
-        "qa": 12,
+        "qa": 34,
         "risk": "QUERY",
-        "status": "DRAFT_REVIEW_REQUIRED"
+        "status": "SPECIALIST_REVIEW_DRAFT_REFINED"
       }
     ],
     "note": "All 21 have product-owned module/DLD/UIUX/tasks drafts. BE02–21 first-pass proposed contracts and original QA drafts; exact detailed designs, actual visual assets, source-specific QA case split and final approvals still required. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 445
+    "qa_total": 509
   }
 }

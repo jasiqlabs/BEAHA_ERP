@@ -11,6 +11,10 @@ Acceptance: US-001-QA01 | Customer Service Executive; scoped Branch Manager; aut
 US-001-QA02 | Customer Service Executive; scoped Branch Manager; invalid or conflicting test fixture | Invalid linkage, other branch, missing description | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Scoped pending complaint with actual history | Desktop Web, Tablet Web, Mobile Web
 US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-001-QA05 | Service actor; manual eligible complaint without linked invoice | Register complaint | Pending complaint saved | No forced invoice lookup | Desktop Web, Tablet Web, Mobile Web
+US-001-QA06 | Service actor; permitted original serial and customer | Lookup and register | Only authorized minimal details populated | Correct source reference/snapshot | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Service actor; serial belongs to B, actor A only | Lookup | No permitted result | No customer/invoice disclosure | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Service actor; missing description | Save | Enter complaint description | No incomplete complaint | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid linkage, other branch, missing description specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -22,6 +26,10 @@ Acceptance: US-002-QA01 | Customer Service Executive; scoped Branch Manager; aut
 US-002-QA02 | Customer Service Executive; scoped Branch Manager; invalid or conflicting test fixture | Unauthorized resolution, stale/repeated update | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One resolution and accurate pending/resolved history | Desktop Web, Tablet Web, Mobile Web
 US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-002-QA05 | Service actor; pending complaint | Resolve with required details | Resolved and history visible | One atomic resolution | Desktop Web, Tablet Web, Mobile Web
+US-002-QA06 | View-only actor | Resolve via direct action | Permission required | No status mutation | Desktop Web, Tablet Web, Mobile Web
+US-002-QA07 | Two resolvers; same pending version | Resolve concurrently | One resolved; other refresh | One resolution record | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Resolution response lost | Replay same key | Original resolved result | No duplicate resolution | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized resolution, stale/repeated update specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -33,6 +41,8 @@ Acceptance: US-003-QA01 | Customer Service Executive; scoped Branch Manager; aut
 US-003-QA02 | Customer Service Executive; scoped Branch Manager; invalid or conflicting test fixture | Forged cross-branch serial/invoice/details | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Counts reconcile with permitted list, no unrelated finance data | Desktop Web, Tablet Web, Mobile Web
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
+US-003-QA05 | Manager; branch/date/status filters | Compare dashboard and list | Pending/resolved counts reconcile | Same authorized predicates | Desktop Web, Tablet Web, Mobile Web
+US-003-QA06 | Service viewer; original linked invoice | Open complaint detail | No unrelated price/cost/payment | Minimal projection only | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged cross-branch serial/invoice/details specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 
