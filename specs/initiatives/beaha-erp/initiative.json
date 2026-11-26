@@ -21,12 +21,45 @@
     "owner_statement": "since you are authorized delegated independent owner, independent owner plan. So you approve it and let's invoke the hardest PRD agent.",
     "note": "Delegation accepted for BRD baseline only; no independent reviewer invocation or human signature; PRD drafting authorized, PRD approval remains separate."
   },
-  "status": "PRD_IN_REVIEW",
+  "status": "PRD_BASELINE_ACCEPTED_GATE_BLOCKED_DECISION",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
     "brd": "brd.md",
     "brd_sha256": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd",
     "br_addendum": "br-addendum.md"
+  },
+  "prd_review": {
+    "status": "PRODUCT_BASELINE_ACCEPTED_NOT_FORMAL_STAGE_APPROVAL",
+    "artifact": "prd.md",
+    "sha256": "e38fec768fcb761877971c1e901b23485846591c0e4c722987d8a9fbeb8e81b6",
+    "revision": "82c35ffd9fe7f7b1636e7824ad772f2ec7766aa6",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW",
+    "owner_direction": "review and if any improvement needed, improve it. And let's approve it and then we will move for the next phase of the development",
+    "review_date": "2026-11-26",
+    "coverage": {
+      "original_source_sections": 9,
+      "original_entries": 257,
+      "source_bullets": 148,
+      "functional_requirements": 35,
+      "nonfunctional_requirements": 23,
+      "screen_groups": 29,
+      "proposed_modules": 21
+    },
+    "formal_gate": "BLOCKED_DECISION",
+    "unresolved": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06",
+      "D07",
+      "D08",
+      "D09",
+      "D10"
+    ],
+    "note": "This is a scoped product-baseline review, not a formal PRD approval or HLD clearance. Existing BRD delegation unchanged. No independent reviewer, client signature, or executed QA."
   }
 }
