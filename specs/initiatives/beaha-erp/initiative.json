@@ -46,7 +46,7 @@
     "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
     "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval."
   },
-  "status": "ALL_21_MODULES_REVIEWED_6_DLD_APPROVED",
+  "status": "ALL_21_MODULES_REVIEWED_8_DLD_APPROVED",
   "baseline": {
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
@@ -180,7 +180,7 @@
     "stage": "PLANNING",
     "module": "BE-01",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "Continue BE-01 full UIUX review and dependency-ready exact DLD refinements. BE-02/06/11/12/20 approved in this round; remaining design acceptance pending. No source development under DESIGN_ONLY."
+    "note": "BE-01 full visual reference review pending. BE-03/04 exact DLD newly approved; BE-05 D04 sample/config-dependent design and dependent consumer contracts remain to finalize. No source development under DESIGN_ONLY."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -291,7 +291,7 @@
         "stories": 3,
         "qa": 21,
         "risk": "CRITICAL",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/employees/uiux-assets/responsive-draft.svg",
           "sha256": "8ddb73f24acfb8746f51e1e8792cad4f5183a9ee32eda97daf67c626932626ea",
@@ -307,11 +307,12 @@
           "remaining": "Role-wide portal grant/receiving contract and QA"
         },
         "dld_review_round3": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "6bdef24cb4f7ff0c931445b03d04538a9169309e",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "reviewer": "ChatGPT (GPT-6.2)",
-          "remaining": "Re-review exact receiving callback, scope and DTO"
+          "status": "DELEGATED_APPROVED",
+          "revision": "3952ea8a3ae32d442b957b0df9e03736aefae73a",
+          "sha256": "41948131922cd9435050a358ab980498fc0a2097ed7814c4e0be0c25d1b80319",
+          "blob": "362f23deda31d6764fa7632a566ebcd3cb058b69",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; operational/runtime gates separate."
         }
       },
       {
@@ -320,7 +321,7 @@
         "stories": 3,
         "qa": 24,
         "risk": "SCHEMA",
-        "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
+        "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/attendance/uiux-assets/responsive-draft.svg",
           "sha256": "3ee05da9f6c087943afee5e5acfb6aa6e626afe61e2e8f76062e14ae6aced565",
@@ -336,11 +337,12 @@
           "remaining": "Day cutoff/accuracy/upload contract and QA"
         },
         "dld_review_round3": {
-          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "6bdef24cb4f7ff0c931445b03d04538a9169309e",
-          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "reviewer": "ChatGPT (GPT-6.2)",
-          "remaining": "Re-review exact privacy, mark and cutoff contract"
+          "status": "DELEGATED_APPROVED",
+          "revision": "3952ea8a3ae32d442b957b0df9e03736aefae73a",
+          "sha256": "bfaa901a422be87ff23a2ee94c4704dc9a28a6e2cbe205f6c856304e36a59803",
+          "blob": "a0f90736ae5d1b77fde4a4da9bddfbe6e0d50b3c",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; operational/runtime gates separate."
         }
       },
       {
@@ -756,7 +758,7 @@
       "original_qa": 543,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
-      "dld_approved": 6,
+      "dld_approved": 8,
       "uiux_approved": 0,
       "planning_approved": 0
     }

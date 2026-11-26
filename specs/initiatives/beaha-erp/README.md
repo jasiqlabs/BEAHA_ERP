@@ -161,3 +161,7 @@ All BE-01–21 DLDs reviewed or retained as exact previously approved design. BE
 | BE-21 reporting | 40 | REVIEW_REQUIRED | Exact per-report owner contracts/columns |
 
 All UIUX/Planning acceptance remains pending; no READY tasks, no source, no independent QA or runtime execution. D04/05 actual lawful tax/DO facts remain affected gates. Original agreement/BRD/PRD/HLD, main and pinned Harness unchanged. Continue draft refinements on approved HLD and verified preceding contracts; no false approvals for unresolved design/evidence. Exact approved DLD digests in approvals.json, source revision f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62.
+
+
+## Additional internally resolvable foundation design closure
+BE-03 and BE-04 exact DLD approval after role-wide atomic employee portal binding, protected root separation, historical attendance and server-date/accuracy/private-file constraints re-reviewed. Exact artifact revision 3952ea8a3ae32d442b957b0df9e03736aefae73a; SHA-256 and actual delegated reviewer in approvals.json. BE-05 exact family/SKU/unit and rate structure refined; D04 lawful tax activation details and affected consumer compatibility remain pending. Total 8/21 DLD approvals, 543 original QA scenarios, 67 draft stories; 0 final UIUX/Planning. Owner-delegated same-agent design only, no actual DB/provider/device/browser QA, no source or release. Selected internal day cutoff (Asia/Kolkata day rollover), conservative geofence accuracy and bounded DTO/upload parameters are documented design decisions, not client data. No main/Harness modification.
