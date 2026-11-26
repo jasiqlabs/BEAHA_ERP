@@ -46,6 +46,29 @@
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/55b4457a87239acf7b1b515e3f4259517b956531",
         "note": "Zero remaining actionable product-documentation findings identified in scoped self-review; external factual configuration and adoption/release gates remain explicitly open, not passed. No independent review."
       }
+    },
+    "hld": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "hld.md",
+      "sha256": "9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/870c5b1e4e930758fc285216a251db475d044d92",
+      "approved_at": "2026-11-26T16:19:05Z",
+      "note": "Explicitly delegated HLD design approval; timestamp is observed final artifact commit time, not a human signature. HLD content and digest verified by readback. DESIGN_ONLY; no independent source review, runtime, release, later module or client acceptance.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3",
+        "rounds": 4,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/870c5b1e4e930758fc285216a251db475d044d92",
+        "note": "Initial architecture review, Finance DO clarification, repository/scalability/UX review, final approval review. Zero remaining actionable HLD design findings identified; actual client inputs, mandatory detailed design, independent review and executed QA remain pending."
+      }
     }
   }
 }
