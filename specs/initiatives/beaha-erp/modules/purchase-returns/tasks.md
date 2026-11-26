@@ -30,6 +30,8 @@ US-002-QA05 | Two actors; last available eligible unit | Return concurrently | O
 US-002-QA06 | Actor; refund/credit authority absent | Confirm supplier credit | Permission required | No partial return | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Actor; approved tax/credit setup missing | Confirm | Complete required configuration | No fictitious amount | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Valid return; supplier record or audit insertion fails | Complete | Return not saved | Stock and return rollback | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Original purchase remaining qty 5; two concurrent nonserialized return requests of 4 | Complete both | One succeeds; other remaining quantity conflict | Cumulative return <=5 and exact stock deduction | Desktop Web, Tablet Web, Mobile Web
+US-002-QA10 | Isolated return calculator; original 3 units and component 100 paise; approved synthetic half-up policy | Allocate three partial returns | No UI; 33,34,33 paise | Exact original total preserved | BACKEND_ONLY (pure calculation; actual approved rule later)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent return/stock removal or invalid tax specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 

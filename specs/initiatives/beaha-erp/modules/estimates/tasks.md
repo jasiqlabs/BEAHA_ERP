@@ -13,6 +13,7 @@ US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-001-QA05 | Sales staff; estimate with eligible goods | Save estimate | Estimate number and PDF | No stock/payment/wallet/coupon/revenue movement | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Staff; required approved quote tax missing | Save/print | Review required tax setup | No fabricated tax | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Sales actor; serialized SKU has no available physical unit; verified quote price/tax | Save estimate for desired quantity | Estimate saved, no stock reservation or serial selection required | No stock, coupon, wallet or payment write | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid qty/rate or missing lawful required input specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -27,6 +28,7 @@ US-002-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-002-QA05 | Staff permitted estimates not billing | Convert | Billing permission required | No sale | Desktop Web, Tablet Web, Mobile Web
 US-002-QA06 | Cashier; current rate/stock changed | Convert | Review updated eligibility and total | No stale sale | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Two requests for same estimate | Convert concurrently | One invoice; other already converted | One sale/link | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Open estimate; eligible conversion fails during sale stock write | Confirm conversion | Sale not completed; estimate remains open | No linked invoice, stock, payment or conversion change | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Price/stock changed, concurrent conversion or replay specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 

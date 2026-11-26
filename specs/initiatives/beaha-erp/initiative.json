@@ -594,9 +594,9 @@
         },
         "dld_alignment_round": {
           "status": "EXACT_DRAFT_REVIEW_REQUIRED",
-          "base": "1b3c916756d1c5475331ba6d989d51208f211b4e",
+          "base": "7a4cf2286b8ec065980bdda038fee15dc1be007b",
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "remaining": "Final exact ordinary POS design re-review and digest"
+          "remaining": "Exact final design readback; affected client facts and runtime remain separate."
         }
       },
       {
@@ -631,7 +631,7 @@
         "module": "BE-15",
         "slug": "estimates",
         "stories": 3,
-        "qa": 19,
+        "qa": 21,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -647,13 +647,19 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "69f603a08adf4de09608b916004739592d72f5cc",
           "remaining": "Exact DTO/document and BE-13 quote/conversion"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "7a4cf2286b8ec065980bdda038fee15dc1be007b",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Exact final design readback; affected client facts and runtime remain separate."
         }
       },
       {
         "module": "BE-16",
         "slug": "sales-returns",
         "stories": 3,
-        "qa": 22,
+        "qa": 24,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -669,13 +675,19 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "69f603a08adf4de09608b916004739592d72f5cc",
           "remaining": "Return amount/credit/document and source lineage contract"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "7a4cf2286b8ec065980bdda038fee15dc1be007b",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Exact final design readback; affected client facts and runtime remain separate."
         }
       },
       {
         "module": "BE-17",
         "slug": "purchase-returns",
         "stories": 3,
-        "qa": 22,
+        "qa": 24,
         "risk": "CRITICAL",
         "status": "SPECIALIST_REVIEW_DRAFT_REFINED",
         "visual_draft": {
@@ -691,6 +703,12 @@
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
           "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
           "remaining": "Exact source and tax/credit contracts"
+        },
+        "dld_alignment_round": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "base": "7a4cf2286b8ec065980bdda038fee15dc1be007b",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Exact final design readback; affected client facts and runtime remain separate."
         }
       },
       {
@@ -784,7 +802,7 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 562,
+    "qa_total": 568,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -807,7 +825,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 562,
+      "original_qa": 568,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 13,
