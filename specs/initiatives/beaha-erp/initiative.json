@@ -480,8 +480,8 @@
           "status": "EXACT_DRAFT_REVIEW_REQUIRED",
           "reviewer": "ChatGPT (GPT-6.2)",
           "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
-          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
-          "remaining": "Re-review exact design/digest"
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Record exact final DLD approval"
         }
       },
       {
@@ -497,6 +497,13 @@
           "targets": 7,
           "panels": 21,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "EXACT_DRAFT_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Re-review exact file staging/state/DTO and approve if complete"
         }
       },
       {
@@ -512,6 +519,13 @@
           "targets": 9,
           "panels": 27,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Legal configuration and exact preceding owner contracts"
         }
       },
       {
@@ -527,6 +541,13 @@
           "targets": 7,
           "panels": 21,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Actual approved lender samples/formula/mailbox/recipient and BE-13 contract"
         }
       },
       {
@@ -542,6 +563,13 @@
           "targets": 5,
           "panels": 15,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Exact DTO/document and BE-13 quote/conversion"
         }
       },
       {
@@ -557,6 +585,13 @@
           "targets": 6,
           "panels": 18,
           "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Return amount/credit/document and source lineage contract"
         }
       },
       {
