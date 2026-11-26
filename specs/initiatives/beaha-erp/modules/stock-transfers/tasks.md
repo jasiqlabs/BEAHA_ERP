@@ -14,6 +14,8 @@ US-001-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-001-QA05 | Operator; W1 and W2 selected | Create warehouse→warehouse STN | Choose supported direction | No unsupported transfer | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Operator; identical source and destination | Create STN | Choose different locations | No invalid draft | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Actor has destination receive but lacks source dispatch | Dispatch | Dispatch permission required | No source deduction | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Root; actual STN dispatched between W1 and A | Try deactivating source and destination separately | Resolve outstanding transfer first | Registered BE-09 checker blocks BE-02 status change for both endpoints | Desktop Web, Tablet Web, Mobile Web
+Receiving acceptance (original ID, not new QA): locations/US-003-QA06 | Root; BE-09 in-transit obligation delivered | Deactivate location | Resolve outstanding transfer first | No status mutation | Desktop Web, Tablet Web, Mobile Web | Owner stock-transfers/US-001; Actual unresolved STN checker registered by BE-09; BE-02 tests the owner-check interface without future schema.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Same source/destination, W→W, missing source permission or stale quantity specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -51,3 +53,6 @@ Dependencies: US-002 and delivered prerequisite contracts.
 | US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+
+### Receiving-owner integration disposition
+- locations/US-003-QA06 assigned to US-001; NOT_RUN. Preserve source ID and evidence link; no extra original case count.

@@ -30,6 +30,8 @@ US-002-QA06 | Return actor; damaged item | Confirm approved return | Recorded un
 US-002-QA07 | Two actors; last eligible unit | Complete concurrently | One return; other already returned | Unique lineage/cumulative cap | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Return actor; no refund/credit authority | Select refund/credit | Permission required | No partial commit | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Eligible wallet credit fails | Confirm return | Return not saved; review setup | Stock/return rollback | Desktop Web, Tablet Web, Mobile Web
+Receiving acceptance (original ID, not new QA): wallet/US-003-QA07 | Return credit repeated | Retry same return | Original result | Unique credit source | Desktop Web, Tablet Web, Mobile Web | Owner sales-returns/US-002; BE-16 owns real original sale return and wallet credit.
+Receiving acceptance (original ID, not new QA): wallet/US-003-QA01 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; authorized test fixture | Use partial/full wallet in sale and approved return credit | Valid operation or review with business-readable confirmed state | One eligible debit only, rollback on failure, never negative | Desktop Web, Tablet Web, Mobile Web | Owner sales-returns/US-002; Return-credit portion of same original compound case; BE-13 owns sale debit portion. Origin closes only after both portions.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent cumulative overreturn, failed wallet or inventory effect specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
@@ -52,3 +54,7 @@ Dependencies: US-002 and delivered prerequisite contracts.
 | US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+
+### Receiving-owner integration disposition
+- wallet/US-003-QA07 assigned to US-002; NOT_RUN. Preserve source ID and evidence link; no extra original case count.
+- wallet/US-003-QA01 assigned to US-002; NOT_RUN. Preserve source ID and evidence link; no extra original case count.

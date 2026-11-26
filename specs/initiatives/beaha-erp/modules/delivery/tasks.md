@@ -32,17 +32,19 @@ US-002-QA07 | Delivery actor; dispatch response lost | Replay same key | Origina
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Skip dispatch, replay or unauthorized action specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
-### US-003 — dashboard and POS link
-Outcome: Scoped reconciled totals and exactly one linked booking, no fake booking.
+### US-003 — Manual delivery dashboard and sale-link contract
+Outcome: Manual booking dashboard counts reconcile with its own records; sale-link contract is available to BE-13, not required for BE-12 completion.
 Requirements: FR-007, FR-008, FR-034/035, applicable BR/NFR.
-Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Filter counts/list by allowed branch/date; later post eligible POS delivery. No new scope.
-Acceptance: US-003-QA01 | Delivery Executive; Branch Manager; authorized booking admin; authorized test fixture | Filter counts/list by allowed branch/date; later post eligible POS delivery | Valid operation or review with business-readable confirmed state | Scoped reconciled totals and exactly one linked booking, no fake booking | Desktop Web, Tablet Web, Mobile Web
-US-003-QA02 | Delivery Executive; Branch Manager; authorized booking admin; invalid or conflicting test fixture | Unrelated branch or retry same sale | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Scoped reconciled totals and exactly one linked booking, no fake booking | Desktop Web, Tablet Web, Mobile Web
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Filter actual manual booking counts/list by allowed branch/date; later sale-link integration belongs to BE-13. No new scope.
+Acceptance: US-003-QA01 | Delivery Executive; Branch Manager; authorized booking admin; authorized test fixture | Filter manual booking counts/list by permitted branch/date | Counts and filtered records agree, only authorized branch choices | Counts from actual manual booking rows; POS link absent until BE-13 | Desktop Web, Tablet Web, Mobile Web
+US-003-QA02 | Delivery Executive; Branch Manager; authorized booking admin; invalid or conflicting test fixture | Request unrelated branch booking dashboard directly | No permitted records or safe denial | Counts/list identical scope predicate; no cross-location leak | Desktop Web, Tablet Web, Mobile Web
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Manager; A-only grant | Filter B dashboard | No permitted records | Counts and lists same scope | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Cashier; sale with no delivery | Complete sale | Sale confirmed; no delivery booking | No unintended booking | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA07 | Cashier; eligible delivery sale retried | Complete same logical sale | Original sale/booking | Exactly one linked booking | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA07: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unrelated branch or retry same sale specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 
@@ -52,3 +54,7 @@ Dependencies: US-002 and delivered prerequisite contracts.
 | US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+
+### Deferred integration disposition (not executed)
+- US-003-QA06 → sales/US-003: BE-13 owns completed non-delivery sale. Status DEFERRED_TO_OWNER; not PASS.
+- US-003-QA07 → sales/US-003: BE-13 owns sale-linked exactly-one booking. Status DEFERRED_TO_OWNER; not PASS.

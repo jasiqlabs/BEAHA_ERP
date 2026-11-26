@@ -14,6 +14,7 @@ US-001-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-001-QA05 | Admin; code exists on another SKU | Save duplicate | Code already used | Unique SKU identity | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Admin; service selected | Mark serialized | Services do not use physical serial stock | Incompatible classification rejected | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Product has actual stock movement after BE-07 | Change base unit/serialization | Existing stock requires approved correction | No historical reinterpretation | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-001-QA07: DEFERRED_TO_OWNER inventory/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate code/barcode or invalid service serialization specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 
@@ -35,12 +36,13 @@ Dependencies: US-001 and delivered prerequisite contracts.
 Outcome: Field-scoped real data, availability unavailable before BE-07; later live stock projection verified.
 Requirements: FR-012, FR-015, FR-022, FR-034/035, applicable BR/NFR.
 Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Search brand/category/product, view permitted rate and detail. No new scope.
-Acceptance: US-003-QA01 | Master Admin; authorized price/catalog administrator; cashier/sales/product viewers; Purchase Operator permitted cost lookup; authorized test fixture | Search brand/category/product, view permitted rate and detail | Valid operation or review with business-readable confirmed state | Field-scoped real data, availability unavailable before BE-07; later live stock projection verified | Desktop Web, Tablet Web, Mobile Web
-US-003-QA02 | Master Admin; authorized price/catalog administrator; cashier/sales/product viewers; Purchase Operator permitted cost lookup; invalid or conflicting test fixture | Attempt cost disclosure or future inventory lookup | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Field-scoped real data, availability unavailable before BE-07; later live stock projection verified | Desktop Web, Tablet Web, Mobile Web
+Acceptance: US-003-QA01 | Master Admin; authorized price/catalog administrator; cashier/sales/product viewers; Purchase Operator permitted cost lookup; authorized test fixture | Search brand/category/product, view permitted rate and detail | Valid operation or review with business-readable confirmed state | Field-scoped current product and price; availability explicitly unavailable before BE-07; no future query | Desktop Web, Tablet Web, Mobile Web
+US-003-QA02 | Master Admin; authorized price/catalog administrator; cashier/sales/product viewers; Purchase Operator permitted cost lookup; invalid or conflicting test fixture | Attempt cost disclosure or future inventory lookup | Specific correction/denial, preserve valid input; no false success | No unauthorized cost or invented stock; BE-05 does not call missing inventory | Desktop Web, Tablet Web, Mobile Web
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | BE-07 not delivered | View branch availability | Availability not yet available | No fabricated zero | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Cashier; rate changed after quote | Submit old cart in BE-13 | Price changed; review | Current rate validation | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt cost disclosure or future inventory lookup specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 
@@ -50,3 +52,7 @@ Dependencies: US-002 and delivered prerequisite contracts.
 | US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+
+### Deferred integration disposition (not executed)
+- US-001-QA07 → inventory/US-001: BE-07 owns actual movement evidence and installs product identity-change check; BE-05 prefix checks contract only. Status DEFERRED_TO_OWNER; not PASS.
+- US-003-QA06 → sales/US-003: BE-13 owns sale-time current price check. Status DEFERRED_TO_OWNER; not PASS.

@@ -15,6 +15,7 @@ US-001-QA05 | Authorized dashboard viewer; A grant only | Choose B filter or for
 US-001-QA06 | View-only actor without sensitive cost grant | Open stock/sales report | Only permitted fields | No cost/PII leakage | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Authorized viewer; valid date/location with no data | Run report | No records in selected period | Actual empty result; no fabricated KPI | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Authorized viewer; report owner query fails | Run report | Report unavailable; retry safely | Not reported as zero | Desktop Web, Tablet Web, Mobile Web
+US-001-QA09 | A+B non-root; W2 unassigned; actual report data in A, B and W2 | Select all authorized reporting locations, then try forged W2 | Report includes A+B only; no W2 choice or data | Same scope predicate for rows/counts/totals; all-scope never posting authority | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged branch, unauthorized report/field, invalid filter specifically tested.
 Dependencies: HLD hard prerequisites and exact approved designs.
 

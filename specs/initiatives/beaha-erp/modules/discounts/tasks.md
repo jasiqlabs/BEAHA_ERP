@@ -20,27 +20,36 @@ Dependencies: HLD hard prerequisites and exact approved designs.
 Outcome: Readable rejection; quote never consumes usage.
 Requirements: FR-032, FR-034/035, applicable BR/NFR.
 Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Evaluate eligible and ineligible quote with synthetic product/role/rates. No new scope.
-Acceptance: US-002-QA01 | Protected admin/explicit discount administrator; eligible cashier later; authorized test fixture | Evaluate eligible and ineligible quote with synthetic product/role/rates | Valid operation or review with business-readable confirmed state | Readable rejection; quote never consumes usage | Desktop Web, Tablet Web, Mobile Web
-US-002-QA02 | Protected admin/explicit discount administrator; eligible cashier later; invalid or conflicting test fixture | Expired, inactive or incompatible coupon/minimum | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Readable rejection; quote never consumes usage | Desktop Web, Tablet Web, Mobile Web
+Acceptance: US-002-QA01 | Authorized developer; isolated rule evaluator with synthetic approved role/product/rates | Evaluate eligible and ineligible quotes | No UI; typed quote or specific rejection | No consumption; pure calculation, no sale tables | BACKEND_ONLY (discount owner pure quote contract; cashier UI BE-13)
+US-002-QA02 | Authorized developer; isolated rule evaluator, expired/inactive coupon and minimum-price input | Evaluate each invalid case | No UI; typed expired/ineligible/minimum conflict | No consumption or unauthorized discount | BACKEND_ONLY (owner quote contract)
 US-002-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-002-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-002-QA05 | Cashier; expired coupon | Apply | Coupon has expired | No discount/use | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-002-QA05: DEFERRED_TO_OWNER sales/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-002-QA06 | Cashier; combined discount below minimum | Review quote | Reduce discount; minimum price required | Rejected before post | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Cashier; one coupon applied | Apply second | One coupon per bill | No stacking | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-002-QA07: DEFERRED_TO_OWNER sales/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Expired, inactive or incompatible coupon/minimum specifically tested.
 Dependencies: US-001 and delivered prerequisite contracts.
 
-### US-003 — checkout integration
-Outcome: Exactly one usage with committed sale, no below-minimum override.
+### US-003 — Coupon usage contract and history (no POS dependency)
+Outcome: Owner coupon-use contract prevents duplicate/over-limit consumption; authorized usage history is readable even before checkout delivery. Real sale redemption is BE-13's receiving integration.
 Requirements: FR-032, FR-034/035, applicable BR/NFR.
-Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Later BE-13 posts last available coupon with valid sale. No new scope.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Validate the owner coupon-use contract in isolated DB and authorized usage history; actual checkout belongs to BE-13. No new scope.
 Acceptance: US-003-QA01 | Protected admin/explicit discount administrator; eligible cashier later; authorized test fixture | Later BE-13 posts last available coupon with valid sale | Valid operation or review with business-readable confirmed state | Exactly one usage with committed sale, no below-minimum override | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA01: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA02 | Protected admin/explicit discount administrator; eligible cashier later; invalid or conflicting test fixture | Concurrent last-use conflict or failed sale | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; Exactly one usage with committed sale, no below-minimum override | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA02: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Two cashiers; one use remains | Complete concurrently | One accepted, other usage limit | One consumption | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA05: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA06 | Cashier; sale stock posting fails | Complete with coupon | Bill not saved | Coupon use rolls back | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA07 | Admin; prior use recorded | Edit rule, view history | Original applied value retained | Immutable snapshot | Desktop Web, Tablet Web, Mobile Web
+Draft disposition for US-003-QA07: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
+US-003-QA08 | Authorized developer; actual isolated BE-10 tables and one-use coupon; no sale owner registered | Call reserve/consume owner facade twice concurrently with distinct synthetic caller references, rollback one test UoW | No UI; typed eligible/limit outcome | One committed use at most; owner lock and uniqueness; no actual sale claimed or fake production use | BACKEND_ONLY (owner contract and isolated DB)
+US-003-QA09 | Authorized administrator; BE-13 absent and no actual redemption | Open coupon usage history | No usage yet; no invented sale or disabled configuration | Actual empty owner usage ledger, no future dependency | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent last-use conflict or failed sale specifically tested.
 Dependencies: US-002 and delivered prerequisite contracts.
 
@@ -50,3 +59,12 @@ Dependencies: US-002 and delivered prerequisite contracts.
 | US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
 | US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+
+### Deferred integration disposition (not executed)
+- US-002-QA05 → sales/US-001: Actual cashier coupon interaction delivered by BE-13. Status DEFERRED_TO_OWNER; not PASS.
+- US-002-QA07 → sales/US-001: Actual cart one-coupon rule delivered by BE-13. Status DEFERRED_TO_OWNER; not PASS.
+- US-003-QA01 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
+- US-003-QA02 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
+- US-003-QA05 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
+- US-003-QA06 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
+- US-003-QA07 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
