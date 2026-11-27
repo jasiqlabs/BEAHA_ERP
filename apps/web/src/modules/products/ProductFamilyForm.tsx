@@ -1,10 +1,10 @@
 import {useState} from 'react';
-import type {ProductFamilyCreate,ProductFamilyPatch,ProductFamilyDetail,ProductSkuDraft} from '@beaha/contracts';
+import type {ProductFamilyCreate,ProductFamilyPatch,ProductFamilyDetail} from '@beaha/contracts';
 import {Alert,Field,Footer,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
-import {P,productApi,variantLabel} from './product-api.ts';
-import {allowed,can,root,MasterPicker,Unavailable} from './ProductShared.tsx';
+import {P,productApi} from './product-api.ts';
+import {allowed,can,MasterPicker,Unavailable} from './ProductShared.tsx';
 import type {Choice,Props} from './ProductShared.tsx';
 import {SkuFields,blankSku,skuPayload} from './ProductSkuFields.tsx';
 type UnitDraft={unit:Choice;numerator:string;denominator:string};

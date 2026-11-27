@@ -89,7 +89,7 @@ export class ProductImageService{
   });
  }
  async operation(req:Req,keyValue:unknown){const key=id(keyValue,'requestKey');return this.auth.authorize(req.token,{actions:LINK,interactive:true},async(tx,a)=>{const op=await receipt(tx,a,key);if(!op)throw absent();return confirmed(op);});}
- async list(req:Req,skuValue:unknown){const sku=id(skuValue);return this.auth.authorize(req.token,{actions:READ,interactive:true},async(tx)=>{await lockSku(tx,sku,false);const rows=await tx('products_image').where({sku_id:sku}).whereNotNull('ordinal').orderBy('ordinal').limit(6).select('id','ordinal');return {items:rows.map(r=>({id:String(r.id),ordinal:Number(r.ordinal)}))};});}
+ async list(req:Req,skuValue:unknown){const sku=id(skuValue);return this.auth.authorize(req.token,{actions:[P.view],interactive:true},async(tx,a)=>{if(!a.actions.includes(PI.view)&&!(a.actions.includes(P.edit)&&a.actions.includes(PI.upload)))throw denied();await lockSku(tx,sku,false);const rows=await tx('products_image').where({sku_id:sku}).whereNotNull('ordinal').orderBy('ordinal').limit(6).select('id','ordinal');return {items:rows.map(r=>({id:String(r.id),ordinal:Number(r.ordinal)}))};});}
  private async metadata(tx:Tx,sku:string,imageId:string){await lockSku(tx,sku,false);const row=await tx<Row>('products_image').where({id:imageId,sku_id:sku}).whereNotNull('ordinal').first();if(!row||!currentOwnedImage(row,sku))throw absent();return row;}
  async image(req:Req,skuValue:unknown,imageValue:unknown){
   const sku=id(skuValue),imageId=id(imageValue),opts={actions:READ,interactive:true};

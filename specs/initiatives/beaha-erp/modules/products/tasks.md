@@ -119,3 +119,6 @@ Implemented source candidate for approved family identity/details/units/SKU/revi
 
 ### US-001 detail and status checkpoint
 Implemented product detail, paginated SKU list, exact SKU detail read (same existing master-view permission and family relationship, not a new business capability), SKU edit/add and separate status confirmation. Generated OpenAPI path updated; existing DTO reused. Image manager and app navigation next; no compile/runtime claims.
+
+### US-001 image Web and navigation checkpoint
+Added actual SKU image route, preview/upload/staging, existing and new ordered references, removal, versioned save and same-key recovery. Reuse existing protected image transport and component patterns; metadata listing allows master-view+edit+upload without exposing bytes, which still require image-view. Product navigation now registered with actual pages. Separate reorder of newly staged vs existing refs follows existing approved request shape; after save all existing refs reorder. All source candidate only, compile/offline and QA trace pending. No US002 yet.
