@@ -40,7 +40,7 @@ async function main() {
   const db = knex({ client: 'pg', searchPath: ['public'], connection, pool: { min: 0, max: 1 }, acquireConnectionTimeout: 10000 });
   try {
     const version = await db.raw('SHOW server_version_num');
-    if (!/^(17|18)[0-9]{4}$/.test(String(version.rows[0]?.server_version_num))) throw new ConfigError('Use the approved PostgreSQL 17+ database.');
+    if (!/^17[0-9]{4}$/.test(String(version.rows[0]?.server_version_num))) throw new ConfigError('Use the approved PostgreSQL 17 database.');
     const outcome = await provisionProtectedAdministrator(db, input.name, input.mobile);
     process.stdout.write(outcome === 'INITIALIZED' ? 'Protected administrator initialized.\n' : 'Administrator setup is already complete.\n');
   } finally {
