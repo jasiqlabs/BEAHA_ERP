@@ -4,7 +4,8 @@ import type { AuthMe, OtpFlow } from '@beaha/contracts';
 import { RequestFault } from '../../shared/api.ts';
 import { authApi } from './auth-api.ts';
 import type { AuthApi } from './auth-api.ts';
-import './auth.css';
+import {AuthLayout} from './AuthLayout.tsx';
+import {LoadingLabel} from '../../shared/Loading.tsx';
 import {uncertainOtpRequest} from './form-review.ts';
 
 type Phase='mobile'|'code'|'check'|'requestUnknown'|'unavailable'|'rateLimit';
@@ -26,7 +27,8 @@ function timeLabel(seconds:number){return Math.floor(seconds/60).toString().padS
 export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthenticated:(me:AuthMe)=>void;api?:AuthApi;initialMessage?:string}){
   const [phase,setPhase]=useState<Phase>('mobile'),[mobile,setMobile]=useState(''),[code,setCode]=useState('');
   const [flow,setFlow]=useState<OtpFlow|null>(null),[deadline,setDeadline]=useState<Deadline|null>(null);
-  const [now,setNow]=useState(Date.now),[waitUntil,setWaitUntil]=useState(0),[pending,setPending]=useState(false);
+  const [now,setNow]=useState(Date.now),[waitUntil,setWaitUntil]=useState(0),[pendingAction,setPendingAction]=useState<'send'|'resend'|'verify'|'check'|null>(null);
+  const pending=pendingAction!==null;
   const [error,setError]=useState<Notice|null>(initialMessage?{message:initialMessage}:null);
   const busy=useRef(false),heading=useRef<HTMLHeadingElement>(null),input=useRef<HTMLInputElement>(null);
   const resendLeft=deadline?Math.max(0,Math.ceil((deadline.resendAt-now)/1000)):0;
@@ -52,9 +54,9 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
     setNow(t);setCode('');setError(null);setPhase('code');
     history.replaceState(null,'','/verify');
   }
-  async function run(task:()=>Promise<void>){
-    if(busy.current)return;busy.current=true;setPending(true);setError(null);
-    try{await task();}finally{busy.current=false;setPending(false);}
+  async function run(action:NonNullable<typeof pendingAction>,task:()=>Promise<void>){
+    if(busy.current)return;busy.current=true;setPendingAction(action);setError(null);
+    try{await task();}finally{busy.current=false;setPendingAction(null);}
   }
   function changeNumber(){setPhase('mobile');setFlow(null);setDeadline(null);setCode('');setError(null);history.replaceState(null,'','/login');}
   async function request(e:FormEvent){
@@ -62,14 +64,14 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
     const m=localMobile(mobile);
     if(!/^[6-9][0-9]{9}$/.test(m)){setError({message:'Enter a valid 10-digit Indian mobile number.',field:'mobile'});input.current?.focus();return;}
     setMobile(m);
-    await run(async()=>{
+    await run('send',async()=>{
       try{acceptFlow(await api.request('+91'+m));}
       catch(e){sendFailure(e,true);}
     });
   }
   async function resend(){
     if(!flow||resendLeft||waitLeft||busy.current)return;
-    await run(async()=>{
+    await run('resend',async()=>{
       try{acceptFlow(await api.resend(flow.flowRef));}
       catch(e){sendFailure(e,false);}
     });
@@ -77,7 +79,7 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
   async function verify(e:FormEvent){
     e.preventDefault();if(!flow||!expiresLeft||waitLeft||busy.current)return;
     if(!/^[0-9]{6}$/.test(code)){setError({message:'Enter the six-digit verification code.',field:'code'});input.current?.focus();return;}
-    await run(async()=>{
+    await run('verify',async()=>{
       try{
         await api.verify(flow.flowRef,code);
         setCode('');
@@ -90,33 +92,33 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
     });
   }
   async function check(){
-    await run(async()=>{
+    await run('check',async()=>{
       try{onAuthenticated(await api.me());}
       catch(e){setFailure(e);if(e instanceof RequestFault&&e.status===401){const next=deadline?.resendAt??Date.now();changeNumber();setError({message:'Sign-in was not confirmed. Request a fresh code when available.'});setWaitUntil(next);setNow(Date.now());}}
     });
   }
   const title=phase==='mobile'?'Sign in':phase==='code'||phase==='check'?'Verify code':phase==='unavailable'?'Sign in unavailable':phase==='rateLimit'?'Request limit reached':'Code request not confirmed';
   const subtitle=phase==='mobile'?'Use your registered mobile number.':phase==='code'?flow?.message:phase==='check'?'Do not submit another verification while this is pending.':phase==='unavailable'?'Your sign-in could not be completed.':phase==='rateLimit'?'Your account details remain private.':'Do not assume the message was delivered.';
-  return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div>
+  return <AuthLayout>{phase==='mobile'&&<p className="auth-welcome">Welcome back</p>}
     <h1 tabIndex={-1} ref={heading}>{title}</h1><p className="auth-subtitle">{subtitle}</p>
     {phase==='mobile'&&<form onSubmit={request} noValidate>
       <div className="auth-card"><label htmlFor="mobile">Mobile number</label>
-        <div className={'auth-input-group'+(error?.field==='mobile'?' invalid':'')}><span aria-hidden="true">+91</span><input ref={input} id="mobile" aria-label="Indian mobile number" aria-invalid={error?.field==='mobile'} aria-describedby={error?'auth-message':'mobile-hint'} type="tel" autoComplete="tel-national" inputMode="tel" maxLength={40} placeholder="Enter 10-digit mobile number" value={mobile} onChange={e=>setMobile(localMobile(e.target.value))} disabled={pending}/></div>
+        <div className={'auth-input-group'+(error?.field==='mobile'?' invalid':'')}><span className="auth-country" aria-hidden="true">+91</span><input ref={input} id="mobile" aria-label="Indian mobile number" aria-invalid={error?.field==='mobile'} aria-describedby={error?'auth-message':'mobile-hint'} type="tel" autoComplete="tel-national" inputMode="tel" maxLength={40} placeholder="Enter 10-digit mobile number" value={mobile} onChange={e=>setMobile(localMobile(e.target.value))} disabled={pending}/></div>
       </div>
       <div className="auth-feedback"><p id="mobile-hint">Contact your administrator for access.</p>{pending&&<p role="status">Please wait. Do not submit again.</p>}{error&&<p role="alert" id="auth-message">{error.message}</p>}{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div>
-      <button className="primary-button" disabled={pending||waitLeft>0} type="submit">{pending?'Sending…':'Send verification code'}</button>
+      <button className="primary-button" disabled={pending||waitLeft>0} type="submit"><LoadingLabel active={pendingAction==='send'}>{pending?'Sending…':'Send verification code'}</LoadingLabel></button>
     </form>}
     {phase==='code'&&<form className="auth-verify" onSubmit={verify} noValidate>
       <div className="auth-card"><span className="field-label">Registered mobile</span><div className="readonly-value">+91 ••••••{mobile.slice(-4)}</div>
         <label htmlFor="code">Verification code</label><div className={'auth-input-group'+(error?.field==='code'?' invalid':'')}><input ref={input} id="code" aria-invalid={error?.field==='code'} aria-describedby="code-guidance" autoComplete="one-time-code" inputMode="numeric" type="text" maxLength={6} placeholder="Enter 6-digit code" value={code} onChange={e=>setCode(e.target.value)} disabled={pending}/></div>
       </div>
       <div className="auth-feedback" id="code-guidance">{error&&<p role="alert">{error.message}</p>}{pending&&<p role="status">Please wait. Do not submit again.</p>}{!expiresLeft?<p>This code has expired. Request a fresh code from sign in.</p>:<p>{resendLeft?'Resend in '+timeLabel(resendLeft):'Resend available'} · Change number</p>}{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div>
-      <div className="auth-secondary"><button type="button" className="text-button" disabled={pending||resendLeft>0||waitLeft>0||!expiresLeft} onClick={resend}>{resendLeft?'Resend unavailable':'Resend code'}</button><button type="button" className="text-button" disabled={pending} onClick={changeNumber}>Change number</button></div>
-      <button className="primary-button" type="submit" disabled={pending||waitLeft>0||!expiresLeft}>{pending?'Verifying…':'Verify'}</button>
+      <div className="auth-secondary"><button type="button" className="text-button" disabled={pending||resendLeft>0||waitLeft>0||!expiresLeft} onClick={resend}><LoadingLabel active={pendingAction==='resend'}>{pendingAction==='resend'?'Resending…':resendLeft?'Resend unavailable':'Resend code'}</LoadingLabel></button><button type="button" className="text-button" disabled={pending} onClick={changeNumber}>Change number</button></div>
+      <button className="primary-button" type="submit" disabled={pending||waitLeft>0||!expiresLeft}><LoadingLabel active={pendingAction==='verify'}>{pendingAction==='verify'?'Verifying…':'Verify'}</LoadingLabel></button>
     </form>}
-    {phase==='check'&&<><div className="auth-card status-card"><p role="status">Verification is unconfirmed. Wait before checking your session.</p>{error&&<p role="alert">{error.message}</p>}</div><button className="primary-button" disabled={pending} onClick={check}>{pending?'Checking…':'Check sign-in'}</button></>}
+    {phase==='check'&&<><div className="auth-card status-card"><p role="status">Verification is unconfirmed. Wait before checking your session.</p>{error&&<p role="alert">{error.message}</p>}</div><button className="primary-button" disabled={pending} onClick={check}><LoadingLabel active={pendingAction==='check'}>{pending?'Checking…':'Check sign-in'}</LoadingLabel></button></>}
     {phase==='unavailable'&&<><div className="auth-card status-card">{error&&<p role="alert">{error.message}</p>}<p>Do not assume the message was delivered.</p>{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div><button className="primary-button" disabled={pending} onClick={changeNumber}>Try again</button></>}
     {phase==='rateLimit'&&<><div className="auth-card status-card">{error&&<p role="alert">{error.message}</p>}{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div><button className="primary-button" disabled={pending} onClick={changeNumber}>Return to sign in</button></>}
     {phase==='requestUnknown'&&<><div className="auth-card status-card"><p role="status">Wait before requesting a new code. Never submit an old code.</p>{error&&<p role="alert">{error.message}</p>}</div><button className="primary-button" disabled={pending} onClick={changeNumber}>Return to sign in</button></>}
-  </main>;
+  </AuthLayout>;
 }

@@ -1,3 +1,4 @@
+import {LoadingState} from '../../shared/Loading.tsx';
 import {useEffect,useState} from 'react';
 import type {EmployeePortalBinding,EmployeePortalReview,EmployeePortalReviewUser} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,string} from './admin-api.ts';
@@ -42,7 +43,7 @@ export function useEmployeePortalReview(query:Query|null,onUnauthorized:()=>void
 }
 export function EmployeePortalReviewPanel({portal,disabled=false,onReviewAssignments,onReviewProfile}:{portal:ReturnType<typeof useEmployeePortalReview>;disabled?:boolean;onReviewAssignments?:(userId:string)=>void;onReviewProfile?:()=>void}){
  if(!portal.query)return null;
- if(portal.busy)return <section className="workspace-card" role="status">Loading eligible employee branches…</section>;
+ if(portal.busy)return <LoadingState className="workspace-card" message="Loading eligible employee branches…"/>;
  if(portal.error)return <section className="workspace-card admin-form"><h2>Employee portal access</h2><Alert value={portal.error}/><button type="button" className="secondary-button" disabled={disabled} onClick={portal.refresh}>Refresh access review</button></section>;
  const data=portal.data;if(!data?.required)return null;
  const role=portal.query.mode.startsWith('role-'),select=(id:string,label:string,choices:{id:string;name:string}[],inactive=false)=><Field key={id} label={label} id={'employee-branch-'+id}><select id={'employee-branch-'+id} className="admin-select" value={portal.values[id]??''} disabled={disabled||inactive||!choices.length} onChange={e=>portal.choose(id,e.target.value)}><option value="">Select assigned branch</option>{choices.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>;

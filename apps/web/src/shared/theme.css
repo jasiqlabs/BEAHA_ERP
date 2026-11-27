@@ -5,3 +5,10 @@
 body{margin:0;min-width:0}
 button,input,select,textarea{font:inherit}
 :focus-visible{outline:3px solid var(--action);outline-offset:3px}
+
+/* Shared control refinements use the existing semantic theme, including Dark/System. */
+:root{--action:#2854e7;--nav:#0f203c;--radius:10px}
+.primary-button{text-align:center}
+.primary-button:not(:disabled):hover{filter:brightness(.94)}
+.secondary-button:not(:disabled):hover{background:var(--canvas)}
+.text-button:not(:disabled):hover{text-decoration:underline;text-underline-offset:3px}

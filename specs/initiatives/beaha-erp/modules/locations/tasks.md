@@ -56,6 +56,9 @@ Verification: trace original QA through UI, API, auth, owner persistence and app
 Dependencies: US-002.
 
 ## Execution progress
+
+**2026-11-27 owner-authorized UI refinement (branch `feature/beaha-premium-ui-shared-loading-20261127`, source `e15985ff21332486c45e101b43176c121e993e72`):** US-001–003: existing list/picker Busy and mutation state labels now reuse shared loading; registration and link pending presentation corrected. Existing grant filters, permissions, payloads, confirmations and error reconciliation unchanged in diff. Actual location/assignment page regression pending. Shared loader isolated Chromium coverage 12/12 groups including reduced-motion, active/idle label and status semantics. Existing historical QA evidence retained; current original-case integrated regressions, pinned full build/unit and independent acceptance NOT RUN. No story status promotion or backend/DB changes.
+
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Strict development source and applicable component-local checkpoints reconciled: 8 original cases; QA08 architecture only UI N/A, historical prefix static imports reviewed; actual isolated boot/AST pending. F36 denied directory refresh and field error presentation; F27 create-only verified. 152/152 initial corrected browser configurations, 32/32 targeted final regressions, 15/15 selected units; subsequent exact location-service suite passed (see US002 checkpoint). Full locked build/unit, PG17/HTTP and independent gate pending; no formal closure. |
