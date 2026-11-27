@@ -1,8 +1,8 @@
-# BE-01 — Draft vertical stories and individual QA
-Version 0.1 | DRAFT_UNAPPROVED | 26 November 2026
+# BE-01 — Approved vertical stories and individual QA
+Version 1.0 | FINAL_REVIEWED | 27 November 2026
 [Module](module.md) / [DLD](dld.md) / [UIUX](uiux.md) / [PRD](../../prd.md) / [HLD](../../hld.md).
-Harness 50c988d7a04aac84943336257d872c17a4476d15, DESIGN_ONLY. These are proposed original story/QA identifiers, not approved definitions or source-ready tasks. Finalize only after current exact DLD/UIUX approvals (critical design accepted by owner-delegated expert self-review; independent DB source review still required), actual reference coverage and mapping, then exact Planning approval. Real provider access/setup required before applicable live verification. No code or runtime executed. Named clients: Desktop Web, Tablet Web, Mobile Web. Backend-only explicit for operations with no UI. All UI cases require visual reference binding before readiness. Synthetic fixtures only. 
-## Draft task definitions
+Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d NONPRODUCTION_ENGINEERING. Exact design and task acceptance recorded in approvals.json; all original IDs retained. Provider configuration and actual live verification remain affected gates. Responsive Web only; all QA NOT_RUN. Current original QA-to-reference bindings in module.md and accepted reference set in uiux.md. Synthetic fixtures only.
+## Approved task definitions
 
 ### US-001 — Initialize the shared foundation and first protected administrator
 Outcome: The authorized operator can initialize a clean installation and provision the protected administrator without any future module. Protected sign-in and shell access are later same-module stories.
@@ -17,7 +17,7 @@ Dependencies: None.
 ### US-002 — Sign in using a registered mobile number and verification code
 Outcome: Authorized active staff sign in through the selected server-side provider, with bounded and safe recovery from invalid/expired codes and provider failures.
 Requirements: FR-001, D01, NFR-09/10/14/17, ERR-01–04, HLD §5/7.
-Scope: OTP provider adapter, challenge and rate windows, trusted origin and typed auth endpoints → I01/I02/I13 login, verification, resend/change mobile and minimal I03 authorized landing/session validation (no future modules) → real provider contract tests and original QA. AiSensy default; MSG91 configurable alternative, no browser provider selection. No public signup/password reset.
+Scope: OTP provider adapter, challenge and rate windows, trusted origin and typed auth endpoints → I01/I02/I13 login, verification, resend/change mobile and minimal I03 authorized landing/session validation (no future modules or undelivered same-module user/role routes; H1/H2 layout per approved adaptation) → real provider contract tests and original QA. AiSensy default; MSG91 configurable alternative, no browser provider selection. No public signup/password reset.
 Acceptance: US-002-QA01 | active authorized test account, AiSensy configured with approved campaign | enter registered number, receive actual code, verify | signed in with permitted home | locally bound HMAC code consumed once, secure session issued, no secrets logged | Desktop Web, Tablet Web, Mobile Web
 US-002-QA02 | active authorized test account, MSG91 configured and independently verified compatible widget/API | enter mobile, receive actual code, verify | same sign-in journey and allowed home | verified request-specific provider proof matches mobile and local challenge, secure session issued | Desktop Web, Tablet Web, Mobile Web
 US-002-QA03 | staff on login | enter malformed number | field-specific number guidance, no request accepted | validated rejection, no provider request | Desktop Web, Tablet Web, Mobile Web
@@ -45,7 +45,7 @@ US-003-QA03 | active user idle for 30 minutes or absolute session reaches 8 hour
 US-003-QA04 | active session | sign out, then Back/reload and direct protected request | logged-out view, cleared sensitive cached data | cookie cleared and server session revoked; subsequent request denied | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | active user with role access then rights removed | perform next action | menu/action removed or safe denied, stale data cleared | current policy checked, no write after revocation commits | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | active session, logout network timeout | sign out | local private UI cleared, status unconfirmed until safe reconciliation | no false confirmed server revoke; no secret exposed | Desktop Web, Tablet Web, Mobile Web
-US-003-QA07 | administrator with valid session; later modules entirely absent | open home | only delivered authorized user and role navigation, no false dashboard counts or future menu | valid session and actual delivered actions, no missing-table/registration error | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | administrator with valid session; later modules entirely absent | open home | only authorized current home/profile and any actually delivered user/role navigation, no false dashboard counts or unavailable routes | valid session and actual delivered actions, no missing-table/registration or unavailable-route error | Desktop Web, Tablet Web, Mobile Web
 US-003-QA08 | ordinary active user with no delivered operational rights | open home and direct unavailable operational route | no assigned operational access; contact administrator, no fake branch | scope-required request denied by server; no future tables/imports | Desktop Web, Tablet Web, Mobile Web
 US-003-QA09 | malicious cross-site authenticated mutation | send forged request without CSRF/origin | denied response | no mutation, session tokens not exposed | BACKEND_ONLY (direct security test)
 Verification: Actual cookie, expiry, cross-site and authorization tests; same actor responsive theme and keyboard/focus inspection I03/04/13; real UI/API/cache review. NOT_RUN.
@@ -54,7 +54,7 @@ Dependencies: US-002.
 ### US-004 — Find, create and edit ordinary user accounts
 Outcome: Authorized admin can maintain ordinary accounts with unique mobile and eligible role, while other staff cannot access them without permission.
 Requirements: FR-003/004, BR-R01–04, D01/02, NFR-08/10/12/14.
-Scope: User directory/detail, safe role options, exact create/edit DTO, normalized uniqueness, role grant ceiling, idempotent save and audit → I05/I06/I07/I13 list/search/filter/create/detail/edit → QA.
+Scope: User directory/detail, safe role options, exact create/edit DTO, normalized uniqueness, role grant ceiling, idempotent save and audit → I05/I06/I07/I13 list/search/filter/create/detail/edit; register Users navigation only once its actual route and current permission are available → QA.
 Acceptance: US-004-QA01 | protected admin, synthetic users and roles | search by name/mobile and filter role/status | matching permitted records, meaningful names/status, accurate empty/no results | scoped bounded query and no unrelated fields | Desktop Web, Tablet Web, Mobile Web
 US-004-QA02 | admin, eligible ordinary active role | create user with name and valid unused mobile | user shown in directory with selected role/status | unique account and assignment audit, no future profile/location row | Desktop Web, Tablet Web, Mobile Web
 US-004-QA03 | admin, existing account | enter same mobile in alternate approved formatting | specific duplicate guidance and retained valid fields | unique DB constraint, no duplicate user | Desktop Web, Tablet Web, Mobile Web
@@ -79,13 +79,13 @@ US-005-QA04 | admin without identity-check confirmation | try mobile change | ex
 US-005-QA05 | protected Master Admin; last valid root | attempt deactivate/change protected role via UI or forged API | protected administrator message | invariant retained, no account/role removal | Desktop Web, Tablet Web, Mobile Web
 US-005-QA06 | user signed in, concurrent role/mobile revocation and protected mutation | perform action while admin changes access | confirmed earlier action only if committed before revocation; later request denied | lock order/version and scope guard linearize commit, no post-revocation mutation | Desktop Web, Tablet Web, Mobile Web
 US-005-QA07 | admin, status change response lost | check current operation result | truthful status and safe same-key retry | no duplicate audit or activation/deactivation effects | Desktop Web, Tablet Web, Mobile Web
-Verification: Actual PG concurrency and root constraint, session/OTP revoke, stale and unknown outcome; UI confirm/cancel and profile states. CRITICAL independent DB review required. NOT_RUN.
+Verification: Actual PG concurrency and root constraint, session/OTP revoke, stale and unknown outcome; UI confirm/cancel and profile states. Critical delegated expert DB source review and actual isolated DB execution required under scoped nonproduction policy; formal independent release review later. NOT_RUN.
 Dependencies: US-004.
 
 ### US-006 — Create and maintain editable ordinary roles
 Outcome: Authorized administrator can manage role templates and custom roles using explicit delivered permissions rather than role-name shortcuts.
 Requirements: FR-004, BR-R01–04, D02, NFR-08/10/12/14, FR-034 (shared).
-Scope: Role directory/detail, current delivered action registry, empty and copy create, description/name, per-action permissions, counts and history, protected role invariant, audit → I09–11/I13 → QA.
+Scope: Role directory/detail, current delivered action registry, empty and copy create, description/name, per-action permissions, counts and history, protected role invariant, audit → I09–11/I13; register Roles navigation only once its actual route and current permission are available → QA.
 Acceptance: US-006-QA01 | protected admin, clean role catalog | open roles | 12 templates including protected Master Admin, ordinary templates editable, real delivered counts | correct seeded roles; no future action called or falsely registered | Desktop Web, Tablet Web, Mobile Web
 US-006-QA02 | admin | create role from empty and select only view users | meaningful permission count and new ordinary role | explicit one delivered grant, no implicit edit/create, audited | Desktop Web, Tablet Web, Mobile Web
 US-006-QA03 | admin, ordinary role with current grant set | copy and adjust name/permissions | copied selection shown for review, original unchanged | distinct role snapshot; no protected or future rights copied | Desktop Web, Tablet Web, Mobile Web
@@ -109,21 +109,19 @@ US-007-QA04 | admin, role inactive | reactivate | role active, affected users ne
 US-007-QA05 | unauthorized role viewer | attempt manage-grants or status mutation | no unauthorized actions, safe denied | server guard distinct from view/edit | Desktop Web, Tablet Web, Mobile Web
 US-007-QA06 | admin, permission save response lost | check status before resubmission | confirmed change or accurate unknown; no duplicate effect | same actor/key/payload checked, one change and audit | Desktop Web, Tablet Web, Mobile Web
 US-007-QA07 | permission removed while affected user performs mutation | race requests | action either commits before revocation or is safely denied; stale navigation cleared | serialized policy lock/version, no unauthorized commit after revoke | Desktop Web, Tablet Web, Mobile Web
-US-007-QA08 | authorized admin on assigned-user list/history | open projection and filter/page | readable allowed names and history without excessive sensitive data | least-privilege scoped projection, no unrelated mobile or future location data | Desktop Web, Tablet Web, Mobile Web
+US-007-QA08 | authorized admin on assigned-user list/history | open projection and filter the authorized current page, then page | readable allowed names and history without excessive sensitive data | least-privilege scoped projection, no unrelated mobile or future location data | Desktop Web, Tablet Web, Mobile Web
 US-007-QA09 | authorized team, 100 sessions and D07 mixed load fixture | exercise login, lookups, role change and denial; measure | responsive target and safe action outcomes; no fabricated metrics | actual p95/lock/connection/idle costs and no leak/escalation; results recorded | Desktop Web, Tablet Web, Mobile Web
-Verification: Actual PG transaction, role epoch, assignment-revision race, direct API authorization, audit and performance tests. Inspect I10–13 on matching viewports and theme. Full engineering and critical independent review required. NOT_RUN.
+Verification: Actual PG transaction, role epoch, assignment-revision race, direct API authorization, audit and performance tests. Inspect I10–13 on matching viewports and theme. Current nonproduction engineering requires actual applicable isolated tests and delegated critical review; formal independent release review remains separate. NOT_RUN.
 Dependencies: US-006, US-005.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft only; exact DLD/UIUX/Planning approvals and full engineering adoption pending. |
-| US-002 | BLOCKED | Above, provider real access/compatible config and tests pending. |
-| US-003 | BLOCKED | Draft only; required designs and upstream story not delivered. |
-| US-004 | BLOCKED | Draft only; required designs and upstream story not delivered. |
-| US-005 | BLOCKED | Independent critical source review, approved UIUX/Planning and upstream source pending. |
-| US-006 | BLOCKED | Draft only; actual role UI references incomplete and approvals pending. |
-| US-007 | BLOCKED | Draft only; same gates and upstream source absent. |
-All QA cases NOT_RUN. No execution status inflated; no exact immutable task-definition approval. Before finalizing, verify correct original requirement IDs, bind each applicable QA/client to actual approved reference bytes (REFERENCE_QA_V1), retain exact delegated DLD review, obtain remaining exact UIUX/Planning approvals and mark ready only if actual prerequisites satisfied. No parallel tracker. 
-
-Draft re-review 26 November 2026: before approval, moved protected-home/no-access checks to US-003 and audit mutation rollback to US-004 so US-001 needs no undelivered same-module story. Draft-only QA numbering corrected before approval; 61 individual cases remain, no approved ID changed. No runtime execution.
+| US-001 | READY | Exact accepted plan and designs; no earlier dependency. Owner starts implementation separately. All actual QA NOT_RUN. |
+| US-002 | BLOCKED | US-001 delivered predecessor required; actual provider configuration and compatible verification facts gate affected tests. |
+| US-003 | BLOCKED | US-002 delivered predecessor required. |
+| US-004 | BLOCKED | US-001 and US-003 delivered predecessors required. |
+| US-005 | BLOCKED | US-004 delivered predecessor required. |
+| US-006 | BLOCKED | US-004 delivered predecessor required. |
+| US-007 | BLOCKED | US-006 and US-005 delivered predecessors required. |
+All 61 QA NOT_RUN; no source execution. NONPROD_PREDECESSOR_ACCEPTED only after exact approved source and actual required isolated tests. No future-module or false independent evidence.
