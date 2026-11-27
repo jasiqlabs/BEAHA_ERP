@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,id,invalid,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,pageInput,searchText,queryActive,prefixPattern,cursorBinding,decodeCursor,encodeCursor} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {ProductInputError,variantAttributes} from './product-identity.ts';
+import {ProductInputError,variantAttributes,exactScannerMatch} from './product-identity.ts';
 import type {MasterKind} from './product-identity.ts';
 import {masterKind,parseMasterCreate,parseMasterPatch,parseFamilyCreate,parseFamilyPatch,parseSkuCreate,parseSkuPatch,parseProductStatus} from './product-input.ts';
 
@@ -129,8 +129,22 @@ export class ProductMasterService{
    if(search)query.where(function(){this.whereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereExists(tx('products_sku as s').select(tx.raw('1')).whereRaw('s.family_id=f.id').where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhere('s.barcode_key',search);}));});
    if(anchor)query.whereRaw('(lower(f.name),f.id) > (?,?::uuid)',anchor);
    const rows=await query.orderByRaw('lower(f.name), f.id').limit(limit+1) as NamedFamily[],last=rows[limit-1];
-   return {items:rows.slice(0,limit).map(r=>familyView(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+   return {items:rows.slice(0,limit).map(r=>familyView(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,identifierMatch:await this.exactIdentifiers(tx,search)};
   });
+ }
+ async skuStatus(req:Request,familyValue:unknown,skuValue:unknown,body:unknown){
+  // Separate status endpoint may not carry edits.
+  const input=parse(()=>parseProductStatus(body));
+  return this.patchSku(req,familyValue,skuValue,input);
+ }
+ private async exactIdentifiers(tx:Tx,search:string){
+  if(!search)return {kind:'NONE' as const};
+  const rows=await tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+   .where(function(){this.whereRaw('s.item_code_key=lower(?)',[search]).orWhere('s.barcode_key',search);})
+   .select('s.id as sku_id','s.family_id','s.attributes','s.item_code','s.barcode','f.name','f.active as family_active','s.active as sku_active',tx.raw('s.item_code_key=lower(?) AS code_match',[search]),tx.raw('coalesce(s.barcode_key=?,false) AS barcode_match',[search])).limit(2);
+  const toMatch=(row:typeof rows[number])=>({skuId:String(row.sku_id),familyId:String(row.family_id),name:String(row.name),attributes:row.attributes as Record<string,string>,itemCode:String(row.item_code),barcode:row.barcode as string|null,active:Boolean(row.family_active&&row.sku_active)});
+  const code=rows.find(r=>r.code_match===true),barcode=rows.find(r=>r.barcode_match===true);
+  return exactScannerMatch(code?toMatch(code):null,barcode?toMatch(barcode):null);
  }
  private async skuPage(tx:Tx,a:AuthorizedIdentity,family:{id:string;active:boolean},limit:number,cursor:string|undefined){
   const keys=requireAdminKeys(this.env),binding=cursorBinding(keys.cursor,a,'products-skus',{family:family.id,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);

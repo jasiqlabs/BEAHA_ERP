@@ -546,7 +546,7 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
       "scope": "MERGED_DIRECT_PREDECESSOR_BE05_NONPRODUCTION_SOURCE_CANDIDATE",
-      "status": "US001_MASTER_AND_IMAGE_SOURCE_CANDIDATE_IN_PROGRESS",
+      "status": "US001_BACKEND_ROUTES_CANDIDATE_FRONTEND_PENDING",
       "hard_prerequisites": [
         "BE-01",
         "BE-02"
@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Finish US001 backend contract/route/action and readiness registration after remaining source review; implement approved product Web and actual offline UI; trace all original cases. Do not start US002 yet. Node24 full build/unit and actual service HTTP/DB/independent checks remain pending.",
+      "next": "Execute feasible readiness and exact schema/action verification; source-review actual controllers and permissions, then implement approved product master UI and API client, expose nav only with actual page; actual offline responsive review and original cases before US002.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -639,6 +639,12 @@
               "scope": "Exact 007/020/021 SQL plus 021 privileges executed in existing approved synthetic test database under migrator with subtransaction sentinel rollback. Checked non-durable bind rejection, duplicate order, bound SKU reassignment, bound cleanup claim, historical retention, claimed-stage finalization rejection, metadata delete rejection, app column/table privilege catalog, image action receipt insertion. Separate postcheck confirms all temporary locations/master/image tables absent. Not actual app-role service execution, Knex boot or full concurrency."
             }
           }
+        },
+        "registration": {
+          "base": "41c3d78cf1002b48cb1b82dc8ecf3ad537648df5",
+          "status": "SOURCE_AUTHORED_NOT_RUNTIME_VERIFIED",
+          "scope": "Nest controllers and bootstrap composition, approved master/image action registration (six organization actions, no auto-grants), restricted prefix readiness, scanner ambiguity projection and separate SKU status endpoint. No frontend nav yet to avoid incomplete destination. No cost/price/tax/catalog or stock actions.",
+          "tests": "Three readiness decision tests authored; actual service/controller typecheck, API boot, new migration/action/readiness SQL, full normal suite and original integrated cases NOT_RUN."
         }
       }
     }

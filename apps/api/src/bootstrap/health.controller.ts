@@ -5,6 +5,7 @@ import { identityFoundationReady } from '../modules/identity/foundation-readines
 import { locationReady } from '../modules/locations/location-readiness.ts';
 import { employeeReady } from '../modules/employees/employee-readiness.ts';
 import { attendanceSetupReady } from '../modules/attendance/attendance-setup-readiness.ts';
+import {productMasterReady} from '../modules/products/product-master-readiness.ts';
 import { randomUUID } from 'node:crypto';
 
 @Controller('health')
@@ -20,7 +21,7 @@ export class HealthController {
   @Header('Cache-Control', 'no-store')
   async ready() {
     try {
-      if (await identityFoundationReady(this.db) && await locationReady(this.db) && await employeeReady(this.db) && await attendanceSetupReady(this.db)) return { status: 'ready' };
+      if (await identityFoundationReady(this.db) && await locationReady(this.db) && await employeeReady(this.db) && await attendanceSetupReady(this.db) && await productMasterReady(this.db)) return { status: 'ready' };
     } catch {
       // Bound diagnostics for repeated readiness polls; never expose driver details.
       const now = Date.now();
