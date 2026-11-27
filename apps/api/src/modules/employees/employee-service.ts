@@ -8,7 +8,7 @@ export const E=Object.freeze({view:'employees.view',create:'employees.create',ed
 type Request={token:unknown;csrf?:unknown};
 type Profile={id:string;user_id:string;branch_id:string;active:boolean;version:string};
 type Projection=Profile & {name:string;name_key:string;mobile_display:string;role_name:string;account_active:boolean;role_active:boolean;portal_granted:boolean;branch_name:string;branch_active:boolean;grant_current:boolean};
-type Receipt={branch_id:string;original_branch_id:string|null;result_ref:string;result_version:string;digest:Buffer};
+type Receipt={actor_id:string;action_key:string;request_key:string;branch_id:string;original_branch_id:string|null;result_ref:string;result_version:string;digest:Buffer};
 function parsed<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof EmployeeInputError)throw invalid(e.field,e.message);throw e;}}
 const unavailableAccount=()=>invalid('userId','Select an eligible existing user account or contact your administrator.');
 const duplicate=()=>new ApiFault(409,{code:'EMPLOYEE_EXISTS',field:'userId',message:'Employee profile already exists. Open the existing profile or select another account.'});
@@ -48,7 +48,7 @@ async function receiptAccess(tx:Tx,a:AuthorizedIdentity,action:string,op:Receipt
 }
 async function previous(tx:Tx,a:AuthorizedIdentity,action:string,key:string,digest:Buffer){
  const op=await tx<Receipt>('employees_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();
- if(!op)return;assertSamePayload(op.digest,digest);return receiptAccess(tx,a,action,op);
+ if(!op)return;const result=await receiptAccess(tx,a,action,op);assertSamePayload(op.digest,digest);return result;
 }
 async function finish(tx:Tx,a:AuthorizedIdentity,action:string,key:string,digest:Buffer,r:Profile,oldBranch:string|null,changes:Record<string,unknown>){
  await bumpPolicy(tx);
@@ -57,7 +57,9 @@ async function finish(tx:Tx,a:AuthorizedIdentity,action:string,key:string,digest
  return {state:'CONFIRMED' as const,resultRef:r.id,resultVersion:String(r.version)};
 }
 export class EmployeeService{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
+ private readonly auth:IdentityAuthService;
+ private readonly env:Readonly<Record<string,string|undefined>>;
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){this.auth=auth;this.env=env;}
  async list(req:Request,input:unknown){
   const {q,limit,cursor}=pageInput(input,['branchIds','active','search']),search=searchText(q.search),branches=branchIds(q.branchIds),active=queryActive(q.active),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[E.view],interactive:true},async(tx,a)=>{
@@ -82,7 +84,7 @@ export class EmployeeService{
   const keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:action===E.edit?[E.view,E.edit]:[action],interactive:true},async(tx,a)=>{
    const query=employeeBranches(tx,a,action,action!==E.view);
-   if(target){const p=await profile(tx,a,target,E.view);query.whereIn('l.id',employeeCurrentGrants(tx,a,E.edit).where('g.user_id',p.user_id).clearSelect().select('g.location_id'));}
+   if(target){const p=await profile(tx,a,target,E.view);query.whereNot('l.id',p.branch_id).whereIn('l.id',employeeCurrentGrants(tx,a,E.edit).where('g.user_id',p.user_id).clearSelect().select('g.location_id'));}
    if(search)query.whereRaw("lower(l.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
    const binding=cursorBinding(keys.cursor,a,'employee-branches',{action,target,search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    if(anchor)query.whereRaw('(lower(l.name),l.id) > (?,?::uuid)',anchor);
