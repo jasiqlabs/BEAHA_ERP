@@ -287,10 +287,10 @@
       "owner_authorization": "Owner 27 November 2026 directs verify BE-03 merge, create a new feature branch from main and continue the next module step by step as before. BE-04 only on feature/beaha-be04-attendance-20261127, exact base/main d5a83bcd0184b29e4283c8fdce75c22832d6303b (BE-03 merge parents 908a07d1774c6398ad0956dfe5b0290f1078b833 and f84d0bafd9f8d2cedc4ed55288b3d8b45c42765f). Reuse reviewed pin e5d98db5d263baa1e13800b051bc642308c341a7 unchanged; central root merged-predecessor candidate rule and Dev/DB skill read. Developer tracker records Node24.21/npm11.19 clean install, contract check, backend/Web build and 128+22 units PASS on predecessor, not rerun here or independent/live acceptance. Current PRD/HLD/DLD/UIUX/module blobs equal exact approval commits, immutable task-definition prefix equal approved revision, attendance reference blob e062984c4e31c9029879bf7804e9b4fce64cfb4f matches accepted reference. Full resolver and SHA256 recomputation NOT_RUN. US-001 first, QA01–07, HIGH privacy/security/DB risk. Independent expert unavailable; owner-delegated same-agent review only. Actual location public resolveScope and employee resolveEmployee/portal contracts inspected; attendance-specific purpose-bounded branch and employee profile projections/locks must be delivered/reviewed before integration (no private foreign persistence). Begin independent settings/roster DTO and tests; continue only approved owner wiring, actual Neon isolated verification and strict dual source+offline responsive UI checkpoint before advancing. No main writes, merge/deploy, real selfie/GPS collection before privacy approval, CI or future module. Prior terminal OTP production-safety finding remains a release blocker; use safe isolated test mode, no production activation. Full integrated/independent acceptance pending; no SOURCE_COMPLETE or TESTED.",
       "story": "US-001",
       "actual_predecessor_acceptance": "LOCAL_BUILD_UNIT_VERIFIED_MERGED_NOT_INDEPENDENT_OR_INTEGRATED",
-      "status": "IN_PROGRESS_US001_BACKEND_SERVICE",
+      "status": "IN_PROGRESS_US001_WEB_SOURCE_IMPLEMENTED_GATES_PENDING",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "US001 backend full review, contract generation and exact service checks then approved responsive Web and strict QA gates.",
+      "next": "Complete US001 exact backend service/build/prefix and original QA source trace, actual responsive component render and interaction review/fix; verify 016 only via permitted isolated test path. Do not advance US002 until strict gate satisfied.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -316,13 +316,30 @@
           "postcheck": "temporary tables absent; synthetic counts unchanged"
         },
         "setup_policy": {
-          "pass": 8,
+          "pass": 9,
           "fail": 0,
-          "source_blob": "509385ed526bc4702cdbf8393f965e80405f9fe4",
-          "test_blob": "3198f205774ee2ef222e5547d53e24ca22bf2c77",
+          "source_blob": "4bd9b0b431d5b1011cc4aed6522325c543c1e78a",
+          "test_blob": "93c351bc2b261ce57403bcf940d08fa3afc602f3",
           "typecheck": "PASS_STRICT_ES2022"
+        },
+        "neon_setup_actions": {
+          "status": "BLOCKED_TOOL_SAFETY",
+          "migration": "016",
+          "permanent_install": "NOT_RUN"
+        },
+        "contract": {
+          "status": "DETERMINISTIC_GENERATION_SYNC",
+          "commit": "bcb73b2f55a74abd78315d0c8a27dcdade9768fa",
+          "full_cli": "NOT_RUN",
+          "readback": "DISCONNECTED"
+        },
+        "component_local": {
+          "status": "NOT_RUN",
+          "runtime": "Verified archive restored; React19.3.0/esbuild0.25.12; actual source render pending",
+          "source_blob": "653c44a2e78eea3e5dc8408203b45a4f3c9c809e"
         }
-      }
+      },
+      "source_head": "f8869eb0e62c710584ba0fa0caf14ee1254c636f"
     }
   },
   "approval_policy": {
@@ -818,7 +835,7 @@
     "module": "BE-04",
     "story": "US-001",
     "status": "IN_PROGRESS_MERGED_PREDECESSOR_CANDIDATE",
-    "note": "US-001 backend service candidate: transactional settings/roster/branch picker and same-key receipt endpoints implemented; shared current identity guard and scoped active retail branch lock serialize settings creation and roster writes, explicit eligible profile owner interface, exact versions, server Asia/Kolkata date, no guessed roster/start, no silent branch reassignment, append-only audit + receipt atomic, reauthorize original scope on receipt, CSRF/origin/current read+manage guards, bounded cursor lists. 015 exact SQL and privilege scripts exercised along with 007–014 in existing synthetic Neon PG17.12 rollback-protected nested subtransaction (61 DDL statements + 34 privilege statements); first multi-command prepared statement rejected; retried single DO with split statements and controlled rollback sentinel, fixture asserted valid disabled/enabled settings, warehouse/missing coordinates/invalid lat/unversioned write denial, duplicate roster, missing start, past date and privilege restrictions. Separate postcheck verified attendance/employee tables absent and identity user/action counts unchanged (1/0). Not installed migration or live HTTP. 20/20 actual isolated Node22.16 units (12 DTO + 8 policy), strict ES2022 noEmit PASS on exact policy/test blobs 509385ed526bc4702cdbf8393f965e80405f9fe4 / 3198f205774ee2ef222e5547d53e24ca22bf2c77. Service/controller/readiness, 016 registry, OpenAPI generation, full backend typecheck/review and UI still pending; no source/QA closure. Conservative roster reassignment rejects conflicting original branch; no new historical correction workflow."
+    "note": "US-001 backend and Web source implemented, NOT source-closed or accepted. F01 reviewed branchId included in roster write query and digest; current employee branch must match, including initial missing roster, prevent silent reassignment. Nullable numeric audit comparison and receipt date projection fixed. Actual 21/21 Node22.16 isolated DTO/policy units (12+9) and strict noEmit ES2022 for pure modules PASS; no full backend typecheck/build or service/HTTP acceptance. 015 Neon rollback-protected SQL PASS retained; 016 role-grant verification blocked by tool safety, not retried. Six setup API methods synchronized deterministically, full generator CLI NOT_RUN; readback attempt disconnected. Actual Web settings and roster components, strict receipt parsing, scoped branch picker, permitted navigation/action gating, pending/same-key retry and truthful refresh state committed at f8869eb. Accepted reference source inspected; actual component screenshots and interaction inspection NOT_RUN. Verified offline archive restored with compatible React19.3.0/esbuild0.25.12; exact repo React19.3.1 full checkout DNS unavailable. Same-agent source review only. QA01–07 all integrated NOT_RUN; US002/003 not started under strict dual gate. No merge, deploy, CI or permanent migration installation. Existing OTP production-safety blocker retained."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1940,10 +1957,10 @@
           "execution": "NOT_STARTED"
         },
         "execution_checkpoint": {
-          "status": "IN_PROGRESS_US001_BACKEND_SERVICE",
+          "status": "IN_PROGRESS_US001_WEB_SOURCE_IMPLEMENTED_GATES_PENDING",
           "branch": "feature/beaha-be04-attendance-20261127",
           "story": "US-001",
-          "note": "US-001 backend service candidate: transactional settings/roster/branch picker and same-key receipt endpoints implemented; shared current identity guard and scoped active retail branch lock serialize settings creation and roster writes, explicit eligible profile owner interface, exact versions, server Asia/Kolkata date, no guessed roster/start, no silent branch reassignment, append-only audit + receipt atomic, reauthorize original scope on receipt, CSRF/origin/current read+manage guards, bounded cursor lists. 015 exact SQL and privilege scripts exercised along with 007–014 in existing synthetic Neon PG17.12 rollback-protected nested subtransaction (61 DDL statements + 34 privilege statements); first multi-command prepared statement rejected; retried single DO with split statements and controlled rollback sentinel, fixture asserted valid disabled/enabled settings, warehouse/missing coordinates/invalid lat/unversioned write denial, duplicate roster, missing start, past date and privilege restrictions. Separate postcheck verified attendance/employee tables absent and identity user/action counts unchanged (1/0). Not installed migration or live HTTP. 20/20 actual isolated Node22.16 units (12 DTO + 8 policy), strict ES2022 noEmit PASS on exact policy/test blobs 509385ed526bc4702cdbf8393f965e80405f9fe4 / 3198f205774ee2ef222e5547d53e24ca22bf2c77. Service/controller/readiness, 016 registry, OpenAPI generation, full backend typecheck/review and UI still pending; no source/QA closure. Conservative roster reassignment rejects conflicting original branch; no new historical correction workflow."
+          "note": "US-001 backend and Web source implemented, NOT source-closed or accepted. F01 reviewed branchId included in roster write query and digest; current employee branch must match, including initial missing roster, prevent silent reassignment. Nullable numeric audit comparison and receipt date projection fixed. Actual 21/21 Node22.16 isolated DTO/policy units (12+9) and strict noEmit ES2022 for pure modules PASS; no full backend typecheck/build or service/HTTP acceptance. 015 Neon rollback-protected SQL PASS retained; 016 role-grant verification blocked by tool safety, not retried. Six setup API methods synchronized deterministically, full generator CLI NOT_RUN; readback attempt disconnected. Actual Web settings and roster components, strict receipt parsing, scoped branch picker, permitted navigation/action gating, pending/same-key retry and truthful refresh state committed at f8869eb. Accepted reference source inspected; actual component screenshots and interaction inspection NOT_RUN. Verified offline archive restored with compatible React19.3.0/esbuild0.25.12; exact repo React19.3.1 full checkout DNS unavailable. Same-agent source review only. QA01–07 all integrated NOT_RUN; US002/003 not started under strict dual gate. No merge, deploy, CI or permanent migration installation. Existing OTP production-safety blocker retained."
         }
       },
       {
