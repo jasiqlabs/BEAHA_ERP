@@ -185,9 +185,9 @@
   },
   "next_stage": {
     "stage": "PLANNING",
-    "module": "BE-21",
-    "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "Continue unaffected designs."
+    "module": "BE-14",
+    "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+    "note": "All unaffected design envelopes accepted. BE-14 factual inputs remain required; BE-21 finance data-state receiving review remains conditional. First dependency-ready approved development story BE-01 US-001; start on explicit owner development direction. No source/runtime/independent pass."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -259,7 +259,7 @@
     }
   },
   "module_planning_batch": {
-    "status": "20_DLD_19_UIUX_19_PLANNING_APPROVED_BE14_BLOCKED_BE21_NEXT",
+    "status": "20_DLD_20_UIUX_20_PLANNING_APPROVED_BE14_FACT_BLOCKED",
     "pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
     "modules": [
       {
@@ -1861,9 +1861,9 @@
         "module": "BE-21",
         "slug": "reporting",
         "stories": 3,
-        "qa": 44,
+        "qa": 48,
         "risk": "QUERY",
-        "status": "DLD_APPROVED_UIUX_PENDING",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/reporting/uiux-assets/responsive-draft.svg",
           "sha256": "8d7a67de0ad51473b6416f2d8a2cb80c01fa3a9f85ba75917b3468397f1f8204",
@@ -1887,9 +1887,14 @@
           "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
         },
         "uiux_review_checkpoint": {
-          "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
-          "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
-          "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "d61369df927633a310c09dbbfbff6ec9ed40984b",
+          "sha256": "4e81038b3974221113957f53ac6151684e745ebcad7e5854bd382ce6b8e8c6e9",
+          "states": 28,
+          "rendered_static_panels": 168,
+          "qa_case_client_bindings": 141,
+          "reference_lines": 282,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -1927,17 +1932,49 @@
             "FR-034",
             "FR-035"
           ]
-        }
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "d61369df927633a310c09dbbfbff6ec9ed40984b",
+          "sha256": "90012b24bf8f88b10e64cf694cc37647f25e9a0de9e211ca1cc021fad9a3b4bb",
+          "supersedes": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "d61369df927633a310c09dbbfbff6ec9ed40984b",
+          "sha256": "c146c1b2c865b63d99063416ba05c5935cfe762522b5259e5ffdb40bf64268b5",
+          "task_definitions_sha256": "5641479d0696a58ae8f83df28003fdce64f3000c03fc226c14a8ac02bf855e2a",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/reporting/uiux-assets/reporting-v1.svg",
+          "sha256": "b2496721230f63bc19a6723a359578b2f0a63c42bd1732840dd141a418d4e734",
+          "blob": "33b4217e855f1c8ea0be6ab7522241893f756b7f",
+          "states": 28,
+          "panels": 168,
+          "accepted_states": 27,
+          "accepted_panels": 162,
+          "placeholder_states": [
+            "Q28"
+          ]
+        },
+        "finance_receiving_gate": "BE-14 verified owner/fields/rules and actual reference re-review before finance report data-state approval, source and runtime QA. Q28 not accepted sample-specific reference."
       }
     ],
-    "note": "20 DLD, 19 UIUX and Planning envelopes approved; BE-14 fact-blocked.",
-    "qa_total": 676,
+    "note": "20 DLD, 20 UIUX and Planning envelopes approved; BE-14 fact-blocked. BE-21 finance receiving re-review retained; BE-01 US-001 is first dependency-ready approved story. Actual development not started.",
+    "qa_total": 680,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
       "viewport_panels": 390
     },
-    "visual_reference_status": "BE01_BE13_BE15_BE20_ACCEPTED_BE14_BLOCKED_OTHERS_PENDING",
+    "visual_reference_status": "ALL_NON_FINANCE_MODULE_ENVELOPES_ACCEPTED_BE14_FACT_BLOCKED",
     "dependency_review_checkpoint": {
       "reviewed_head": "2d981bf529c584c46c48696c02bf58adfca206db",
       "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
@@ -1954,12 +1991,12 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 676,
+      "original_qa": 680,
       "source": "NOT_RUN",
-      "uiux": "BE01_BE13_BE15_BE20_ACCEPTED_BE14_BLOCKED_OTHERS_PENDING",
+      "uiux": "ALL_NON_FINANCE_MODULE_ENVELOPES_ACCEPTED_BE14_FACT_BLOCKED",
       "dld_approved": 20,
-      "uiux_approved": 19,
-      "planning_approved": 19
+      "uiux_approved": 20,
+      "planning_approved": 20
     },
     "uiux_review_checkpoint": {
       "status": "ALL_21_REFERENCE_SOURCE_REVIEW_PARTIAL_VISUAL_ACCEPTANCE_PENDING",
@@ -1989,9 +2026,9 @@
         "BE-19 register complaint upper/lower 390x844 light"
       ],
       "prior_be01_partial_visual_retained": true,
-      "uiux_approved": 19,
-      "planning_approved": 19,
-      "original_qa": 676,
+      "uiux_approved": 20,
+      "planning_approved": 20,
+      "original_qa": 680,
       "finance_do": {
         "owner_visual_samples_authorized": true,
         "original_visual_retrieval": "NOT_RECOVERED",

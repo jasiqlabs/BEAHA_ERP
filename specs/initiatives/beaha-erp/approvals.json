@@ -490,23 +490,22 @@
     "dld/reporting": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/reporting/dld.md",
-      "sha256": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4",
+      "sha256": "90012b24bf8f88b10e64cf694cc37647f25e9a0de9e211ca1cc021fad9a3b4bb",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a",
-      "approved_at": "2026-11-26T18:20:46Z",
-      "note": "Exact current-owner design envelope only. No UIUX, Planning, source, independent or runtime approval. Reporting receiving finance projection remains subject to actual BE-14 contract.",
+      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed40984b",
+      "approved_at": "2026-11-27",
+      "note": "Supersedes ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4; final scoped owner review. Finance DO sample-specific receiving fields and reference re-review blocked; Q28 excluded from accepted data-state references.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4",
-        "rounds": 3,
+        "artifact_sha256": "90012b24bf8f88b10e64cf694cc37647f25e9a0de9e211ca1cc021fad9a3b4bb",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
-        "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b485200b8816ba228e8fe365621212bf50b8423a"
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed40984b"
       }
     },
     "uiux/identity": {
@@ -1372,6 +1371,50 @@
         "task_definitions_sha256": "d64569fee1f1c5657d89300b35ef0f0ef30c281992f23f26f1f1645a29e3a670"
       },
       "task_definitions_sha256": "d64569fee1f1c5657d89300b35ef0f0ef30c281992f23f26f1f1645a29e3a670"
+    },
+    "uiux/reporting": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/reporting/uiux.md",
+      "sha256": "4e81038b3974221113957f53ac6151684e745ebcad7e5854bd382ce6b8e8c6e9",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed40984b",
+      "approved_at": "2026-11-27",
+      "note": "28 states; 168 rendered static panels. Finance DO sample-specific receiving fields and reference re-review blocked; Q28 excluded from accepted data-state references.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "4e81038b3974221113957f53ac6151684e745ebcad7e5854bd382ce6b8e8c6e9",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed40984b"
+      }
+    },
+    "planning/reporting": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/reporting/module.md",
+      "sha256": "c146c1b2c865b63d99063416ba05c5935cfe762522b5259e5ffdb40bf64268b5",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed40984b",
+      "approved_at": "2026-11-27",
+      "note": "48 QA; 141 pairs. Finance DO sample-specific receiving fields and reference re-review blocked; Q28 excluded from accepted data-state references.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "c146c1b2c865b63d99063416ba05c5935cfe762522b5259e5ffdb40bf64268b5",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed40984b",
+        "task_definitions_sha256": "5641479d0696a58ae8f83df28003fdce64f3000c03fc226c14a8ac02bf855e2a"
+      },
+      "task_definitions_sha256": "5641479d0696a58ae8f83df28003fdce64f3000c03fc226c14a8ac02bf855e2a"
     }
   }
 }

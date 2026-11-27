@@ -303,3 +303,7 @@ https://github.com/jasiqlabs/BEAHA_ERP/commit/3ac38cf2a870ca12af54a792807e577efa
 
 ### BE-20 final acceptance
 https://github.com/jasiqlabs/BEAHA_ERP/commit/546acdc4f22b679a9463ee99428a858a55d823e8; 12 states, 72 static panels, 32 QA, 90 pairs. Runtime/DB/independent QA NOT_RUN.
+
+
+### BE-21 final acceptance
+https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed40984b; 28 states, 168 static panels, 48 QA, 141 pairs. Runtime/DB/independent QA NOT_RUN. Finance DO sample-specific receiving fields and reference re-review blocked; Q28 excluded from accepted data-state references.
