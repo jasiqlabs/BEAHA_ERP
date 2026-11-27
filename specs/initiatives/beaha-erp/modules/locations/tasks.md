@@ -14,8 +14,9 @@ US-001-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-001-QA05 | Root; existing normalized branch name | Create duplicate branch | Name already in use | Unique type/name key | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Root; registration facts absent | Try enable legal registration | Complete required registration details | No fake legal identifier | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Delegated registration administrator has A only; same legal registration also linked to B | Attempt change registration details through direct API | Registration cannot be changed with current access | No edit to shared registration; all linked locations must be authorized | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Developer; isolated test database and delivered BE-02 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate name and invalid registration facts specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — user-location assignments and scope switching
 Outcome: Only explicit grants; revocation serialized with affected writes, no silent draft reassignment.
@@ -36,7 +37,7 @@ US-002-QA10 | Warehouse-only operator with W1 grant; A exists; no POS delivered 
 US-002-QA11 | Delegated location admin editing authorized B; B grant revoked before submit | Submit previously opened location edit | Access removed; refresh permitted locations; no silent reassignment | Current guard rejects mutation and retains original B row | Desktop Web, Tablet Web, Mobile Web
 US-002-QA12 | Delegated admin saved a location grant; original context later revoked | Check previous operation or replay key | Access no longer available; contact administrator | No original scoped result disclosed and no new grant mutation | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forge W2 and revoke B while current-owner mutation is pending; actual posting acceptance remains at BE-13.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — location status and history
 Outcome: Historical rows retained, new posting denied; later BE-09 obligation check reuses original QA.
@@ -50,7 +51,7 @@ US-003-QA05 | Root; inactive location with location master audit history; no lat
 US-003-QA06 | Root; BE-09 in-transit obligation delivered | Deactivate location | Resolve outstanding transfer first | No status mutation | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-003-QA06: DEFERRED_TO_OWNER stock-transfers/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Try deactivation with in-transit transfer in later integration; unknown owner check denies specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
