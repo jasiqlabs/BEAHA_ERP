@@ -12,6 +12,10 @@ function grantOption(v:unknown):GrantOption{const x=record(v);return {...option(
 function grouped<T extends LocationOption>(branches:T[],warehouses:T[]){const all=[...branches,...warehouses];if(branches.some(x=>x.type!=='BRANCH')||warehouses.some(x=>x.type!=='WAREHOUSE')||new Set(all.map(x=>x.id)).size!==all.length||all.length>1000)return bad();return all;}
 /** A denied or removed record must not remain displayed in a scope-bound form. */
 export function scopeUnavailable(error:{code?:string;status?:number}|null):boolean{return !!error&&(error.code==='ACCESS_DENIED'||error.code==='NOT_FOUND'||error.code==='GRANT_EXCEEDS_ACCESS'||error.code==='ROLE_INACTIVE');}
+/** A stale review must be refreshed before any new assignment confirmation. */
+export function assignmentNeedsRefresh(error:{code?:string}|null):boolean{return error?.code==='STALE_RECORD';}
+/** Never display or confirm an options response from a different current policy. */
+export function contextMatchesPolicy(context:{policyVersion:string},current:string):boolean{return context.policyVersion===current;}
 type Query=Record<string,string|number|boolean|undefined|null>;
 export const locationApi={
  async list(q:Query):Promise<LocationPage>{return page(await read('/locations'+params(q)),locationView);},

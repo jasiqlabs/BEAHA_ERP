@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {locationApi,L,scopeUnavailable} from '../src/modules/locations/location-api.ts';
+import {locationApi,L,scopeUnavailable,assignmentNeedsRefresh,contextMatchesPolicy} from '../src/modules/locations/location-api.ts';
 const id='15c68f16-0b4c-43cb-8f5e-000000000001',key='15c68f16-0b4c-43cb-8f5e-000000000002',csrf='synthetic-csrf';
 const branch={id,type:'BRANCH',name:'Example branch',address:null,active:true,version:'1',allowedActions:[L.view]};
 const reg={id,gstin:null,legalName:'Example legal name',registeredAddress:'Example address',stateCode:'27',active:false,version:'1',allowedActions:[L.registrationView]};
@@ -36,4 +36,15 @@ test('scope-loss UI disposition distinguishes unavailable access from correctabl
  for(const code of ['ACCESS_DENIED','NOT_FOUND','GRANT_EXCEEDS_ACCESS','ROLE_INACTIVE'])assert.equal(scopeUnavailable({code}),true);
  for(const code of ['STALE_RECORD','NAME_IN_USE','CSRF_DENIED','CHECK_STATUS','INVALID_FIELD'])assert.equal(scopeUnavailable({code}),false);
  assert.equal(scopeUnavailable(null),false);
+});
+
+test('US-002-QA13: stale assignment review requires refresh; no fresh submit from old fingerprint',async()=>{
+ const body={locationIds:[id],expectedRevision:'2',expectedManageableFingerprint:'a'.repeat(64),requestKey:key};
+ await assert.rejects(fixture('/users/'+id+'/locations','PUT',{error:{code:'STALE_RECORD',message:'Refresh and review.'}},()=>locationApi.saveGrants(id,body,csrf),body,409),e=>assignmentNeedsRefresh(e.details));
+ assert.equal(assignmentNeedsRefresh(null),false);assert.equal(assignmentNeedsRefresh({code:'INVALID_FIELD'}),false);
+});
+test('US-002-QA01/05/11: options from a different policy are not current, even with valid shape',async()=>{
+ const v={branches:[option],warehouses:[],policyVersion:'3',scopeRevision:'1',activeSelection:id,fixed:true};
+ const result=await fixture('/context/options','GET',v,()=>locationApi.context());
+ assert.equal(contextMatchesPolicy(result,'2'),false);assert.equal(contextMatchesPolicy(result,'3'),true);
 });
