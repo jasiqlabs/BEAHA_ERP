@@ -13,8 +13,9 @@ US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-001-QA05 | Cashier; existing mobile entered with allowed formatting | Search | Existing customer selected | No duplicate identity | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Cashier has minimal lookup but not directory view | Open broad search/list | Only authorized lookup; directory denied | No enumeration | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Developer; isolated test database and delivered BE-06 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Normalized duplicate and malformed mobile specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — customer detail and correction
 Outcome: Versioned correction and audit, original linked history preserved.
@@ -29,7 +30,7 @@ US-002-QA06 | Two editors same version | Save second | Refresh details | Stale c
 US-002-QA07 | Sales Executive has edit but no directory grant; permitted customer and branch selected | Open allowed specific edit then attempt broad directory | Specific edit fields available; directory denied | No implicit view/history grant | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Authorized editor saved customer in A; A revoked afterward | Check/replay original operation from B | Access to original operation denied | Same-key result reauthorizes original A; no second write or disclosure | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. View-only or duplicate new mobile/stale edit specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — Customer detail and permission-safe history extension
 Outcome: Minimal identity only; no fake history or leaked data.
@@ -44,7 +45,7 @@ Draft disposition for US-003-QA05: DEFERRED_TO_OWNER sales/US-003 — original a
 US-003-QA06 | Cashier balance lookup but no ledger grant | View wallet after BE-11 | Balance only | Ledger separate authorization | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-003-QA06: DEFERRED_TO_OWNER wallet/US-002 — original acceptance retained; not a prerequisite for standalone core or PASS.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Direct other-branch invoice/wallet/serial request specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
