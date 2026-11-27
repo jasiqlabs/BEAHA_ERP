@@ -18,3 +18,18 @@ test('delivers the generated code only to local test sink, without any network f
  await assert.rejects(fetch('https://api.msg91.com/api/v5/widget/sendOtp',{method:'POST',body:'{}'}));
  await assert.rejects(fetch(url,{method:'GET'}));assert.equal(seen.length,1);
 });
+
+test('real AiSensy adapter uses the local transport with a fresh generated challenge code',async()=>{
+ const {configuredProvider}=await import('../src/modules/identity/otp-provider.ts');
+ const {newOtp}=await import('../src/modules/identity/otp-policy.ts');
+ const v=prepareLocalQa(env),seen=[],originalFetch=globalThis.fetch;
+ globalThis.fetch=localOtpFetch(v.allowed,x=>seen.push(x));
+ try{
+  const provider=configuredProvider({...env,...v.providerEnv});
+  assert.ok(provider);const code=newOtp();assert.match(code,/^[0-9]{6}$/);
+  assert.deepEqual(await provider.send(mobile,'Synthetic QA user',code),{kind:'accepted'});
+  assert.deepEqual(seen,[{suffix:'3210',code}]);
+  const rejected=await provider.send('+919876543211','Synthetic not allowlisted',code);
+  assert.equal(rejected.kind,'rejected');assert.equal(seen.length,1);
+ }finally{globalThis.fetch=originalFetch;}
+});

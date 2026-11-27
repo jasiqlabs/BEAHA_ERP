@@ -74,3 +74,7 @@ Owner authorized connected Neon direct database tests. Dedicated free-plan proje
 
 ## BE-01 administration source checkpoint
 Configure distinct 32-byte hexadecimal `IDENTITY_CURSOR_HMAC_KEY` and `IDENTITY_OPERATION_HMAC_KEY` in protected server settings; do not store or print secrets. Opaque cursor authentication is bound to actor, current policy version and query. Operation digests are keyed and contain no plaintext payload; retain receipts with associated audit history. Apply 003 identity-user migration and reviewed grants on an isolated DB only; no live acceptance yet.
+
+
+## Current BE-01 local OTP QA re-review
+See [free local OTP testing](LOCAL_OTP_QA.md) for the latest test-only launch workflow. Supersedes earlier checkpoint-only local setup notes where applicable. Full Node24 installation/build, actual app/API/PG17 acceptance, all approved QA and provider delivery remain pending as recorded in the module handoff. Health readiness now requires all six BE-01 migration receipts and the full identity schema.

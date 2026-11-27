@@ -190,7 +190,7 @@
     "module": "BE-01",
     "story": "US-007",
     "status": "MODULE_CANDIDATE_HANDOFF",
-    "note": "Seven source story candidates assembled. Local developer complete build, runtime/security/DB QA and fixes, independent review and separately authorized merge. Live OTP delivery at authorized deployment."
+    "note": "Re-reviewed seven-story candidate, local free OTP QA launchers added, 60 unit/policy and 50 fresh component scenarios passed. Local Node24 build, true HTTPS/API/PG acceptance, full original QA and review before merge; live OTP only at authorized deployment."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -969,7 +969,31 @@
             "Live OTP provider delivery deferred to authorized deployment; actual provider activation not attempted",
             "Independent final review and separate merge authorization pending"
           ],
-          "decision": "Keep all stories IN_PROGRESS reviewed candidates; no formal predecessor acceptance, no BE-02 authoring or main merge until local verification and authorization."
+          "decision": "Keep all stories IN_PROGRESS reviewed candidates; no formal predecessor acceptance, no BE-02 authoring or main merge until local verification and authorization.",
+          "re_review": {
+            "date": "2026-11-27",
+            "reviewed_source": "43630190c4fe888bacadb4635e870bcebb45c270",
+            "harness": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
+            "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+            "findings_fixed": [
+              "Manual zero-cost test login missing: isolated test transport and separate HTTPS launchers, no fixed code or production mock.",
+              "Readiness previously required only migration 001: now full six receipts and all identity tables.",
+              "PG auth fixture applied only first two privilege scripts after all migrations: now all six.",
+              "Default Vite development configuration HTTP cannot satisfy approved HTTPS origin: separate local-only QA HTTPS launcher."
+            ],
+            "test_evidence": {
+              "non_architecture": "60/60 PASS Node22 type stripping; no Node24 build",
+              "new_transport": "3/3 PASS, including actual AiSensy adapter with generated code",
+              "local_transport_blob": "1c2fc105893ccd0fe9c2eb36db0f9531649b1e54",
+              "test_blob": "834a9456b9320d0c1278f3cc94b19f11fdf9e340",
+              "readiness_blob": "f43278038beaa98874a1e03455817c7ad0ea115b",
+              "readiness_test_blob": "24ace7fd7e4a5f6651246871617a365ec455b67d",
+              "browser": "50 fresh passed component scenarios (8 login +8 session +9 users +8 lifecycle +9 roles +8 final status/recovery); old standalone role-status fixture timeout, no PASS claimed for that run; actual React/esbuild/Chromium fixture; representative desktop/tablet/mobile images reopened",
+              "runtime": "Full Node24 install/build, actual QA launchers and PG17 API/HTTP session integration NOT_RUN"
+            },
+            "local_qa_guide": "docs/LOCAL_OTP_QA.md",
+            "limits": "No new live provider traffic or deployment; no fixed OTP; all original QA cases remain integrated NOT_RUN; no independent review, no formal acceptance or BE02."
+          }
         }
       },
       {
