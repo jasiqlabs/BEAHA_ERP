@@ -3600,7 +3600,15 @@
       "original_qa_total": 684,
       "approval_status": "UNCHANGED",
       "execution": "NOT_RUN",
-      "next": "Link applicable original task execution sections to existing evidence; preserve approved definition bytes. HDBFS only outstanding document request; remaining validations assigned to actual owners."
+      "next": "Reuse evidence at each affected module entry and align future branches without losing it; HDBFS only current outstanding document request; targeted implementation validation remains.",
+      "task_progress_links": {
+        "status": "COMMITTED_AND_READBACK_VERIFIED",
+        "count": 14,
+        "reviewed_revision": "fe0f089c16518e426c027c50262706c774f85fd6",
+        "definition_bytes_preserved": true,
+        "original_qa_total": 684,
+        "approved_artifacts_unchanged": true
+      }
     }
   }
 }
