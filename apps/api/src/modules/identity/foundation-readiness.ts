@@ -1,5 +1,7 @@
 import type { Knex } from 'knex';
 
+const requiredMigrations = ["001_identity_foundation.mjs","002_identity_auth.mjs","003_identity_users.mjs","004_identity_lifecycle.mjs","005_identity_roles.mjs","006_identity_role_status.mjs"] as const;
+
 /** Technical readiness only. Never expose database names, roles or schema details to HTTP clients. */
 export async function identityFoundationReady(db: Knex): Promise<boolean> {
   const result = await db.raw(`
@@ -17,6 +19,11 @@ export async function identityFoundationReady(db: Knex): Promise<boolean> {
         AND to_regclass('public.identity_role_actions') IS NOT NULL
         AND to_regclass('public.identity_security_guard') IS NOT NULL
         AND to_regclass('public.identity_audit') IS NOT NULL
+        AND to_regclass('public.identity_otp_subject') IS NOT NULL
+        AND to_regclass('public.identity_otp_challenges') IS NOT NULL
+        AND to_regclass('public.identity_rate_windows') IS NOT NULL
+        AND to_regclass('public.identity_sessions') IS NOT NULL
+        AND to_regclass('public.identity_operations') IS NOT NULL
         AND to_regclass('public.knex_migrations') IS NOT NULL AS schema_ready
     FROM pg_roles r WHERE r.rolname = current_user
   `);
@@ -27,8 +34,9 @@ export async function identityFoundationReady(db: Knex): Promise<boolean> {
       info.restricted !== true || info.schema_ready !== true) return false;
   const rights = await db.raw("SELECT NOT has_column_privilege('public.identity_security_guard','bootstrapped_at','UPDATE') AS restricted");
   if (rights.rows?.[0]?.restricted !== true) return false;
-  const installed = await db('knex_migrations').where({ name: '001_identity_foundation.mjs' }).first('id');
-  if (!installed) return false;
+  const installed = await db('knex_migrations').whereIn('name', [...requiredMigrations]).select('name');
+  const names = new Set(installed.map(row => row.name));
+  if (!requiredMigrations.every(name => names.has(name))) return false;
   const guard = await db('identity_security_guard').where({ id: 1 }).select('bootstrapped_at').first();
   return guard?.bootstrapped_at instanceof Date;
 }
