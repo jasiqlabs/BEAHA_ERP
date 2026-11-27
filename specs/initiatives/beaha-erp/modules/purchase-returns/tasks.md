@@ -15,8 +15,9 @@ US-001-QA05 | Purchase return actor; original purchase in B, actor A only | Look
 US-001-QA06 | Actor; acquired serial subsequently sold | Select serial | Unit no longer available | No return | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Actor; acquired unit transferred/in transit | Select serial | Unit unavailable at original location | No stock mutation | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Actor; partial prior return | Enter more than remaining eligible qty | Only remaining eligible quantity allowed | Cumulative cap | Desktop Web, Tablet Web, Mobile Web
+US-001-QA09 | Developer; isolated test database and delivered BE-17 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Wrong source, serial sold/transferred, other location or overreturn specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — complete return
 Outcome: One exact deduction and supplier record, rollback on failure.
@@ -33,7 +34,7 @@ US-002-QA08 | Valid return; supplier record or audit insertion fails | Complete 
 US-002-QA09 | Original purchase remaining qty 5; two concurrent nonserialized return requests of 4 | Complete both | One succeeds; other remaining quantity conflict | Cumulative return <=5 and exact stock deduction | Desktop Web, Tablet Web, Mobile Web
 US-002-QA10 | Isolated return calculator; original 3 units and component 100 paise; approved synthetic half-up policy | Allocate three partial returns | No UI; 33,34,33 paise | Exact original total preserved | BACKEND_ONLY (pure calculation; actual approved rule later)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent return/stock removal or invalid tax specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — return history/replay
 Outcome: Scoped immutable source trace, no double deduction.
@@ -46,7 +47,7 @@ US-003-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-003-QA05 | Completed return response lost | Replay original key | Original return result | No repeated stock deduction or credit | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Viewer; original purchase with returns | Inspect history | Original and returns separate | Original immutable | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized access or duplicate return specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
