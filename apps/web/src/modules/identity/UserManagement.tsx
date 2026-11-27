@@ -1,3 +1,4 @@
+import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel,LoadingState} from '../../shared/Loading.tsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
@@ -28,13 +29,19 @@ function Directory({me,onNavigate,onUnauthorized}:Props){
  function apply(e?:FormEvent){e?.preventDefault();setApplied({...filters});setStack([null]);setShowFilters(false);}
  function clear(){setFilters(emptyFilters);setApplied({...emptyFilters});setStack([null]);}
  if(accessError)return <main className="workspace-content"><Title title="Users"/><Alert value={error??accessError}/><button className="secondary-button" disabled={pending} onClick={()=>setStack([null])}>Refresh list</button></main>;
- return <><main className="workspace-content"><Title title="Users" subtitle={canCreate?'Manage authorized accounts':'Read-only directory'}/>
+ return <><main className="workspace-content"><Title title="Users" subtitle={canCreate?'Manage authorized accounts':'Read-only directory'} action={canCreate&&<button className="primary-button" onClick={()=>onNavigate(base+'/new')}>Create user</button>}/>
  <form className="admin-search" onSubmit={apply}><input className="admin-input" aria-label="Search name or mobile" placeholder="Search name / mobile" value={filters.search} maxLength={120} onChange={e=>setFilters(f=>({...f,search:e.target.value}))}/><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" aria-expanded={showFilters} onClick={()=>setShowFilters(v=>!v)}>Filters</button></form>
  {showFilters&&<form className="workspace-card admin-filters" onSubmit={apply}><Field label="Role" id="filter-role"><select className="admin-select" id="filter-role" value={filters.roleId} onChange={e=>setFilters(f=>({...f,roleId:e.target.value}))}><option value="">All visible roles</option>{roleOptions.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></Field><Field label="Status" id="filter-status"><select className="admin-select" id="filter-status" value={filters.active} onChange={e=>setFilters(f=>({...f,active:e.target.value}))}><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select></Field><div className="admin-actions"><button className="primary-button">Apply filters</button><button className="secondary-button" type="button" onClick={clear}>Clear filters</button></div></form>}
  {Object.values(applied).some(Boolean)&&<button className="text-button" onClick={clear}>Clear search and filters</button>}
- {pending?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setStack([null])}>Refresh list</button></>:loaded&&items.length===0?<section className="workspace-card admin-empty"><h2>{Object.values(applied).some(Boolean)?'No matching users':'No users available'}</h2><p>{Object.values(applied).some(Boolean)?'Try a different search or clear filters.':'Authorized accounts will appear here.'}</p></section>:<section className="workspace-card admin-list" aria-label="User directory">{items.map(u=><article className="admin-row" key={u.id}><div><strong>{u.name}</strong><p>{u.mobileDisplay} · {u.role.name} · {u.active?'Active':'Inactive'}{u.protected?' · Protected':''}</p></div><button className="text-button" onClick={()=>onNavigate(base+'/'+u.id)}>Open <span className="sr-only">{u.name}</span></button></article>)}</section>}
- {loaded&&<Pager count={items.length} previous={stack.length>1} next={!!next} busy={pending} onPrevious={()=>setStack(s=>s.slice(0,-1))} onNext={()=>next&&setStack(s=>[...s,next])}/>}
- </main>{canCreate&&<Footer><button className="primary-button" onClick={()=>onNavigate(base+'/new')}>Create user</button></Footer>}</>;
+ {pending?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setStack([null])}>Refresh list</button></>:loaded&&items.length===0?<section className="workspace-card admin-empty"><h2>{Object.values(applied).some(Boolean)?'No matching users':'No users available'}</h2><p>{Object.values(applied).some(Boolean)?'Try a different search or clear filters.':'Authorized accounts will appear here.'}</p>{stack.length>1&&<button className="secondary-button" onClick={()=>setStack(s=>s.slice(0,-1))}>Previous page</button>}</section>:<DirectoryTable label="User directory" rows={items} columns={[
+ {key:'name',label:'Name',primary:true,render:u=>u.name},
+ {key:'mobile',label:'Mobile number',render:u=>u.mobileDisplay},
+ {key:'role',label:'Role',render:u=>u.role.name},
+ {key:'type',label:'Account type',render:u=>u.protected?'Protected':'Ordinary'},
+ {key:'status',label:'Status',render:u=><StatusBadge active={u.active}/>},
+ {key:'actions',label:'Actions',render:u=><button className="text-button" onClick={()=>onNavigate(base+'/'+u.id)}>Open <span className="sr-only">{u.name}</span></button>}
+ ]}><Pager count={items.length} previous={stack.length>1} next={!!next} busy={pending} onPrevious={()=>setStack(s=>s.slice(0,-1))} onNext={()=>next&&setStack(s=>[...s,next])}/></DirectoryTable>}
+ </main></>;
 }
 function useUser(id:string|undefined,onUnauthorized:()=>void){
  const [user,setUser]=useState<UserDetail|null>(null),[pending,setPending]=useState(!!id),[error,setError]=useState<Notice|null>(null);

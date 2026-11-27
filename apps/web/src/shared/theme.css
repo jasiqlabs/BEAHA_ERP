@@ -12,3 +12,11 @@ button,input,select,textarea{font:inherit}
 .primary-button:not(:disabled):hover{filter:brightness(.94)}
 .secondary-button:not(:disabled):hover{background:var(--canvas)}
 .text-button:not(:disabled):hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Workspace semantic tokens; no new dependencies or fonts. */
+:root{--card-radius:14px;--card-shadow:0 2px 6px rgba(15,32,60,.04);--action-soft:#eaf0ff;--success:#166534;--success-soft:#e6f5ec;--neutral-soft:#eef2f6;--canvas:#f5f7fb;--nav:#101e36;color:var(--text);background:var(--canvas)}
+:root[data-theme="dark"]{--action-soft:#243b5c;--success:#9ee2b5;--success-soft:#1b392f;--neutral-soft:#26354a;--card-shadow:none}
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{--action-soft:#243b5c;--success:#9ee2b5;--success-soft:#1b392f;--neutral-soft:#26354a;--card-shadow:none;--canvas:#101827}}
+
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{--action:#75A7FF;--on-action:#101827;--text:#E8EEF7;--secondary:#9CAEC4;--surface:#182436;--border:#40516A;--danger:#FDA29B}}
+@media(max-width:767px){.workspace input:not([type=checkbox]):not([type=radio]),.workspace select,.workspace textarea{font-size:16px}}
