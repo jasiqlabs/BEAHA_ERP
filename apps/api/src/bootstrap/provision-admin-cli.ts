@@ -8,21 +8,25 @@ async function readOperatorInput(): Promise<{ name: unknown; mobile: unknown }> 
   if (process.stdin.isTTY) throw new BootstrapInputError('Supply administrator input through a protected pipe.');
   const chunks: Buffer[] = [];
   let bytes = 0;
-  for await (const chunk of process.stdin) {
-    const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    bytes += b.length;
-    if (bytes > 4096) throw new BootstrapInputError('Administrator input is too large.');
-    chunks.push(b);
-  }
+  let combined: Buffer | undefined;
   try {
-    const value: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    for await (const chunk of process.stdin) {
+      const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      chunks.push(b);
+      bytes += b.length;
+      if (bytes > 4096) throw new BootstrapInputError('Administrator input is too large.');
+    }
+    combined = Buffer.concat(chunks);
+    const value: unknown = JSON.parse(combined.toString('utf8'));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     const record = value as Record<string, unknown>;
     if (Object.keys(record).some((key) => key !== 'name' && key !== 'mobile')) throw new Error();
     return { name: record.name, mobile: record.mobile };
-  } catch {
+  } catch (error) {
+    if (error instanceof BootstrapInputError) throw error;
     throw new BootstrapInputError('Supply valid administrator name and mobile input.');
   } finally {
+    combined?.fill(0);
     for (const chunk of chunks) chunk.fill(0);
   }
 }

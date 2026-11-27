@@ -318,8 +318,8 @@
         },
         "execution_checkpoint": {
           "story": "US-001",
-          "stage": "BACKEND_CANDIDATE_REVIEW_PENDING",
-          "reviewed_base": "97d76f42d303ecb351506dd50354516cb178da1e",
+          "stage": "BACKEND_CANDIDATE_REVIEW_FIXED",
+          "reviewed_base": "24c3f5647bf4d2a47dff34707d375032848810e4",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "exact_approval": "BRD, PRD, HLD, module, DLD and UIUX current Git blob matches approval evidence revision; immutable story definition byte-equivalent to approval revision",
           "change_reason": "Implement initial identity migration and locked operator bootstrap",
@@ -327,11 +327,16 @@
             "database/migrations/001_identity_foundation.mjs",
             "apps/api/src/modules/identity/provision-admin.ts",
             "apps/api/src/bootstrap/provision-admin-cli.ts",
-            "apps/api/test/provision-admin.test.mjs"
+            "apps/api/test/provision-admin.test.mjs",
+            "apps/api/test/provision-admin.pg.test.mjs"
           ],
           "qa": "QA01/02 candidate source only; QA03 pending workspace/API/architecture checks; all three NOT_RUN on PostgreSQL",
           "blocker": "Local Node 22.16.0; PostgreSQL server absent; npm registry DNS EAI_AGAIN; no verified project lock or installed Knex. No external DB or deployment provisioned.",
-          "next": "Review exact candidate, run permitted source/unit checks, fix findings; complete approved stack and real isolated migration/rollback/concurrency/prefix tests before dependent stories."
+          "next": "Execute exact unit tests, then actual disposable PostgreSQL test when compatible runtime exists. Complete workspace, role separation, registry, prefix/API and Web technical scaffold; no dependent story unlocked.",
+          "findings": [
+            "Bootstrap must advance protected role assignment revision and audit the committed policy version; fixed both in same transaction.",
+            "Operator input buffers needed cleanup on oversize/read/parse failure; moved reading inside try/finally and cleared combined buffer."
+          ]
         }
       },
       {

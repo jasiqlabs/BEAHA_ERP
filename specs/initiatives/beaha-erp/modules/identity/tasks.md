@@ -117,7 +117,7 @@ Dependencies: US-006, US-005.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Backend candidate: initial identity migration with 12 approved templates, protected-root constraints/audit, locked operator service and CLI; unit adapter-double tests authored, not yet executed on this revision. QA01/02 partial source; QA03 workspace/API/prefix pending. All PG QA NOT_RUN. Exact artifact blobs/definitions match approval evidence. Next: review/fix/retest candidate; runtime Node24/PG17 and dependency resolution unavailable (registry DNS EAI_AGAIN). No predecessor acceptance. |
+| US-001 | IN_PROGRESS | Backend candidate reviewed/fixed: protected role membership revision and committed audit policy version synchronized; operator input buffers cleared on failure. Added opt-in fresh local PG17 integration test for QA01/02 (concurrent setup, audit rollback, root/guard protection). Unit and PG tests not yet executed on changed revision. Workspace/API/prefix and Web technical scaffold pending; no predecessor acceptance. |
 | US-002 | BLOCKED | US-001 delivered predecessor required; actual provider configuration and compatible verification facts gate affected tests. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 | US-004 | BLOCKED | US-001 and US-003 delivered predecessors required. |

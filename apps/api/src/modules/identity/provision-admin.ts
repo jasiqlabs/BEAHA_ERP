@@ -22,11 +22,15 @@ export async function provisionProtectedAdministrator(
     await trx('identity_users').insert({
       id, display_name: admin.displayName, mobile_e164: admin.mobileE164, role_id: role.id, active: true,
     });
+    const roleUpdated = await trx('identity_roles').where({ id: role.id })
+      .update({ assignment_revision: trx.raw('assignment_revision + 1'), updated_at: trx.fn.now() });
+    if (roleUpdated !== 1) throw new Error('Administrator assignment could not be confirmed.');
+    const nextPolicyVersion = (BigInt(guard.policy_version) + 1n).toString();
     await trx('identity_audit').insert({
       id: randomUUID(), actor_id: null, event_key: 'identity.bootstrap',
       target_kind: 'user', target_id: id,
       changed_fields: JSON.stringify({ active: true, role: 'Master Admin', mobile: '******' + admin.mobileE164.slice(-4) }),
-      policy_version: guard.policy_version,
+      policy_version: nextPolicyVersion,
       correlation_digest: createHash('sha256').update(randomUUID()).digest('hex'),
     });
     const affected = await trx('identity_security_guard').where({ id: 1 }).whereNull('bootstrapped_at')

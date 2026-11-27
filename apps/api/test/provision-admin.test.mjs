@@ -24,7 +24,7 @@ function database({ initialized = false, failAudit = false, failGuard = false } 
       },
       async update(value) {
         operations.push('update:' + table);
-        if (failGuard) return 0;
+        if (table === 'identity_security_guard' && failGuard) return 0;
         committed.push({ table, value });
         return 1;
       },
@@ -50,11 +50,13 @@ function database({ initialized = false, failAudit = false, failGuard = false } 
 test('operator locks guard before any read of the role and writes audit before guard completion', async () => {
   const f = database();
   assert.equal(await provisionProtectedAdministrator(f.db, 'Test Operator', '9876543210'), 'INITIALIZED');
-  assert.deepEqual(f.operations, ['begin','lock:identity_security_guard','read:identity_security_guard','read:identity_roles','insert:identity_users','insert:identity_audit','update:identity_security_guard','commit']);
+  assert.deepEqual(f.operations, ['begin','lock:identity_security_guard','read:identity_security_guard','read:identity_roles','insert:identity_users','update:identity_roles','insert:identity_audit','update:identity_security_guard','commit']);
   assert.equal(f.committed[0].value.mobile_e164, '+919876543210');
-  assert.equal(f.committed[1].value.actor_id, null);
-  assert.equal(JSON.parse(f.committed[1].value.changed_fields).mobile, '******3210');
-  assert.ok(!JSON.stringify(f.committed[1]).includes('+919876543210'));
+  assert.equal(f.committed[1].value.assignment_revision, 'assignment_revision + 1');
+  assert.equal(f.committed[2].value.policy_version, '2');
+  assert.equal(f.committed[2].value.actor_id, null);
+  assert.equal(JSON.parse(f.committed[2].value.changed_fields).mobile, '******3210');
+  assert.ok(!JSON.stringify(f.committed[2]).includes('+919876543210'));
 });
 test('initialized guard returns without touching roles or writing', async () => {
   const f = database({ initialized: true });
