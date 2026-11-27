@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-be03-employees-20261127",
+  "authorized_branch": "feature/beaha-premium-ui-shared-loading-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
@@ -3898,5 +3898,16 @@
         "approved_artifacts_unchanged": true
       }
     }
+  },
+  "ui_refinement_20261127": {
+    "scope": "OWNER_AUTHORIZED_EXISTING_SCOPE_UI_REFINEMENT",
+    "branch": "feature/beaha-premium-ui-shared-loading-20261127",
+    "base": "d5a83bcd0184b29e4283c8fdce75c22832d6303b",
+    "harness_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "authority": "Owner explicitly requests implementation of preceding desktop/mobile premium login concept and reusable application loading states in separate feature branch, preserving functionality.",
+    "design_pattern": "Navy desktop brand panel and centered white/appropriate theme form; mobile compact header; existing OTP state and all current controls; use existing theme and no invented business data or official logo.",
+    "review": "Same-agent compatibility review; independent acceptance pending. Original accepted references/QA definitions preserved; explicit owner-approved presentation amendment for auth and reusable loading only.",
+    "status": "IN_PROGRESS",
+    "checks": "NOT_RUN; strict dual gate applies; no backend, contract, DB, deployment or merge change."
   }
 }
