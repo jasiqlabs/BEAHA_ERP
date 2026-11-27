@@ -185,9 +185,9 @@
   },
   "next_stage": {
     "stage": "PLANNING",
-    "module": "BE-15",
+    "module": "BE-16",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "BE-14 factual gate retained; proceed with unaffected earlier-owner planning."
+    "note": "Continue unaffected earlier-owner design review; BE-14 fact gate retained."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -259,7 +259,7 @@
     }
   },
   "module_planning_batch": {
-    "status": "20_DLD_13_UIUX_13_PLANNING_APPROVED_BE14_BLOCKED_BE15_NEXT",
+    "status": "20_DLD_14_UIUX_14_PLANNING_APPROVED_BE14_BLOCKED_BE16_NEXT",
     "pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
     "modules": [
       {
@@ -1357,9 +1357,9 @@
         "module": "BE-15",
         "slug": "estimates",
         "stories": 3,
-        "qa": 22,
+        "qa": 26,
         "risk": "CRITICAL",
-        "status": "DLD_APPROVED_UIUX_PENDING",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/estimates/uiux-assets/responsive-draft.svg",
           "sha256": "8927a36a67deff350fb4e0ee66f5d6622aa9791ffb32b237e92a113f84224667",
@@ -1383,9 +1383,14 @@
           "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
         },
         "uiux_review_checkpoint": {
-          "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
-          "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
-          "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "778baed542cbb1ef1f4bb601897c947048d11363",
+          "sha256": "45040542a62d2270d4fc943148a154ceb40f1d16006f9d3e5ccc7c5b9b139b2b",
+          "states": 10,
+          "rendered_static_panels": 60,
+          "qa_case_client_bindings": 75,
+          "reference_lines": 327,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -1405,6 +1410,32 @@
             "FR-034",
             "FR-035"
           ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "778baed542cbb1ef1f4bb601897c947048d11363",
+          "sha256": "81bc30b5ef9307fbb5e78f85b6c88275be97fc5a76940e66364542143aaf7050",
+          "supersedes": "5c386bd1e150fb259708ee07f368fa408d30aa707fe94f082b400d08bb35b352"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "778baed542cbb1ef1f4bb601897c947048d11363",
+          "sha256": "8b558f7cf27d21fe4f3e95ede4a9746ea86d6627227f2734cb3fa2834d17e016",
+          "task_definitions_sha256": "bc8e76bce479b7c388011931901322a17bc619a21fe92c7f4c10423bb0f36bd9",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/estimates/uiux-assets/estimates-v1.svg",
+          "sha256": "a64f7321f529c96057fe8f9cfc698ff653d4b0b588332984d5c5c53e4e436c06",
+          "blob": "5f9dd774523d973941b7a71f7da5bebeb50b93a3",
+          "states": 10,
+          "panels": 60
         }
       },
       {
@@ -1744,14 +1775,14 @@
         }
       }
     ],
-    "note": "All 21 drafted. 20 DLD, 13 UIUX, 13 Planning accepted. BE-14 factual gate rechecked; continue independent BE-15–20; BE-21 finance owner remains prerequisite for source readiness.",
-    "qa_total": 652,
+    "note": "20 DLD, 14 UIUX and Planning approved; BE-14 facts blocked; next BE-16.",
+    "qa_total": 656,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
       "viewport_panels": 390
     },
-    "visual_reference_status": "BE01_BE13_ACCEPTED_OTHERS_PENDING",
+    "visual_reference_status": "BE01_BE13_BE15_ACCEPTED_BE14_BLOCKED_OTHERS_PENDING",
     "dependency_review_checkpoint": {
       "reviewed_head": "2d981bf529c584c46c48696c02bf58adfca206db",
       "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
@@ -1768,12 +1799,12 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 652,
+      "original_qa": 656,
       "source": "NOT_RUN",
-      "uiux": "BE01_BE13_ACCEPTED_OTHERS_PENDING",
+      "uiux": "BE01_BE13_BE15_ACCEPTED_BE14_BLOCKED_OTHERS_PENDING",
       "dld_approved": 20,
-      "uiux_approved": 13,
-      "planning_approved": 13
+      "uiux_approved": 14,
+      "planning_approved": 14
     },
     "uiux_review_checkpoint": {
       "status": "ALL_21_REFERENCE_SOURCE_REVIEW_PARTIAL_VISUAL_ACCEPTANCE_PENDING",
@@ -1803,9 +1834,9 @@
         "BE-19 register complaint upper/lower 390x844 light"
       ],
       "prior_be01_partial_visual_retained": true,
-      "uiux_approved": 13,
-      "planning_approved": 13,
-      "original_qa": 652,
+      "uiux_approved": 14,
+      "planning_approved": 14,
+      "original_qa": 656,
       "finance_do": {
         "owner_visual_samples_authorized": true,
         "original_visual_retrieval": "NOT_RECOVERED",
