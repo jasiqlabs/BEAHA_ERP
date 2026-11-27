@@ -1,4 +1,6 @@
 import {randomUUID} from 'node:crypto';
+import {ApiFault} from '../../platform/http-fault.ts';
+import {scopeTarget} from './public.ts';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
 import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus,roleCreateInput,roleEditInput,assertRoleMutable,assertAssignmentRevision,exceeds,roleStatusInput,assertRoleStatus} from './identity-admin-policy.ts';
@@ -8,7 +10,7 @@ import type {AdminRole,AdminUser,Tx} from './identity-admin-common.ts';
 export type IdentityRequest={token:unknown;csrf?:unknown};
 function summary(u:AdminUser,r:AdminRole,full=false){return {id:u.id,name:u.display_name,mobileDisplay:full?u.mobile_e164:maskMobile(u.mobile_e164),role:{id:r.id,name:r.name},active:u.active,version:String(u.version),protected:r.protected};}
 function detail(u:AdminUser,r:AdminRole,actor:AuthorizedIdentity){
-  const allow=[A.userView,A.userHistory,A.userEdit,A.userAssign,A.userStatus].filter(k=>actor.actions.includes(k)&&(!r.protected||k===A.userView||k===A.userHistory||(actor.role.protected&&actor.user.id===u.id&&k===A.userEdit)));
+  const allow:string[]=[A.userView,A.userHistory,A.userEdit,A.userAssign,A.userStatus].filter(k=>actor.actions.includes(k)&&(!r.protected||k===A.userView||k===A.userHistory||(actor.role.protected&&actor.user.id===u.id&&k===A.userEdit)));
   if(!actor.role.protected&&actor.user.id===u.id){const i=allow.indexOf(A.userAssign);if(i>=0)allow.splice(i,1);}
   return {...summary(u,r,true),roleActive:r.active,allowedActions:allow,createdAt:new Date(u.created_at).toISOString(),updatedAt:new Date(u.updated_at).toISOString()};
 }
@@ -36,7 +38,11 @@ async function replaceGrants(tx:Tx,roleId:string,keys:readonly string[],actorId:
 }
 
 export class IdentityAdminService{
-  constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
+  private readonly auth:IdentityAuthService;
+  private readonly env:Readonly<Record<string,string|undefined>>;
+  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){
+    this.auth=auth;this.env=env;
+  }
   async users(req:IdentityRequest,input:unknown){
     const {q,limit,cursor}=pageInput(input,['search','roleId','active']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{
@@ -53,7 +59,9 @@ export class IdentityAdminService{
   }
   async user(req:IdentityRequest,value:unknown){
     const target=id(value);
-    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{const {user,role}=await visibleUser(tx,actor,target);return detail(user,role,actor);});
+    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{const {user,role}=await visibleUser(tx,actor,target);const result=detail(user,role,actor);
+      if(actor.actions.includes('locations.assign_scope')){try{await scopeTarget(tx,actor,target);result.allowedActions.push('locations.assign_scope');}catch(e){if(!(e instanceof ApiFault)||![403,404,409].includes(e.status))throw e;}}
+      return result;});
   }
   async options(req:IdentityRequest,input:unknown){
     const {q,limit,cursor}=pageInput(input,['search']),search=searchText(q.search),keys=requireAdminKeys(this.env);
@@ -167,7 +175,7 @@ export class IdentityAdminService{
       if(!actor.actions.includes(A.roleView)&&!actor.actions.includes(A.roleGrants))throw denied();
       const catalog=await allActions(tx),groups=new Map<string,Map<string,{key:string;label:string;kind:string;assignable:boolean}[]>>();
       for(const a of catalog){
-        const label=a.module_key==='identity'?'Identity and access':a.module_key;
+        const label=a.module_key==='identity'?'Identity and access':a.module_key==='locations'?'Branch and warehouse access':a.module_key;
         if(!groups.has(label))groups.set(label,new Map());const features=groups.get(label)!;
         if(!features.has(a.feature_label))features.set(a.feature_label,[]);
         features.get(a.feature_label)!.push({key:a.action_key,label:a.label,kind:a.kind,assignable:actor.actions.includes(A.roleGrants)&&(actor.role.protected||(actor.actions.includes(a.action_key)&&!a.sensitive))});

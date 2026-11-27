@@ -3,7 +3,7 @@
 const endpoint='https://backend.aisensy.com/campaign/t1/api/v2';
 const syntheticKey='local-qa-transport-only';
 const campaign='local-qa';
-function invalid(){return new Error('Local QA requires explicit opt-in, a disposable loopback database, HTTPS localhost and distinct test keys.');}
+function invalid(){return new Error('Local QA requires explicit opt-in, a disposable loopback or verified Neon database, HTTPS localhost and distinct test keys.');}
 export function prepareLocalQa(env){
   if(env.NODE_ENV!=='test'||env.BEAHA_LOCAL_QA!=='1')throw invalid();
   if(env.BEAHA_MIGRATION_DATABASE_URL||env.BEAHA_OPERATOR_DATABASE_URL||env.BEAHA_TRUSTED_PROXY_IPS)throw invalid();
@@ -27,6 +27,8 @@ export function prepareLocalQa(env){
 export function localOtpFetch(allowed,display){
   return async (url,options={})=>{
     // Fail closed for every non-fixture fetch. Never delegate to native fetch.
+    if(url===endpoint&&options.method==='HEAD'&&!options.body&&!options.headers)return new Response(null,{status:405});
+    if(url==='https://status.aisensy.com/index.json'&&options.method==='GET'&&!options.body&&!options.headers)return Response.json({data:{attributes:{custom_domain:'status.aisensy.com'}},included:[{type:'status_page_resource',attributes:{public_name:'API Campaign',status:'operational',status_not_updated_since:null}}]});
     if(url!==endpoint||options.method!=='POST')throw new Error('External HTTP disabled in local OTP QA.');
     let body;try{body=JSON.parse(options.body);}catch{return new Response('{"status":400}',{status:400});}
     const code=body?.templateParams?.[0];

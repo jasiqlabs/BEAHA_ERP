@@ -37,6 +37,7 @@ export async function requestJson(path: string, init: RequestInit = {}): Promise
   let body: unknown;
   try { body = await result.json(); } catch { body = undefined; }
   if (!result.ok) throw new RequestFault(result.status,parseError(body) ?? {code:'UNAVAILABLE',message:'The request could not be confirmed. Please try again later.'});
-  if (body === undefined) throw new RequestFault(result.status,{code:'INVALID_RESPONSE',message:'The response could not be confirmed.'});
+  // A successful HTTP status without a usable response does not establish whether a write committed.
+  if (body === undefined) throw new RequestFault(0,{code:'INVALID_RESPONSE',message:'The response could not be confirmed.'});
   return body;
 }

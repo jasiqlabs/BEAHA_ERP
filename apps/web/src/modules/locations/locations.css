@@ -1,0 +1,8 @@
+.location-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.location-tabs button[aria-current=page]{border-color:var(--action);color:var(--action);font-weight:700}.location-filter{max-width:280px;margin-bottom:12px}.location-tabs button{min-height:44px}@media(max-width:639px){.location-tabs{gap:6px}.location-tabs button{flex:1 1 auto}.location-filter{max-width:none}}
+.location-grant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.location-grant-grid h2{font-size:16px}.working-location-label{max-width:240px;overflow-wrap:anywhere}@media(max-width:639px){.location-grant-grid{grid-template-columns:1fr}.working-location-label{max-width:110px;font-size:12px}}
+
+/* Accepted directory pattern: equal-width tabs, selected filled state, responsive clear/search. */
+.location-tabs button{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.location-tabs button[aria-current=page]{background:var(--action);color:var(--on-action);border-color:var(--action)}.location-grant-grid .admin-check{overflow-wrap:anywhere;align-items:flex-start}.location-grant-grid .admin-check input{margin-top:4px}.working-location-label{min-width:0}@media(max-width:359px){.location-tabs button{flex:1 1 100%}.workspace-header .working-location-label{max-width:86px}.workspace-header .text-button{padding-inline:6px}}
+
+/* Working-location reference: distinguish the current location from available choices. */
+.location-choice{display:grid;gap:2px;min-width:0}.location-choice strong{font-size:14px;line-height:20px;font-weight:600;overflow-wrap:anywhere}.location-choice small{font-size:12px;line-height:16px;color:var(--secondary);overflow-wrap:anywhere}

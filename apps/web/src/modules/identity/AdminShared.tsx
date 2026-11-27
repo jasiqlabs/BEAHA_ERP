@@ -30,10 +30,10 @@ export function clearLogicalOperations(){pendingOperations.clear();}
 export function retainLogicalOperations(actor:string,actions:string[]){
  for(const [key,p] of pendingOperations){
   const payload=p.payload as Record<string,unknown>;
-  if(p.actor!==actor||!actions.includes(p.action)||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role')))pendingOperations.delete(key);
+  if(p.actor!==actor||!actions.includes(p.action)||(p.action.startsWith('identity.users.')&&!actions.includes('identity.users.view'))||(p.action.startsWith('identity.roles.')&&!actions.includes('identity.roles.view'))||(p.action==='identity.users.create'&&!actions.includes('identity.users.assign_role'))||((p.action==='identity.roles.create'||p.action==='identity.roles.change_status')&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role'))||(p.action==='locations.assign_scope'&&!actions.includes('identity.users.view'))||((p.action==='locations.edit'||p.action==='locations.change_status')&&!actions.includes('locations.view'))||(p.action==='locations.registration.manage'&&'registrationId' in payload&&(!actions.includes('locations.view')||!actions.includes('locations.edit'))))pendingOperations.delete(key);
  }
 }
-export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string){
+export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string,checkOperation=identityApi.operation,definitiveRejection?:(notice:Notice)=>boolean){
  const key=actor+'|'+action+'|'+scope;
  const restored=pendingOperations.get(key)?.payload as (T&{requestKey:string})|undefined;
  const [state,setState]=useState<'idle'|'pending'|'unknown'|'checking'>(()=>restored?'unknown':'idle'),[error,setError]=useState<Notice|null>(null);
@@ -42,19 +42,21 @@ export function useLogicalMutation<T extends object>(action:string,execute:(payl
  async function send(payload:T&{requestKey:string}){
   if(busy.current||pendingOperations.get(key)?.payload!==payload)return;busy.current=true;setState('pending');setError(null);
   try{const result=await execute(payload);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(result.resultRef);}
-  catch(e){if(!mounted.current)return;const n=notice(e);setError(n);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.status===0||(n.status??500)>=500){setState('unknown');}else{pendingOperations.delete(key);saved.current=null;setState('idle');}}
+  catch(e){if(!mounted.current)return;const n=notice(e);setError(n);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.status===0||((n.status??500)>=500&&!definitiveRejection?.(n))){setState('unknown');}else{pendingOperations.delete(key);saved.current=null;setState('idle');}}
   finally{busy.current=false;}
  }
  function submit(payload:T){if(busy.current||saved.current||pendingOperations.has(key))return;if(pendingOperations.size>=32){setError({message:'Resolve an earlier unconfirmed change before starting another.'});return;}try{const next={...payload,requestKey:crypto.randomUUID()};pendingOperations.set(key,{actor,action,payload:next});saved.current=next;void send(next);}catch{setError({message:'A secure request could not be created. Use the approved secure application connection.'});}}
  async function check(){
   if(busy.current||!saved.current||pendingOperations.get(key)?.payload!==saved.current)return;busy.current=true;setState('checking');setError(null);
-  try{const r=await identityApi.operation(saved.current.requestKey,action);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
-  catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
+  try{const r=await checkOperation(saved.current.requestKey,action);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
+  catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.code==='ACCESS_DENIED'||n.code==='GRANT_EXCEEDS_ACCESS'){pendingOperations.delete(key);saved.current=null;setState('idle');setError(n);}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
   finally{busy.current=false;}
  }
  return {state,error,submit,check,retry:()=>{if(saved.current)void send(saved.current);},clearError:()=>setError(null),locked:state!=='idle'};
 }
 export function UnknownActions({mutation}:{mutation:{state:string;check:()=>void;retry:()=>void}}){
+ const heading=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{if(mutation.state==='unknown'){heading.current?.focus({preventScroll:true});heading.current?.parentElement?.scrollIntoView({block:'center'});}},[mutation.state]);
  if(mutation.state!=='unknown'&&mutation.state!=='checking')return null;
- return <section className="workspace-card admin-unknown"><h2>Change not confirmed</h2><p>Check its status before trying again. Retrying uses the same request, not a new change.</p><div className="admin-actions"><button className="primary-button" disabled={mutation.state==='checking'} onClick={mutation.check}>Check status</button><button className="secondary-button" disabled={mutation.state==='checking'} onClick={mutation.retry}>Retry same request</button></div></section>;
+ return <section className="workspace-card admin-unknown"><h2 ref={heading} tabIndex={-1}>Change not confirmed</h2><p>Check its status before trying again. Retrying uses the same request, not a new change.</p><div className="admin-actions"><button className="primary-button" disabled={mutation.state==='checking'} onClick={mutation.check}>Check status</button><button className="secondary-button" disabled={mutation.state==='checking'} onClick={mutation.retry}>Retry same request</button></div></section>;
 }

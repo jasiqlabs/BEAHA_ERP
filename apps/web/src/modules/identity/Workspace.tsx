@@ -10,8 +10,8 @@ export function applyAppearance(value:Appearance){
   document.documentElement.dataset.theme=value;
   try{localStorage.setItem('beaha-appearance',value);}catch{/* appearance remains usable without storage */}
 }
-type Props={me:AuthMe;path:string;appearance:Appearance;onAppearance:(a:Appearance)=>void;onNavigate:(path:string)=>void;onSignOut:()=>void;children?:React.ReactNode};
-export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,children}:Props){
+type Props={me:AuthMe;path:string;appearance:Appearance;onAppearance:(a:Appearance)=>void;onNavigate:(path:string)=>void;onSignOut:()=>void;children?:React.ReactNode;workingLocation?:string};
+export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,children,workingLocation}:Props){
   const [menu,setMenu]=useState(false);
   const nav=me.navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>me.deliveredActions.includes(a)));
   const profile=path==='/profile',home=path==='/home';
@@ -21,11 +21,11 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
   return <div className="workspace">
     <aside className="workspace-sidebar"><div className="workspace-brand"><span>BEAHA ERP</span><span className="brand-short">BEAHA</span></div><nav aria-label="Main navigation">{links}</nav></aside>
     <div className="workspace-main">
-      <header className="workspace-header"><button type="button" className="workspace-menu" aria-label="Navigation" aria-expanded={menu} aria-controls="mobile-navigation" onClick={()=>setMenu(v=>!v)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><strong className="workspace-header-title"><span>Administration</span><span className="brand-short">BEAHA ERP</span></strong><button className="text-button" onClick={()=>go('/profile')}>Profile</button></header>
+      <header className="workspace-header"><button type="button" className="workspace-menu" aria-label="Navigation" aria-expanded={menu} aria-controls="mobile-navigation" onClick={()=>setMenu(v=>!v)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><strong className="workspace-header-title"><span>{path.startsWith('/administration/locations')?'Branches & warehouses':path==='/working-location'?'Working location':'Administration'}</span><span className="brand-short">BEAHA ERP</span></strong>{me.deliveredActions.includes('locations.context')&&<button className="text-button working-location-label" onClick={()=>go('/working-location')}>{workingLocation??'Choose location'}</button>}<button className="text-button" onClick={()=>go('/profile')}>Profile</button></header>
       {menu&&<nav id="mobile-navigation" className="workspace-mobile-nav" aria-label="Mobile navigation">{links}<button onClick={()=>go('/profile')}>Profile</button></nav>}
       {home?<><main className="workspace-content"><h1>Workspace</h1><p className="workspace-subtitle">Welcome, {me.user.name}</p>
         <section className="workspace-card" aria-label="Available features">
-          {nav.length?nav.map(n=><div className="workspace-feature" key={n.path}><div><strong>{n.label}</strong><p>{n.path==='/administration/users'?'Manage authorized accounts':n.path==='/administration/roles'?'Manage delivered permissions':'Open authorized feature'}</p></div><button className="text-button" onClick={()=>go(n.path)}>Open <span className="sr-only">{n.label}</span></button></div>):<p className="workspace-empty">No operational access is available yet. If you need additional access, contact your administrator.</p>}
+          {nav.length?nav.map(n=><div className="workspace-feature" key={n.path}><div><strong>{n.label}</strong><p>{n.path==='/administration/users'?'Manage authorized accounts':n.path==='/administration/roles'?'Manage delivered permissions':'Open authorized feature'}</p></div><button className="text-button" onClick={()=>go(n.path)}>Open <span className="sr-only">{n.label}</span></button></div>):<p className="workspace-empty">{me.user.roleName==='Master Admin'?'No administrative features available yet.':'No operational access is available yet. If you need additional access, contact your administrator.'}</p>}
         </section>{nav.length>0&&<p className="workspace-note">Only available features are displayed.</p>}
       </main><footer className="workspace-footer"><button className="primary-button" onClick={()=>go('/profile')}>Profile</button></footer></>:profile?<><main className="workspace-content"><h1>My profile</h1><p className="workspace-subtitle">Your own account details</p>
         <section className="workspace-card profile-card" aria-label="Own profile">

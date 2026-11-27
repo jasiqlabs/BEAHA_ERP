@@ -80,3 +80,6 @@ Dependencies: US-002.
 - US-003-QA06 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
 - US-003-QA07 → sales/US-003: BE-13 real sale/coupon redemption or applied history requires committed invoice, not a BE-10 prerequisite. Status DEFERRED_TO_OWNER; not PASS.
 - US-002-QA06 → sales/US-001: Actual cashier minimum-price rejection in POS. Status DEFERRED_TO_OWNER; not PASS.
+
+### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
+Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Reconcile discount ordering/allocations/minimum without new engine. Original cases: US-002-QA06, US-002-QA08, US-002-QA09. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.

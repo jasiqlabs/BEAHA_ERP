@@ -1,0 +1,28 @@
+/** BE-01: retain intentional edits only when an authoritative record changes. */
+export function rebaseField<T>(original:T,draft:T,current:T):T {
+  return Object.is(original,draft)?current:draft;
+}
+export function rebaseGrants(original:readonly string[],draft:readonly string[],current:readonly string[]):string[]{
+  const before=new Set(original),edited=new Set(draft),result=new Set(current);
+  for(const key of before)if(!edited.has(key))result.delete(key);
+  for(const key of edited)if(!before.has(key))result.add(key);
+  return [...result].sort();
+}
+export function accessUnavailable(error:{code?:string;status?:number}|null):boolean {
+  return !!error&&['ACCESS_DENIED','NOT_FOUND'].includes(error.code??'');
+}
+export function uncertainOtpRequest(status:number|undefined):boolean {
+  return status===undefined||status===0||status>=500;
+}
+
+/** Assignment options originate only from an authorized lookup, never from the current account's role. */
+export function eligibleRoleChoices<T extends {id:string}>(items:readonly T[],selected:T|undefined,value:string):T[]{
+  return selected?.id===value&&!items.some(x=>x.id===selected.id)?[selected,...items]:[...items];
+}
+/** An empty choice means leave the current role unchanged, including after a stale-record refresh. */
+export function replacementRole(draft:string,current:string):string|undefined{
+  return draft&&draft!==current?draft:undefined;
+}
+
+/** A rejected stale record or membership cannot be confirmed again until a fresh review. */
+export function reviewNeedsRefresh(error:{code?:string}|null):boolean{return error?.code==='STALE_RECORD'||error?.code==='STALE_MEMBERSHIP';}

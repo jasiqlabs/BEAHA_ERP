@@ -14,7 +14,7 @@ test('US-001 QA01/02: actual PostgreSQL foundation and protected setup', { skip:
   assert.ok(['postgresql:', 'postgres:'].includes(target.protocol));
   const loopback = ['localhost','127.0.0.1','[::1]'].includes(target.hostname);
   const neon = target.hostname.endsWith('.neon.tech') && target.search === '?sslmode=verify-full';
-  assert.ok((loopback && target.search === '') || neon, 'Require disposable loopback or verified Neon TLS test DB.');
+  assert.ok((loopback && target.search === '') || neon, 'Require a disposable loopback or verified Neon TLS test DB.');
   assert.match(target.pathname, /^\/beaha_test_[a-z0-9_]+$/);
   const db = knex({ client: 'pg', searchPath: ['public'], connection: url, pool: { min: 0, max: 4 }, acquireConnectionTimeout: 5000 });
   try {

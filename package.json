@@ -25,6 +25,7 @@
     "build": "npm run contracts:check && npm run build:backend && npm run build:web",
     "test:backend:pg:auth": "npm run test:pg:auth --workspace @beaha/api",
     "dev:qa:api": "npm run dev:qa --workspace @beaha/api",
-    "dev:qa:web": "npm run dev:qa --workspace @beaha/web"
+    "dev:qa:web": "npm run dev:qa --workspace @beaha/web",
+    "test:web:unit": "npm run test:unit --workspace @beaha/web"
   }
 }

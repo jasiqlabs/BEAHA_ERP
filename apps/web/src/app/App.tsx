@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import type {AuthMe} from '@beaha/contracts';
+import type {AuthMe,LocationOption} from '@beaha/contracts';
 import {AuthScreen} from '../modules/identity/AuthScreen.tsx';
 import {authApi} from '../modules/identity/auth-api.ts';
 import {Workspace,readAppearance,applyAppearance} from '../modules/identity/Workspace.tsx';
@@ -8,13 +8,29 @@ import {RequestFault} from '../shared/api.ts';
 import {RoleManagement} from '../modules/identity/RoleManagement.tsx';
 import {clearLogicalOperations,retainLogicalOperations} from '../modules/identity/AdminShared.tsx';
 import {UserManagement} from '../modules/identity/UserManagement.tsx';
+import {WorkingLocation} from '../modules/locations/WorkingLocation.tsx';
+import {LocationManagement} from '../modules/locations/LocationManagement.tsx';
 
 type Screen='checking'|'login'|'private'|'expired'|'unavailable'|'logout';
+const logoutPendingKey='beaha-logout-pending';
+// Tab-scoped boolean only: never store account data, credentials or session tokens.
+function logoutPending(){
+  try{return sessionStorage.getItem(logoutPendingKey)==='1';}catch{return history.state?.beahaLogoutPending===true;}
+}
+function rememberLogoutPending(){
+  try{sessionStorage.setItem(logoutPendingKey,'1');}catch{/* history fallback */}
+  history.replaceState({beahaLogoutPending:true},'','/login');
+}
+function clearLogoutPending(){
+  try{sessionStorage.removeItem(logoutPendingKey);}catch{/* history fallback */}
+  history.replaceState(null,'','/login');
+}
 function initialRoute(){return location.pathname==='/'||location.pathname==='/login'||location.pathname==='/verify'?'/home':location.pathname;}
 export function App(){
   const [me,setMe]=useState<AuthMe|null>(null),[screen,setScreen]=useState<Screen>('checking'),[path,setPath]=useState(initialRoute);
+  const [workingLocation,setWorkingLocation]=useState<{actor:string;policyVersion:string;option:LocationOption}|null>(null);
   const [appearance,setAppearance]=useState<Appearance>(readAppearance),[working,setWorking]=useState(false);
-  const sequence=useRef(0),active=useRef(false),loggingOut=useRef(history.state?.beahaLogoutPending===true),csrf=useRef('');
+  const sequence=useRef(0),active=useRef(false),loggingOut=useRef(logoutPending()),csrf=useRef('');
   const lastInteractive=useRef(0),refreshing=useRef(false);
   function suspend(){document.documentElement.dataset.privateSuspended='true';}
   function reveal(){delete document.documentElement.dataset.privateSuspended;}
@@ -30,20 +46,26 @@ export function App(){
       if(document.visibilityState!=='hidden')reveal();setScreen('private');
     }catch(e){
       if(id!==sequence.current||loggingOut.current)return;
-      const wasActive=active.current;active.current=false;setMe(null);csrf.current='';reveal();
+      const wasActive=active.current;active.current=false;setWorkingLocation(null);setMe(null);csrf.current='';reveal();
       if(e instanceof RequestFault&&e.status===401){clearLogicalOperations();setScreen(wasActive?'expired':'login');history.replaceState(null,'','/login');}
       else setScreen('unavailable');
     }finally{if(id===sequence.current)refreshing.current=false;}
   },[]);
   useEffect(()=>{applyAppearance(appearance);},[appearance]);
   useEffect(()=>{
-    if(loggingOut.current){setScreen('logout');return;}
-    void refresh();
-    function restore(){if(loggingOut.current||!active.current)return;void refresh(false,true);}
+    if(loggingOut.current){setScreen('logout');}else void refresh();
+    function restore(){
+      if(logoutPending()){
+        loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;
+        clearLogicalOperations();setWorkingLocation(null);setMe(null);csrf.current='';reveal();setScreen('logout');
+        return;
+      }
+      if(loggingOut.current||!active.current)return;void refresh(false,true);
+    }
     function hidden(){if(document.visibilityState==='hidden'&&active.current)suspend();else if(document.visibilityState==='visible'&&active.current)restore();}
     function pagehide(){if(active.current)suspend();}
     function pageshow(e:PageTransitionEvent){if(e.persisted)restore();}
-    function pop(){if(loggingOut.current)return;setPath(initialRoute());restore();}
+    function pop(){if(loggingOut.current){rememberLogoutPending();return;}setPath(initialRoute());restore();}
     function interactive(e:Event){
       if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
     }
@@ -52,6 +74,7 @@ export function App(){
     return ()=>{window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
   },[refresh]);
   function authenticated(current:AuthMe){
+    setWorkingLocation(null);
     clearLogicalOperations();
     ++sequence.current;refreshing.current=false;loggingOut.current=false;active.current=true;csrf.current=current.csrfToken;lastInteractive.current=Date.now();
     setMe(current);setPath('/home');history.replaceState(null,'','/home');reveal();setScreen('private');
@@ -61,22 +84,23 @@ export function App(){
     setPath(to);history.pushState(null,'',to);void refresh(true,true);
   }
   async function signOut(){
+    setWorkingLocation(null);
     if(working)return;
     clearLogicalOperations();
     loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;setMe(null);reveal();setScreen('logout');setWorking(true);
-    // Non-sensitive history marker prevents re-showing private data on reload while sign-out is uncertain.
-    history.replaceState({beahaLogoutPending:true},'','/login');
+    // Preserve logout uncertainty across Back/reload until the server confirms it.
+    rememberLogoutPending();
     try{
       if(!csrf.current){try{csrf.current=(await authApi.me()).csrfToken;}catch(e){if(!(e instanceof RequestFault&&e.status===401))throw e;}}
       await authApi.logout(csrf.current);
-      csrf.current='';loggingOut.current=false;history.replaceState(null,'','/login');setPath('/home');setScreen('login');
+      csrf.current='';clearLogoutPending();loggingOut.current=false;setPath('/home');setScreen('login');
     }catch(e){
       if(e instanceof RequestFault&&e.status===403)csrf.current='';
       setScreen('logout');
     }finally{setWorking(false);}
   }
-  const unauthorized=useCallback(()=>{clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
-  if(screen==='private'&&me)return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()}>{path.startsWith('/administration/users')&&<UserManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/roles')&&<RoleManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}</Workspace>;
+  const unauthorized=useCallback(()=>{if(loggingOut.current)return;setWorkingLocation(null);clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
+  if(screen==='private'&&me){const currentLocation=workingLocation?.actor===me.user.id&&workingLocation.policyVersion===me.policyVersion?workingLocation.option:undefined;return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()} workingLocation={currentLocation?.name}>{path.startsWith('/administration/users')&&<UserManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/roles')&&<RoleManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/locations')&&<LocationManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path==='/working-location'&&<WorkingLocation key={me.user.id+':'+me.policyVersion} me={me} selectedId={currentLocation?.id} scopeChanged={!!workingLocation&&!currentLocation} onAccessChanged={()=>{setWorkingLocation(null);void refresh(false,true);}} onSelected={(option,policyVersion)=>setWorkingLocation({actor:me.user.id,policyVersion,option})} onNavigate={navigate} onUnauthorized={unauthorized}/>}</Workspace>;}
   if(screen==='login')return <AuthScreen onAuthenticated={authenticated}/>;
   if(screen==='checking')return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Checking sign-in</h1><p role="status">Please wait.</p></main>;
   const expired=screen==='expired',logout=screen==='logout';

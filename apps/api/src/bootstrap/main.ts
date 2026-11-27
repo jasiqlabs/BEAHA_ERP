@@ -12,6 +12,8 @@ import { AuthController } from '../modules/identity/auth.controller.ts';
 import { IdentityAuthService } from '../modules/identity/auth-service.ts';
 import { IdentityAdminService } from '../modules/identity/identity-admin-service.ts';
 import { IdentityAdminController } from '../modules/identity/identity-admin.controller.ts';
+import { LocationController, LocationScopeController } from '../modules/locations/location.controller.ts';
+import { LocationService } from '../modules/locations/location-service.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -24,8 +26,8 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController, AuthController, IdentityAdminController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, DatabaseShutdown],
+    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;
@@ -33,6 +35,12 @@ async function main() {
     app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
     const server = app.getHttpAdapter().getInstance();
     server.disable('x-powered-by');
+    app.use((_request:unknown,response:{setHeader(name:string,value:string):void},next:()=>void)=>{
+      response.setHeader('X-Content-Type-Options','nosniff');
+      response.setHeader('X-Frame-Options','DENY');
+      response.setHeader('Referrer-Policy','no-referrer');
+      next();
+    });
     // No client-supplied forwarded IP trusted by default. Explicit exact proxy IPs only.
     const proxies = (process.env.BEAHA_TRUSTED_PROXY_IPS ?? '').split(',').map(x=>x.trim()).filter(Boolean);
     if (proxies.some(x=>!isIP(x))) throw new ConfigError('Configure exact trusted proxy IP addresses.');

@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {rebaseField,rebaseGrants,accessUnavailable,uncertainOtpRequest,eligibleRoleChoices,replacementRole,reviewNeedsRefresh} from '../src/modules/identity/form-review.ts';
+test('US-004-QA06: stale refresh preserves intentional fields, not old untouched values',()=>{
+  assert.equal(rebaseField('old','old','new'),'new');
+  assert.equal(rebaseField('old','intentional','new'),'intentional');
+});
+test('US-006-QA09 / US-007-QA02: stale role review keeps new server grants unless intentionally removed',()=>{
+  assert.deepEqual(rebaseGrants(['a','b'],['a','c'],['a','b','d']),['a','c','d']);
+  assert.deepEqual(rebaseGrants(['a'],['a'],['b']),['b']);
+});
+test('US-003-QA05 / US-004-QA05 / US-007-QA05: remove denied private forms, not correctable conflicts',()=>{
+  for(const code of ['ACCESS_DENIED','NOT_FOUND'])assert.equal(accessUnavailable({code}),true);
+  for(const code of ['STALE_RECORD','STALE_MEMBERSHIP','CSRF_DENIED','GRANT_EXCEEDS_ACCESS','INVALID_FIELD','DUPLICATE_MOBILE'])assert.equal(accessUnavailable({code}),false);
+  assert.equal(accessUnavailable(null),false);
+});
+test('US-002-QA11/12: transport and 5xx cannot establish a code was not sent',()=>{
+  for(const status of [undefined,0,500,503,504])assert.equal(uncertainOtpRequest(status),true);
+  for(const status of [401,403,422,429])assert.equal(uncertainOtpRequest(status),false);
+});
+
+test('US-004-QA04: current inactive or ineligible role is not inserted into the replacement picker',()=>{
+  const eligible={id:'eligible',name:'Eligible role'};
+  assert.deepEqual(eligibleRoleChoices([eligible],undefined,'inactive-current'),[eligible]);
+  assert.deepEqual(eligibleRoleChoices([],undefined,'inactive-current'),[]);
+  assert.deepEqual(eligibleRoleChoices([],eligible,'eligible'),[eligible]);
+  assert.deepEqual(eligibleRoleChoices([eligible],eligible,'eligible'),[eligible]);
+});
+test('US-004-QA06: keeping current role never overwrites a concurrent change; only explicit replacement is submitted',()=>{
+  assert.equal(replacementRole('','new-current'),undefined);
+  assert.equal(replacementRole('new-current','new-current'),undefined);
+  assert.equal(replacementRole('intentional','new-current'),'intentional');
+});
+
+test('US-006-QA09 / US-007-QA02 and BE-02 stale mutations require a fresh review',()=>{
+  for(const code of ['STALE_RECORD','STALE_MEMBERSHIP'])assert.equal(reviewNeedsRefresh({code}),true);
+  for(const code of ['VALIDATION','NAME_IN_USE','CHECK_STATUS','ACCESS_DENIED'])assert.equal(reviewNeedsRefresh({code}),false);
+  assert.equal(reviewNeedsRefresh(null),false);
+});

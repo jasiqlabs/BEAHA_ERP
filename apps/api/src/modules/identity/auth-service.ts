@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
 import { configuredProvider } from './otp-provider.ts';
+import { createOtpAvailability } from './otp-availability.ts';
 import { sessionValid, shouldTouchSession } from './session-policy.ts';
 import { cleanupExpiredSecurityRecords } from './auth-retention.ts';
 import type { OtpProvider } from './otp-provider.ts';
@@ -72,7 +73,7 @@ async function loadSubject(tx:Tx,key:Buffer,now:Date):Promise<Subject>{
   return row;
 }
 async function actionsFor(tx:Tx,a:Actor):Promise<string[]>{
-  const q=tx('identity_actions as action').where({'action.delivered':true,'action.scope_kind':'organization'}).select('action.action_key');
+  const q=tx('identity_actions as action').where({'action.delivered':true}).whereIn('action.scope_kind',['organization','location']).select('action.action_key');
   if(!a.role.protected)q.join('identity_role_actions as grant','grant.action_key','action.action_key').where('grant.role_id',a.role.id);
   const rows=await q.orderBy('action.action_key');
   return rows.map((r:{action_key:string})=>r.action_key);
@@ -88,11 +89,13 @@ export class IdentityAuthService {
   private readonly db:Knex;
   private readonly keys:Keys|undefined;
   private readonly provider:OtpProvider|undefined;
+  private readonly sendUnavailable:(()=>Promise<boolean>)|undefined;
   private readonly csrfKey:Buffer|undefined;
   private nextCleanupAt=0;
   readonly origin:string;
   constructor(db:Knex,env:Env){
     this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
+    this.sendUnavailable=this.provider?createOtpAvailability(this.provider.kind):undefined;
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
     try {const u=new URL(candidate);this.origin=u.protocol==='https:'&&u.origin===candidate&&!u.username&&!u.password?candidate:'';}catch{this.origin='';}
   }
@@ -128,11 +131,13 @@ export class IdentityAuthService {
   async request(mobileValue:unknown,source:string):Promise<Flow>{
     const mobile=normalizeMobile(mobileValue),{k,p}=this.config();
     await this.admit(source,'send',k);
+    if(await this.sendUnavailable?.())throw unavailable();
     return this.issue({key:subjectKey(k.subject,mobile),mobile},k,p);
   }
   async resend(flowValue:unknown,source:string):Promise<Flow>{
     const flow=requireFlow(flowValue),{k,p}=this.config();
     await this.admit(source,'send',k);
+    if(await this.sendUnavailable?.())throw unavailable();
     const hint=await this.db<Challenge>('identity_otp_challenges').where({id:flow}).first('subject_key','user_id');
     if(!hint)throw invalidCode();
     return this.issue({key:hint.subject_key,flow,userId:hint.user_id??undefined},k,p);
@@ -249,29 +254,37 @@ export class IdentityAuthService {
     if(!validToken(token))throw notSignedIn();
     const key=this.sessionKey(),d=sessionDigest(token);
     if(options.mutation&&!csrfMatches(key,token,options.csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
-    return txRetry(this.db,async tx=>{
+    const retryForTouch=Symbol('retry-session-touch');
+    const run=(forceWriteLock:boolean)=>txRetry(this.db,async tx=>{
       const g=await guard(tx,options.exclusive===true);
       const hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
       if(!hint)throw notSignedIn();
       const a=await actorFor(tx,{id:hint.user_id});
       if(!a)throw notSignedIn();
-      const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),now=await dbNow(tx);
-      if(!candidate||!sessionValid(candidate,a,now))throw notSignedIn();
-      const willTouch=shouldTouchSession(candidate,a,now,options.interactive===true||options.mutation===true);
-      const row=await (options.mutation===true||willTouch?tx<Session>('identity_sessions').where({token_digest:d}).forUpdate():tx<Session>('identity_sessions').where({token_digest:d}).forShare()).first();
+      const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),beforeLock=await dbNow(tx);
+      if(!candidate||!sessionValid(candidate,a,beforeLock))throw notSignedIn();
+      const active=options.interactive===true||options.mutation===true;
+      const writeLock=forceWriteLock||options.mutation===true||shouldTouchSession(candidate,a,beforeLock,active);
+      const query=tx<Session>('identity_sessions').where({token_digest:d});
+      const row=await (writeLock?query.forUpdate():query.forShare()).first();
+      const now=await dbNow(tx); // A lock wait must never extend an expired session.
       if(!row||!sessionValid(row,a,now))throw notSignedIn();
+      const touch=shouldTouchSession(row,a,now,active);
+      // Never upgrade a shared row lock in place: roll back before owner work and retry once.
+      if(touch&&!writeLock)throw retryForTouch;
       const actions=await actionsFor(tx,a);
       if(options.actions?.some(action=>!actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'You do not have permission to perform this action. Contact your administrator.'});
-      if(shouldTouchSession(row,a,now,options.interactive===true||options.mutation===true))await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
+      if(touch)await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
       return work(tx,{...a,actions,policyVersion:String(g.policy_version)});
     });
+    try{return await run(false);}catch(error){if(error!==retryForTouch)throw error;return run(true);}
   }
   async me(token:unknown,interactive=false){
     if(!validToken(token))throw notSignedIn();
     const key=this.sessionKey();
     return this.authorize(token,{interactive},async(_tx,a)=>({
       user:safeSelf(a,[...a.actions]),csrfToken:csrfToken(key,token),policyVersion:a.policyVersion,
-      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[])],
+      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('locations.context')?[{label:'Working location',path:'/working-location',allowedActions:['locations.context']}]:[])],
     }));
   }
   async logout(token:unknown,csrf:unknown){
