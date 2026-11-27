@@ -62,6 +62,6 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Bajaj printed DO and IDFC advice received 2026-11-27; Samsung/HDBFS, original email structure, authorized mailbox/sender verification, exact DLD/UIUX/Planning approval and delivered BE-13 still required. See initiative.json prd_review.client_configuration_response_20261127; all QA NOT_RUN. |
+| US-002 | BLOCKED | Client rule received: final invoice total minus verified net DO disbursement = customer down payment due. Lender DP discrepancies and receipt/financed amount allocation remain unconfirmed; exact review/approval and delivered predecessors required. All QA NOT_RUN. |
+| US-003 | BLOCKED | Verified invoice submission recipients, authorized transport and prior delivered stories/design approvals still required. All QA NOT_RUN. |
