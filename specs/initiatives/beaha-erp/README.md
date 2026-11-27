@@ -250,3 +250,7 @@ Reviewed normative inventory owner DLD and accepted product contract. Eight expl
 
 ### 2026-11-27 — BE-08 final design and planning acceptance
 27 named purchase states and 162 actual static rendered panels corrected/reviewed; exact asset a4cc324e1e68d2f7c69b848d46e4367c3b2346d4; 23 original QA retained plus six risk cases (29 total), 84 UI case/client pairs. Exact supplier scope, D04 draft fact and amount/payment authority alignment re-approved. See https://github.com/jasiqlabs/BEAHA_ERP/commit/90c2b5b6e505017ee66c296abf8ddcb7412d6c6b. D04 lawful actual activation remains gated; application/runtime/DB tests NOT_RUN. Next BE-09. Current counts 20/21 DLD and 8/21 Planning; 618 QA.
+
+
+### 2026-11-27 — BE-09 final design and planning acceptance
+17 named transfer states and 102 actual static rendered panels corrected/reviewed; exact asset b7d7dffb0d4d2942bf006470e6595adaf2230c89; 25 original QA retained plus eight risk cases (33 total), 96 UI case/client pairs, receiving locations/US-003-QA06 retained. Exact full receipt lineage, replay, participant scope and obligation checks re-approved. See https://github.com/jasiqlabs/BEAHA_ERP/commit/70be0001d90b217aa17315f813e51b529f27c702. Application/runtime/DB/scanner tests NOT_RUN. Next BE-10. Current counts 20/21 DLD and 9/21 Planning; 626 QA.
