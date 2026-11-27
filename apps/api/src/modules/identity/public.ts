@@ -39,7 +39,7 @@ export function employeeIdentityProjection(tx:Tx,actor:AuthorizedIdentity,action
  const q=tx('identity_users as u').join('identity_roles as r','r.id','u.role_id')
   .whereIn('u.id',allowedUsers).select('u.id as user_id','u.display_name as name','r.name as role_name','u.active as account_active','r.active as role_active','r.protected as protected_role')
   .select(tx.raw('lower(u.display_name) as name_key'))
-  .select(fullMobile?'u.mobile_e164 as mobile_display':tx.raw("concat('+91 ••••••',right(u.mobile_e164,4)) as mobile_display"))
+  .select(tx.raw(fullMobile?'u.mobile_e164 as mobile_display':"concat('+91 ••••••',right(u.mobile_e164,4)) as mobile_display"))
   .select(tx.raw("EXISTS (SELECT 1 FROM identity_role_actions g JOIN identity_actions a ON a.action_key=g.action_key WHERE g.role_id=r.id AND a.delivered AND a.action_key='employees.portal.access') AS portal_granted"));
  if(eligibleOnly)q.where({'u.active':true,'r.active':true,'r.protected':false});
  if(search){const mobile=mobilePrefix(search);q.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhereRaw("u.mobile_e164 LIKE ? ESCAPE '!'",[prefixPattern(mobile)]);});}
