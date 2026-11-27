@@ -188,6 +188,7 @@
           "source_blob": "474abb1e431b7965a3cf458ac506c64f4abdb063",
           "widths": [
             1440,
+            1024,
             768,
             390,
             360,
@@ -198,12 +199,14 @@
             "dark"
           ],
           "states": 11,
-          "screenshot_count": 110,
-          "limitations": "Exact source mirrored, synthetic response boundary, offline compatible React19.3.0 not locked, 390 light contact sheet inspected; reference matching and actual integrated acceptance pending"
+          "screenshot_count": 132,
+          "limitations": "Actual source and shared components, synthetic API boundary, compatible React19.3.0; inspected initial 390 light contact sheet and corrected 320 light picker; exact atlas state labels reviewed. Full locked application, zoom/System, integrated and independent acceptance pending.",
+          "final_narrow_retest_count": 44,
+          "css_blob": "8f146bddb32c99607b898408f3c6a9e094c21cd3"
         }
       },
-      "latest_source_revision": "bf70145247cb8c094911abad4be1f54509aa7ef8",
-      "next": "Finish remaining US001 strict visual-reference/state review and applicable source/test-code checkpoint, then US002 atomic portal receiving hook in ordered existing identity flows; all integrated runtime and release gates separate. No merge wait for candidate work."
+      "latest_source_revision": "4d5c1ecb76886648d0d06023a2a38b90d67ede17",
+      "next": "US001 remaining strict applicable checks and final evidence, then US002 atomic portal receiving hook and US003 status/history in story order. No main merge wait; no module handoff yet."
     }
   },
   "approval_policy": {
