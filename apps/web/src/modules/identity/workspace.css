@@ -59,3 +59,8 @@
 @media(max-width:380px){.workspace-header-title .brand-short{font-size:12px}.workspace-header .working-location-label{max-width:110px;overflow-wrap:anywhere}.workspace-header .working-location-label .workspace-icon{width:16px}.workspace-content{padding-inline:12px}.workspace-menu{width:36px}.workspace-header{padding-inline:8px}.workspace-feature-grid{grid-template-columns:1fr}}
 
 :root[data-private-suspended="true"] .workspace-drawer,:root[data-private-suspended="true"] .workspace-drawer::backdrop{visibility:hidden}
+
+/* Long location names and constrained headers must not overflow the workspace. */
+.workspace-header .working-location-label>span{min-width:0;overflow-wrap:anywhere}.workspace-header-actions .workspace-profile-action{flex:none}.workspace-header .working-location-label{max-width:min(260px,40vw)}.workspace-sidebar .nav-label,.workspace-drawer .nav-label{min-width:0;overflow-wrap:anywhere}.workspace-drawer{overscroll-behavior:contain}.workspace-drawer:focus-visible{outline-offset:-3px}
+@media(max-width:767px){.workspace-header .working-location-label{max-width:145px}.workspace-menu{min-width:44px}.workspace-header .workspace-header-title{flex:1 1 auto}}
+@media(max-width:380px){.workspace-header .working-location-label{max-width:110px}}

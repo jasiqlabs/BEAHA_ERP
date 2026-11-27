@@ -61,3 +61,7 @@
 
 /* Keep content-driven actions accessible even for long permission/selection forms. */
 .workspace-content .directory-panel{min-width:0}.workspace-content .admin-form .employee-picker,.workspace-content .admin-form .employee-account-panel{min-width:0}.permission-matrix summary:focus-visible{outline-offset:2px}
+
+/* Responsive regression fixes: align toolbar and form wrapping with the drawer breakpoint. */
+.admin-search{flex-wrap:wrap}.admin-search input{flex:1 1 220px}.admin-search button{flex-shrink:0}.admin-heading-action{min-width:0;max-width:100%}.admin-heading-action .primary-button{white-space:normal;overflow-wrap:anywhere}.admin-form p,.admin-form h2,.admin-form legend{margin:0;overflow-wrap:anywhere;min-width:0}.admin-form legend{grid-column:1/-1;font-weight:600}.admin-footer button{min-width:0;max-width:100%;overflow-wrap:anywhere}.admin-pager>div{min-width:0;flex-wrap:wrap}.admin-pager button{min-width:0}.admin-form .admin-field,.admin-form .admin-actions{min-width:0}.admin-select{max-width:100%}.workspace-content :is(button,input,select,textarea,summary,[tabindex]){scroll-margin-top:90px;scroll-margin-bottom:100px}
+@media(max-width:767px){.admin-search input{flex:1 1 100%}.admin-search button{flex:1 1 auto}.admin-footer .primary-button,.admin-footer .secondary-button{min-width:0}.admin-form .admin-actions>button{max-width:100%}}
