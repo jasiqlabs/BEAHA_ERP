@@ -55,6 +55,8 @@ export function useLogicalMutation<T extends object>(action:string,execute:(payl
  return {state,error,submit,check,retry:()=>{if(saved.current)void send(saved.current);},clearError:()=>setError(null),locked:state!=='idle'};
 }
 export function UnknownActions({mutation}:{mutation:{state:string;check:()=>void;retry:()=>void}}){
+ const heading=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{if(mutation.state==='unknown'){heading.current?.focus({preventScroll:true});heading.current?.parentElement?.scrollIntoView({block:'center'});}},[mutation.state]);
  if(mutation.state!=='unknown'&&mutation.state!=='checking')return null;
- return <section className="workspace-card admin-unknown"><h2>Change not confirmed</h2><p>Check its status before trying again. Retrying uses the same request, not a new change.</p><div className="admin-actions"><button className="primary-button" disabled={mutation.state==='checking'} onClick={mutation.check}>Check status</button><button className="secondary-button" disabled={mutation.state==='checking'} onClick={mutation.retry}>Retry same request</button></div></section>;
+ return <section className="workspace-card admin-unknown"><h2 ref={heading} tabIndex={-1}>Change not confirmed</h2><p>Check its status before trying again. Retrying uses the same request, not a new change.</p><div className="admin-actions"><button className="primary-button" disabled={mutation.state==='checking'} onClick={mutation.check}>Check status</button><button className="secondary-button" disabled={mutation.state==='checking'} onClick={mutation.retry}>Retry same request</button></div></section>;
 }
