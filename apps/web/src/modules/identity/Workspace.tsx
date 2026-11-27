@@ -15,7 +15,17 @@ type Props={me:AuthMe;path:string;appearance:Appearance;onAppearance:(a:Appearan
 export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,children,workingLocation}:Props){
   const [menu,setMenu]=useState(false),[collapsed,setCollapsed]=useState(false);
   const drawer=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{const d=drawer.current;if(menu&&d&&!d.open)d.showModal();else if(!menu&&d?.open)d.close();},[menu]);
+  useEffect(()=>{
+    const d=drawer.current;
+    if(!menu){if(d?.open)d.close();return;}
+    const root=document.documentElement;
+    const suspend=()=>{if(root.dataset.privateSuspended==='true'){d?.close();setMenu(false);}};
+    if(root.dataset.privateSuspended==='true'){setMenu(false);return;}
+    if(d&&!d.open)d.showModal();
+    const observer=new MutationObserver(suspend);
+    observer.observe(root,{attributes:true,attributeFilter:['data-private-suspended']});
+    return()=>observer.disconnect();
+  },[menu]);
   useEffect(()=>{const mq=window.matchMedia('(min-width: 768px)');const close=()=>{if(mq.matches)setMenu(false);};mq.addEventListener('change',close);return()=>mq.removeEventListener('change',close);},[]);
   useEffect(()=>{setMenu(false);},[path]);
   const nav=me.navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>me.deliveredActions.includes(a)));
@@ -31,7 +41,7 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
     <aside className="workspace-sidebar">{brand}<nav aria-label="Main navigation">{links}</nav>{account}</aside>
     <div className="workspace-main">
       <header className="workspace-header"><button type="button" className="workspace-menu" aria-label="Open navigation" aria-expanded={menu} aria-controls="mobile-navigation" onClick={()=>setMenu(true)}><WorkspaceIcon name="menu"/></button><button type="button" className="workspace-collapse" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}><WorkspaceIcon name="menu"/></button><strong className="workspace-header-title"><span>{home?'Workspace':profile?'My profile':activeNav?.label??'Administration'}</span><span className="brand-short">BEAHA ERP</span></strong><div className="workspace-header-actions">{me.deliveredActions.includes('locations.context')&&<button className="text-button working-location-label" onClick={()=>go('/working-location')}><WorkspaceIcon name="location"/><span>{workingLocation??'Choose location'}</span><WorkspaceIcon name="chevron"/></button>}<button className="text-button workspace-profile-action" aria-label="Profile" onClick={()=>go('/profile')}><span className="workspace-avatar" aria-hidden="true">{initials||<WorkspaceIcon name="user"/>}</span><span>Profile</span></button></div></header>
-      <dialog ref={drawer} id="mobile-navigation" className="workspace-drawer" aria-label="Navigation" onClose={()=>setMenu(false)} onCancel={()=>setMenu(false)} onClick={e=>{if(e.target===e.currentTarget)setMenu(false);}}><div className="workspace-drawer-inner"><div className="drawer-heading">{brand}<button type="button" aria-label="Close navigation" className="workspace-menu drawer-close" onClick={()=>setMenu(false)}><WorkspaceIcon name="close"/></button></div><nav aria-label="Mobile navigation">{links}</nav>{account}</div></dialog>
+      <dialog ref={drawer} id="mobile-navigation" className="workspace-drawer" aria-label="Navigation" onClose={()=>setMenu(false)} onCancel={()=>setMenu(false)} onClick={e=>{if(e.target===e.currentTarget)setMenu(false);}}>{menu&&<div className="workspace-drawer-inner"><div className="drawer-heading">{brand}<button type="button" aria-label="Close navigation" className="workspace-menu drawer-close" onClick={()=>setMenu(false)}><WorkspaceIcon name="close"/></button></div><nav aria-label="Mobile navigation">{links}</nav>{account}</div>}</dialog>
       {home?<><main className="workspace-content"><h1>Workspace</h1><p className="workspace-subtitle">Welcome, {me.user.name}</p>
         <section className={nav.length?"workspace-feature-grid":"workspace-card"} aria-label="Available features">
           {nav.length?nav.map(n=><button type="button" className="workspace-feature" key={n.path} onClick={()=>go(n.path)}><span className="feature-top"><span className="feature-icon"><WorkspaceIcon name={navIcon(n.path)}/></span><WorkspaceIcon name="arrow"/></span><strong>{n.label}</strong><span className="feature-description">{navDescription(n.path)}</span><span className="sr-only">Open {n.label}</span></button>):<p className="workspace-empty">{me.user.roleName==='Master Admin'?'No administrative features available yet.':'No operational access is available yet. If you need additional access, contact your administrator.'}</p>}
