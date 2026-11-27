@@ -76,3 +76,6 @@ Dependencies: US-002.
 
 ### Receiving-owner integration disposition
 - customers/US-003-QA06 assigned to US-002; NOT_RUN. Preserve source ID and evidence link; no extra original case count.
+
+### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
+Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Keep actual recorded wallet credit/debit distinct from down-payment due and external disbursement; paise-ledger remains authoritative; no new wallet financing workflow. Original cases: US-001-QA11, US-002-QA05, US-002-QA07. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
