@@ -150,10 +150,10 @@
       "prior_pin": "61fee208c57c80d635ae643cc391723792584c42",
       "scope": "REVIEWED_STACKED_CANDIDATE_AUTHORING_ONLY",
       "story": "US-001",
-      "owner_authorization": "27 November 2026: continue on top of module 2 feature branch; align after main merge",
+      "owner_authorization": "27 November 2026: continue on top of module 2 feature branch; align after main merge; latest owner direction: all three stories sequentially, actual feasible Neon and UI verification here, local developer build/test/fix only, no separate migration request.",
       "predecessor_acceptance": "PENDING",
       "predecessor_development_evidence": "10 stories source and applicable actual component checkpoints reconciled per predecessor tracker; full locked Node24 build/unit/Neon integration/independent pending",
-      "contract_review": "Initial public interface readback: identity scopeTarget restricted to location assignment admins; locations public resolveScope only actor access. BE03 requires narrowly scoped owner-public employee projection and target branch eligibility, not direct private writes or extra HR rights. Actual implementation and targeted checks pending.",
+      "contract_review": "Concrete BE01 identity projection and BE02 location branch/grant checks integrated on successor. Same-agent source review and scoped corrections; independent and full runtime pending.",
       "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
       "alignment": "After recorded actual predecessor verification/merge, compare frozen base to remote main, preserve all developer fixes, align without force push, re-review affected real contracts and rerun checks before integration.",
       "strict_gate": "All original source outcomes and actual applicable UI before next story; no acceptance or further module",
@@ -172,13 +172,38 @@
           "single_raw_transaction_and_down_refusal": "PASS_NO_SQL_EXECUTION"
         },
         "privileges_blob": "a3badef51d8b79a76f05536af92e5abaf43a4544",
-        "actual_neon": "NOT_RUN",
+        "actual_neon": "PASS_ROLLBACK_PROTECTED_EXACT_SQL_007_TO_012_AND_PRIVILEGES_007_009_010_011_PG17_12; NOT_PERMANENT_INSTALL_OR_INTEGRATED_HTTP",
         "db_guard": "NOT_CHECKED",
         "full_build": "NOT_RUN",
-        "independent_review": "UNAVAILABLE"
+        "independent_review": "UNAVAILABLE",
+        "employee_dto": {
+          "pass": 8,
+          "fail": 0,
+          "node": "22.16.0",
+          "source_blob": "da52606cd08575c275021d3b24d8a9277cd052e4",
+          "test_blob": "6e0b623249b73bfc4b62f836f2f8f73633ddb8ed"
+        },
+        "component_local": {
+          "status": "PASS_EXERCISED_FIXTURE_STATES_NOT_FULL_VISUAL_ACCEPTANCE",
+          "source_blob": "474abb1e431b7965a3cf458ac506c64f4abdb063",
+          "widths": [
+            1440,
+            768,
+            390,
+            360,
+            320
+          ],
+          "themes": [
+            "light",
+            "dark"
+          ],
+          "states": 11,
+          "screenshot_count": 110,
+          "limitations": "Exact source mirrored, synthetic response boundary, offline compatible React19.3.0 not locked, 390 light contact sheet inspected; reference matching and actual integrated acceptance pending"
+        }
       },
-      "latest_source_revision": "c2766c0b856bbdf6e261b6eb6d5f7259e54d7acc",
-      "next": "US001 complete owner-public identity projection and target branch eligibility, scoped transactional directory/create/reassign with audit/replay, action/route/readiness/architecture and unit/Neon test code, then ordered review and real approved UI/original QA gates. No merge dependency for source authoring."
+      "latest_source_revision": "bf70145247cb8c094911abad4be1f54509aa7ef8",
+      "next": "Finish remaining US001 strict visual-reference/state review and applicable source/test-code checkpoint, then US002 atomic portal receiving hook in ordered existing identity flows; all integrated runtime and release gates separate. No merge wait for candidate work."
     }
   },
   "approval_policy": {
