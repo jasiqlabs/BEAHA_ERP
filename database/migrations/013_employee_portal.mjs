@@ -3,6 +3,7 @@ export const config={transaction:true};
 export async function up(knex){await knex.raw(String.raw`
 ALTER TABLE employees_audit DROP CONSTRAINT employees_audit_event_key_check;
 ALTER TABLE employees_audit ADD CONSTRAINT employees_audit_event_key_check CHECK(event_key IN ('employees.create','employees.edit','employees.change_status','employees.portal.access','employees.portal.revoked'));
+CREATE INDEX employees_portal_receipt_lookup ON employees_audit(actor_id,request_key) WHERE event_key='employees.portal.access';
 INSERT INTO identity_actions(action_key,label,module_key,feature_label,kind,delivered,scope_kind,sensitive)
  VALUES('employees.portal.access','Employee portal access','employees','Employee portal','portal',true,'self',false);
 -- Do not silently grant existing active accounts; use the reviewed role editor for those.
