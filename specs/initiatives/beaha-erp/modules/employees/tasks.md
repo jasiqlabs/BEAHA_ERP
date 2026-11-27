@@ -48,6 +48,9 @@ Dependencies: US-002.
 
 ## Execution progress
 
+**2026-11-27 owner-authorized global UI modernization** — branch `feature/beaha-global-ui-modernization-20261127`, reviewed source `ff3ebd9c1d05ccdd4dff12cb414bc3bf5fb49981`, exact pin unchanged. US-001–003: employee directory uses actual EmployeeSummary name/mobile/role/branch/profile status/portal eligibility; existing create/edit/status, account/branch picker, portal review and mutation calls untouched. Original per-case and actual employee/portal page/state regression pending. Same-agent affected diff review, not independent. Shared Workspace + DirectoryTable component-local 15/15 width/theme groups passed (actual committed blobs and fixture, not live pages); see initiative.json global_ui_modernization_20261127 for hashes, assertions and tool versions. No full Node24 build/unit, current full page regression, integrated HTTP/DB/provider, performance benchmark or independent acceptance. Existing original QA IDs, approved task definitions and historical statuses unchanged; no closure promotion. No merge/deploy.
+
+
 **2026-11-27 owner-authorized UI refinement (branch `feature/beaha-premium-ui-shared-loading-20261127`, source `e15985ff21332486c45e101b43176c121e993e72`):** US-001–003: existing directory/picker, profile save, assignment and status actions reuse shared loading; existing permission gates and mutation handlers unchanged in diff. Actual employee/portal page regression pending. Shared loader isolated Chromium coverage 12/12 groups including reduced-motion, active/idle label and status semantics. Existing historical QA evidence retained; current original-case integrated regressions, pinned full build/unit and independent acceptance NOT RUN. No story status promotion or backend/DB changes.
 
 | Story | State | Evidence / next |

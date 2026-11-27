@@ -3941,7 +3941,33 @@
     "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
     "scope": "BE01–03 delivered authenticated workspace, directory/table/card patterns, forms, permission panels, location selector, profile, existing feedback. No backend, contracts, schema, dependency, provider, business or permission changes. Existing approved original cases remain normative.",
     "reference": "Owner supplied 14 current screen screenshots and approved preceding conversation premium design patterns, with data from actual delivered projections only; future modules hidden.",
-    "status": "IN_PROGRESS",
-    "review": "Same-agent scoped Handoff/Frontend expert review; independent clearance pending."
+    "status": "IMPLEMENTED_SHARED_COMPONENT_CHECKS_PASSED_PAGE_REGRESSION_PENDING",
+    "review": "Same-agent scoped Handoff/Frontend expert review; independent clearance pending.",
+    "source_revision": "ff3ebd9c1d05ccdd4dff12cb414bc3bf5fb49981",
+    "findings_fixed": [
+      "Preserved longest matching navigation selection without changing authorization filter.",
+      "Closed native modal drawer during private session suspension and on viewport/path change; no new API.",
+      "Replaced viewport-only directory adaptation with content-container width queries.",
+      "Assigned-user mobile column only uses authorized nonempty masked projection; no technical IDs; registration link column shows configured state only where projection present."
+    ],
+    "checks": {
+      "source": "Same-agent affected diff and response projection review: only 13 Web source files and planning metadata changed; no backend, contracts, DB, package, lockfile, API transport, auth screen or mutation-hook changes. Existing handler calls, guards, pagination and pending/unknown-write recovery retained; not a fresh per-original-case end-to-end source acceptance.",
+      "component": "15/15 isolated Chromium groups passed, widths 1440/1024/768/390/320 × light/dark/system-dark; exact committed Workspace, WorkspaceIcon, workspace.css, DirectoryTable, directory.css and theme.css; synthetic AuthMe, route and row callback fixture, copied relevant unchanged global auth control rules only. Asserted authorized menu/card count and denied route, collapse, mobile overlay no content displacement, Escape, privacy suspension, route selection, all 14 table cells/two statuses, action callback, no page horizontal overflow, theme and sign-out callbacks, no browser errors/network requests. Desktop and mobile captures opened and inspected. Not actual full directory/editor pages, App routing/HTTP, or full accessibility/performance benchmark.",
+      "runtime": "Verified offline pilot archive SHA256 11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a; minimal subset of locked pilot cache installed offline; Node22.16 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96; esbuild bundle passed. Full product pinned Node24 build/unit and integrated verification NOT_RUN because direct git checkout DNS unavailable; full affected page/state regressions and original-case closure still required. Independent QA and performance measurement NOT_RUN. No merge/deploy.",
+      "blob_sha": {
+        "workspace": "e4a175100654f944883951f9049dc8a1cfb948fa",
+        "workspace_css": "1f05f81ee8e55ea9b83baf92521ad7a4beea8571",
+        "icon": "2751179d2034d5ccb7270653a3bf401cef6dd7b7",
+        "table": "08fe5fd19edc6629173a319f52201caa687bfa76",
+        "directory_css": "33593485dc8682a97adc6fa78bc4b34e91e09f37",
+        "theme": "b7b08533e7c78df3aa37b2c8c572a497af4040a1"
+      },
+      "evidence_sha256": {
+        "runner": "08859c8a10e06110042dc06b496e29fcb36f37f5b1039a0aa98509415f36ad55",
+        "results": "75c42122857730076f1cd378e09e0ba09c062168c25236d97e7bd13542e57d55",
+        "desktop": "c2e0490371f99413e13ec0bbeb55cf21fa0d9b6c6c9ecb1ccfd435f8434d753e",
+        "mobile": "4c141c04258890c591af560d0cfaf02220213d15e6ba939814a84e6609e40e96"
+      }
+    }
   }
 }
