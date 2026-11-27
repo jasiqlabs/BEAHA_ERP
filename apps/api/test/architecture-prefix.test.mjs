@@ -8,8 +8,8 @@ import ts from 'typescript';
 // BE-01 prefix verification. Extend the delivered-owner graph when the next owner is accepted;
 // do not silently add a future owner or alias. This is a source check, not a runtime boot test.
 // Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
-const delivered = new Set(['identity','locations']);
-const allowedPublic = new Set(['modules/identity/public.ts']);
+const delivered = new Set(['identity','locations','employees']);
+const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
 
@@ -44,7 +44,7 @@ function verify(files) {
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(owner === 'locations' && destination === 'identity' && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -90,4 +90,10 @@ test('missing target and unknown aliases fail closed', () => {
   const findings = verify([['bootstrap/main.ts',"import '../modules/identity/missing.ts'; import '@beaha/future';"]]);
   assert.ok(findings.some(x => x.includes('missing or future target')));
   assert.ok(findings.some(x => x.includes('unapproved module alias')));
+});
+
+test('employee candidate consumes only predecessor public facades; no reverse dependency',()=>{
+ assert.deepEqual(verify([['modules/employees/service.ts',"import '../identity/public.ts'; import '../locations/public.ts';"],['modules/identity/public.ts',"export const x=1;"],['modules/locations/public.ts',"export const y=1;"]]),[]);
+ const findings=verify([['modules/employees/service.ts',"import '../locations/private.ts';"],['modules/locations/private.ts',"import '../employees/service.ts';"]]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
 });
