@@ -285,12 +285,12 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "scope": "MERGED_PREDECESSOR_CANDIDATE_AUTHORING_ONLY",
       "owner_authorization": "Owner 27 November 2026 directs verify BE-03 merge, create a new feature branch from main and continue the next module step by step as before. BE-04 only on feature/beaha-be04-attendance-20261127, exact base/main d5a83bcd0184b29e4283c8fdce75c22832d6303b (BE-03 merge parents 908a07d1774c6398ad0956dfe5b0290f1078b833 and f84d0bafd9f8d2cedc4ed55288b3d8b45c42765f). Reuse reviewed pin e5d98db5d263baa1e13800b051bc642308c341a7 unchanged; central root merged-predecessor candidate rule and Dev/DB skill read. Developer tracker records Node24.21/npm11.19 clean install, contract check, backend/Web build and 128+22 units PASS on predecessor, not rerun here or independent/live acceptance. Current PRD/HLD/DLD/UIUX/module blobs equal exact approval commits, immutable task-definition prefix equal approved revision, attendance reference blob e062984c4e31c9029879bf7804e9b4fce64cfb4f matches accepted reference. Full resolver and SHA256 recomputation NOT_RUN. US-001 first, QA01–07, HIGH privacy/security/DB risk. Independent expert unavailable; owner-delegated same-agent review only. Actual location public resolveScope and employee resolveEmployee/portal contracts inspected; attendance-specific purpose-bounded branch and employee profile projections/locks must be delivered/reviewed before integration (no private foreign persistence). Begin independent settings/roster DTO and tests; continue only approved owner wiring, actual Neon isolated verification and strict dual source+offline responsive UI checkpoint before advancing. No main writes, merge/deploy, real selfie/GPS collection before privacy approval, CI or future module. Prior terminal OTP production-safety finding remains a release blocker; use safe isolated test mode, no production activation. Full integrated/independent acceptance pending; no SOURCE_COMPLETE or TESTED.",
-      "story": "US-002",
+      "story": "US-003",
       "actual_predecessor_acceptance": "LOCAL_BUILD_UNIT_VERIFIED_MERGED_NOT_INDEPENDENT_OR_INTEGRATED",
-      "status": "IN_PROGRESS_US002_PRIVATE_STORAGE_SCHEMA",
+      "status": "IN_PROGRESS_US003_HISTORY_CANDIDATE",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "Implement mark service, stage lifecycle/cleanup, API/registry and review, then frontend and case-specific trace.",
+      "next": "Implement own history and HR scope/records/private selfie access, exact responsive UI, review/fix, original QA traces and actual feasible tests.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -355,6 +355,14 @@
           "source_blob": "afab8ed6c2029be3737ef508dce2d251e4def4fb",
           "test_blob": "687939add8dda3f4773efb7dd3a04d3a34f9e7d3",
           "full_product_install": "NOT_RUN"
+        },
+        "mark_source": {
+          "status": "CANDIDATE_SOURCE_WALKTHROUGH",
+          "original_cases": 11,
+          "visual": "NOT_RUN",
+          "full_build": "NOT_RUN",
+          "db": "NOT_RUN",
+          "independent": "UNAVAILABLE"
         }
       },
       "source_head": "f8869eb0e62c710584ba0fa0caf14ee1254c636f",
@@ -858,9 +866,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-04",
-    "story": "US-002",
+    "story": "US-003",
     "status": "IN_PROGRESS_MERGED_PREDECESSOR_CANDIDATE",
-    "note": "US002 storage and schema checkpoint: recovered verified offline runtime's Sharp 0.35.5 package/lock metadata; isolated npm ci offline and 4/4 actual Node22.16 tests passed on exact storage source afab8ed6c2029be3737ef508dce2d251e4def4fb/test 687939add8dda3f4773efb7dd3a04d3a34f9e7d3. First strip-only constructor syntax failed and fixed/retested. Decoder limits 5MiB/12MP/2 concurrent, fully re-encodes JPEG/PNG to max2048 JPEG, strips metadata, private POSIX volume explicitly enabled only after D06, exclusive file writes and hash-verified reads. Lock entries assembled from verified archive; exact full product install not run. Add 017 private stage/mark/immutability and restricted SQL; staged reservation stored_at to allow safe crash recovery, deleted_at tombstone to track bounded cleanup; current profile/branch self facade under shared identity policy guard, branch lock first. Schema source only; no migration installation or tests for 017 yet. No real photo/GPS. Mark service/controller/action registration/cleanup/Web pending, US002 not closed."
+    "note": "US002 candidate backend and responsive Web source authored, per-original-case same-agent walkthrough recorded. Source commits 95cad09,88db096,cbb28b0,c078c64,248ba3a,9ca9858,26e31f7 plus F03 preflight replay fix. 10 mark policy and 4 actual storage tests retained, no full app build, 017/018 migration execution or visual/runtime PASS. Collection disabled by default until approved privacy and private volume. Continue US003 candidate authoring under owner runtime-deferred instruction; keep US002 IN_PROGRESS."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1982,10 +1990,10 @@
           "execution": "NOT_STARTED"
         },
         "execution_checkpoint": {
-          "status": "IN_PROGRESS_US002_PRIVATE_STORAGE_SCHEMA",
+          "status": "IN_PROGRESS_US003_HISTORY_CANDIDATE",
           "branch": "feature/beaha-be04-attendance-20261127",
-          "story": "US-002",
-          "note": "US002 storage and schema checkpoint: recovered verified offline runtime's Sharp 0.35.5 package/lock metadata; isolated npm ci offline and 4/4 actual Node22.16 tests passed on exact storage source afab8ed6c2029be3737ef508dce2d251e4def4fb/test 687939add8dda3f4773efb7dd3a04d3a34f9e7d3. First strip-only constructor syntax failed and fixed/retested. Decoder limits 5MiB/12MP/2 concurrent, fully re-encodes JPEG/PNG to max2048 JPEG, strips metadata, private POSIX volume explicitly enabled only after D06, exclusive file writes and hash-verified reads. Lock entries assembled from verified archive; exact full product install not run. Add 017 private stage/mark/immutability and restricted SQL; staged reservation stored_at to allow safe crash recovery, deleted_at tombstone to track bounded cleanup; current profile/branch self facade under shared identity policy guard, branch lock first. Schema source only; no migration installation or tests for 017 yet. No real photo/GPS. Mark service/controller/action registration/cleanup/Web pending, US002 not closed."
+          "story": "US-003",
+          "note": "US002 candidate backend and responsive Web source authored, per-original-case same-agent walkthrough recorded. Source commits 95cad09,88db096,cbb28b0,c078c64,248ba3a,9ca9858,26e31f7 plus F03 preflight replay fix. 10 mark policy and 4 actual storage tests retained, no full app build, 017/018 migration execution or visual/runtime PASS. Collection disabled by default until approved privacy and private volume. Continue US003 candidate authoring under owner runtime-deferred instruction; keep US002 IN_PROGRESS."
         }
       },
       {

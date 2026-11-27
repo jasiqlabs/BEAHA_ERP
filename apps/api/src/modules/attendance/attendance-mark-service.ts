@@ -110,7 +110,7 @@ export class AttendanceMarkService{
   // Confirm durable bytes outside the transaction; an unexpired stage cannot be
   // removed by the cleanup worker. Recheck owner/expiry/binding in the write transaction.
   const preflight=await this.auth.authorize(req.token,{actions:ACTIONS,mutation:true,csrf:req.csrf},async(tx,a)=>{
-   const emp=await attendanceOwnEmployee(tx,a),old=await receipt(tx,a,emp,x.requestKey,hash);if(old)return {old} as const;
+   const emp=await attendanceOwnEmployee(tx,a,true),old=await receipt(tx,a,emp,x.requestKey,hash);if(old)return {old} as const;
    if(!available)throw unavailable();
    const row=await tx<FileRow>('attendance_file').where({id:x.stageId,actor_id:a.user.id,employee_id:emp.id,branch_id:emp.branchId}).first();
    const now=await clock(tx);if(localBusinessDate(now)!==x.expectedBusinessDate)throw dayChanged();
