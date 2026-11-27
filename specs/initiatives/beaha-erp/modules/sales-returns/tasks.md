@@ -14,8 +14,9 @@ US-001-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-001-QA05 | Return actor; invoice B, current scope A | Search/return | Use authorized original location | No cross-branch return | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Return actor; serial not from original invoice | Select unit | Choose eligible original serial | No return | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Return actor; prior partial return | Enter excess remaining qty | Only remaining eligible quantity allowed | Cumulative cap | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Developer; isolated test database and delivered BE-16 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Wrong serial, other branch, excess quantity or unauthorized refund specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — complete condition-based return
 Outcome: One return; available vs unavailable stock correctly, exact credit/refund record.
@@ -35,7 +36,7 @@ Receiving acceptance (original ID, not new QA): wallet/US-003-QA01 | Authorized 
 US-002-QA10 | Isolated return calculator; original 3 units and component 100 paise; approved synthetic proportional half-up | Return one unit three times | No UI; increments 33,34,33 paise | Cumulative amount 100; no rounding overreturn | BACKEND_ONLY (pure design case; actual approved tax policy later)
 US-002-QA11 | Partially paid original sale; proposed refund exceeds actual approved eligible received amount | Confirm return | Refund amount not eligible; review approved return policy | No unpaid refund or silent outstanding mutation | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent cumulative overreturn, failed wallet or inventory effect specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — return history and retry
 Outcome: Original invoice unchanged, no duplicate stock/credit, scoped trace.
@@ -48,7 +49,7 @@ US-003-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-003-QA05 | Viewer; original invoice and partial returns | Inspect history | Original and returns distinct | Original immutable | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Return response lost | Retry same key | Original return record | No duplicate stock/refund | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized history or duplicate serial return specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
