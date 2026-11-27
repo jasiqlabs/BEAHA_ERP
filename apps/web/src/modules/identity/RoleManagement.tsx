@@ -41,7 +41,7 @@ function RoleEditor({me,id,copy,onNavigate,onUnauthorized}:Props&{id?:string;cop
  const editing=!!id&&!copy,{role,registry,pending,error,load}=useRole(id,onUnauthorized);
  const [snapshot,setSnapshot]=useState<RoleDetail|null>(null),[initialized,setInitialized]=useState(false),[name,setName]=useState(''),[description,setDescription]=useState(''),[keys,setKeys]=useState<string[]>([]),[review,setReview]=useState(false),[showMembers,setShowMembers]=useState(false),[localError,setLocalError]=useState<Notice|null>(null);
  useEffect(()=>{if(!pending&&registry&&!initialized&&(!id||role)){setSnapshot(role);if(role){setName(copy?'':role.name);setDescription(role.description);setKeys(role.actionKeys);}setInitialized(true);}},[pending,registry,initialized,id,role,copy]);
- const mutation=useLogicalMutation<RolePayload>(editing?P.roleEdit:P.roleCreate,async payload=>{const saved=editing?await roleApi.editRole(id!,payload as RoleEdit,me.csrfToken):await roleApi.createRole(payload as RoleCreate,me.csrfToken);return {resultRef:saved.id};},ref=>onNavigate(base+'/'+ref),onUnauthorized);
+ const mutation=useLogicalMutation<RolePayload>(editing?P.roleEdit:P.roleCreate,async payload=>{const saved=editing?await roleApi.editRole(id!,payload as RoleEdit,me.csrfToken):await roleApi.createRole(payload as RoleCreate,me.csrfToken);return {resultRef:saved.id};},ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,id?base+'/'+id+(copy?'/copy':'/edit'):base+'/new');
  if(!initialized&&!error)return <main className="workspace-content"><Busy/></main>;
  const permitted=editing?snapshot&&!snapshot.protected&&snapshot.allowedActions.includes(P.roleEdit)&&has(me,P.roleEdit):has(me,P.roleCreate,P.roleGrants)&&(!copy||snapshot&&!snapshot.protected&&snapshot.active);
  if(!registry||!permitted)return <main className="workspace-content"><Title title="Role action unavailable" back={()=>onNavigate(base)}/><Alert value={error??{message:'You do not have permission to perform this action.'}}/></main>;
@@ -58,7 +58,7 @@ function RoleEditor({me,id,copy,onNavigate,onUnauthorized}:Props&{id?:string;cop
 function RoleStatusScreen({me,id,onNavigate,onUnauthorized}:Props&{id:string}){
  const {role,pending,error,load}=useRole(id,onUnauthorized);
  const [confirmed,setConfirmed]=useState(false),[members,setMembers]=useState(false);
- const mutation=useLogicalMutation<Omit<RoleStatus,'requestKey'>>(P.roleStatus,async body=>{const saved=await roleApi.status(id,body,me.csrfToken);return {resultRef:saved.id};},ref=>onNavigate(base+'/'+ref),onUnauthorized);
+ const mutation=useLogicalMutation<Omit<RoleStatus,'requestKey'>>(P.roleStatus,async body=>{const saved=await roleApi.status(id,body,me.csrfToken);return {resultRef:saved.id};},ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,base+'/'+id+'/status');
  if(pending)return <main className="workspace-content"><Busy/></main>;
  if(!role||role.protected||!has(me,P.roleStatus,P.roleGrants)||!role.allowedActions.includes(P.roleStatus))return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(base+'/'+id)}/><Alert value={error??{message:'You do not have permission to change this role.'}}/></main>;
  const title=role.active?'Deactivate role':'Activate role',stale=mutation.error?.code==='STALE_RECORD'||mutation.error?.code==='STALE_MEMBERSHIP';

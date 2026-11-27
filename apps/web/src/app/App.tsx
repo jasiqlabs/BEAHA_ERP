@@ -6,6 +6,7 @@ import {Workspace,readAppearance,applyAppearance} from '../modules/identity/Work
 import type {Appearance} from '../modules/identity/Workspace.tsx';
 import {RequestFault} from '../shared/api.ts';
 import {RoleManagement} from '../modules/identity/RoleManagement.tsx';
+import {clearLogicalOperations,retainLogicalOperations} from '../modules/identity/AdminShared.tsx';
 import {UserManagement} from '../modules/identity/UserManagement.tsx';
 
 type Screen='checking'|'login'|'private'|'expired'|'unavailable'|'logout';
@@ -24,13 +25,13 @@ export function App(){
     try{
       const current=await authApi.me(interactive);
       if(id!==sequence.current||loggingOut.current)return;
-      setMe(current);active.current=true;csrf.current=current.csrfToken;
+      retainLogicalOperations(current.user.id,current.deliveredActions);setMe(current);active.current=true;csrf.current=current.csrfToken;
       if(interactive)lastInteractive.current=Date.now();
       if(document.visibilityState!=='hidden')reveal();setScreen('private');
     }catch(e){
       if(id!==sequence.current||loggingOut.current)return;
       const wasActive=active.current;active.current=false;setMe(null);csrf.current='';reveal();
-      if(e instanceof RequestFault&&e.status===401){setScreen(wasActive?'expired':'login');history.replaceState(null,'','/login');}
+      if(e instanceof RequestFault&&e.status===401){clearLogicalOperations();setScreen(wasActive?'expired':'login');history.replaceState(null,'','/login');}
       else setScreen('unavailable');
     }finally{if(id===sequence.current)refreshing.current=false;}
   },[]);
@@ -51,6 +52,7 @@ export function App(){
     return ()=>{window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
   },[refresh]);
   function authenticated(current:AuthMe){
+    clearLogicalOperations();
     ++sequence.current;refreshing.current=false;loggingOut.current=false;active.current=true;csrf.current=current.csrfToken;lastInteractive.current=Date.now();
     setMe(current);setPath('/home');history.replaceState(null,'','/home');reveal();setScreen('private');
   }
@@ -60,6 +62,7 @@ export function App(){
   }
   async function signOut(){
     if(working)return;
+    clearLogicalOperations();
     loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;setMe(null);reveal();setScreen('logout');setWorking(true);
     // Non-sensitive history marker prevents re-showing private data on reload while sign-out is uncertain.
     history.replaceState({beahaLogoutPending:true},'','/login');
@@ -72,7 +75,7 @@ export function App(){
       setScreen('logout');
     }finally{setWorking(false);}
   }
-  const unauthorized=useCallback(()=>{++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
+  const unauthorized=useCallback(()=>{clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
   if(screen==='private'&&me)return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()}>{path.startsWith('/administration/users')&&<UserManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/roles')&&<RoleManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}</Workspace>;
   if(screen==='login')return <AuthScreen onAuthenticated={authenticated}/>;
   if(screen==='checking')return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Checking sign-in</h1><p role="status">Please wait.</p></main>;

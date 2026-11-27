@@ -80,7 +80,7 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  const mutation=useLogicalMutation<FormPayload>(editing?P.userEdit:P.userCreate,async payload=>{
   const saved=editing?await identityApi.editUser(id!,payload as UserEdit,me.csrfToken):await identityApi.createUser(payload as UserCreate,me.csrfToken);
   return {resultRef:saved.id};
- },ref=>onNavigate(base+'/'+ref),onUnauthorized);
+ },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,editing?base+'/'+id+'/edit':base+'/new');
  function submit(e:FormEvent){
   e.preventDefault();if(!permitted||mutation.locked)return;setLocalError(null);mutation.clearError();
   if(!name.trim()){setLocalError({field:'name',message:'Enter a name.'});document.getElementById('name')?.focus();return;}
@@ -116,7 +116,7 @@ function Lifecycle({me,id,onNavigate,onUnauthorized,mobileChange}:Props&{id:stri
  const [mobile,setMobile]=useState(''),[confirmed,setConfirmed]=useState(false),[localError,setLocalError]=useState<Notice|null>(null);
  const mutation=useLogicalMutation<Omit<UserEdit,'requestKey'>|Omit<UserStatus,'requestKey'>>(mobileChange?P.userEdit:P.userStatus,async payload=>{
   const saved=mobileChange?await identityApi.editUser(id,payload as UserEdit,me.csrfToken):await identityApi.userStatus(id,payload as UserStatus,me.csrfToken);return {resultRef:saved.id};
- },ref=>onNavigate(base+'/'+ref),onUnauthorized);
+ },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,base+'/'+id+(mobileChange?'/mobile':'/status'));
  if(pending)return <main className="workspace-content"><Busy/></main>;
  const allowed=user&&(mobileChange?may(me,P.userEdit)&&user.allowedActions.includes(P.userEdit)&&(me.user.id!==id||user.protected):may(me,P.userStatus)&&user.allowedActions.includes(P.userStatus)&&!user.protected);
  if(!user||!allowed)return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(base+'/'+id)}/><Alert value={error??{message:'You do not have permission to perform this action.'}}/></main>;

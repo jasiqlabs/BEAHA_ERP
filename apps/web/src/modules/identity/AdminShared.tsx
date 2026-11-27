@@ -24,21 +24,32 @@ export function History({load,onUnauthorized}:{onUnauthorized?:()=>void;load:(cu
  return <section className="workspace-card admin-history"><h2>History</h2><Alert value={error}/>{pending&&!rows.length?<p role="status">Loading history…</p>:!rows.length&&!error?<p>No history available.</p>:rows.map((row,i)=><article key={i}><strong>{row.actionLabel}</strong><p>{row.actorDisplay} · <time dateTime={row.at}>{new Date(row.at).toLocaleString('en-IN')}</time></p><p>{row.summary}</p></article>)}{error&&<button className="text-button" onClick={()=>void fetchPage(null)}>Refresh history</button>}{next&&<button className="text-button" disabled={pending} onClick={()=>void fetchPage(next,true)}>Load more</button>}</section>;
 }
 export type LogicalResult={resultRef:string};
-export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void){
- const [state,setState]=useState<'idle'|'pending'|'unknown'|'checking'>('idle'),[error,setError]=useState<Notice|null>(null);
- const saved=useRef<(T&{requestKey:string})|null>(null),busy=useRef(false),mounted=useRef(true);
+type Pending={actor:string;action:string;payload:object&{requestKey:string}};
+const pendingOperations=new Map<string,Pending>();
+export function clearLogicalOperations(){pendingOperations.clear();}
+export function retainLogicalOperations(actor:string,actions:string[]){
+ for(const [key,p] of pendingOperations){
+  const payload=p.payload as Record<string,unknown>;
+  if(p.actor!==actor||!actions.includes(p.action)||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role')))pendingOperations.delete(key);
+ }
+}
+export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string){
+ const key=actor+'|'+action+'|'+scope;
+ const restored=pendingOperations.get(key)?.payload as (T&{requestKey:string})|undefined;
+ const [state,setState]=useState<'idle'|'pending'|'unknown'|'checking'>(()=>restored?'unknown':'idle'),[error,setError]=useState<Notice|null>(null);
+ const saved=useRef<(T&{requestKey:string})|null>(restored??null),busy=useRef(false),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  async function send(payload:T&{requestKey:string}){
-  if(busy.current)return;busy.current=true;setState('pending');setError(null);
-  try{const result=await execute(payload);if(!mounted.current)return;saved.current=null;setState('idle');onConfirmed(result.resultRef);}
-  catch(e){if(!mounted.current)return;const n=notice(e);setError(n);if(n.status===401){saved.current=null;setState('idle');onUnauthorized();}else if(n.status===0||(n.status??500)>=500){setState('unknown');}else{saved.current=null;setState('idle');}}
+  if(busy.current||pendingOperations.get(key)?.payload!==payload)return;busy.current=true;setState('pending');setError(null);
+  try{const result=await execute(payload);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(result.resultRef);}
+  catch(e){if(!mounted.current)return;const n=notice(e);setError(n);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.status===0||(n.status??500)>=500){setState('unknown');}else{pendingOperations.delete(key);saved.current=null;setState('idle');}}
   finally{busy.current=false;}
  }
- function submit(payload:T){if(busy.current||saved.current)return;try{const next={...payload,requestKey:crypto.randomUUID()};saved.current=next;void send(next);}catch{setError({message:'A secure request could not be created. Use the approved secure application connection.'});}}
+ function submit(payload:T){if(busy.current||saved.current||pendingOperations.has(key))return;if(pendingOperations.size>=32){setError({message:'Resolve an earlier unconfirmed change before starting another.'});return;}try{const next={...payload,requestKey:crypto.randomUUID()};pendingOperations.set(key,{actor,action,payload:next});saved.current=next;void send(next);}catch{setError({message:'A secure request could not be created. Use the approved secure application connection.'});}}
  async function check(){
-  if(busy.current||!saved.current)return;busy.current=true;setState('checking');setError(null);
-  try{const r=await identityApi.operation(saved.current.requestKey,action);if(!mounted.current)return;saved.current=null;setState('idle');onConfirmed(r.resultRef);}
-  catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){saved.current=null;setState('idle');onUnauthorized();}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
+  if(busy.current||!saved.current||pendingOperations.get(key)?.payload!==saved.current)return;busy.current=true;setState('checking');setError(null);
+  try{const r=await identityApi.operation(saved.current.requestKey,action);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
+  catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
   finally{busy.current=false;}
  }
  return {state,error,submit,check,retry:()=>{if(saved.current)void send(saved.current);},clearError:()=>setError(null),locked:state!=='idle'};
