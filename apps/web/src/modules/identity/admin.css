@@ -49,3 +49,6 @@
 .admin-check{align-items:flex-start;overflow-wrap:anywhere}.admin-check input{margin-top:3px}.admin-title-row h1{min-width:0}.permission-state{overflow-wrap:anywhere;min-width:0}.permission-row{gap:8px}
 
 .employee-portal-review{margin-block:16px;min-width:0;overflow-wrap:anywhere}.employee-portal-review h2{margin:0;font-size:18px}.employee-portal-member{display:grid;gap:10px;padding:12px;border:1px solid var(--border);border-radius:8px;min-width:0}.employee-portal-member .admin-field{min-width:0}.employee-portal-member select{max-width:100%}.employee-portal-review p{margin:4px 0}.employee-portal-review .secondary-button{justify-self:start}
+
+/* Long employee access reviews must stay fully readable on narrow screens. */
+@media(max-width:639px){.workspace-main:has(.employee-portal-review) .admin-footer{position:static}}
