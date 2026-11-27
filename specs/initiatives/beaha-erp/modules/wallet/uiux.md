@@ -1,0 +1,15 @@
+# BE-11 — Customer Wallet / Store Credit: accepted UI/UX design specification
+Version 1.0 | DELEGATED_APPROVED | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; delegated static design review only.
+
+[Accepted wallet atlas](uiux-assets/wallet-v1.svg), SHA-256 `0ee770b654f4e8ca33d0506f00f7724f3b458974927d5695c7facf612fdd096e`, Git blob `6a315f8cc6189d1e220d091753fb6b162d278b84`. 20 named states, Light/Dark at Desktop 1440×900, Tablet 768×1024 and Phone 390×844; 120 static panels rendered locally. Reviewed mobile credit and history flows, corrected credit review from expected to illustrative balance, history customer read-only, internal retry/row jargon, added explicit scope-empty and changed-request states, rerendered all; inspected final corrected mobile and desktop/tablet overviews. x=24/1488/2280; y=36+1072×(2×(state index−1)+theme index), Light 0/Dark 1. Synthetic values only; no real financial records or runtime PASS.
+
+| States | Screen and behavior |
+|---|---|
+| W01 W02 W06 W16 | Existing permitted customer lookup, minimal central balance with current location, true zero only verified customer with no account; history/credit separately gated. |
+| W03 W04 W05 W17 | Restricted manual credit, amount only editable, location/customer fixed, illustrative review only with balance grant, confirmed original amount and separately current authorized balance, credit-only confirmation without balance. |
+| W07 W08 W09 W19 | Scoped history, location/date filters, immutable read-only entry, actual scoped empty and signed net movement; no global running balance. |
+| W10 W11 W12 W20 | Invalid amount, unknown status, denied scope, changed request conflict. No false confirmed state, no duplicate credit or unrelated details. |
+| W13 W14 W18 | BE-13 receiving patterns only: partial/full/split review, insufficient balance, actual authorized invoice-linked debit. |
+| W15 | BE-16 receiving pattern only: actual eligible return credit and link. |
+
+Approved adaptations: BE-01 exact shell/common S1–S12 L9 and confirmation/navigation; BE-06 authorized minimal customer picker; BE-09 T17 scoped filter pattern. W01 Search opens BE-06 lookup, select customer without unrelated histories. W02 add/history actions separately permission-filtered; W03/W04 omit balance and illustrative resulting amount for credit-only actor. W05 actual committed amount and separately latest authorized balance, no cached amount; W17 credit-only confirmation. W06 never exposes history or credit. W07 rows open authorized read-only detail, paginate bounded; W08 fixed customer and allowed locations/date; W19 net movement only scoped filter, not balance; W16 omit history if no grant. W13 read-only review; W03 single amount input pattern adapted by BE-13 for wallet use, no manual debit route. W14 insufficient or rolled-back bill feedback adapted to actual outcome, unknown result uses W11/common unknown. W18/W15 links only actual delivered authorized owner records. No transfer, cash-out, fee, external wallet or gateway. Same actor/actions in three Web clients, actual responsive keyboard/zoom/accessibility verification later.

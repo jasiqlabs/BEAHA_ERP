@@ -1,0 +1,35 @@
+# BE-03 — Employee Management: accepted static UI/UX specification
+Version 1.0 | DELEGATED DESIGN ACCEPTED | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; approved PRD/HLD unchanged. Owner-delegated same-agent specialist planning review, not independent source QA. Actual delivered earlier-owner prerequisite contracts and runtime tests required. No source or deployment.
+
+## Screen and interaction inventory
+Employee directory and filters; create/edit/profile; role/account/mobile/branch linkage; employee portal assignment; active/inactive and access history; duplicate/no permission states.
+
+| Employees | FR-013 | BE-03 | Employee directory/profile, create/edit, role/branch assignment, active/inactive, employee portal access; Auto-profile on eligible assignment; custom employee roles/rules/access |
+
+## Visual and behavior contract
+Use approved HLD Modern Enterprise Retail direction and BE-01 accepted shared shell as common reference. Desktop 1440×900, tablet 768×1024, phone 390×844 (also verify 360/320, 1024 and zoom). Desktop sidebar and responsive tables/detail/forms; tablet rail and touch, phone drawer/stacked fields and readable list cards; sticky critical action/total where appropriate; no missing action by viewport. Light default, Dark/System, consistent semantic status and paper-light printable docs where contracted. Real keyboard/scanner/camera/print path where applicable; visible focus, meaningful touch targets, accessible form labels and status; no fake logo or synthetic data in production. Role and active location evident; authorized menu only; preserve permitted draft fields on validation, scope switch requires reauthorization, no silent reassignment. Every distinct page/form/dialog/history/status and actual report/PDF variant needs accepted reference or explicitly approved pattern adaptation.
+
+## Primary user journeys and consequential states
+- employee directory/profile: Create or edit linked employee with valid assigned branch; search and inspect role/mobile; expected result One profile, scoped directory; identity fields authoritative. Invalid state: Duplicate user link or forged other branch; provide specific safe explanation, correction and no false commit.
+- eligible portal grant: Grant eligible employee portal access through user editor; expected result Exactly one employee profile and atomic grant; rollback on failure. Invalid state: Repeat/concurrent assignment or profile insert failure; provide specific safe explanation, correction and no false commit.
+- employee status and role/access history: Deactivate employee then check own portal and history; expected result No new employee actions; historical actor/branch preserved. Invalid state: Attempt change by view-only actor or unassigned branch; provide specific safe explanation, correction and no false commit.
+Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. HR does not grant roles/locations by default; those actions require explicit identity/location authority. BE-04 owns attendance. D02.
+
+## Reference acceptance gate
+Initial product-owned responsive static atlas authored; rendered review and acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
+
+## Draft reference checkpoint
+[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/employees/uiux-assets/responsive-draft.svg`, SHA-256 `bf03af56e02fd4569d6efabc4d31f9ff6d644fd2c2609a0d4aac5d33960d20c9`. 5 distinct layout targets, 15 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
+
+- Panel 01: Employee directory
+- Panel 02: Employee profile
+- Panel 03: Employee portal assignment
+- Panel 04: Employee details
+- Panel 05: Duplicate or ineligible profile
+
+
+## Responsive reference correction — 27 November 2026
+Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 8ddb73f24acfb8746f51e1e8792cad4f5183a9ee32eda97daf67c626932626ea; current draft bf03af56e02fd4569d6efabc4d31f9ff6d644fd2c2609a0d4aac5d33960d20c9. Replaced 5 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 5 repeated mobile sticky primary button(s) to 46px nominal height. Same exact repeated source defects corrected; this module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
+
+## Final accepted reference and adaptations
+[Employee reference atlas](uiux-assets/employees-v1.svg) | SHA-256 `eb1b2844567ad9a4fc10012875e1ae56a58974a3b3ed07cb04f9f4832d87113b` | Git blob `dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2`. 18 targets, 108 actual CairoSVG rendered panels in Light/Dark; desktop 1440×900, tablet 768×1024, mobile 390×844. Three overview sets visually inspected; detailed mobile branch/role grant/deactivation reviewed. Added E18 per-affected-user branch form after finding missing role-wide selection. E1 directory; E2 create; E3 eligible user; E4 detail; E5 reassign; E6 duplicate; E7 grant; E8 atomic review; E9 missing branch; E10 deactivate; E11 audit; E12 own eligible shell (no attendance controls); E13 access revoked; E14 activate; E15 read-only; E16 filters; E17 inactive profile; E18 affected-user binding. Identity fields authoritative from BE-01; choices current BE-02 grant intersection; no foreign writes. E7/E8/E9/E17/E18 compose into existing BE-01 user/role edit and activation; all affected active users and current branch bindings reviewed together; reject entire transaction if any invalid. Never list unauthorized account names or outside assignments; safe unavailable message. No implicit profile for protected root or silent role/branch grant/activation. E11 uses accepted common list cursor paging; E12 is delivered-prefix eligibility, not attendance. Use accepted BE-01 S1–S12/L9 common states, BE-02 authorized scope patterns. Preserve accessible labels/focus/keyboard/zoom; actual 320/360/1024 checks at implementation. Samples synthetic. Static design only, no runtime/accessibility QA execution.

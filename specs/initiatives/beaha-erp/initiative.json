@@ -1,0 +1,2249 @@
+{
+  "schema_version": 2,
+  "initiative_id": "beaha-erp",
+  "product_repository": "jasiqlabs/BEAHA_ERP",
+  "mode": "GREENFIELD",
+  "authorized_branch": "feature/beaha-greenfield-planning-20261126",
+  "harness": {
+    "repository": "jasiqlabs/jasiq-harness",
+    "observed_main_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "approved_pin_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "prior_observed_main_sha": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
+    "status": "NONPRODUCTION_ENGINEERING",
+    "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
+    "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
+    "delegate": "ChatGPT (GPT-6.2)",
+    "compatibility_review": "Exact central current main read back; revised root/Dev/reviewer/QA/DB/manual standards permit scoped nonproduction predecessor acceptance after actual complete approved source, delegated review and tests. Planning/UIUX contracts unchanged; approved PRD/HLD and NFR-23 final release gates unchanged. No native, CI, product stack or business change.",
+    "allowed_stages": [
+      "prd",
+      "hld",
+      "planning",
+      "dld",
+      "uiux",
+      "approved_nonproduction_dev",
+      "delegated_nonproduction_review",
+      "isolated_nonproduction_testing",
+      "explicit_manual_test_deployment"
+    ],
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d/AGENTS.md",
+    "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
+    "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
+    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7"
+  },
+  "approval_policy": {
+    "mode": "OWNER_DELEGATED_DESIGN",
+    "source": "DIRECT_OWNER_CONVERSATION",
+    "owner": "BEAHA ERP Project owner (current conversation; identity not independently authenticated)",
+    "delegate": "ChatGPT (GPT-6.2)",
+    "allowed_stages": [
+      "brd",
+      "prd",
+      "hld",
+      "planning",
+      "dld",
+      "uiux"
+    ],
+    "owner_statement": "since you are authorized delegated independent owner, independent owner plan. So you approve it and let's invoke the hardest PRD agent.",
+    "note": "Explicit owner delegation for all 21 product design modules, including scoped expert design self-review. No source closure or release authority.",
+    "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we",
+    "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
+    "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval.",
+    "owner_delegated_final_uiux_and_planning": true,
+    "nonproduction_review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+    "owner_direction_20261127": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'"
+  },
+  "status": "PLANNING_BASELINE_ACCEPTED_FOR_NONPRODUCTION_DEVELOPMENT_WITH_FINANCE_FACT_GATE",
+  "baseline": {
+    "br": "br.md",
+    "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
+    "brd": "brd.md",
+    "brd_sha256": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd",
+    "br_addendum": "br-addendum.md"
+  },
+  "prd_review": {
+    "status": "DELEGATED_APPROVED",
+    "artifact": "prd.md",
+    "sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
+    "revision": "55b4457a87239acf7b1b515e3f4259517b956531",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW_AND_DETERMINISTIC_READBACK",
+    "review_date": "2026-11-26",
+    "coverage": {
+      "functional_requirements": 35,
+      "nonfunctional_requirements": 23,
+      "screen_groups": 29,
+      "modules": 21,
+      "unique_primary_fr": 33
+    },
+    "resolved_product_decisions": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06",
+      "D07",
+      "D08",
+      "D09"
+    ],
+    "client_configuration_pending": [
+      "D04 billing/tax samples and lawful settings",
+      "D05 four DO samples, approved calculations, recipients, authorized mailbox"
+    ],
+    "operational_gates": "As §10: real provider/device/hosting/privacy/statutory inputs and release evidence remain pending; no fake defaults.",
+    "next_stage_gate": "CLEARED_D10_FOR_DESIGN_ONLY",
+    "note": "No independent reviewer or executed QA. User reported questions sent; no response received or inferred. Product default decisions approved, not unknown client financial values or production use.",
+    "d10_disposition": "Exact new main policy and product-specific design-only adoption recorded; full engineering adoption pending. PRD exact bytes and approval unchanged."
+  },
+  "hld_review": {
+    "status": "DELEGATED_APPROVED",
+    "artifact": "hld.md",
+    "commit": "870c5b1e4e930758fc285216a251db475d044d92",
+    "blob": "76bc1f2b12865f27034396a07d0a77f4a0fcde11",
+    "prd_sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
+    "harness_pin": "50c988d7a04aac84943336257d872c17a4476d15",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
+    "coverage": {
+      "business_modules": 21,
+      "primary_fr": 33,
+      "shared_fr": 2,
+      "nfr": 23,
+      "business_rules": 8,
+      "regulatory_areas": 9,
+      "ui_screen_groups_inherited": 29,
+      "hard_dependency_edges": 70,
+      "future_dependency_edges": 0
+    },
+    "architecture": "One business-modular monolith, responsive React/TypeScript web, Node.js/NestJS, PostgreSQL 17, private files; proposed design, not implementation.",
+    "next": "BE-01 Identity, User Management & RBAC — prepare module under jasiq-planning; DLD/UIUX REQUIRED; database CRITICAL; native N/A. No later design approval inferred.",
+    "limitations": "No separately invoked independent reviewer. No runtime/visual/DB/provider tests or deployed system. RESOLVER_NOT_RUN.",
+    "finance_do_clarification": {
+      "source": "Original DOCX §8.9 and Finance DO Workflow & Terms; SHA-256 verified, 10 steps and 9 integration terms",
+      "status": "EMAIL_WORKFLOW_EXPLICITLY_DESIGNED; CLIENT_SAMPLES_AND_ACCESS_PENDING",
+      "scope": "Four named lenders; no direct portal/API scraping or live verification",
+      "review": "SAME_AGENT_ARCHITECT_READBACK",
+      "actualIntegration": "NOT_RUN"
+    },
+    "repository_and_scalability_review": {
+      "status": "REVIEWED_DRAFT",
+      "version": "0.2",
+      "repository": "Single npm workspace, one release, 21 matching business paths, explicit exported owner boundaries and executable verification planned",
+      "scalability": "Measured optimize/vertical/replicated-monolith progression; later service extraction by separate approved initiative; preserve ACID invariants",
+      "coverage": "Exact 29 BRD/PRD screen-family crosswalk, all minimum page/state details retained, existing module/DLD/UIUX/tasks handoff",
+      "checks": {
+        "revision": "d03fc11894f8056e6cd989ab4e59c28da59fafba",
+        "blob": "045c1b4f094e665fe66066e8bb10e9d8ad55ba43",
+        "modules": 21,
+        "repoSlugs": 21,
+        "uniqueSlugs": 21,
+        "primaryFR": 33,
+        "uniqueFR": 33,
+        "missingFR": [],
+        "edges": 70,
+        "futureEdges": [],
+        "NFR": 23,
+        "screenFamilies": 29,
+        "exactCrosswalk": true,
+        "BRDunchanged": true,
+        "PRDunchanged": true,
+        "approvalsUnchanged": true,
+        "harnessUnchanged": true
+      },
+      "method": "SAME_AGENT_ARCHITECT_REVIEW_AND_READBACK",
+      "limitations": "No source, actual import graph/runtime/scale tests, independent review or exact HLD approval."
+    },
+    "harness_compatibility_checkpoint": {
+      "reviewed_pin": "50c988d7a04aac84943336257d872c17a4476d15",
+      "authored_pin": "55128bf06756e157419854258239df033b709390",
+      "artifact_blob": "045c1b4f094e665fe66066e8bb10e9d8ad55ba43",
+      "status": "COMPATIBLE_DESIGN_ONLY",
+      "review": "Compared final root, updated PRD/HLD/Planning skills and engineering/UI guidance against product AGENTS, exact approved PRD and HLD v0.2 draft. All new requirements already supported by HLD §2.1–2.3, §7.1, §9.1, §11.1–11.2 and current approved PRD D01–D09. No product stack, scope, approval schema or reference gate change. Seven central exact blobs read back; no runtime/fresh-chat or independent release proof. Existing D10 design-only disposition retained; full engineering adoption remains gated.",
+      "approval_status": "REVIEWED_DRAFT_AWAITING_APPROVAL"
+    },
+    "version": "1.0",
+    "sha256": "9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3",
+    "final_review": {
+      "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
+      "owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
+      "open_actionable": 0,
+      "checks": {
+        "hashSelfTest": true,
+        "approvedPrd": true,
+        "approvedBrd": true,
+        "hldBlob": true,
+        "head": true,
+        "designPin": true,
+        "moduleRows": true,
+        "nfrRows": true,
+        "firstModule": true,
+        "finalStatus": true
+      },
+      "review_scope": "Architecture documentation only; client inputs, executable resolver, full engineering adoption and actual QA remain gated."
+    }
+  },
+  "next_stage": {
+    "stage": "DEVELOPMENT",
+    "module": "BE-01",
+    "story": "US-001",
+    "status": "OWNER_AUTHORIZED_FIRST_STORY",
+    "note": "Owner 27 Nov 2026 authorizes planning-only merge to main, development branch from merged main, and sequential nonproduction development. BE-14 client-specific assumptions remain synthetic only; actual lender design and activation gate retained; do not block unrelated modules."
+  },
+  "be01_planning": {
+    "module": "BE-01",
+    "slug": "identity",
+    "status": "DLD_APPROVED_UIUX_ACCEPTANCE_PENDING",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "SAME_AGENT_SCOPED_PRODUCT_ARCHITECT_DB_SECURITY_UIUX_QA_REVIEW_AND_STRUCTURAL_READBACK",
+    "review_revision": "a750a5399f2e5d289c0cbcb357211e38be6282bb",
+    "artifacts": [
+      {
+        "path": "modules/identity/module.md",
+        "blob": null,
+        "status": "DRAFT_UNAPPROVED_UPDATED"
+      },
+      {
+        "path": "modules/identity/dld.md",
+        "blob": "8bed5b608911f5b5c49e43d2fa69da77f6d7aec6",
+        "status": "DELEGATED_APPROVED",
+        "sha256": "120675d58f21aff5c63a17a764933f7097258422697dca23784718ac576178b7",
+        "revision": "cf0fb47efc07022cf72ff98ab5aa8beb5f272f4f"
+      },
+      {
+        "path": "modules/identity/uiux.md",
+        "blob": "f857b12c1357bdb07b794a668d6dc90ac88ac91e",
+        "status": "BLOCKED_REQUIRED_REFERENCE_REVIEW"
+      },
+      {
+        "path": "modules/identity/tasks.md",
+        "blob": "de7498f166ef4e5143343558f3a1b369b6e76a95",
+        "status": "DRAFT_UNAPPROVED"
+      }
+    ],
+    "coverage": {
+      "stories": 7,
+      "individual_qa": 61,
+      "ui_qa": 56,
+      "backend_only_qa": 5,
+      "screen_groups": 13,
+      "atlas_panels": 60,
+      "viewport_classes": 3
+    },
+    "limitations": [
+      "Local rendering now available for two extracted mobile reference panels; remaining full atlas visual review and state/theme acceptance pending",
+      "Provider actual authorized credentials/config and verification pending",
+      "RESOLVER_NOT_RUN",
+      "Full engineering adoption remains DESIGN_ONLY; no implementation or release",
+      "Critical design self-review accepted under new pin; independent source review and actual DB tests remain required",
+      "No final UIUX/Planning approval or approved QA-reference bindings"
+    ],
+    "approval_authority": "Current owner requested starting and finishing next planning module; authoring authorized, existing explicit approval policy BRD/PRD/HLD only; no independent review or new formal stage approval inferred.",
+    "visual_sample_review": {
+      "status": "PARTIAL_RENDER_REVIEW_FIX_RERENDER_NOT_FULL_ACCEPTANCE",
+      "reviewed_base": "bc2ab6f8bad1ddebc6b805a5cf16ab96d74851b9",
+      "asset": "modules/identity/uiux-assets/mobile-draft.svg",
+      "prior_sha256": "58b29748f39332a268ea677d9ef024adc9a8bf7e6b3e3e75d6c7c96354dcd914",
+      "sha256": "5dfde852f6536c8311f3fd367dacd86c58a20d9cbe507ce04b21b723ed92fe4e",
+      "blob": "0b3b7104298547d21857d6c1a3ee127c44ca35df",
+      "renderer": "CairoSVG 2.8.2",
+      "panels_opened": [
+        "I01 mobile Light 390x844",
+        "I11 mobile Light 390x844 before and after fix"
+      ],
+      "findings": [
+        "unsupported hamburger glyph",
+        "fixture marker crowds sticky footer"
+      ],
+      "fix": "Use vector icon and move synthetic fixture annotation outside screen viewports; same source repeated on 17 panels. Exact sample wrapper hashes matched local files.",
+      "limitations": "18 other mobile panels and all desktop/tablet panels not rendered/inspected in this session; full required state/theme and QA binding pending; no runtime or independent proof."
+    }
+  },
+  "module_planning_batch": {
+    "status": "20_DLD_20_UIUX_20_PLANNING_APPROVED_BE14_FACT_BLOCKED",
+    "pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "modules": [
+      {
+        "module": "BE-01",
+        "slug": "identity",
+        "stories": 7,
+        "qa": 61,
+        "status": "PLANNING_APPROVED_FIRST_STORY_READY",
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "1414c8d57a37746c787b3ccb04e2fc6c45667316",
+          "sha256": "8cb0db9d7bcbddb77de69121379146ee21c43780e3710b3968c711d76b1a1f86",
+          "states": 59,
+          "rendered_static_panels": 354,
+          "qa_case_client_bindings": 168,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "Actual implemented browser accessibility, interaction, security/provider/DB and source/runtime verification."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "b29c39bc45011405e4ac2f8d2751753528f1bd1c",
+          "hard_prerequisites": [],
+          "prefix_qa": "US-001-QA03",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-001",
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-005",
+            "FR-006",
+            "FR-013",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "1414c8d57a37746c787b3ccb04e2fc6c45667316",
+          "sha256": "8633fd0334acbcdba2b619133127600c9ebd91bf62b68bb682c86d1f73d30381",
+          "task_definitions_sha256": "cac32564ba4806db9f833cb9cb6af8c637920134896454ec6b8624052b8a8ff0",
+          "ready_stories": [
+            "US-001"
+          ],
+          "blocked_stories": [
+            "US-002",
+            "US-003",
+            "US-004",
+            "US-005",
+            "US-006",
+            "US-007"
+          ],
+          "execution": "NOT_STARTED"
+        }
+      },
+      {
+        "module": "BE-02",
+        "slug": "locations",
+        "stories": 3,
+        "qa": 28,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/locations/uiux-assets/responsive-draft.svg",
+          "sha256": "3643fc15e6ca1916087a027836614adbda9b26c9763e1e04d753ec0d291f24e7",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb",
+          "sha256": "686fcca19123a938b0507cd018f21fd4b64b92396d97f12954b53801f0d13edc",
+          "blob": "4aa0a2129a941f61b8162586366998108dd751bf",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "ae031316a6e09915a019f8215b2c148735e103f5",
+          "sha256": "7e06e9058bff1117f7b20a596b3a204bd7048c2d66e4c07446fe84c2161b04e2",
+          "states": 26,
+          "rendered_static_panels": 156,
+          "qa_case_client_bindings": 81,
+          "reference_lines": 111,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "5eb912301c278013b0a34da008e961bc5c6a9058",
+          "hard_prerequisites": [
+            "BE-01"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-005",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "ae031316a6e09915a019f8215b2c148735e103f5",
+          "sha256": "644ef3c96daab22a52d96067443858171dc528770cc9a13faf38c26f2e2e9e87",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "Actual D04 configuration, source/runtime verification."
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "ae031316a6e09915a019f8215b2c148735e103f5",
+          "sha256": "b147fcb9cf9846103abb5e4d14d2c4935003ac690baa4a47af51be96b3e3df2c",
+          "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        }
+      },
+      {
+        "module": "BE-03",
+        "slug": "employees",
+        "stories": 3,
+        "qa": 22,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/employees/uiux-assets/responsive-draft.svg",
+          "sha256": "8ddb73f24acfb8746f51e1e8792cad4f5183a9ee32eda97daf67c626932626ea",
+          "targets": 5,
+          "panels": 15,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
+          "remaining": "Role-wide portal grant/receiving contract and QA"
+        },
+        "dld_review_round3": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "3952ea8a3ae32d442b957b0df9e03736aefae73a",
+          "sha256": "41948131922cd9435050a358ab980498fc0a2097ed7814c4e0be0c25d1b80319",
+          "blob": "362f23deda31d6764fa7632a566ebcd3cb058b69",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; operational/runtime gates separate."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "75c764322ef9fa9fb8cd53f5fd96d86b73834246",
+          "sha256": "4414298772926047afa6b7b045cf38b9b30a1636d3e63c48eb84297f5dd0f9c7",
+          "states": 18,
+          "rendered_static_panels": 108,
+          "qa_case_client_bindings": 63,
+          "reference_lines": 126,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "793a677c0da313854f13ccf42fb8d438d8c31d6a",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-003",
+            "FR-013",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "75c764322ef9fa9fb8cd53f5fd96d86b73834246",
+          "sha256": "05bb85e90c879e3a0ea78cd3ac9039fa2dbdde1acb551965c3ea67eae2789a1d",
+          "task_definitions_sha256": "c9793cf9d52ba80b346acd7ac4300f20a4cfd90ff8aa28853b03e4bb6ccc9d97",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        }
+      },
+      {
+        "module": "BE-04",
+        "slug": "attendance",
+        "stories": 3,
+        "qa": 25,
+        "risk": "SCHEMA",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/attendance/uiux-assets/responsive-draft.svg",
+          "sha256": "3ee05da9f6c087943afee5e5acfb6aa6e626afe61e2e8f76062e14ae6aced565",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
+          "remaining": "Day cutoff/accuracy/upload contract and QA"
+        },
+        "dld_review_round3": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "3952ea8a3ae32d442b957b0df9e03736aefae73a",
+          "sha256": "bfaa901a422be87ff23a2ee94c4704dc9a28a6e2cbe205f6c856304e36a59803",
+          "blob": "a0f90736ae5d1b77fde4a4da9bddfbe6e0d50b3c",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; operational/runtime gates separate."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "213adc73d3f7128705c7728774892fec8fea6c26",
+          "sha256": "fa134995e4ef4f6fce221745636b1fe04c1246a4ebe8670cf80bc5d7fd8cdb97",
+          "states": 26,
+          "rendered_static_panels": 156,
+          "qa_case_client_bindings": 72,
+          "reference_lines": 144,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "f8b92cc721e793b3de90d9dc7b67764e3a8d297c",
+          "hard_prerequisites": [
+            "BE-03",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-014",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "213adc73d3f7128705c7728774892fec8fea6c26",
+          "sha256": "c95b113a3d534afb21d0f83de2514acd91293c89ef3e68602a3c6d3d79aadae5",
+          "task_definitions_sha256": "a4c173c45bd386420c06edf39d08f792a2574f9fe33411ca4846b7c2fa5d920a",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        }
+      },
+      {
+        "module": "BE-05",
+        "slug": "products",
+        "stories": 3,
+        "qa": 31,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/products/uiux-assets/responsive-draft.svg",
+          "sha256": "c2a76736cad2b7acf08a6f9324a7affba3baec9c4738d99f25813403f2120e78",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1824b4e56db09acf8b3dd9e73adb450be739437",
+          "remaining": "Exact SKU/rate/tax DTO and constraints"
+        },
+        "dld_review_round3": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "base": "6bdef24cb4f7ff0c931445b03d04538a9169309e",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "remaining": "D04 configured tax activation exact facts and final DTO/consumer contract"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "3286cd9b3a29361d6dd2253ff2842ac1ec51f921",
+          "sha256": "6246227d9c3844320c443842209df82dd8721faf7effc7f381894e0c32131223",
+          "blob": "d96ee371ec411d7c1281a0ea99e7fb446f6e87c2",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "ced1b3c9d1098c0c4fdc04a00927e83ad7cc2d62",
+          "sha256": "5deb0ae6e2ff00e0fc97838ae030e792a8ae8a6f6bb5ba4076b8ce8155dea2ea",
+          "states": 32,
+          "rendered_static_panels": 192,
+          "qa_case_client_bindings": 78,
+          "reference_lines": 156,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "d86fa088acc4b69cfe98e8eb37a319ab7c2a1c2c",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-012",
+            "FR-015",
+            "FR-021",
+            "FR-022",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "1a24ca25ce668cab743f5d789eea5f763157acc3",
+          "sha256": "ae0267bafff61e7f1bfe95900826da913aa279963661bd7db34acf1b4132fbf9",
+          "task_definitions_sha256": "d4f434026244e8cfa615c765ba3ee6901dccc2c8311fce6ecc5d9259f678b508",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED",
+          "qa_case_client_bindings": 90,
+          "reference_lines": 180
+        }
+      },
+      {
+        "module": "BE-06",
+        "slug": "customers",
+        "stories": 3,
+        "qa": 21,
+        "risk": "SCHEMA",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/customers/uiux-assets/responsive-draft.svg",
+          "sha256": "656c8aa72031dd2f330572062f29168d2b812e60cad3f5b68b2e9d1970d16ffa",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb",
+          "sha256": "e9cca456b5283fad1b67088b89b377d6bddb62bfdff13206f2a36efe450a3372",
+          "blob": "dae45d7a16d7d22b40e7c52898776d8c2c3e72c9",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "eff170c0974a5a6767630ad0f5a6ceeee99fbe69",
+          "sha256": "6b0f720d4907e5d7e405009ae0a28e019c55a3a4beed3daa0e7ae1e14a3dbaa1",
+          "states": 19,
+          "rendered_static_panels": 114,
+          "qa_case_client_bindings": 60,
+          "reference_lines": 120,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "65854b92bd787cf6e23d61252ec1cbb2c1784fe5",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-018",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "eff170c0974a5a6767630ad0f5a6ceeee99fbe69",
+          "sha256": "df30e91a1d92f621c5ea33458cac628ba761d581aa0d40f1d139f0212cb4972b",
+          "task_definitions_sha256": "e0b7b1335356dacafc0b7364d8edd085687c5d2cafa23a5885e890cfc4c8e104",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        }
+      },
+      {
+        "module": "BE-07",
+        "slug": "inventory",
+        "stories": 3,
+        "qa": 34,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/inventory/uiux-assets/responsive-draft.svg",
+          "sha256": "6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact SKU/transition/image contracts"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "3286cd9b3a29361d6dd2253ff2842ac1ec51f921",
+          "sha256": "287a518f9e504ce24e1f3859496f566eb39f11c73dfa74ca6819daa37ecdc3e1",
+          "blob": "b5e0f3671a0d071c24d0d6e75c39bafb09c71d80",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "1b6f00c676c520d2819378e05a52bbdc8bd57c18",
+          "sha256": "49d3099690dbcb089087690725ae08e67e572d98ca3b6b2d89e98cc72a970656",
+          "states": 32,
+          "rendered_static_panels": 192,
+          "qa_case_client_bindings": 90,
+          "reference_lines": 180,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "d671db9b3a5e2d236f4e11622e16628a0ca88cd4",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-010",
+            "FR-016",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "supplemental_review": {
+          "status": "DRAFT_RISK_REVIEW_COMPLETE_UIUX_PENDING",
+          "method": "SAME_AGENT_OWNER_DELEGATED_DRAFT_REVIEW",
+          "original_qa": 26,
+          "added_qa": 8,
+          "qa_total": 34,
+          "receiving_case": "products/US-001-QA07",
+          "source": "NOT_RUN",
+          "remaining": "Actual visual rendering and inspection, exact QA bindings, delegated UIUX/Planning acceptance; delivered prerequisites and runtime gates separate."
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "1b6f00c676c520d2819378e05a52bbdc8bd57c18",
+          "sha256": "da3fe7cb18657cffcb39499c35238429d84e94bd43b775244b1fecf5beda5738",
+          "supersedes": "287a518f9e504ce24e1f3859496f566eb39f11c73dfa74ca6819daa37ecdc3e1"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "1b6f00c676c520d2819378e05a52bbdc8bd57c18",
+          "sha256": "4ede71e9cd7f738381c729033ec1f32ad5f1d2b9b802e28ee329eea93b2ba777",
+          "task_definitions_sha256": "b18d7685225709f60d072234cf6572b251387433137f958a907555d4bca8a2a7",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/inventory/uiux-assets/inventory-v1.svg",
+          "sha256": "f2ecf0341163376945fb6a9408db4023e1ce3c80e78f4c6962455010dd742cc0",
+          "blob": "aa34c4d54daa14315de59bb81da07159f1cd8585",
+          "states": 32,
+          "panels": 192
+        }
+      },
+      {
+        "module": "BE-08",
+        "slug": "purchases",
+        "stories": 3,
+        "qa": 29,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/purchases/uiux-assets/responsive-draft.svg",
+          "sha256": "6941449be0d9fdb2361481c40b912ad64ddecb5b769d87b15ec8f6315ccd749b",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact tax/DTO and inventory contracts"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "9c9238c279c85494a6fc10d172b202d9aef8db4c",
+          "sha256": "5e05c114e8f5aded8a536cec326ecb751d95983ba4334ed5c21a4314ebd2a87e",
+          "blob": "40ff3c229dee5e22762fc3f0481bcab310ace6ec",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+          "sha256": "cf2ffc0ed9fc6dfe05a05ace634b6c1671d63ebbb3f375aa8e1d0084bbdfcd70",
+          "states": 27,
+          "rendered_static_panels": 162,
+          "qa_case_client_bindings": 84,
+          "reference_lines": 198,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "fd25e9eb6a2cf00cf765ab6f8c9c81cb91cc7db3",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05",
+            "BE-07"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-016",
+            "FR-021",
+            "FR-027",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+          "sha256": "dc00b073e6f9164f029c6a9053ef116cd123f890ca885877426ed5a8b8f6dbff",
+          "supersedes": "5e05c114e8f5aded8a536cec326ecb751d95983ba4334ed5c21a4314ebd2a87e"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+          "sha256": "98ad20f06644679748084fc2070096e3410cfb058dba896e8e3e4513468fcb17",
+          "task_definitions_sha256": "32aafa83ecb0b39cd3a2f63636b7248932f8271094bdd4a993d51d4221e05ea3",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/purchases/uiux-assets/purchases-v1.svg",
+          "sha256": "a3e15aae3d62486934bd887fd684004def4103fe35f9400ebd0567008ed96605",
+          "blob": "a4cc324e1e68d2f7c69b848d46e4367c3b2346d4",
+          "states": 27,
+          "panels": 162
+        }
+      },
+      {
+        "module": "BE-09",
+        "slug": "stock-transfers",
+        "stories": 3,
+        "qa": 33,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/stock-transfers/uiux-assets/responsive-draft.svg",
+          "sha256": "87ede1d84de63b9f5ad252f476772808ffd51a8a8474a32e4ba643c0aba67106",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact BE-07 compatible transitions and create/edit/list DTO"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "9c9238c279c85494a6fc10d172b202d9aef8db4c",
+          "sha256": "6db3b4f3eab3003e02fe2f38af1666fc8b55b5d503a39052bbcbdaf03752bb5e",
+          "blob": "1a5d3e6f5b3580a54a60bf60112878440b6fd8ed",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "70be0001d90b217aa17315f813e51b529f27c702",
+          "sha256": "39205deb4a851103ce3247f13bdbc220db0383e5724d7451da1fb7844c9a36aa",
+          "states": 17,
+          "rendered_static_panels": 102,
+          "qa_case_client_bindings": 96,
+          "reference_lines": 330,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "97c65d8f9a7d2c1479b6134dd7a645c67a62bf71",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05",
+            "BE-07"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-016",
+            "FR-017",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "70be0001d90b217aa17315f813e51b529f27c702",
+          "sha256": "3e6a0581a4a5f32bcd76289aa3cfa641dd9c9af427844e0c2cd2b35d2ef81077",
+          "supersedes": "6db3b4f3eab3003e02fe2f38af1666fc8b55b5d503a39052bbcbdaf03752bb5e"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "70be0001d90b217aa17315f813e51b529f27c702",
+          "sha256": "62cab16f8bbc110b3b35eeaa6ccfe1837411cd1340fbad99d0342f4302190f4c",
+          "task_definitions_sha256": "f99a6118bbc7b4fc054179a026cfed922afc063455f636d7609808526fd73581",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/stock-transfers/uiux-assets/transfers-v1.svg",
+          "sha256": "ac359fce7d50ad412f3737d0790aaa1d7614c12fcabed52cad418cde0e21c06e",
+          "blob": "b7d7dffb0d4d2942bf006470e6595adaf2230c89",
+          "states": 17,
+          "panels": 102
+        }
+      },
+      {
+        "module": "BE-10",
+        "slug": "discounts",
+        "stories": 3,
+        "qa": 33,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/discounts/uiux-assets/responsive-draft.svg",
+          "sha256": "6dc8f402d24a3ecd1504a72c2e213c168f004ed1e40785cdcf957edb4397879d",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "d1d7ea4099ed5e1435284c76ca5a65eeb476b889",
+          "remaining": "Exact policy combinations/rounding/DTO"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "9c9238c279c85494a6fc10d172b202d9aef8db4c",
+          "sha256": "70908194d9fc3de8703f8c1285cb9af6c900fb20cb6502907cdb4b3d81f87fbb",
+          "blob": "a48ae904ba5018886696622f947907c34b930579",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "7bd576bd748009c8450c25c746cc4e218e12fbaf",
+          "sha256": "ece676f1b51932ba7e0317a5c202c346fb1fe0eeeceec93c67f111376aaaaa99",
+          "states": 19,
+          "rendered_static_panels": 114,
+          "qa_case_client_bindings": 63,
+          "reference_lines": 126,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "4e05c59f4c060a3f5a4bcd42faca848cfed7bad1",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02",
+            "BE-05"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-022",
+            "FR-032",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "7bd576bd748009c8450c25c746cc4e218e12fbaf",
+          "sha256": "7615faf3599a14234800ad9cabcf4fa9ba238cdefc77ab293bdb4129b5f67366",
+          "supersedes": "70908194d9fc3de8703f8c1285cb9af6c900fb20cb6502907cdb4b3d81f87fbb"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "7bd576bd748009c8450c25c746cc4e218e12fbaf",
+          "sha256": "5a0b3a3387b1f629c83ed86c806c76ff362bc07a08af6ffa906e466acb1806ae",
+          "task_definitions_sha256": "baba1259eb2bc98265ebd1b00cde35c6e636f4404f797ed0acfc95ae25b79f7d",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/discounts/uiux-assets/discounts-v1.svg",
+          "sha256": "4821d5bf4dc97a9853b00958c505bd932f8a79e063465f087d2d468b5c616399",
+          "blob": "df334e22bc2091a771c56d3827a10c2e3c9a1688",
+          "states": 19,
+          "panels": 114
+        }
+      },
+      {
+        "module": "BE-11",
+        "slug": "wallet",
+        "stories": 3,
+        "qa": 30,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/wallet/uiux-assets/responsive-draft.svg",
+          "sha256": "e6bc6bb03d9b43638c6db8a07e6a489b4af0a7e88f72ee87bc350bd7ce47bb91",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+          "sha256": "b10457f90089a63eacb1769309f9b962c1fe3332f0d4e138834d4df7adb6c6b7",
+          "blob": "5b28ad15a387d84fa6770eff473e1a183796a409",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; source and operational gates separate."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "3d9695e5d7731d593df3fbd3eee53c436543a9d5",
+          "sha256": "11eb47cd0169def263ba6f0dc2f5111d4a8b1c807610225eb7590f625aff3481",
+          "states": 20,
+          "rendered_static_panels": 120,
+          "qa_case_client_bindings": 78,
+          "reference_lines": 156,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "e980a2d04ae964198a0b227fe0c7a972d5a23de8",
+          "hard_prerequisites": [
+            "BE-06",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-026",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "3d9695e5d7731d593df3fbd3eee53c436543a9d5",
+          "sha256": "01c99c33afe72c42b5787b0f8a86c7ec2815023d3888f5df054293f322dd82a0",
+          "supersedes": "b10457f90089a63eacb1769309f9b962c1fe3332f0d4e138834d4df7adb6c6b7"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "3d9695e5d7731d593df3fbd3eee53c436543a9d5",
+          "sha256": "22c3c43769abcfe6b78f57905f9f847dc6d6a14996555758bedaafc01e3483d5",
+          "task_definitions_sha256": "3c0f7424f2925b36600c62acfd4080426b983aeee9fecb209b5b661aea5d6d61",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/wallet/uiux-assets/wallet-v1.svg",
+          "sha256": "0ee770b654f4e8ca33d0506f00f7724f3b458974927d5695c7facf612fdd096e",
+          "blob": "6a315f8cc6189d1e220d091753fb6b162d278b84",
+          "states": 20,
+          "panels": 120
+        }
+      },
+      {
+        "module": "BE-12",
+        "slug": "delivery",
+        "stories": 3,
+        "qa": 33,
+        "risk": "SCHEMA",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/delivery/uiux-assets/responsive-draft.svg",
+          "sha256": "cb6912cad4122e8e602855a5897eedafd3eb5e2ab735a45560e299b8cdae2136",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+          "sha256": "fa0547d1f6facf0fd618a0697086ec2d81a99d00113d98cff14568bd56754dd8",
+          "blob": "89aa11b211aa676fd311a97edf1246785978011a",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; source and operational gates separate."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "2c1a86ed363a56b542a48d6a4ceb66b94186432d",
+          "sha256": "733b4b69ba5046fcb297d5895b119ff793469da969c55d2ce637801ff7c544a8",
+          "states": 21,
+          "rendered_static_panels": 126,
+          "qa_case_client_bindings": 93,
+          "reference_lines": 258,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "62ab9360020f66bd69e2a3f5491205768f5f5e96",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-06"
+          ],
+          "prefix_qa": "US-001-QA11",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-006",
+            "FR-007",
+            "FR-008",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "2c1a86ed363a56b542a48d6a4ceb66b94186432d",
+          "sha256": "a086adecf558539da953c46782f6c81624d6860445017eee41f33b7412abae62",
+          "supersedes": "fa0547d1f6facf0fd618a0697086ec2d81a99d00113d98cff14568bd56754dd8"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "2c1a86ed363a56b542a48d6a4ceb66b94186432d",
+          "sha256": "bc7d5154539f965548022c1c7e081973b31889d2c612876a9ac991f93ba8ef93",
+          "task_definitions_sha256": "235215b8a156cc2a65dff4f6e692098e299482ecb5598d653a13c6b04c6ab28e",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/delivery/uiux-assets/delivery-v1.svg",
+          "sha256": "50d624159baa6ab8670995a2f33555f4b7063eb24fe392f6280903660f661fe9",
+          "blob": "f4d42f0a342a5b95cd253b0f66b9ed364880fad2",
+          "states": 21,
+          "panels": 126
+        }
+      },
+      {
+        "module": "BE-13",
+        "slug": "sales",
+        "stories": 3,
+        "qa": 43,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/sales/uiux-assets/responsive-draft.svg",
+          "sha256": "f51f64612b117238a285051020a9c88fc25df32e781785354c8a831665ba1355",
+          "targets": 9,
+          "panels": 27,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Legal configuration and exact preceding owner contracts"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "5e84ff7dad80f99aa4756363beefd065e6309614",
+          "sha256": "b2071b3e32a93e951d27247d8e32a19906c786ff1e3d3c9467d084609c0c4975",
+          "blob": "e33f4669942dcc997738d402306390887ba53b72",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "7cfe0523741dd2fe586fe665d332303e3d2a0846",
+          "sha256": "5f43507067e5eeea73c9de7bacf317aef1f6c2f9f2b6a83639d5065679286fb7",
+          "states": 37,
+          "rendered_static_panels": 222,
+          "qa_case_client_bindings": 120,
+          "reference_lines": 732,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "a50a16871409a43fd5043d66a2d8b4dc67629ebe",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05",
+            "BE-06",
+            "BE-07",
+            "BE-10",
+            "BE-11",
+            "BE-12"
+          ],
+          "prefix_qa": "US-001-QA10",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-008",
+            "FR-019",
+            "FR-020",
+            "FR-021",
+            "FR-022",
+            "FR-023",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "7cfe0523741dd2fe586fe665d332303e3d2a0846",
+          "sha256": "33f53afa1d0fbdde299e9c3d15e9083a6de68aabc47216b34d7ab7585a63f6bb",
+          "supersedes": "b2071b3e32a93e951d27247d8e32a19906c786ff1e3d3c9467d084609c0c4975"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "7cfe0523741dd2fe586fe665d332303e3d2a0846",
+          "sha256": "153261c09385e7f00208185e515678a97fb014935abbd71ce6cc20e582e0ff5f",
+          "task_definitions_sha256": "6e747e5519c73250672c48aaa1e1b84644a5080a39c78cc1060d748ec236bda9",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/sales/uiux-assets/pos-v1.svg",
+          "sha256": "bfc68b7360d81b4e30e7c4b9d8c03cdf7d9a4c439d9033774c3021a0ac95d253",
+          "blob": "cddcca63a4c81698b06ffe90ad6bee94713d5237",
+          "states": 37,
+          "panels": 222
+        }
+      },
+      {
+        "module": "BE-14",
+        "slug": "finance-do",
+        "stories": 3,
+        "qa": 35,
+        "risk": "CRITICAL",
+        "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/finance-do/uiux-assets/responsive-draft.svg",
+          "sha256": "c350be79569ea3f18a405350bee96f77a8296f1607208f1692ccf8dbd10f10e8",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Actual approved lender samples/formula/mailbox/recipient and BE-13 contract"
+        },
+        "dld_alignment_round": {
+          "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+          "base": "1b3c916756d1c5475331ba6d989d51208f211b4e",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "remaining": "Owner accepts previously supplied screenshot/video as representative format evidence. Original visual bytes not recovered; actual readable per-lender source evidence and approved rule mapping remain unresolved. Actual mailbox/sender/recipient/transport are later affected activation prerequisites; no guessed parser/formula."
+        },
+        "uiux_review_checkpoint": {
+          "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
+          "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
+          "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "b0e956abd8a824296e995b60aa15681bf5e0e99f",
+          "hard_prerequisites": [
+            "BE-13"
+          ],
+          "prefix_qa": "US-001-QA15",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-024",
+            "FR-025",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "factual_recheck": {
+          "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+          "base": "b7ef022420932e930c710fd464bd74f906ffb1ee",
+          "source": "Accessible Project/Library agreement search and accepted BE-13 contract",
+          "missing": [
+            "readable representative per-lender source samples",
+            "approved field/rule/calculation vectors",
+            "sample-dependent receipt allocation mapping"
+          ],
+          "activation_gates": [
+            "authorized mailbox and verified sender",
+            "recipient allowlist",
+            "transport confirmation"
+          ],
+          "source_runtime": "NOT_RUN",
+          "continue": "BE-15"
+        }
+      },
+      {
+        "module": "BE-15",
+        "slug": "estimates",
+        "stories": 3,
+        "qa": 26,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/estimates/uiux-assets/responsive-draft.svg",
+          "sha256": "8927a36a67deff350fb4e0ee66f5d6622aa9791ffb32b237e92a113f84224667",
+          "targets": 5,
+          "panels": 15,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Exact DTO/document and BE-13 quote/conversion"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "5e84ff7dad80f99aa4756363beefd065e6309614",
+          "sha256": "5c386bd1e150fb259708ee07f368fa408d30aa707fe94f082b400d08bb35b352",
+          "blob": "fbc53b7cf2b41c37d02aba6097cac9355c3a74bc",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "778baed542cbb1ef1f4bb601897c947048d11363",
+          "sha256": "45040542a62d2270d4fc943148a154ceb40f1d16006f9d3e5ccc7c5b9b139b2b",
+          "states": 10,
+          "rendered_static_panels": 60,
+          "qa_case_client_bindings": 75,
+          "reference_lines": 327,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "2f6fa29afaacd490724fe3eae0335f5c827f10b0",
+          "hard_prerequisites": [
+            "BE-05",
+            "BE-06",
+            "BE-13"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-030",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "778baed542cbb1ef1f4bb601897c947048d11363",
+          "sha256": "81bc30b5ef9307fbb5e78f85b6c88275be97fc5a76940e66364542143aaf7050",
+          "supersedes": "5c386bd1e150fb259708ee07f368fa408d30aa707fe94f082b400d08bb35b352"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "778baed542cbb1ef1f4bb601897c947048d11363",
+          "sha256": "8b558f7cf27d21fe4f3e95ede4a9746ea86d6627227f2734cb3fa2834d17e016",
+          "task_definitions_sha256": "bc8e76bce479b7c388011931901322a17bc619a21fe92c7f4c10423bb0f36bd9",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/estimates/uiux-assets/estimates-v1.svg",
+          "sha256": "a64f7321f529c96057fe8f9cfc698ff653d4b0b588332984d5c5c53e4e436c06",
+          "blob": "5f9dd774523d973941b7a71f7da5bebeb50b93a3",
+          "states": 10,
+          "panels": 60
+        }
+      },
+      {
+        "module": "BE-16",
+        "slug": "sales-returns",
+        "stories": 3,
+        "qa": 29,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/sales-returns/uiux-assets/responsive-draft.svg",
+          "sha256": "431f800e6ed4be83b3844a65f850d9274ef68ad652d5cab9d5f81caa7b138b43",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "69f603a08adf4de09608b916004739592d72f5cc",
+          "remaining": "Return amount/credit/document and source lineage contract"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "5e84ff7dad80f99aa4756363beefd065e6309614",
+          "sha256": "108be645a88830e0f224bbe25572dc68d1847d0443d209463366bc8626ea0556",
+          "blob": "75de4dffb0eaac69b16264e79651f204afac5be7",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
+          "sha256": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003",
+          "states": 12,
+          "rendered_static_panels": 72,
+          "qa_case_client_bindings": 81,
+          "reference_lines": 168,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "0da29f2dff7cbdad85ce6ae7bdfc790427b331e1",
+          "hard_prerequisites": [
+            "BE-13",
+            "BE-07",
+            "BE-11"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-028",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
+          "sha256": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6",
+          "supersedes": "108be645a88830e0f224bbe25572dc68d1847d0443d209463366bc8626ea0556"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
+          "sha256": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e",
+          "task_definitions_sha256": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/sales-returns/uiux-assets/sales-returns-v1.svg",
+          "sha256": "6d9ee83d88956cb6795fa6f8fc2eff353891d89f4a94cc95d15633214aa23170",
+          "blob": "d56861a8b5ff05066204a4eb3929ef1a6a760eef",
+          "states": 12,
+          "panels": 72
+        }
+      },
+      {
+        "module": "BE-17",
+        "slug": "purchase-returns",
+        "stories": 3,
+        "qa": 29,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/purchase-returns/uiux-assets/responsive-draft.svg",
+          "sha256": "572817495841c85c4d6bdb60bee8d96dac1a1249713335d2fb1acccd0012e1a4",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact source and tax/credit contracts"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "5e84ff7dad80f99aa4756363beefd065e6309614",
+          "sha256": "45d42af106f83bde811926b2d66fbc4c7ee4274f742af7660a0865e272f3a9f1",
+          "blob": "607553997988c1e28c8debc5d6ad2ed76170c710",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "0c9c22a961a9dfce4afd904d0d2e3ea0e9de8650",
+          "sha256": "3d33d0177ea2916b3b0c3e6d489ddb82e3775c6f24f7e7d174e6450238339751",
+          "states": 12,
+          "rendered_static_panels": 72,
+          "qa_case_client_bindings": 81,
+          "reference_lines": 162,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "d50a335bc7783af146a56d7caefad8d02b0cde0c",
+          "hard_prerequisites": [
+            "BE-08",
+            "BE-07"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-029",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "0c9c22a961a9dfce4afd904d0d2e3ea0e9de8650",
+          "sha256": "47ed1108773f2543e5236af0bc03e229f5a36d34ee2ecf419c97e14119b47349",
+          "supersedes": "45d42af106f83bde811926b2d66fbc4c7ee4274f742af7660a0865e272f3a9f1"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "0c9c22a961a9dfce4afd904d0d2e3ea0e9de8650",
+          "sha256": "c602be92c301c87496f6d9932edc7e417717d7f5133bea24613f3e9325a319a2",
+          "task_definitions_sha256": "9a179153f065b058dbcfe732ccb0caed68b40293216d13badad653d40ce4cf24",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/purchase-returns/uiux-assets/purchase-returns-v1.svg",
+          "sha256": "796a6d53cd32fc35e61a50e821ffa980586c908bc75ebd9f229366528c678be5",
+          "blob": "ac1d6aa707df1a218a8b1a8b1aca2a006fdebbb7",
+          "states": 12,
+          "panels": 72
+        }
+      },
+      {
+        "module": "BE-18",
+        "slug": "leads",
+        "stories": 3,
+        "qa": 29,
+        "risk": "SCHEMA",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/leads/uiux-assets/responsive-draft.svg",
+          "sha256": "1ab3633767bd3135db160dfb4db859c47b52723276dce49dc331f26c1a1432cd",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact preceding contract/DTO"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "b485200b8816ba228e8fe365621212bf50b8423a",
+          "sha256": "98b3b6acde65283bf1017404810779570f319bd399f6882aed6485386c330b8c",
+          "blob": "cccecb51544a55d296c457e14a89316dbc7d82ac",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "aecd2c4ee007332da5d58d36565ff5793538a673",
+          "sha256": "92ada811f231ca2c8d52b3c8ed94e99296fdbaf7cbaf55ff09834529ca159cc0",
+          "states": 11,
+          "rendered_static_panels": 66,
+          "qa_case_client_bindings": 84,
+          "reference_lines": 168,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "5cc7efbba231393e94c0a4dc87d98b040b913fa1",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-03",
+            "BE-05"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-009",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "aecd2c4ee007332da5d58d36565ff5793538a673",
+          "sha256": "c8e1eb013c8405a663f8e8979cf1883607691d1a8c60adbfde09c0f1427c8d68",
+          "supersedes": "98b3b6acde65283bf1017404810779570f319bd399f6882aed6485386c330b8c"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "aecd2c4ee007332da5d58d36565ff5793538a673",
+          "sha256": "d5f3a19a4bf1e59e4421e7da63b542524798da034aede522563ff4d979b8b04b",
+          "task_definitions_sha256": "f0c376412c39120e0bdb5f394dfe7abd744892f7ec7a3884c32405700fd0564d",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/leads/uiux-assets/leads-v1.svg",
+          "sha256": "510c12b0d2307efb33ab399a1a3b10bf8a0bc3b65a24e56dbfb01f232a8fdd7a",
+          "blob": "77d95e697984f93e1f33c3e9d0a32b642ec23503",
+          "states": 11,
+          "panels": 66
+        }
+      },
+      {
+        "module": "BE-19",
+        "slug": "complaints",
+        "stories": 3,
+        "qa": 29,
+        "risk": "SCHEMA",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/complaints/uiux-assets/responsive-draft.svg",
+          "sha256": "640fdc8b8a62a9015dc673e865ac4cd86a377d4a8850b67458d1781ca9a59eaa",
+          "targets": 6,
+          "panels": 18,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact preceding contract/DTO"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "b485200b8816ba228e8fe365621212bf50b8423a",
+          "sha256": "1dfdad0994ada16ab2a0fc7ed41032c7f8d6638645363c5852745ec9d37a0a8d",
+          "blob": "a53b9f7df52cd53f81e494657fd1ca386de469cd",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "3ac38cf2a870ca12af54a792807e577efad9a2e4",
+          "sha256": "cf13ac4b5453ea81ed95c45c2ee84978e8451f27f4803c8c879c69cd581433ba",
+          "states": 12,
+          "rendered_static_panels": 72,
+          "qa_case_client_bindings": 84,
+          "reference_lines": 168,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "4becf7672ee5325e5976d15125bd9b7f64c830f2",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-06",
+            "BE-05",
+            "BE-07",
+            "BE-13"
+          ],
+          "prefix_qa": "US-001-QA10",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-006",
+            "FR-011",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "3ac38cf2a870ca12af54a792807e577efad9a2e4",
+          "sha256": "caf509db10c91ff82def27397481d8d46827241bdaac92b1c11dfff2e1aa025f",
+          "supersedes": "1dfdad0994ada16ab2a0fc7ed41032c7f8d6638645363c5852745ec9d37a0a8d"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "3ac38cf2a870ca12af54a792807e577efad9a2e4",
+          "sha256": "7a2ebea4ba7a2e314baed22265222f81faec5bf32ee652d5e4defe9dd7d0fc74",
+          "task_definitions_sha256": "c9de90dbdf87fe90c4ff38d9734814c4fb66890615783ea5c93420f4544aff22",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/complaints/uiux-assets/complaints-v1.svg",
+          "sha256": "d7b9822060c888a53ced5af139435a3bef2b0ff6eaa1c486b687823a1f38ad76",
+          "blob": "5cedc4399a63ca2bd6b6a0a138ecc77712254d65",
+          "states": 12,
+          "panels": 72
+        }
+      },
+      {
+        "module": "BE-20",
+        "slug": "journals",
+        "stories": 3,
+        "qa": 32,
+        "risk": "CRITICAL",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/journals/uiux-assets/responsive-draft.svg",
+          "sha256": "d9e8aebc17ab9221179d9631a445d28465395919e6f52063060827b3224ac421",
+          "targets": 7,
+          "panels": 21,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "f672cf2e8652e5bbdb08cf53c7c0d3e323bd8c62",
+          "sha256": "585645fb2ab9a89d625a2338fd7634ed62a3931d46ae9ebf6ea2279fde235f38",
+          "blob": "8fa44591dc263f124c66636a95b7a805415ff8be",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX reference acceptance and exact Planning QA binding; source and operational gates separate."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "546acdc4f22b679a9463ee99428a858a55d823e8",
+          "sha256": "4a7f9d72106137ace4d9ada099034c5a5f9d6001fc4edad64c270230cb435536",
+          "states": 12,
+          "rendered_static_panels": 72,
+          "qa_case_client_bindings": 90,
+          "reference_lines": 180,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "c4b98b6426e4a33f2e8b66cd856b3ca7fd7f7266",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-01"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-033",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "546acdc4f22b679a9463ee99428a858a55d823e8",
+          "sha256": "79fe8239bb25caf956a4ba1dab906306af13fd57250a9231c987cf79c0805b03",
+          "supersedes": "585645fb2ab9a89d625a2338fd7634ed62a3931d46ae9ebf6ea2279fde235f38"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "546acdc4f22b679a9463ee99428a858a55d823e8",
+          "sha256": "933146f680d1281a573140a3970d73955df3de1e0e5eb47b4ffd60736a2e6e76",
+          "task_definitions_sha256": "d64569fee1f1c5657d89300b35ef0f0ef30c281992f23f26f1f1645a29e3a670",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/journals/uiux-assets/journals-v1.svg",
+          "sha256": "b69f46031b549efd4a8d2082b45dd20ec17493e2023c5d949f6a8b3b56e9b6b9",
+          "blob": "39d20defaf65e74158b8a6913c57cf141a3881f9",
+          "states": 12,
+          "panels": 72
+        }
+      },
+      {
+        "module": "BE-21",
+        "slug": "reporting",
+        "stories": 3,
+        "qa": 48,
+        "risk": "QUERY",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "visual_draft": {
+          "asset": "specs/initiatives/beaha-erp/modules/reporting/uiux-assets/responsive-draft.svg",
+          "sha256": "8d7a67de0ad51473b6416f2d8a2cb80c01fa3a9f85ba75917b3468397f1f8204",
+          "targets": 8,
+          "panels": 24,
+          "status": "DRAFT_SOURCE_NOT_RENDERED"
+        },
+        "dld_review_round2": {
+          "status": "REFINED_REVIEW_REQUIRED",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW",
+          "base": "11cbbda609d027977e4b370588443c13dbfbe98e",
+          "remaining": "Exact per-report owner contracts/columns"
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "b485200b8816ba228e8fe365621212bf50b8423a",
+          "sha256": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4",
+          "blob": "2bb1d310a083f552ff2465a6c91c6af934ef28d5",
+          "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+          "remaining": "UIUX/Planning approval; affected real configuration, receiving contracts and later runtime gates."
+        },
+        "uiux_review_checkpoint": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "d61369df927633a310c09dbbfbff6ec9ed40984b",
+          "sha256": "4e81038b3974221113957f53ac6151684e745ebcad7e5854bd382ce6b8e8c6e9",
+          "states": 28,
+          "rendered_static_panels": 168,
+          "qa_case_client_bindings": 141,
+          "reference_lines": 282,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "8a68ace1e32db453b93ca8138e5e651902e0aac5",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02",
+            "BE-03",
+            "BE-04",
+            "BE-05",
+            "BE-06",
+            "BE-07",
+            "BE-08",
+            "BE-09",
+            "BE-10",
+            "BE-11",
+            "BE-12",
+            "BE-13",
+            "BE-14",
+            "BE-15",
+            "BE-16",
+            "BE-17",
+            "BE-18",
+            "BE-19",
+            "BE-20"
+          ],
+          "prefix_qa": "US-001-QA10",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-006",
+            "FR-031",
+            "FR-034",
+            "FR-035"
+          ]
+        },
+        "dld_final": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "d61369df927633a310c09dbbfbff6ec9ed40984b",
+          "sha256": "90012b24bf8f88b10e64cf694cc37647f25e9a0de9e211ca1cc021fad9a3b4bb",
+          "supersedes": "ae4217d61a2c17054f78b0b28f41ad7068d8efd96d913fb619674b93c24ed2d4"
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "d61369df927633a310c09dbbfbff6ec9ed40984b",
+          "sha256": "c146c1b2c865b63d99063416ba05c5935cfe762522b5259e5ffdb40bf64268b5",
+          "task_definitions_sha256": "5641479d0696a58ae8f83df28003fdce64f3000c03fc226c14a8ac02bf855e2a",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
+        },
+        "visual_final": {
+          "asset": "specs/initiatives/beaha-erp/modules/reporting/uiux-assets/reporting-v1.svg",
+          "sha256": "b2496721230f63bc19a6723a359578b2f0a63c42bd1732840dd141a418d4e734",
+          "blob": "33b4217e855f1c8ea0be6ab7522241893f756b7f",
+          "states": 28,
+          "panels": 168,
+          "accepted_states": 27,
+          "accepted_panels": 162,
+          "placeholder_states": [
+            "Q28"
+          ]
+        },
+        "finance_receiving_gate": "BE-14 verified owner/fields/rules and actual reference re-review before finance report data-state approval, source and runtime QA. Q28 not accepted sample-specific reference."
+      }
+    ],
+    "note": "20 DLD, 20 UIUX and Planning envelopes approved; BE-14 fact-blocked. BE-21 finance receiving re-review retained; BE-01 US-001 is first dependency-ready approved story. Actual development not started.",
+    "qa_total": 680,
+    "visual_draft_additions": {
+      "modules": 20,
+      "layout_targets": 130,
+      "viewport_panels": 390
+    },
+    "visual_reference_status": "ALL_NON_FINANCE_MODULE_ENVELOPES_ACCEPTED_BE14_FACT_BLOCKED",
+    "dependency_review_checkpoint": {
+      "reviewed_head": "2d981bf529c584c46c48696c02bf58adfca206db",
+      "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
+      "method": "SAME_AGENT_STORY_DEPENDENCY_REVIEW_ALL_21_TASK_FILES",
+      "stories": 67,
+      "original_qa": 519,
+      "deferred_original_qa": 22,
+      "receiving_assignments": 23,
+      "changes": "Correct BE-02 report/branch posting/stale POS draft prerequisites; preserve BE-10 cashier minimum-price QA at BE-13 and add isolated quote contract; split wallet compound receiving acceptance correctly; make BE-21 read-only reporting cases concrete. All receiving QA NOT_RUN; original IDs retained.",
+      "next": "Actual BE-01 visual reference inspection and QA bindings; finish remaining DLD/UIUX/Planning exact approvals sequentially. No READY or source authorization.",
+      "limitations": "Task-file dependency and count review only; not complete detailed requirements/visual re-review or independent QA. Resolver NOT_RUN."
+    },
+    "current_round": {
+      "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
+      "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
+      "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
+      "original_qa": 680,
+      "source": "NOT_RUN",
+      "uiux": "ALL_NON_FINANCE_MODULE_ENVELOPES_ACCEPTED_BE14_FACT_BLOCKED",
+      "dld_approved": 20,
+      "uiux_approved": 20,
+      "planning_approved": 20
+    },
+    "uiux_review_checkpoint": {
+      "status": "ALL_21_REFERENCE_SOURCE_REVIEW_PARTIAL_VISUAL_ACCEPTANCE_PENDING",
+      "review_method": "SAME_AGENT_UIUX_SOURCE_REVIEW_AND_ACTUAL_SELECTED_STATIC_RENDER",
+      "harness": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
+      "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
+      "all_module_reference_source_inventory_reviewed": 21,
+      "shared_corrections": {
+        "modules": 20,
+        "mobile_menu_glyphs": 130,
+        "undersized_primary_buttons": 63
+      },
+      "specific_contract_corrections": [
+        "locations",
+        "customers",
+        "discounts",
+        "wallet",
+        "delivery",
+        "leads",
+        "complaints",
+        "journals",
+        "reporting"
+      ],
+      "actual_new_rendered_panels": [
+        "BE-02 branch directory 390x844 light before/after",
+        "BE-18 create/edit lead 390x844 light",
+        "BE-19 register complaint upper/lower 390x844 light"
+      ],
+      "prior_be01_partial_visual_retained": true,
+      "uiux_approved": 20,
+      "planning_approved": 20,
+      "original_qa": 680,
+      "finance_do": {
+        "owner_visual_samples_authorized": true,
+        "original_visual_retrieval": "NOT_RECOVERED",
+        "prior_workflow_notes": "UNVERIFIED_REFERENCE_LEAD_ONLY",
+        "sample_dependent_acceptance": "BLOCKED_REQUIRED_CLIENT_FACTS",
+        "affected_only": true
+      },
+      "full_engineering_adoption": "PENDING_DESIGN_ONLY_PIN",
+      "limitations": "Actual selected static render only; no full responsive/theme/state acceptance, exact QA bindings, resolver, independent review or runtime QA. Source work not authorized.",
+      "new_identity_tablet_partial_render": {
+        "commit": "7da8b7afccd078573b0599922ef93799b6efa602",
+        "viewport": "768x1024 Light",
+        "panel": "I11 panel 14",
+        "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
+        "original_wrapper_sha256": "5c4903ea101d5a75763942e390d9b07661c57371ebed0788ba7348bd94506aa2",
+        "corrected_wrapper_sha256": "4bfa6a0cf2c064e78379e0ee5d82f60665649b1bb302602d8bdc3bff25cbcbf9",
+        "corrected_atlas_sha256": "b4ef8d6917e522a72e06d8627ab3d06910dc76a07566a66b088387bc6592d382",
+        "observed": "Broken tablet glyphs and crowded fixture footer corrected; actual description input and assigned-user action added. Full visual acceptance remains pending."
+      },
+      "identity_desktop_review": {
+        "reviewed_head": "1505bc6070091ee393aef6a43e48915087e517fc",
+        "method": "ACTUAL_20_DESKTOP_PANELS_RENDERED_CONTACT_SHEETS_OPENED",
+        "original_atlas_sha256": "56401ecdd81404e227b3e1cb81f08b5a3d51fef5cd0207bf52ae64cab7d7b1da",
+        "corrected_atlas_sha256": "13e322afe544cd442c51d53ee7b8a292d91a263b760efc1055f099115ac41a1b",
+        "corrected_full_size_panels_opened": [
+          7,
+          8,
+          14,
+          18
+        ],
+        "qa_reference_inventory": {
+          "ui_qa": 56,
+          "clients": 3,
+          "case_client_mappings": 168,
+          "backend_only_qa": 5,
+          "status": "DRAFT_NOT_ACCEPTED"
+        },
+        "status": "PARTIAL_VISUAL_REVIEW_NOT_ACCEPTED",
+        "remaining": "Full action inventory, missing state designs, all tablet/mobile panels/theme parity, accepted reference mappings and exact final Planning approvals."
+      },
+      "identity_final": {
+        "status": "DELEGATED_APPROVED",
+        "reviewed_head": "1414c8d57a37746c787b3ccb04e2fc6c45667316",
+        "states": 59,
+        "panels": 354,
+        "mappings": 168,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "STATIC_DESIGN_ONLY"
+      },
+      "locations_final": {
+        "status": "DELEGATED_APPROVED",
+        "reviewed_head": "ae031316a6e09915a019f8215b2c148735e103f5",
+        "states": 26,
+        "panels": 156,
+        "mappings": 81,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "STATIC_DESIGN_ONLY"
+      },
+      "employees_final": {
+        "status": "DELEGATED_APPROVED",
+        "reviewed_head": "75c764322ef9fa9fb8cd53f5fd96d86b73834246",
+        "states": 18,
+        "panels": 108,
+        "mappings": 63,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "STATIC_DESIGN_ONLY"
+      },
+      "attendance_final": {
+        "status": "DELEGATED_APPROVED",
+        "reviewed_head": "213adc73d3f7128705c7728774892fec8fea6c26",
+        "states": 26,
+        "panels": 156,
+        "mappings": 72,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "STATIC_DESIGN_ONLY"
+      },
+      "final_reconciliation": {
+        "status": "20_ENVELOPES_ACCEPTED_BE14_FACT_BLOCKED",
+        "head": "c689b0c290d436ff2555d0a57e58ec4bdf53c047",
+        "method": "FINAL_CHANGED_ARTIFACT_HASH_READBACK_AND_CASE_CLIENT_STRUCTURE",
+        "full_engineering_adoption": "NONPRODUCTION_ENGINEERING_ONLY; full release not adopted",
+        "limitations": "Static design only, BE-14 lender-specific and BE-21 affected receiving gate open; runtime, source, resolver and independent verification not run."
+      }
+    },
+    "dependency_re_review": {
+      "reviewed_head": "8a68ace1e32db453b93ca8138e5e651902e0aac5",
+      "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_AND_EXECUTED_STRUCTURAL_CHECKS_NOT_INDEPENDENT",
+      "modules": 21,
+      "stories": 67,
+      "original_qa_preserved": 575,
+      "added_prefix_qa": 20,
+      "qa_total": 595,
+      "declared_hard_edges": 70,
+      "forward_edges": 0,
+      "story_forward_edges": 0,
+      "all_qa_six_columns": true,
+      "unique_qa_ids_per_module": true,
+      "prior_cross_module_deferred_qa": 22,
+      "prior_cross_module_receiving_assignments": 23,
+      "same_module_sales_deferred_qa": 5,
+      "total_deferred_qa": 27,
+      "total_receiving_assignments": 28,
+      "approved_baseline_hash_check": {
+        "brd": true,
+        "prd": true,
+        "hld": true
+      },
+      "independent_review": "UNAVAILABLE_NO_SEPARATE_REVIEWER",
+      "source_checks": "NOT_RUN_NO_APPLICATION_SOURCE",
+      "visual_approval": "0/21",
+      "planning_approval": "0/21",
+      "test_deployment": "NOT_DEPLOYED",
+      "user_instruction": "Finish remaining planning, review each module independently, commit module fixes separately, enforce earlier-only dependencies, then test and deploy in a testing environment only before starting subsequent work.",
+      "final_readback_revision": "7da8b7afccd078573b0599922ef93799b6efa602",
+      "dld_hashes_matched": 20,
+      "dld_pending": [
+        "finance-do"
+      ],
+      "named_future_fk_scan": {
+        "modules": 21,
+        "findings": 0,
+        "method": "Explicit FK/REFERENCES target prefix scan of actual DLD text; not executable migration proof or complete SQL parsing"
+      },
+      "prd_fr_reference_presence": {
+        "referenced": 35,
+        "expected": 35,
+        "method": "FR identifiers in all 21 module.md files; identifier presence is not complete semantic acceptance"
+      },
+      "hld_planned_api_web_path_presence": 21,
+      "actual_application_source_paths": "ABSENT",
+      "transfer_mirrors_readback": "28 origin-to-receiving assignments, original IDs retained; 27 distinct deferred IDs, all unexecuted",
+      "actual_structural_check_scope": "Module and story declared dependency order, QA six-column shape, preserved IDs, declared transfer mirror readback, approved hash and FR/path references; not runtime or independent review"
+    },
+    "nonproduction_adoption": {
+      "status": "AUTHORIZED_AND_PIN_VERIFIED",
+      "pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+      "reviewer": "ChatGPT (GPT-6.2)",
+      "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+      "applicable_design_approval_required": true,
+      "source_predecessor_acceptance": "IN_PROGRESS + NONPROD_PREDECESSOR_ACCEPTED only with actual source/test evidence",
+      "production_release": "SEPARATE_NOT_AUTHORIZED"
+    },
+    "be05_review": {
+      "status": "SUPPLEMENTAL_PLANNING_APPROVED",
+      "reviewed_head": "1a24ca25ce668cab743f5d789eea5f763157acc3",
+      "qa": 27,
+      "prior_qa": 24,
+      "added_qa": [
+        "US-001-QA10",
+        "US-001-QA11",
+        "US-001-QA12"
+      ],
+      "prepared_targets": 25,
+      "review_method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "reference_render": "NOT_RUN_NEW_TARGETS_NOT_YET_AUTHORED",
+      "dld": "PRIOR_APPROVAL_RETAINED",
+      "source": "NOT_RUN",
+      "qa_total": 31,
+      "added_regressions": [
+        "US-001-QA13",
+        "US-001-QA14",
+        "US-002-QA10",
+        "US-003-QA07"
+      ],
+      "accepted_visual_reference_unchanged": true
+    },
+    "final_planning_reconciliation": {
+      "date": "2026-11-27",
+      "verified_head": "c689b0c290d436ff2555d0a57e58ec4bdf53c047",
+      "harness": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+      "method": "ACTUAL_GITHUB_READBACK_AND_STRUCTURAL_REVIEW_NOT_RUNTIME",
+      "modules_reviewed": 21,
+      "approved_envelopes": {
+        "dld": 20,
+        "uiux": 20,
+        "planning": 20
+      },
+      "qa_total": 680,
+      "approved_envelope_qa": 645,
+      "finance_do_draft_qa": 35,
+      "hld_dependency_rows_verified": 21,
+      "forward_dependencies": 0,
+      "changed_modules": [
+        "BE-16",
+        "BE-17",
+        "BE-18",
+        "BE-19",
+        "BE-20",
+        "BE-21"
+      ],
+      "changed_module_artifact_digests_verified": 30,
+      "changed_module_qa_case_client_pairs": 561,
+      "changed_module_missing_case_client_bindings": 0,
+      "changed_module_rendered_static_panels": 522,
+      "finance_report_placeholder_panels_not_accepted": 6,
+      "first_ready_story": "BE-01/US-001",
+      "finance_do_gate": "BE-14 original readable per-lender samples and approved field/calculation/receipt mapping; actual mailbox/sender/recipient/transport validation before activation",
+      "reporting_gate": "BE-21 actual delivery of all BE-01–20, sample-specific BE-14 receiving review and approved reference required",
+      "resolver": "NOT_RUN_NO_APPLICATION_CHECKOUT",
+      "source_runtime_provider_db_visual_application_tests": "NOT_RUN",
+      "independent_review": "NOT_PERFORMED_OWNER_DELEGATED_DESIGN_SELF_REVIEW",
+      "release": "NOT_AUTHORIZED_NOT_DEPLOYED"
+    },
+    "owner_handoff": {
+      "date": "2026-11-27",
+      "planning_reviewed_head": "0afb502c371b5cb919257a54081e53909fcddfb4",
+      "authority": "Owner expressly requested planning merge to main, separate development branch, begin development and use component-local actual render/inspection.",
+      "finance_do": {
+        "disposition": "SYNTHETIC_FIXTURE_PLANNING_ONLY; client fact-dependent design approval still pending",
+        "assumptions": "Four lenders use authorized email lookup by configured sender and DO number; synthetic test fixture supplies explicit verified-field-shaped values for down payment, financed amount and net disbursement separately. No guessed real lender parsing, formulas, deductions or real posting. Ordinary POS remains independent.",
+        "before_production": "Obtain actual per-lender samples or workflow references, approved field/calculation/receipt mapping, verify mailbox/sender/recipient/transport, review exact DLD/UIUX/task definitions, run isolated actual tests and verify receiving reports. No test fixture activation for real users; no fake approval."
+      },
+      "visual_execution": "Harness COMPONENT_LOCAL using actual React source, exact accepted reference, Chromium in-memory Playwright if loopback unavailable, desktop/tablet/mobile and both themes as applicable; record commands, screenshots/digests, assertions and limitations. Full stack and real DB/provider verification separate.",
+      "release": "No production source merge or deploy; independent final verification and human UAT remain required."
+    }
+  }
+}
