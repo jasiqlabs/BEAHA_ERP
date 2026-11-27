@@ -67,3 +67,34 @@ export async function attendanceOwnEmployee(tx:Tx,actor:AuthorizedIdentity,lock=
  if(!profile)throw denied();
  return {id:profile.id as string,branchId:branch.id,branchName:branch.name,employeeName:actor.user.display_name};
 }
+
+import {attendanceReportAccounts} from '../identity/public.ts';
+import {attendanceReportGrants,ownAttendanceBranchLabels} from '../locations/public.ts';
+/** History remains session-self-only across reassignments if current portal is eligible. */
+export async function attendanceOwnHistoryEmployee(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'employees.portal.access','attendance.own.history');
+ if(actor.role.protected)throw denied();
+ const p=await employeePortalSelf(tx,actor.user.id);if(!p)throw denied();
+ return {id:p.profileId,employeeName:actor.user.display_name,branchName:p.branchName};
+}
+export async function attendanceOwnHistoryLabels(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
+ await attendanceOwnHistoryEmployee(tx,actor);return ownAttendanceBranchLabels(tx,actor,refs);
+}
+/** Current roster candidates have active account/profile and explicit branch grant. */
+export function attendanceCurrentReportProfiles(tx:Tx,actor:AuthorizedIdentity,branches:readonly string[]|undefined){
+ requireActions(actor,'attendance.records.view');
+ const grants=attendanceReportGrants(tx,actor,branches);
+ const accounts=attendanceReportAccounts(tx,actor,grants.clone().clearSelect().select('g.user_id'),true);
+ return tx('employees_profile as p').join(grants.as('g'),'g.user_id','p.user_id').join(accounts.as('u'),'u.user_id','p.user_id')
+  .where('p.active',true).whereRaw('p.branch_id = g.location_id').select('p.id','p.branch_id');
+}
+/** Only already scope-filtered record page profile references; historical disabled employees retain names. */
+export async function attendanceReportNames(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
+ requireActions(actor,'attendance.records.view');
+ if(refs.length>50)throw denied();
+ const ids=[...new Set(refs)];if(!ids.length)return new Map<string,string>();
+ const profiles=tx('employees_profile').whereIn('id',ids);
+ const accounts=attendanceReportAccounts(tx,actor,profiles.clone().select('user_id'));
+ const rows=await tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids).select('p.id','u.name') as {id:string;name:string}[];
+ return new Map(rows.map(r=>[r.id,r.name]));
+}

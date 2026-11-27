@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {historyRange,reportBranches,reportStatus,attendanceStatus} from '../src/modules/attendance/attendance-history-policy.ts';
+const today='2026-11-27',a='a0000000-0000-4000-8000-000000000001',b='a0000000-0000-4000-8000-000000000002';
+test('actual mark always wins even without roster or current date',()=>{for(const scheduled of [true,false,null])for(const date of ['2026-11-26',today])assert.equal(attendanceStatus(true,scheduled,date,today),'PRESENT');});
+test('only elapsed scheduled day can be absent',()=>{assert.equal(attendanceStatus(false,true,'2026-11-26',today),'ABSENT');assert.equal(attendanceStatus(false,true,today,today),'NOT_MARKED');assert.equal(attendanceStatus(false,true,'2026-11-28',today),'UNKNOWN');});
+test('missing and explicitly unscheduled roster never inferred absent',()=>{for(const date of ['2026-11-26',today])for(const schedule of [false,null])assert.equal(attendanceStatus(false,schedule,date,today),'UNKNOWN');});
+test('range bounded to 31 inclusive days, today or earlier',()=>{assert.deepEqual(historyRange('2026-10-28',today,today),{from:'2026-10-28',to:today});for(const [from,to] of [['2026-10-27',today],[today,'2026-11-28'],[today,'2026-11-26'],['2026-02-29',today],[null,today]])assert.throws(()=>historyRange(from,to,today));});
+test('branch selector validates and canonicalizes UUIDs, never trusts scope',()=>{assert.deepEqual(reportBranches(b+','+a.toUpperCase()),[a,b]);assert.equal(reportBranches(undefined),undefined);for(const value of [a+','+a,'',[],a+',bad',Array.from({length:26},(_,i)=>'a0000000-0000-4000-8000-'+String(i+1).padStart(12,'0')).join(',')])assert.throws(()=>reportBranches(value));});
+test('status filter allowlist',()=>{assert.equal(reportStatus(undefined),undefined);assert.equal(reportStatus('ABSENT'),'ABSENT');assert.throws(()=>reportStatus('PENDING'));assert.throws(()=>reportStatus(['ABSENT']));});

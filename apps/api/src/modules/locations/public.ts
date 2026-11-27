@@ -135,3 +135,27 @@ export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchI
  const row=await (lock?q.forUpdate():q).first() as {id:string;name:string}|undefined;
  if(!row)throw denied();return row;
 }
+
+/** Historical attendance records use the actual recorded retail branch, including inactive history. */
+export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'){
+ if(action!=='attendance.records.view'&&action!=='attendance.records.selfie_view')throw denied();
+ requireActions(actor,'attendance.records.view',action);
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,actor);
+}
+export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,action:'attendance.records.view'|'attendance.records.selfie_view'){
+ const row=await attendanceReportBranches(tx,actor,action).where('l.id',branchId).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
+/** Current eligible branch memberships only; caller supplies the permitted branch subquery. */
+export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined){
+ const q=attendanceReportBranches(tx,actor,'attendance.records.view').where('l.active',true);
+ if(allowedBranches)q.whereIn('l.id',[...allowedBranches]);
+ return tx('locations_user_grant as g').join(q.as('b'),'b.id','g.location_id').select('g.user_id','g.location_id');
+}
+/** Historical labels for actual session-owned mark/roster facts; never a client branch lookup. */
+export async function ownAttendanceBranchLabels(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
+ requireActions(actor,'employees.portal.access','attendance.own.history');
+ if(actor.role.protected||refs.length>50)throw denied();
+ const rows=refs.length?await tx('locations_location').where({type:'BRANCH'}).whereIn('id',[...new Set(refs)]).select('id','name') as {id:string;name:string}[]:[];
+ return new Map(rows.map(r=>[r.id,r.name]));
+}
