@@ -15,8 +15,9 @@ US-001-QA05 | Account admin; existing normalized account code/name | Create dupl
 US-001-QA06 | Journal actor; one line both debit and credit positive | Save line | Enter one side only | Invalid line rejected | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Journal actor; negative or invalid amount | Save | Enter valid positive amount | No invalid amount | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | A-only journal actor; B location | Create draft | Location unavailable | No cross-branch journal | Desktop Web, Tablet Web, Mobile Web
+US-001-QA09 | Developer; isolated test database and delivered BE-20 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No undeclared schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate account, invalid amount or wrong branch specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — balanced posting
 Outcome: Only balanced posted entry, one audit and no duplicate journal.
@@ -34,7 +35,7 @@ US-002-QA09 | Balanced posting audit fails | Post | Journal not posted | Atomic 
 US-002-QA10 | Authorized isolated DB test actor using effective app role; posted journal exists | Attempt direct insert/update/delete of posted lines and unbalanced post | No UI; DB constraint rejects mutation | Posted totals/snapshots unchanged; transaction rolls back | BACKEND_ONLY (actual PG17 invariant test)
 US-002-QA11 | Accountant with draft using account X; another administrator deactivates X concurrently | Post after deactivation commits | Choose active account; posting not confirmed | Current account locked and revalidated; draft retained | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unbalanced/zero/both-side line or concurrent stale post specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — history and correction
 Outcome: Immutable original and separately traceable correction.
@@ -49,7 +50,7 @@ US-003-QA06 | Authorized correction actor; original posted record | Post linked 
 US-003-QA07 | Completed posting response lost | Replay same key | Original journal | No duplicate entry | Desktop Web, Tablet Web, Mobile Web
 US-003-QA08 | Correction actor created linked draft; correction permission revoked before posting | Submit correction | Permission required; no posting | Current correction action rechecked, original unchanged | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt edit posted journal or unrelated branch specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
