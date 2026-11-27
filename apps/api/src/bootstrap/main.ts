@@ -12,6 +12,8 @@ import { AuthController } from '../modules/identity/auth.controller.ts';
 import { IdentityAuthService } from '../modules/identity/auth-service.ts';
 import { IdentityAdminService } from '../modules/identity/identity-admin-service.ts';
 import { IdentityAdminController } from '../modules/identity/identity-admin.controller.ts';
+import { LocationController } from '../modules/locations/location.controller.ts';
+import { LocationService } from '../modules/locations/location-service.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -24,8 +26,8 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController, AuthController, IdentityAdminController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, DatabaseShutdown],
+    controllers: [HealthController, AuthController, IdentityAdminController, LocationController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env) }, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;

@@ -1,0 +1,30 @@
+import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Put,Query,Req} from '@nestjs/common';
+import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
+import {LocationService} from './location-service.ts';
+type Request={headers:Record<string,string|string[]|undefined>};
+@Controller('locations')
+export class LocationController{
+ constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(LocationService) private readonly service:LocationService){}
+ private read(req:Request){return {token:browserCookie(req.headers)};}
+ private write(req:Request){requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);return {...this.read(req),csrf:req.headers['x-csrf-token']};}
+ @Get() @Header('Cache-Control','no-store')
+ list(@Req() req:Request,@Query() q:unknown){return this.service.list(this.read(req),q);}
+ @Post() @HttpCode(201) @Header('Cache-Control','no-store')
+ create(@Req() req:Request,@Body() body:unknown){return this.service.create(this.write(req),body);}
+ @Get('registrations') @Header('Cache-Control','no-store')
+ registrations(@Req() req:Request,@Query() q:unknown){return this.service.registrations(this.read(req),q);}
+ @Post('registrations') @HttpCode(201) @Header('Cache-Control','no-store')
+ createRegistration(@Req() req:Request,@Body() body:unknown){return this.service.saveRegistration(this.write(req),body);}
+ @Get('registrations/:id') @Header('Cache-Control','no-store')
+ registration(@Req() req:Request,@Param('id') id:string){return this.service.registration(this.read(req),id);}
+ @Patch('registrations/:id') @HttpCode(200) @Header('Cache-Control','no-store')
+ editRegistration(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.saveRegistration(this.write(req),body,id);}
+ @Get('operations/:key') @Header('Cache-Control','no-store')
+ operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){return this.service.operation(this.read(req),key,q);}
+ @Get(':id') @Header('Cache-Control','no-store')
+ detail(@Req() req:Request,@Param('id') id:string){return this.service.detail(this.read(req),id);}
+ @Patch(':id') @HttpCode(200) @Header('Cache-Control','no-store')
+ edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.edit(this.write(req),id,body);}
+ @Put(':id/registration') @HttpCode(200) @Header('Cache-Control','no-store')
+ link(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.link(this.write(req),id,body);}
+}

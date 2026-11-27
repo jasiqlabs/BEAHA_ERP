@@ -72,7 +72,7 @@ async function loadSubject(tx:Tx,key:Buffer,now:Date):Promise<Subject>{
   return row;
 }
 async function actionsFor(tx:Tx,a:Actor):Promise<string[]>{
-  const q=tx('identity_actions as action').where({'action.delivered':true,'action.scope_kind':'organization'}).select('action.action_key');
+  const q=tx('identity_actions as action').where({'action.delivered':true}).whereIn('action.scope_kind',['organization','location']).select('action.action_key');
   if(!a.role.protected)q.join('identity_role_actions as grant','grant.action_key','action.action_key').where('grant.role_id',a.role.id);
   const rows=await q.orderBy('action.action_key');
   return rows.map((r:{action_key:string})=>r.action_key);

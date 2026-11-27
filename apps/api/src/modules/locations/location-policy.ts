@@ -34,7 +34,7 @@ export async function currentGrantContext(tx:Tx,actor:AuthorizedIdentity):Promis
  if(!rows.length||rows.length>1000)throw denied();return rows;
 }
 export function locationView(row:LocationRow,actor:AuthorizedIdentity,accessible=true){
- const allowedActions=accessible?[L.view,L.edit,L.status,L.history,L.registrationManage].filter(k=>actor.actions.includes(k)):[];
+ const allowedActions=accessible?[L.view,L.edit,L.status,L.history,L.registrationManage].filter(k=>actor.actions.includes(k)&&(k===L.view||actor.actions.includes(L.view))&&(k!==L.registrationManage||actor.actions.includes(L.edit))):[];
  return {id:row.id,type:row.type,name:row.name,address:row.address,active:row.active,version:String(row.version),allowedActions,...(accessible&&actor.actions.includes(L.registrationView)?{registrationId:row.registration_id}:{})};
 }
 export function registrationView(row:RegistrationRow){
