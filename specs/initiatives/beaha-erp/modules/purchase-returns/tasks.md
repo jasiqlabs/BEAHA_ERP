@@ -1,8 +1,8 @@
 # BE-17 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+Version 1.0 | DELEGATED PLANNING ACCEPTED | Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d; NONPRODUCTION_ENGINEERING. Same-agent design review, not independent. Actual tests NOT_RUN.
+Original QA preserved plus four risk cases; execution NOT_RUN.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — select eligible purchase return
 Outcome: Only eligible available stock shown, no write.
 Requirements: FR-029, FR-034/035, applicable BR/NFR.
@@ -16,6 +16,7 @@ US-001-QA06 | Actor; acquired serial subsequently sold | Select serial | Unit no
 US-001-QA07 | Actor; acquired unit transferred/in transit | Select serial | Unit unavailable at original location | No stock mutation | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Actor; partial prior return | Enter more than remaining eligible qty | Only remaining eligible quantity allowed | Cumulative cap | Desktop Web, Tablet Web, Mobile Web
 US-001-QA09 | Developer; isolated test database and delivered BE-17 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
+US-001-QA10 | Original purchase A; foreign child B | Submit return | Select eligible original line | No cross-source mutation | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Wrong source, serial sold/transferred, other location or overreturn specifically tested.
 Dependencies: None.
 
@@ -33,6 +34,8 @@ US-002-QA07 | Actor; approved tax/credit setup missing | Confirm | Complete requ
 US-002-QA08 | Valid return; supplier record or audit insertion fails | Complete | Return not saved | Stock and return rollback | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Original purchase remaining qty 5; two concurrent nonserialized return requests of 4 | Complete both | One succeeds; other remaining quantity conflict | Cumulative return <=5 and exact stock deduction | Desktop Web, Tablet Web, Mobile Web
 US-002-QA10 | Isolated return calculator; original 3 units and component 100 paise; approved synthetic half-up policy | Allocate three partial returns | No UI; 33,34,33 paise | Exact original total preserved | BACKEND_ONLY (pure calculation; actual approved rule later)
+US-002-QA11 | Remaining 5, available 3; concurrent movement leaves 1 | Confirm qty 2 | Review changed eligibility | No overdraw or settlement | Desktop Web, Tablet Web, Mobile Web
+US-002-QA12 | Part-paid purchase; eligible settlement 80000 paise | Propose refund plus credit 80001 | Eligible amount exceeded | No posting or unpaid refund | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent return/stock removal or invalid tax specifically tested.
 Dependencies: US-001.
 
@@ -46,12 +49,13 @@ US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Completed return response lost | Replay original key | Original return result | No repeated stock deduction or credit | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Viewer; original purchase with returns | Inspect history | Original and returns separate | Original immutable | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | Committed return; source price changes; separate service return | View history | Original amounts; service no stock | Immutable components; no service movement | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized access or duplicate return specifically tested.
 Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
