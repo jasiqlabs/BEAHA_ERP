@@ -181,8 +181,9 @@ export class EmployeeService{
   return this.auth.authorize(req.token,{actions:[E.lookup],interactive:true},async(tx,a)=>{
    await employeeBranch(tx,a,E.lookup,branchId,true);
    const users=tx('employees_profile').where({branch_id:branchId,active:true}).whereIn('user_id',employeeBranchUsers(tx,a,E.lookup,branchId)).select('user_id');
-   const identities=employeeIdentityProjection(tx,a,E.lookup,users,search,true);
+   const identities=employeeIdentityProjection(tx,a,E.lookup,users,'',true);
    const query=tx('employees_profile as p').join(identities.as('u'),'u.user_id','p.user_id').where({'p.branch_id':branchId,'p.active':true}).select('p.id','u.name','u.name_key');
+   if(search)query.whereRaw("u.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
    const binding=cursorBinding(key,a,'employee-options',{branchId,search,limit}),anchor=decodeCursor(key,binding,cursor);
    if(anchor)query.whereRaw('(u.name_key,p.id) > (?,?::uuid)',anchor);
    const rows=await query.orderBy('u.name_key').orderBy('p.id').limit(limit+1) as {id:string;name:string;name_key:string}[];

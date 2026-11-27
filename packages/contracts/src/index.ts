@@ -65,3 +65,6 @@ export type EmployeePortalBranch = { id: string; name: string; };
 export type EmployeePortalReviewUser = { id: string; name: string; scopeRevision: string; profileVersion: string | null; profileState: "NEW" | "ACTIVE" | "INACTIVE"; currentBranchId: string | null; branches: Array<EmployeePortalBranch>; };
 export type EmployeePortalReview = { required: boolean; initialBranches: Array<EmployeePortalBranch>; users: Array<EmployeePortalReviewUser>; };
 export type EmployeePortalSelf = { name: string; branchName: string; };
+export type EmployeeStatus = { active: boolean; expectedVersion: string; requestKey: string; };
+export type EmployeeOption = { id: string; name: string; };
+export type EmployeeOptionPage = { items: Array<EmployeeOption>; nextCursor: string | null; };
