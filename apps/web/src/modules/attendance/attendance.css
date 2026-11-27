@@ -1,0 +1,12 @@
+.attendance-content{min-width:0}
+.attendance-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.attendance-tabs [aria-current=page]{border-color:var(--action);color:var(--action)}
+.attendance-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px;max-width:880px}
+.attendance-form fieldset{display:contents}
+.attendance-form .admin-field{min-width:0}
+.attendance-form .admin-input,.attendance-form .admin-select{max-width:100%;min-width:0}
+.attendance-form .workspace-note{font-size:12px;line-height:18px;margin:4px 0;overflow-wrap:anywhere}
+.attendance-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.attendance-filter .admin-search{flex:1 1 260px;margin:0;min-width:0}
+.attendance-confirmed{font-size:14px;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 16px 0}
+@media(max-width:639px){.attendance-form{grid-template-columns:1fr;gap:14px;padding:14px}.attendance-tabs>button{flex:1 1 140px}.attendance-filter>button{width:100%}.attendance-content .admin-title-row h1{overflow-wrap:anywhere}}

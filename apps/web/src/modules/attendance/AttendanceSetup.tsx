@@ -1,0 +1,106 @@
+import {useEffect,useState} from 'react';
+import type {AuthMe,AttendanceSettings,AttendanceSettingsInput,AttendanceRosterPage,AttendanceRosterItem,AttendanceRosterInput} from '@beaha/contracts';
+import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import type {Notice} from '../identity/AdminShared.tsx';
+import {ATT,attendanceApi} from './attendance-api.ts';
+import './attendance.css';
+type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+type Purpose='settings'|'roster';
+const root='/attendance';
+const accessLost=(n:Notice|null)=>!!n&&[401,403,404].includes(n.status??0);
+const can=(me:AuthMe,action:string)=>me.deliveredActions.includes(action);
+function useLoad<T>(load:()=>Promise<T>,key:string,onUnauthorized:()=>void){
+ const [state,setState]=useState<{key:string;data:T|null;error:Notice|null;busy:boolean}>({key:'',data:null,error:null,busy:true}),[rev,setRev]=useState(0);
+ const token=key+'|'+rev;
+ useEffect(()=>{let current=true;setState({key:token,data:null,error:null,busy:true});void load().then(data=>{if(current)setState({key:token,data,error:null,busy:false});}).catch(e=>{if(current){const error=notice(e);setState({key:token,data:null,error,busy:false});if(error.status===401)onUnauthorized();}});return()=>{current=false;};},[token]);
+ return {...(state.key===token?state:{data:null,error:null,busy:true}),reload:()=>setRev(n=>n+1)};
+}
+function Empty({title,copy}:{title:string;copy:string}){return <section className="workspace-card admin-empty"><h2>{title}</h2><p>{copy}</p></section>;}
+function Retry({error,reload}:{error:Notice|null;reload:()=>void}){return <><Alert value={error}/><button className="secondary-button" onClick={reload}>Refresh</button></>;}
+function Branches({purpose,me,onNavigate,onUnauthorized}:Props&{purpose:Purpose}){
+ const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]);
+ const result=useLoad(()=>attendanceApi.branches(purpose,{search:query,cursor:stack.at(-1),limit:25}),purpose+'|'+query+'|'+(stack.at(-1)??''),onUnauthorized);
+ const title=purpose==='settings'?'Workplace settings':'Roster';
+ return <main className="workspace-content attendance-content"><Title title={title} subtitle="Choose an authorized active branch."/>
+ <nav className="attendance-tabs" aria-label="Attendance sections">{can(me,ATT.settingsView)&&<button className="secondary-button" aria-current={purpose==='settings'?'page':undefined} onClick={()=>onNavigate(root+'/settings')}>Workplace settings</button>}{can(me,ATT.rosterView)&&<button className="secondary-button" aria-current={purpose==='roster'?'page':undefined} onClick={()=>onNavigate(root+'/roster')}>Roster</button>}</nav>
+ <form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);result.reload();}}><input className="admin-input" aria-label="Search branches" placeholder="Search branches" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button">Search</button></form>
+ {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={result.reload}/>:result.data?.items.length?<section className="workspace-card admin-list" aria-label="Authorized branches">{result.data.items.map(row=><article className="admin-row" key={row.id}><div><strong>{row.name}</strong><p>Active branch</p></div><button className="text-button" onClick={()=>onNavigate(root+'/'+purpose+'/'+row.id)}>Open <span className="sr-only">{row.name}</span></button></article>)}</section>:<Empty title="No permitted branches" copy="Try a different search or contact your administrator for branch access."/>}
+ {result.data&&<Pager count={result.data.items.length} busy={result.busy} previous={stack.length>1} next={!!result.data.nextCursor} onPrevious={()=>setStack(v=>v.slice(0,-1))} onNext={()=>result.data?.nextCursor&&setStack(v=>[...v,result.data!.nextCursor])}/>}</main>;
+}
+const textNumber=(v:number|null)=>v===null?'':String(v);
+function validNumber(text:string,min:number,max:number,scale:number):number|null{
+ if(!/^-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(text.trim()))return null;
+ const n=Number(text);return Number.isFinite(n)&&n>=min&&n<=max&&Number(n.toFixed(scale))===n?n:null;
+}
+function SettingsEditor({me,record,onSaved,onBack,onRefresh,onUnauthorized}:Pick<Props,'me'|'onUnauthorized'>&{record:AttendanceSettings;onSaved:()=>void;onBack:()=>void;onRefresh:()=>void}){
+ const [enabled,setEnabled]=useState(record.geofenceEnabled),[start,setStart]=useState(record.workStart??''),[lat,setLat]=useState(textNumber(record.latitude)),[lon,setLon]=useState(textNumber(record.longitude)),[radius,setRadius]=useState(textNumber(record.radiusM)),[local,setLocal]=useState<Notice|null>(null);
+ const editable=can(me,ATT.settingsManage)&&record.allowedActions.includes(ATT.settingsManage);
+ const mutation=useLogicalMutation<Omit<AttendanceSettingsInput,'requestKey'>>(ATT.settingsManage,body=>attendanceApi.saveSettings(record.branchId,body,me.csrfToken),onSaved,onUnauthorized,me.user.id,record.branchId,(key,action)=>attendanceApi.operation(key,action,record.branchId,record.branchId,null));
+ const error=local??mutation.error,stale=mutation.error?.code==='STALE_RECORD';
+ function change(field:string){if(local?.field===field)setLocal(null);if(mutation.error?.field===field)mutation.clearError();}
+ function submit(e:React.FormEvent){e.preventDefault();if(!editable||mutation.locked||stale)return;
+  const latitude=enabled?validNumber(lat,-90,90,6):null,longitude=enabled?validNumber(lon,-180,180,6):null,radiusM=enabled?validNumber(radius,0.01,9999999.99,2):null;
+  if(enabled&&latitude===null){setLocal({field:'latitude',message:'Enter valid workplace coordinates (latitude).'});return;}
+  if(enabled&&longitude===null){setLocal({field:'longitude',message:'Enter valid workplace coordinates (longitude).'});return;}
+  if(enabled&&radiusM===null){setLocal({field:'radiusM',message:'Enter a positive radius in metres.'});return;}
+  setLocal(null);mutation.submit({geofenceEnabled:enabled,latitude,longitude,radiusM,workStart:start||null,expectedVersion:record.version});
+ }
+ if(accessLost(mutation.error))return <main className="workspace-content attendance-content"><Title title="Access unavailable" back={onBack}/><Alert value={mutation.error}/></main>;
+ return <><main className="workspace-content attendance-content"><Title title="Workplace settings" subtitle={record.branchName+' · '+(editable?'authorized configuration':'read only')} back={mutation.locked?undefined:onBack}/>
+ {!editable?<section className="workspace-card attendance-form"><ReadField label="Working start" value={record.workStart??'Not configured'}/><ReadField label="Geofence" value={record.geofenceEnabled?'Enabled':'Disabled'}/>{record.geofenceEnabled&&<ReadField label="Radius" value={record.radiusM+' metres'}/>}</section>:
+ <form id="attendance-settings-form" className="workspace-card admin-form attendance-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked||stale}>
+ <Field id="workStart" label="Working start" error={error}><input id="workStart" className="admin-input" type="time" step="1" value={start} aria-invalid={error?.field==='workStart'} onChange={e=>{setStart(e.target.value);change('workStart');}}/></Field>
+ <Field id="geofenceEnabled" label="Geofence" error={error}><select id="geofenceEnabled" className="admin-select" value={enabled?'yes':'no'} onChange={e=>{setEnabled(e.target.value==='yes');setLocal(null);if(mutation.error?.field)mutation.clearError();}}><option value="no">Disabled</option><option value="yes">Enabled</option></select></Field>
+ {enabled&&<><Field id="latitude" label="Latitude" error={error}><input id="latitude" className="admin-input" inputMode="decimal" value={lat} aria-invalid={error?.field==='latitude'} onChange={e=>{setLat(e.target.value);change('latitude');}}/></Field><Field id="longitude" label="Longitude" error={error}><input id="longitude" className="admin-input" inputMode="decimal" value={lon} aria-invalid={error?.field==='longitude'} onChange={e=>{setLon(e.target.value);change('longitude');}}/></Field><Field id="radiusM" label="Radius (metres)" error={error}><input id="radiusM" className="admin-input" inputMode="decimal" value={radius} aria-invalid={error?.field==='radiusM'} onChange={e=>{setRadius(e.target.value);change('radiusM');}}/></Field></>}
+ </fieldset></form>}
+ <p className="workspace-note">{enabled?'Location must be within the radius, including reported accuracy.':'Location permission and coordinates are not required.'}</p>
+ {error&&!['workStart','geofenceEnabled','latitude','longitude','radiusM'].includes(error.field??'')&&<Alert value={error}/>}
+ {stale&&<button className="secondary-button" onClick={onRefresh}>Refresh and review latest settings</button>}<UnknownActions mutation={mutation}/></main>
+ {editable&&<Footer><button className="primary-button" type="submit" form="attendance-settings-form" disabled={mutation.locked||stale}>{mutation.state==='pending'?'Saving…':'Save settings'}</button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
+}
+function Settings({branchId,me,onNavigate,onUnauthorized}:Props&{branchId:string}){
+ const [saved,setSaved]=useState(false),result=useLoad(()=>attendanceApi.settings(branchId),branchId,onUnauthorized),back=()=>onNavigate(root+'/settings');
+ if(!result.data)return <main className="workspace-content attendance-content"><Title title="Workplace settings" back={back}/>{saved&&<p role="status">Settings saved. Refreshing latest details.</p>}{result.busy?<Busy/>:<Retry error={result.error} reload={result.reload}/>}</main>;
+ return <>{saved&&<div className="attendance-confirmed" role="status">Settings saved.</div>}<SettingsEditor key={branchId+'|'+result.data.version} me={me} record={result.data} onSaved={()=>{setSaved(true);result.reload();}} onBack={back} onRefresh={()=>{setSaved(false);result.reload();}} onUnauthorized={onUnauthorized}/></>;
+}
+function RosterEditor({me,row,page,onBack,onSaved,onRefresh,onUnauthorized}:Pick<Props,'me'|'onUnauthorized'>&{row:AttendanceRosterItem;page:AttendanceRosterPage;onBack:()=>void;onSaved:()=>void;onRefresh:()=>void}){
+ const [scheduled,setScheduled]=useState(row.scheduled===null?'':row.scheduled?'yes':'no'),[start,setStart]=useState(row.startTime??''),[local,setLocal]=useState<Notice|null>(null);
+ const editable=can(me,ATT.rosterManage)&&page.allowedActions.includes(ATT.rosterManage);
+ const mutation=useLogicalMutation<Omit<AttendanceRosterInput,'requestKey'>>(ATT.rosterManage,body=>attendanceApi.saveRoster(page.branchId,body,me.csrfToken),onSaved,onUnauthorized,me.user.id,page.branchId+'|'+row.id+'|'+page.businessDate,(key,action)=>attendanceApi.operation(key,action,page.branchId,row.id,page.businessDate));
+ const error=local??mutation.error,stale=['STALE_RECORD','ROSTER_BRANCH_CHANGED','ROSTER_ELAPSED'].includes(mutation.error?.code??'');
+ function submit(e:React.FormEvent){e.preventDefault();if(!editable||mutation.locked||stale)return;
+  if(!scheduled){setLocal({field:'scheduled',message:'Choose whether this employee is scheduled.'});return;}
+  if(scheduled==='yes'&&!start&&!page.workStart){setLocal({field:'startTime',message:'Enter a start time or configure the branch working start.'});return;}
+  setLocal(null);mutation.submit({employeeId:row.id,businessDate:page.businessDate,scheduled:scheduled==='yes',startTime:scheduled==='yes'?(start||null):null,expectedVersion:row.version});
+ }
+ if(accessLost(mutation.error))return <main className="workspace-content attendance-content"><Title title="Access unavailable" back={onRefresh}/><Alert value={mutation.error}/></main>;
+ return <><main className="workspace-content attendance-content"><Title title="Roster" subtitle={page.branchName+' · '+(editable?'Configure an employee’s business date.':'Read only')} back={mutation.locked?undefined:onBack}/>
+ {!editable?<section className="workspace-card attendance-form"><ReadField label="Employee" value={row.name}/><ReadField label="Business date" value={page.businessDate}/><ReadField label="Scheduled" value={row.scheduled===null?'Schedule not configured':row.scheduled?'Yes':'No'}/><ReadField label="Start time" value={row.startTime??'Not configured'}/></section>:
+ <form id="attendance-roster-form" className="workspace-card admin-form attendance-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked||stale}><ReadField label="Employee" value={row.name}/><ReadField label="Business date" value={page.businessDate}/><Field id="scheduled" label="Scheduled" error={error}><select id="scheduled" className="admin-select" value={scheduled} aria-invalid={error?.field==='scheduled'} onChange={e=>{setScheduled(e.target.value);setLocal(null);if(mutation.error?.field)mutation.clearError();}}><option value="">Choose schedule</option><option value="yes">Yes</option><option value="no">No</option></select></Field>{scheduled==='yes'&&<Field id="startTime" label="Start time" error={error}><input id="startTime" className="admin-input" type="time" step="1" value={start} aria-invalid={error?.field==='startTime'} onChange={e=>{setStart(e.target.value);setLocal(null);if(mutation.error?.field==='startTime')mutation.clearError();}}/>{page.workStart&&<p className="workspace-note">Leave blank to use the configured branch start: {page.workStart}.</p>}</Field>}</fieldset></form>}
+ <p className="workspace-note">Only current authorized branch; elapsed dates cannot be edited. Missing schedule is not absence.</p>{error&&!['scheduled','startTime'].includes(error.field??'')&&<Alert value={error}/>}
+ {stale&&<button className="secondary-button" onClick={onRefresh}>Refresh and review latest roster</button>}<UnknownActions mutation={mutation}/></main>
+ {editable&&<Footer><button className="primary-button" form="attendance-roster-form" type="submit" disabled={mutation.locked||stale}>{mutation.state==='pending'?'Saving…':'Save roster'}</button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
+}
+function RosterRecords({branchId,date,me,onUnauthorized,onChangeDate,onBack}:Pick<Props,'me'|'onUnauthorized'>&{branchId:string;date:string;onChangeDate:()=>void;onBack:()=>void}){
+ const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<AttendanceRosterItem|null>(null),[saved,setSaved]=useState(false);
+ const result=useLoad(()=>attendanceApi.roster(branchId,date,{search:query,cursor:stack.at(-1),limit:25}),branchId+'|'+date+'|'+query+'|'+(stack.at(-1)??''),onUnauthorized);
+ const refresh=()=>{setSelected(null);setSaved(false);result.reload();};
+ if(selected&&result.data)return <RosterEditor key={selected.id+'|'+selected.version} me={me} row={selected} page={result.data} onBack={()=>setSelected(null)} onSaved={()=>{setSelected(null);setSaved(true);result.reload();}} onRefresh={refresh} onUnauthorized={onUnauthorized}/>;
+ return <main className="workspace-content attendance-content"><Title title="Roster records" subtitle={result.data?result.data.branchName+' · '+date:date} back={onBack}/>{saved&&<p className="attendance-confirmed" role="status">Roster saved.</p>}
+ <div className="attendance-filter"><button className="secondary-button" onClick={onChangeDate}>Change business date</button><form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);result.reload();}}><input className="admin-input" aria-label="Search employees" placeholder="Search employees" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button">Search</button></form></div>
+ {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={refresh}/>:result.data?.items.length?<section className="workspace-card admin-list" aria-label="Roster records">{result.data.items.map(row=><article className="admin-row" key={row.id}><div><strong>{row.name}</strong><p>{row.scheduled===null?'Schedule not configured':row.scheduled?'Scheduled · '+row.startTime:'Not scheduled'}</p></div><button className="text-button" onClick={()=>setSelected(row)}>Open <span className="sr-only">{row.name}</span></button></article>)}</section>:<Empty title="No eligible employees" copy="No permitted employees match the current branch and filters."/>}
+ {result.data&&<Pager count={result.data.items.length} busy={result.busy} previous={stack.length>1} next={!!result.data.nextCursor} onPrevious={()=>setStack(v=>v.slice(0,-1))} onNext={()=>result.data?.nextCursor&&setStack(v=>[...v,result.data!.nextCursor])}/>}</main>;
+}
+function Roster({branchId,me,onNavigate,onUnauthorized}:Props&{branchId:string}){
+ const [draft,setDraft]=useState(''),[date,setDate]=useState(''),back=()=>onNavigate(root+'/roster');
+ if(date)return <RosterRecords key={branchId+'|'+date} branchId={branchId} date={date} me={me} onUnauthorized={onUnauthorized} onChangeDate={()=>setDate('')} onBack={back}/>;
+ return <main className="workspace-content attendance-content"><Title title="Roster" subtitle="Choose the business date to review the authorized roster." back={back}/><form className="workspace-card admin-form attendance-form" onSubmit={e=>{e.preventDefault();if(draft)setDate(draft);}}><Field id="businessDate" label="Business date"><input id="businessDate" className="admin-input" required type="date" value={draft} onChange={e=>setDraft(e.target.value)}/></Field><button type="submit" className="primary-button" disabled={!draft}>View roster</button></form></main>;
+}
+export function AttendanceSetup(props:Props){
+ const {path,me,onNavigate}=props,parts=path.split('/').filter(Boolean);
+ const purpose:Purpose=parts[1]==='roster'?'roster':parts[1]==='settings'?'settings':can(me,ATT.settingsView)?'settings':'roster';
+ const branchId=parts[2],allowed=can(me,purpose==='settings'?ATT.settingsView:ATT.rosterView);
+ if(!allowed||parts.length>3||(parts[1]&&parts[1]!=='settings'&&parts[1]!=='roster')||(branchId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(branchId)))return <main className="workspace-content attendance-content"><Title title="Access unavailable" back={()=>onNavigate(root)}/><p role="alert">This attendance action is not available with your current access.</p></main>;
+ if(!branchId)return <Branches {...props} purpose={purpose}/>;
+ return purpose==='settings'?<Settings {...props} branchId={branchId}/>:<Roster {...props} branchId={branchId}/>;
+}
