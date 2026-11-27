@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LocationService} from '../src/modules/locations/location-service.ts';
 import {L} from '../src/modules/locations/location-policy.ts';
+import {parseLocationPatch} from '../src/modules/locations/location-input.ts';
 import {ApiFault} from '../src/platform/http-fault.ts';
 import {changeDigest} from '../src/modules/identity/public.ts';
 
@@ -71,7 +72,7 @@ test('US-001-QA07: an editable registration linked to two locations requires bot
 });
 test('US-002-QA12: original operation context revocation denies status and same-key replay',async()=>{
  const body={name:'Changed',expectedVersion:'1',requestKey:key};
- const op={result_kind:'LOCATION',result_ref:a,result_version:'2',context_refs:[a],payload_digest:changeDigest(Buffer.from(env.IDENTITY_OPERATION_HMAC_KEY,'hex'),L.edit,a,body)};
+ const op={result_kind:'LOCATION',result_ref:a,result_version:'2',context_refs:[a],payload_digest:changeDigest(Buffer.from(env.IDENTITY_OPERATION_HMAC_KEY,'hex'),L.edit,a,parseLocationPatch(body))};
  const f=fixture(scoped,[['locations_operation','first',op],['locations_user_grant','pluck',[]],['locations_operation','first',op],['locations_user_grant','pluck',[]]]);
  await assert.rejects(f.service.operation(req,key,{action:L.edit}),fail(403,'ACCESS_DENIED'));
  await assert.rejects(f.service.edit(req,a,body),fail(403,'ACCESS_DENIED'));

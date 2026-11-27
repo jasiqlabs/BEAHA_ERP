@@ -47,7 +47,7 @@
       "approval_check": "Recomputed PRD, HLD, DLD, UIUX, module and immutable story definitions SHA256 all match approved records; locations SVG digest matches. Resolver NOT_RUN.",
       "stop": "Known actionable source defect, failed feasible test, missing facts, incompatible source/design, or revoked authority. No merge/deployment/further module.",
       "progress": {
-        "status": "PRE_HANDOFF_SOURCE_REVIEW_REPAIRS_COMMITTED",
+        "status": "CASE_SOURCE_REVIEWED_UNIT_VERIFICATION_PENDING",
         "targeted_unit_tests_this_turn": {
           "passed": 14,
           "failed": 0,
@@ -56,13 +56,27 @@
         "full_build_and_unit": "NOT_RUN_PENDING_LOCAL_DEVELOPER_NODE24",
         "integrated_qa": "NOT_RUN_28_ORIGINAL_CASES",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-        "next": "Complete current Node24 npm ci/build/backend unit/Web unit; fix failures; actual component visual inspection separately from exhaustive live integration. No formal handoff clearance, merge or next module.",
+        "next": "Run full current Node24 build and backend/Web unit verification; fix and record. Later runtime and independent QA separate.",
         "pre_handoff_review": {
           "reviewed_head": "be8ca8d1aa3f3be1566fd60696c0456ad27b6ef7",
           "actual_targeted_unit_tests": 22,
           "failed_targeted_tests": 0,
           "method": "Exact hash-matched partial mirror Node22.16; eight Web client transport, eight scope/obligation, six foundation/OTP checks. No live backend or browser."
-        }
+        },
+        "source_qa_cases": {
+          "total": 28,
+          "source_verified_path_only": 24,
+          "source_reviewed_full_prefix_not_verifiable": 1,
+          "transferred": 3,
+          "integrated_pass": 0
+        },
+        "latest_reviewed_head": "4e32085074c39818ad80ce6e7d83f15f6db4a8f7",
+        "targeted_tests_this_review": {
+          "passed": 23,
+          "failed": 0,
+          "environment": "Node22.16 exact hash-matched partial mirror, no full repository build"
+        },
+        "new_backend_service_tests": "AUTHORED_SOURCE_REVIEWED_NOT_RUN"
       }
     }
   },
@@ -558,8 +572,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-02",
     "story": "US-003",
-    "status": "IN_PROGRESS_PRE_HANDOFF_REVIEW_UNIT_FIRST",
-    "note": "All three source candidates authored; pre-handoff expert source review fixes recorded. Full current Node24 build and both unit suites, actual responsive visual inspection and independent gates pending. Initial developer verification only; no actual predecessor acceptance or merge/next-module approval."
+    "status": "IN_PROGRESS_CASE_SOURCE_REVIEWED_UNIT_VERIFICATION_PENDING",
+    "note": "Per-story backend/Web/UIUX/QA-source re-review and fixes F12–F14, 28 individual trace dispositions, case-linked service and readiness test code; 23 selected tests executed PASS on exact blobs. Full current Node24 build/unit and actual service regression execution pending; live integrated QA deferred. No formal source closure or next module."
   },
   "be01_planning": {
     "module": "BE-01",
