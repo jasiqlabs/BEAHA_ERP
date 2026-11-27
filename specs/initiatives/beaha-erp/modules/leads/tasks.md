@@ -14,8 +14,9 @@ US-001-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-001-QA05 | Sales actor; valid contact and product interest | Create inquiry without existing customer link | New inquiry saved | No forced customer or sale creation | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Sales actor; invalid mobile/date | Save | Correct required fields | No invalid lead | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | A-only staff; branch B filter | Search | No permitted B records | Scoped search/count | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Developer; isolated test database and delivered BE-18 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid mobile/date, view-only or wrong branch specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — assignment and follow-up
 Outcome: Only valid assignment; scheduled status and history.
@@ -32,7 +33,7 @@ US-002-QA08 | Two actors; same current version | Assign concurrently | One saved
 US-002-QA09 | Employee active in A but relevant lead permission removed before assignment | Assign inquiry | Employee unavailable for assignment | Current target eligibility checked; no invalid assignment | Desktop Web, Tablet Web, Mobile Web
 US-002-QA10 | Authorized actor sets follow-up date then changes status to Lost | Inspect active follow-up and history | Lost status; prior date retained in history, not active follow-up | No reminder, sale or false schedule created | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Inactive/unassigned employee or missing follow-up date specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — status update and filter
 Outcome: Current status/audit consistent; no invoice/payment created.
@@ -46,7 +47,7 @@ US-003-QA05 | Authorized actor; valid lead | Mark Converted | Converted status |
 US-003-QA06 | Authorized actor; valid lead | Mark Lost | Lost status and history | Exact approved state | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | View-only actor | Direct status write | Permission required | No state/audit mutation | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Stale edit or direct unauthorized status specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
