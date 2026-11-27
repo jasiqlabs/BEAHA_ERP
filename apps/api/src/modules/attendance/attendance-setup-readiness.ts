@@ -1,7 +1,7 @@
 import type {Knex} from 'knex';
-const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit'];
-const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs'];
-const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage'];
+const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark'];
+const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs'];
+const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage','attendance.own.mark'];
 export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT count(*)::int AS present,
  coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT')),false) AS restricted
@@ -11,6 +11,12 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  AND NOT has_table_privilege('public.attendance_roster','DELETE,TRUNCATE')
  AND NOT has_table_privilege('public.attendance_audit','UPDATE,DELETE,TRUNCATE')
  AND NOT has_table_privilege('public.attendance_operation','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.attendance_mark','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.attendance_file','DELETE,TRUNCATE')
+ AND NOT has_column_privilege('public.attendance_file','storage_ref','UPDATE')
+ AND has_column_privilege('public.attendance_file','bound_at','UPDATE')
+ AND has_column_privilege('public.attendance_mark','id','INSERT')
+ AND has_column_privilege('public.attendance_file','id','INSERT')
  AND NOT has_column_privilege('public.attendance_settings','branch_id','UPDATE')
  AND NOT has_column_privilege('public.attendance_roster','employee_id','UPDATE')
  AND has_column_privilege('public.attendance_settings','version','UPDATE')

@@ -4,7 +4,9 @@ import {AttendancePrivateImages} from './attendance-private-image.ts';
 export class AttendanceStageCleanup{
  private timer:ReturnType<typeof setInterval>|undefined;
  private running:Promise<void>|undefined;
- constructor(private readonly db:Knex,private readonly images:AttendancePrivateImages){}
+ private readonly db:Knex;
+ private readonly images:AttendancePrivateImages;
+ constructor(db:Knex,images:AttendancePrivateImages){this.db=db;this.images=images;}
  onModuleInit(){this.timer=setInterval(()=>this.trigger(),15*60*1000);this.timer.unref();}
  async onModuleDestroy(){if(this.timer)clearInterval(this.timer);await this.running;}
  private trigger(){if(this.running)return;this.running=this.sweep().catch(()=>{console.error(JSON.stringify({category:'ATTENDANCE_STAGE_CLEANUP_UNAVAILABLE'}));}).finally(()=>{this.running=undefined;});}

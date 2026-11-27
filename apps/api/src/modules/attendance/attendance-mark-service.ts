@@ -6,6 +6,7 @@ import {attendanceOwnEmployee} from '../employees/public.ts';
 import {AttendanceInputError} from './attendance-input.ts';
 import {parseMark,evaluateGeofence,stageUsable,localBusinessDate} from './attendance-mark-policy.ts';
 import {AttendancePrivateImages,decodeSelfie,ImageFault} from './attendance-private-image.ts';
+import type {PrivateImage} from './attendance-private-image.ts';
 
 const MARK='attendance.own.mark',ACTIONS=['employees.portal.access',MARK] as const;
 type Request={token:unknown;csrf?:unknown};
@@ -75,7 +76,7 @@ export class AttendanceMarkService{
   const expected=await this.auth.authorize(req.token,{actions:ACTIONS,mutation:true,csrf:req.csrf},async(tx,a)=>({actorId:a.user.id,...await attendanceOwnEmployee(tx,a)}));
   if(!await this.available())throw unavailable();
   if(!Buffer.isBuffer(body))throw invalid('selfie','Select a valid JPEG or PNG selfie, up to 5 MB.');
-  let image;try{image=await decodeSelfie(body,contentType);}catch(e){imageError(e);}
+  let image:PrivateImage;try{image=await decodeSelfie(body,contentType);}catch(e){imageError(e);}
   const stageId=randomUUID(),storageRef=this.images.newRef();
   const expiresAt=await this.auth.authorize(req.token,{actions:ACTIONS,mutation:true,csrf:req.csrf},async(tx,a)=>{
    const emp=await attendanceOwnEmployee(tx,a,true);
@@ -102,7 +103,7 @@ export class AttendanceMarkService{
   return {stageId,expiresAt:expiresAt.toISOString()};
  }
  async mark(req:Request,body:unknown){
-  let input;try{input=parseMark(body);}catch(e){if(e instanceof AttendanceInputError)throw invalid(e.field,e.message);throw e;}
+  let input:ReturnType<typeof parseMark>;try{input=parseMark(body);}catch(e){if(e instanceof AttendanceInputError)throw invalid(e.field,e.message);throw e;}
   const x=input,hash=changeDigest(requireAdminKeys(this.env).operation,MARK,null,x);
   // Privacy/volume activation gates new marks; confirmed receipt remains recoverable after disable.
   const available=await this.available();

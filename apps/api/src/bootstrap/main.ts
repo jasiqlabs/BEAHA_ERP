@@ -3,6 +3,7 @@ import { isIP } from 'node:net';
 import { Inject, Injectable, Module } from '@nestjs/common';
 import type { INestApplication, OnApplicationShutdown } from '@nestjs/common';
 import { NestFactory, HttpAdapterHost } from '@nestjs/core';
+import type {NestExpressApplication} from '@nestjs/platform-express';
 import type { Knex } from 'knex';
 import { loadApiConfig, requireNode24, ConfigError } from '../platform/config.ts';
 import { createDatabase, DATABASE } from '../platform/database.ts';
@@ -19,6 +20,9 @@ import { EmployeeService } from '../modules/employees/employee-service.ts';
 import { EmployeePortalHook,employeePortalSelf } from '../modules/employees/employee-portal.ts';
 import { AttendanceSetupService } from '../modules/attendance/attendance-setup-service.ts';
 import { AttendanceSetupController } from '../modules/attendance/attendance-setup.controller.ts';
+import { AttendanceMarkService } from '../modules/attendance/attendance-mark-service.ts';
+import { AttendanceMarkController } from '../modules/attendance/attendance-mark.controller.ts';
+import { AttendanceStageCleanup } from '../modules/attendance/attendance-stage-cleanup.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -31,13 +35,14 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController, EmployeeController, AttendanceSetupController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, {provide:AttendanceSetupService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceSetupService(auth,process.env)}, DatabaseShutdown],
+    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController, EmployeeController, AttendanceSetupController, AttendanceMarkController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, {provide:AttendanceSetupService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceSetupService(auth,process.env)}, {provide:AttendanceMarkService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceMarkService(auth,process.env)}, {provide:AttendanceStageCleanup,inject:[AttendanceMarkService],useFactory:(mark:AttendanceMarkService)=>new AttendanceStageCleanup(db,mark.images)}, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;
   try {
-    app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
+    app = await NestFactory.create<NestExpressApplication>(ApplicationModule, { logger: false, abortOnError: false });
+    (app as NestExpressApplication).useBodyParser('raw',{type:['image/jpeg','image/png'],limit:'5mb',inflate:false});
     const server = app.getHttpAdapter().getInstance();
     server.disable('x-powered-by');
     app.use((_request:unknown,response:{setHeader(name:string,value:string):void},next:()=>void)=>{
