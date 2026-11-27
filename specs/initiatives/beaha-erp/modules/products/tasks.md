@@ -16,8 +16,9 @@ US-001-QA06 | Admin; service selected | Mark serialized | Services do not use ph
 US-001-QA07 | Product has actual stock movement after BE-07 | Change base unit/serialization | Existing stock requires approved correction | No historical reinterpretation | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-001-QA07: DEFERRED_TO_OWNER inventory/US-001 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-001-QA08 | Product admin; SKU uses barcode with leading zero and different item code | Save and search barcode | Correct SKU found; leading zero preserved | One canonical SKU; no numeric truncation | Desktop Web, Tablet Web, Mobile Web
+US-001-QA09 | Developer; isolated test database and delivered BE-05 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate code/barcode or invalid service serialization specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — pricing and applicable tax settings
 Outcome: Versioned values, no fake rate or tax; old snapshots retained.
@@ -33,7 +34,7 @@ US-002-QA07 | Tax admin; required approved legal data missing | Enable classific
 US-002-QA08 | Admin; product created without selling/minimum rate | Open catalog and request sale pricing | Price not configured; cannot bill this item | No fake zero price or active pricing rule | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Actor may edit selling price but lacks purchase-cost permission | Submit cost field with rate patch | Cost change denied | No unauthorized field change | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized price/cost or inconsistent minimum; missing tax facts specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — catalog and minimal lookup
 Outcome: Field-scoped real data, availability unavailable before BE-07; later live stock projection verified.
@@ -47,7 +48,7 @@ US-003-QA05 | BE-07 not delivered | View branch availability | Availability not 
 US-003-QA06 | Cashier; rate changed after quote | Submit old cart in BE-13 | Price changed; review | Current rate validation | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt cost disclosure or future inventory lookup specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
