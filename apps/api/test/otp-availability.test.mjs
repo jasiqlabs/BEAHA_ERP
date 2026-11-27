@@ -43,3 +43,14 @@ test('malformed, excessive or unreachable official feed is inconclusive, not a f
     const check=createOtpAvailability('aisensy',async(url)=>url===status?result():new Response(null,{status:405}));assert.equal(await check(),false);
   }
 });
+test('probe boundary never includes account data, authorization or a send operation',async()=>{
+  for(const kind of ['aisensy','msg91']){
+    const f=fixture();assert.equal(await createOtpAvailability(kind,f.request)(),false);
+    assert.equal(f.calls.length,kind==='aisensy'?2:1);
+    for(const {url,init} of f.calls){
+      assert.equal(init.method,url===status?'GET':'HEAD');assert.equal(init.body,undefined);assert.equal(init.headers,undefined);
+      assert.equal(init.redirect,'manual');assert.equal(init.cache,'no-store');assert.ok(init.signal instanceof AbortSignal);
+    }
+    assert.ok(f.calls.every(c=>c.init.signal===f.calls[0].init.signal));
+  }
+});
