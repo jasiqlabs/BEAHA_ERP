@@ -6,14 +6,14 @@
   "authorized_branch": "feature/beaha-be03-employees-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "61fee208c57c80d635ae643cc391723792584c42",
-    "approved_pin_sha": "61fee208c57c80d635ae643cc391723792584c42",
-    "prior_observed_main_sha": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
+    "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "approved_pin_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "prior_observed_main_sha": "61fee208c57c80d635ae643cc391723792584c42",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Owner-directed strict dual story gate upgrade a3e762eb4086f28a0e48fe873bc4686d1f043a26 -> 61fee208c57c80d635ae643cc391723792584c42. Exact readback root/Dev/Handoff/central tracker preserves prior text. Stricter product opt-in applies to every original case and story before progression or module handoff, no new module/merge/deployment authority or independent gate relaxation; same-agent compatibility review, full central regression NOT_RUN.",
+    "compatibility_review": "Explicit owner-authorized reviewed stacked BE03 candidate; central root/Dev/manual/tracker exact prior-prefix preservation and main identity verified. Same-agent policy review, executable central regression NOT_RUN. Strict dual gate, actual acceptance and release unchanged.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/61fee208c57c80d635ae643cc391723792584c42",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/61fee208c57c80d635ae643cc391723792584c42/AGENTS.md",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e5d98db5d263baa1e13800b051bc642308c341a7",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e5d98db5d263baa1e13800b051bc642308c341a7/AGENTS.md",
     "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
     "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
-    "pin": "61fee208c57c80d635ae643cc391723792584c42",
+    "previous_pin": "61fee208c57c80d635ae643cc391723792584c42",
+    "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -130,7 +130,8 @@
         "integrated": "NOT_RUN",
         "ui": "NOT_RUN_NOT_WIRED"
       },
-      "stop": "No US002, public wiring or next module before actual predecessor and current strict gates."
+      "stop": "No US002, public wiring or next module before actual predecessor and current strict gates.",
+      "superseded_by": "be03_reviewed_stacked_candidate"
     },
     "database_verification_policy": {
       "provider": "Neon PostgreSQL",
@@ -139,6 +140,24 @@
       "restrictions": "No local PostgreSQL installation required; verify target/version/roles/TLS, separate migrator, no production/destructive testing or provisioning without approval; no credentials in Git/chat.",
       "actual_connection": "NOT_VERIFIED",
       "developer_handoff": "Locked build, full automated unit and applicable Neon integration tests/fix/retest; no live browser/manual screenshot testing in developer handoff; strict offline UI checks by story unchanged."
+    },
+    "be03_reviewed_stacked_candidate": {
+      "branch": "feature/beaha-be03-employees-20261127",
+      "base": "36d44e8c616667b0664e2a347c0fc6e740676c37",
+      "predecessor_branch": "feature/beaha-be02-locations-20261127",
+      "observed_main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "prior_pin": "61fee208c57c80d635ae643cc391723792584c42",
+      "scope": "REVIEWED_STACKED_CANDIDATE_AUTHORING_ONLY",
+      "story": "US-001",
+      "owner_authorization": "27 November 2026: continue on top of module 2 feature branch; align after main merge",
+      "predecessor_acceptance": "PENDING",
+      "predecessor_development_evidence": "10 stories source and applicable actual component checkpoints reconciled per predecessor tracker; full locked Node24 build/unit/Neon integration/independent pending",
+      "contract_review": "Initial public interface readback: identity scopeTarget restricted to location assignment admins; locations public resolveScope only actor access. BE03 requires narrowly scoped owner-public employee projection and target branch eligibility, not direct private writes or extra HR rights. Actual implementation and targeted checks pending.",
+      "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
+      "alignment": "After recorded actual predecessor verification/merge, compare frozen base to remote main, preserve all developer fixes, align without force push, re-review affected real contracts and rerun checks before integration.",
+      "strict_gate": "All original source outcomes and actual applicable UI before next story; no acceptance or further module",
+      "status": "IN_PROGRESS_CANDIDATE_ONLY"
     }
   },
   "approval_policy": {
