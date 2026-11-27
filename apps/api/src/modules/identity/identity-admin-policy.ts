@@ -1,6 +1,7 @@
 import {ApiFault} from '../../platform/http-fault.ts';
 import {digest,openReference,sealReference,equal,normalizeMobile} from './otp-policy.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
+import type {PortalBinding} from './employee-portal-contract.ts';
 
 export const A=Object.freeze({
   userView:'identity.users.view',userCreate:'identity.users.create',userEdit:'identity.users.edit',
@@ -53,18 +54,18 @@ export function requireActions(actor:AuthorizedIdentity,...actions:string[]){
 export function assertCeiling(actor:Pick<AuthorizedIdentity,'actions'|'role'>,keys:readonly string[],sensitive:readonly string[]=[]){
   if(!actor.role.protected&&(keys.some(k=>!actor.actions.includes(k))||keys.some(k=>sensitive.includes(k))))throw exceeds();
 }
-export function createInput(body:unknown){
-  const x=objectFields(body,['name','mobile','roleId','active','requestKey']);
-  return {name:name(x.name),mobile:normalizeMobile(x.mobile),roleId:id(x.roleId,'roleId'),active:bool(x.active),requestKey:id(x.requestKey,'requestKey')};
+export function createInput(body:unknown,portal=false){
+  const x=objectFields(body,['name','mobile','roleId','active','requestKey'],portal?['employeePortalInitialBranchId']:[]);
+  return {name:name(x.name),mobile:normalizeMobile(x.mobile),roleId:id(x.roleId,'roleId'),active:bool(x.active),requestKey:id(x.requestKey,'requestKey'),...portalFields(x,true)};
 }
-export function editInput(body:unknown){
-  const x=objectFields(body,['expectedVersion','requestKey'],['name','mobile','roleId','identityChecked']);
+export function editInput(body:unknown,portal=false){
+  const x=objectFields(body,['expectedVersion','requestKey'],['name','mobile','roleId','identityChecked',...(portal?['employeePortalBindings']:[])]);
   if(!['name','mobile','roleId'].some(k=>Object.hasOwn(x,k)))throw invalid('request','Enter at least one change.');
   return {expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey'),
     ...(Object.hasOwn(x,'name')?{name:name(x.name)}:{}),
     ...(Object.hasOwn(x,'mobile')?{mobile:normalizeMobile(x.mobile)}:{}),
     ...(Object.hasOwn(x,'roleId')?{roleId:id(x.roleId,'roleId')}:{}),
-    ...(Object.hasOwn(x,'identityChecked')?{identityChecked:bool(x.identityChecked,'identityChecked')}:{}),
+    ...(Object.hasOwn(x,'identityChecked')?{identityChecked:bool(x.identityChecked,'identityChecked')}:{}),...portalFields(x),
   };
 }
 export function maskMobile(value:string):string{return '+91 ••••••'+value.slice(-4);}
@@ -110,7 +111,7 @@ export function payloadDigest(key:Buffer,action:string,target:string|null,payloa
 }
 export function assertSamePayload(a:Buffer,b:Buffer){if(!equal(a,b))throw conflict();}
 
-export function userStatusInput(body:unknown){const x=objectFields(body,['active','expectedVersion','requestKey']);return {active:bool(x.active),expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};}
+export function userStatusInput(body:unknown,portal=false){const x=objectFields(body,['active','expectedVersion','requestKey'],portal?['employeePortalBindings']:[]);return {active:bool(x.active),expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey'),...portalFields(x)};}
 export function assertUserStatus(target:{protected:boolean;active:boolean;roleActive:boolean;version:string},requested:{active:boolean;expectedVersion:string}){if(target.protected)throw protectedAccount();if(target.version!==requested.expectedVersion)throw stale();if(target.active===requested.active)throw invalid('active','The account already has this status.');if(requested.active&&!target.roleActive)throw inactiveRole();}
 
 export function actionKeys(value:unknown):string[]{
@@ -119,18 +120,18 @@ export function actionKeys(value:unknown):string[]{
   return [...value].sort() as string[];
 }
 export function roleCreateInput(body:unknown){const x=objectFields(body,['name','description','actionKeys','requestKey'],['copyFromRoleId']);return {name:name(x.name,'name',80),description:description(x.description),actionKeys:actionKeys(x.actionKeys),requestKey:id(x.requestKey,'requestKey'),...(Object.hasOwn(x,'copyFromRoleId')?{copyFromRoleId:id(x.copyFromRoleId,'copyFromRoleId')}:{})};}
-export function roleEditInput(body:unknown){const x=objectFields(body,['expectedVersion','requestKey'],['name','description','actionKeys','expectedAssignmentRevision']);
+export function roleEditInput(body:unknown,portal=false){const x=objectFields(body,['expectedVersion','requestKey'],['name','description','actionKeys','expectedAssignmentRevision',...(portal?['employeePortalBindings']:[])]);
   if(!['name','description','actionKeys'].some(k=>Object.hasOwn(x,k)))throw invalid('request','Enter at least one change.');
   if(Object.hasOwn(x,'actionKeys')!==Object.hasOwn(x,'expectedAssignmentRevision'))throw invalid('expectedAssignmentRevision','Review the affected users before saving permissions.');
-  return {expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey'),...(Object.hasOwn(x,'name')?{name:name(x.name,'name',80)}:{}),...(Object.hasOwn(x,'description')?{description:description(x.description)}:{}),...(Object.hasOwn(x,'actionKeys')?{actionKeys:actionKeys(x.actionKeys),expectedAssignmentRevision:version(x.expectedAssignmentRevision,'expectedAssignmentRevision')}:{})};
+  return {expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey'),...(Object.hasOwn(x,'name')?{name:name(x.name,'name',80)}:{}),...(Object.hasOwn(x,'description')?{description:description(x.description)}:{}),...(Object.hasOwn(x,'actionKeys')?{actionKeys:actionKeys(x.actionKeys),expectedAssignmentRevision:version(x.expectedAssignmentRevision,'expectedAssignmentRevision')}:{}),...portalFields(x)};
 }
 export function assertRoleMutable(actorRoleId:string,role:{id:string;protected:boolean}){if(role.protected)throw protectedAccount();if(actorRoleId===role.id)throw denied();}
 export function assertAssignmentRevision(actual:string,expected:string){if(actual!==expected)throw new ApiFault(409,{code:'STALE_MEMBERSHIP',message:'Assigned users have changed. Refresh and review the affected users before continuing.'});}
 
-export function roleStatusInput(body:unknown){
- const x=objectFields(body,['active','expectedVersion','expectedAssignmentRevision','expectedAffectedCount','requestKey']);
+export function roleStatusInput(body:unknown,portal=false){
+ const x=objectFields(body,['active','expectedVersion','expectedAssignmentRevision','expectedAffectedCount','requestKey'],portal?['employeePortalBindings']:[]);
  if(typeof x.expectedAffectedCount!=='number'||!Number.isSafeInteger(x.expectedAffectedCount)||x.expectedAffectedCount<0)throw invalid('expectedAffectedCount','Review the affected users before continuing.');
- return {active:bool(x.active),expectedVersion:version(x.expectedVersion),expectedAssignmentRevision:version(x.expectedAssignmentRevision,'expectedAssignmentRevision'),expectedAffectedCount:x.expectedAffectedCount,requestKey:id(x.requestKey,'requestKey')};
+ return {active:bool(x.active),expectedVersion:version(x.expectedVersion),expectedAssignmentRevision:version(x.expectedAssignmentRevision,'expectedAssignmentRevision'),expectedAffectedCount:x.expectedAffectedCount,requestKey:id(x.requestKey,'requestKey'),...portalFields(x)};
 }
 export function assertRoleStatus(target:{active:boolean;protected:boolean;version:string;assignmentRevision:string;assignedCount:number},requested:{active:boolean;expectedVersion:string;expectedAssignmentRevision:string;expectedAffectedCount:number}){
  if(target.protected)throw protectedAccount();
@@ -138,4 +139,19 @@ export function assertRoleStatus(target:{active:boolean;protected:boolean;versio
  assertAssignmentRevision(target.assignmentRevision,requested.expectedAssignmentRevision);
  if(target.assignedCount!==requested.expectedAffectedCount)throw new ApiFault(409,{code:'STALE_MEMBERSHIP',message:'Assigned users have changed. Refresh and review the affected users before continuing.'});
  if(target.active===requested.active)throw invalid('active','The role already has this status.');
+}
+
+export function parsePortalBindings(value:unknown):PortalBinding[]{
+ if(!Array.isArray(value)||value.length>1000)throw invalid('employeePortalBindings','Review the affected employees before granting access.');
+ const result=value.map(v=>{const x=objectFields(v,['userId','branchId','expectedScopeRevision'],['expectedProfileVersion']);
+  return {userId:id(x.userId,'userId'),branchId:id(x.branchId,'branchId'),expectedScopeRevision:x.expectedScopeRevision==='0'?'0':version(x.expectedScopeRevision,'expectedScopeRevision'),...(Object.hasOwn(x,'expectedProfileVersion')?{expectedProfileVersion:version(x.expectedProfileVersion,'expectedProfileVersion')}:{})};
+ });
+ if(new Set(result.map(x=>x.userId)).size!==result.length)throw invalid('employeePortalBindings','Select one branch for each affected employee.');
+ return result.sort((a,b)=>a.userId.localeCompare(b.userId));
+}
+function portalFields(x:Record<string,unknown>,initial:true):{employeePortalInitialBranchId?:string};
+function portalFields(x:Record<string,unknown>,initial?:false):{employeePortalBindings?:PortalBinding[]};
+function portalFields(x:Record<string,unknown>,initial=false){
+ if(initial)return Object.hasOwn(x,'employeePortalInitialBranchId')?{employeePortalInitialBranchId:id(x.employeePortalInitialBranchId,'employeePortalInitialBranchId')}:{};
+ return Object.hasOwn(x,'employeePortalBindings')?{employeePortalBindings:parsePortalBindings(x.employeePortalBindings)}:{};
 }

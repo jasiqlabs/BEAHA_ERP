@@ -21,7 +21,7 @@ const files = [['openapi.json', JSON.stringify(openApi,null,2) + '\n'], ['src/in
 for (const [name, content] of files) {
   const target = new URL(name,root);
   if (process.argv.includes('--check')) {
-    if (readFileSync(target,'utf8') !== content) throw new Error('Generated HTTP contract drift: ' + name);
+    if (readFileSync(target,'utf8').replace(/\r\n/g, '\n') !== content.replace(/\r\n/g, '\n')) throw new Error('Generated HTTP contract drift: ' + name);
   } else {
     mkdirSync(fileURLToPath(new URL('.',target)), {recursive:true});
     writeFileSync(target,content);

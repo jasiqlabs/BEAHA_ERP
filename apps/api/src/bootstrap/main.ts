@@ -14,6 +14,9 @@ import { IdentityAdminService } from '../modules/identity/identity-admin-service
 import { IdentityAdminController } from '../modules/identity/identity-admin.controller.ts';
 import { LocationController, LocationScopeController } from '../modules/locations/location.controller.ts';
 import { LocationService } from '../modules/locations/location-service.ts';
+import { EmployeeController } from '../modules/employees/employee.controller.ts';
+import { EmployeeService } from '../modules/employees/employee-service.ts';
+import { EmployeePortalHook,employeePortalSelf } from '../modules/employees/employee-portal.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -26,8 +29,8 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, DatabaseShutdown],
+    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController, EmployeeController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;

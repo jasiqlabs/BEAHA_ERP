@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import type {AuthMe,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
 import {identityApi,permissions as P} from './admin-api.ts';
+import {useEmployeePortalReview,EmployeePortalReviewPanel} from './EmployeePortalReview.tsx';
 import {LocationAssignments} from '../locations/LocationAssignments.tsx';
 import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation} from './AdminShared.tsx';
 import type {Notice} from './AdminShared.tsx';
@@ -56,7 +57,7 @@ function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
  {user.allowedActions.includes(P.userHistory)&&<History load={history} onUnauthorized={onUnauthorized}/>}
  </main>{(editable||status||user.allowedActions.includes('locations.assign_scope'))&&<Footer>{user.allowedActions.includes('locations.assign_scope')&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/locations')}>Location assignments</button>}{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
 }
-function RolePicker({value,onChange,disabled,allowUnchanged=false}:{value:string;onChange:(v:string)=>void;disabled:boolean;allowUnchanged?:boolean}){
+function RolePicker({value,onChange,disabled,allowUnchanged=false}:{value:string;onChange:(v:string,option?:RoleOption)=>void;disabled:boolean;allowUnchanged?:boolean}){
  const [items,setItems]=useState<RoleOption[]>([]),[search,setSearch]=useState(''),[applied,setApplied]=useState(''),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
  const seq=useRef(0);
  const [selected,setSelected]=useState<RoleOption|undefined>(undefined);
@@ -67,7 +68,7 @@ function RolePicker({value,onChange,disabled,allowUnchanged=false}:{value:string
  useEffect(()=>{void load(null);return()=>{seq.current++;};},[load]);
  const options=eligibleRoleChoices(items,selected,value);
  return <div className="admin-field"><label htmlFor="roleId">Role</label><div className="admin-search"><input className="admin-input" aria-label="Search eligible roles" placeholder="Search eligible roles" value={search} disabled={disabled} onChange={e=>setSearch(e.target.value)} maxLength={120}/><button className="secondary-button" type="button" disabled={disabled||pending} onClick={()=>{if(applied===search)void load(null);else setApplied(search);}}>Find</button></div>
- <select className="admin-select" id="roleId" value={value} disabled={disabled||pending||!!error} onChange={e=>{setSelected(options.find(x=>x.id===e.target.value));onChange(e.target.value);}}><option value="">{allowUnchanged?'Keep current role':'Select active eligible role'}</option>{options.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
+ <select className="admin-select" id="roleId" value={value} disabled={disabled||pending||!!error} onChange={e=>{const choice=options.find(x=>x.id===e.target.value);setSelected(choice);onChange(e.target.value,choice);}}><option value="">{allowUnchanged?'Keep current role':'Select active eligible role'}</option>{options.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
  {pending&&<p role="status">Loading eligible roles…</p>}<Alert value={error}/>{next&&<button className="text-button" type="button" disabled={disabled||pending} onClick={()=>void load(next,true)}>More eligible roles</button>}
  {!pending&&!error&&!items.length&&<p>No eligible roles match your search.</p>}</div>;
 }
@@ -75,7 +76,9 @@ type FormPayload=Omit<UserCreate,'requestKey'>|Omit<UserEdit,'requestKey'>;
 function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  const editing=!!id,{user,pending,error,load}=useUser(id,onUnauthorized);
  const [name,setName]=useState(''),[mobile,setMobile]=useState(''),[roleId,setRoleId]=useState(''),[active,setActive]=useState(true),[baseUser,setBaseUser]=useState<UserDetail|null>(null);
- const [localError,setLocalError]=useState<Notice|null>(null),[review,setReview]=useState(false);
+ const [localError,setLocalError]=useState<Notice|null>(null),[review,setReview]=useState(false),[portalRole,setPortalRole]=useState(false);
+ const changeRole=useCallback((value:string,option?:RoleOption)=>{setRoleId(value);setPortalRole(option?.employeePortal===true);},[]);
+ const portal=useEmployeePortalReview(active&&roleId&&portalRole&&(!editing||roleId!==baseUser?.role.id)?(editing?{mode:'user-role',userId:id!,roleId}:{mode:'user-create',roleId}):null,onUnauthorized);
  const canAssign=may(me,P.userAssign)&&(!editing||!!baseUser?.allowedActions.includes(P.userAssign));
  useEffect(()=>{if(user&&!baseUser){setBaseUser(user);setName(user.name);setMobile(user.mobileDisplay);setRoleId('');setActive(user.active);}},[user,baseUser]);
  const permitted=editing?!!baseUser?.allowedActions.includes(P.userEdit)&&may(me,P.userEdit):may(me,P.userCreate,P.userAssign);
@@ -84,17 +87,17 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
   return {resultRef:saved.id};
  },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,editing?base+'/'+id+'/edit':base+'/new');
  function submit(e:FormEvent){
-  e.preventDefault();if(!permitted||mutation.locked||pending||mutation.error?.code==='STALE_RECORD')return;setLocalError(null);mutation.clearError();
+  e.preventDefault();if(!permitted||mutation.locked||pending||mutation.error?.code==='STALE_RECORD'||!portal.ready)return;setLocalError(null);mutation.clearError();
   if(!name.trim()){setLocalError({field:'name',message:'Enter a name.'});document.getElementById('name')?.focus();return;}
   if(!editing){const compact=mobile.replace(/[ ()-]/g,'').replace(/^\+91/,'');if(!/^[6-9][0-9]{9}$/.test(compact)){setLocalError({field:'mobile',message:'Enter a valid 10-digit mobile number.'});document.getElementById('mobile')?.focus();return;}
    if(!roleId){setLocalError({field:'roleId',message:'Select an eligible active role.'});document.getElementById('roleId')?.focus();return;}
-   mutation.submit({name:name.trim(),mobile:'+91'+compact,roleId,active});
+   mutation.submit({name:name.trim(),mobile:'+91'+compact,roleId,active,...(portal.data?.required&&portal.initialBranchId?{employeePortalInitialBranchId:portal.initialBranchId}:{})});
   }else if(baseUser){
-   const changed:Omit<UserEdit,'requestKey'>={expectedVersion:baseUser.version};if(name.trim()!==baseUser.name)changed.name=name.trim();const replacement=canAssign?replacementRole(roleId,baseUser.role.id):undefined;if(replacement)changed.roleId=replacement;
+   const changed:Omit<UserEdit,'requestKey'>={expectedVersion:baseUser.version};if(name.trim()!==baseUser.name)changed.name=name.trim();const replacement=canAssign?replacementRole(roleId,baseUser.role.id):undefined;if(replacement){changed.roleId=replacement;if(portal.data?.required)changed.employeePortalBindings=portal.bindings;}
    if(!changed.name&&!changed.roleId){setLocalError({message:'No changes to save.'});return;}mutation.submit(changed);
   }
  }
- async function refreshRecord(){const v=await load();if(v&&baseUser){setName(old=>rebaseField(baseUser.name,old,v.name));setRoleId(old=>replacementRole(old,v.role.id)??'');setBaseUser(v);setReview(true);mutation.clearError();}else setBaseUser(null);}
+ async function refreshRecord(){const v=await load();if(v&&baseUser){setName(old=>rebaseField(baseUser.name,old,v.name));setRoleId(old=>replacementRole(old,v.role.id)??'');portal.refresh();setBaseUser(v);setActive(v.active);setReview(true);mutation.clearError();}else setBaseUser(null);}
  if(editing&&pending&&!baseUser)return <main className="workspace-content"><Busy/></main>;
  if((editing&&!baseUser)||!permitted||accessUnavailable(mutation.error))return <main className="workspace-content"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={mutation.error??error??{message:'You do not have permission to perform this action.'}}/></main>;
  const msg=localError??mutation.error;
@@ -102,20 +105,22 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  <form id="user-form" className="workspace-card admin-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked}>
  <Field label="Name" id="name" error={msg}><input className="admin-input" id="name" value={name} maxLength={120} aria-invalid={msg?.field==='name'} onChange={e=>{setName(e.target.value);setLocalError(old=>old?.field==='name'?null:old);}}/></Field>
  {editing?<ReadField label="Mobile number" value={baseUser!.mobileDisplay}/>:<Field label="Mobile number" id="mobile" error={msg}><input className="admin-input" id="mobile" type="tel" autoComplete="off" placeholder="+91 Enter mobile number" maxLength={40} aria-invalid={msg?.field==='mobile'} value={mobile} onChange={e=>{setMobile(e.target.value);setLocalError(old=>old?.field==='mobile'?null:old);}}/></Field>}
- {editing&&<ReadField label="Current role" value={baseUser!.role.name}/>}{(!editing||canAssign)&&<RolePicker value={roleId} onChange={setRoleId} disabled={mutation.locked} allowUnchanged={editing}/>}
+ {editing&&<ReadField label="Current role" value={baseUser!.role.name}/>}{(!editing||canAssign)&&<RolePicker value={roleId} onChange={changeRole} disabled={mutation.locked} allowUnchanged={editing}/>}
  {msg?.field==='roleId'&&<p role="alert" className="field-error">{msg.message}</p>}
  {!editing&&<label className="admin-check"><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/>Active account</label>}
  </fieldset></form>
+ <EmployeePortalReviewPanel portal={portal} onReviewAssignments={me.deliveredActions.includes('identity.users.view')&&me.deliveredActions.includes('locations.assign_scope')?u=>onNavigate('/administration/users/'+u+'/locations'):undefined} onReviewProfile={me.deliveredActions.includes('employees.view')?()=>onNavigate('/employees'):undefined} disabled={mutation.locked||mutation.error?.code==='STALE_RECORD'}/>
  {editing&&<p className="workspace-note">Change mobile separately after identity verification.</p>}{!editing&&<p className="workspace-note">Only authorized roles can be assigned.</p>}
  {msg&&!['name','mobile','roleId'].includes(msg.field??'')&&<Alert value={msg}/>}
  {mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" disabled={pending} onClick={()=>void refreshRecord()}>Refresh and review latest details</button>}
  {review&&baseUser&&<section className="workspace-card"><h2>Latest saved details</h2><p>{baseUser.name} · {baseUser.role.name}</p><p>Your draft has been retained. Review it before saving.</p></section>}
  <UnknownActions mutation={mutation}/>
- </main><Footer><button className="primary-button" type="submit" form="user-form" disabled={mutation.locked||pending||mutation.error?.code==='STALE_RECORD'}>{mutation.state==='pending'?'Saving…':editing?'Save changes':'Save user'}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(editing?base+'/'+id:base)}>Cancel</button></Footer></>;
+ </main><Footer><button className="primary-button" type="submit" form="user-form" disabled={mutation.locked||pending||mutation.error?.code==='STALE_RECORD'||!portal.ready}>{mutation.state==='pending'?'Saving…':portal.data?.required?'Confirm grant and save':editing?'Save changes':'Save user'}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(editing?base+'/'+id:base)}>Cancel</button></Footer></>;
 }
 function Lifecycle({me,id,onNavigate,onUnauthorized,mobileChange}:Props&{id:string;mobileChange:boolean}){
  const {user,pending,error,load}=useUser(id,onUnauthorized);
  const [mobile,setMobile]=useState(''),[confirmed,setConfirmed]=useState(false),[localError,setLocalError]=useState<Notice|null>(null);
+ const portal=useEmployeePortalReview(!mobileChange&&user&&!user.active&&user.roleActive&&user.employeePortal?{mode:'user-activate',userId:id}:null,onUnauthorized);
  const mutation=useLogicalMutation<Omit<UserEdit,'requestKey'>|Omit<UserStatus,'requestKey'>>(mobileChange?P.userEdit:P.userStatus,async payload=>{
   const saved=mobileChange?await identityApi.editUser(id,payload as UserEdit,me.csrfToken):await identityApi.userStatus(id,payload as UserStatus,me.csrfToken);return {resultRef:saved.id};
  },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,base+'/'+id+(mobileChange?'/mobile':'/status'));
@@ -124,11 +129,11 @@ function Lifecycle({me,id,onNavigate,onUnauthorized,mobileChange}:Props&{id:stri
  if(!user||!allowed||accessUnavailable(mutation.error))return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(base+'/'+id)}/><Alert value={mutation.error??error??{message:user?.protected&&!mobileChange?'This administrator is protected. Its required access cannot be removed.':'You do not have permission to perform this action.'}}/></main>;
  if(!mobileChange&&!user.active&&!user.roleActive)return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(base+'/'+id)}/><Alert value={{message:'Select an active role before activating this user.'}}/></main>;
  const title=mobileChange?'Change mobile number':user.active?'Deactivate user':'Activate user';
- function submit(e:FormEvent){e.preventDefault();if(!user||!confirmed||mutation.locked||mutation.error?.code==='STALE_RECORD')return;setLocalError(null);
+ function submit(e:FormEvent){e.preventDefault();if(!user||!confirmed||mutation.locked||mutation.error?.code==='STALE_RECORD'||!portal.ready)return;setLocalError(null);
   if(mobileChange){const compact=mobile.replace(/[ ()-]/g,'').replace(/^\+91/,'');if(!/^[6-9][0-9]{9}$/.test(compact)){setLocalError({field:'mobile',message:'Enter a valid 10-digit mobile number.'});document.getElementById('mobile')?.focus();return;}mutation.submit({mobile:'+91'+compact,identityChecked:true,expectedVersion:user.version});}
-  else mutation.submit({active:!user.active,expectedVersion:user.version});
+  else mutation.submit({active:!user.active,expectedVersion:user.version,...(portal.data?.required?{employeePortalBindings:portal.bindings}:{})});
  }
- return <><main className="workspace-content"><Title title={title} subtitle={user.name} back={()=>onNavigate(base+'/'+id)}/><form id="lifecycle-form" className="workspace-card admin-form" onSubmit={submit}><fieldset disabled={mutation.locked}><ReadField label="Current mobile number" value={user.mobileDisplay}/><ReadField label="Account status" value={user.active?'Active':'Inactive'}/>{mobileChange?<Field id="mobile" label="New mobile number" error={localError??mutation.error}><input className="admin-input" id="mobile" type="tel" value={mobile} maxLength={40} aria-invalid={(localError??mutation.error)?.field==='mobile'} onChange={e=>{setMobile(e.target.value);setConfirmed(false);if(localError?.field==='mobile')setLocalError(null);}}/></Field>:null}<p>{mobileChange?'Changing the registered mobile number revokes existing sessions. The user must sign in again with the new number. Verify the user’s identity before continuing.':user.active?'Deactivation prevents sign-in and revokes existing sessions.':'Activation permits a new sign-in only if the assigned role is active. Old sessions remain revoked.'}</p><label className="admin-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>{mobileChange?'I have verified the user’s identity.':'I confirm this account status change.'}</label></fieldset></form>{(localError??mutation.error)?.field!=='mobile'&&<Alert value={localError??mutation.error}/>} {mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" onClick={()=>{setConfirmed(false);void load();mutation.clearError();}}>Refresh latest details</button>}<UnknownActions mutation={mutation}/></main><Footer><button className="primary-button" type="submit" form="lifecycle-form" disabled={!confirmed||mutation.locked||mutation.error?.code==='STALE_RECORD'}>{mutation.state==='pending'?'Saving…':title}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(base+'/'+id)}>Cancel</button></Footer></>;
+ return <><main className="workspace-content"><Title title={title} subtitle={user.name} back={()=>onNavigate(base+'/'+id)}/><form id="lifecycle-form" className="workspace-card admin-form" onSubmit={submit}><fieldset disabled={mutation.locked}><ReadField label="Current mobile number" value={user.mobileDisplay}/><ReadField label="Account status" value={user.active?'Active':'Inactive'}/>{mobileChange?<Field id="mobile" label="New mobile number" error={localError??mutation.error}><input className="admin-input" id="mobile" type="tel" value={mobile} maxLength={40} aria-invalid={(localError??mutation.error)?.field==='mobile'} onChange={e=>{setMobile(e.target.value);setConfirmed(false);if(localError?.field==='mobile')setLocalError(null);}}/></Field>:null}<p>{mobileChange?'Changing the registered mobile number revokes existing sessions. The user must sign in again with the new number. Verify the user’s identity before continuing.':user.active?'Deactivation prevents sign-in and revokes existing sessions.':'Activation permits a new sign-in only if the assigned role is active. Old sessions remain revoked.'}</p><label className="admin-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>{mobileChange?'I have verified the user’s identity.':'I confirm this account status change.'}</label></fieldset></form><EmployeePortalReviewPanel portal={portal} onReviewAssignments={me.deliveredActions.includes('identity.users.view')&&me.deliveredActions.includes('locations.assign_scope')?u=>onNavigate('/administration/users/'+u+'/locations'):undefined} onReviewProfile={me.deliveredActions.includes('employees.view')?()=>onNavigate('/employees'):undefined} disabled={mutation.locked||mutation.error?.code==='STALE_RECORD'}/>{(localError??mutation.error)?.field!=='mobile'&&<Alert value={localError??mutation.error}/>} {mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" onClick={()=>{setConfirmed(false);portal.refresh();void load();mutation.clearError();}}>Refresh latest details</button>}<UnknownActions mutation={mutation}/></main><Footer><button className="primary-button" type="submit" form="lifecycle-form" disabled={!confirmed||mutation.locked||mutation.error?.code==='STALE_RECORD'||!portal.ready}>{mutation.state==='pending'?'Saving…':title}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(base+'/'+id)}>Cancel</button></Footer></>;
 }
 export function UserManagement(props:Props){
  if(!may(props.me,P.userView))return <main className="workspace-content"><Title title="Users"/><Alert value={{message:'You do not have permission to view users.'}}/></main>;

@@ -3,17 +3,17 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-be02-locations-20261127",
+  "authorized_branch": "feature/beaha-be03-employees-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "61fee208c57c80d635ae643cc391723792584c42",
-    "approved_pin_sha": "61fee208c57c80d635ae643cc391723792584c42",
-    "prior_observed_main_sha": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
+    "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "approved_pin_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "prior_observed_main_sha": "61fee208c57c80d635ae643cc391723792584c42",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Owner-directed strict dual story gate upgrade a3e762eb4086f28a0e48fe873bc4686d1f043a26 -> 61fee208c57c80d635ae643cc391723792584c42. Exact readback root/Dev/Handoff/central tracker preserves prior text. Stricter product opt-in applies to every original case and story before progression or module handoff, no new module/merge/deployment authority or independent gate relaxation; same-agent compatibility review, full central regression NOT_RUN.",
+    "compatibility_review": "Explicit owner-authorized reviewed stacked BE03 candidate; central root/Dev/manual/tracker exact prior-prefix preservation and main identity verified. Same-agent policy review, executable central regression NOT_RUN. Strict dual gate, actual acceptance and release unchanged.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/61fee208c57c80d635ae643cc391723792584c42",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/61fee208c57c80d635ae643cc391723792584c42/AGENTS.md",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e5d98db5d263baa1e13800b051bc642308c341a7",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e5d98db5d263baa1e13800b051bc642308c341a7/AGENTS.md",
     "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
     "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
-    "pin": "61fee208c57c80d635ae643cc391723792584c42",
+    "previous_pin": "61fee208c57c80d635ae643cc391723792584c42",
+    "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -90,6 +90,192 @@
           "fixes": "F15–F19; earlier F01–F03 retained",
           "owner": "non-negotiable applies to all 21 modules"
         }
+      }
+    },
+    "be03_stacked_preparation": {
+      "module": "BE-03",
+      "story": "US-001",
+      "branch": "feature/beaha-be03-employees-20261127",
+      "base": "36d44e8c616667b0664e2a347c0fc6e740676c37",
+      "predecessor_branch": "feature/beaha-be02-locations-20261127",
+      "observed_main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
+      "pin": "61fee208c57c80d635ae643cc391723792584c42",
+      "scope": "DEPENDENCY_INDEPENDENT_SOURCE_PREPARATION_ONLY",
+      "owner_authorization": "27 November 2026 owner directs create next module feature branch during BE01/02 local verification and continue strict per-story workflow",
+      "predecessor_acceptance": "PENDING",
+      "previous_checkpoint": {
+        "stage": "DEVELOPMENT",
+        "module": "BE-02",
+        "story": "US-003",
+        "status": "IN_PROGRESS_COMBINED_DEVELOPMENT_CHECKPOINTS_RECONCILED_LOCAL_BUILD_UNIT_PENDING",
+        "note": "89 original case outcomes recorded: 82 SOURCE_VERIFIED, 4 NOT_VERIFIABLE (isolated prefix checks, global provider outage recognition, measured NFR), 3 transferred; F23–F27 repaired, no known remaining current-owner source gap in these traced outcomes. Provider-wide detection requires actual approved health signal/evidence; do not infer external provider state or activate. Selected 38/38 unit tests PASS Node22 partial exact mirror before F27; current complete Node24 build/unit, F27 UI and integrated/independent gates pending. No merge or next module. Subsequent owner-requested partial local verification: 32/32 selected tests passed (9 Web, 23 backend; overlaps earlier 38), six test files and six source files exact Git blob matches at 557d887e3d41b009160b562eca2067834f053162; strict TypeScript 5.8.3 check of three pure modules exit 0. Node22.16, DNS blocked direct checkout and npm registry, pinned Node24/full build/full suites/F27 browser/PG/provider/independent still NOT_RUN. Evidence recorded in both canonical task trackers; no status promotion. Owner-directed offline recovery restored real React component execution (compatible React19.3.0, not pinned19.3.1). BE01 auth 8/8 configurations, 32 screenshots; BE02 WorkingLocation F28 corrected current/available/fixed labels, access reminder and warehouse-only explanation; 56/56 configurations, 104 screenshots, zero browser errors/overflow/unexpected network; exact tested source blobs ee1b7c7d8610861f4acdda83835df6dae3210b7c, 542097b2112e3cefbfde131ca56b6aa7fbef96a0. Partial COMPONENT_LOCAL only; all other screen states, F27 UI, exact full build/suites and integrated checks pending. Source outcomes and approved definitions unchanged. Actual BE01 Workspace/profile partial browser verification 8/8, 28 screenshots, read-only profile/allowed navigation/Light-Dark-System controls and sign-out callback verified with fixtures, real storage/reload/session/logout NOT_RUN. Total component-local configurations 72/72; 164 actual screenshots, no integrated status promotion. Remaining management screens and F27 actual UI, exact locked build/full unit/DB/provider/integrated and independent pending. Owner 27 November strict gate: resume earliest incomplete story BE-01 US-001, backend-only UI N/A for three cases; isolated prefix source/runtime limitation to reconcile, then US-002 per-case UI completion; subsequent existing stories are candidates only, not advancement clearance. All 10 stories require source+applicable actual UI gates; no module candidate handoff until complete. Preserve historical 89 QA dispositions and 72 component configurations; no aggregate coverage promotion. BE01 US001 strict development checkpoints reconciled: all 3 original cases backend-only UI N/A; 12/12 current exact-blob unit tests and 4/4 exact historical US001 prefix architecture tests at 8b4b3ac5a39556044eac7e3dcc2c37006166a8dd passed. Actual PG17/Node24 prefix boot and full current AST/build/unit/independent gates remain NOT_RUN. Historical source prefix assertion verified; original integrated status unchanged. Resume US002, no formal closure or dependency acceptance. BE01 US002: all 14 source outcomes reconciled (QA11 authoritative global outage remains NOT_VERIFIABLE); 160/160 actual AuthScreen fixture configurations across 13 UI-applicable cases, QA14 backend-only N/A. F29 dedicated unavailable/rate-limit UI corrected; exact tested blob 6c4b1fdb612a5889ec10955970a00769f26632a8, 64/64 post-fix targeted configurations. 312 baseline and 128 post-fix screenshots, no unexpected network/browser errors/overflow. Strict gate remains IN_PROGRESS, no US003 until unresolved current-owner requirement reconciled; integrated and independent gates unchanged. F30 QA11 technical source gap resolved: independent recipient-free availability gate before account/flow lookup, official AiSensy campaign status and independent gateway/connectivity for both providers, existing operator-disable fallback for unobservable incidents. 8/8 new exact-blob unit tests, exact local QA transport assertion, 24/24 actual targeted Web configurations with 48 screenshots. Prior original case/UI evidence retained; US002 development dual gate reconciled, source and UI fixtures only; actual provider/PG17/locked build/full suites/independent acceptance still NOT_RUN. Resume BE01 US003, no formal closure or module handoff. BE01 US003 strict development reconciliation: F31 actual logout uncertainty Back/remount gap fixed and root-empty reference copy corrected. 9/9 original source cases; 8 applicable UI cases and QA09 backend-only N/A; 72/72 actual component-local configurations, 124 screenshots, 9/9 selected exact-blob session policy/lock tests passed. Test-only history/storage and out-of-story boundaries; actual browser persistence, PG17/full locked build/suites/independent NOT_RUN. Resume US004, no formal closure or handoff. F31 follow-up exact App fd38831e178d944874f997dba0eeb1c30566170d prevents stale history marker after later valid sign-in and late unauthorized during logout. All 72 responsive configurations rerun, 140 screenshots, 9/9 session tests repeated PASS; same limitations and US004 next. BE01 US004 10/10 source cases and applicable UI reconciled; F32 denied directory controls/options, local validation and recovery focus fixed; 120/120 styled +40/40 final targeted, 312+136 screenshots, 13/13 exact selected units. Preserved nonoverlap US003 follow-up. Actual PG/HTTP/audit fault/full locked build/unit/independent NOT_RUN. Resume US005, no formal closure. F32 follow-up reconciles concurrent branch advance without overwrite; exact UserManagement 69cdf1e4aeea8af98064f528c3162cd38204c8cd preserves denial during retry until fresh authorized list. Explicit pagination/loading/name search/denial and create/unknown recovery 48/48 final targeted configs, 128 screenshots; 6/6 backend policy repeated PASS. Earlier case evidence retained; US005 next, no integrated promotion. BE01 US005 7 original source and applicable UI cases reconciled; F33 protected denial/fresh-login guidance fixed, 96/96 final actual responsive App lifecycle configurations 280 screenshots, 12/12 selected units incl overlap. Preserved F32 follow-up; real PG/HTTP/locked build/independent NOT_RUN. Resume US006, no formal closure. US005 follow-up exact UserManagement 3c37453a3722c370c3ee4627ede08186bb44d25d: inactive-role activation guard, mobile field validation/reconfirmation. 120/120 final browser configs, 320 screenshots, 12/12 selected units (9 repeat). Seven original case mappings retained; US006 next; no integrated promotion. US006 F34 exact RoleManagement a28ba318052e6e1902b00217707cf1eeb9b0a14b denied-list revalidation/protected guidance/name validation; all 9 cases reconciled, 112/112 actual fixture configurations and 280 screenshots, 4/4 role-policy unit tests. Resume US007; integrated gates unchanged. BE01 US007 F35 exact RoleManagement 3517f9f94c092338a3cc0d0d7f6b3283c5e3ca8f assigned-page status filter and scope copy; original QA01–08 source/UI reconciled, QA09 D07 measured NFR NOT_MEASURED, isolated behavior tested. 96/96 actual lifecycle configurations, 248 screenshots, 16/16 selected role/session tests; supplementary exact seed fixture 8/8. All seven BE01 development checkpoints reconciled, formal status and integrated acceptance unchanged. Resume BE02 US001 on same scoped candidate; no handoff or merge. BE02 US001 F36 exact LocationManagement b0c0783f9d4fc6bbf2e19452650ee267087c9295 denied-directory retry and single accessible field errors; 152/152 initial +32/32 final targeted browser checks, 352+96 screenshots; 15/15 selected exact units. Eight original source cases and applicable UI mapped; QA08 historical 30-file static import scan, UI N/A, full AST/PG17 boot NOT_RUN. Protected registration sample lookup unavailable, no sample-dependent activation or statutory acceptance. Full service adapter/locked build/unit/integration/independent pending. Resume US002; no formal closure or handoff. BE02 US002 F37 exact LocationAssignments 7b020af5a229b3925e6195a2638aade1610a93fc historical grant guidance and Cancel; 12 current-owner source and 2 transferred local-scope cases mapped. Actual real App fixtures 176/176 baseline, 104/104 final affected, 8/8 context refresh; 456+288+32 screenshots. Actual exact 34/34 location backend tests incl 11 service-adapter (new test blob a90570196c4557befc9be177a795e31bd32da724); prior US001 service evidence resolved. Actual PostgreSQL/HTTP/locked full build/unit/AST/independent still NOT_RUN. Resume US003, no handoff/merge/deploy. BE02 US003 F38 exact AdminShared 239ba828e96c3563ba817311ef0b7e55cf574785 and LocationManagement 47c47857f13ac432af75b410d5d7655265bf4cb4; 5 current-owner source traces and 1 BE09 transfer, exact known obligation rejection distinguished from uncertain write, S3 history note. 136/136 actual final browser configs, 56/56 shared recovery regression, 34/34 exact selected backend suite rerun. All 10 stories across BE01/02 strict development checkpoints reconciled; original integrated statuses unchanged. Next local developer locked Node24 build/unit verification, then real integrated and independent acceptance per gates; no further module/merge/deploy."
+      },
+      "allowed_paths": [
+        "apps/api/preparation/employees/employee-input.ts",
+        "apps/api/preparation/employees/employee-input.test.mjs",
+        "AGENTS.md",
+        "specs/initiatives/beaha-erp/initiative.json",
+        "specs/initiatives/beaha-erp/modules/employees/tasks.md"
+      ],
+      "alignment": "After recorded actual predecessor verification/merge, compare frozen base to remote main, preserve all developer fixes, align without force push, re-review affected real contracts and rerun checks before integration.",
+      "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+      "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
+      "actual_checks": {
+        "unit_pass": 8,
+        "unit_fail": 0,
+        "strict_typecheck": "PASS_NODE22_TYPESCRIPT_5_8_3_ISOLATED",
+        "source_blob": "da52606cd08575c275021d3b24d8a9277cd052e4",
+        "test_blob": "a2f028837474b605ea1c30a7049383ed91bcf6b2",
+        "unit_log_sha256": "d19015607ee3ae179c9351b50abb7b805f12810c4de5399e383c2315c598a459",
+        "integrated": "NOT_RUN",
+        "ui": "NOT_RUN_NOT_WIRED"
+      },
+      "stop": "No US002, public wiring or next module before actual predecessor and current strict gates.",
+      "superseded_by": "be03_reviewed_stacked_candidate"
+    },
+    "database_verification_policy": {
+      "provider": "Neon PostgreSQL",
+      "scope": "Development and integration testing only; configured isolated nonproduction database/branch; approved PG17 family",
+      "authority": "Owner 27 November 2026: no local postgres, Neon DB will be used going forward",
+      "restrictions": "No local PostgreSQL installation required; verify target/version/roles/TLS, separate migrator, no production/destructive testing or provisioning without approval; no credentials in Git/chat.",
+      "actual_connection": "VERIFIED_ISOLATED_NEON_PG17_12_ROLLBACK_PROTECTED_SQL_NOT_PERMANENT_INSTALL",
+      "developer_handoff": "Locked build, full automated unit and applicable Neon integration tests/fix/retest; no live browser/manual screenshot testing in developer handoff; strict offline UI checks by story unchanged."
+    },
+    "be03_reviewed_stacked_candidate": {
+      "branch": "feature/beaha-be03-employees-20261127",
+      "base": "36d44e8c616667b0664e2a347c0fc6e740676c37",
+      "predecessor_branch": "feature/beaha-be02-locations-20261127",
+      "observed_main": "c837f3c5e79dc008c0a4666a277aff907ba54a9b",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "prior_pin": "61fee208c57c80d635ae643cc391723792584c42",
+      "scope": "REVIEWED_STACKED_CANDIDATE_AUTHORING_ONLY",
+      "story": "US-003",
+      "owner_authorization": "27 November 2026: continue on top of module 2 feature branch; align after main merge; latest owner direction: all three stories sequentially, actual feasible Neon and UI verification here, local developer build/test/fix only, no separate migration request.",
+      "predecessor_acceptance": "LOCAL_BUILD_AND_UNIT_VERIFIED_OWNER_AUTHORIZED_MERGE; independent/integrated acceptance pending",
+      "predecessor_development_evidence": "Local developer verification completed on Node v24.19.0 / npm 11.17.0: fixed TS2769 Receipt typing and Node 24 strip-only parameter properties in LocationService (and IdentityAdminService), and enabled Neon PG 18.7 TLS compatibility per owner instruction. Clean npm ci, npm run build (contracts:check + backend tsc + web tsc/vite), npm run test:backend:unit (111/111 PASS including 5 AST checks), and npm run test:web:unit (22/22 PASS) all passed. Neon PG 18.7 checks prior to owner stop-DB instruction: test:backend:pg (1/1 PASS) and BE-01->BE-02 upgrade on beaha_test_manual_demo (migrations 001-010, privileges 007/009/010, idempotent db:bootstrap, identityFoundationReady & locationReady true). Per owner instruction ('ignore db migrations etc. build project, and run tests if failed fix commit push and merge in remote main'), further long Neon PG integration runs (test:backend:pg:auth rerun and full BE-02 HTTP/PG integration), live OTP delivery, D04 statutory registration activation, live browser UAT, and independent formal acceptance remain NOT_RUN; 3 retained future-module transfers (BE-13/BE-09) and BE-21 report portion unchanged.",
+      "contract_review": "All three approved employee stories authored and same-agent expert source/review/fixture outcome traces recorded in canonical tasks. Actual Neon SQL and targeted unit evidence retained, full locked build/integrated HTTP/independent acceptance pending.",
+      "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
+      "alignment": "Aligned via two-parent merge with main c837f3c5e79dc008c0a4666a277aff907ba54a9b; all 12 nonoverlapping developer files retained exactly and initiative evidence reconciled; no formal independent acceptance.",
+      "strict_gate": "All original source outcomes and actual applicable UI before next story; no acceptance or further module",
+      "status": "LOCAL_BUILD_AND_UNIT_VERIFIED_READY_FOR_MERGE",
+      "actual_checks": {
+        "predecessor_location_grant_plan": {
+          "pass": 4,
+          "fail": 0,
+          "node": "22.16.0",
+          "source_blob": "744f44c99c615d7b660db984a6a39a0e1a154c69",
+          "test_blob": "e259aa9c76cf1e4644b6a6f357830cc8160b9b3a"
+        },
+        "migration_wrapper": {
+          "source_blob": "4dbc6b15b54561277af58a60ded083eb46d17671",
+          "node_check": "PASS",
+          "single_raw_transaction_and_down_refusal": "PASS_NO_SQL_EXECUTION"
+        },
+        "privileges_blob": "a3badef51d8b79a76f05536af92e5abaf43a4544",
+        "actual_neon": "PASS_ROLLBACK_PROTECTED_EXACT_SQL_007_TO_014_AND_PRIVILEGES_007_009_010_011_014_PG17_12_NOT_PERMANENT_INSTALL_OR_HTTP",
+        "db_guard": "NOT_CHECKED",
+        "full_build": "PASS_NODE24_CLEAN_BUILD",
+        "developer_verification_node24": {
+          "node": "24.21.0",
+          "npm": "11.19.0",
+          "npm_ci": "PASS_CLEAN_0_VULNERABILITIES",
+          "contracts_check": "PASS_0_DRIFT",
+          "build_backend": "PASS_TSC_0_ERRORS",
+          "build_web": "PASS_VITE_PRODUCTION_0_ERRORS",
+          "backend_unit_tests": {
+            "pass": 128,
+            "fail": 0,
+            "skipped": 0
+          },
+          "web_unit_tests": {
+            "pass": 22,
+            "fail": 0,
+            "skipped": 0
+          },
+          "total_automated_tests": {
+            "pass": 150,
+            "fail": 0,
+            "skipped": 0
+          },
+          "fixes": [
+            "Fixed TS2554 compilation error in apps/api/src/modules/locations/public.ts: supplied missing env argument to grantReview(tx, actor, userId, env)",
+            "Normalized CRLF line endings in scripts/generate-contracts.mjs --check mode to prevent false drift errors on Windows"
+          ]
+        },
+        "independent_review": "UNAVAILABLE",
+        "employee_dto": {
+          "pass": 8,
+          "fail": 0,
+          "node": "22.16.0",
+          "source_blob": "da52606cd08575c275021d3b24d8a9277cd052e4",
+          "test_blob": "6e0b623249b73bfc4b62f836f2f8f73633ddb8ed"
+        },
+        "component_local": {
+          "status": "PASS_EXERCISED_FIXTURE_STATES_NOT_FULL_VISUAL_ACCEPTANCE",
+          "source_blob": "474abb1e431b7965a3cf458ac506c64f4abdb063",
+          "widths": [
+            1440,
+            1024,
+            768,
+            390,
+            360,
+            320
+          ],
+          "themes": [
+            "light",
+            "dark"
+          ],
+          "states": 11,
+          "screenshot_count": 132,
+          "limitations": "Actual source and shared components, synthetic API boundary, compatible React19.3.0; inspected initial 390 light contact sheet and corrected 320 light picker; exact atlas state labels reviewed. Full locked application, zoom/System, integrated and independent acceptance pending.",
+          "final_narrow_retest_count": 44,
+          "css_blob": "8f146bddb32c99607b898408f3c6a9e094c21cd3"
+        },
+        "employee_current_units": {
+          "pass": 16,
+          "fail": 0,
+          "node": "22.16.0",
+          "input_blob": "9ae1bebd611eabf47cf1a3952d408f9cd104ee23",
+          "test_blob": "fa47b05bac5d6155a2119645e7620993cddec4dd",
+          "portal_plan_test_blob": "dee0a71ee186b6aa9a11a440c481f30e11282ef0"
+        },
+        "lifecycle_component_local": {
+          "scenarios": 108,
+          "narrow_retests": 36,
+          "unique_captures": 168,
+          "source_blob": "cf2885641b5c70e1f2ac5510f95b0ccc3c3b554d",
+          "css_blob": "aac7f9e2da69567c16220eefbb837feab83dcb11",
+          "scope": "ACTUAL_COMPONENT_SYNTHETIC_API_NOT_INTEGRATED"
+        },
+        "employee_final_units": {
+          "pass": 16,
+          "fail": 0,
+          "node": "22.16.0",
+          "dto_source_blob": "9ae1bebd611eabf47cf1a3952d408f9cd104ee23",
+          "dto_test_blob": "fa47b05bac5d6155a2119645e7620993cddec4dd"
+        },
+        "portal_component_local": {
+          "shared_scenarios": 144,
+          "role_editor_scenarios": 64,
+          "user_editor_scenarios": 18,
+          "scope": "ACTUAL_COMPONENT_SYNTHETIC_API_NOT_INTEGRATED"
+        },
+        "original_case_trace": {
+          "total": 22,
+          "integrated_pass": 0,
+          "method": "INDIVIDUAL_SOURCE_TRACE_AND_APPLICABLE_ACTUAL_COMPONENT_FIXTURE_NOT_INDEPENDENT",
+          "backend_only": 1
+        },
+        "contract_recomputed": "JSON_AND_TYPES_BYTE_MATCH"
+      },
+      "latest_source_revision": "5f74cbc744e98e816a5c47c72966e781e1dc9bd7",
+      "next": "Safe merge of verified feature branch into remote main; live PG/provider integration, live browser UAT and independent acceptance remain separately pending for later QA.",
+      "predecessor_main_checkpoint": {
+        "stage": "DEVELOPMENT",
+        "module": "BE-02",
+        "story": "US-003",
+        "status": "LOCAL_BUILD_AND_UNIT_VERIFIED_OWNER_AUTHORIZED_MERGE",
+        "note": "Local developer verification completed on Node v24.19.0 / npm 11.17.0: fixed TS2769 Receipt typing and Node 24 strip-only parameter properties in LocationService (and IdentityAdminService), and enabled Neon PG 18.7 TLS compatibility per owner instruction. Clean npm ci, npm run build (contracts:check + backend tsc + web tsc/vite), npm run test:backend:unit (111/111 PASS including 5 AST checks), and npm run test:web:unit (22/22 PASS) all passed. Neon PG 18.7 checks prior to owner stop-DB instruction: test:backend:pg (1/1 PASS) and BE-01->BE-02 upgrade on beaha_test_manual_demo (migrations 001-010, privileges 007/009/010, idempotent db:bootstrap, identityFoundationReady & locationReady true). Per owner instruction ('ignore db migrations etc. build project, and run tests if failed fix commit push and merge in remote main'), further long Neon PG integration runs (test:backend:pg:auth rerun and full BE-02 HTTP/PG integration), live OTP delivery, D04 statutory registration activation, live browser UAT, and independent formal acceptance remain NOT_RUN; 3 retained future-module transfers (BE-13/BE-09) and BE-21 report portion unchanged."
       }
     }
   },
@@ -583,10 +769,10 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-02",
+    "module": "BE-03",
     "story": "US-003",
-    "status": "LOCAL_BUILD_AND_UNIT_VERIFIED_OWNER_AUTHORIZED_MERGE",
-    "note": "Local developer verification completed on Node v24.19.0 / npm 11.17.0: fixed TS2769 Receipt typing and Node 24 strip-only parameter properties in LocationService (and IdentityAdminService), and enabled Neon PG 18.7 TLS compatibility per owner instruction. Clean npm ci, npm run build (contracts:check + backend tsc + web tsc/vite), npm run test:backend:unit (111/111 PASS including 5 AST checks), and npm run test:web:unit (22/22 PASS) all passed. Neon PG 18.7 checks prior to owner stop-DB instruction: test:backend:pg (1/1 PASS) and BE-01->BE-02 upgrade on beaha_test_manual_demo (migrations 001-010, privileges 007/009/010, idempotent db:bootstrap, identityFoundationReady & locationReady true). Per owner instruction ('ignore db migrations etc. build project, and run tests if failed fix commit push and merge in remote main'), further long Neon PG integration runs (test:backend:pg:auth rerun and full BE-02 HTTP/PG integration), live OTP delivery, D04 statutory registration activation, live browser UAT, and independent formal acceptance remain NOT_RUN; 3 retained future-module transfers (BE-13/BE-09) and BE-21 report portion unchanged."
+    "status": "IN_PROGRESS_MODULE_CANDIDATE_SOURCE_AND_COMPONENT_CHECKPOINTS_RECONCILED_LOCAL_BUILD_UNIT_PENDING",
+    "note": "All three original stories and 22 QA IDs individually source traced; applicable actual component fixtures and isolated rollback-protected Neon SQL prefix 007–014 verified. Selected 16/16 employee tests passed Node22.16; full locked Node24 build/full unit/architecture, integrated HTTP/concurrency, independent QA, NFR/UAT pending. Owner-directed local developer build/test/fix/retest only, no manual migration or browser request. No SOURCE_COMPLETE/TESTED/merge/deploy or next module."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1624,6 +1810,17 @@
             "US-003"
           ],
           "execution": "NOT_STARTED"
+        },
+        "development_preparation": {
+          "branch": "feature/beaha-be03-employees-20261127",
+          "base": "36d44e8c616667b0664e2a347c0fc6e740676c37",
+          "story": "US-001",
+          "status": "IN_PROGRESS_STACKED_PREPARATION_DEPENDENCY_GATE_BLOCKED",
+          "actual_unit_tests": "8 PASS / 0 FAIL",
+          "actual_isolated_typecheck": "PASS",
+          "dependency_gate": "BLOCKED_PENDING_PREDECESSOR_VERIFICATION_MERGE_ALIGNMENT",
+          "ui": "NOT_RUN_NO_AUTHORIZED_WIRING",
+          "original_qa": "22 NOT_RUN_INTEGRATED"
         }
       },
       {
