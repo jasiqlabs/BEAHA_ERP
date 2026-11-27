@@ -32,6 +32,7 @@ function draft(v:unknown):ProductTaxDraftView{
  if(x.basis!==null&&x.basis!=='INCLUSIVE'&&x.basis!=='EXCLUSIVE')return bad();
  const d={classification:x.classification,effectiveFrom:date(x.effectiveFrom),effectiveTo:date(x.effectiveTo),rateBps:bps(x.rateBps),cgstBps:bps(x.cgstBps),sgstBps:bps(x.sgstBps),igstBps:bps(x.igstBps),basis:x.basis,revision:rev(x.revision)} as ProductTaxDraftView;
  if(d.effectiveTo&&(!d.effectiveFrom||d.effectiveTo<=d.effectiveFrom)||d.classification!=='GST'&&[d.rateBps,d.cgstBps,d.sgstBps,d.igstBps,d.basis].some(x=>x!==null))return bad();
+ if(d.rateBps!==null&&((d.cgstBps!==null&&d.sgstBps!==null&&d.cgstBps+d.sgstBps!==d.rateBps)||(d.igstBps!==null&&d.igstBps!==d.rateBps)))return bad();
  return d;
 }
 function tax(v:unknown):ProductTaxView{const x=record(v);if(x.activationAvailable!==false)return bad();return {...summary(x),draft:x.draft===null?null:draft(x.draft),activationAvailable:false,allowedActions:array(x.allowedActions,string)};}

@@ -189,3 +189,6 @@ Implemented actual separate SKU selling price and purchase-cost forms using acce
 
 ### US-002 tax Web checkpoint
 Added actual tax class directory, detail, create/edit inactive draft, exact percentage inputs and conditional GST fields, explicit verification-required message; separate menu only with tax view. No editable activation before D04 evidence; no live posting. Source, transport, visual and original QA checks remain pending.
+
+### US-002 review and transport evidence — 27 November 2026
+Reconciled concurrent branch advancement to d37194b38cc0e3939770cdfce05e87f51dbe4966 instead of overwriting its actual tax screens. Actual isolated Node22.16 backend policy/readiness rerun 10/10 PASS. Added 7 Web transport tests; local exact corrected pricing-api blob c718112f1e6f87d051b28d8c75981e5e46024a72 and test blob 8fab62ff3d50a8e908896d882d6917278fefc043, exact product-api/admin-api/shared API dependencies matched. Command node --experimental-strip-types --test apps/web/test/pricing-api.test.mjs: 7/7 PASS. Review fix rejects inconsistent GST component responses; tax draft shows unavailable strategy/legal/evidence and immutable draft revision. No live API/DB, independent, locked compilation or page visual result inferred. US002 remains IN_PROGRESS; QA08 catalog page requires receiving story UI evidence. No main write or deployment.
