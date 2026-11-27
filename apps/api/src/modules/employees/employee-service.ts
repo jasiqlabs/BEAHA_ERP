@@ -17,10 +17,10 @@ function branchIds(x:unknown):string[]{
  if(typeof x!=='string'||!x||x.length>1850)throw invalid('branchIds','Select permitted branches.');
  const ids=x.split(',').map(x=>id(x,'branchIds'));if(ids.length>50||new Set(ids).size!==ids.length)throw invalid('branchIds','Select up to 50 different branches.');return ids.sort();
 }
-function base(tx:Tx,a:AuthorizedIdentity,search='',full=false){
+function base(tx:Tx,a:AuthorizedIdentity,search=''){
  const scopes=employeeBranches(tx,a,E.view);
  const users=tx('employees_profile').whereIn('branch_id',employeeBranches(tx,a,E.view).clearSelect().select('l.id')).select('user_id');
- const identities=employeeIdentityProjection(tx,a,E.view,users,search,false,full);
+ const identities=employeeIdentityProjection(tx,a,E.view,users,search);
  return tx('employees_profile as p').join(scopes.as('b'),'b.id','p.branch_id').join(identities.as('u'),'u.user_id','p.user_id')
  .leftJoin(employeeCurrentGrants(tx,a,E.view).as('g'),function(){this.on('g.user_id','=','p.user_id').andOn('g.location_id','=','p.branch_id');})
  .select('p.id','p.user_id','p.branch_id','p.active','p.version','u.name','u.name_key','u.mobile_display','u.role_name','u.account_active','u.role_active','u.portal_granted','b.name as branch_name','b.active as branch_active',tx.raw('g.user_id IS NOT NULL AS grant_current'));
@@ -70,7 +70,7 @@ export class EmployeeService{
  }
  async detail(req:Request,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{actions:[E.view],interactive:true},async(tx,a)=>{
-   const row=await base(tx,a,'',true).where('p.id',target).first() as Projection|undefined;
+   const row=await base(tx,a).where('p.id',target).first() as Projection|undefined;
    if(!row)throw absent();return view(row,a,true);
   });
  }
