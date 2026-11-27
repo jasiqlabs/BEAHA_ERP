@@ -1,6 +1,5 @@
 import type {AuthorizedIdentity} from './auth-service.ts';
 import type {Tx} from './identity-admin-common.ts';
-import {id,invalid,objectFields,version} from './identity-admin-policy.ts';
 
 export const PORTAL='employees.portal.access';
 export type PortalBinding={userId:string;branchId:string;expectedScopeRevision:string;expectedProfileVersion?:string};
@@ -14,15 +13,3 @@ export type PortalHook={
  bindInitial(tx:Tx,actor:AuthorizedIdentity,target:PortalTarget,branchId:string,requestKey:string):Promise<void>;
  revoke(tx:Tx,actor:AuthorizedIdentity,targets:readonly PortalTarget[],requestKey:string):Promise<void>;
 };
-export function parsePortalBindings(value:unknown):PortalBinding[]{
- if(!Array.isArray(value)||value.length>1000)throw invalid('employeePortalBindings','Review the affected employees before granting access.');
- const result=value.map(v=>{const x=objectFields(v,['userId','branchId','expectedScopeRevision'],['expectedProfileVersion']);
-  return {userId:id(x.userId,'userId'),branchId:id(x.branchId,'branchId'),expectedScopeRevision:x.expectedScopeRevision==='0'?'0':version(x.expectedScopeRevision,'expectedScopeRevision'),...(Object.hasOwn(x,'expectedProfileVersion')?{expectedProfileVersion:version(x.expectedProfileVersion,'expectedProfileVersion')}:{})};
- });
- if(new Set(result.map(x=>x.userId)).size!==result.length)throw invalid('employeePortalBindings','Select one branch for each affected employee.');
- return result.sort((a,b)=>a.userId.localeCompare(b.userId));
-}
-export function portalFields(x:Record<string,unknown>,initial=false){
- if(initial)return Object.hasOwn(x,'employeePortalInitialBranchId')?{employeePortalInitialBranchId:id(x.employeePortalInitialBranchId,'employeePortalInitialBranchId')}:{};
- return Object.hasOwn(x,'employeePortalBindings')?{employeePortalBindings:parsePortalBindings(x.employeePortalBindings)}:{};
-}
