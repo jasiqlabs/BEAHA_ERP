@@ -19,7 +19,7 @@ Common loading vs empty/no result, validation, forbidden, session expired, confl
 Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
 
 ## Draft visual assets — source inventory (not acceptance)
-- `uiux-assets/responsive-draft.svg` — SHA-256 `572817495841c85c4d6bdb60bee8d96dac1a1249713335d2fb1acccd0012e1a4`; 6 targets, 18 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+- `uiux-assets/responsive-draft.svg` — SHA-256 `859ae923fa62e733b09b5d763223fcf63ab7fbb618c0d31dd3ed6f52fbd565dd`; 6 targets, 18 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
 
 | Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
 |---|---:|---|---:|
@@ -31,3 +31,7 @@ Static responsive draft atlas authored; actual rendered inspection and reference
 | Unavailable or excessive quantity | 6 | 24 / 1488 / 2280 | 5396 |
 
 All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.
+
+
+## Responsive reference correction — 27 November 2026
+Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 572817495841c85c4d6bdb60bee8d96dac1a1249713335d2fb1acccd0012e1a4; current draft 859ae923fa62e733b09b5d763223fcf63ab7fbb618c0d31dd3ed6f52fbd565dd. Replaced 6 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 0 repeated mobile sticky primary button(s) to 46px nominal height. Same exact template defect confirmed by rendered BE-02 branch directory before/after. This module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
