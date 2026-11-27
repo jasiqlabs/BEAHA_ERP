@@ -3,6 +3,7 @@ import type {ReactNode} from 'react';
 import {RequestFault} from '../../shared/api.ts';
 import {identityApi} from './admin-api.ts';
 import './admin.css';
+import {LoadingState,LoadingLabel} from '../../shared/Loading.tsx';
 
 export type Notice={message:string;field?:string;code?:string;status?:number};
 export function notice(e:unknown):Notice{
@@ -10,7 +11,7 @@ export function notice(e:unknown):Notice{
  return {message:'We could not confirm this action. Check your connection and try again.',status:0};
 }
 export function Alert({value}:{value:Notice|null}){return value?<div className="admin-alert" role="alert">{value.message}</div>:null;}
-export function Busy(){return <div className="workspace-card" role="status">Loading… Please wait.</div>;}
+export function Busy({message}:{message?:string}={}){return <LoadingState className="workspace-card" message={message}/>;}
 export function Footer({children}:{children:ReactNode}){return <footer className="workspace-footer admin-footer">{children}</footer>;}
 export function Title({title,subtitle,back}:{title:string;subtitle?:string;back?:()=>void}){return <><div className="admin-title-row"><h1>{title}</h1>{back&&<button className="text-button" onClick={back}>Back</button>}</div>{subtitle&&<p className="workspace-subtitle">{subtitle}</p>}</>;}
 export function Pager({previous,next,onPrevious,onNext,busy,count}:{previous:boolean;next:boolean;onPrevious:()=>void;onNext:()=>void;busy:boolean;count:number}){return <div className="admin-pager"><span>{count} current results</span><div><button className="text-button" disabled={!previous||busy} onClick={onPrevious}>Previous</button><button className="text-button" disabled={!next||busy} onClick={onNext}>Next</button></div></div>;}
@@ -21,7 +22,7 @@ export function History({load,onUnauthorized}:{onUnauthorized?:()=>void;load:(cu
  const seq=useRef(0);
  async function fetchPage(cursor:string|null,append=false){const id=++seq.current;setPending(true);setError(null);try{const p=await load(cursor);if(id!==seq.current)return;setRows(old=>append?[...old,...p.items]:p.items);setNext(p.nextCursor);}catch(e){if(id===seq.current){const n=notice(e);setError(n);if(n.status===401||n.status===403||n.status===404){setRows([]);setNext(null);if(n.status===401)onUnauthorized?.();}}}finally{if(id===seq.current)setPending(false);}}
  useEffect(()=>{void fetchPage(null);return()=>{seq.current++;};},[load]);
- return <section className="workspace-card admin-history"><h2>History</h2><Alert value={error}/>{pending&&!rows.length?<p role="status">Loading history…</p>:!rows.length&&!error?<p>No history available.</p>:rows.map((row,i)=><article key={i}><strong>{row.actionLabel}</strong><p>{row.actorDisplay} · <time dateTime={row.at}>{new Date(row.at).toLocaleString('en-IN')}</time></p><p>{row.summary}</p></article>)}{error&&<button className="text-button" onClick={()=>void fetchPage(null)}>Refresh history</button>}{next&&<button className="text-button" disabled={pending} onClick={()=>void fetchPage(next,true)}>Load more</button>}</section>;
+ return <section className="workspace-card admin-history"><h2>History</h2><Alert value={error}/>{pending&&!rows.length?<LoadingState message="Loading history…"/>:!rows.length&&!error?<p>No history available.</p>:rows.map((row,i)=><article key={i}><strong>{row.actionLabel}</strong><p>{row.actorDisplay} · <time dateTime={row.at}>{new Date(row.at).toLocaleString('en-IN')}</time></p><p>{row.summary}</p></article>)}{error&&<button className="text-button" onClick={()=>void fetchPage(null)}>Refresh history</button>}{next&&<button className="text-button" disabled={pending} onClick={()=>void fetchPage(next,true)}><LoadingLabel active={pending}>Load more</LoadingLabel></button>}</section>;
 }
 export type LogicalResult={resultRef:string};
 type Pending={actor:string;action:string;payload:object&{requestKey:string}};
@@ -58,5 +59,5 @@ export function UnknownActions({mutation}:{mutation:{state:string;check:()=>void
  const heading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{if(mutation.state==='unknown'){heading.current?.focus({preventScroll:true});heading.current?.parentElement?.scrollIntoView({block:'center'});}},[mutation.state]);
  if(mutation.state!=='unknown'&&mutation.state!=='checking')return null;
- return <section className="workspace-card admin-unknown"><h2 ref={heading} tabIndex={-1}>Change not confirmed</h2><p>Check its status before trying again. Retrying uses the same request, not a new change.</p><div className="admin-actions"><button className="primary-button" disabled={mutation.state==='checking'} onClick={mutation.check}>Check status</button><button className="secondary-button" disabled={mutation.state==='checking'} onClick={mutation.retry}>Retry same request</button></div></section>;
+ return <section className="workspace-card admin-unknown"><h2 ref={heading} tabIndex={-1}>Change not confirmed</h2><p>Check its status before trying again. Retrying uses the same request, not a new change.</p><div className="admin-actions"><button className="primary-button" disabled={mutation.state==='checking'} onClick={mutation.check}><LoadingLabel active={mutation.state==='checking'}>{mutation.state==='checking'?'Checking…':'Check status'}</LoadingLabel></button><button className="secondary-button" disabled={mutation.state==='checking'} onClick={mutation.retry}>Retry same request</button></div></section>;
 }
