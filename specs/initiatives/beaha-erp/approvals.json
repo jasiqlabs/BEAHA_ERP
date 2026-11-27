@@ -605,6 +605,52 @@
         "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947"
       },
       "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947"
+    },
+    "uiux/employees": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/employees/uiux.md",
+      "sha256": "4414298772926047afa6b7b045cf38b9b30a1636d3e63c48eb84297f5dd0f9c7",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246",
+      "approved_at": "2026-11-27T01:54:11Z",
+      "note": "18 design states, 108 rendered panels, 22 QA, 63 UI case/client pairs; actual prerequisites and runtime remain separate.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "4414298772926047afa6b7b045cf38b9b30a1636d3e63c48eb84297f5dd0f9c7",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246"
+      }
+    },
+    "planning/employees": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/employees/module.md",
+      "sha256": "05bb85e90c879e3a0ea78cd3ac9039fa2dbdde1acb551965c3ea67eae2789a1d",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246",
+      "approved_at": "2026-11-27T01:54:11Z",
+      "note": "18 design states, 108 rendered panels, 22 QA, 63 UI case/client pairs; actual prerequisites and runtime remain separate.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "05bb85e90c879e3a0ea78cd3ac9039fa2dbdde1acb551965c3ea67eae2789a1d",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246",
+        "task_definitions_sha256": "c9793cf9d52ba80b346acd7ac4300f20a4cfd90ff8aa28853b03e4bb6ccc9d97"
+      },
+      "task_definitions_sha256": "c9793cf9d52ba80b346acd7ac4300f20a4cfd90ff8aa28853b03e4bb6ccc9d97"
     }
   }
 }
