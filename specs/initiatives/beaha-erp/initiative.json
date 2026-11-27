@@ -450,12 +450,12 @@
         },
         "current_story_candidate": {
           "story": "US-002",
-          "stage": "BACKEND_TEST_EXPANSION",
-          "reviewed_base": "8d2673a5b23ff47dcba91950c7c121858ce0f699",
+          "stage": "FRONTEND_CANDIDATE",
+          "reviewed_base": "af34d31ff52aa6526236b87d30aec3269798816a",
           "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
           "risk": "HIGH/CRITICAL auth and database",
           "qa_ids": "US-002-QA01–14",
-          "next": "Run current exact unit/transport fixture tests; complete source review and actual UI component checks before next story.",
+          "next": "Render actual React AuthScreen at approved desktop/tablet/mobile widths and both themes, inspect interactions, fix defects and record original QA source trace. Actual app service PG integration test authored, not run.",
           "neon": {
             "project": "fragrant-block-39656800",
             "branch": "br-shy-union-bibxgwiy",
@@ -496,7 +496,12 @@
             "apps/api/src/modules/identity/auth-retention.ts",
             "apps/api/src/platform/http-schema.ts",
             "packages/contracts/openapi.json",
-            "packages/contracts/src/index.ts"
+            "packages/contracts/src/index.ts",
+            "apps/web/src/modules/identity/auth-api.ts",
+            "apps/web/src/modules/identity/AuthScreen.tsx",
+            "apps/web/src/modules/identity/auth.css",
+            "apps/web/src/app/App.tsx",
+            "apps/api/test/auth-service.pg.test.mjs"
           ],
           "provider_docs": [
             "https://wiki.aisensy.com/en/articles/11501833-how-to-create-and-automate-the-authentication-whatsapp-template-messages",
@@ -515,16 +520,23 @@
             "Bound MSG91 references/tokens to documented ASCII-like identifier shape; invalid IPv6 zone rejected safely. Added real adapter execution with intercepted fetch fixtures (not live provider)."
           ],
           "unit_test": {
-            "runtime": "Node22.16.0 --experimental-strip-types; not full build",
-            "command": "node --experimental-strip-types --test apps/api/test/otp-policy.test.mjs",
-            "result": "9/9 PASS; exact Git blob matches",
+            "runtime": "Node22.16.0 --experimental-strip-types; not approved full build",
+            "command": "node --experimental-strip-types --test apps/api/test/otp-policy.test.mjs apps/api/test/otp-provider.test.mjs",
+            "result": "16/16 PASS (9 policy + 7 intercepted transport); no live provider",
             "blobs": [
-              "beb3e0c0ad8c49dedd81cb84ff694057484f6457",
-              "e7f519cb6216ced79d2bc54fd6c4d637c000fb04",
+              "53851852313fcef86d5284df46b79da0a5b05fa9",
+              "a3c521c1ec622a469c2b8a1475e58b1bc982fbf0",
               "fbff7ae56489b87abe3b4c399a068e5c3d551a63",
+              "af1aeaa34e88432e24ee39d6a43f8d0ba36d0139",
               "57418adbbf793f7b362c3ebffd96b8c8c1f71642"
             ]
-          }
+          },
+          "contract_check": "Actual authenticated source schema and generated JSON/types byte-equivalent by deterministic generator algorithm; Node generator execution and full build NOT_RUN.",
+          "ui_reference_blobs": [
+            "ee72f45e046a37280bb142085d97390abdb73da3",
+            "1cbfd279c1ec58f7432c1e6e627db525eab09b85",
+            "97dcc1d2e08dec2153a9ca71f407b4a1a37b2524"
+          ]
         }
       },
       {

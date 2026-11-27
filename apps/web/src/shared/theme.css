@@ -1,6 +1,6 @@
-:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182435;background:#F5F7FA;color-scheme:light;--nav:#12243A;--action:#1D4ED8;--canvas:#F5F7FA;--surface:#FFFFFF;--text:#182435;--secondary:#526278;--border:#D9E1EA;--on-action:#FFFFFF;--radius:8px}
-:root[data-theme="dark"]{color-scheme:dark;--canvas:#101827;--surface:#182436;--text:#E8EEF7;--secondary:#9CAEC4;--border:#40516A;--action:#75A7FF;--on-action:#101827;color:var(--text);background:var(--canvas)}
-@media(prefers-color-scheme:dark){:root[data-theme="system"]{color-scheme:dark;--canvas:#101827;--surface:#182436;--text:#E8EEF7;--secondary:#9CAEC4;--border:#40516A;--action:#75A7FF;--on-action:#101827;color:var(--text);background:var(--canvas)}}
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182435;background:#F5F7FA;color-scheme:light;--nav:#12243A;--action:#1D4ED8;--canvas:#F5F7FA;--surface:#FFFFFF;--text:#182435;--secondary:#526278;--border:#D9E1EA;--on-action:#FFFFFF;--radius:8px;--danger:#B42318}
+:root[data-theme="dark"]{color-scheme:dark;--canvas:#101827;--surface:#182436;--text:#E8EEF7;--secondary:#9CAEC4;--border:#40516A;--action:#75A7FF;--on-action:#101827;--danger:#FDA29B;color:var(--text);background:var(--canvas)}
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{color-scheme:dark;--canvas:#101827;--surface:#182436;--text:#E8EEF7;--secondary:#9CAEC4;--border:#40516A;--action:#75A7FF;--on-action:#101827;--danger:#FDA29B;color:var(--text);background:var(--canvas)}}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;min-width:0}
 button,input,select,textarea{font:inherit}

@@ -9,7 +9,8 @@
     "db:migrate": "node dist/bootstrap/migrate.js",
     "db:bootstrap": "node dist/bootstrap/provision-admin-cli.js",
     "test:unit": "node --test test/bootstrap-input.test.mjs test/provision-admin.test.mjs test/config.test.mjs test/foundation-readiness.test.mjs test/architecture-prefix.test.mjs test/http-foundation.test.mjs test/otp-policy.test.mjs test/otp-provider.test.mjs",
-    "test:pg": "node --test test/provision-admin.pg.test.mjs"
+    "test:pg": "node --test test/provision-admin.pg.test.mjs",
+    "test:pg:auth": "node --test test/auth-service.pg.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
