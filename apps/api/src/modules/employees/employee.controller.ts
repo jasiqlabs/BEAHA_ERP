@@ -17,6 +17,8 @@ export class EmployeeController{
  accounts(@Req() req:Request,@Query() q:unknown){return this.service.accounts(this.read(req),q);}
  @Get('operations/:key') @Header('Cache-Control','no-store')
  operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){return this.service.operation(this.read(req),key,q);}
+ @Get('portal') @Header('Cache-Control','no-store')
+ portal(@Req() req:Request){return this.service.portal(this.read(req));}
  @Get(':id') @Header('Cache-Control','no-store')
  detail(@Req() req:Request,@Param('id') id:string){return this.service.detail(this.read(req),id);}
  @Patch(':id') @HttpCode(200) @Header('Cache-Control','no-store')
