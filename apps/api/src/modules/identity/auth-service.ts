@@ -249,22 +249,30 @@ export class IdentityAuthService {
     if(!validToken(token))throw notSignedIn();
     const key=this.sessionKey(),d=sessionDigest(token);
     if(options.mutation&&!csrfMatches(key,token,options.csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
-    return txRetry(this.db,async tx=>{
+    const retryForTouch=Symbol('retry-session-touch');
+    const run=(forceWriteLock:boolean)=>txRetry(this.db,async tx=>{
       const g=await guard(tx,options.exclusive===true);
       const hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
       if(!hint)throw notSignedIn();
       const a=await actorFor(tx,{id:hint.user_id});
       if(!a)throw notSignedIn();
-      const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),now=await dbNow(tx);
-      if(!candidate||!sessionValid(candidate,a,now))throw notSignedIn();
-      const willTouch=shouldTouchSession(candidate,a,now,options.interactive===true||options.mutation===true);
-      const row=await (options.mutation===true||willTouch?tx<Session>('identity_sessions').where({token_digest:d}).forUpdate():tx<Session>('identity_sessions').where({token_digest:d}).forShare()).first();
+      const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),beforeLock=await dbNow(tx);
+      if(!candidate||!sessionValid(candidate,a,beforeLock))throw notSignedIn();
+      const active=options.interactive===true||options.mutation===true;
+      const writeLock=forceWriteLock||options.mutation===true||shouldTouchSession(candidate,a,beforeLock,active);
+      const query=tx<Session>('identity_sessions').where({token_digest:d});
+      const row=await (writeLock?query.forUpdate():query.forShare()).first();
+      const now=await dbNow(tx); // A lock wait must never extend an expired session.
       if(!row||!sessionValid(row,a,now))throw notSignedIn();
+      const touch=shouldTouchSession(row,a,now,active);
+      // Never upgrade a shared row lock in place: roll back before owner work and retry once.
+      if(touch&&!writeLock)throw retryForTouch;
       const actions=await actionsFor(tx,a);
       if(options.actions?.some(action=>!actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'You do not have permission to perform this action. Contact your administrator.'});
-      if(shouldTouchSession(row,a,now,options.interactive===true||options.mutation===true))await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
+      if(touch)await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
       return work(tx,{...a,actions,policyVersion:String(g.policy_version)});
     });
+    try{return await run(false);}catch(error){if(error!==retryForTouch)throw error;return run(true);}
   }
   async me(token:unknown,interactive=false){
     if(!validToken(token))throw notSignedIn();
