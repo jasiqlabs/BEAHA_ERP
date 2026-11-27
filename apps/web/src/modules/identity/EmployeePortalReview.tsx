@@ -25,7 +25,7 @@ export function useEmployeePortalReview(query:Query|null,onUnauthorized:()=>void
  const [draft,setDraft]=useState<{key:string;values:Record<string,string>;reviewed:boolean}>({key:'',values:{},reviewed:false});
  const token=key+'|'+generation;
  useEffect(()=>{
-  if(!query)return;let active=true;setState({key:token,data:null,error:null,busy:true});setDraft({key:token,values:{},reviewed:false});
+  if(!query){setState({key:token,data:null,error:null,busy:false});setDraft({key:token,values:{},reviewed:false});return;}let active=true;setState({key:token,data:null,error:null,busy:true});setDraft({key:token,values:{},reviewed:false});
   void read('/identity/employee-portal-review'+params(query)).then(parsePortalReview).then(data=>{if(active)setState({key:token,data,error:null,busy:false});}).catch(e=>{if(active){const n=notice(e);setState({key:token,data:null,error:n,busy:false});if(n.status===401)onUnauthorized();}});
   return()=>{active=false;};
  },[token]);
