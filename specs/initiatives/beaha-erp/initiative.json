@@ -189,8 +189,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-01",
     "story": "US-002",
-    "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "US-002 backend persistence candidate under owner-opt-in same-module assembly; no predecessor acceptance. Continue provider/security service and review, feasible actual PG tests, approved UI and source QA."
+    "status": "IN_PROGRESS_DB_SCHEMA_VERIFIED",
+    "note": "Implement and review authoritative OTP/challenge/rate/session service, approved provider adapters and HTTP contracts; no real delivery without authorized configuration. Then approved responsive UI and feasible visual tests."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -440,16 +440,51 @@
               "readiness": "Exact SQL under app role: version=170012, restricted=true, schema_ready=true, flag update denied, initialized=true. Knex migration receipt absent (metadata tables intentionally fixtures only); application readiness not claimed."
             },
             "limitations": "No Node24/Knex runtime or actual role login; roles NOLOGIN, SET LOCAL ROLE used. No actual Nest API boot, provider or UI test. SQL equivalent of service transaction, not service invocation; no fake Knex receipt. No measured overlapping lock duration. Do not expose URLs/passwords or synthetic mobile values."
+          },
+          "offline_component_runtime": {
+            "archive": "JASIQ-Offline-Development-Pilot-Linux-x64-v1.zip",
+            "sha256": "11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a",
+            "verification": "All 12 parts and concatenated archive SHA256 verified; safe extraction of cache and original lock/manifest; npm ci --offline --ignore-scripts --include=optional --cache ./offline-npm-cache --no-audit --no-fund succeeded (502 packages in 9s). Minimal independent npm install failed ENOTCACHED; original-lock installation succeeded.",
+            "versions": "Node22.16.0, React/React DOM19.3.0, esbuild0.25.12; distinct from BEAHA candidate versions. No actual BEAHA component rendering or project build claimed."
           }
         },
         "current_story_candidate": {
           "story": "US-002",
-          "stage": "BACKEND_SCHEMA_CANDIDATE",
-          "reviewed_base": "1a1f502bec521f254dfd999c0b2e7c95c68ac995",
+          "stage": "BACKEND_SCHEMA_SQL_VERIFIED",
+          "reviewed_base": "771e64600b4f51a01ee6da87fd134164d8769567",
           "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
           "risk": "HIGH/CRITICAL auth and database",
           "qa_ids": "US-002-QA01–14",
-          "next": "Run exact migration and negative PG constraints, review and fix; implement approved provider/challenge/service/HTTP contracts; no provider bypass."
+          "next": "Implement and review authoritative OTP/challenge/rate/session service, approved provider adapters and HTTP contracts; no real delivery without authorized configuration. Then approved responsive UI and feasible visual tests.",
+          "neon": {
+            "project": "fragrant-block-39656800",
+            "branch": "br-shy-union-bibxgwiy",
+            "database": "beaha_test_operator",
+            "version": "17.12",
+            "migration_blob": "f718f6d7fb21e7b45abe30434125b8daff23c5d8",
+            "grant_blob": "daa69e617bff02424d16ade24b1dfb0252bbaec6",
+            "executed_migration_statements": 12,
+            "executed_grant_statements": 7,
+            "method": "Exact source SQL; actual restricted NOLOGIN app fixture role via SET LOCAL ROLE. Assertions in rolled-back synthetic fixture; not application service or provider execution.",
+            "assertions": [
+              "guard/user/role share locks",
+              "same-subject pointer",
+              "cross-subject pointer rejected",
+              "attempt overflow rejected",
+              "shadow verifier rejected",
+              "overlong OTP rejected",
+              "missing send claim rejected",
+              "MSG91 missing reference rejected",
+              "AiSensy missing verifier rejected",
+              "consumption without timestamp rejected",
+              "valid 8h session",
+              "9h session rejected",
+              "negative counter rejected",
+              "fixture rollback"
+            ],
+            "result": "PASS",
+            "limitations": "Service-level challenge transitions, anti-enumeration, admission races, OTP verification, session issuance, provider I/O, actual Node/Knex build, UI and all 14 original integrated acceptance cases NOT_RUN."
+          }
         }
       },
       {
