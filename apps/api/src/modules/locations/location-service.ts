@@ -1,0 +1,128 @@
+import {randomUUID} from 'node:crypto';
+import {ApiFault} from '../../platform/http-fault.ts';
+import {IdentityAuthService,requireAdminKeys,changeDigest,bumpPolicy,id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from '../identity/public.ts';
+import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
+import {LocationInputError,parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix} from './location-input.ts';
+import {L,limitLocations,limitRegistrations,scopedLocation,visibleRegistration,registrationManageContext,currentGrantContext,locationView,registrationView} from './location-policy.ts';
+import type {LocationRow,RegistrationRow} from './location-policy.ts';
+
+type Request={token:unknown;csrf?:unknown};
+type Kind='LOCATION'|'REGISTRATION'|'GRANTS';
+type Receipt={result_kind:Kind;result_ref:string;result_version:string;context_refs:string[];payload_digest:Buffer};
+function validated<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof LocationInputError)throw invalid(e.field,e.message);throw e;}}
+function mapWriteError(e:unknown):never{
+ if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e){
+  if(e.constraint==='locations_location_type_name_key')throw new ApiFault(409,{code:'NAME_IN_USE',field:'name',message:'This location name is already in use for the selected type. Choose another name.'});
+  if(e.constraint==='locations_registration_gstin_key')throw new ApiFault(409,{code:'REGISTRATION_IN_USE',field:'gstin',message:'This registration is already configured. Ask an authorized administrator.'});
+ }throw e;
+}
+async function receiptAccess(tx:Tx,actor:AuthorizedIdentity,action:string,op:Receipt){
+ if(!op.context_refs.length&&!actor.role.protected)throw denied();
+ for(const loc of op.context_refs)await scopedLocation(tx,actor,loc);
+ if(op.result_kind==='LOCATION')return locationView(await scopedLocation(tx,actor,op.result_ref),actor);
+ if(op.result_kind==='REGISTRATION'){if(action===L.registrationManage)await registrationManageContext(tx,actor,op.result_ref);return registrationView(await visibleRegistration(tx,actor,op.result_ref));}
+ throw absent();
+}
+async function previous(tx:Tx,actor:AuthorizedIdentity,action:string,key:string,hash:Buffer){
+ const op=await tx<Receipt>('locations_operation').where({actor_id:actor.user.id,action_key:action,request_key:key}).first();
+ if(!op)return;assertSamePayload(op.payload_digest,hash);return op;
+}
+async function finish(tx:Tx,actor:AuthorizedIdentity,action:string,key:string,hash:Buffer,kind:Kind,ref:string,version:string,context:string[],changes:Record<string,unknown>){
+ const policy=await bumpPolicy(tx);
+ await tx('locations_audit').insert({id:randomUUID(),actor_id:actor.user.id,action_key:action,target_kind:kind,target_ref:ref,safe_changes:JSON.stringify(changes),policy_version:policy,request_key:key});
+ await tx('locations_operation').insert({actor_id:actor.user.id,action_key:action,request_key:key,payload_digest:hash,result_kind:kind,result_ref:ref,result_version:version,context_refs:[...new Set(context)].sort()});
+}
+export class LocationService{
+ constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
+ async list(req:Request,input:unknown){
+  const x=validated(()=>parseDirectoryQuery(input,'locations')),keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
+   const binding=cursorBinding(keys.cursor,actor,'locations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
+   const q=limitLocations(tx<LocationRow>('locations_location as l').select('l.*'),tx,actor);
+   if('type'in x&&x.type)q.where('l.type',x.type);if(x.status)q.where('l.active',x.status==='active');
+   if(x.search)q.whereRaw("l.name_key LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
+   if(anchor)q.whereRaw('(l.name_key,l.id) > (?,?::uuid)',anchor);
+   const rows=await q.orderBy('l.name_key').orderBy('l.id').limit(x.limit+1) as LocationRow[],last=rows.length>x.limit?rows[x.limit-1]:undefined;
+   return {items:rows.slice(0,x.limit).map(row=>locationView(row,actor)),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+  });
+ }
+ async detail(req:Request,value:unknown){
+  const target=id(value);return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>locationView(await scopedLocation(tx,actor,target),actor));
+ }
+ async create(req:Request,body:unknown){
+  const x=validated(()=>parseLocationCreate(body)),hash=changeDigest(requireAdminKeys(this.env).operation,L.create,null,x);
+  try{return await this.auth.authorize(req.token,{actions:[L.create],mutation:true,exclusive:true,csrf:req.csrf},async(tx,actor)=>{
+   const old=await previous(tx,actor,L.create,x.requestKey,hash);if(old)return receiptAccess(tx,actor,L.create,old);
+   const [row]=await tx<LocationRow>('locations_location').insert({id:randomUUID(),type:x.type,name:x.name,name_key:tx.raw('lower(?)',[x.name]) as unknown as string,address:x.address}).returning('*');
+   // Creating a location never grants the creator access. Replays reauthorize the resulting location.
+   await finish(tx,actor,L.create,x.requestKey,hash,'LOCATION',row.id,String(row.version),[row.id],{event:'created',name:row.name,type:row.type});
+   return locationView(row,actor,actor.role.protected);
+  });}catch(e){mapWriteError(e);}
+ }
+ async edit(req:Request,value:unknown,body:unknown){
+  const target=id(value),x=validated(()=>parseLocationPatch(body)),hash=changeDigest(requireAdminKeys(this.env).operation,L.edit,target,x);
+  try{return await this.auth.authorize(req.token,{actions:[L.view,L.edit],mutation:true,exclusive:true,csrf:req.csrf},async(tx,actor)=>{
+   const old=await previous(tx,actor,L.edit,x.requestKey,hash);if(old)return receiptAccess(tx,actor,L.edit,old);
+   const row=await scopedLocation(tx,actor,target);if(String(row.version)!==x.expectedVersion)throw stale();
+   const name=x.name??row.name,address=Object.hasOwn(x,'address')?x.address??null:row.address;
+   if(name===row.name&&address===row.address)throw invalid('request','No changes to save.');
+   const [updated]=await tx<LocationRow>('locations_location').where({id:target,version:row.version}).update({name,name_key:tx.raw('lower(?)',[name]) as unknown as string,address,version:nextVersion(String(row.version)),updated_at:tx.fn.now()}).returning('*');
+   if(!updated)throw stale();
+   await finish(tx,actor,L.edit,x.requestKey,hash,'LOCATION',target,String(updated.version),[target],{event:'edited',name:{before:row.name,after:name},addressChanged:address!==row.address});return locationView(updated,actor);
+  });}catch(e){mapWriteError(e);}
+ }
+ async registrations(req:Request,input:unknown){
+  const x=validated(()=>parseDirectoryQuery(input,'registrations')),keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
+   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();
+   const binding=cursorBinding(keys.cursor,actor,'registrations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
+   const q=limitRegistrations(tx<RegistrationRow>('locations_registration as r').select('r.*',tx.raw('lower(r.legal_name) AS sort_name')),tx,actor);
+   if(x.status)q.where('r.active',x.status==='active');if(x.search)q.whereRaw("lower(r.legal_name) LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
+   if(anchor)q.whereRaw('(lower(r.legal_name),r.id) > (?,?::uuid)',anchor);
+   const rows=await q.orderByRaw('lower(r.legal_name),r.id').limit(x.limit+1) as Array<RegistrationRow&{sort_name:string}>,last=rows.length>x.limit?rows[x.limit-1]:undefined;
+   return {items:rows.slice(0,x.limit).map(registrationView),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null};
+  });
+ }
+ async registration(req:Request,value:unknown){
+  const target=id(value);return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
+   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();return registrationView(await visibleRegistration(tx,actor,target));
+  });
+ }
+ async saveRegistration(req:Request,body:unknown,value?:unknown){
+  const target=value===undefined?null:id(value),x=validated(()=>parseRegistrationInput(body,target!==null)),hash=changeDigest(requireAdminKeys(this.env).operation,L.registrationManage,target,x);
+  try{return await this.auth.authorize(req.token,{actions:[L.registrationManage],mutation:true,exclusive:true,csrf:req.csrf},async(tx,actor)=>{
+   const old=await previous(tx,actor,L.registrationManage,x.requestKey,hash);if(old)return receiptAccess(tx,actor,L.registrationManage,old);
+   // D04 actual statutory configuration is not approved; never activate or infer exemption.
+   if(x.active)throw invalid('active','Legal registration activation requires approved statutory configuration. Save as inactive.');
+   const values={gstin:x.gstin,legal_name:x.legalName,registered_address:x.registeredAddress,state_code:x.stateCode,active:false};
+   let row:RegistrationRow,context:string[];
+   if(target){
+    context=await registrationManageContext(tx,actor,target);
+    const current=await visibleRegistration(tx,actor,target);if(String(current.version)!==x.expectedVersion)throw stale();
+    const [updated]=await tx<RegistrationRow>('locations_registration').where({id:target,version:current.version}).update({...values,version:nextVersion(String(current.version))}).returning('*');if(!updated)throw stale();row=updated;
+   }else{context=await currentGrantContext(tx,actor);const [created]=await tx<RegistrationRow>('locations_registration').insert({id:randomUUID(),...values}).returning('*');row=created;}
+   await finish(tx,actor,L.registrationManage,x.requestKey,hash,'REGISTRATION',row.id,String(row.version),context,{event:target?'edited':'created',legalName:row.legal_name,active:false});return registrationView(row);
+  });}catch(e){mapWriteError(e);}
+ }
+ async link(req:Request,value:unknown,body:unknown){
+  const target=id(value),x=validated(()=>parseRegistrationLink(body)),hash=changeDigest(requireAdminKeys(this.env).operation,L.registrationManage,target,x);
+  return this.auth.authorize(req.token,{actions:[L.view,L.edit,L.registrationManage],mutation:true,exclusive:true,csrf:req.csrf},async(tx,actor)=>{
+   const old=await previous(tx,actor,L.registrationManage,x.requestKey,hash);if(old)return receiptAccess(tx,actor,L.registrationManage,old);
+   const row=await scopedLocation(tx,actor,target);if(String(row.version)!==x.expectedVersion)throw stale();
+   if(x.registrationId)await visibleRegistration(tx,actor,x.registrationId);
+   if(row.registration_id===x.registrationId)throw invalid('registrationId','No changes to save.');
+   const [updated]=await tx<LocationRow>('locations_location').where({id:target,version:row.version}).update({registration_id:x.registrationId,version:nextVersion(String(row.version)),updated_at:tx.fn.now()}).returning('*');if(!updated)throw stale();
+   await finish(tx,actor,L.registrationManage,x.requestKey,hash,'LOCATION',target,String(updated.version),[target],{event:x.registrationId?'registration_linked':'registration_unlinked'});return locationView(updated,actor);
+  });
+ }
+ async operation(req:Request,keyValue:unknown,query:unknown){
+  const key=id(keyValue,'requestKey'),q=validated(()=>{if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'action'))throw invalid('action','Choose the original operation.');return query as {action:unknown};});
+  if(typeof q.action!=='string'||![L.create,L.edit,L.registrationManage].includes(q.action as typeof L.create))throw absent();
+  const action=q.action;
+  return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,actor)=>{
+   const op=await tx<Receipt>('locations_operation').where({actor_id:actor.user.id,action_key:action,request_key:key}).first();if(!op)throw absent();
+   if(op.result_kind==='LOCATION'&&action!==L.create)requireActions(actor,L.view,L.edit);
+   await receiptAccess(tx,actor,action,op);return {state:'CONFIRMED' as const,resultRef:op.result_ref,resultVersion:String(op.result_version)};
+  });
+ }
+}
