@@ -57,3 +57,6 @@ Dependencies: US-002.
 ### Deferred integration disposition (not executed)
 - US-003-QA05 → sales/US-003: BE-13 owns invoice history projection and cross-branch invoice denial. Status DEFERRED_TO_OWNER; not PASS.
 - US-003-QA06 → wallet/US-002: BE-11 owns wallet balance/history distinction. Status DEFERRED_TO_OWNER; not PASS.
+
+### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
+Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Use approved customer/bill-to/ship-to fields only, do not seed customer PII or widen history access; link sample customer identity display via sales owner. Original cases: US-001-QA01, US-003-QA05. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
