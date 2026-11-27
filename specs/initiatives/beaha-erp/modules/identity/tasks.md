@@ -115,6 +115,9 @@ Verification: Actual PG transaction, role epoch, assignment-revision race, direc
 Dependencies: US-006, US-005.
 
 ## Execution progress
+
+**2026-11-27 owner-authorized UI refinement (branch `feature/beaha-premium-ui-shared-loading-20261127`, source `e15985ff21332486c45e101b43176c121e993e72`):** US-002: actual exact-source AuthScreen with synthetic API, 12/12 viewport/theme groups; invalid input, send/resend/verify/check and rate-limit/unavailable/uncertain states; callbacks and disabled states checked. US-003–007: session and management loading presentation diff reviewed; actual full App/session/admin regression pending. Shared loader isolated Chromium coverage 12/12 groups including reduced-motion, active/idle label and status semantics. Existing historical QA evidence retained; current original-case integrated regressions, pinned full build/unit and independent acceptance NOT RUN. No story status promotion or backend/DB changes.
+
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Strict dual development checkpoint met for three backend-only cases: current source walkthrough QA01/02 and actual isolated original-prefix source/AST QA03; UI N/A all three with reason. 12/12 current selected units and 4/4 original-prefix architecture tests passed. Actual PG17 boot, combined locked build/unit, resolver and independent acceptance remain pending; no formal closure or predecessor acceptance. |

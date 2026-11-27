@@ -3906,8 +3906,9 @@
     "harness_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
     "authority": "Owner explicitly requests implementation of preceding desktop/mobile premium login concept and reusable application loading states in separate feature branch, preserving functionality.",
     "design_pattern": "Navy desktop brand panel and centered white/appropriate theme form; mobile compact header; existing OTP state and all current controls; use existing theme and no invented business data or official logo.",
-    "review": "Same-agent compatibility review; independent acceptance pending. Original accepted references/QA definitions preserved; explicit owner-approved presentation amendment for auth and reusable loading only.",
-    "status": "IN_PROGRESS",
-    "checks": "NOT_RUN; strict dual gate applies; no backend, contract, DB, deployment or merge change."
+    "review": "Same-agent affected diff review: backend, APIs, contracts, request handlers, permissions, mutation locks and integration files unchanged; one missing registration/link pending label corrected in source follow-up. No deployment/merge. Original QA definitions and historical baseline evidence preserved.",
+    "status": "IMPLEMENTED_COMPONENT_CHECKS_PASSED_INTEGRATION_PENDING",
+    "checks": "Actual exact-source AuthScreen/AuthLayout/Loading and CSS in isolated Chromium: 12/12 viewport-theme scenario groups passed (1440x900, 768x1024, 390x844, 320x568; Light, Dark, System with dark OS preference). Synthetic injected API, route-history stub; invalid mobile/code, send/resend/verify pending, invalid code, uncertain verify/me, rate limit, unavailable, uncertain request, recovery and shared loader reduced-motion verified. Desktop and 320px screenshots inspected. Node 22.16 / React 19.3.0 offline instead of pinned Node 24 / React 19.3.1; no locked build/unit or live backend/DB/OTP integration; private admin page runtime regression and independent QA pending. No claim of full original QA closure.",
+    "source_revision": "e15985ff21332486c45e101b43176c121e993e72"
   }
 }

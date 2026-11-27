@@ -47,6 +47,9 @@ Verification: trace original QA through UI, API, auth, owner persistence and app
 Dependencies: US-002.
 
 ## Execution progress
+
+**2026-11-27 owner-authorized UI refinement (branch `feature/beaha-premium-ui-shared-loading-20261127`, source `e15985ff21332486c45e101b43176c121e993e72`):** US-001–003: existing directory/picker, profile save, assignment and status actions reuse shared loading; existing permission gates and mutation handlers unchanged in diff. Actual employee/portal page regression pending. Shared loader isolated Chromium coverage 12/12 groups including reduced-motion, active/idle label and status semantics. Existing historical QA evidence retained; current original-case integrated regressions, pinned full build/unit and independent acceptance NOT RUN. No story status promotion or backend/DB changes.
+
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | LOCAL_BUILD_AND_UNIT_VERIFIED | Clean Node v24.21.0 / npm 11.19.0 build and unit suites passed: contracts:check passed, backend tsc passed, web tsc/vite build passed; 128/128 backend units (incl architecture prefix and employee input/reassignment DTOs), 22/22 web units. Original 8 cases traced and 132 component-local captures verified. Full live Neon HTTP/concurrency and independent acceptance pending. |
