@@ -189,8 +189,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-01",
     "story": "US-007",
-    "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "Role status and reviewed affected users; assigned user projection; final regression and local developer candidate handoff after source review."
+    "status": "MODULE_CANDIDATE_HANDOFF",
+    "note": "Seven source story candidates assembled. Local developer complete build, runtime/security/DB QA and fixes, independent review and separately authorized merge. Live OTP delivery at authorized deployment."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -450,8 +450,8 @@
         },
         "current_story_candidate": {
           "story": "US-007",
-          "stage": "FRONTEND_CANDIDATE",
-          "reviewed_base": "4107083e51c7311c64513330b19febcf19feb394",
+          "stage": "REVIEWED_CANDIDATE",
+          "reviewed_base": "a8ce7ce33bdc8a8943814b3a3b7f77b16e5b391b",
           "risk": "HIGH/CRITICAL role revocation and current access",
           "qa_ids": "US-007-QA01–09",
           "next": "Actual policy tests and role status/assignment component fixtures; final integrated candidate review.",
@@ -468,6 +468,27 @@
           "neon": {
             "database": "beaha_test_operator",
             "result": "Actual 2 migration + 2 grant statements executed. Subsequent epoch transition SQL fixture was rejected by connector safety check; not retried or bypassed, NOT_RUN. Actual application role/session race remains local integration verification."
+          },
+          "unit_test": {
+            "result": "3/3 role status policy PASS; final local suite 57 non-architecture + 3 architecture fixtures PASS",
+            "test_blob": "86cda21a4c8103059e08940bc4bf1e27e892c7a9",
+            "policy_blob": "abcd74b72f8d2fee991a4ab0f5047c0bd20c99a5"
+          },
+          "visual": {
+            "result": "8/8 role status/assigned-user projection scenarios at 1440,768,390,320 light/dark; 8/8 additional policy-refresh recovery regression with original request key; no real backend or provider",
+            "role_blob": "7ee49608c7b7d76ffd52914d5dae6d4d27948d4b",
+            "shared_blob": "0b40bb590256a41496d3d4463068d48d15df0365",
+            "app_blob": "bd982df0270a5356b64aeaf2416d60489f19cf45"
+          },
+          "qa_trace": {
+            "QA01": "Grant edit reviewed membership and explicit action keys; service/DB atomic acceptance pending",
+            "QA02": "Stale revision/count unit and fixture PASS; actual transaction race pending",
+            "QA03–04": "Role epoch and user security-version revocation source; actual migration/grants applied; epoch-transition connector blocked, runtime NOT_RUN",
+            "QA05": "Distinct server guard and UI restrictions; actual unauthorized API acceptance pending",
+            "QA06": "Same-key fixture including policy refresh remount PASS; actual response-loss transaction pending",
+            "QA07": "Shared/exclusive identity guard source; real concurrent race pending",
+            "QA08": "Assigned-user scoped projection/filter/paging fixture PASS; real API/DB pending",
+            "QA09": "100-session D07 load/latency/lock measurements NOT_RUN"
           }
         },
         "story_candidates": {
@@ -819,12 +840,136 @@
               "QA05–07": "PG duplicate/protected/FK rejects, role ceiling tests, protected fixture",
               "QA08–09": "View-only fixture and stale-membership re-review, server distinct action guards and version check; actual API pending"
             }
+          },
+          "US-007": {
+            "story": "US-007",
+            "stage": "REVIEWED_CANDIDATE",
+            "reviewed_base": "a8ce7ce33bdc8a8943814b3a3b7f77b16e5b391b",
+            "risk": "HIGH/CRITICAL role revocation and current access",
+            "qa_ids": "US-007-QA01–09",
+            "next": "Actual policy tests and role status/assignment component fixtures; final integrated candidate review.",
+            "paths": [
+              "apps/api/src/modules/identity/identity-admin-policy.ts",
+              "apps/api/src/modules/identity/identity-admin-service.ts",
+              "apps/api/src/modules/identity/identity-admin.controller.ts",
+              "apps/api/src/platform/http-schema.ts",
+              "database/migrations/006_identity_role_status.mjs",
+              "database/privileges/006_identity_role_status.sql",
+              "apps/web/src/modules/identity/admin-api.ts",
+              "apps/web/src/modules/identity/RoleManagement.tsx"
+            ],
+            "neon": {
+              "database": "beaha_test_operator",
+              "result": "Actual 2 migration + 2 grant statements executed. Subsequent epoch transition SQL fixture was rejected by connector safety check; not retried or bypassed, NOT_RUN. Actual application role/session race remains local integration verification."
+            },
+            "unit_test": {
+              "result": "3/3 role status policy PASS; final local suite 57 non-architecture + 3 architecture fixtures PASS",
+              "test_blob": "86cda21a4c8103059e08940bc4bf1e27e892c7a9",
+              "policy_blob": "abcd74b72f8d2fee991a4ab0f5047c0bd20c99a5"
+            },
+            "visual": {
+              "result": "8/8 role status/assigned-user projection scenarios at 1440,768,390,320 light/dark; 8/8 additional policy-refresh recovery regression with original request key; no real backend or provider",
+              "role_blob": "7ee49608c7b7d76ffd52914d5dae6d4d27948d4b",
+              "shared_blob": "0b40bb590256a41496d3d4463068d48d15df0365",
+              "app_blob": "bd982df0270a5356b64aeaf2416d60489f19cf45"
+            },
+            "qa_trace": {
+              "QA01": "Grant edit reviewed membership and explicit action keys; service/DB atomic acceptance pending",
+              "QA02": "Stale revision/count unit and fixture PASS; actual transaction race pending",
+              "QA03–04": "Role epoch and user security-version revocation source; actual migration/grants applied; epoch-transition connector blocked, runtime NOT_RUN",
+              "QA05": "Distinct server guard and UI restrictions; actual unauthorized API acceptance pending",
+              "QA06": "Same-key fixture including policy refresh remount PASS; actual response-loss transaction pending",
+              "QA07": "Shared/exclusive identity guard source; real concurrent race pending",
+              "QA08": "Assigned-user scoped projection/filter/paging fixture PASS; real API/DB pending",
+              "QA09": "100-session D07 load/latency/lock measurements NOT_RUN"
+            }
           }
         },
         "owner_provider_verification_disposition": {
           "owner_direction": "27 November 2026: live OTP verification occurs during deployment; use isolated test doubles for feasible source verification and complete whole module before handoff.",
           "existing_harness": "4d1aeb2de33d28abbd47e15573176c7b88dc3773 MODULE_CANDIDATE_ASSEMBLY already permits runtime/provider-only deferral; no central policy change needed.",
           "scope": "No live provider activation or production mock. Unavailable provider acceptance stays NOT_RUN until authorized deployment verification; no waiver of source/DB/security/contract/visual or release gates."
+        },
+        "candidate_handoff": {
+          "source_head": "a8ce7ce33bdc8a8943814b3a3b7f77b16e5b391b",
+          "kind": "MODULE_CANDIDATE_ASSEMBLY",
+          "source_story_candidates": 7,
+          "integrated_qa_not_run": [
+            "US-001-QA01",
+            "US-001-QA02",
+            "US-001-QA03",
+            "US-002-QA01",
+            "US-002-QA02",
+            "US-002-QA03",
+            "US-002-QA04",
+            "US-002-QA05",
+            "US-002-QA06",
+            "US-002-QA07",
+            "US-002-QA08",
+            "US-002-QA09",
+            "US-002-QA10",
+            "US-002-QA11",
+            "US-002-QA12",
+            "US-002-QA13",
+            "US-002-QA14",
+            "US-003-QA01",
+            "US-003-QA02",
+            "US-003-QA03",
+            "US-003-QA04",
+            "US-003-QA05",
+            "US-003-QA06",
+            "US-003-QA07",
+            "US-003-QA08",
+            "US-003-QA09",
+            "US-004-QA01",
+            "US-004-QA02",
+            "US-004-QA03",
+            "US-004-QA04",
+            "US-004-QA05",
+            "US-004-QA06",
+            "US-004-QA07",
+            "US-004-QA08",
+            "US-004-QA09",
+            "US-004-QA10",
+            "US-005-QA01",
+            "US-005-QA02",
+            "US-005-QA03",
+            "US-005-QA04",
+            "US-005-QA05",
+            "US-005-QA06",
+            "US-005-QA07",
+            "US-006-QA01",
+            "US-006-QA02",
+            "US-006-QA03",
+            "US-006-QA04",
+            "US-006-QA05",
+            "US-006-QA06",
+            "US-006-QA07",
+            "US-006-QA08",
+            "US-006-QA09",
+            "US-007-QA01",
+            "US-007-QA02",
+            "US-007-QA03",
+            "US-007-QA04",
+            "US-007-QA05",
+            "US-007-QA06",
+            "US-007-QA07",
+            "US-007-QA08",
+            "US-007-QA09"
+          ],
+          "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+          "handoff_path": "specs/initiatives/beaha-erp/modules/identity/developer-handoff.md",
+          "unit": "57/57 non-architecture + 3/3 synthetic AST fixture tests pass; full source AST failed on incomplete local mirror (auth-service.ts absent); full checkout AST NOT_RUN",
+          "component": "50/50 story checkpoint browser scenarios plus 8/8 policy-refresh regression; synthetic fetch, offline React/esbuild/Chromium, not E2E",
+          "contract": "19 API paths, generated types and OpenAPI exact content matched deterministic generator logic on fetched source",
+          "blockers": [
+            "Node24 exact workspace dependency installation/lock/build and application startup NOT_RUN",
+            "Full checkout architecture AST and exact approval resolver/hash recomputation NOT_RUN; DB guard integration NOT_CHECKED",
+            "Real HTTP + PG service and race/integration QA, all 61 original acceptance IDs NOT_RUN; 100-session performance NOT_RUN",
+            "Live OTP provider delivery deferred to authorized deployment; actual provider activation not attempted",
+            "Independent final review and separate merge authorization pending"
+          ],
+          "decision": "Keep all stories IN_PROGRESS reviewed candidates; no formal predecessor acceptance, no BE-02 authoring or main merge until local verification and authorization."
         }
       },
       {

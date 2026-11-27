@@ -22,6 +22,7 @@
     "dev:web": "npm run dev --workspace @beaha/web",
     "contracts:generate": "node scripts/generate-contracts.mjs",
     "contracts:check": "node scripts/generate-contracts.mjs --check",
-    "build": "npm run contracts:check && npm run build:backend && npm run build:web"
+    "build": "npm run contracts:check && npm run build:backend && npm run build:web",
+    "test:backend:pg:auth": "npm run test:pg:auth --workspace @beaha/api"
   }
 }
