@@ -27,7 +27,7 @@ async function main() {
   const db = createDatabase(config.databaseUrl);
   @Module({
     controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env) }, DatabaseShutdown],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;

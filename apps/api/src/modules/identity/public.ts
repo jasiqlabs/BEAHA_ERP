@@ -19,3 +19,10 @@ export async function scopeTarget(tx:Tx,actor:AuthorizedIdentity,target:string){
  const grants=await roleGrants(tx,role);assertCeiling(actor,grants.map(g=>g.action_key),grants.filter(g=>g.sensitive).map(g=>g.action_key));
  return {id:user.id,name:user.display_name};
 }
+
+/** Business display label only; no private identity or contact information. */
+export async function actorLabels(tx:Tx,ids:readonly string[]):Promise<Map<string,string>>{
+ if(!ids.length)return new Map();
+ const rows=await tx('identity_users').whereIn('id',[...new Set(ids)]).select('id','display_name') as Array<{id:string;display_name:string}>;
+ return new Map(rows.map(r=>[r.id,r.display_name]));
+}

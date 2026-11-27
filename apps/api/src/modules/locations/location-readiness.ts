@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 const tables=['locations_registration','locations_location','locations_scope_revision','locations_user_grant','locations_operation','locations_audit'];
-const migrations=['007_locations_master.mjs','008_locations_master_actions.mjs','009_locations_scope_actions.mjs'];
+const migrations=['007_locations_master.mjs','008_locations_master_actions.mjs','009_locations_scope_actions.mjs','010_locations_lifecycle_actions.mjs'];
 export async function locationReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT
    count(*)::int AS present,
@@ -15,7 +15,8 @@ export async function locationReady(db:Knex):Promise<boolean>{
  AND has_column_privilege('public.locations_operation','actor_id','INSERT')
  AND has_column_privilege('public.locations_scope_revision','version','UPDATE')
  AND has_column_privilege('public.locations_user_grant','location_id','INSERT')
- AND has_table_privilege('public.locations_user_grant','DELETE') AS ready`);
+ AND has_table_privilege('public.locations_user_grant','DELETE')
+ AND has_column_privilege('public.locations_location','active','UPDATE') AS ready`);
  if(rights.rows?.[0]?.ready!==true)return false;
  const installed=await db('knex_migrations').whereIn('name',migrations).select('name');return migrations.every(name=>installed.some(row=>row.name===name));
 }

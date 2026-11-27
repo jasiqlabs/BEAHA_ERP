@@ -49,3 +49,5 @@ export type GrantView = { userId: string; userName: string; revision: string; ma
 export type GrantInput = { locationIds: Array<string>; expectedRevision: string; expectedManageableFingerprint: string; requestKey: string; };
 export type GrantResult = { userId: string; revision: string; };
 export type LocationContext = { branches: Array<LocationOption>; warehouses: Array<LocationOption>; policyVersion: string; scopeRevision: string; activeSelection: string | null; fixed: boolean; };
+export type LocationStatus = { active: boolean; expectedVersion: string; requestKey: string; };
+export type LocationHistoryPage = { items: Array<AuditSummary>; nextCursor: string | null; };

@@ -1,5 +1,7 @@
 import {randomUUID} from 'node:crypto';
-import {scopeTarget} from '../identity/public.ts';
+import {scopeTarget,actorLabels} from '../identity/public.ts';
+import {checkObligations} from './location-obligations.ts';
+import type {LocationObligationCheck} from './location-obligations.ts';
 import {grantReview,applyGrants,parseGrants,contextOptions} from './location-grants.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,bumpPolicy,id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from '../identity/public.ts';
@@ -21,7 +23,8 @@ function mapWriteError(e:unknown):never{
 async function receiptAccess(tx:Tx,actor:AuthorizedIdentity,action:string,op:Receipt){
  if(!op.context_refs.length&&!actor.role.protected)throw denied();
  if(!actor.role.protected&&op.context_refs.length){const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',op.context_refs).pluck('location_id') as string[];if(granted.length!==op.context_refs.length)throw denied();}
- if(op.result_kind==='LOCATION'&&action!==L.create)requireActions(actor,L.view,L.edit);
+ if(op.result_kind==='LOCATION'&&action===L.status)requireActions(actor,L.view,L.status);
+ if(op.result_kind==='LOCATION'&&action!==L.create&&action!==L.status)requireActions(actor,L.view,L.edit);
  if(op.result_kind==='LOCATION')return locationView(await scopedLocation(tx,actor,op.result_ref),actor);
  if(op.result_kind==='GRANTS'){await scopeTarget(tx,actor,op.result_ref);return {userId:op.result_ref,revision:String(op.result_version)};}
  if(op.result_kind==='REGISTRATION'){if(action===L.registrationManage)await registrationManageContext(tx,actor,op.result_ref);return registrationView(await visibleRegistration(tx,actor,op.result_ref));}
@@ -37,7 +40,7 @@ async function finish(tx:Tx,actor:AuthorizedIdentity,action:string,key:string,ha
  await tx('locations_operation').insert({actor_id:actor.user.id,action_key:action,request_key:key,payload_digest:hash,result_kind:kind,result_ref:ref,result_version:version,context_refs:[...new Set(context)].sort()});
 }
 export class LocationService{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
+ constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>,private readonly obligationChecks:readonly LocationObligationCheck[]){}
  async list(req:Request,input:unknown){
   const x=validated(()=>parseDirectoryQuery(input,'locations')),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
@@ -136,13 +139,59 @@ export class LocationService{
   const q=input as {locationId?:unknown},selection=q.locationId===undefined?undefined:id(q.locationId,'locationId');
   return this.auth.authorize(req.token,{actions:[L.context],interactive:true},(tx,actor)=>contextOptions(tx,actor,selection,reports));
  }
+ async status(req:Request,value:unknown,body:unknown){
+  const target=id(value);
+  if(!body||typeof body!=='object'||Array.isArray(body))throw invalid('request','Review the location status.');
+  const b=body as Record<string,unknown>;
+  if(Object.keys(b).length!==3||!Object.hasOwn(b,'active')||!Object.hasOwn(b,'expectedVersion')||!Object.hasOwn(b,'requestKey')||typeof b.active!=='boolean'||typeof b.expectedVersion!=='string'||!/^[1-9][0-9]{0,18}$/.test(b.expectedVersion)||BigInt(b.expectedVersion)>9223372036854775807n)throw invalid('request','Review the current location status.');
+  const x={active:b.active,expectedVersion:b.expectedVersion,requestKey:id(b.requestKey,'requestKey')},hash=changeDigest(requireAdminKeys(this.env).operation,L.status,target,x);
+  return this.auth.authorize(req.token,{actions:[L.view,L.status],mutation:true,exclusive:true,csrf:req.csrf},async(tx,actor)=>{
+   const old=await previous(tx,actor,L.status,x.requestKey,hash);if(old)return receiptAccess(tx,actor,L.status,old);
+   await scopedLocation(tx,actor,target);
+   const row=await tx<LocationRow>('locations_location').where({id:target}).forUpdate().first();if(!row)throw absent();
+   if(String(row.version)!==x.expectedVersion)throw stale();
+   if(row.active===x.active)throw invalid('active','The location already has this status.');
+   if(!x.active){
+    const result=await checkObligations(target,tx,this.obligationChecks);
+    if(result==='BLOCKED')throw new ApiFault(409,{code:'RESOLVE_OUTSTANDING',message:'Resolve outstanding location work before deactivation.'});
+    if(result!=='CLEAR')throw new ApiFault(503,{code:'CHECK_STATUS',message:'Outstanding work could not be checked. The location remains active. Try again later.'});
+   }
+   const [updated]=await tx<LocationRow>('locations_location').where({id:target,version:row.version}).update({active:x.active,version:nextVersion(String(row.version)),updated_at:tx.fn.now()}).returning('*');if(!updated)throw stale();
+   await finish(tx,actor,L.status,x.requestKey,hash,'LOCATION',target,String(updated.version),[target],{event:'status_changed',active:{before:row.active,after:updated.active}});
+   return locationView(updated,actor);
+  });
+ }
+ async history(req:Request,value:unknown,input:unknown){
+  const target=id(value);
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>k!=='cursor'&&k!=='limit'))throw invalid('request','Review the history request.');
+  const x=input as {cursor?:unknown;limit?:unknown},raw=x.limit??'25';
+  if(typeof raw!=='string'||!/^[1-9][0-9]?$/.test(raw)||Number(raw)>50)throw invalid('limit','Choose up to 50 records per page.');
+  if(x.cursor!==undefined&&(typeof x.cursor!=='string'||x.cursor.length>4096||!/^[A-Za-z0-9_-]+$/.test(x.cursor)))throw invalid('cursor','Refresh history.');
+  const limit=Number(raw),key=requireAdminKeys(this.env).cursor;
+  return this.auth.authorize(req.token,{actions:[L.view,L.history],interactive:true},async(tx,actor)=>{
+   await scopedLocation(tx,actor,target);
+   const binding=cursorBinding(key,actor,'location-history',{target,limit}),anchor=decodeCursor(key,binding,x.cursor as string|undefined);
+   const q=tx('locations_audit as a').where({'a.target_kind':'LOCATION','a.target_ref':target}).select('a.id','a.actor_id','a.occurred_at','a.safe_changes',tx.raw('a.occurred_at::text AS sort_at'));
+   if(anchor)q.whereRaw('(a.occurred_at,a.id) < (?::timestamptz,?::uuid)',anchor);
+   const rows=await q.orderBy('a.occurred_at','desc').orderBy('a.id','desc').limit(limit+1) as Array<{id:string;actor_id:string;occurred_at:Date;safe_changes:{event?:string;active?:{after:boolean};name?:{before?:string;after?:string}};sort_at:string}>;
+   const labels=await actorLabels(tx,rows.slice(0,limit).map(r=>r.actor_id));
+   const last=rows.length>limit?rows[limit-1]:undefined;
+   const items=rows.slice(0,limit).map(r=>{
+    const e=r.safe_changes.event,actionLabel=e==='created'?'Location created':e==='edited'?'Location details updated':e==='registration_linked'?'Registration linked':e==='registration_unlinked'?'Registration unlinked':e==='status_changed'?'Location status changed':'Location information changed';
+    const summary=e==='status_changed'?(r.safe_changes.active?.after?'Activated':'Deactivated'):e==='edited'&&typeof r.safe_changes.name?.before==='string'&&typeof r.safe_changes.name?.after==='string'&&r.safe_changes.name.before!==r.safe_changes.name.after?'Business name updated: '+r.safe_changes.name.before+' → '+r.safe_changes.name.after:actionLabel;
+    return {at:new Date(r.occurred_at).toISOString(),actorDisplay:labels.get(r.actor_id)??'Authorized operator',actionLabel,summary};
+   });
+   return {items,nextCursor:last?encodeCursor(key,binding,[last.sort_at,last.id]):null};
+  });
+ }
  async operation(req:Request,keyValue:unknown,query:unknown){
   const key=id(keyValue,'requestKey'),q=validated(()=>{if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'action'))throw invalid('action','Choose the original operation.');return query as {action:unknown};});
-  if(typeof q.action!=='string'||!([L.create,L.edit,L.registrationManage,L.assign] as readonly string[]).includes(q.action))throw absent();
+  if(typeof q.action!=='string'||!([L.create,L.edit,L.registrationManage,L.assign,L.status] as readonly string[]).includes(q.action))throw absent();
   const action=q.action;
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,actor)=>{
    const op=await tx<Receipt>('locations_operation').where({actor_id:actor.user.id,action_key:action,request_key:key}).first();if(!op)throw absent();
-   if(op.result_kind==='LOCATION'&&action!==L.create)requireActions(actor,L.view,L.edit);
+   if(op.result_kind==='LOCATION'&&action===L.status)requireActions(actor,L.view,L.status);
+ if(op.result_kind==='LOCATION'&&action!==L.create&&action!==L.status)requireActions(actor,L.view,L.edit);
    await receiptAccess(tx,actor,action,op);return {state:'CONFIRMED' as const,resultRef:op.result_ref,resultVersion:String(op.result_version)};
   });
  }

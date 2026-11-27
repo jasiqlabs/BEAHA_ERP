@@ -25,6 +25,10 @@ export class LocationController{
  detail(@Req() req:Request,@Param('id') id:string){return this.service.detail(this.read(req),id);}
  @Patch(':id') @HttpCode(200) @Header('Cache-Control','no-store')
  edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.edit(this.write(req),id,body);}
+ @Post(':id/status') @HttpCode(200) @Header('Cache-Control','no-store')
+ status(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.status(this.write(req),id,body);}
+ @Get(':id/history') @Header('Cache-Control','no-store')
+ history(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.service.history(this.read(req),id,q);}
  @Put(':id/registration') @HttpCode(200) @Header('Cache-Control','no-store')
  link(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.link(this.write(req),id,body);}
 }
