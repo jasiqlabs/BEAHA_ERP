@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EmployeeInputError, parseEmployeeCreate, parseEmployeePatch } from '../src/modules/employees/employee-input.ts';
+import { EmployeeInputError, parseEmployeeCreate, parseEmployeePatch, parseEmployeeStatus } from '../src/modules/employees/employee-input.ts';
 const userId = 'a0000000-0000-4000-8000-000000000001';
 const branchId = 'a0000000-0000-4000-8000-000000000002';
 const requestKey = 'a0000000-0000-4000-8000-000000000003';
