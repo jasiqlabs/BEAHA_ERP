@@ -110,3 +110,6 @@ Added generated-contract typed product API adapter with strict bounded master/fa
 
 ### US-001 master Web candidate
 Read accepted products-v1.svg exact Git blob dd96b4146eb3e564bc715e8008b213b94a4105be and pinned frontend skill. Implemented P1–P3 chooser, actual master directory, create/edit/status forms with shared responsive table, pending/unknown receipt recovery, field-level errors, permission-aware actions and bounded lazy active selectors; no sample data. Family/SKU/image UI, navigation and actual visual/compile/source QA remain pending. No current product route yet; no independent claims.
+
+### US-001 family directory and master review checkpoint
+Added real API-backed product family directory, kind/status/brand/group/category filters, cursor pagination and explicit exact identifier choice (no auto-selection). Fixed master edit retry to retain submitted expected version and stale refresh to avoid false success. No navigation registration or UI acceptance yet; family forms/detail/SKU/image UI, compile, browser and original case traces remain pending.

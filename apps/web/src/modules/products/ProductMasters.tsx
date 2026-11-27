@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {ProductMasterView,ProductMasterCreate,ProductMasterPatch,ProductStatus} from '@beaha/contracts';
+import type {ProductMasterView,ProductMasterCreate,ProductStatus} from '@beaha/contracts';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {Alert,Busy,Field,Title,Footer,Pager,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
@@ -16,24 +16,24 @@ export function MasterChooser(props:Props){
  <div className="admin-search"><input aria-label="Search master types" className="admin-input" placeholder="Search master types" value={search} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" onClick={()=>setSearch('')}>Clear</button></div>
  {rows.length?<section className="workspace-card admin-list" aria-label="Product master types">{rows.map(k=><article className="admin-row" key={k}><div><strong>{masterNames[k].plural}</strong><p>{masterNames[k].description}</p></div><button className="text-button" onClick={()=>onNavigate(mastersRoot+'/'+k)}>Open <span className="sr-only">{masterNames[k].plural}</span></button></article>)}</section>:<Empty/>}</main>;
 }
-function Editor({kind,row,props,onDone,onCancel}:{kind:MasterKind;row:ProductMasterView|null;props:Props;onDone:()=>void;onCancel:()=>void}){
+function Editor({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView|null;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const {me,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[abbreviation,setAbbreviation]=useState(row?.abbreviation??'');
  const action=row?P.edit:P.create,permitted=row?allowed(me,row.allowedActions,P.edit):can(me,P.create);
- const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:row.version},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
+ const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
  const stale=m.error?.code==='STALE_RECORD';
  if(!permitted)return <Unavailable onBack={onCancel}/>;
  return <><main className="workspace-content product-content"><Title title={(row?'Edit ':'Create ')+masterNames[kind].single.toLowerCase()} back={m.locked?undefined:onCancel}/>
  <form id="product-master-form" className="workspace-card admin-form product-form" onSubmit={e=>{e.preventDefault();if(!m.locked&&!stale)m.submit({name,...(kind==='unit'?{abbreviation}:{}),...(row?{expectedVersion:row.version}:{})});}}>
  <Field label={masterNames[kind].single+' name'} id="name" error={m.error}><input id="name" className="admin-input" value={name} onChange={e=>{setName(e.target.value);if(!stale)m.clearError();}} required maxLength={kind==='unit'?80:120} disabled={m.locked} aria-invalid={m.error?.field==='name'}/></Field>
  {kind==='unit'&&<Field label="Abbreviation" id="abbreviation" error={m.error}><input id="abbreviation" className="admin-input" value={abbreviation} onChange={e=>{setAbbreviation(e.target.value);if(!stale)m.clearError();}} required maxLength={16} disabled={m.locked} aria-invalid={m.error?.field==='abbreviation'}/></Field>}</form>
- <Alert value={m.error}/>{stale&&<button className="secondary-button" onClick={onDone}>Refresh master list before retrying</button>}<UnknownActions mutation={m}/></main>
+ <Alert value={m.error}/>{stale&&<button className="secondary-button" onClick={onRefresh}>Refresh master list before retrying</button>}<UnknownActions mutation={m}/></main>
  <Footer><button className="secondary-button" disabled={m.locked} onClick={onCancel}>Cancel</button><button type="submit" form="product-master-form" className="primary-button" disabled={m.locked||stale}><LoadingLabel active={m.state==='pending'}>{m.state==='pending'?'Saving…':'Save '+masterNames[kind].single.toLowerCase()}</LoadingLabel></button></Footer></>;
 }
-function Status({kind,row,props,onDone,onCancel}:{kind:MasterKind;row:ProductMasterView;props:Props;onDone:()=>void;onCancel:()=>void}){
+function Status({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const [confirm,setConfirm]=useState(false),{me,onUnauthorized}=props,verb=row.active?'Deactivate':'Activate';
  const m=useLogicalMutation<Omit<ProductStatus,'requestKey'>>(P.status,p=>productApi.patchMaster(kind,row.id,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'master|'+kind+'|'+row.id,productApi.operation);
  if(!allowed(me,row.allowedActions,P.status))return <Unavailable onBack={onCancel}/>;
- return <><main className="workspace-content product-content"><Title title={verb+' '+masterNames[kind].single.toLowerCase()} subtitle={row.name} back={m.locked?undefined:onCancel}/><section className="workspace-card admin-form product-form"><p>{row.active?'The master will no longer be available for new selections. Existing product references remain intact.':'The master becomes available for new selections.'}</p><label className="admin-check"><input type="checkbox" checked={confirm} disabled={m.locked} onChange={e=>setConfirm(e.target.checked)}/>I confirm this status change.</label></section><Alert value={m.error}/>{m.error?.code==='STALE_RECORD'&&<button className="secondary-button" onClick={onDone}>Refresh master list</button>}<UnknownActions mutation={m}/></main><Footer><button className="secondary-button" disabled={m.locked} onClick={onCancel}>Cancel</button><button className="primary-button" disabled={!confirm||m.locked||m.error?.code==='STALE_RECORD'} onClick={()=>m.submit({active:!row.active,expectedVersion:row.version})}><LoadingLabel active={m.state==='pending'}>{verb}</LoadingLabel></button></Footer></>;
+ return <><main className="workspace-content product-content"><Title title={verb+' '+masterNames[kind].single.toLowerCase()} subtitle={row.name} back={m.locked?undefined:onCancel}/><section className="workspace-card admin-form product-form"><p>{row.active?'The master will no longer be available for new selections. Existing product references remain intact.':'The master becomes available for new selections.'}</p><label className="admin-check"><input type="checkbox" checked={confirm} disabled={m.locked} onChange={e=>setConfirm(e.target.checked)}/>I confirm this status change.</label></section><Alert value={m.error}/>{m.error?.code==='STALE_RECORD'&&<button className="secondary-button" onClick={onRefresh}>Refresh master list</button>}<UnknownActions mutation={m}/></main><Footer><button className="secondary-button" disabled={m.locked} onClick={onCancel}>Cancel</button><button className="primary-button" disabled={!confirm||m.locked||m.error?.code==='STALE_RECORD'} onClick={()=>m.submit({active:!row.active,expectedVersion:row.version})}><LoadingLabel active={m.state==='pending'}>{verb}</LoadingLabel></button></Footer></>;
 }
 export function MasterDirectory(props:Props&{kind:MasterKind}){
  const {me,kind,onNavigate,onUnauthorized}=props,view=can(me,P.view),create=can(me,P.create);
@@ -41,10 +41,11 @@ export function MasterDirectory(props:Props&{kind:MasterKind}){
  const result=useLoad(()=>view?productApi.masters(kind,{search:query,active:status,cursor:pages.cursor,limit:25}):Promise.resolve({items:[],nextCursor:null}),[view,kind,query,status,pages.cursor].join('|'),onUnauthorized);
  function close(){setMode('list');setSelected(null);}
  function saved(){close();setConfirmed(true);result.reload();}
+ function refresh(){close();setConfirmed(false);result.reload();}
  function changeSearch(){setQuery(search.trim());pages.reset();result.reload();}
  if(!view&&!create)return <Unavailable onBack={()=>onNavigate(mastersRoot)}/>;
- if(mode==='create'||(mode==='edit'&&selected))return <Editor key={kind+'|'+(selected?.id??'new')} kind={kind} row={mode==='edit'?selected:null} props={props} onDone={saved} onCancel={close}/>;
- if(mode==='status'&&selected)return <Status key={selected.id} kind={kind} row={selected} props={props} onDone={saved} onCancel={close}/>;
+ if(mode==='create'||(mode==='edit'&&selected))return <Editor key={kind+'|'+(selected?.id??'new')} kind={kind} row={mode==='edit'?selected:null} props={props} onDone={saved} onCancel={close} onRefresh={refresh}/>;
+ if(mode==='status'&&selected)return <Status key={selected.id} kind={kind} row={selected} props={props} onDone={saved} onCancel={close} onRefresh={refresh}/>;
  const rows=result.data?.items??[];
  return <main className="workspace-content product-content"><Title title={masterNames[kind].plural} subtitle="Manage product master values." back={()=>onNavigate(mastersRoot)} action={create&&<button className="primary-button" onClick={()=>{setConfirmed(false);setMode('create');}}>Create {masterNames[kind].single.toLowerCase()}</button>}/>
  {confirmed&&<p role="status" className="product-confirmed">Change confirmed.</p>}
