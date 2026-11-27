@@ -13,8 +13,9 @@ US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-001-QA05 | Purchase actor; serialized qty 2 with one serial | Attempt completion | Enter or scan remaining serial | No purchase or stock posting | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Purchase actor; lawful service line | Complete service purchase | Purchase recorded without physical stock | Service classification respected | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Developer; isolated test database and delivered BE-08 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid cost/qty, inactive item, unauthorized location specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — complete purchase
 Outcome: Exactly one posted record + stock addition; all rollback on failure.
@@ -30,7 +31,7 @@ US-002-QA07 | Purchase actor; entered payment exceeds payable | Complete | Payme
 US-002-QA08 | Valid purchase; inventory insert rejects duplicate IMEI | Complete | Correct duplicate unit details | Purchase/payment/stock all rollback | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Purchase draft quoted with verified applicable tax policy; policy revision changes before completion | Confirm original quote | Review updated tax/total before posting | No stale policy posting or stock addition | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Concurrent duplicate supplier invoice or serial, missing lawful tax setup specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — purchase history and trace
 Outcome: Reconciled stored facts, no duplicate stock or purchase.
@@ -44,7 +45,7 @@ US-003-QA05 | Authorized actor; completed purchase | Attempt edit cost | Use per
 US-003-QA06 | A-only viewer; B purchase link | Open detail | Record unavailable | Scoped cost/document projection | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Isolated delivered BE-01/02/05/07/08 prefix; BE-13 absent | Start application and complete eligible synthetic approved-config purchase | Purchase usable without POS | No future import/table/series dependency | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized cost/other-branch access or lost response retry specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
