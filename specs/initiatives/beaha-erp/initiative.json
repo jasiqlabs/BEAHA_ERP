@@ -60,14 +60,14 @@
     "br": "br.md",
     "br_blob": "0399af1e154850d826019983054a78f97ab48f45",
     "brd": "brd.md",
-    "brd_sha256": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd",
+    "brd_sha256": "2e837dfcd72daf35d937c21ea913424dbda6d8dd501b468e4afcdfe8568677e3",
     "br_addendum": "br-addendum.md"
   },
   "prd_review": {
     "status": "DELEGATED_APPROVED",
     "artifact": "prd.md",
-    "sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
-    "revision": "55b4457a87239acf7b1b515e3f4259517b956531",
+    "sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
+    "revision": "68dacb615e2d3593c71eb09038082e31065fbe25",
     "reviewer": "ChatGPT (GPT-6.2)",
     "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW_AND_DETERMINISTIC_READBACK",
     "review_date": "2026-11-26",
@@ -90,8 +90,8 @@
       "D09"
     ],
     "client_configuration_pending": [
-      "D04 samples and retail rule received; lawful after-discount tax/rounding treatment, actual legal registration/document settings pending; see client_configuration_response_20261127",
-      "D05 two of four DO samples and common down-payment formula received; Samsung/HDBFS, source email/access/sender/recipients and finance/receipt mapping pending; see client_configuration_response_20261127"
+      "D04 samples and retail rule received; lawful discount tax/rounding treatment and actual legal configuration remain pending",
+      "D05 DP formula and two DO samples received; Samsung/HDBFS, original source email/inbound access/sender, finance receipt mapping pending; outgoing recipients/transport only if ON"
     ],
     "operational_gates": "As §10: real provider/device/hosting/privacy/statutory inputs and release evidence remain pending; no fake defaults.",
     "next_stage_gate": "CLEARED_D10_FOR_DESIGN_ONLY",
@@ -195,9 +195,10 @@
         "remaining": [
           "Samsung Finance and HDBFS representative source DO emails/attachments",
           "Authorized source mailbox/access; representative original email format/body/attachment structure and verified sender matching per lender (PDF print alone does not prove live retrieval format; Bajaj sample shows a sender but verify before activation)",
-          "Approved invoice submission recipients per lender, exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
-          "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure mailbox/transport tests, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
-        ]
+          "Invoice submission recipients only if optional sending ON; exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
+          "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure inbound mailbox tests and outgoing transport tests only when ON, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
+        ],
+        "optional_email_amendment": "See finance_email_amendment_20261127; original statements about mandatory outgoing recipients superseded. Inbound remains mandatory."
       },
       "affected": {
         "BE-02": {
@@ -288,14 +289,44 @@
         }
       },
       "disposition": "This checkpoint records received client configuration facts and limitations only; no source development, no changed approved PRD/HLD/module/DLD/UIUX/immutable tasks or approval hashes; no readiness or dependency gate change. Preserve existing 20 approved design envelopes, BE14 blocked and actual BE01 acceptance/BE02 integration gate. Original QA IDs retained; all affected new checks NOT_RUN. Before affected implementation review exact designs, add/approve case-specific evidence/definitions as needed and run applicable real tests. No main/predecessor write or merge/deploy."
+    },
+    "finance_email_amendment_20261127": {
+      "date": "2026-11-27",
+      "owner_approval": "Yeah, update everything and I hope that now all questions are resolved",
+      "client_statement_relayed_by_owner": "Client does not want invoices automatically sent to finance company",
+      "decision": "OPTIONAL_PER_LENDER_DEFAULT_OFF",
+      "source": "br-addendum.md",
+      "exact_reviewed_artifacts": {
+        "brd": {
+          "sha256": "2e837dfcd72daf35d937c21ea913424dbda6d8dd501b468e4afcdfe8568677e3",
+          "revision": "47a386b174813281a169fdcea76cd3200e8df7c8",
+          "supersedes": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd"
+        },
+        "prd": {
+          "sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
+          "revision": "68dacb615e2d3593c71eb09038082e31065fbe25",
+          "supersedes": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664"
+        },
+        "hld": {
+          "sha256": "df60d5cb3aed77934e6c8deec512244563d9bd157de6cbc171c338d042c39edc",
+          "revision": "b7c1d91065ef4821767d680a025477e30186cb92",
+          "supersedes": "9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3"
+        }
+      },
+      "harness_pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+      "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "off": "No recipient/send credentials, intent, call, retry or error; authorized PDF download/print; NOT_REQUIRED; inbound lookup and finance billing still subject to own facts.",
+      "on": "Verified recipient/transport; future sales only, existing durable bounded job; disable blocks unsent work and retries; preserve actual history; no retro-send or blind retry.",
+      "status": "REQUIREMENT_APPROVED; BE14 DESIGN_FACTS_AND_REFERENCE_APPROVAL_PENDING; no source or runtime",
+      "remaining": "Samsung/HDBFS samples, authorized inbound mailbox/sender and verified finance/receipt allocation, D04 lawful tax and actual registration/series. Outbound recipient/transport only if explicitly enabled. No new blocker for current BE02."
     }
   },
   "hld_review": {
     "status": "DELEGATED_APPROVED",
     "artifact": "hld.md",
-    "commit": "870c5b1e4e930758fc285216a251db475d044d92",
-    "blob": "76bc1f2b12865f27034396a07d0a77f4a0fcde11",
-    "prd_sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
+    "commit": "b7c1d91065ef4821767d680a025477e30186cb92",
+    "blob": "fade5890e609027648fb6215566a087acfd97c96",
+    "prd_sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
     "harness_pin": "50c988d7a04aac84943336257d872c17a4476d15",
     "reviewer": "ChatGPT (GPT-6.2)",
     "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
@@ -356,8 +387,8 @@
       "review": "Compared final root, updated PRD/HLD/Planning skills and engineering/UI guidance against product AGENTS, exact approved PRD and HLD v0.2 draft. All new requirements already supported by HLD §2.1–2.3, §7.1, §9.1, §11.1–11.2 and current approved PRD D01–D09. No product stack, scope, approval schema or reference gate change. Seven central exact blobs read back; no runtime/fresh-chat or independent release proof. Existing D10 design-only disposition retained; full engineering adoption remains gated.",
       "approval_status": "REVIEWED_DRAFT_AWAITING_APPROVAL"
     },
-    "version": "1.0",
-    "sha256": "9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3",
+    "version": "1.1",
+    "sha256": "df60d5cb3aed77934e6c8deec512244563d9bd157de6cbc171c338d042c39edc",
     "final_review": {
       "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
       "owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
@@ -2265,7 +2296,7 @@
         "module": "BE-14",
         "slug": "finance-do",
         "stories": 3,
-        "qa": 35,
+        "qa": 39,
         "risk": "CRITICAL",
         "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
         "visual_draft": {
@@ -2321,9 +2352,9 @@
             "sample-dependent receipt allocation mapping"
           ],
           "activation_gates": [
-            "authorized mailbox and verified sender",
-            "recipient allowlist",
-            "transport confirmation"
+            "authorized inbound mailbox and verified sender",
+            "approved per-lender field/financial mapping",
+            "verified recipient and send transport ONLY when optional send ON"
           ],
           "source_runtime": "NOT_RUN",
           "continue": "BE-15",
@@ -2337,8 +2368,8 @@
             "remaining": [
               "Samsung Finance and HDBFS representative source DO emails/attachments",
               "Authorized source mailbox/access; representative original email format/body/attachment structure and verified sender matching per lender (PDF print alone does not prove live retrieval format; Bajaj sample shows a sender but verify before activation)",
-              "Approved invoice submission recipients per lender, exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
-              "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure mailbox/transport tests, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
+              "Invoice submission recipients only if optional sending ON; exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
+              "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure inbound mailbox tests and outgoing transport tests only when ON, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
             ]
           }
         },
@@ -2357,9 +2388,25 @@
             "US-003-QA05",
             "US-003-QA10"
           ],
-          "next": "Source evidence partially received; resolve remaining facts, redact/approve sample-specific fields and references, review/reapprove draft design and full QA before development.",
+          "next": "Resolve remaining inbound/financial facts; optional email OFF independent of recipient. Review and approve exact DLD/UIUX/Planning.",
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED"
+        },
+        "finance_email_amendment": {
+          "decision": "OPTIONAL_PER_LENDER_DEFAULT_OFF",
+          "draft_artifact_revision": "0c33ef4059094b975a0b1077457c82ba1a801709",
+          "old_qa": 35,
+          "current_draft_qa": 39,
+          "added_qa": [
+            "US-003-QA11",
+            "US-003-QA12",
+            "US-003-QA13",
+            "US-003-QA14"
+          ],
+          "original_qa_preserved": true,
+          "status": "DRAFT_REVISED_NOT_APPROVED",
+          "reference": "Existing atlas requires revised OFF/ON and history references and visual inspection; no visual PASS",
+          "source_runtime": "NOT_RUN"
         }
       },
       {
@@ -2994,7 +3041,7 @@
             "Q28"
           ]
         },
-        "finance_receiving_gate": "BE-14 verified owner/fields/rules and actual reference re-review before finance report data-state approval, source and runtime QA. Q28 not accepted sample-specific reference.",
+        "finance_receiving_gate": "BE-14 verified owner/fields/rules and actual reference re-review before finance report data-state approval, source and runtime QA. Q28 not accepted sample-specific reference. Optional email OFF = NOT_REQUIRED distinct from unavailable inbound finance, failure/unknown and true empty. Re-review receiving reference/contract before affected report source.",
         "client_configuration_response_20261127": {
           "source": "prd_review.client_configuration_response_20261127",
           "qa": [
@@ -3011,7 +3058,7 @@
       }
     ],
     "note": "20 DLD, 20 UIUX and Planning envelopes approved; BE-14 fact-blocked. BE-21 finance receiving re-review retained; BE-01 US-001 is first dependency-ready approved story. Actual development not started.",
-    "qa_total": 680,
+    "qa_total": 684,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -3283,7 +3330,7 @@
         "disposition": "SYNTHETIC_FIXTURE_PLANNING_ONLY; client fact-dependent design approval still pending",
         "assumptions": "Four lenders use authorized email lookup by configured sender and DO number; synthetic test fixture supplies explicit verified-field-shaped values for down payment, financed amount and net disbursement separately. No guessed real lender parsing, formulas, deductions or real posting. Ordinary POS remains independent.",
         "before_production": "Obtain actual per-lender samples or workflow references, approved field/calculation/receipt mapping, verify mailbox/sender/recipient/transport, review exact DLD/UIUX/task definitions, run isolated actual tests and verify receiving reports. No test fixture activation for real users; no fake approval.",
-        "latest_client_response": "Two real sample PDFs and common DP rule now received; previous synthetic-only disposition historical; fact-dependent approval still blocked. See prd_review.client_configuration_response_20261127."
+        "latest_client_response": "Two DO samples and DP formula received, optional outbound email OFF approved; actual per-lender inbound facts and financial receipt mapping remain pending. Recipient/send transport only if ON."
       },
       "visual_execution": "Harness COMPONENT_LOCAL using actual React source, exact accepted reference, Chromium in-memory Playwright if loopback unavailable, desktop/tablet/mobile and both themes as applicable; record commands, screenshots/digests, assertions and limitations. Full stack and real DB/provider verification separate.",
       "release": "No production source merge or deploy; independent final verification and human UAT remain required.",
@@ -3304,6 +3351,22 @@
         ],
         "limitations": "No central independent review or full regression; exact readback and preservation check only."
       }
+    },
+    "finance_amendment_checkpoint": {
+      "date": "2026-11-27",
+      "reviewed_revision": "0c33ef4059094b975a0b1077457c82ba1a801709",
+      "original_approved_envelopes_unchanged": 20,
+      "approved_qa": 645,
+      "finance_draft_qa": 39,
+      "total_qa": 684,
+      "affected_receiving": [
+        "BE-13",
+        "BE-21"
+      ],
+      "remaining": "Re-review sample-specific receipt and receiving report reference/contract before affected source; original sales facade already supports optional participant outbox. No changes to accepted module definitions; no dependency/approval gate bypass.",
+      "resolver": "NOT_RUN",
+      "runtime": "NOT_RUN",
+      "independent": "NOT_PERFORMED"
     }
   }
 }
