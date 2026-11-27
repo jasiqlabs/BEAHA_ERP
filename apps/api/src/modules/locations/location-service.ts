@@ -92,7 +92,7 @@ export class LocationService{
  }
  async registration(req:Request,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
-   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();return registrationView(await visibleRegistration(tx,actor,target));
+   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();const row=await visibleRegistration(tx,actor,target);let manage=false;if(actor.actions.includes(L.registrationManage)){try{await registrationManageContext(tx,actor,target);manage=true;}catch(e){if(!(e instanceof ApiFault)||![403,404].includes(e.status))throw e;}}return {...registrationView(row),allowedActions:[...(actor.actions.includes(L.registrationView)?[L.registrationView]:[]),...(manage?[L.registrationManage]:[])]};
   });
  }
  async saveRegistration(req:Request,body:unknown,value?:unknown){

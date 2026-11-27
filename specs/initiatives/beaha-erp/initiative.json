@@ -45,7 +45,19 @@
       "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
       "prior_evidence": "Merged predecessor developer build and 64 unit/AST tests; six new targeted readiness/OTP unit tests passed; complete current build and session-lock unit regressions not run here.",
       "approval_check": "Recomputed PRD, HLD, DLD, UIUX, module and immutable story definitions SHA256 all match approved records; locations SVG digest matches. Resolver NOT_RUN.",
-      "stop": "Known actionable source defect, failed feasible test, missing facts, incompatible source/design, or revoked authority. No merge/deployment/further module."
+      "stop": "Known actionable source defect, failed feasible test, missing facts, incompatible source/design, or revoked authority. No merge/deployment/further module.",
+      "progress": {
+        "status": "THREE_STORY_SOURCE_CANDIDATES_AUTHORED_UNIT_FIRST_HANDOFF_PENDING",
+        "targeted_unit_tests_this_turn": {
+          "passed": 14,
+          "failed": 0,
+          "environment": "Node22.16 isolated exact blob checks; not whole repository"
+        },
+        "full_build_and_unit": "NOT_RUN_PENDING_LOCAL_DEVELOPER_NODE24",
+        "integrated_qa": "NOT_RUN_28_ORIGINAL_CASES",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "next": "Current branch build and unit verification/fix; later actual integration/visual QA; no merge or next-module authorization."
+      }
     }
   },
   "approval_policy": {

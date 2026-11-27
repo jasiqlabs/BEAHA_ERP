@@ -5795,6 +5795,12 @@ export const openApi = {
           "version": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

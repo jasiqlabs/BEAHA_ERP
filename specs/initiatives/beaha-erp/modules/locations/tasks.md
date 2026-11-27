@@ -58,10 +58,10 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Candidate authoring authorized under exact scoped unit-first pin; actual predecessor acceptance BLOCKED. Pure location/registration input, link/unlink, bounded directory filters/cursor shape and literal prefix implemented. Actual Node22 11/11 unit tests + strict isolated TypeScript check PASS. All original integrated acceptance NOT_RUN. Source aligned to merged BE-01 main; actual predecessor acceptance and review findings still gate DB/API/UI. |
-| US-002 | BLOCKED | US-001 delivered predecessor and BE-01 account ownership required. |
-| US-003 | BLOCKED | US-002 delivered predecessor required. |
-All 28 original integrated QA NOT_RUN; isolated validation source/tests only. No prerequisite fabricated.
+| US-001 | IN_PROGRESS | Backend schema/API and responsive Web source candidate authored; current full build/unit and integration pending. Actual prior isolated input 11/11 PASS. |
+| US-002 | IN_PROGRESS | Scoped grant/context backend + responsive Web source candidate authored; four exact-source grant-plan unit tests PASS; full build/unit and actual integration pending. |
+| US-003 | IN_PROGRESS | Status/history backend + responsive Web source candidate authored; four exact-source obligation-check unit tests PASS; full build/unit and actual integration pending. |
+All 28 original integrated QA NOT_RUN (including receiving-owner cases); candidate authoring is not SOURCE_COMPLETE, TESTED or predecessor acceptance. No prerequisite fabricated.
 
 ### Deferred integration disposition (not executed)
 - US-003-QA06 → stock-transfers/US-001: Actual unresolved STN checker registered by BE-09; BE-02 tests owner-check interface without future schema. DEFERRED_TO_OWNER; not PASS.
@@ -113,3 +113,14 @@ User detail → location assignments with separate groups, current manageable su
 
 ### US-003 backend candidate — 27 November 2026
 Separate status route with exclusive identity guard, current scope and version, row lock, explicit composed delivered-owner checkers (currently none, no future import), CLEAR/BLOCKED/UNKNOWN fail-closed, immutable audit and receipt. History is scoped, bounded cursor, safe actor display via identity owner public facade; no raw IDs. Status permissions/actions and privilege migration 010, readiness and generated contracts. Four focused checker unit tests authored. Full build/unit, PG and visual acceptance not run. Actual future STN checker remains BE-09 owner.
+
+### Whole BE-02 development source candidate / unit-first handoff — 27 November 2026
+US-003 responsive status confirmation and history now wired; all three stories have actual source candidates (not accepted). Source self-review corrected shared-registration edit button to use server-rechecked manageable scope, delegated create navigation and working-location clearing on session loss. Four obligation checker unit tests PASS on Node22.16, exact blobs 8e72de9aa09fbb3577266926fee09225e867b588 and 415e085f5da38eb607c51b45f80b1259e4b68cf7. Total new targeted tests executed this turn 14 PASS (six foundation, four grant plan, four obligations). Prior 11 input tests remain earlier evidence, not rerun. Full current Node24 build and unit suite NOT_RUN here (no complete local checkout/dependencies/Node24); new session-lock tests authored but not executed here. Actual migrations, provider, DB/HTTP integration, responsive browser render and original 28 integrated cases NOT_RUN. Same-agent source review, not independent. Real D04 legal activation stays fail-closed. No future owner or main changes.
+
+#### Original QA source trace (not executed integrated acceptance)
+- US-001-QA01–08: location schema 007 and actions 008; location-input, location-policy, location-service/controller, operation/audit/registration guards, LocationManagement and generated contract; duplicate/invalid/stale/current-scope/partial registration edit and prefix tests mapped. Actual unit evidence limited to earlier validation tests. No fake end-to-end pass.
+- US-002-QA01–06/08/10–14: grant-plan, grantReview/applyGrants, public identity scopeTarget, exclusive guard, scope revision and fingerprint, immutable context reauthorization, WorkingLocation and LocationAssignments; grant-plan four focused tests passed. QA07/09 remain receiving sales owner integration.
+- US-003-QA01–05: status/history routes, location-obligations, history/audit/immutable schema, StatusForm/LocationHistory, scope active-only and 010 least privilege. Four focused checker tests passed; QA06 remains receiving BE-09 obligation registration. BE-21 reporting receives actual report integration.
+
+#### Local developer initial handoff (owner-directed unit-first)
+Checkout current feature branch only; use Node 24 and repository lockfile, run npm ci, npm run build, npm run test:backend:unit. Fix every build and automated unit failure on same branch, rerun to green, record actual commands/results and source review. Do not start live backend, paid OTP, database integration, manual browser walkthrough or all original integrated cases as initial handoff requirement; preserve them as separately pending integration/visual QA. No CI, merge, deployment or next module authorization implied. Review actual responsive screens later under integration QA. No source acceptance/release asserted until required actual evidence and authority.

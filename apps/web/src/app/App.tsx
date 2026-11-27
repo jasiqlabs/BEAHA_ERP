@@ -33,7 +33,7 @@ export function App(){
       if(document.visibilityState!=='hidden')reveal();setScreen('private');
     }catch(e){
       if(id!==sequence.current||loggingOut.current)return;
-      const wasActive=active.current;active.current=false;setMe(null);csrf.current='';reveal();
+      const wasActive=active.current;active.current=false;setWorkingLocation(null);setMe(null);csrf.current='';reveal();
       if(e instanceof RequestFault&&e.status===401){clearLogicalOperations();setScreen(wasActive?'expired':'login');history.replaceState(null,'','/login');}
       else setScreen('unavailable');
     }finally{if(id===sequence.current)refreshing.current=false;}
@@ -80,7 +80,7 @@ export function App(){
       setScreen('logout');
     }finally{setWorking(false);}
   }
-  const unauthorized=useCallback(()=>{clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
+  const unauthorized=useCallback(()=>{setWorkingLocation(null);clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
   if(screen==='private'&&me){const currentLocation=workingLocation?.actor===me.user.id&&workingLocation.policyVersion===me.policyVersion?workingLocation.option:undefined;return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()} workingLocation={currentLocation?.name}>{path.startsWith('/administration/users')&&<UserManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/roles')&&<RoleManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/locations')&&<LocationManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path==='/working-location'&&<WorkingLocation key={me.user.id+':'+me.policyVersion} me={me} selectedId={currentLocation?.id} scopeChanged={!!workingLocation&&!currentLocation} onSelected={(option,policyVersion)=>setWorkingLocation({actor:me.user.id,policyVersion,option})} onNavigate={navigate} onUnauthorized={unauthorized}/>}</Workspace>;}
   if(screen==='login')return <AuthScreen onAuthenticated={authenticated}/>;
   if(screen==='checking')return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Checking sign-in</h1><p role="status">Please wait.</p></main>;
