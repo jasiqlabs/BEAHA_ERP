@@ -4,6 +4,8 @@ import { openApi } from '../apps/api/src/platform/http-schema.ts';
 function typeOf(s) {
   if (s.$ref) return s.$ref.split('/').at(-1);
   if (s.enum) return s.enum.map(v => JSON.stringify(v)).join(' | ');
+  if (Array.isArray(s.type)) return s.type.map(t => typeOf({type:t})).join(' | ');
+  if (s.type === 'null') return 'null';
   if (s.type === 'string') return 'string';
   if (s.type === 'integer') return 'number';
   if (s.type === 'boolean') return 'boolean';

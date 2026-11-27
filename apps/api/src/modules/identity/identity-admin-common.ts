@@ -23,16 +23,16 @@ export async function roleGrants(tx:Tx,role:AdminRole):Promise<ActionRow[]>{
   return tx('identity_actions as a').join('identity_role_actions as g','g.action_key','a.action_key').where({'g.role_id':role.id,'a.delivered':true}).select('a.action_key','a.label','a.kind','a.sensitive','a.feature_label','a.module_key','a.scope_kind').orderBy('a.action_key');
 }
 export function limitRoleQuery(q:Knex.QueryBuilder,actor:AuthorizedIdentity,alias:string,assign=false){
+  if(alias!=='r')throw new Error('Invalid internal role query alias');
   if(assign)q.where(alias+'.protected',false).where(alias+'.active',true);
   if(actor.role.protected)return q;
   q.where(alias+'.protected',false).whereNotExists(function(){
-    this.select(txOne()).from('identity_role_actions as ceiling').join('identity_actions as ca','ca.action_key','ceiling.action_key').whereRaw('ceiling.role_id = '+alias+'.id').where('ca.delivered',true).where(function(){
+    this.select('ceiling.action_key').from('identity_role_actions as ceiling').join('identity_actions as ca','ca.action_key','ceiling.action_key').whereRaw('ceiling.role_id = '+alias+'.id').where('ca.delivered',true).where(function(){
       this.whereNotIn('ceiling.action_key',[...actor.actions]);if(assign)this.orWhere('ca.sensitive',true);
     });
   });
   return q;
 }
-function txOne(){return 'ceiling.action_key';}
 export async function visibleRole(tx:Tx,actor:AuthorizedIdentity,id:string):Promise<AdminRole>{
   const row=await limitRoleQuery(tx<AdminRole>('identity_roles as r').select('r.*').where('r.id',id),actor,'r').first() as AdminRole|undefined;
   if(!row)throw absent();return row;
@@ -77,6 +77,11 @@ export async function operationStatus(tx:Tx,actor:AuthorizedIdentity,action:stri
   requireActions(actor,...policies[action]);
   const op=await tx<Operation>('identity_operations').where({actor_id:actor.user.id,action_key:action,request_key:key}).first();
   if(!op)throw absent();
+  if(action===A.userEdit||action===A.roleEdit){
+    const field=action===A.userEdit?'role':'permissions';
+    const row=await tx('identity_audit').where({actor_id:actor.user.id,event_key:action,operation_key:key,target_id:op.result_ref}).whereRaw('jsonb_exists(changed_fields, ?)',[field]).first('id');
+    if(row)requireActions(actor,action===A.userEdit?A.userAssign:A.roleGrants);
+  }
   if(op.result_kind==='user')await visibleUser(tx,actor,op.result_ref);else await visibleRole(tx,actor,op.result_ref);
   return {state:'CONFIRMED' as const,resultRef:op.result_ref,resultVersion:String(op.result_version)};
 }
@@ -109,10 +114,10 @@ function auditSummary(fields:unknown):string{
   return parts.length?parts.join(' · '):'Account access information changed.';
 }
 export async function historyRows(tx:Tx,kind:'user'|'role',target:string,limit:number,anchor?:[string,string]){
-  const q=tx('identity_audit as a').leftJoin('identity_users as u','u.id','a.actor_id').where({'a.target_kind':kind,'a.target_id':target}).select('a.id','a.occurred_at','a.event_key','a.changed_fields','u.display_name');
+  const q=tx('identity_audit as a').leftJoin('identity_users as u','u.id','a.actor_id').where({'a.target_kind':kind,'a.target_id':target}).select('a.id','a.occurred_at','a.event_key','a.changed_fields','u.display_name',tx.raw('a.occurred_at::text AS sort_at'));
   if(anchor)q.whereRaw('(a.occurred_at,a.id) < (?::timestamptz,?::uuid)',anchor);
   const rows=await q.orderBy('a.occurred_at','desc').orderBy('a.id','desc').limit(limit+1);
   const items=rows.slice(0,limit).map(row=>({at:new Date(row.occurred_at).toISOString(),actorDisplay:row.display_name??'Authorized operator',actionLabel:auditLabels[row.event_key]??'Access information changed',summary:auditSummary(row.changed_fields)}));
   const last=rows.length>limit?rows[limit-1]:undefined;
-  return {items,anchor:last?[new Date(last.occurred_at).toISOString(),last.id] as [string,string]:undefined};
+  return {items,anchor:last?[last.sort_at,last.id] as [string,string]:undefined};
 }

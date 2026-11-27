@@ -14,7 +14,7 @@ test('edit version and identity confirmation have strict types',()=>{
 });
 test('bounded pagination and prefix escaping',()=>{
   assert.equal(pageInput({limit:'50'}).limit,50);assert.throws(()=>pageInput({limit:'51'}));assert.throws(()=>pageInput({limit:['1','2']}));
-  assert.equal(queryActive('false'),false);assert.throws(()=>queryActive('1'));assert.equal(prefixPattern('a%b_c\\d'),'a\\%b\\_c\\\\d%');assert.equal(mobilePrefix('9876'),'+919876');assert.equal(mobilePrefix('example'),undefined);
+  assert.equal(queryActive('false'),false);assert.throws(()=>queryActive('1'));assert.equal(prefixPattern('a%b_c!d'),'a!%b!_c!!d%');assert.equal(mobilePrefix('9876'),'+919876');assert.equal(mobilePrefix('example'),undefined);
 });
 test('opaque cursor bound to actor, policy and filters; modified cursor rejected',()=>{
   const actor={user:{id:uuid},policyVersion:'1'},bind=cursorBinding(key,actor,'users',{search:'Example',limit:25});

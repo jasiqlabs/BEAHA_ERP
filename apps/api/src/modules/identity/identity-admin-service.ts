@@ -20,7 +20,7 @@ export class IdentityAdminService{
       const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const query=limitRoleQuery(tx('identity_users as u').join('identity_roles as r','r.id','u.role_id').select('u.*','r.name as role_name','r.protected as role_protected'),actor,'r');
       if(roleId)query.where('u.role_id',roleId);if(active!==undefined)query.where('u.active',active);
-      if(search){const mobile=mobilePrefix(search);query.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '\\\\'",[prefixPattern(search)]);if(mobile)this.orWhere('u.mobile_e164','like',mobile+'%');});}
+      if(search){const mobile=mobilePrefix(search);query.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhere('u.mobile_e164','like',mobile+'%');});}
       if(anchor)query.whereRaw('(u.display_name,u.id) > (?,?::uuid)',anchor);
       const rows=await query.orderBy('u.display_name').orderBy('u.id').limit(limit+1);
       const items=rows.slice(0,limit).map(row=>({id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected}));
@@ -38,7 +38,7 @@ export class IdentityAdminService{
       if(!actor.actions.includes(A.userCreate)&&!actor.actions.includes(A.userEdit))throw denied();
       const binding=cursorBinding(keys.cursor,actor,'role-options',{search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const query=limitRoleQuery(tx('identity_roles as r').select('r.id','r.name','r.name_key'),actor,'r',true);
-      if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '\\\\'",[prefixPattern(search)]);
+      if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
       if(anchor)query.whereRaw('(r.name_key,r.id) > (?,?::uuid)',anchor);
       const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1);
       const last=rows.length>limit?rows[limit-1]:undefined;
@@ -49,10 +49,10 @@ export class IdentityAdminService{
     const x=createInput(body),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.userCreate,null,x);
     try{return await this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.userCreate,A.userAssign]},async(tx,actor)=>{
       const previous=await operationLookup(tx,actor,A.userCreate,x.requestKey,hash);
-      if(previous){const {user,role}=await visibleUser(tx,actor,previous.result_ref);await eligibleRole(tx,actor,role.id);return detail(user,role,actor);}
+      if(previous){const {user,role}=await visibleUser(tx,actor,previous.result_ref);const grants=await roleGrants(tx,role);assertCeiling(actor,grants.map(k=>k.action_key),grants.filter(k=>k.sensitive).map(k=>k.action_key));return detail(user,role,actor);}
       const role=await eligibleRole(tx,actor,x.roleId),newId=randomUUID();
       const [user]=await tx<AdminUser>('identity_users').insert({id:newId,display_name:x.name,mobile_e164:x.mobile,role_id:role.id,active:x.active}).returning('*');
-      await tx('identity_roles').where({id:role.id}).increment('assignment_revision',1).update({updated_at:tx.fn.now()});
+      await tx('identity_roles').where({id:role.id}).update({assignment_revision:tx.raw('assignment_revision + 1'),updated_at:tx.fn.now()});
       const policy=await bumpPolicy(tx);
       await audit(tx,actor,A.userCreate,'user',newId,{name:x.name,mobile:maskMobile(x.mobile),role:role.name,active:x.active},policy,x.requestKey,keys.operation);
       await completeOperation(tx,actor,A.userCreate,x.requestKey,hash,'user',newId,String(user.version));
@@ -63,7 +63,7 @@ export class IdentityAdminService{
     const target=id(value),x=editInput(body),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.userEdit,target,x);
     try{return await this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.userEdit]},async(tx,actor)=>{
       const previous=await operationLookup(tx,actor,A.userEdit,x.requestKey,hash);
-      if(previous){const current=await visibleUser(tx,actor,previous.result_ref);if(x.roleId!==undefined){requireActions(actor,A.userAssign);await eligibleRole(tx,actor,current.role.id);}return detail(current.user,current.role,actor);}
+      if(previous){const current=await visibleUser(tx,actor,previous.result_ref);if(x.roleId!==undefined){requireActions(actor,A.userAssign);const grants=await roleGrants(tx,current.role);assertCeiling(actor,grants.map(k=>k.action_key),grants.filter(k=>k.sensitive).map(k=>k.action_key));}return detail(current.user,current.role,actor);}
       const {user,role}=await visibleUser(tx,actor,target);
       if(role.protected&&(!actor.role.protected||actor.user.id!==user.id))throw protectedAccount();
       if(String(user.version)!==x.expectedVersion)throw stale();
@@ -84,7 +84,7 @@ export class IdentityAdminService{
       if(roleChanged)fields.role={before:role.name,after:selected.name};
       const [updated]=await tx<AdminUser>('identity_users').where({id:target,version:user.version}).update({display_name:nextName,mobile_e164:nextMobile,role_id:nextRoleId,version:nextVersion(String(user.version)),security_version:mobileChanged||roleChanged?nextVersion(String(user.security_version)):user.security_version,updated_at:tx.fn.now()}).returning('*');
       if(!updated)throw stale();
-      if(roleChanged)for(const rid of [role.id,selected.id].sort())await tx('identity_roles').where({id:rid}).increment('assignment_revision',1).update({updated_at:tx.fn.now()});
+      if(roleChanged)for(const rid of [role.id,selected.id].sort())await tx('identity_roles').where({id:rid}).update({assignment_revision:tx.raw('assignment_revision + 1'),updated_at:tx.fn.now()});
       // Session binding and OTP security_version are authoritative; also revoke existing session rows.
       if(mobileChanged||roleChanged)await tx('identity_sessions').where({user_id:target}).whereNull('revoked_at').update({revoked_at:tx.fn.now()});
       const policy=await bumpPolicy(tx);

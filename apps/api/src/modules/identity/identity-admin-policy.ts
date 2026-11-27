@@ -83,7 +83,7 @@ export function pageInput(query:unknown,fields:readonly string[]=[]){
 export function queryActive(value:unknown):boolean|undefined{
   if(value===undefined)return;if(value==='true')return true;if(value==='false')return false;throw invalid('active','Choose a valid account status.');
 }
-export function prefixPattern(value:string){return value.replace(/[\\%_]/g,'\\$&')+'%';}
+export function prefixPattern(value:string){return value.replace(/[!%_]/g,'!$&')+'%';}
 export function mobilePrefix(value:string):string|undefined{
   if(!/^[+0-9 ()-]+$/.test(value))return;
   const s=value.replace(/[ ()-]/g,'');if(s.startsWith('+91')&&/^\+91[6-9][0-9]{0,9}$/.test(s))return s;
