@@ -185,9 +185,9 @@
   },
   "next_stage": {
     "stage": "PLANNING",
-    "module": "BE-06",
+    "module": "BE-07",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "BE-01–05 exact UIUX/Planning accepted; BE-01 US-001 READY; later modules require delivered prerequisites. Finance DO sample gate retained."
+    "note": "BE-01–06 exact UIUX/Planning accepted; BE-01 US-001 READY; later modules require delivered prerequisites. Finance DO sample gate retained."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -621,7 +621,7 @@
         "stories": 3,
         "qa": 21,
         "risk": "SCHEMA",
-        "status": "DLD_APPROVED_UIUX_PENDING",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/customers/uiux-assets/responsive-draft.svg",
           "sha256": "656c8aa72031dd2f330572062f29168d2b812e60cad3f5b68b2e9d1970d16ffa",
@@ -638,9 +638,14 @@
           "remaining": "UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate."
         },
         "uiux_review_checkpoint": {
-          "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
-          "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
-          "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "eff170c0974a5a6767630ad0f5a6ceeee99fbe69",
+          "sha256": "6b0f720d4907e5d7e405009ae0a28e019c55a3a4beed3daa0e7ae1e14a3dbaa1",
+          "states": 19,
+          "rendered_static_panels": 114,
+          "qa_case_client_bindings": 60,
+          "reference_lines": 120,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -659,6 +664,19 @@
             "FR-034",
             "FR-035"
           ]
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "eff170c0974a5a6767630ad0f5a6ceeee99fbe69",
+          "sha256": "df30e91a1d92f621c5ea33458cac628ba761d581aa0d40f1d139f0212cb4972b",
+          "task_definitions_sha256": "e0b7b1335356dacafc0b7364d8edd085687c5d2cafa23a5885e890cfc4c8e104",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
         }
       },
       {
@@ -1539,8 +1557,8 @@
         "BE-19 register complaint upper/lower 390x844 light"
       ],
       "prior_be01_partial_visual_retained": true,
-      "uiux_approved": 5,
-      "planning_approved": 5,
+      "uiux_approved": 6,
+      "planning_approved": 6,
       "original_qa": 600,
       "finance_do": {
         "owner_visual_samples_authorized": true,
