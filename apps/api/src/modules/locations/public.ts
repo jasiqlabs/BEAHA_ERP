@@ -28,11 +28,20 @@ export async function employeeBindingBranch(tx:Tx,actor:AuthorizedIdentity,actio
  employeeAction(actor,action);
  await employeeBranch(tx,actor,action,branchId,true);
  const row=await tx('locations_location').where({id:branchId,type:'BRANCH',active:true}).forShare().first('id','name');
- const grant=await tx('locations_user_grant').where({location_id:branchId,user_id:userId}).forShare().first('user_id');
+ const grant=await tx('locations_user_grant').where({location_id:branchId,user_id:userId}).first('user_id');
  if(!row||!grant)throw invalid('branchId','Select a branch already assigned to this user.');
  return {id:row.id as string,name:row.name as string};
 }
 export function employeeCurrentGrants(tx:Tx,actor:AuthorizedIdentity,action:string){
  employeeAction(actor,action);
  return tx('locations_user_grant as g').whereIn('g.location_id',employeeBranches(tx,actor,action,true).clearSelect().select('l.id')).select('g.user_id','g.location_id');
+}
+
+/** Guard is exclusive; stable sorted branch locks precede any employee profile lock.
+ * Location grants need no row lock (app intentionally has no UPDATE privilege); the same guard serializes grant changes.
+ */
+export async function lockEmployeeBranches(tx:Tx,actor:AuthorizedIdentity,action:string,branchIds:readonly string[]){
+ const ids=[...new Set(branchIds)].sort();
+ const rows=await employeeBranches(tx,actor,action).whereIn('l.id',ids).orderBy('l.id').forShare();
+ if(rows.length!==ids.length)throw denied();
 }
