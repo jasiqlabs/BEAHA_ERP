@@ -1,8 +1,8 @@
 # BE-19 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+Version 1.0 | DELEGATED PLANNING ACCEPTED | Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d; NONPRODUCTION_ENGINEERING. Same-agent design review, not independent. Actual tests NOT_RUN.
+Original QA preserved plus four risk cases; execution NOT_RUN.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — register complaint
 Outcome: Scoped pending complaint with actual history.
 Requirements: FR-011, FR-034/035, applicable BR/NFR.
@@ -17,6 +17,8 @@ US-001-QA07 | Service actor; serial belongs to B, actor A only | Lookup | No per
 US-001-QA08 | Service actor; missing description | Save | Enter complaint description | No incomplete complaint | Desktop Web, Tablet Web, Mobile Web
 US-001-QA09 | Authorized service actor selects verified sold unit linked to customer X but submits customer Y | Save linked complaint | Review customer/device match | No mismatched verified source linkage | Desktop Web, Tablet Web, Mobile Web
 US-001-QA10 | Developer; isolated test database and delivered BE-19 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No undeclared schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
+US-001-QA11 | Two authorized mobile matches; invalid lookup type separately | Submit typed lookup and choose exact candidate | Choose authorized match or correct identifier | No implicit match or foreign/finance data | Desktop Web, Tablet Web, Mobile Web
+US-001-QA12 | Verified linked complaint; manual serial differs from source unit | Alter identifier without revalidation | Review source or use manual mode | No false verified linkage | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid linkage, other branch, missing description specifically tested.
 Dependencies: None.
 
@@ -32,6 +34,7 @@ US-002-QA05 | Service actor; pending complaint | Resolve with required details |
 US-002-QA06 | View-only actor | Resolve via direct action | Permission required | No status mutation | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Two resolvers; same pending version | Resolve concurrently | One resolved; other refresh | One resolution record | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Resolution response lost | Replay same key | Original resolved result | No duplicate resolution | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Resolved record; separate pending fixture with injected audit failure | Edit resolved; resolve pending with audit failure | Read-only; failed resolution not confirmed | No duplicate; state and audit rollback | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized resolution, stale/repeated update specifically tested.
 Dependencies: US-001.
 
@@ -46,12 +49,13 @@ US-003-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-003-QA05 | Manager; branch/date/status filters | Compare dashboard and list | Pending/resolved counts reconcile | Same authorized predicates | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Service viewer; original linked invoice | Open complaint detail | No unrelated price/cost/payment | Minimal projection only | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Service actor may view complaint but lacks invoice finance and cost rights | Lookup verified device and open complaint | Required customer/device facts only; finance and cost hidden | Owner projection never returns restricted payment/finance/cost | Desktop Web, Tablet Web, Mobile Web
+US-003-QA08 | Scoped pending/resolved; grant revoked in-flight | Filter and refresh after revocation | Consistent labeled counts; old data removed | Same scoped predicate; no stale leakage | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged cross-branch serial/invoice/details specifically tested.
 Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
