@@ -91,15 +91,19 @@ export class AttendanceMarkService{
   });
   try{await this.images.write(storageRef,image.bytes);}catch(e){imageError(e);}
   // Only reveal the unguessable token after durable storage and a second authorization.
-  // On unknown finalization the unexposed stage remains unreachable and eligible for cleanup.
-  await this.auth.authorize(req.token,{actions:ACTIONS,mutation:true,csrf:req.csrf},async(tx,a)=>{
+  // If finalization fails after slow storage I/O, the token was never exposed and no mark can bind it.
+  // Remove the unexposed bytes even if an expiry sweep already closed the reservation.
+  try{await this.auth.authorize(req.token,{actions:ACTIONS,mutation:true,csrf:req.csrf},async(tx,a)=>{
    const emp=await attendanceOwnEmployee(tx,a,true);
    if(a.user.id!==expected.actorId||emp.id!==expected.id||emp.branchId!==expected.branchId)throw denied();
    const row=await tx<FileRow>('attendance_file').where({id:stageId,actor_id:a.user.id,employee_id:emp.id,branch_id:emp.branchId}).forUpdate().first();
    const now=await clock(tx);
    if(!row||row.stored_at||!stageUsable({actorId:row.actor_id,employeeId:row.employee_id,branchId:row.branch_id,expiresAt:row.expires_at,boundAt:row.bound_at,deleteClaimedAt:row.delete_claimed_at},{actorId:a.user.id,employeeId:emp.id,branchId:emp.branchId},now))throw fileUnavailable();
    const n=await tx('attendance_file').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now});if(n!==1)throw fileUnavailable();
-  });
+  });}catch(e){
+   try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'ATTENDANCE_UNEXPOSED_STAGE_CLEANUP_UNAVAILABLE'}));}
+   throw e;
+  }
   return {stageId,expiresAt:expiresAt.toISOString()};
  }
  async mark(req:Request,body:unknown){

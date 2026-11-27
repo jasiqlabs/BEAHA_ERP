@@ -3,6 +3,7 @@ import type {AuthMe,AttendanceSettings,AttendanceSettingsInput,AttendanceRosterP
 import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {ATT,attendanceApi} from './attendance-api.ts';
+import {LoadingLabel} from '../../shared/Loading.tsx';
 import './attendance.css';
 type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
 type Purpose='settings'|'roster';
@@ -56,7 +57,7 @@ function SettingsEditor({me,record,onSaved,onBack,onRefresh,onUnauthorized}:Pick
  <p className="workspace-note">{enabled?'Location must be within the radius, including reported accuracy.':'Location permission and coordinates are not required.'}</p>
  {error&&!['workStart','geofenceEnabled','latitude','longitude','radiusM'].includes(error.field??'')&&<Alert value={error}/>}
  {stale&&<button className="secondary-button" onClick={onRefresh}>Refresh and review latest settings</button>}{editable&&<UnknownActions mutation={mutation}/>}</main>
- {editable&&<Footer><button className="primary-button" type="submit" form="attendance-settings-form" disabled={mutation.locked||stale}>{mutation.state==='pending'?'Saving…':'Save settings'}</button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
+ {editable&&<Footer><button className="primary-button" type="submit" form="attendance-settings-form" disabled={mutation.locked||stale}><LoadingLabel active={mutation.state==='pending'}>{mutation.state==='pending'?'Saving…':'Save settings'}</LoadingLabel></button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
 }
 function Settings({branchId,me,onNavigate,onUnauthorized}:Props&{branchId:string}){
  const [saved,setSaved]=useState(false),result=useLoad(()=>attendanceApi.settings(branchId),branchId,onUnauthorized),back=()=>onNavigate(root+'/settings');
@@ -79,7 +80,7 @@ function RosterEditor({me,row,page,onBack,onSaved,onRefresh,onUnauthorized}:Pick
  <form id="attendance-roster-form" className="workspace-card admin-form attendance-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked||stale}><ReadField label="Employee" value={row.name}/><ReadField label="Business date" value={page.businessDate}/><Field id="scheduled" label="Scheduled" error={error}><select id="scheduled" className="admin-select" value={scheduled} aria-invalid={error?.field==='scheduled'} onChange={e=>{setScheduled(e.target.value);setLocal(null);if(mutation.error?.field)mutation.clearError();}}><option value="">Choose schedule</option><option value="yes">Yes</option><option value="no">No</option></select></Field>{scheduled==='yes'&&<Field id="startTime" label="Start time" error={error}><input id="startTime" className="admin-input" type="time" step="1" value={start} aria-invalid={error?.field==='startTime'} onChange={e=>{setStart(e.target.value);setLocal(null);if(mutation.error?.field==='startTime')mutation.clearError();}}/>{page.workStart&&<p className="workspace-note">Leave blank to use the configured branch start: {page.workStart}.</p>}</Field>}</fieldset></form>}
  <p className="workspace-note">Only current authorized branch; elapsed dates cannot be edited. Missing schedule is not absence.</p>{error&&!['scheduled','startTime'].includes(error.field??'')&&<Alert value={error}/>}
  {stale&&<button className="secondary-button" onClick={onRefresh}>Refresh and review latest roster</button>}{editable&&<UnknownActions mutation={mutation}/>}</main>
- {editable&&<Footer><button className="primary-button" form="attendance-roster-form" type="submit" disabled={mutation.locked||stale}>{mutation.state==='pending'?'Saving…':'Save roster'}</button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
+ {editable&&<Footer><button className="primary-button" form="attendance-roster-form" type="submit" disabled={mutation.locked||stale}><LoadingLabel active={mutation.state==='pending'}>{mutation.state==='pending'?'Saving…':'Save roster'}</LoadingLabel></button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
 }
 function RosterRecords({branchId,date,me,onUnauthorized,onChangeDate,onBack}:Pick<Props,'me'|'onUnauthorized'>&{branchId:string;date:string;onChangeDate:()=>void;onBack:()=>void}){
  const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<AttendanceRosterItem|null>(null),[saved,setSaved]=useState(false);

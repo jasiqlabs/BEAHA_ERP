@@ -70,7 +70,7 @@ BEGIN
  IF NEW.business_date < (clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date THEN
   RAISE EXCEPTION 'Elapsed roster cannot be changed' USING ERRCODE='23514';
  END IF;
- IF TG_OP='UPDATE' AND (NEW.employee_id IS DISTINCT FROM OLD.employee_id OR NEW.business_date IS DISTINCT FROM OLD.business_date OR NEW.branch_type IS DISTINCT FROM OLD.branch_type OR NEW.version<=OLD.version) THEN
+ IF TG_OP='UPDATE' AND (NEW.employee_id IS DISTINCT FROM OLD.employee_id OR NEW.business_date IS DISTINCT FROM OLD.business_date OR NEW.branch_id IS DISTINCT FROM OLD.branch_id OR NEW.branch_type IS DISTINCT FROM OLD.branch_type OR NEW.version<=OLD.version) THEN
   RAISE EXCEPTION 'Attendance roster identity or revision cannot be changed' USING ERRCODE='23514';
  END IF;
  RETURN NEW;

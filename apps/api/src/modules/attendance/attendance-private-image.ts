@@ -47,11 +47,16 @@ export class AttendancePrivateImages {
  async write(ref:string,bytes:Buffer){
   const path=await this.path(ref);
   if(!Buffer.isBuffer(bytes)||bytes.length<1||bytes.length>MAX_SELFIE_BYTES)throw new ImageFault('INVALID');
+  let created=false;
   try{
-   const file=await open(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
+   const file=await open(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);created=true;
    try{await file.writeFile(bytes);await file.sync();}finally{await file.close();}
    const dir=await open(await this.directory(),constants.O_RDONLY|constants.O_DIRECTORY);try{await dir.sync();}finally{await dir.close();}
-  }catch{throw new ImageFault('UNAVAILABLE');}
+  }catch{
+   // Never remove a pre-existing file after O_EXCL fails. Only clean up the file this call created.
+   if(created)try{await unlink(path);}catch{/* expired reservation cleanup remains the fallback */}
+   throw new ImageFault('UNAVAILABLE');
+  }
  }
  async read(ref:string,size:number,hash:Buffer):Promise<Buffer>{
   if(!Number.isSafeInteger(size)||size<1||size>MAX_SELFIE_BYTES||!Buffer.isBuffer(hash)||hash.length!==32)throw new ImageFault('UNAVAILABLE');

@@ -10,7 +10,8 @@ GRANT SELECT ON attendance_settings,attendance_roster,attendance_operation,atten
 GRANT INSERT(branch_id,geofence_enabled,latitude,longitude,radius_m,work_start) ON attendance_settings TO beaha_app;
 GRANT UPDATE(geofence_enabled,latitude,longitude,radius_m,work_start,version,updated_at) ON attendance_settings TO beaha_app;
 GRANT INSERT(employee_id,business_date,branch_id,scheduled,start_time,updated_by) ON attendance_roster TO beaha_app;
-GRANT UPDATE(branch_id,scheduled,start_time,version,updated_by) ON attendance_roster TO beaha_app;
+REVOKE UPDATE(branch_id) ON attendance_roster FROM beaha_app;
+GRANT UPDATE(scheduled,start_time,version,updated_by) ON attendance_roster TO beaha_app;
 GRANT INSERT(actor_id,action_key,request_key,branch_id,digest,result_kind,result_ref,result_date,result_version) ON attendance_operation TO beaha_app;
 GRANT INSERT(id,actor_id,branch_id,event_key,target_ref,request_key,safe_changes) ON attendance_audit TO beaha_app;
 COMMIT;
