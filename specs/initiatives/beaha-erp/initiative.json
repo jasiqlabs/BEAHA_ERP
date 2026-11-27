@@ -450,19 +450,25 @@
         },
         "current_story_candidate": {
           "story": "US-007",
-          "stage": "BACKEND_IMPLEMENTED_CANDIDATE",
+          "stage": "FRONTEND_CANDIDATE",
           "reviewed_base": "4107083e51c7311c64513330b19febcf19feb394",
           "risk": "HIGH/CRITICAL role revocation and current access",
           "qa_ids": "US-007-QA01–09",
-          "next": "Review status role epoch and membership revision; execute available DB and unit verification; finish confirmation/projection UI.",
+          "next": "Actual policy tests and role status/assignment component fixtures; final integrated candidate review.",
           "paths": [
             "apps/api/src/modules/identity/identity-admin-policy.ts",
             "apps/api/src/modules/identity/identity-admin-service.ts",
             "apps/api/src/modules/identity/identity-admin.controller.ts",
             "apps/api/src/platform/http-schema.ts",
             "database/migrations/006_identity_role_status.mjs",
-            "database/privileges/006_identity_role_status.sql"
-          ]
+            "database/privileges/006_identity_role_status.sql",
+            "apps/web/src/modules/identity/admin-api.ts",
+            "apps/web/src/modules/identity/RoleManagement.tsx"
+          ],
+          "neon": {
+            "database": "beaha_test_operator",
+            "result": "Actual 2 migration + 2 grant statements executed. Subsequent epoch transition SQL fixture was rejected by connector safety check; not retried or bypassed, NOT_RUN. Actual application role/session race remains local integration verification."
+          }
         },
         "story_candidates": {
           "US-002": {

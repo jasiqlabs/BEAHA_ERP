@@ -1,4 +1,4 @@
-import type {UserSummary,UserDetail,UserPage,RoleOption,RoleOptionPage,AuditPage,AuditSummary,UserCreate,UserEdit,UserStatus,OperationResult,RoleSummary,RoleDetail,RolePage,RoleCreate,RoleEdit,ActionRegistry} from '@beaha/contracts';
+import type {UserSummary,UserDetail,UserPage,RoleOption,RoleOptionPage,AuditPage,AuditSummary,UserCreate,UserEdit,UserStatus,OperationResult,RoleSummary,RoleDetail,RolePage,RoleCreate,RoleEdit,RoleStatus,ActionRegistry} from '@beaha/contracts';
 import {requestJson,RequestFault} from '../../shared/api.ts';
 
 export const permissions={
@@ -40,5 +40,7 @@ export const roleApi={
  async actions(){return actionRegistry(await read('/identity/actions'));},
  async createRole(body:RoleCreate,csrf:string){return roleDetail(await write('/identity/roles','POST',body,csrf));},
  async editRole(id:string,body:RoleEdit,csrf:string){return roleDetail(await write('/identity/roles/'+segment(id),'PATCH',body,csrf));},
+ async status(id:string,body:RoleStatus,csrf:string){return roleDetail(await write('/identity/roles/'+segment(id)+'/status','POST',body,csrf));},
+ async assignedUsers(id:string,cursor:string|null):Promise<UserPage>{return page(await read('/identity/roles/'+segment(id)+'/users'+params({cursor,limit:25})),userSummary);},
  async history(id:string,cursor:string|null):Promise<AuditPage>{return page(await read('/identity/roles/'+segment(id)+'/history'+params({cursor})),auditSummary);},
 };
