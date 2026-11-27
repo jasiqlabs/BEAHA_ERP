@@ -2104,6 +2104,13 @@
         "mappings": 72,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "scope": "STATIC_DESIGN_ONLY"
+      },
+      "final_reconciliation": {
+        "status": "20_ENVELOPES_ACCEPTED_BE14_FACT_BLOCKED",
+        "head": "c689b0c290d436ff2555d0a57e58ec4bdf53c047",
+        "method": "FINAL_CHANGED_ARTIFACT_HASH_READBACK_AND_CASE_CLIENT_STRUCTURE",
+        "full_engineering_adoption": "NONPRODUCTION_ENGINEERING_ONLY; full release not adopted",
+        "limitations": "Static design only, BE-14 lender-specific and BE-21 affected receiving gate open; runtime, source, resolver and independent verification not run."
       }
     },
     "dependency_re_review": {
@@ -2187,6 +2194,43 @@
         "US-003-QA07"
       ],
       "accepted_visual_reference_unchanged": true
+    },
+    "final_planning_reconciliation": {
+      "date": "2026-11-27",
+      "verified_head": "c689b0c290d436ff2555d0a57e58ec4bdf53c047",
+      "harness": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+      "method": "ACTUAL_GITHUB_READBACK_AND_STRUCTURAL_REVIEW_NOT_RUNTIME",
+      "modules_reviewed": 21,
+      "approved_envelopes": {
+        "dld": 20,
+        "uiux": 20,
+        "planning": 20
+      },
+      "qa_total": 680,
+      "approved_envelope_qa": 645,
+      "finance_do_draft_qa": 35,
+      "hld_dependency_rows_verified": 21,
+      "forward_dependencies": 0,
+      "changed_modules": [
+        "BE-16",
+        "BE-17",
+        "BE-18",
+        "BE-19",
+        "BE-20",
+        "BE-21"
+      ],
+      "changed_module_artifact_digests_verified": 30,
+      "changed_module_qa_case_client_pairs": 561,
+      "changed_module_missing_case_client_bindings": 0,
+      "changed_module_rendered_static_panels": 522,
+      "finance_report_placeholder_panels_not_accepted": 6,
+      "first_ready_story": "BE-01/US-001",
+      "finance_do_gate": "BE-14 original readable per-lender samples and approved field/calculation/receipt mapping; actual mailbox/sender/recipient/transport validation before activation",
+      "reporting_gate": "BE-21 actual delivery of all BE-01–20, sample-specific BE-14 receiving review and approved reference required",
+      "resolver": "NOT_RUN_NO_APPLICATION_CHECKOUT",
+      "source_runtime_provider_db_visual_application_tests": "NOT_RUN",
+      "independent_review": "NOT_PERFORMED_OWNER_DELEGATED_DESIGN_SELF_REVIEW",
+      "release": "NOT_AUTHORIZED_NOT_DEPLOYED"
     }
   }
 }
