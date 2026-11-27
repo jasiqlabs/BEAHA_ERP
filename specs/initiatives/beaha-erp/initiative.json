@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-premium-ui-shared-loading-20261127",
+  "authorized_branch": "feature/beaha-global-ui-modernization-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
@@ -3932,6 +3932,96 @@
         "mobile_320": "4a68fe9285a835901f7f40a77208f83e40fd8fefdfc8edae16dcef45371965d0",
         "desktop_otp": "2733335c7120f7bb4286140463dcf9d7bf749f9be5222ac84c9016d3f41fbf26"
       }
+    }
+  },
+  "global_ui_modernization_20261127": {
+    "authority": "Owner explicitly approves preceding workspace design concepts and directs separate branch from main, frontend-only, data-driven tables, reuse existing components, preserve APIs and functionality.",
+    "branch": "feature/beaha-global-ui-modernization-20261127",
+    "base": "9ca65929c25d5e268b0c31c676ad296d90e4429b",
+    "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "scope": "BE01–03 delivered authenticated workspace, directory/table/card patterns, forms, permission panels, location selector, profile, existing feedback. No backend, contracts, schema, dependency, provider, business or permission changes. Existing approved original cases remain normative.",
+    "reference": "Owner supplied 14 current screen screenshots and approved preceding conversation premium design patterns, with data from actual delivered projections only; future modules hidden.",
+    "status": "SHARED_COMPONENT_REGRESSION_PASSED_FULL_PAGE_AND_INTEGRATION_PENDING",
+    "review": "Same-agent scoped Handoff/Frontend expert review; independent clearance pending.",
+    "source_revision": "ff3ebd9c1d05ccdd4dff12cb414bc3bf5fb49981",
+    "findings_fixed": [
+      "Preserved longest matching navigation selection without changing authorization filter.",
+      "Closed native modal drawer during private session suspension and on viewport/path change; no new API.",
+      "Replaced viewport-only directory adaptation with content-container width queries.",
+      "Assigned-user mobile column only uses authorized nonempty masked projection; no technical IDs; registration link column shows configured state only where projection present."
+    ],
+    "checks": {
+      "source": "Same-agent affected diff and response projection review: only 13 Web source files and planning metadata changed; no backend, contracts, DB, package, lockfile, API transport, auth screen or mutation-hook changes. Existing handler calls, guards, pagination and pending/unknown-write recovery retained; not a fresh per-original-case end-to-end source acceptance.",
+      "component": "15/15 isolated Chromium groups passed, widths 1440/1024/768/390/320 × light/dark/system-dark; exact committed Workspace, WorkspaceIcon, workspace.css, DirectoryTable, directory.css and theme.css; synthetic AuthMe, route and row callback fixture, copied relevant unchanged global auth control rules only. Asserted authorized menu/card count and denied route, collapse, mobile overlay no content displacement, Escape, privacy suspension, route selection, all 14 table cells/two statuses, action callback, no page horizontal overflow, theme and sign-out callbacks, no browser errors/network requests. Desktop and mobile captures opened and inspected. Not actual full directory/editor pages, App routing/HTTP, or full accessibility/performance benchmark.",
+      "runtime": "Verified offline pilot archive SHA256 11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a; minimal subset of locked pilot cache installed offline; Node22.16 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96; esbuild bundle passed. Full product pinned Node24 build/unit and integrated verification NOT_RUN because direct git checkout DNS unavailable; full affected page/state regressions and original-case closure still required. Independent QA and performance measurement NOT_RUN. No merge/deploy.",
+      "blob_sha": {
+        "workspace": "e4a175100654f944883951f9049dc8a1cfb948fa",
+        "workspace_css": "1f05f81ee8e55ea9b83baf92521ad7a4beea8571",
+        "icon": "2751179d2034d5ccb7270653a3bf401cef6dd7b7",
+        "table": "08fe5fd19edc6629173a319f52201caa687bfa76",
+        "directory_css": "33593485dc8682a97adc6fa78bc4b34e91e09f37",
+        "theme": "b7b08533e7c78df3aa37b2c8c572a497af4040a1"
+      },
+      "evidence_sha256": {
+        "runner": "08859c8a10e06110042dc06b496e29fcb36f37f5b1039a0aa98509415f36ad55",
+        "results": "75c42122857730076f1cd378e09e0ba09c062168c25236d97e7bd13542e57d55",
+        "desktop": "c2e0490371f99413e13ec0bbeb55cf21fa0d9b6c6c9ecb1ccfd435f8434d753e",
+        "mobile": "4c141c04258890c591af560d0cfaf02220213d15e6ba939814a84e6609e40e96"
+      }
+    },
+    "followup_regression_review": {
+      "source_revision": "7a4046bf314b2dcb8dc4f5f00a2f80de4efcaea0",
+      "scope": "Owner-requested regression review of global modernization, frontend-only; Handoff/Frontend pinned e5d98db5d263baa1e13800b051bc642308c341a7. Same-agent review, not independent. Read exact affected changes against main; source checks on directories, create/edit/detail, forms, role matrix, assigned users, location choice/assignments, employee portal, profile/nav and existing error/pending states; not full original QA case closure.",
+      "findings_fixed": [
+        "Toolbar wrapping gap between 640–767px; location selection/tabs adapt at same mobile breakpoint; long labels/fields, pager and footer action wrapping; scroll margins for sticky header.",
+        "Long directory values could clip controls or squeeze Open into two lines. Content container fallback scroll, fixed desktop column allocation for mobile number/status/actions/numeric, narrow cards and inset focus.",
+        "Long location labels could expand sticky header; two-line visual clamp with full accessible name/title and full selector text; drawer scroll containment and minimum mobile menu target.",
+        "Working location confirmation lacked pending label; reuse LoadingLabel with existing busy flag and unchanged handler/authorization."
+      ],
+      "verification": {
+        "component": "Final source isolated esbuild bundle PASS. 21/21 Chromium groups (1440,1024,768,767,640,390,320 × light/dark/system-dark), using exact committed Workspace, WorkspaceIcon, DirectoryTable and shared styles; synthetic actor/route/row data, unchanged global control CSS excerpt. Long location/branch names, compact header, accessible full location button label, no page overflow, no clipped Open button, authorized nav/cards, denied route, desktop collapse, mobile dialog Escape/privacy/route selection, all row cells/status, callback/profile/theme/sign-out, zero browser errors or network requests. Final desktop/mobile captures opened and inspected. Earlier intermediate visual issue fixed and final suite rerun. Not real integrated pages.",
+        "source_blobs": {
+          "workspace": "eb2332f4485e02f9c6c06b6deeefb5dab505761d",
+          "workspace_css": "9649d5b32ac5a3ecbbb3d1a059c6b004c716fac5",
+          "directory": "a1217712757abd672c77966d8afc8af31c15f02b",
+          "directory_css": "5aa0e42b70e6145e8419fcc19e0eaa85ff2a3cbe",
+          "admin_css": "c2c0fde9d0b9531494322e82cfd3a7baeb5a48da",
+          "location_css": "c1625be591572d252ad576efb98b7816b455cc20",
+          "working_location": "74f3ffc4cbe53b9f5df4903191468a94c86809d3"
+        },
+        "evidence_sha256": {
+          "runner": "425af1aaa425bda15b0b4eba3c1326ca8198309448f4ca6b4b194952434f21ec",
+          "results": "ed77c1a8724b56dc722ac6eb6b83c3b9e3c6a53e2adfa21cbdff1754a55b07ab",
+          "desktop": "1a98d1ba1d240d5d48a2b18b6d93201aea5992f6fc6ec070b15f773cdacbc686",
+          "mobile": "7fec73ff1d3eb84a109b23a628cb97c73f18196213c00667a4dd889fceaad90d"
+        },
+        "remaining": "Full locked Node24 checkout/build/unit, actual directory/editor/page interaction visual regression (including new admin/location styles and location confirmation), original-case source closure, live API/Neon/OTP, measured performance and independent QA NOT_RUN; direct checkout DNS blocked, offline component fixture not full app. No merge/deploy. Local verification prompt is for pending checks only, not a formally cleared handoff."
+      }
+    },
+    "local_verification_20261127": {
+      "runtime": "Node.js v24.21.0, npm 11.19.0, Windows x64",
+      "status": "BUILD_AND_UNIT_TESTS_VERIFIED",
+      "checks": {
+        "npm_ci": "clean, 0 vulnerabilities",
+        "contracts_check": "passed",
+        "build_backend": "passed (tsc)",
+        "build_web": "passed (tsc + vite build)",
+        "test_backend_unit": "128/128 passed (0 failed, 0 skipped)",
+        "test_web_unit": "22/22 passed (0 failed, 0 skipped)"
+      },
+      "fixes_applied": [
+        "Nested Pager inside DirectoryTable panel for consistent card docking and responsive container queries across User and Role management directories and assigned users view.",
+        "Added previous page navigation fallback in User and Role directories when reaching an empty page with an active stack.",
+        "Set numeric tabular alignment and width on state code column in LocationManagement directory.",
+        "Refined cell/header class string concatenation in DirectoryTable to eliminate whitespace artifacts."
+      ],
+      "invariants_verified": [
+        "RBAC and feature visibility enforced server-side and reflected client-side.",
+        "Branch/warehouse isolation and policy matching preserved in WorkingLocation and context handling.",
+        "Session privacy suspension and modal cleanup maintained.",
+        "Zero hardcoded business data or duplicate components; shared DirectoryTable, Loading and Admin components reused consistently."
+      ],
+      "remaining_blockers": "Live integration/DB/provider/browser acceptance and branch merge into main remain pending authorization."
     }
   }
 }

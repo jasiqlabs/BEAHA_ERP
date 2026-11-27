@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {WorkspaceIcon,navIcon,navDescription} from '../../shared/WorkspaceIcon.tsx';
 import type {AuthMe} from '@beaha/contracts';
 import './workspace.css';
 
@@ -12,22 +13,40 @@ export function applyAppearance(value:Appearance){
 }
 type Props={me:AuthMe;path:string;appearance:Appearance;onAppearance:(a:Appearance)=>void;onNavigate:(path:string)=>void;onSignOut:()=>void;children?:React.ReactNode;workingLocation?:string};
 export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,children,workingLocation}:Props){
-  const [menu,setMenu]=useState(false);
+  const [menu,setMenu]=useState(false),[collapsed,setCollapsed]=useState(false);
+  const drawer=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const d=drawer.current;
+    if(!menu){if(d?.open)d.close();return;}
+    const root=document.documentElement;
+    const suspend=()=>{if(root.dataset.privateSuspended==='true'){d?.close();setMenu(false);}};
+    if(root.dataset.privateSuspended==='true'){setMenu(false);return;}
+    if(d&&!d.open)d.showModal();
+    const observer=new MutationObserver(suspend);
+    observer.observe(root,{attributes:true,attributeFilter:['data-private-suspended']});
+    return()=>observer.disconnect();
+  },[menu]);
+  useEffect(()=>{const mq=window.matchMedia('(min-width: 768px)');const close=()=>{if(mq.matches)setMenu(false);};mq.addEventListener('change',close);return()=>mq.removeEventListener('change',close);},[]);
+  useEffect(()=>{setMenu(false);},[path]);
   const nav=me.navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>me.deliveredActions.includes(a)));
   const profile=path==='/profile',home=path==='/home';
   const allowed=nav.some(n=>path===n.path||path.startsWith(n.path+'/'));
   function go(to:string){setMenu(false);onNavigate(to);}
-  const links=<><button className={home?'selected':''} aria-current={home?'page':undefined} onClick={()=>go('/home')}>Home</button>{nav.map(n=><button key={n.path} className={path===n.path||path.startsWith(n.path+'/')?'selected':''} onClick={()=>go(n.path)}>{n.label}</button>)}</>;
-  return <div className="workspace">
-    <aside className="workspace-sidebar"><div className="workspace-brand"><span>BEAHA ERP</span><span className="brand-short">BEAHA</span></div><nav aria-label="Main navigation">{links}</nav></aside>
+  const activeNav=nav.filter(n=>path===n.path||path.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0];
+  const links=<><span className="nav-group">WORKSPACE</span><button className={home?'selected':''} aria-label="Home" title="Home" aria-current={home?'page':undefined} onClick={()=>go('/home')}><WorkspaceIcon name="home"/><span className="nav-label">Home</span></button>{nav.length>0&&<span className="nav-group">ADMINISTRATION</span>}{nav.map(n=><button key={n.path} className={activeNav?.path===n.path?'selected':''} aria-current={activeNav?.path===n.path?'page':undefined} aria-label={n.label} title={n.label} onClick={()=>go(n.path)}><WorkspaceIcon name={navIcon(n.path)}/><span className="nav-label">{n.label}</span></button>)}</>;
+  const brand=<div className="workspace-brand"><span className="workspace-brand-mark"><WorkspaceIcon name="brand"/></span><span className="nav-label">BEAHA ERP<small>Retail management</small></span></div>;
+  const initials=me.user.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()).join('');
+  const account=<button type="button" className="workspace-account" aria-label="My profile" title="My profile" onClick={()=>go('/profile')}><span className="workspace-avatar" aria-hidden="true">{initials||<WorkspaceIcon name="user"/>}</span><span className="nav-label"><strong>{me.user.name}</strong><small>My account</small></span></button>;
+  return <div className={'workspace'+(collapsed?' workspace-collapsed':'')}>
+    <aside className="workspace-sidebar">{brand}<nav aria-label="Main navigation">{links}</nav>{account}</aside>
     <div className="workspace-main">
-      <header className="workspace-header"><button type="button" className="workspace-menu" aria-label="Navigation" aria-expanded={menu} aria-controls="mobile-navigation" onClick={()=>setMenu(v=>!v)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><strong className="workspace-header-title"><span>{path.startsWith('/administration/locations')?'Branches & warehouses':path==='/working-location'?'Working location':path==='/employee-portal'?'Employee portal':(path==='/employees'||path.startsWith('/employees/'))?'Employees':'Administration'}</span><span className="brand-short">BEAHA ERP</span></strong>{me.deliveredActions.includes('locations.context')&&<button className="text-button working-location-label" onClick={()=>go('/working-location')}>{workingLocation??'Choose location'}</button>}<button className="text-button" onClick={()=>go('/profile')}>Profile</button></header>
-      {menu&&<nav id="mobile-navigation" className="workspace-mobile-nav" aria-label="Mobile navigation">{links}<button onClick={()=>go('/profile')}>Profile</button></nav>}
+      <header className="workspace-header"><button type="button" className="workspace-menu" aria-label="Open navigation" aria-expanded={menu} aria-controls="mobile-navigation" onClick={()=>setMenu(true)}><WorkspaceIcon name="menu"/></button><button type="button" className="workspace-collapse" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}><WorkspaceIcon name="menu"/></button><strong className="workspace-header-title"><span>{home?'Workspace':profile?'My profile':activeNav?.label??'Administration'}</span><span className="brand-short">BEAHA ERP</span></strong><div className="workspace-header-actions">{me.deliveredActions.includes('locations.context')&&<button className="text-button working-location-label" title={workingLocation??'Choose location'} onClick={()=>go('/working-location')}><WorkspaceIcon name="location"/><span>{workingLocation??'Choose location'}</span><WorkspaceIcon name="chevron"/></button>}<button className="text-button workspace-profile-action" aria-label="Profile" onClick={()=>go('/profile')}><span className="workspace-avatar" aria-hidden="true">{initials||<WorkspaceIcon name="user"/>}</span><span>Profile</span></button></div></header>
+      <dialog ref={drawer} id="mobile-navigation" className="workspace-drawer" aria-label="Navigation" onClose={()=>setMenu(false)} onCancel={()=>setMenu(false)} onClick={e=>{if(e.target===e.currentTarget)setMenu(false);}}>{menu&&<div className="workspace-drawer-inner"><div className="drawer-heading">{brand}<button type="button" aria-label="Close navigation" className="workspace-menu drawer-close" onClick={()=>setMenu(false)}><WorkspaceIcon name="close"/></button></div><nav aria-label="Mobile navigation">{links}</nav>{account}</div>}</dialog>
       {home?<><main className="workspace-content"><h1>Workspace</h1><p className="workspace-subtitle">Welcome, {me.user.name}</p>
-        <section className="workspace-card" aria-label="Available features">
-          {nav.length?nav.map(n=><div className="workspace-feature" key={n.path}><div><strong>{n.label}</strong><p>{n.path==='/administration/users'?'Manage authorized accounts':n.path==='/administration/roles'?'Manage delivered permissions':'Open authorized feature'}</p></div><button className="text-button" onClick={()=>go(n.path)}>Open <span className="sr-only">{n.label}</span></button></div>):<p className="workspace-empty">{me.user.roleName==='Master Admin'?'No administrative features available yet.':'No operational access is available yet. If you need additional access, contact your administrator.'}</p>}
+        <section className={nav.length?"workspace-feature-grid":"workspace-card"} aria-label="Available features">
+          {nav.length?nav.map(n=><button type="button" className="workspace-feature" key={n.path} onClick={()=>go(n.path)}><span className="feature-top"><span className="feature-icon"><WorkspaceIcon name={navIcon(n.path)}/></span><WorkspaceIcon name="arrow"/></span><strong>{n.label}</strong><span className="feature-description">{navDescription(n.path)}</span><span className="sr-only">Open {n.label}</span></button>):<p className="workspace-empty">{me.user.roleName==='Master Admin'?'No administrative features available yet.':'No operational access is available yet. If you need additional access, contact your administrator.'}</p>}
         </section>{nav.length>0&&<p className="workspace-note">Only available features are displayed.</p>}
-      </main><footer className="workspace-footer"><button className="primary-button" onClick={()=>go('/profile')}>Profile</button></footer></>:profile?<><main className="workspace-content"><h1>My profile</h1><p className="workspace-subtitle">Your own account details</p>
+      </main></>:profile?<><main className="workspace-content"><h1>My profile</h1><p className="workspace-subtitle">Your own account details</p>
         <section className="workspace-card profile-card" aria-label="Own profile">
           <dl><dt>Name</dt><dd>{me.user.name}</dd><dt>Mobile number</dt><dd>{me.user.mobileDisplay}</dd><dt>Role</dt><dd>{me.user.roleName}</dd></dl>
           <div className="profile-label" id="appearance-label">Appearance</div><div className="appearance-options" role="group" aria-labelledby="appearance-label">{(['light','dark','system'] as const).map(a=><button type="button" key={a} aria-pressed={appearance===a} onClick={()=>onAppearance(a)}>{a[0].toUpperCase()+a.slice(1)}</button>)}</div>
