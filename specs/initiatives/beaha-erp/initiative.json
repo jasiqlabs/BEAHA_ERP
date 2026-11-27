@@ -546,7 +546,7 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
       "scope": "MERGED_DIRECT_PREDECESSOR_BE05_NONPRODUCTION_SOURCE_CANDIDATE",
-      "status": "US002_CURRENT_OWNER_SOURCE_AND_OFFLINE_CANDIDATE_QA08_CATALOG_RECEIVING",
+      "status": "US003_CATALOG_BACKEND_CANDIDATE_IN_PROGRESS",
       "hard_prerequisites": [
         "BE-01",
         "BE-02"
@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Implement US003 scoped catalog source and actual responsive checks; complete original US003 QA01–07 and revisit US002-QA08 catalog receiving evidence; no BE06 or merge. Full locked build/integration and independent evidence remain pending.",
+      "next": "Review catalog source, execute pure tests and targeted query plans; register actual routes/actions and generated contracts; implement accepted Web P24–P28, QA and responsive checks.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -766,6 +766,10 @@
           },
           "scope": "Actual isolated Chromium page execution; hash-matched real components and shared shell/css, synthetic transport/actor and secure key fixture, shell fixture paths adapted to exercise actual component guards. Four widths 1440/768/390/320 x light/dark; 13 captured states per group, extended rerun 8/8 PASS. No document overflow or page exception; inspected six-state montage plus narrow tax render. Not actual server/router/DB/secure-origin acceptance. Original QA08 catalog receiving screen pending US003."
         }
+      },
+      "catalog_checkpoint": {
+        "status": "SOURCE_AUTHORED_NOT_REGISTERED_NOT_RUN",
+        "scope": "Canonical SKU/family/rate read only; explicit current branch via BE02, catalog view or search-only lookup, bounded signed cursor, normalized code/barcode and human name/brand/category search, exact match reason, active default; inactive inspection requires master+catalog view; no cost/minimum or inventory query; availability unavailable, unpriced null. Tests authored, not run. No routes/actions yet."
       }
     }
   },
@@ -1261,8 +1265,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-05",
     "story": "US-003",
-    "status": "READY_SAME_MODULE_CURRENT_OWNER_CANDIDATE",
-    "note": "US002 pricing/tax current-owner source and feasible offline UI case evidence recorded; US002-QA08 catalog receiving leg must close in US003; D04 no legal activation. No independent or integrated approval."
+    "status": "IN_PROGRESS_NONPRODUCTION_BACKEND_CANDIDATE"
   },
   "be01_planning": {
     "module": "BE-01",
