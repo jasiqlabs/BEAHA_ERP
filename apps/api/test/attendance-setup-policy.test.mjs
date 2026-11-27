@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sameAttendanceVersion,planRosterChange} from '../src/modules/attendance/attendance-setup-policy.ts';
-const base={businessDate:'2026-11-27',today:'2026-11-27',branchId:'A',scheduled:true,startTime:null,workStart:'09:30:00',expectedVersion:'0',existing:null};
+const base={businessDate:'2026-11-27',today:'2026-11-27',branchId:'A',reviewedBranchId:'A',scheduled:true,startTime:null,workStart:'09:30:00',expectedVersion:'0',existing:null};
 test('absent settings/roster requires zero; existing revision must match exactly',()=>{assert.equal(sameAttendanceVersion(null,'0'),true);assert.equal(sameAttendanceVersion('1','0'),false);assert.equal(sameAttendanceVersion(null,'1'),false);assert.equal(sameAttendanceVersion('2','2'),true);});
 test('scheduled roster snapshots configured start without inventing a time',()=>assert.deepEqual(planRosterChange(base),{ok:true,startTime:'09:30:00'}));
 test('explicit local start overrides branch start',()=>assert.deepEqual(planRosterChange({...base,startTime:'08:00:00'}),{ok:true,startTime:'08:00:00'}));
@@ -10,3 +10,4 @@ test('explicit nonworking day does not acquire a start time',()=>assert.deepEqua
 test('elapsed dates cannot be created or modified',()=>{for(const existing of [null,{branchId:'A',version:'1'}])assert.deepEqual(planRosterChange({...base,today:'2026-11-28',existing}),{ok:false,reason:'ELAPSED'});});
 test('roster cannot be silently reassigned between branches',()=>assert.deepEqual(planRosterChange({...base,existing:{branchId:'B',version:'1'},expectedVersion:'1'}),{ok:false,reason:'BRANCH_CHANGED'}));
 test('concurrent create/update refuses stale version',()=>{assert.deepEqual(planRosterChange({...base,existing:{branchId:'A',version:'1'}}),{ok:false,reason:'STALE'});assert.deepEqual(planRosterChange({...base,existing:{branchId:'A',version:'2'},expectedVersion:'1'}),{ok:false,reason:'STALE'});assert.deepEqual(planRosterChange({...base,existing:{branchId:'A',version:'2'},expectedVersion:'2'}),{ok:true,startTime:'09:30:00'});});
+test('open form cannot silently follow a reassigned profile even with no existing roster',()=>assert.deepEqual(planRosterChange({...base,branchId:'B'}),{ok:false,reason:'BRANCH_CHANGED'}));

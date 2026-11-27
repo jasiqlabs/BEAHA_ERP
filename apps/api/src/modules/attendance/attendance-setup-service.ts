@@ -22,12 +22,13 @@ async function businessToday(tx:Tx):Promise<string>{
  const r=await tx.raw("SELECT to_char(clock_timestamp() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS today");
  return r.rows[0].today as string;
 }
+function decimal(value:string|null|undefined){return value==null?null:Number(value);}
 function settingsView(branch:{id:string;name:string},row:Settings|undefined,actor:AuthorizedIdentity){
- return {branchId:branch.id,branchName:branch.name,geofenceEnabled:row?.geofence_enabled??false,latitude:row?.latitude==null?null:Number(row.latitude),longitude:row?.longitude==null?null:Number(row.longitude),radiusM:row?.radius_m==null?null:Number(row.radius_m),workStart:row?.work_start??null,version:row?String(row.version):'0',allowedActions:actor.actions.includes(ATT.settingsManage)?[ATT.settingsView,ATT.settingsManage]:[ATT.settingsView]};
+ return {branchId:branch.id,branchName:branch.name,geofenceEnabled:row?.geofence_enabled??false,latitude:decimal(row?.latitude),longitude:decimal(row?.longitude),radiusM:decimal(row?.radius_m),workStart:row?.work_start??null,version:row?String(row.version):'0',allowedActions:actor.actions.includes(ATT.settingsManage)?[ATT.settingsView,ATT.settingsManage]:[ATT.settingsView]};
 }
 function required(action:Action){return action===ATT.settingsManage?[ATT.settingsView,action]:[ATT.rosterView,action];}
 function receiptQuery(tx:Tx,a:AuthorizedIdentity,action:Action,key:string){
- return tx<Receipt>('attendance_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).select('*',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first();
+ return tx<Receipt>('attendance_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).select('actor_id','action_key','request_key','branch_id','digest','result_kind','result_ref','result_version',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first();
 }
 async function receiptAccess(tx:Tx,a:AuthorizedIdentity,action:Action,row:Receipt){
  try{
@@ -91,7 +92,7 @@ export class AttendanceSetupService{
    if(old){const count=await tx('attendance_settings').where({branch_id:branchId,version:x.expectedVersion}).update({...values,version,updated_at:tx.fn.now()});if(count!==1)throw stale();}
    else await tx('attendance_settings').insert({branch_id:branchId,...values});
    // Do not include workplace coordinates or other location evidence in audit copy.
-   return finish(tx,a,action,x.requestKey,digest,branch.id,branch.id,null,version,{geofenceEnabled:x.geofenceEnabled,workStart:x.workStart,locationPolicyChanged:!old||Number(old.latitude)!==x.latitude||Number(old.longitude)!==x.longitude||Number(old.radius_m)!==x.radiusM||old.geofence_enabled!==x.geofenceEnabled});
+   return finish(tx,a,action,x.requestKey,digest,branch.id,branch.id,null,version,{geofenceEnabled:x.geofenceEnabled,workStart:x.workStart,locationPolicyChanged:!old||decimal(old.latitude)!==x.latitude||decimal(old.longitude)!==x.longitude||decimal(old.radius_m)!==x.radiusM||old.geofence_enabled!==x.geofenceEnabled});
   });
  }
  async roster(req:Request,input:unknown){
@@ -114,16 +115,19 @@ export class AttendanceSetupService{
     nextCursor:profiles.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
   });
  }
- async saveRoster(req:Request,body:unknown){
+ async saveRoster(req:Request,query:unknown,body:unknown){
+  if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'branchId'))throw invalid('branchId','Select and review the employee branch again.');
+  const reviewedBranchId=id((query as {branchId:unknown}).branchId,'branchId');
   const x=parsed(()=>parseAttendanceRoster(body)),action=ATT.rosterManage;
-  const digest=changeDigest(requireAdminKeys(this.env).operation,action,x.employeeId,x);
+  const digest=changeDigest(requireAdminKeys(this.env).operation,action,x.employeeId,{...x,reviewedBranchId});
   return this.mutate(req,action,x.requestKey,digest,async(tx,a)=>{
    const target=await attendanceRosterTarget(tx,a,action,x.employeeId,true);
+   if(target.branchId!==reviewedBranchId)throw wrongBranch();
    const replay=await previous(tx,a,action,x.requestKey,digest);if(replay)return replay;
    const settings=await tx<Settings>('attendance_settings').where({branch_id:target.branchId}).forShare().first();
    const old=await tx<Roster>('attendance_roster').where({employee_id:x.employeeId,business_date:x.businessDate}).forUpdate().first();
    const today=await businessToday(tx);
-   const plan=planRosterChange({businessDate:x.businessDate,today,branchId:target.branchId,scheduled:x.scheduled,startTime:x.startTime,workStart:settings?.work_start??null,expectedVersion:x.expectedVersion,existing:old?{branchId:old.branch_id,version:String(old.version)}:null});
+   const plan=planRosterChange({businessDate:x.businessDate,today,branchId:target.branchId,reviewedBranchId,scheduled:x.scheduled,startTime:x.startTime,workStart:settings?.work_start??null,expectedVersion:x.expectedVersion,existing:old?{branchId:old.branch_id,version:String(old.version)}:null});
    if(!plan.ok){if(plan.reason==='ELAPSED')throw elapsed();if(plan.reason==='BRANCH_CHANGED')throw wrongBranch();if(plan.reason==='STALE')throw stale();throw invalid('startTime','Configure a branch working start or enter a start time for this roster.');}
    const version=nextVersion(x.expectedVersion),values={scheduled:x.scheduled,start_time:plan.startTime,updated_by:a.user.id};
    try{

@@ -6,13 +6,13 @@ export type RosterChange =
   | { ok: true; startTime: string | null }
   | { ok: false; reason: 'STALE' | 'ELAPSED' | 'BRANCH_CHANGED' | 'START_REQUIRED' };
 export function planRosterChange(input: {
-  businessDate: string; today: string; branchId: string; scheduled: boolean;
+  businessDate: string; today: string; branchId: string; reviewedBranchId: string; scheduled: boolean;
   startTime: string | null; workStart: string | null; expectedVersion: string;
   existing: { branchId: string; version: string } | null;
 }): RosterChange {
   // All dates are validated ISO local dates. No client clock or inferred schedule.
   if (input.businessDate < input.today) return { ok: false, reason: 'ELAPSED' };
-  if (input.existing && input.existing.branchId !== input.branchId) return { ok: false, reason: 'BRANCH_CHANGED' };
+  if (input.reviewedBranchId !== input.branchId || (input.existing && input.existing.branchId !== input.branchId)) return { ok: false, reason: 'BRANCH_CHANGED' };
   if (!sameAttendanceVersion(input.existing?.version ?? null, input.expectedVersion)) return { ok: false, reason: 'STALE' };
   const startTime = input.scheduled ? input.startTime ?? input.workStart : null;
   if (input.scheduled && startTime === null) return { ok: false, reason: 'START_REQUIRED' };

@@ -16,7 +16,7 @@ export class AttendanceSetupController{
  @Get('roster') @Header('Cache-Control','no-store')
  roster(@Req() req:Request,@Query() q:unknown){return this.service.roster(this.read(req),q);}
  @Put('roster') @HttpCode(200) @Header('Cache-Control','no-store')
- saveRoster(@Req() req:Request,@Body() body:unknown){return this.service.saveRoster(this.write(req),body);}
+ saveRoster(@Req() req:Request,@Query() query:unknown,@Body() body:unknown){return this.service.saveRoster(this.write(req),query,body);}
  @Get('operations/:key') @Header('Cache-Control','no-store')
  operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){return this.service.operation(this.read(req),key,q);}
 }
