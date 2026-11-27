@@ -1,0 +1,79 @@
+import {useEffect,useRef,useState} from 'react';
+import type {AuthMe,AttendanceMarkContext,AttendanceMarkInput,AttendanceMarkResult,AttendancePosition,AttendanceSelfieStage} from '@beaha/contracts';
+import {Alert,Busy,Footer,Title,ReadField,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import type {Notice} from '../identity/AdminShared.tsx';
+import {attendanceMarkApi,displayBusinessDate,displayAttendanceTime,OWN_MARK,validSelfie} from './attendance-mark-api.ts';
+import './attendance.css';
+type Props={me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+const denied=(n:Notice|null)=>!!n&&[401,403].includes(n.status??0);
+const canMark=(me:AuthMe)=>me.deliveredActions.includes(OWN_MARK)&&me.deliveredActions.includes('employees.portal.access');
+function stop(stream:MediaStream|null){stream?.getTracks().forEach(track=>track.stop());}
+function MarkForm({me,context,onRefresh,onUnauthorized,onNavigate}:Props&{context:AttendanceMarkContext;onRefresh:()=>void}){
+ const [file,setFile]=useState<Blob|null>(null),[preview,setPreview]=useState(''),[stage,setStage]=useState<AttendanceSelfieStage|null>(null),[uploading,setUploading]=useState(false),[position,setPosition]=useState<AttendancePosition|null>(null),[locating,setLocating]=useState(false),[camera,setCamera]=useState(false),[cameraLoading,setCameraLoading]=useState(false),[confirming,setConfirming]=useState(false),[error,setError]=useState<Notice|null>(null),[result,setResult]=useState<AttendanceMarkResult|null>(null);
+ const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),fileInput=useRef<HTMLInputElement>(null),live=useRef(true),sequence=useRef(0),locationSequence=useRef(0),cameraSequence=useRef(0),uploadBusy=useRef(false),confirmed=useRef<AttendanceMarkResult|null>(null);
+ const mutation=useLogicalMutation<Omit<AttendanceMarkInput,'requestKey'>>(OWN_MARK,async body=>{const r=await attendanceMarkApi.mark(body,me.csrfToken);confirmed.current=r;return r;},()=>{if(confirmed.current)setResult(confirmed.current);setConfirming(false);setPosition(null);setStage(null);setFile(null);},onUnauthorized,me.user.id,'own-attendance',async(key,action)=>{const r=await attendanceMarkApi.operation(key,action);confirmed.current=r;return r;},n=>n.code==='ATTENDANCE_UNAVAILABLE');
+ const ready=canMark(me)&&context.allowedActions.includes(OWN_MARK)&&context.markState==='NOT_MARKED';
+ const blocked=mutation.locked||uploading||locating||cameraLoading,stale=['WORKING_DAY_CHANGED','STALE_RECORD','ATTENDANCE_ALREADY_MARKED'].includes(mutation.error?.code??'');
+ useEffect(()=>{live.current=true;return()=>{live.current=false;sequence.current++;locationSequence.current++;cameraSequence.current++;stop(stream.current);stream.current=null;};},[]);
+ useEffect(()=>{if(!file){setPreview('');return;}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url);},[file]);
+ useEffect(()=>{if(video.current&&stream.current)video.current.srcObject=stream.current;},[camera]);
+ useEffect(()=>{if(mutation.error?.field==='geo')setPosition(null);if(mutation.error?.code==='SELFIE_UNAVAILABLE')setStage(null);if(mutation.error)setConfirming(false);},[mutation.error]);
+ function cancelCamera(){cameraSequence.current++;stop(stream.current);stream.current=null;setCamera(false);setCameraLoading(false);}
+ function clearError(){setError(null);mutation.clearError();}
+ async function upload(blob:Blob){
+  if(!ready||mutation.locked||uploadBusy.current)return;
+  if(!validSelfie(blob)){setError({message:'Choose a supported JPEG or PNG selfie, up to 5 MB.'});return;}
+  cancelCamera();setFile(blob);setStage(null);setConfirming(false);clearError();const ticket=++sequence.current;uploadBusy.current=true;setUploading(true);
+  try{const uploaded=await attendanceMarkApi.stage(blob,me.csrfToken);if(live.current&&ticket===sequence.current)setStage(uploaded);}
+  catch(e){if(live.current&&ticket===sequence.current){const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}}
+  finally{uploadBusy.current=false;if(live.current&&ticket===sequence.current)setUploading(false);}
+ }
+ async function openCamera(){
+  if(blocked||!ready)return;clearError();const ticket=++cameraSequence.current;setCameraLoading(true);
+  try{
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('camera');
+   const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
+   if(!live.current||ticket!==cameraSequence.current){stop(media);return;}
+   stop(stream.current);stream.current=media;setCamera(true);
+  }catch{if(live.current&&ticket===cameraSequence.current)setError({message:'Camera unavailable. Allow camera access or choose an existing selfie image.'});}
+  finally{if(live.current&&ticket===cameraSequence.current)setCameraLoading(false);}
+ }
+ function capture(){
+  const v=video.current;if(!v||!v.videoWidth||!v.videoHeight){setError({message:'Camera is not ready. Try capturing again.'});return;}
+  const scale=Math.min(1,2048/Math.max(v.videoWidth,v.videoHeight)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(v.videoWidth*scale));canvas.height=Math.max(1,Math.round(v.videoHeight*scale));const c=canvas.getContext('2d');if(!c){setError({message:'The camera image could not be captured.'});return;}
+  const ticket=cameraSequence.current;c.drawImage(v,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{if(!live.current||ticket!==cameraSequence.current)return;if(blob)void upload(blob);else setError({message:'The camera image could not be captured.'});},'image/jpeg',0.85);
+ }
+ function locate(){
+  if(blocked||!ready||!context.geofenceRequired)return;
+  clearError();setPosition(null);setConfirming(false);const ticket=++locationSequence.current;setLocating(true);
+  if(!navigator.geolocation){setLocating(false);setError({message:'Location is unavailable. Allow location access in your browser and try again.'});return;}
+  navigator.geolocation.getCurrentPosition(p=>{if(!live.current||ticket!==locationSequence.current)return;setLocating(false);const {latitude,longitude,accuracy}=p.coords;if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180||!Number.isFinite(accuracy)||accuracy<0){setError({message:'Improve location accuracy and try again.'});return;}setPosition({latitude,longitude,accuracyM:accuracy});},()=>{if(!live.current||ticket!==locationSequence.current)return;setLocating(false);setPosition(null);setError({message:'Location permission needed. Allow location access in your browser, then check again.'});},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+ }
+ function submit(){
+  if(!ready||blocked||stale||!stage||(context.geofenceRequired&&!position))return;
+  clearError();mutation.submit({stageId:stage.stageId,expectedBusinessDate:context.businessDate,settingsVersion:context.settingsVersion,...(context.geofenceRequired&&position?{geo:position}:{})});
+ }
+ if(denied(error)||denied(mutation.error))return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><Alert value={error??mutation.error}/><button className="secondary-button" onClick={onRefresh}>Refresh access</button></main>;
+ const recorded=result?.markedAt??(context.markState==='MARKED'?context.markedAt:null),date=result?.resultDate??context.businessDate;
+ if(recorded)return <main className="workspace-content attendance-content"><Title title="Attendance recorded" subtitle={'Confirmed · '+displayBusinessDate(date)}/><section className="workspace-card attendance-form"><ReadField label="Status" value="Present"/><ReadField label="Server time" value={displayAttendanceTime(recorded)}/><ReadField label="Employee" value={context.employeeName}/></section><UnknownActions mutation={mutation}/><Alert value={mutation.error}/><button className="secondary-button" onClick={onRefresh}>Refresh attendance</button>{me.deliveredActions.includes('attendance.own.history')&&<button className="primary-button" onClick={()=>onNavigate('/attendance/history')}>View my history</button>}</main>;
+ return <><main className="workspace-content attendance-content"><Title title={camera?'Capture selfie':confirming?'Confirm attendance?':stage?'Review selfie':'Mark my attendance'} subtitle={context.branchName+' · '+displayBusinessDate(context.businessDate)}/>
+ <section className="workspace-card attendance-form"><ReadField label="Employee" value={context.employeeName}/><ReadField label="Today" value="Not marked"/><ReadField label="Work start" value={context.workStart??'Not configured'}/><ReadField label="Location check" value={!context.geofenceRequired?'Not required':position?'Ready for server validation':'Permission required'}/></section>
+ {!ready&&!mutation.locked?<section className="workspace-card"><p>Selfie attendance is temporarily unavailable. Contact your administrator.</p><button className="secondary-button" onClick={onRefresh}>Refresh attendance</button></section>:null}
+ {ready&&<section className="workspace-card attendance-selfie"><h2>{camera?'Camera preview':'Private selfie'}</h2>
+ {camera?<><video ref={video} autoPlay playsInline muted aria-label="Live camera preview"/><p>Capture first, then review and confirm.</p><div className="admin-actions"><button className="primary-button" disabled={blocked} onClick={capture}>Capture image</button><button className="secondary-button" onClick={cancelCamera}>Cancel camera</button></div></>:<>{preview&&<img src={preview} alt="Your selected private selfie preview"/>}<p>{uploading?'Uploading selfie…':stage?'Image ready. Attendance has not been recorded.':file?'Image not confirmed. Retry upload.':'Choose a JPEG or PNG selfie, up to 5 MB.'}</p><div className="admin-actions"><button className="secondary-button" disabled={blocked||confirming} onClick={()=>void openCamera()}>{cameraLoading?'Opening camera…':file?'Retake':'Use camera'}</button><button className="secondary-button" disabled={blocked||confirming} onClick={()=>fileInput.current?.click()}>{file?'Replace image':'Upload selfie'}</button>{file&&!stage&&<button className="secondary-button" disabled={blocked} onClick={()=>void upload(file)}>Retry upload</button>}</div><input ref={fileInput} type="file" accept="image/jpeg,image/png" aria-label="Choose selfie image" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void upload(f);}}/></>}
+ </section>}
+ {ready&&context.geofenceRequired&&!camera&&<section className="workspace-card"><h2>Location</h2><p>{position?'Location obtained. Your workplace will be validated by the server when confirming.':'Allow location access to validate your assigned workplace.'}</p><button className="secondary-button" disabled={blocked||confirming} onClick={locate}>{locating?'Checking location…':position?'Check location again':'Check location'}</button></section>}
+ {confirming&&<section className="workspace-card"><h2>Confirm attendance?</h2><p>Your date and time will be recorded by the server on confirmation. The selfie is private and only authorized staff can view it.</p></section>}
+ <Alert value={error??mutation.error}/>{stale&&<button className="secondary-button" onClick={onRefresh}>Refresh attendance</button>}<UnknownActions mutation={mutation}/></main>
+ {ready&&!camera&&!stale&&<Footer><button className="primary-button" disabled={blocked||!stage||(context.geofenceRequired&&!position)} onClick={()=>confirming?submit():setConfirming(true)}>{mutation.state==='pending'?'Recording…':confirming?'Confirm':'Confirm attendance'}</button>{confirming&&<button className="secondary-button" disabled={blocked} onClick={()=>setConfirming(false)}>Cancel</button>}</Footer>}</>;
+}
+export function AttendanceMark(props:Props){
+ const [revision,setRevision]=useState(0),[state,setState]=useState<{data:AttendanceMarkContext|null;error:Notice|null;busy:boolean}>({data:null,error:null,busy:true});
+ const allowed=canMark(props.me);
+ useEffect(()=>{let live=true;setState({data:null,error:null,busy:allowed});if(allowed)void attendanceMarkApi.context().then(data=>{if(live)setState({data,error:null,busy:false});}).catch(e=>{if(live){const error=notice(e);setState({data:null,error,busy:false});if(error.status===401)props.onUnauthorized();}});return()=>{live=false;};},[allowed,revision,props.me.policyVersion]);
+ const refresh=()=>{setState({data:null,error:null,busy:true});setRevision(n=>n+1);};
+ if(!allowed)return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><p role="alert">Contact your administrator to review employee attendance access.</p></main>;
+ if(!state.data)return <main className="workspace-content attendance-content"><Title title="Mark my attendance"/>{state.busy?<Busy/>:<><Alert value={state.error}/><button className="secondary-button" onClick={refresh}>Refresh attendance</button></>}</main>;
+ return <MarkForm key={revision+'|'+state.data.businessDate+'|'+state.data.settingsVersion} {...props} context={state.data} onRefresh={refresh}/>;
+}
