@@ -113,3 +113,6 @@ Read accepted products-v1.svg exact Git blob dd96b4146eb3e564bc715e8008b213b94a4
 
 ### US-001 family directory and master review checkpoint
 Added real API-backed product family directory, kind/status/brand/group/category filters, cursor pagination and explicit exact identifier choice (no auto-selection). Fixed master edit retry to retain submitted expected version and stale refresh to avoid false success. No navigation registration or UI acceptance yet; family forms/detail/SKU/image UI, compile, browser and original case traces remain pending.
+
+### US-001 family form checkpoint
+Implemented source candidate for approved family identity/details/units/SKU/review wizard and separate family edit. Structured attributes, exact ratio strings, lazy permitted references, atomic final request, stable operation recovery; source not yet wired/rendered or compiled. No story closure.
