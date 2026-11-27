@@ -58,10 +58,10 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Dependency gate BLOCKED; independently reviewed location/registration shape validation implemented, 7/7 actual Node22 unit tests PASS (field-specific error fixed and regression rerun). No registered API, DB, scope or UI. Exact approved definitions/references unchanged; all original acceptance NOT_RUN. Align accepted BE-01 main before dependent implementation. |
+| US-001 | IN_PROGRESS | Dependency gate BLOCKED; pure location/registration input, link/unlink, bounded directory filters/cursor shape and literal prefix implemented. Actual Node22 11/11 unit tests + strict isolated TypeScript check PASS. All original integrated acceptance NOT_RUN. Align accepted BE-01 main before DB/API/UI. |
 | US-002 | BLOCKED | US-001 delivered predecessor and BE-01 account ownership required. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
-All 28 QA NOT_RUN; no application code or testing. No prerequisite fabricated.
+All 28 original integrated QA NOT_RUN; isolated validation source/tests only. No prerequisite fabricated.
 
 ### Deferred integration disposition (not executed)
 - US-003-QA06 → stock-transfers/US-001: Actual unresolved STN checker registered by BE-09; BE-02 tests owner-check interface without future schema. DEFERRED_TO_OWNER; not PASS.
@@ -70,3 +70,6 @@ All 28 QA NOT_RUN; no application code or testing. No prerequisite fabricated.
 
 ### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
 Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Registration examples inform field verification only; no real registration activation or changed source. Original cases: US-001-QA02, US-001-QA06. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
+
+### Stacked preparation regression — 27 November 2026
+Prior source and test blobs matched exact remote revision and 7/7 baseline tests passed. Added independent registration link/unlink version/key checks, bounded directory/registration filter input (internal status values active/inactive, omitted means all), opaque cursor shape and literal prefix escaping. 11/11 tests and strict isolated TypeScript noEmit passed. No actual query, cursor authentication, authorization, legal activation or API integration claimed. Developer BE-01 commit d8292039ab0e4bc7eee2e82f8ef796567236ee18 reports successful build/unit/PG and partial browser runtime; main still planning baseline. Review PG18 compatibility, post-lock session expiry recheck and remote synthetic QA isolation during alignment. Client evidence reuse checkpoint read, no new legal/business facts inferred. All 28 original integrated QA remain NOT_RUN.

@@ -1418,7 +1418,18 @@
             "apps/api/test/location-input.test.mjs"
           ],
           "forbidden": "No predecessor imports or shared platform dependency, public routes, scope wiring, migration stream or database execution until alignment/acceptance.",
-          "alignment": "After verified actual BE01 acceptance and remote main merge, compare base to main including developer fixes; merge main into successor or safely rebase only with explicit branch authority; resolve conflicts without losing fixes, reconcile canonical tracker; re-review/retest before dependent source. No automatic alignment."
+          "alignment": "After verified actual BE01 acceptance and remote main merge, compare base to main including developer fixes; merge main into successor or safely rebase only with explicit branch authority; resolve conflicts without losing fixes, reconcile canonical tracker; re-review/retest before dependent source. No automatic alignment.",
+          "predecessor_observation": {
+            "observed_head": "d8292039ab0e4bc7eee2e82f8ef796567236ee18",
+            "main": "00fe40778ed93c47017e5963e62c341d6cf59307",
+            "reported": "Developer tracker reports Node24 build, 64/64 unit/AST, PG18.7 integration and partial live Chrome; not independently rerun here; remaining QA NOT_RUN, merge not yet on main. Initiative status still stale on predecessor branch.",
+            "alignment_review_items": [
+              "Developer added PG18 support to PG17-approved baseline; review compatibility and exact approval before consuming shared database contract.",
+              "Developer's authorize() now samples database clock before acquiring final session row lock; recheck after lock to preserve expiry invariant under contention.",
+              "QA transport accepts verified TLS remote Neon synthetic DB names; review isolation scope and reconcile local-only guide with actual approved test environment."
+            ],
+            "disposition": "No writes to developer branch or main. Verify actual predecessor acceptance and resolve affected findings at alignment, never infer acceptance from build alone."
+          }
         },
         "current_story_candidate": {
           "story": "US-001",
@@ -1434,21 +1445,22 @@
             "apps/api/test/location-input.test.mjs"
           ],
           "unit": {
-            "result": "7/7 PASS, actual Node22.16.0 --experimental-strip-types --test; review fixed field-specific registered-address error and reran 7/7",
-            "source_blob": "7888ac963848ea6d340d9287973191969c9e2266",
-            "test_blob": "9b5143b2708b1eb3a701908614f82159cee28cc1",
-            "command": "node --experimental-strip-types --test apps/api/test/location-input.test.mjs"
+            "result": "11/11 PASS; prior 7/7 exact source regression, 4 new isolated link/query/prefix tests; Node22.16.0 type stripping; strict ES2022 TypeScript noEmit PASS",
+            "source_blob": "a2b42273cb8c00247f8c048cdbd6fbc55be2e701",
+            "test_blob": "64319a6fcfa574af0e3511e26f6ac26b270a316c",
+            "command": "node --experimental-strip-types --test apps/api/test/location-input.test.mjs; tsc --noEmit --strict --target es2022 apps/api/src/modules/locations/location-input.ts"
           },
           "qa_trace": {
-            "QA01": "Pure branch/warehouse shape and independent type validated; CRUD/DB/Web NOT_RUN",
+            "QA01": "Pure branch/warehouse shape and independent type validated; CRUD/DB/Web NOT_RUN; bounded directory query and literal search validation added",
             "QA02": "Invalid field and registration shape tests; DB unique and D04 actual legal config pending",
-            "QA03": "Unknown authority fields rejected; server RBAC/scope integration BLOCKED",
-            "QA04": "Version and operation-key syntax validated; same-key transaction and UI NOT_RUN",
+            "QA03": "Unknown authority fields rejected; server RBAC/scope integration BLOCKED; reject forged scope and repeated query fields",
+            "QA04": "Version and operation-key syntax validated; same-key transaction and UI NOT_RUN; explicit registration link/unlink version/key and bounded cursor syntax (not cursor authentication)",
             "QA05": "Trimmed name validated; DB normalization/unique constraints NOT_RUN",
             "QA06": "Null GSTIN preserved; structural format only, no activation or legal confirmation",
-            "QA07": "Shared registration scope authorization depends on delivered identity/scope; BLOCKED",
+            "QA07": "Shared registration scope authorization depends on delivered identity/scope; BLOCKED; link payload checked; shared registration authorization still BLOCKED",
             "QA08": "No imported predecessor source and no route/migration registration; actual prefix boot and architecture gate NOT_RUN"
-          }
+          },
+          "client_evidence": "Read current D04/D05 and sample-reuse checkpoint. No registration facts changed or real GSTIN seeded; query/link shape independent of protected sample fields. Actual legal activation remains gated."
         },
         "client_configuration_response_20261127": {
           "source": "initiative.json:prd_review.client_configuration_response_20261127",

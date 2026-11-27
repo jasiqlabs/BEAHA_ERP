@@ -60,3 +60,29 @@ export function parseRegistrationInput(input: unknown, editing: boolean) {
   if (!registeredAddress) return invalid('registeredAddress','Enter the registered address.');
   return {legalName:text(x.legalName,'legalName',160),registeredAddress,stateCode:x.stateCode,active:x.active,gstin,requestKey:uuid(x.requestKey,'requestKey'),...(editing ? {expectedVersion:revision(x.expectedVersion)} : {})};
 }
+
+/** Link or explicitly unlink a legal registration; authority and legal eligibility are checked by the receiving transaction. */
+export function parseRegistrationLink(input: unknown) {
+  const x = fields(input, ['registrationId','expectedVersion','requestKey']);
+  return {registrationId: x.registrationId === null ? null : uuid(x.registrationId,'registrationId'), expectedVersion: revision(x.expectedVersion), requestKey: uuid(x.requestKey,'requestKey')};
+}
+
+/** Pure bounded query shape. Cursor authentication and scoped filtering are not performed here. */
+export function parseDirectoryQuery(input: unknown, kind: 'locations' | 'registrations') {
+  const x = fields(input, [], ['search','status','limit','cursor',...(kind === 'locations' ? ['type'] : [])]);
+  const limit = x.limit === undefined ? '25' : x.limit;
+  if (typeof limit !== 'string' || !/^[1-9][0-9]?$/.test(limit) || Number(limit) > 50) return invalid('limit','Choose up to 50 records per page.');
+  const max = kind === 'locations' ? 120 : 160;
+  const search = x.search === undefined ? '' : x.search;
+  if (typeof search !== 'string' || [...search].length > max || /[\u0000-\u001f\u007f]/u.test(search)) return invalid('search','Enter up to '+max+' characters to search.');
+  const status = x.status;
+  if (status !== undefined && status !== 'active' && status !== 'inactive') return invalid('status','Choose a valid status.');
+  const cursor = x.cursor;
+  if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(cursor))) return invalid('cursor','Refresh the list to continue.');
+  return {search: search.trim(), status, limit: Number(limit), cursor, ...(kind === 'locations' && x.type !== undefined ? {type: locationType(x.type)} : {})};
+}
+
+/** Literal prefix for a parameterized LIKE expression with explicit ESCAPE '!'. */
+export function locationNamePrefix(value: string): string {
+  return value.replace(/[!%_]/g,'!$&')+'%';
+}

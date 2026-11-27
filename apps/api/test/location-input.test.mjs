@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseLocationCreate,parseLocationPatch,parseRegistrationInput,LocationInputError} from '../src/modules/locations/location-input.ts';
+import {parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix,LocationInputError} from '../src/modules/locations/location-input.ts';
 const requestKey='15c68f16-0b4c-43cb-8f5e-000000000001';
 const create={type:'BRANCH',name:' Example branch ',requestKey};
 const registration={legalName:' Synthetic legal name ',registeredAddress:'Synthetic address',stateCode:'27',active:false,requestKey};
@@ -46,4 +46,32 @@ test('strict registration create/edit version and status shapes; no client autho
  assert.throws(()=>parseRegistrationInput(registration,true),field('request'));
  assert.equal(parseRegistrationInput({...registration,expectedVersion:'2'},true).expectedVersion,'2');
  assert.throws(()=>parseRegistrationInput({...registration,expectedVersion:'2'},false),field('request'));
+});
+test('registration linking and explicit unlink have strict version and key fields',()=>{
+ const link={registrationId:requestKey,expectedVersion:'2',requestKey};
+ assert.deepEqual(parseRegistrationLink(link),link);
+ assert.deepEqual(parseRegistrationLink({...link,registrationId:null}),{...link,registrationId:null});
+ for(const registrationId of ['',undefined,'invalid',[],42])assert.throws(()=>parseRegistrationLink({...link,registrationId}),field('registrationId'));
+ assert.throws(()=>parseRegistrationLink({...link,expectedVersion:'0'}),field('expectedVersion'));
+ assert.throws(()=>parseRegistrationLink({...link,validated:true}),field('request'));
+});
+test('directory query has bounded defaults, separate type filter and explicit status',()=>{
+ assert.deepEqual(parseDirectoryQuery({},'locations'),{search:'',status:undefined,limit:25,cursor:undefined});
+ assert.deepEqual(parseDirectoryQuery({search:' Name ',type:'WAREHOUSE',status:'inactive',limit:'50',cursor:'abc_123'},'locations'),{search:'Name',status:'inactive',limit:50,cursor:'abc_123',type:'WAREHOUSE'});
+ assert.equal(parseDirectoryQuery({search:'x'.repeat(160)},'registrations').search.length,160);
+ assert.throws(()=>parseDirectoryQuery({type:'BRANCH'},'registrations'),field('request'));
+ assert.throws(()=>parseDirectoryQuery({search:'x'.repeat(121)},'locations'),field('search'));
+ assert.throws(()=>parseDirectoryQuery({search:'x'.repeat(161)},'registrations'),field('search'));
+});
+test('query rejects forged scope, repeated params, oversized pages and malformed cursor',()=>{
+ for(const limit of ['0','51','01',1,['25','50']])assert.throws(()=>parseDirectoryQuery({limit},'locations'),field('limit'));
+ for(const cursor of ['', 'a b', 'a/b','a'.repeat(4097),['a','b']])assert.throws(()=>parseDirectoryQuery({cursor},'locations'),field('cursor'));
+ for(const status of ['true','all',false,['active','inactive']])assert.throws(()=>parseDirectoryQuery({status},'locations'),field('status'));
+ assert.throws(()=>parseDirectoryQuery({locationIds:[requestKey]},'locations'),field('request'));
+ assert.throws(()=>parseDirectoryQuery({search:['a','b']},'registrations'),field('search'));
+});
+test('literal prefix escapes wildcards and escape character, without altering ordinary names',()=>{
+ assert.equal(locationNamePrefix('A%_!B'),'A!%!_!!B%');
+ assert.equal(locationNamePrefix('Main Branch'),'Main Branch%');
+ assert.equal(locationNamePrefix(''),'%' );
 });
