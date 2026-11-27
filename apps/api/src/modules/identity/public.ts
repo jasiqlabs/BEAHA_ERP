@@ -53,3 +53,6 @@ export async function lockEmployeeBindingAccount(tx:Tx,actor:AuthorizedIdentity,
  const user=hint?await tx('identity_users').where({id:userId,role_id:hint.role_id}).forShare().first('active'):undefined;
  if(!role?.active||role.protected||!user?.active)throw invalid('userId','Select an eligible existing user account or contact your administrator.');
 }
+
+export {PORTAL} from './employee-portal-contract.ts';
+export type {PortalBinding,PortalTarget,PortalReview,PortalReviewUser,PortalHook} from './employee-portal-contract.ts';
