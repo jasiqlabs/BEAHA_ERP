@@ -85,7 +85,7 @@ export async function currentPortalBranch(tx:Tx,userId:string,branchId:string){
 /** Explicit initial assignment for an account just inserted by identity, never an implicit grant. */
 export async function assignInitialPortalBranch(tx:Tx,actor:AuthorizedIdentity,userId:string,branchId:string,requestKey:string,env:Readonly<Record<string,string|undefined>>){
  requireActions(actor,'identity.users.create','identity.users.assign_role','identity.users.view','locations.assign_scope');
- const review=await grantReview(tx,actor,userId);
+ const review=await grantReview(tx,actor,userId,env);
  if(review.view.revision!=='0'||review.current.length||!review.view.branches.some(x=>x.id===branchId&&x.active))throw invalid('employeePortalInitialBranchId','Choose an authorized active branch before granting employee portal access.');
  await lockPortalBranches(tx,actor,[branchId]);
  const input={locationIds:[branchId],expectedRevision:'0',expectedManageableFingerprint:review.view.manageableFingerprint,requestKey};

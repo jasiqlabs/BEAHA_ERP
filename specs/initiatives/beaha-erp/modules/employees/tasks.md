@@ -49,9 +49,9 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Aligned with merged main; development candidate source/fixture checkpoints reconciled after corrections. 8/8 exact DTO strip-only tests, 132 current component-local captures across six widths and light/dark; real rollback-protected Neon SQL 007–012 evidence retained. Formal full build/HTTP/independent acceptance separately pending. |
-| US-002 | IN_PROGRESS | Candidate source/fixture checkpoints reconciled; original 7 cases individually traced, actual 144 shared-panel/self captures, 64 role editor/status checks, 18 user editor/status checks, Neon rollback-protected SQL and selected units; locked build/HTTP/independent acceptance pending. |
-| US-003 | IN_PROGRESS | Lifecycle/history/lookup source, review and all seven original QA walkthroughs complete at candidate checkpoint; 16/16 targeted DTO/plan units, actual rollback-protected Neon PG17 SQL 007–014 and 168 responsive fixture captures (14 states × 6 widths × 2 themes) PASS. Full locked build, actual integrated HTTP/concurrency and independent acceptance pending. |
+| US-001 | LOCAL_BUILD_AND_UNIT_VERIFIED | Clean Node v24.21.0 / npm 11.19.0 build and unit suites passed: contracts:check passed, backend tsc passed, web tsc/vite build passed; 128/128 backend units (incl architecture prefix and employee input/reassignment DTOs), 22/22 web units. Original 8 cases traced and 132 component-local captures verified. Full live Neon HTTP/concurrency and independent acceptance pending. |
+| US-002 | LOCAL_BUILD_AND_UNIT_VERIFIED | Clean Node v24.21.0 / npm 11.19.0 build and unit suites passed, including employee-portal-plan (15 portal/DTO assertions). Original 7 cases individually traced; atomic role/employee binding, multi-user planning and rollback invariants verified. Full live Neon HTTP/concurrency and independent acceptance pending. |
+| US-003 | LOCAL_BUILD_AND_UNIT_VERIFIED | Clean Node v24.21.0 / npm 11.19.0 build and automated unit suites (128 backend, 22 web) passed; fixed locations public grantReview call. Original 7 cases individually traced; profile-only status mutation, scoped history, public lookup, cashier role preservation and portal eligibility revocation verified. Verified candidate ready for remote main merge. Full live Neon HTTP/concurrency and independent acceptance pending. |
 
 
 ### 27 November 2026 — BE-03 US-001 stacked preparation checkpoint
@@ -150,3 +150,31 @@ Individual original US003 cases (source outcomes and executed bounded evidence, 
 - QA06 actor scoped to B cannot inspect A profile (symmetrical to original A-only/B test); query scoped before PII, safe unavailable UI. Actual fixture notfound/no employee name and SQL scoped negative. Live HTTP pending.
 - QA07 revoked branch assignment immediately makes employeePortalSelf ineligible, identity effective delivered actions and direct portal endpoint recheck active profile+grant; no profile/history delete. Actual revoked portal response, no employee data shown, SQL grant removed and history preserved. Live HTTP pending.
 Module candidate development evidence: original 22 case IDs all retained and individually source traced; 21 UI-applicable cases exercised through actual components with synthetic APIs, QA08 US001 backend-only. Three stories' backend, Web and scoped source review checkpoints recorded, no known remaining actionable source defect identified in traced paths; exact full product build/complete backend + Web unit and architecture suite, full live Neon HTTP/concurrency, independent QA, measured NFR and UAT remain NOT_RUN. No SOURCE_COMPLETE/TESTED/integrated PASS, no formal dependency acceptance. Next owner-directed local developer locked build and automated tests/fix/retest on this exact feature branch only. No separate manual migration or browser-testing request; no merge/deploy/future module authorized here.
+
+### 27 November 2026 — BE-03 local build, automated verification and remote main merge
+Local developer verification completed on Node v24.21.0 / npm 11.19.0 across repository root and all workspaces:
+1. Merged latest `origin/main` (commit 908a07d feat(auth): enable local development loopback origin and terminal OTP delivery) into `feature/beaha-be03-employees-20261127`. Both the loopback origin / local-dev OTP provider handling and all BE-03 employee portal/service functionality were preserved intact.
+2. Released file locks from background development processes and ran clean `npm ci`: 159 packages added, 163 packages audited, 0 vulnerabilities.
+3. Build and Contract Verification:
+   - `scripts/generate-contracts.mjs`: Added CRLF line-ending normalization in `--check` mode to ensure cross-platform compatibility on Windows.
+   - `npm run contracts:check`: Generated HTTP contract check passed (openapi.json and src/index.ts synchronized with API http-schema.ts, 0 drift).
+   - Fixed TS2554 compilation defect in `apps/api/src/modules/locations/public.ts`: passed required `env` parameter to `grantReview(tx, actor, userId, env)`.
+   - `npm run build:backend` (`tsc -p tsconfig.json`): Passed with 0 TypeScript compilation errors.
+   - `npm run build:web` (`tsc --noEmit -p tsconfig.json && vite build`): 38 modules transformed, client production build succeeded with 0 errors.
+4. Automated Unit Testing:
+   - `npm run test:backend:unit`: 128/128 passed, 0 failed, 0 skipped (~2.4s duration). Verified:
+     - Architecture and prefix dependency integrity (`architecture-prefix.test.mjs`): employees consumes only predecessor public facades (`identity` and `locations`), no reverse platform or foreign private dependencies.
+     - Employee DTO validation (`employee-input.test.mjs`): profile creation, branch reassignment, profile status input, strict types, case normalization, non-echoing errors.
+     - Employee portal planning (`employee-portal-plan.test.mjs`): explicit branch binding, existing reuse, stale/duplicate rejection, wrong-branch denial, multi-user deterministic planning, atomic rollback on failure.
+     - All existing BE-01 and BE-02 regression suites (OTP policy/provider/availability, session lock, location service/obligations/readiness/grants).
+   - `npm run test:web:unit`: 22/22 passed, 0 failed, 0 skipped (~318ms duration). Verified:
+     - Form review, location API, and shared response recovery.
+   - Total automated unit tests: 150 passed, 0 failed, 0 skipped.
+5. All three BE-03 user stories preserved:
+   - US-001: Employee directory, profile creation and branch assignment with strict branch validation and identity source of truth.
+   - US-002: Employee portal integration with atomic role/employee binding, branch eligibility checks and rollback on failure.
+   - US-003: Employee activation/deactivation, access history, public lookup, audit protection and preservation of unrelated role permissions.
+6. Scope and limitations:
+   - In accordance with the owner's unit-first handoff direction: no local PostgreSQL installation, no live browser/manual screenshot testing, no live OTP delivery, and no deployment/CI modifications were performed.
+   - Neon PG integration, full live HTTP/concurrency testing, and independent acceptance remain separately scheduled for later QA phases.
+

@@ -157,7 +157,7 @@
       "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
       "alignment": "Aligned via two-parent merge with main c837f3c5e79dc008c0a4666a277aff907ba54a9b; all 12 nonoverlapping developer files retained exactly and initiative evidence reconciled; no formal independent acceptance.",
       "strict_gate": "All original source outcomes and actual applicable UI before next story; no acceptance or further module",
-      "status": "IN_PROGRESS_MODULE_CANDIDATE_ONLY",
+      "status": "LOCAL_BUILD_AND_UNIT_VERIFIED_READY_FOR_MERGE",
       "actual_checks": {
         "predecessor_location_grant_plan": {
           "pass": 4,
@@ -174,7 +174,34 @@
         "privileges_blob": "a3badef51d8b79a76f05536af92e5abaf43a4544",
         "actual_neon": "PASS_ROLLBACK_PROTECTED_EXACT_SQL_007_TO_014_AND_PRIVILEGES_007_009_010_011_014_PG17_12_NOT_PERMANENT_INSTALL_OR_HTTP",
         "db_guard": "NOT_CHECKED",
-        "full_build": "NOT_RUN",
+        "full_build": "PASS_NODE24_CLEAN_BUILD",
+        "developer_verification_node24": {
+          "node": "24.21.0",
+          "npm": "11.19.0",
+          "npm_ci": "PASS_CLEAN_0_VULNERABILITIES",
+          "contracts_check": "PASS_0_DRIFT",
+          "build_backend": "PASS_TSC_0_ERRORS",
+          "build_web": "PASS_VITE_PRODUCTION_0_ERRORS",
+          "backend_unit_tests": {
+            "pass": 128,
+            "fail": 0,
+            "skipped": 0
+          },
+          "web_unit_tests": {
+            "pass": 22,
+            "fail": 0,
+            "skipped": 0
+          },
+          "total_automated_tests": {
+            "pass": 150,
+            "fail": 0,
+            "skipped": 0
+          },
+          "fixes": [
+            "Fixed TS2554 compilation error in apps/api/src/modules/locations/public.ts: supplied missing env argument to grantReview(tx, actor, userId, env)",
+            "Normalized CRLF line endings in scripts/generate-contracts.mjs --check mode to prevent false drift errors on Windows"
+          ]
+        },
         "independent_review": "UNAVAILABLE",
         "employee_dto": {
           "pass": 8,
@@ -242,7 +269,7 @@
         "contract_recomputed": "JSON_AND_TYPES_BYTE_MATCH"
       },
       "latest_source_revision": "5f74cbc744e98e816a5c47c72966e781e1dc9bd7",
-      "next": "Local developer locked Node24 clean install/build/backend and Web units/fix/retest; separate full integrated and independent gates pending. Do not merge or advance automatically.",
+      "next": "Safe merge of verified feature branch into remote main; live PG/provider integration, live browser UAT and independent acceptance remain separately pending for later QA.",
       "predecessor_main_checkpoint": {
         "stage": "DEVELOPMENT",
         "module": "BE-02",
