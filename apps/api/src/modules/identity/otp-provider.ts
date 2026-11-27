@@ -102,10 +102,11 @@ export function configuredProvider(env:Env):OtpProvider|undefined {
       const deadline=AbortSignal.timeout(OTP_POLICY.providerDeadlineMs);
       const first=await post('https://api.msg91.com/api/v5/widget/verifyOtp',{widgetId,reqId:reference,otp:code},{authkey},deadline);
       const token=success(first);
-      if(!token)return rejected(first)?'no_match':'unknown';
+      // Only an explicitly documented wrong-code result is retryable. Unknown/error/token failure invalidates.
+      if(!token)return first?.status===200&&object(first.body)&&first.body.type==='error'&&typeof first.body.message==='string'&&/^invalid otp$/i.test(first.body.message.trim())?'no_match':'unknown';
       const second=await post('https://api.msg91.com/api/v5/widget/verifyAccessToken',{'access-token':token},{authkey},deadline);
       const identifier=success(second);
-      return identifier ? (identifier===mobile.slice(1)||identifier===mobile?'match':'no_match') : 'unknown';
+      return identifier&&(identifier===mobile.slice(1)||identifier===mobile)?'match':'unknown';
     },
   });
 }

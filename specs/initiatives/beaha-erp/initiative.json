@@ -450,12 +450,12 @@
         },
         "current_story_candidate": {
           "story": "US-002",
-          "stage": "BACKEND_TRANSACTION_HTTP_CANDIDATE",
-          "reviewed_base": "4c742f52cfeb0678c2e76e90f4c9296f17c3dcfd",
+          "stage": "BACKEND_REVIEW_FIX_CANDIDATE",
+          "reviewed_base": "d39fa67e4a7c34b960b922fce8db6349364f5286",
           "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
           "risk": "HIGH/CRITICAL auth and database",
           "qa_ids": "US-002-QA01–14",
-          "next": "Review transaction lock order, expiry after locks, rate budget, cookie/origin and response contracts; run relevant feasible tests and fix. Then generated DTO contract and UI.",
+          "next": "Execute feasible exact-source policy/provider and contract tests, actual PG state/retention tests; review/fix before implementing approved UI.",
           "neon": {
             "project": "fragrant-block-39656800",
             "branch": "br-shy-union-bibxgwiy",
@@ -491,7 +491,11 @@
             "apps/api/test/otp-policy.test.mjs",
             "apps/api/src/modules/identity/auth-service.ts",
             "apps/api/src/modules/identity/auth.controller.ts",
-            "apps/api/src/bootstrap/main.ts"
+            "apps/api/src/bootstrap/main.ts",
+            "apps/api/src/modules/identity/auth-retention.ts",
+            "apps/api/src/platform/http-schema.ts",
+            "packages/contracts/openapi.json",
+            "packages/contracts/src/index.ts"
           ],
           "provider_docs": [
             "https://wiki.aisensy.com/en/articles/11501833-how-to-create-and-automate-the-authentication-whatsapp-template-messages",
@@ -499,6 +503,14 @@
             "https://docs.msg91.com/en/otp-widget/send-otp-1",
             "https://docs.msg91.com/en/otp-widget/verify-otp",
             "https://docs.msg91.com/en/otp-widget/verify-access-token"
+          ],
+          "findings": [
+            "Clock sampled after subject/challenge lock to avoid stale expiry/cooldown decisions.",
+            "Resend invalidates stale user/config binding instead of sending a fresh code for changed identity.",
+            "Existing sessions use dedicated CSRF key even if OTP provider keys/config absent.",
+            "MSG91 unknown, identity mismatch or consumed token failure invalidates rather than retries; only explicit wrong-code response retryable.",
+            "Canonicalized IPv4-mapped source address; fixed method-level no-store decorators; added bounded admitted-request retention (100 deletions/60s) and redacted diagnostics.",
+            "Generated approved request/response contracts for delivered auth endpoints."
           ]
         }
       },

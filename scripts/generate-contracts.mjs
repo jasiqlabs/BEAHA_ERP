@@ -6,6 +6,8 @@ function typeOf(s) {
   if (s.enum) return s.enum.map(v => JSON.stringify(v)).join(' | ');
   if (s.type === 'string') return 'string';
   if (s.type === 'integer') return 'number';
+  if (s.type === 'boolean') return 'boolean';
+  if (s.type === 'array') return 'Array<' + typeOf(s.items) + '>';
   if (s.type === 'object') return '{ ' + Object.entries(s.properties).map(([k,v]) =>
     k + (s.required.includes(k) ? '' : '?') + ': ' + typeOf(v) + ';').join(' ') + ' }';
   throw new Error('Unsupported schema type; extend generator and tests before use.');

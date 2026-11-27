@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
 import { configuredProvider } from './otp-provider.ts';
+import { cleanupExpiredSecurityRecords } from './auth-retention.ts';
 import type { OtpProvider } from './otp-provider.ts';
 import { OTP_POLICY as P, neutralMessage, unavailable, invalidCode, waitFault, normalizeMobile, requireCode, requireFlow, secret, digest, subjectKey, verifier, equal, newOtp, newSession, sessionDigest, csrfToken, csrfMatches, sealReference, openReference, windowCounter, neutralRelease, sourceAddress } from './otp-policy.ts';
 
@@ -86,14 +87,20 @@ export class IdentityAuthService {
   private readonly db:Knex;
   private readonly keys:Keys|undefined;
   private readonly provider:OtpProvider|undefined;
+  private readonly csrfKey:Buffer|undefined;
+  private nextCleanupAt=0;
   readonly origin:string;
   constructor(db:Knex,env:Env){
-    this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);
+    this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
     try {const u=new URL(candidate);this.origin=u.protocol==='https:'&&u.origin===candidate&&!u.username&&!u.password?candidate:'';}catch{this.origin='';}
   }
   private config(){if(!this.keys||!this.provider||!this.origin)throw unavailable();return {k:this.keys,p:this.provider};}
-  private sessionKeys(){if(!this.keys||!this.origin)throw unavailable();return this.keys;}
+  private sessionKey(){if(!this.csrfKey||!this.origin)throw unavailable();return this.csrfKey;}
+  private async maybeCleanup(){
+    const now=performance.now();if(now<this.nextCleanupAt)return;this.nextCleanupAt=now+60000;
+    try{await cleanupExpiredSecurityRecords(this.db);}catch{console.error(JSON.stringify({severity:'error',category:'IDENTITY_RETENTION_FAILED',correlation:randomUUID()}));}
+  }
   private async admit(source:string,kind:'send'|'verify',k:Keys){
     const ip=sourceAddress(source);
     const decision=await txRetry(this.db,async tx=>{
@@ -115,6 +122,7 @@ export class IdentityAuthService {
       return wait;
     });
     if(decision)throw waitFault(decision);
+    await this.maybeCleanup();
   }
   async request(mobileValue:unknown,source:string):Promise<Flow>{
     const mobile=normalizeMobile(mobileValue),{k,p}=this.config();
@@ -134,15 +142,21 @@ export class IdentityAuthService {
       await guard(tx);
       let actor=input.mobile?await actorFor(tx,{mobile_e164:input.mobile}):input.userId?await actorFor(tx,{id:input.userId}):undefined;
       if(actor&&!equal(subjectKey(k.subject,actor.user.mobile_e164),input.key))actor=undefined;
-      const now=await dbNow(tx),s=await loadSubject(tx,input.key,now);
+      const s=await loadSubject(tx,input.key,await dbNow(tx));
       const old=s.current_challenge_id?await tx<Challenge>('identity_otp_challenges').where({id:s.current_challenge_id}).forUpdate().first():undefined;
+      const now=await dbNow(tx);
       const fifteen=windowCounter(now,s.subject_window_start,s.send_count,900),day=windowCounter(now,s.day_window_start,s.day_send_count,86400);
       let wait=0;
       if(fifteen.count>=P.subjectSend15m)wait=Math.max(wait,seconds(plus(fifteen.start,900),now));
       if(day.count>=P.subjectSend24h)wait=Math.max(wait,seconds(plus(day.start,86400),now));
       await tx('identity_otp_subject').where({subject_key:input.key}).update({subject_window_start:fifteen.start,send_count:Math.min(P.subjectSend15m,fifteen.count+1),day_window_start:day.start,day_send_count:Math.min(P.subjectSend24h,day.count+1)});
       if(wait)return fault(waitFault(wait));
-      if(input.flow&&(!old||old.id!==input.flow||old.state==='consumed'||old.expires_at<=now))return fault(invalidCode());
+      if(input.flow){
+        if(!old||old.id!==input.flow||old.state==='consumed'||old.expires_at<=now)return fault(invalidCode());
+        if(old.config_fingerprint!==p.fingerprint||old.provider!==p.kind||(old.user_id!==null&&(!actor||actor.user.id!==old.user_id||String(actor.user.security_version)!==String(old.user_security_version)))){
+          await tx('identity_otp_challenges').where({id:old.id}).update(invalidated);return fault(invalidCode());
+        }
+      }
       if(s.last_requested_at&&plus(s.last_requested_at,P.resendSeconds)>now)return fault(waitFault(seconds(plus(s.last_requested_at,P.resendSeconds),now)));
       if(old&&old.state!=='consumed')await tx('identity_otp_challenges').where({id:old.id}).update(invalidated);
       const id=randomUUID(),claim=randomUUID(),expires=plus(now,P.expiresSeconds),resend=plus(now,P.resendSeconds);
@@ -153,6 +167,7 @@ export class IdentityAuthService {
     }));
     // External work happens after commit, never under a lock. Shadow flows never call provider.
     const result=issue.actor?await p.send(issue.actor.user.mobile_e164,issue.actor.user.display_name,issue.code):{kind:'accepted' as const};
+    if(issue.actor&&result.kind!=='accepted')console.warn(JSON.stringify({category:'OTP_SEND_UNCONFIRMED',outcome:result.kind,provider:p.kind,correlation:randomUUID()}));
     await txRetry(this.db,async tx=>{
       const s=await tx<Subject>('identity_otp_subject').where({subject_key:issue.key}).forUpdate().first();
       if(s?.current_challenge_id!==issue.id)return;
@@ -179,11 +194,11 @@ export class IdentityAuthService {
       const actor=hint.user_id?await actorFor(tx,{id:hint.user_id}):undefined;
       const s=await tx<Subject>('identity_otp_subject').where({subject_key:hint.subject_key}).forUpdate().first();
       if(!s)return fault(invalidCode());
+      const c=s.current_challenge_id===flow?await tx<Challenge>('identity_otp_challenges').where({id:flow}).forUpdate().first():undefined;
       const now=await dbNow(tx),w=windowCounter(now,s.verify_window_start,s.verify_count,900);
       await tx('identity_otp_subject').where({subject_key:s.subject_key}).update({verify_window_start:w.start,verify_count:Math.min(P.subjectVerify15m,w.count+1)});
       if(w.count>=P.subjectVerify15m)return fault(waitFault(seconds(plus(w.start,900),now)));
       if(s.current_challenge_id!==flow)return fault(invalidCode());
-      const c=await tx<Challenge>('identity_otp_challenges').where({id:flow}).forUpdate().first();
       if(!c||c.config_fingerprint!==p.fingerprint||c.provider!==p.kind||c.expires_at<=now||c.attempt_count>=P.attempts)return fault(invalidCode());
       if(c.state==='verification_pending'){
         if(c.verify_claim_until&&c.verify_claim_until>now)return fault(pending());
@@ -211,6 +226,7 @@ export class IdentityAuthService {
     if('token' in initial.value)return initial.value;
     const remote=initial.value;
     const outcome=await p.verify(remote.actor.user.mobile_e164,remote.reference,code);
+    if(outcome==='unknown'||outcome==='unavailable')console.warn(JSON.stringify({category:'OTP_VERIFY_UNCONFIRMED',provider:p.kind,correlation:randomUUID()}));
     const finished=await txRetry(this.db,async(tx):Promise<Decision<Login>>=>{
       await guard(tx);
       const a=await actorFor(tx,{id:remote.actor.user.id});
@@ -228,8 +244,8 @@ export class IdentityAuthService {
     return unwrap(finished);
   }
   async me(token:unknown){
-    const k=this.sessionKeys();
     if(!validToken(token))throw notSignedIn();
+    const k=this.sessionKey();
     const d=sessionDigest(token);
     return unwrap(await txRetry(this.db,async tx=>{
       const g=await guard(tx),hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
@@ -241,12 +257,12 @@ export class IdentityAuthService {
       if(s.last_seen_at<=plus(now,-60))await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
       const actions=await actionsFor(tx,a);
       // Navigation is extended only when the owning route is delivered.
-      return value({user:safeSelf(a,actions),csrfToken:csrfToken(k.csrf,token),policyVersion:String(g.policy_version),deliveredActions:actions,navigation:[] as {label:string;path:string;allowedActions:string[]}[]});
+      return value({user:safeSelf(a,actions),csrfToken:csrfToken(k,token),policyVersion:String(g.policy_version),deliveredActions:actions,navigation:[] as {label:string;path:string;allowedActions:string[]}[]});
     }));
   }
   async logout(token:unknown,csrf:unknown){
-    const k=this.sessionKeys();
     if(!validToken(token))return;
+    const k=this.sessionKey();
     const d=sessionDigest(token);
     await txRetry(this.db,async tx=>{
       await guard(tx);
@@ -255,7 +271,7 @@ export class IdentityAuthService {
       const a=await actorFor(tx,{id:hint.user_id});
       const s=await tx<Session>('identity_sessions').where({token_digest:d}).forUpdate().first(),now=await dbNow(tx);
       if(!s||!a||!sessionValid(s,a,now))return;
-      if(!csrfMatches(k.csrf,token,csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
+      if(!csrfMatches(k,token,csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
       await tx('identity_sessions').where({token_digest:d}).update({revoked_at:now});
     });
   }

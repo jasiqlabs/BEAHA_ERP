@@ -47,7 +47,11 @@ export function requireOrigin(actual: unknown, configured: string, fetchSite: un
 }
 export function sourceAddress(value: unknown): string {
   if (typeof value !== 'string' || !isIP(value)) throw unavailable();
-  return value.startsWith('::ffff:') && isIP(value.slice(7))===4 ? value.slice(7) : value.toLowerCase();
+  if(isIP(value)===4)return value;
+  const canonical=new URL('http://['+value+']/').hostname.slice(1,-1);
+  const mapped=canonical.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if(mapped){const a=parseInt(mapped[1],16),b=parseInt(mapped[2],16);return [a>>8,a&255,b>>8,b&255].join('.');}
+  return canonical;
 }
 export function secret(value: string | undefined): Buffer | undefined {
   return value && /^[0-9a-f]{64}$/i.test(value) ? Buffer.from(value,'hex') : undefined;
