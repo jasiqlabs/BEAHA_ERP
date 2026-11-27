@@ -13,7 +13,7 @@ type Request={token:unknown;csrf?:unknown};
 type Employee=Awaited<ReturnType<typeof attendanceOwnEmployee>>;
 type Setting={geofence_enabled:boolean;latitude:string|null;longitude:string|null;radius_m:string|null;work_start:string|null;version:string};
 type Roster={scheduled:boolean;start_time:string|null};
-type FileRow={id:string;actor_id:string;employee_id:string;branch_id:string;expires_at:Date;stored_at:Date|null;bound_at:Date|null;delete_claimed_at:Date|null};
+type FileRow={id:string;actor_id:string;employee_id:string;branch_id:string;storage_ref:string;sha256:Buffer;byte_size:number;expires_at:Date;stored_at:Date|null;bound_at:Date|null;delete_claimed_at:Date|null};
 type MarkRow={id:string;employee_id:string;branch_id:string;actor_id:string;captured_at:Date};
 const unavailable=()=>new ApiFault(503,{code:'ATTENDANCE_UNAVAILABLE',message:'Selfie attendance is temporarily unavailable. Contact your administrator.'});
 const fileUnavailable=()=>new ApiFault(422,{code:'SELFIE_UNAVAILABLE',field:'stageId',message:'Image unavailable. Select your own selfie again.'});
@@ -107,6 +107,20 @@ export class AttendanceMarkService{
   const x=input,hash=changeDigest(requireAdminKeys(this.env).operation,MARK,null,x);
   // Privacy/volume activation gates new marks; confirmed receipt remains recoverable after disable.
   const available=await this.available();
+  // Confirm durable bytes outside the transaction; an unexpired stage cannot be
+  // removed by the cleanup worker. Recheck owner/expiry/binding in the write transaction.
+  const preflight=await this.auth.authorize(req.token,{actions:ACTIONS,mutation:true,csrf:req.csrf},async(tx,a)=>{
+   const emp=await attendanceOwnEmployee(tx,a),old=await receipt(tx,a,emp,x.requestKey,hash);if(old)return {old} as const;
+   if(!available)throw unavailable();
+   const row=await tx<FileRow>('attendance_file').where({id:x.stageId,actor_id:a.user.id,employee_id:emp.id,branch_id:emp.branchId}).first();
+   const now=await clock(tx);if(localBusinessDate(now)!==x.expectedBusinessDate)throw dayChanged();
+   if(await marks(tx,emp,x.expectedBusinessDate).first('id'))throw already();
+   if(!row||!row.stored_at||!stageUsable({actorId:row.actor_id,employeeId:row.employee_id,branchId:row.branch_id,expiresAt:row.expires_at,boundAt:row.bound_at,deleteClaimedAt:row.delete_claimed_at},{actorId:a.user.id,employeeId:emp.id,branchId:emp.branchId},now))throw fileUnavailable();
+   return {row} as const;
+  });
+  if('old' in preflight&&preflight.old)return preflight.old;
+  if(!preflight.row)throw fileUnavailable();
+  try{await this.images.read(preflight.row.storage_ref,preflight.row.byte_size,preflight.row.sha256);}catch(e){if(e instanceof ImageFault)throw fileUnavailable();throw e;}
   try{return await this.auth.authorize(req.token,{actions:ACTIONS,mutation:true,csrf:req.csrf},async(tx,a)=>{
    const emp=await attendanceOwnEmployee(tx,a,true),old=await receipt(tx,a,emp,x.requestKey,hash);if(old)return old;
    if(!available)throw unavailable();
