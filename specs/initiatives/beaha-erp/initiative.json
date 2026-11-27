@@ -450,12 +450,12 @@
         },
         "current_story_candidate": {
           "story": "US-002",
-          "stage": "BACKEND_POLICY_PROVIDER_CANDIDATE",
-          "reviewed_base": "c7e86f0e5bf7631977419d78cda6db1ab7f382c3",
+          "stage": "BACKEND_TRANSACTION_HTTP_CANDIDATE",
+          "reviewed_base": "4c742f52cfeb0678c2e76e90f4c9296f17c3dcfd",
           "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
           "risk": "HIGH/CRITICAL auth and database",
           "qa_ids": "US-002-QA01–14",
-          "next": "Review and run policy tests; implement transactional OTP admission/issue/verify/session service and controllers before UI. Actual AiSensy account button field and acknowledgement, MSG91 authorized widget/SMS plan/configuration and provider live verification pending.",
+          "next": "Review transaction lock order, expiry after locks, rate budget, cookie/origin and response contracts; run relevant feasible tests and fix. Then generated DTO contract and UI.",
           "neon": {
             "project": "fragrant-block-39656800",
             "branch": "br-shy-union-bibxgwiy",
@@ -488,7 +488,10 @@
           "paths": [
             "apps/api/src/modules/identity/otp-policy.ts",
             "apps/api/src/modules/identity/otp-provider.ts",
-            "apps/api/test/otp-policy.test.mjs"
+            "apps/api/test/otp-policy.test.mjs",
+            "apps/api/src/modules/identity/auth-service.ts",
+            "apps/api/src/modules/identity/auth.controller.ts",
+            "apps/api/src/bootstrap/main.ts"
           ],
           "provider_docs": [
             "https://wiki.aisensy.com/en/articles/11501833-how-to-create-and-automate-the-authentication-whatsapp-template-messages",

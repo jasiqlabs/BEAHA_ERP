@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { isIP } from 'node:net';
 import { Inject, Injectable, Module } from '@nestjs/common';
 import type { INestApplication, OnApplicationShutdown } from '@nestjs/common';
 import { NestFactory, HttpAdapterHost } from '@nestjs/core';
@@ -7,6 +8,8 @@ import { loadApiConfig, requireNode24, ConfigError } from '../platform/config.ts
 import { createDatabase, DATABASE } from '../platform/database.ts';
 import { SafeHttpErrorFilter } from '../platform/errors.ts';
 import { HealthController } from './health.controller.ts';
+import { AuthController } from '../modules/identity/auth.controller.ts';
+import { IdentityAuthService } from '../modules/identity/auth-service.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -19,14 +22,19 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController],
-    providers: [{ provide: DATABASE, useValue: db }, DatabaseShutdown],
+    controllers: [HealthController, AuthController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;
   try {
     app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
-    app.getHttpAdapter().getInstance().disable('x-powered-by');
+    const server = app.getHttpAdapter().getInstance();
+    server.disable('x-powered-by');
+    // No client-supplied forwarded IP trusted by default. Explicit exact proxy IPs only.
+    const proxies = (process.env.BEAHA_TRUSTED_PROXY_IPS ?? '').split(',').map(x=>x.trim()).filter(Boolean);
+    if (proxies.some(x=>!isIP(x))) throw new ConfigError('Configure exact trusted proxy IP addresses.');
+    if(proxies.length)server.set('trust proxy',proxies);
     app.setGlobalPrefix('api/v1');
     app.useGlobalFilters(new SafeHttpErrorFilter(app.get(HttpAdapterHost)));
     app.enableShutdownHooks();

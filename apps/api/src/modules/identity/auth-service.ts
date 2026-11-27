@@ -1,0 +1,262 @@
+import { randomUUID } from 'node:crypto';
+import type { Knex } from 'knex';
+import { ApiFault } from '../../platform/http-fault.ts';
+import { configuredProvider } from './otp-provider.ts';
+import type { OtpProvider } from './otp-provider.ts';
+import { OTP_POLICY as P, neutralMessage, unavailable, invalidCode, waitFault, normalizeMobile, requireCode, requireFlow, secret, digest, subjectKey, verifier, equal, newOtp, newSession, sessionDigest, csrfToken, csrfMatches, sealReference, openReference, windowCounter, neutralRelease, sourceAddress } from './otp-policy.ts';
+
+type Tx = Knex.Transaction;
+type Env = Readonly<Record<string,string|undefined>>;
+type User = {id:string;display_name:string;mobile_e164:string;role_id:string;active:boolean;security_version:string;version:string};
+type Role = {id:string;name:string;active:boolean;protected:boolean;auth_epoch:string};
+type Actor = {user:User;role:Role};
+type Guard = {policy_version:string;bootstrapped_at:Date|null};
+type Subject = {subject_key:Buffer;current_challenge_id:string|null;subject_window_start:Date;send_count:number;day_window_start:Date;day_send_count:number;verify_window_start:Date;verify_count:number;last_requested_at:Date|null};
+type Challenge = {id:string;subject_key:Buffer;user_id:string|null;user_security_version:string|null;provider:'aisensy'|'msg91';config_fingerprint:string;state:string;verifier_digest:Buffer|null;provider_ref_ciphertext:Buffer|null;expires_at:Date;resend_after:Date;attempt_count:number;send_claim_token:string|null;verify_claim_token:string|null;verify_claim_until:Date|null};
+type Session = {token_digest:Buffer;user_id:string;user_security_version:string;role_id:string;role_auth_epoch:string;issued_at:Date;expires_at:Date;last_seen_at:Date;revoked_at:Date|null};
+type Keys = {subject:Buffer;verifier:Buffer;reference:Buffer;rate:Buffer;csrf:Buffer};
+type Flow = {flowRef:string;expiresInSeconds:number;resendAfterSeconds:number;message:string};
+type Self = {id:string;name:string;mobileDisplay:string;roleName:string;canUseOperations:boolean};
+type Login = {token:string;user:Self;csrfToken:string};
+type Decision<T> = {value:T}|{fault:ApiFault};
+type Issue = {id:string;claim:string;key:Buffer;actor:Actor|undefined;code:string|undefined;expires:Date;resend:Date};
+type RemoteVerify = {claim:string;challenge:Challenge;actor:Actor;reference:string};
+
+function fault<T>(e:ApiFault):Decision<T>{return {fault:e};}
+function value<T>(v:T):Decision<T>{return {value:v};}
+function unwrap<T>(r:Decision<T>):T {if('fault' in r)throw r.fault;return r.value;}
+function keys(env:Env):Keys|undefined{
+  const parts=[secret(env.OTP_SUBJECT_HMAC_KEY),secret(env.OTP_VERIFIER_HMAC_KEY),secret(env.OTP_REFERENCE_ENCRYPTION_KEY),secret(env.OTP_RATE_HMAC_KEY),secret(env.AUTH_CSRF_HMAC_KEY),secret(env.OTP_CONFIG_HMAC_KEY)];
+  if(parts.some(x=>!x)||new Set(parts.map(x=>x?.toString('hex'))).size!==parts.length)return;
+  const [subject,verifierKey,reference,rate,csrf]=parts as Buffer[];
+  return {subject,verifier:verifierKey,reference,rate,csrf};
+}
+const plus=(d:Date,seconds:number)=>new Date(d.getTime()+seconds*1000);
+const seconds=(end:Date,now:Date)=>Math.max(0,Math.ceil((end.getTime()-now.getTime())/1000));
+const invalidated={state:'invalidated',verifier_digest:null,provider_ref_ciphertext:null,send_claim_token:null,verify_claim_token:null,verify_claim_until:null};
+function pending(){return new ApiFault(409,{code:'VERIFY_PENDING',message:'Verification is still being checked. Check sign-in before trying again.'});}
+function notSignedIn(){return new ApiFault(401,{code:'SIGN_IN_REQUIRED',message:'Sign in to continue.'});}
+function safeSelf(a:Actor,actions:string[]=[]):Self{return {id:a.user.id,name:a.user.display_name,mobileDisplay:a.user.mobile_e164,roleName:a.role.name,canUseOperations:actions.length>0};}
+function roleMatches(s:Session,a:Actor){return s.role_id===a.role.id&&String(s.role_auth_epoch)===String(a.role.auth_epoch)&&String(s.user_security_version)===String(a.user.security_version);}
+function sessionValid(s:Session,a:Actor,now:Date){return !s.revoked_at&&roleMatches(s,a)&&s.expires_at>now&&s.last_seen_at>plus(now,-P.idleSeconds);}
+function validToken(token:unknown):token is string{return typeof token==='string'&&/^[A-Za-z0-9_-]{43}$/.test(token);}
+async function dbNow(tx:Tx):Promise<Date>{const r=await tx.raw('SELECT clock_timestamp() AS current_time');const n=r.rows[0]?.current_time;if(!(n instanceof Date))throw unavailable();return n;}
+async function txRetry<T>(db:Knex,fn:(tx:Tx)=>Promise<T>):Promise<T>{
+  for(let retry=0;;retry++){
+    try{return await db.transaction(fn);}
+    catch(e:unknown){const code=e&&typeof e==='object'&&'code' in e?e.code:undefined;
+      if(retry>=2||(code!=='40001'&&code!=='40P01'))throw e;
+      await new Promise<void>(resolve=>setTimeout(resolve,10+Math.random()*30));}
+  }
+}
+async function guard(tx:Tx):Promise<Guard>{
+  const g=await tx<Guard>('identity_security_guard').where({id:1}).forShare().first();
+  if(!g?.bootstrapped_at)throw unavailable();
+  return g;
+}
+// Guard lock protects role/user association during hint lookup; lock role before user.
+async function actorFor(tx:Tx,lookup:{id:string}|{mobile_e164:string}):Promise<Actor|undefined>{
+  const hint=await tx<User>('identity_users').where(lookup).first();
+  if(!hint)return;
+  const role=await tx<Role>('identity_roles').where({id:hint.role_id}).forShare().first();
+  const user=await tx<User>('identity_users').where({id:hint.id}).forShare().first();
+  if(!role?.active||!user?.active||user.role_id!==role.id||('mobile_e164' in lookup&&user.mobile_e164!==lookup.mobile_e164))return;
+  return {role,user};
+}
+async function loadSubject(tx:Tx,key:Buffer,now:Date):Promise<Subject>{
+  await tx('identity_otp_subject').insert({subject_key:key,subject_window_start:now,day_window_start:now,verify_window_start:now}).onConflict('subject_key').ignore();
+  const row=await tx<Subject>('identity_otp_subject').where({subject_key:key}).forUpdate().first();
+  if(!row)throw unavailable();
+  return row;
+}
+async function actionsFor(tx:Tx,a:Actor):Promise<string[]>{
+  const q=tx('identity_actions as action').where({'action.delivered':true,'action.scope_kind':'organization'}).select('action.action_key');
+  if(!a.role.protected)q.join('identity_role_actions as grant','grant.action_key','action.action_key').where('grant.role_id',a.role.id);
+  const rows=await q.orderBy('action.action_key');
+  return rows.map((r:{action_key:string})=>r.action_key);
+}
+async function createSession(tx:Tx,a:Actor,c:Challenge,now:Date,k:Keys,oldToken:unknown):Promise<Login>{
+  const token=newSession();
+  await tx('identity_otp_challenges').where({id:c.id}).update({...invalidated,state:'consumed',consumed_at:now});
+  if(validToken(oldToken)) await tx('identity_sessions').where({token_digest:sessionDigest(oldToken)}).whereNull('revoked_at').update({revoked_at:now});
+  await tx('identity_sessions').insert({token_digest:sessionDigest(token),user_id:a.user.id,user_security_version:a.user.security_version,role_id:a.role.id,role_auth_epoch:a.role.auth_epoch,issued_at:now,expires_at:plus(now,P.sessionSeconds),last_seen_at:now});
+  return {token,user:safeSelf(a,await actionsFor(tx,a)),csrfToken:csrfToken(k.csrf,token)};
+}
+export class IdentityAuthService {
+  private readonly db:Knex;
+  private readonly keys:Keys|undefined;
+  private readonly provider:OtpProvider|undefined;
+  readonly origin:string;
+  constructor(db:Knex,env:Env){
+    this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);
+    const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
+    try {const u=new URL(candidate);this.origin=u.protocol==='https:'&&u.origin===candidate&&!u.username&&!u.password?candidate:'';}catch{this.origin='';}
+  }
+  private config(){if(!this.keys||!this.provider||!this.origin)throw unavailable();return {k:this.keys,p:this.provider};}
+  private sessionKeys(){if(!this.keys||!this.origin)throw unavailable();return this.keys;}
+  private async admit(source:string,kind:'send'|'verify',k:Keys){
+    const ip=sourceAddress(source);
+    const decision=await txRetry(this.db,async tx=>{
+      const now=await dbNow(tx);
+      const limits=[
+        {scope_kind:'global',scope_key:digest(k.rate,'global',kind),span:60,max:kind==='send'?P.globalSend1m:P.globalVerify1m},
+        {scope_kind:'source',scope_key:digest(k.rate,'source',kind,ip),span:900,max:kind==='send'?P.sourceSend15m:P.sourceVerify15m},
+      ];
+      let wait=0;
+      for(const l of limits){
+        const window_start=new Date(Math.floor(now.getTime()/(l.span*1000))*l.span*1000);
+        const where={scope_kind:l.scope_kind,scope_key:l.scope_key,window_start};
+        await tx('identity_rate_windows').insert({...where,count:0}).onConflict(['scope_kind','scope_key','window_start']).ignore();
+        const row=await tx('identity_rate_windows').where(where).forUpdate().first('count');
+        if(!row)throw unavailable();
+        if(Number(row.count)>=l.max)wait=Math.max(wait,seconds(plus(window_start,l.span),now));
+        else await tx('identity_rate_windows').where(where).increment('count',1);
+      }
+      return wait;
+    });
+    if(decision)throw waitFault(decision);
+  }
+  async request(mobileValue:unknown,source:string):Promise<Flow>{
+    const mobile=normalizeMobile(mobileValue),{k,p}=this.config();
+    await this.admit(source,'send',k);
+    return this.issue({key:subjectKey(k.subject,mobile),mobile},k,p);
+  }
+  async resend(flowValue:unknown,source:string):Promise<Flow>{
+    const flow=requireFlow(flowValue),{k,p}=this.config();
+    await this.admit(source,'send',k);
+    const hint=await this.db<Challenge>('identity_otp_challenges').where({id:flow}).first('subject_key','user_id');
+    if(!hint)throw invalidCode();
+    return this.issue({key:hint.subject_key,flow,userId:hint.user_id??undefined},k,p);
+  }
+  private async issue(input:{key:Buffer;mobile?:string;flow?:string;userId?:string},k:Keys,p:OtpProvider):Promise<Flow>{
+    const started=performance.now();
+    const issue=unwrap(await txRetry(this.db,async(tx):Promise<Decision<Issue>>=>{
+      await guard(tx);
+      let actor=input.mobile?await actorFor(tx,{mobile_e164:input.mobile}):input.userId?await actorFor(tx,{id:input.userId}):undefined;
+      if(actor&&!equal(subjectKey(k.subject,actor.user.mobile_e164),input.key))actor=undefined;
+      const now=await dbNow(tx),s=await loadSubject(tx,input.key,now);
+      const old=s.current_challenge_id?await tx<Challenge>('identity_otp_challenges').where({id:s.current_challenge_id}).forUpdate().first():undefined;
+      const fifteen=windowCounter(now,s.subject_window_start,s.send_count,900),day=windowCounter(now,s.day_window_start,s.day_send_count,86400);
+      let wait=0;
+      if(fifteen.count>=P.subjectSend15m)wait=Math.max(wait,seconds(plus(fifteen.start,900),now));
+      if(day.count>=P.subjectSend24h)wait=Math.max(wait,seconds(plus(day.start,86400),now));
+      await tx('identity_otp_subject').where({subject_key:input.key}).update({subject_window_start:fifteen.start,send_count:Math.min(P.subjectSend15m,fifteen.count+1),day_window_start:day.start,day_send_count:Math.min(P.subjectSend24h,day.count+1)});
+      if(wait)return fault(waitFault(wait));
+      if(input.flow&&(!old||old.id!==input.flow||old.state==='consumed'||old.expires_at<=now))return fault(invalidCode());
+      if(s.last_requested_at&&plus(s.last_requested_at,P.resendSeconds)>now)return fault(waitFault(seconds(plus(s.last_requested_at,P.resendSeconds),now)));
+      if(old&&old.state!=='consumed')await tx('identity_otp_challenges').where({id:old.id}).update(invalidated);
+      const id=randomUUID(),claim=randomUUID(),expires=plus(now,P.expiresSeconds),resend=plus(now,P.resendSeconds);
+      const code=actor&&p.kind==='aisensy'?newOtp():undefined;
+      await tx('identity_otp_challenges').insert({id,subject_key:input.key,user_id:actor?.user.id??null,user_security_version:actor?.user.security_version??null,purpose:'sign_in',provider:p.kind,config_fingerprint:p.fingerprint,state:'pending_send',verifier_digest:code?verifier(k.verifier,id,input.key,p.fingerprint,code):null,expires_at:expires,resend_after:resend,created_at:now,send_claim_token:claim});
+      await tx('identity_otp_subject').where({subject_key:input.key}).update({current_challenge_id:id,last_requested_at:now});
+      return value({id,claim,key:input.key,actor,code,expires,resend});
+    }));
+    // External work happens after commit, never under a lock. Shadow flows never call provider.
+    const result=issue.actor?await p.send(issue.actor.user.mobile_e164,issue.actor.user.display_name,issue.code):{kind:'accepted' as const};
+    await txRetry(this.db,async tx=>{
+      const s=await tx<Subject>('identity_otp_subject').where({subject_key:issue.key}).forUpdate().first();
+      if(s?.current_challenge_id!==issue.id)return;
+      const c=await tx<Challenge>('identity_otp_challenges').where({id:issue.id}).forUpdate().first();
+      if(c?.state!=='pending_send'||c.send_claim_token!==issue.claim||c.config_fingerprint!==p.fingerprint)return;
+      const now=await dbNow(tx);
+      const ref='reference' in result&&typeof result.reference==='string'?result.reference:undefined;
+      const accepted=result.kind==='accepted'&&(!issue.actor||p.kind==='aisensy'||!!ref);
+      const state=now>=c.expires_at?'invalidated':accepted?'accepted':result.kind==='rejected'?'failed':'unknown_send';
+      await tx('identity_otp_challenges').where({id:c.id}).update({state,send_claim_token:null,verifier_digest:state==='accepted'||state==='unknown_send'?c.verifier_digest:null,provider_ref_ciphertext:state==='accepted'&&ref?sealReference(k.reference,c.id,p.fingerprint,ref):null});
+    });
+    await neutralRelease(started);
+    const n=await this.db.raw('SELECT clock_timestamp() AS current_time');
+    const now=n.rows[0].current_time as Date;
+    return {flowRef:issue.id,expiresInSeconds:seconds(issue.expires,now),resendAfterSeconds:seconds(issue.resend,now),message:neutralMessage};
+  }
+  async verify(flowValue:unknown,codeValue:unknown,source:string,oldToken:unknown):Promise<Login>{
+    const flow=requireFlow(flowValue),code=requireCode(codeValue),{k,p}=this.config();
+    const started=performance.now();await this.admit(source,'verify',k);
+    const hint=await this.db<Challenge>('identity_otp_challenges').where({id:flow}).first('subject_key','user_id');
+    if(!hint){if(p.kind==='msg91')await neutralRelease(started);throw invalidCode();}
+    const initial=await txRetry(this.db,async(tx):Promise<Decision<Login|RemoteVerify>>=>{
+      await guard(tx);
+      const actor=hint.user_id?await actorFor(tx,{id:hint.user_id}):undefined;
+      const s=await tx<Subject>('identity_otp_subject').where({subject_key:hint.subject_key}).forUpdate().first();
+      if(!s)return fault(invalidCode());
+      const now=await dbNow(tx),w=windowCounter(now,s.verify_window_start,s.verify_count,900);
+      await tx('identity_otp_subject').where({subject_key:s.subject_key}).update({verify_window_start:w.start,verify_count:Math.min(P.subjectVerify15m,w.count+1)});
+      if(w.count>=P.subjectVerify15m)return fault(waitFault(seconds(plus(w.start,900),now)));
+      if(s.current_challenge_id!==flow)return fault(invalidCode());
+      const c=await tx<Challenge>('identity_otp_challenges').where({id:flow}).forUpdate().first();
+      if(!c||c.config_fingerprint!==p.fingerprint||c.provider!==p.kind||c.expires_at<=now||c.attempt_count>=P.attempts)return fault(invalidCode());
+      if(c.state==='verification_pending'){
+        if(c.verify_claim_until&&c.verify_claim_until>now)return fault(pending());
+        await tx('identity_otp_challenges').where({id:flow}).update(invalidated);return fault(invalidCode());
+      }
+      if(c.state!=='accepted'&&!(p.kind==='aisensy'&&c.state==='unknown_send'))return fault(invalidCode());
+      const count=c.attempt_count+1;
+      await tx('identity_otp_challenges').where({id:flow}).update({attempt_count:count});
+      const validActor=actor&&c.user_id===actor.user.id&&String(c.user_security_version)===String(actor.user.security_version)&&equal(subjectKey(k.subject,actor.user.mobile_e164),s.subject_key);
+      if(!validActor){if(count>=P.attempts)await tx('identity_otp_challenges').where({id:flow}).update(invalidated);return fault(invalidCode());}
+      if(p.kind==='aisensy'){
+        const v=verifier(k.verifier,flow,s.subject_key,p.fingerprint,code);
+        if(c.verifier_digest&&equal(c.verifier_digest,v))return value(await createSession(tx,actor,c,now,k,oldToken));
+        if(count>=P.attempts)await tx('identity_otp_challenges').where({id:flow}).update(invalidated);
+        return fault(invalidCode());
+      }
+      if(!c.provider_ref_ciphertext)return fault(invalidCode());
+      let reference:string;
+      try{reference=openReference(k.reference,flow,p.fingerprint,c.provider_ref_ciphertext);}catch{await tx('identity_otp_challenges').where({id:flow}).update(invalidated);return fault(invalidCode());}
+      const claim=randomUUID();
+      await tx('identity_otp_challenges').where({id:flow}).update({state:'verification_pending',verify_claim_token:claim,verify_claim_until:plus(now,P.verifyLeaseSeconds)});
+      return value({claim,challenge:c,actor,reference});
+    });
+    if('fault' in initial){if(p.kind==='msg91'&&initial.fault.status===401)await neutralRelease(started);throw initial.fault;}
+    if('token' in initial.value)return initial.value;
+    const remote=initial.value;
+    const outcome=await p.verify(remote.actor.user.mobile_e164,remote.reference,code);
+    const finished=await txRetry(this.db,async(tx):Promise<Decision<Login>>=>{
+      await guard(tx);
+      const a=await actorFor(tx,{id:remote.actor.user.id});
+      const s=await tx<Subject>('identity_otp_subject').where({subject_key:hint.subject_key}).forUpdate().first();
+      if(s?.current_challenge_id!==flow)return fault(invalidCode());
+      const c=await tx<Challenge>('identity_otp_challenges').where({id:flow}).forUpdate().first(),now=await dbNow(tx);
+      if(!c||c.state!=='verification_pending'||c.verify_claim_token!==remote.claim)return fault(invalidCode());
+      const match=outcome==='match'&&a&&c.user_id===a.user.id&&String(c.user_security_version)===String(a.user.security_version)&&equal(subjectKey(k.subject,a.user.mobile_e164),s.subject_key)&&c.provider===p.kind&&c.config_fingerprint===p.fingerprint&&c.expires_at>now&&c.verify_claim_until&&c.verify_claim_until>now;
+      if(match)return value(await createSession(tx,a,c,now,k,oldToken));
+      if(outcome==='no_match'&&a&&c.attempt_count<P.attempts&&c.expires_at>now&&c.verify_claim_until&&c.verify_claim_until>now&&c.config_fingerprint===p.fingerprint&&String(c.user_security_version)===String(a.user.security_version))await tx('identity_otp_challenges').where({id:flow}).update({state:'accepted',verify_claim_token:null,verify_claim_until:null});
+      else await tx('identity_otp_challenges').where({id:flow}).update(invalidated);
+      return fault(invalidCode());
+    });
+    if('fault' in finished)await neutralRelease(started);
+    return unwrap(finished);
+  }
+  async me(token:unknown){
+    const k=this.sessionKeys();
+    if(!validToken(token))throw notSignedIn();
+    const d=sessionDigest(token);
+    return unwrap(await txRetry(this.db,async tx=>{
+      const g=await guard(tx),hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
+      if(!hint)return fault(notSignedIn());
+      const a=await actorFor(tx,{id:hint.user_id});
+      if(!a)return fault(notSignedIn());
+      const s=await tx<Session>('identity_sessions').where({token_digest:d}).forUpdate().first(),now=await dbNow(tx);
+      if(!s||!sessionValid(s,a,now))return fault(notSignedIn());
+      if(s.last_seen_at<=plus(now,-60))await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
+      const actions=await actionsFor(tx,a);
+      // Navigation is extended only when the owning route is delivered.
+      return value({user:safeSelf(a,actions),csrfToken:csrfToken(k.csrf,token),policyVersion:String(g.policy_version),deliveredActions:actions,navigation:[] as {label:string;path:string;allowedActions:string[]}[]});
+    }));
+  }
+  async logout(token:unknown,csrf:unknown){
+    const k=this.sessionKeys();
+    if(!validToken(token))return;
+    const d=sessionDigest(token);
+    await txRetry(this.db,async tx=>{
+      await guard(tx);
+      const hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
+      if(!hint)return;
+      const a=await actorFor(tx,{id:hint.user_id});
+      const s=await tx<Session>('identity_sessions').where({token_digest:d}).forUpdate().first(),now=await dbNow(tx);
+      if(!s||!a||!sessionValid(s,a,now))return;
+      if(!csrfMatches(k.csrf,token,csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
+      await tx('identity_sessions').where({token_digest:d}).update({revoked_at:now});
+    });
+  }
+}
