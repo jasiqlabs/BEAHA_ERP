@@ -21,3 +21,7 @@
 /* Keep keyboard focus and unusual record values visible rather than clipping the action. */
 .directory-table th,.directory-table td{min-width:0;overflow-wrap:anywhere}.directory-value .text-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.directory-value :focus-visible{outline-offset:-3px}.directory-table thead th:first-child{border-start-start-radius:var(--card-radius)}.directory-table thead th:last-child{border-start-end-radius:var(--card-radius)}.directory-value .record-status{max-width:100%}
 @container directory (max-width:850px){.directory-table td{grid-template-columns:minmax(76px,36%) minmax(0,1fr)}.record-status{white-space:normal;overflow-wrap:anywhere}}
+
+/* Allocate predictable column widths so long descriptions cannot squeeze row actions. */
+.directory-table{table-layout:fixed}.directory-table th.directory-actions{width:88px;white-space:nowrap}.directory-table th.directory-mobile-number{width:144px}.directory-table th.directory-status{width:112px}.directory-table th.directory-number{width:100px}.directory-table .directory-actions .text-button{white-space:nowrap;overflow-wrap:normal}.directory-table .directory-mobile-number .directory-value{overflow-wrap:normal}
+@container directory (max-width:850px){.directory-table .directory-mobile-number .directory-value{overflow-wrap:anywhere}.directory-table .directory-actions .text-button{max-width:100%}}
