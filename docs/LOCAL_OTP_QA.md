@@ -2,9 +2,11 @@
 
 Owner instruction, 27 November 2026: test the application repeatedly without paying for OTP messages; switch to real configured OTP delivery for deployment. Implementation is a separate local-only test launcher, **not a universal fixed OTP or authentication bypass**. The real service generates a fresh six-digit code; the local transport intercepts the actual AiSensy adapter request and delivers the synthetic test code to the interactive developer terminal instead of a paid provider. Actual browser OTP request/verify, account eligibility, expiry, resend, rate limits, protected administrator, session, RBAC and CSRF code remain unchanged. No OTP returned through an additional HTTP endpoint. No provider credentials required. Synthetic accounts only.
 
-## One-time developer preparation
+## Later integration QA only — one-time developer preparation
 
-1. Complete Node24 exact dependency installation/build, fresh isolated PostgreSQL17 migration stages 001–006, matching privilege scripts, and protected administrator setup per [BE-01 developer handoff](../specs/initiatives/beaha-erp/modules/identity/developer-handoff.md). Use a disposable **local** database with name beginning `beaha_test_manual_`, login role `beaha_app`, no production or client records. Bootstrap one synthetic registered administrator and create other synthetic accounts through the existing authorized UI.
+For BE-02 initial handoff, use the unit-first commands in the current locations tracker. The following live local OTP walkthrough is reserved for later integration QA. The linked BE-01 handoff is historical; do not use its old branch, pin or initial test sequence for BE-02.
+
+1. Complete Node24 exact dependency installation/build, fresh isolated PostgreSQL17 migration stages for the checked-out candidate (BE-01 only: 001–006; BE-02: 001–010 with privilege scripts 001–007, 009–010; 008 registers actions only), and protected administrator setup per [BE-01 developer handoff](../specs/initiatives/beaha-erp/modules/identity/developer-handoff.md). Use a disposable **local** database with name beginning `beaha_test_manual_`, login role `beaha_app`, no production or client records. Bootstrap one synthetic registered administrator and create other synthetic accounts through the existing authorized UI.
 2. Create ignored `apps/api/.env.qa` with these settings. Values below are placeholders, not usable secrets. Keep test keys distinct and stable for the lifetime of the test DB; generate eight independent 32-byte random hex values locally, never reuse production values. Include every synthetic account allowed to receive a local test code in the comma-separated allowlist; restart QA API after changing the allowlist.
 
 ```dotenv

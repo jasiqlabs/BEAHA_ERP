@@ -1,6 +1,6 @@
 # BEAHA ERP — Greenfield initiative
 
-Status: all 21 modules planned; 20 DLD/UIUX/Planning envelopes delegated approved, BE-14 client-specific finance facts pending. BE-01 US-001 authorized to begin nonproduction development after the planning-only merge. Original BR verified. Planning branch: `feature/beaha-greenfield-planning-20261126`.
+Status: BE-01 merged; BE-02 three-story nonproduction source candidate in pre-handoff review on `feature/beaha-be02-locations-20261127`. Exact current state and evidence are in initiative.json and module tasks.md. Earlier planning checkpoints are historical; reuse recorded client evidence.
 
 ## Canonical sources
 - [Consolidated BRD](brd.md) — normative BR baseline plus owner product requirements, role/location model, complete screen inventory and UX quality; baseline accepted under express owner delegation; conditional defaults remain pending.
@@ -15,7 +15,7 @@ Status: all 21 modules planned; 20 DLD/UIUX/Planning envelopes delegated approve
 ## BR verification — 2026-11-26
 Source DOCX inspected directly with python-docx; normalized text in original order checked against the GitHub file read-back. Nine source blocks (platform/overview; §§5–8; seven Schedule A page groups), all matched by per-block normalized text fingerprints and total 257 entries (244 nonempty paragraphs, 13 table rows). Formatting normalization removes bullet/heading/table Markdown syntax and collapses whitespace only. 148 Schedule A bullets; 17 delivery/scope bullets; 10 numbered Finance DO steps; both tables complete (4 institutions, 7 report categories). BR commit `3ac9d64290a988077b7af38159d99ddf058c210b`, blob `0399af1e154850d826019983054a78f97ab48f45`. Review: source completeness self-review + deterministic content check; independent reviewer not invoked. No runtime or implementation checks applicable. No scope rewritten or approved by this check.
 
-## Workflow state — 27 November 2026
+## Historical planning workflow state — 27 November 2026
 | Stage | State |
 | --- | --- |
 | BR / BRD / PRD / HLD | Verified BR; exact delegated approvals |
@@ -24,7 +24,7 @@ Source DOCX inspected directly with python-docx; normalized text in original ord
 | Development | Owner authorized bounded NONPRODUCTION_ENGINEERING after planning merge |
 | Independent QA / production | Not authorized / not executed |
 
-Canonical order: [HLD section 4](hld.md#4-business-ownership-and-dependency-order); progress: [initiative metadata](initiative.json) and each module tasks.md. Exact current Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d. See latest owner handoff in initiative.json. Earlier checkpoints below are historical.
+Canonical order: [HLD section 4](hld.md#4-business-ownership-and-dependency-order); progress: [initiative metadata](initiative.json) and each module tasks.md. Historical planning Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d; current exact reviewed pin 14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381. See latest owner handoff in initiative.json. Earlier checkpoints below are historical.
 
 ## Consolidated BRD review — 2026-11-26
 Reopened original DOCX and independently of prior chat recomputed its file SHA-256 and nine normalized section fingerprints in container; matched current GitHub BR read-back (257 entries, 148 Schedule A bullets). Author self-review checked 29 minimum screen inventory rows covering every contract area and shared states, 12 proposed default roles, mandatory visual synchronization, granular actions and location access. CareGanga CG-01/02 requirements and root access rules at 888b5a862bd4f6893c0ea394a82d1a59475a3590 read-only, including documented delegation gaps. Code search yielded no matches for tested queries; no implementation/runtime proof. BRD committed at ac334181653fd7819fbba23e4398658cf7b1859e, blob 02ffbb5ec7f1745c554bbc6936d5a9e35a684d23. At that earlier checkpoint, no independent reviewer, formal approval or PRD had started.

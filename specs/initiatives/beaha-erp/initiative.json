@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-erp-development-20261127",
+  "authorized_branch": "feature/beaha-be02-locations-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
@@ -47,7 +47,7 @@
       "approval_check": "Recomputed PRD, HLD, DLD, UIUX, module and immutable story definitions SHA256 all match approved records; locations SVG digest matches. Resolver NOT_RUN.",
       "stop": "Known actionable source defect, failed feasible test, missing facts, incompatible source/design, or revoked authority. No merge/deployment/further module.",
       "progress": {
-        "status": "THREE_STORY_SOURCE_CANDIDATES_AUTHORED_UNIT_FIRST_HANDOFF_PENDING",
+        "status": "PRE_HANDOFF_SOURCE_REVIEW_REPAIRS_COMMITTED",
         "targeted_unit_tests_this_turn": {
           "passed": 14,
           "failed": 0,
@@ -56,7 +56,13 @@
         "full_build_and_unit": "NOT_RUN_PENDING_LOCAL_DEVELOPER_NODE24",
         "integrated_qa": "NOT_RUN_28_ORIGINAL_CASES",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-        "next": "Current branch build and unit verification/fix; later actual integration/visual QA; no merge or next-module authorization."
+        "next": "Complete current Node24 npm ci/build/backend unit/Web unit; fix failures; actual component visual inspection separately from exhaustive live integration. No formal handoff clearance, merge or next module.",
+        "pre_handoff_review": {
+          "reviewed_head": "be8ca8d1aa3f3be1566fd60696c0456ad27b6ef7",
+          "actual_targeted_unit_tests": 22,
+          "failed_targeted_tests": 0,
+          "method": "Exact hash-matched partial mirror Node22.16; eight Web client transport, eight scope/obligation, six foundation/OTP checks. No live backend or browser."
+        }
       }
     }
   },
@@ -551,9 +557,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-02",
-    "story": "US-001",
-    "status": "IN_PROGRESS_CANDIDATE_ONLY",
-    "note": "Exact scoped unit-first pin adopted. Actual predecessor acceptance remains pending. Start location schema and approved contract source, then review/fix/test; no integrated PASS."
+    "story": "US-003",
+    "status": "IN_PROGRESS_PRE_HANDOFF_REVIEW_UNIT_FIRST",
+    "note": "All three source candidates authored; pre-handoff expert source review fixes recorded. Full current Node24 build and both unit suites, actual responsive visual inspection and independent gates pending. Initial developer verification only; no actual predecessor acceptance or merge/next-module approval."
   },
   "be01_planning": {
     "module": "BE-01",
