@@ -1,4 +1,4 @@
-import type {UserSummary,UserDetail,UserPage,RoleOption,RoleOptionPage,AuditPage,AuditSummary,UserCreate,UserEdit,UserStatus,OperationResult} from '@beaha/contracts';
+import type {UserSummary,UserDetail,UserPage,RoleOption,RoleOptionPage,AuditPage,AuditSummary,UserCreate,UserEdit,UserStatus,OperationResult,RoleSummary,RoleDetail,RolePage,RoleCreate,RoleEdit,ActionRegistry} from '@beaha/contracts';
 import {requestJson,RequestFault} from '../../shared/api.ts';
 
 export const permissions={
@@ -29,4 +29,16 @@ export const identityApi={
  async userStatus(id:string,body:UserStatus,csrf:string){return userDetail(await write('/identity/users/'+segment(id)+'/status','POST',body,csrf));},
  async userHistory(id:string,cursor:string|null):Promise<AuditPage>{return page(await read('/identity/users/'+segment(id)+'/history'+params({cursor})),auditSummary);},
  async operation(key:string,action:string):Promise<OperationResult>{const x=record(await read('/identity/operations/'+segment(key)+params({action})));if(x.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:string(x.resultRef),resultVersion:string(x.resultVersion)};},
+};
+
+export function roleSummary(v:unknown):RoleSummary{const x=record(v);return {id:string(x.id),name:string(x.name),description:string(x.description),active:boolean(x.active),protected:boolean(x.protected),permissionCount:number(x.permissionCount),assignedCount:number(x.assignedCount),version:string(x.version),assignmentRevision:string(x.assignmentRevision)};}
+export function roleDetail(v:unknown):RoleDetail{const x=record(v);return {...roleSummary(x),actionKeys:array(x.actionKeys,string),allowedActions:array(x.allowedActions,string),template:string(x.template)};}
+export function actionRegistry(v:unknown):ActionRegistry{const x=record(v);return {groups:array(x.groups,g=>{const y=record(g);return {moduleLabel:string(y.moduleLabel),features:array(y.features,f=>{const z=record(f);return {label:string(z.label),actions:array(z.actions,a=>{const q=record(a);return {key:string(q.key),label:string(q.label),kind:string(q.kind),assignable:boolean(q.assignable)};})};})};})};}
+export const roleApi={
+ async roles(q:Record<string,string|number|boolean|undefined|null>):Promise<RolePage>{return page(await read('/identity/roles'+params(q)),roleSummary);},
+ async role(id:string){return roleDetail(await read('/identity/roles/'+segment(id)));},
+ async actions(){return actionRegistry(await read('/identity/actions'));},
+ async createRole(body:RoleCreate,csrf:string){return roleDetail(await write('/identity/roles','POST',body,csrf));},
+ async editRole(id:string,body:RoleEdit,csrf:string){return roleDetail(await write('/identity/roles/'+segment(id),'PATCH',body,csrf));},
+ async history(id:string,cursor:string|null):Promise<AuditPage>{return page(await read('/identity/roles/'+segment(id)+'/history'+params({cursor})),auditSummary);},
 };

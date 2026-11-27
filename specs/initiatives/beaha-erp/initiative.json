@@ -450,11 +450,11 @@
         },
         "current_story_candidate": {
           "story": "US-006",
-          "stage": "BACKEND_IMPLEMENTED_CANDIDATE",
+          "stage": "FRONTEND_CANDIDATE",
           "reviewed_base": "d5a9a2d357e1344976b9e79aa42c61139f8285c6",
           "risk": "HIGH/CRITICAL permission administration",
           "qa_ids": "US-006-QA01–09",
-          "next": "Review role transactions and grants against DLD; actual DB and unit tests, then reference-based frontend.",
+          "next": "Inspect role directory/matrix/copy/review and error states, run available component tests; then US-007.",
           "paths": [
             "apps/api/src/modules/identity/identity-admin-policy.ts",
             "apps/api/src/modules/identity/identity-admin-service.ts",
@@ -462,8 +462,20 @@
             "apps/api/src/modules/identity/auth-service.ts",
             "apps/api/src/platform/http-schema.ts",
             "database/migrations/005_identity_roles.mjs",
-            "database/privileges/005_identity_roles.sql"
-          ]
+            "database/privileges/005_identity_roles.sql",
+            "apps/web/src/modules/identity/RoleManagement.tsx",
+            "apps/web/src/modules/identity/admin-api.ts",
+            "apps/web/src/app/App.tsx",
+            "apps/web/src/modules/identity/admin.css"
+          ],
+          "unit_test": {
+            "result": "4/4 PASS",
+            "source_blob": "d2602007e3af0ab8410af287160df5e35c99ab4c",
+            "test_blob": "3606a56d4bb7b1adb3bb7eab2235b3efe05b1a8d"
+          },
+          "neon": {
+            "result": "PG17.12 2 migration + 3 grant statements; 12 templates, 1 protected, 11 delivered actions at this prefix; name update allowed, protected write/delete denied; synthetic explicit one grant, duplicate normalized name, protected rename, future FK rejection, stale version and rollback cleanup passed. SQL component not actual service."
+          }
         },
         "story_candidates": {
           "US-002": {

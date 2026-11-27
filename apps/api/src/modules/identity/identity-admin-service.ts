@@ -17,7 +17,7 @@ function roleSummary(r:AdminRole,permissionCount:number,assignedCount:number){re
 async function countAssigned(tx:Tx,roleId:string){const row=await tx('identity_users').where({role_id:roleId}).count('* as n').first();return Number(row?.n??0);}
 async function roleDetail(tx:Tx,r:AdminRole,actor:AuthorizedIdentity){
   const grants=await roleGrants(tx,r),mutable=!r.protected&&r.id!==actor.role.id;
-  const allowed=[A.roleView,A.roleHistory,A.roleUsers].filter(k=>actor.actions.includes(k));
+  const allowed:string[]=[A.roleView,A.roleHistory,A.roleUsers].filter(k=>actor.actions.includes(k));
   if(mutable&&actor.actions.includes(A.roleEdit))allowed.push(A.roleEdit);
   if(mutable&&actor.actions.includes(A.roleGrants))allowed.push(A.roleGrants);
   if(mutable&&actor.actions.includes(A.roleStatus)&&actor.actions.includes(A.roleGrants))allowed.push(A.roleStatus);
