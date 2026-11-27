@@ -1,6 +1,6 @@
-import type {EmployeeSummary,EmployeeDetail,EmployeePage,EmployeeCreate,EmployeePatch,EmployeeBranchOption,EmployeeBranchPage,EmployeeAccountOption,EmployeeAccountPage,OperationResult} from '@beaha/contracts';
-import {record,string,boolean,array,page,params,segment,read,write,bad} from '../identity/admin-api.ts';
-export const E={view:'employees.view',create:'employees.create',edit:'employees.edit'} as const;
+import type {EmployeeSummary,EmployeeDetail,EmployeePage,EmployeeCreate,EmployeePatch,EmployeeStatus,AuditPage,EmployeeBranchOption,EmployeeBranchPage,EmployeeAccountOption,EmployeeAccountPage,OperationResult} from '@beaha/contracts';
+import {record,string,boolean,array,page,params,segment,read,write,bad,auditSummary} from '../identity/admin-api.ts';
+export const E={view:'employees.view',create:'employees.create',edit:'employees.edit',status:'employees.change_status',history:'employees.history'} as const;
 type Query=Record<string,string|number|boolean|undefined|null>;
 function ref(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s;}
 function revision(v:unknown){const s=string(v);if(!/^[1-9][0-9]{0,18}$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
@@ -17,5 +17,7 @@ export const employeeApi={
  async accounts(q:Query):Promise<EmployeeAccountPage>{return bounded(await read('/employees/accounts'+params(q)),account);},
  async create(body:EmployeeCreate,csrf:string){return receipt(await write('/employees','POST',body,csrf));},
  async edit(id:string,body:EmployeePatch,csrf:string){const r=receipt(await write('/employees/'+segment(id),'PATCH',body,csrf));if(r.resultRef!==id)return bad();return r;},
+ async status(id:string,body:EmployeeStatus,csrf:string){const r=receipt(await write('/employees/'+segment(id)+'/status','POST',body,csrf));if(r.resultRef!==id)return bad();return r;},
+ async history(id:string,cursor:string|null):Promise<AuditPage>{const p=page(await read('/employees/'+segment(id)+'/history'+params({cursor,limit:25})),auditSummary);if(p.items.length>50)return bad();return p;},
  async operation(key:string,action:string){return receipt(await read('/employees/operations/'+segment(key)+params({action})));}
 };

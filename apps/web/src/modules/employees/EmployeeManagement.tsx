@@ -1,6 +1,6 @@
-import {useEffect,useState} from 'react';
-import type {AuthMe,EmployeeBranchOption,EmployeeAccountOption,EmployeeDetail,EmployeePage,EmployeeCreate,EmployeePatch} from '@beaha/contracts';
-import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {useCallback,useEffect,useState} from 'react';
+import type {AuthMe,EmployeeBranchOption,EmployeeAccountOption,EmployeeDetail,EmployeePage,EmployeeCreate,EmployeePatch,EmployeeStatus} from '@beaha/contracts';
+import {Alert,Busy,Title,Footer,Pager,Field,ReadField,History,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {E,employeeApi} from './employee-api.ts';
 import './employees.css';
@@ -60,20 +60,32 @@ function EditForm({row,me,onNavigate,onUnauthorized,onRefresh}:Props&{row:Employ
  if(!me.deliveredActions.includes(E.edit)||!row.allowedActions.includes(E.edit)||(denied(mutation.error)&&!mutation.error?.field))return <main className="workspace-content"><Title title="Access denied" back={()=>onNavigate(root)}/><Alert value={mutation.error??{message:'You cannot edit this employee profile.'}}/><button className="secondary-button" onClick={onRefresh}>Refresh authorized record</button></main>;
  return <><main className="workspace-content"><Title title="Edit assignment" subtitle="Changes require authority over both branches." back={()=>onNavigate(root+'/'+row.id)}/><section className="workspace-card admin-form"><ReadField label="Employee" value={row.name}/><ReadField label="Current branch" value={row.branchName}/><PagedPicker label="New branch" id="branchId" selected={selected} onSelect={r=>{setSelected(r);setValidation(null);if(!stale)mutation.clearError();}} scope={row.id+'|'+row.version} load={(search,cursor)=>employeeApi.branches({action:E.edit,profileId:row.id,search,cursor,limit:25})} disabled={mutation.locked||stale} onUnauthorized={onUnauthorized}/><p className="employee-help">Existing account grants are not changed.</p></section><Alert value={error}/>{stale&&<button className="secondary-button" onClick={onRefresh}>Reload latest record and review changes</button>}<UnknownActions mutation={mutation}/></main><Footer><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(root+'/'+row.id)}>Cancel</button><button className="primary-button" disabled={mutation.locked||stale} onClick={()=>{if(!selected){setValidation({message:'Select a different assigned branch.'});return;}setValidation(null);mutation.submit({branchId:selected.id,expectedVersion:row.version});}}>{mutation.state==='pending'?'Saving…':'Save assignment'}</button></Footer></>;
 }
-function Detail(props:Props&{id:string;editing:boolean}){
- const {id,me,onNavigate,onUnauthorized,editing}=props,canView=me.deliveredActions.includes(E.view);
+function StatusForm({row,me,onNavigate,onUnauthorized,onRefresh}:Props&{row:EmployeeDetail;onRefresh:()=>void}){
+ const [confirmed,setConfirmed]=useState(false),title=row.active?'Deactivate employee profile':'Activate employee profile';
+ const mutation=useLogicalMutation<Omit<EmployeeStatus,'requestKey'>>(E.status,p=>employeeApi.status(row.id,p,me.csrfToken),ref=>onNavigate(root+'/'+ref),onUnauthorized,me.user.id,row.id,employeeApi.operation);
+ const stale=mutation.error?.code==='STALE_RECORD';
+ if(!me.deliveredActions.includes(E.status)||!row.allowedActions.includes(E.status)||denied(mutation.error))return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(root+'/'+row.id)}/><Alert value={mutation.error??{message:'You cannot change this employee profile status.'}}/></main>;
+ return <><main className="workspace-content"><Title title={title} subtitle={row.name} back={mutation.locked?undefined:()=>onNavigate(root+'/'+row.id)}/><section className="workspace-card admin-form"><ReadField label="Employee" value={row.name}/><ReadField label="Assigned branch" value={row.branchName}/><ReadField label="Current profile status" value={row.active?'Active':'Inactive'}/><p>{row.active?'Employee portal access will be removed. Existing history is retained.':'The employee portal becomes available only if the account, role and assigned branch are eligible.'}</p><p className="employee-help">Account status, role and location grants are not changed.</p><label className="admin-check"><input type="checkbox" checked={confirmed} disabled={mutation.locked||stale} onChange={e=>setConfirmed(e.target.checked)}/>I confirm this employee profile status change.</label></section><Alert value={mutation.error}/>{stale&&<button className="secondary-button" onClick={onRefresh}>Reload latest record and review changes</button>}<UnknownActions mutation={mutation}/></main><Footer><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(root+'/'+row.id)}>Cancel</button><button className="primary-button" disabled={!confirmed||mutation.locked||stale} onClick={()=>mutation.submit({active:!row.active,expectedVersion:row.version})}>{mutation.state==='pending'?'Saving…':title}</button></Footer></>;
+}
+function EmployeeHistory({id,onUnauthorized}:{id:string;onUnauthorized:()=>void}){
+ const load=useCallback((cursor:string|null)=>employeeApi.history(id,cursor),[id]);
+ return <History load={load} onUnauthorized={onUnauthorized}/>;
+}
+function Detail(props:Props&{id:string;editing:boolean;statusChanging:boolean}){
+ const {id,me,onNavigate,onUnauthorized,editing,statusChanging}=props,canView=me.deliveredActions.includes(E.view);
  const result=useLoad(()=>canView?employeeApi.detail(id):Promise.reject({message:'Access denied'}),id+'|'+canView,onUnauthorized);
  if(!canView)return <main className="workspace-content"><Title title="Access denied" back={()=>onNavigate(root)}/><p role="alert">This record is unavailable with your current access.</p></main>;
  if(result.busy)return <main className="workspace-content"><Title title="Employee details" back={()=>onNavigate(root)}/><Busy/></main>;
  if(!result.data||result.error)return <main className="workspace-content"><Title title="Employee details" back={()=>onNavigate(root)}/><Alert value={result.error}/><button className="secondary-button" onClick={result.reload}>Refresh</button></main>;
- const row=result.data,canEdit=me.deliveredActions.includes(E.edit)&&row.allowedActions.includes(E.edit);
+ const row=result.data,canEdit=me.deliveredActions.includes(E.edit)&&row.allowedActions.includes(E.edit),canStatus=me.deliveredActions.includes(E.status)&&row.allowedActions.includes(E.status),canHistory=me.deliveredActions.includes(E.history)&&row.allowedActions.includes(E.history);
+ if(statusChanging)return <StatusForm key={row.id+'|'+row.version} {...props} row={row} onRefresh={result.reload}/>;
  if(editing)return <EditForm key={row.id+'|'+row.version} {...props} row={row} onRefresh={result.reload}/>;
- return <><main className="workspace-content"><Title title="Employee details" subtitle={row.name+' · '+(row.active?'Active profile':'Inactive profile')} back={()=>onNavigate(root)}/><section className="workspace-card admin-form"><ReadField label="Account" value={row.name+' · '+row.mobileDisplay}/><ReadField label="Role" value={row.roleName}/><ReadField label="Assigned branch" value={row.branchName}/><ReadField label="Profile" value={row.active?'Active':'Inactive'}/><ReadField label="Employee portal" value={row.portalEligible?'Eligible':'Not available'}/>{(!row.accountActive||!row.roleActive)&&<p className="employee-help">Account or role inactive. Contact your administrator.</p>}{!canEdit&&<p className="employee-help">Read-only · permitted profile</p>}</section></main>{canEdit&&<Footer><button className="primary-button" onClick={()=>onNavigate(root+'/'+row.id+'/edit')}>Edit assignment</button></Footer>}</>;
+ return <><main className="workspace-content"><Title title="Employee details" subtitle={row.name+' · '+(row.active?'Active profile':'Inactive profile')} back={()=>onNavigate(root)}/><section className="workspace-card admin-form"><ReadField label="Account" value={row.name+' · '+row.mobileDisplay}/><ReadField label="Role" value={row.roleName}/><ReadField label="Assigned branch" value={row.branchName}/><ReadField label="Profile" value={row.active?'Active':'Inactive'}/><ReadField label="Employee portal" value={row.portalEligible?'Eligible':'Not available'}/>{(!row.accountActive||!row.roleActive)&&<p className="employee-help">Account or role inactive. Contact your administrator.</p>}{!canEdit&&!canStatus&&<p className="employee-help">Read-only · permitted profile</p>}</section>{canHistory&&<EmployeeHistory key={row.id+'|'+row.version} id={row.id} onUnauthorized={onUnauthorized}/>}</main>{(canEdit||canStatus)&&<Footer>{canEdit&&<button className="secondary-button" onClick={()=>onNavigate(root+'/'+row.id+'/edit')}>Edit assignment</button>}{canStatus&&<button className="primary-button" onClick={()=>onNavigate(root+'/'+row.id+'/status')}>{row.active?'Deactivate profile':'Activate profile'}</button>}</Footer>}</>;
 }
 export function EmployeeManagement(props:Props){
  if(props.path===root)return <Directory {...props}/>;
  if(props.path===root+'/new')return <Create {...props}/>;
- const match=/^\/employees\/([0-9a-f-]{36})(\/edit)?$/i.exec(props.path);
- if(match)return <Detail {...props} id={match[1]} editing={!!match[2]}/>;
+ const match=/^\/employees\/([0-9a-f-]{36})(\/(?:edit|status))?$/i.exec(props.path);
+ if(match)return <Detail {...props} id={match[1]} editing={match[2]==='/edit'} statusChanging={match[2]==='/status'}/>;
  return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate(root)}/></main>;
 }

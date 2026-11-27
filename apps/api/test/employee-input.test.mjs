@@ -42,3 +42,10 @@ test('valid transport shape does not assert existence, permission or eligibility
   assert.deepEqual(parseEmployeeCreate({ ...create, userId: unverified }), { ...create, userId: unverified });
   assert.deepEqual(parseEmployeePatch({ ...patch, branchId: unverified }), { ...patch, branchId: unverified });
 });
+
+test('US003 profile status accepts only boolean status, version and request key',()=>{
+ const requestKey='11111111-1111-4111-8111-111111111111';
+ assert.deepEqual(parseEmployeeStatus({active:false,expectedVersion:'2',requestKey}),{active:false,expectedVersion:'2',requestKey});
+ assert.deepEqual(parseEmployeeStatus({active:true,expectedVersion:'3',requestKey}),{active:true,expectedVersion:'3',requestKey});
+ for(const body of [{active:'false',expectedVersion:'2',requestKey},{active:false,expectedVersion:'0',requestKey},{active:true,expectedVersion:'2',requestKey,roleId:requestKey},{active:true,expectedVersion:'2',requestKey,branchId:requestKey},{active:true,expectedVersion:'2'}])assert.throws(()=>parseEmployeeStatus(body),EmployeeInputError);
+});
