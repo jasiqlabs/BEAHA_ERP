@@ -287,10 +287,10 @@
       "owner_authorization": "Owner 27 November 2026 directs verify BE-03 merge, create a new feature branch from main and continue the next module step by step as before. BE-04 only on feature/beaha-be04-attendance-20261127, exact base/main d5a83bcd0184b29e4283c8fdce75c22832d6303b (BE-03 merge parents 908a07d1774c6398ad0956dfe5b0290f1078b833 and f84d0bafd9f8d2cedc4ed55288b3d8b45c42765f). Reuse reviewed pin e5d98db5d263baa1e13800b051bc642308c341a7 unchanged; central root merged-predecessor candidate rule and Dev/DB skill read. Developer tracker records Node24.21/npm11.19 clean install, contract check, backend/Web build and 128+22 units PASS on predecessor, not rerun here or independent/live acceptance. Current PRD/HLD/DLD/UIUX/module blobs equal exact approval commits, immutable task-definition prefix equal approved revision, attendance reference blob e062984c4e31c9029879bf7804e9b4fce64cfb4f matches accepted reference. Full resolver and SHA256 recomputation NOT_RUN. US-001 first, QA01–07, HIGH privacy/security/DB risk. Independent expert unavailable; owner-delegated same-agent review only. Actual location public resolveScope and employee resolveEmployee/portal contracts inspected; attendance-specific purpose-bounded branch and employee profile projections/locks must be delivered/reviewed before integration (no private foreign persistence). Begin independent settings/roster DTO and tests; continue only approved owner wiring, actual Neon isolated verification and strict dual source+offline responsive UI checkpoint before advancing. No main writes, merge/deploy, real selfie/GPS collection before privacy approval, CI or future module. Prior terminal OTP production-safety finding remains a release blocker; use safe isolated test mode, no production activation. Full integrated/independent acceptance pending; no SOURCE_COMPLETE or TESTED.",
       "story": "US-003",
       "actual_predecessor_acceptance": "LOCAL_BUILD_UNIT_VERIFIED_MERGED_NOT_INDEPENDENT_OR_INTEGRATED",
-      "status": "IN_PROGRESS_US003_HISTORY_CANDIDATE",
+      "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "Implement own history and HR scope/records/private selfie access, exact responsive UI, review/fix, original QA traces and actual feasible tests.",
+      "next": "Local developer verify exact candidate on Node24, locked build/units, isolated Neon migrations/privileges and 25 original integrated cases; actual responsive/device checks and independent acceptance remain pending. Fix/re-review any findings before separately authorized merge.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -301,10 +301,10 @@
           "test_blob": "a6b91575a32ed19e4c3d72b3eff3cfc958db9953"
         },
         "architecture": {
-          "fixture_pass": 6,
+          "fixture_pass": 7,
           "partial_source_scan_pass": 1,
           "full_repo": "NOT_RUN",
-          "source_blob": "c3e7d5924570744d096f3339b4e7a962c1a1b364"
+          "source_blob": "f877b028471a34012f36af6af28c080c63a5ba94"
         },
         "neon_setup": {
           "version": "17.12",
@@ -329,14 +329,16 @@
         },
         "contract": {
           "status": "DETERMINISTIC_GENERATION_SYNC",
-          "commit": "bcb73b2f55a74abd78315d0c8a27dcdade9768fa",
+          "commit": "b449f64c546aec8432ece81b8c98590709ed30be",
           "full_cli": "NOT_RUN",
-          "readback": "DISCONNECTED"
+          "readback": "OPENAPI_AND_TYPES_EXACT",
+          "attendance_path_templates": 11
         },
         "component_local": {
           "status": "NOT_RUN",
           "runtime": "Verified archive restored; React19.3.0/esbuild0.25.12; actual source render pending",
-          "source_blob": "653c44a2e78eea3e5dc8408203b45a4f3c9c809e"
+          "source_blob": "653c44a2e78eea3e5dc8408203b45a4f3c9c809e",
+          "reason": "Full exact authenticated source/transitive checkout unavailable; retried git ls-remote DNS failure. Offline runtime available, no actual component render claimed."
         },
         "mark_policy": {
           "pass": 10,
@@ -363,9 +365,44 @@
           "full_build": "NOT_RUN",
           "db": "NOT_RUN",
           "independent": "UNAVAILABLE"
+        },
+        "history_policy": {
+          "pass": 6,
+          "fail": 0,
+          "node": "22.16.0",
+          "typecheck": "PASS_STRICT_NOEMIT",
+          "source_blob": "21c5d90c57ff27740517771552dde2781beedfb9",
+          "test_blob": "c18cb9eb18669fe80707f54b9828d9ecab0e5adc"
+        },
+        "targeted_rerun": {
+          "pass": 41,
+          "fail": 0,
+          "node": "22.16.0",
+          "pure": 37,
+          "image": 4
+        },
+        "neon_history": {
+          "version": "17.12",
+          "mode": "READ_ONLY_SYNTHETIC_STATUS_EXPRESSION",
+          "pass": 6,
+          "fail": 0,
+          "full_report_query": "NOT_RUN",
+          "migrations_017_019": "NOT_RUN"
+        },
+        "history_source": {
+          "status": "CANDIDATE_SOURCE_WALKTHROUGH",
+          "original_cases": 7,
+          "visual": "NOT_RUN",
+          "full_build": "NOT_RUN",
+          "db": "PARTIAL_STATUS_EXPRESSION_ONLY",
+          "independent": "UNAVAILABLE"
+        },
+        "original_cases": {
+          "source_walkthrough": 25,
+          "integrated_accepted": 0
         }
       },
-      "source_head": "f8869eb0e62c710584ba0fa0caf14ee1254c636f",
+      "source_head": "553bf8b094668c915171305b43933cdc0cecc400",
       "owner_runtime_deferral": {
         "scope": "BE04_ONLY_GENUINELY_UNAVAILABLE_VERIFICATION",
         "instruction": "Owner follow-up 27 November 2026: 'if something can't be verified from your local context, it can be deferred to later and continue development. But need tobtry best to fix all the issues'. Explicitly relax prior product strict dual-story stop solely for genuinely unavailable local/runtime/visual verification, for BE-04 candidate on the authorized feature branch; use pinned MODULE_CANDIDATE_ASSEMBLY / merged-predecessor nonproduction continuation. No waiver of approved source requirements, original QA source walkthrough, review/fix/re-review, all feasible tests, or actual independent/release acceptance. Attempt applicable offline UI; unavailable evidence remains NOT_RUN with reason and developer follow-up, never PASS. No known actionable source defect may be transferred or ignored. No automatic future-module authority, pin change, main write, merge, deployment, production data, CI or bypass of tool safety. Full locked build, unit, integration and deferred actual visual/provider verification remain required before applicable clearance. Same-agent review only.",
@@ -867,8 +904,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-04",
     "story": "US-003",
-    "status": "IN_PROGRESS_MERGED_PREDECESSOR_CANDIDATE",
-    "note": "US002 candidate backend and responsive Web source authored, per-original-case same-agent walkthrough recorded. Source commits 95cad09,88db096,cbb28b0,c078c64,248ba3a,9ca9858,26e31f7 plus F03 preflight replay fix. 10 mark policy and 4 actual storage tests retained, no full app build, 017/018 migration execution or visual/runtime PASS. Collection disabled by default until approved privacy and private volume. Continue US003 candidate authoring under owner runtime-deferred instruction; keep US002 IN_PROGRESS."
+    "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
+    "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1990,10 +2027,11 @@
           "execution": "NOT_STARTED"
         },
         "execution_checkpoint": {
-          "status": "IN_PROGRESS_US003_HISTORY_CANDIDATE",
+          "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
           "branch": "feature/beaha-be04-attendance-20261127",
           "story": "US-003",
-          "note": "US002 candidate backend and responsive Web source authored, per-original-case same-agent walkthrough recorded. Source commits 95cad09,88db096,cbb28b0,c078c64,248ba3a,9ca9858,26e31f7 plus F03 preflight replay fix. 10 mark policy and 4 actual storage tests retained, no full app build, 017/018 migration execution or visual/runtime PASS. Collection disabled by default until approved privacy and private volume. Continue US003 candidate authoring under owner runtime-deferred instruction; keep US002 IN_PROGRESS."
+          "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production.",
+          "source_head": "553bf8b094668c915171305b43933cdc0cecc400"
         }
       },
       {
