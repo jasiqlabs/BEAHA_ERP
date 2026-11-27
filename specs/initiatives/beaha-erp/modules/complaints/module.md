@@ -29,3 +29,7 @@ Original HLD screen mapping (retain full minimum details):
 
 ## Scoped review checkpoint
 Compared approved FR text, HLD primary owner and dependency rows, BRD/HLD UI inventory, PRD D01–D09 and affected transaction rules. Selected proposed schemas/facades/state guards and original vertical acceptance cases. Remaining exact DLD validation, applicable provider/client facts, UI reference creation/render/inspection, individual QA-reference binding and exact approval pending. Continue authorized downstream draft preparation; do not claim module complete. FR-011 and local FR-006 dashboard, no warranty contract engine.
+
+
+## 27 November — dependency and readiness re-review
+HLD §2.1–2.3/§4 and approved PRD FR-011/006; direct module prerequisites: BE-02, BE-06, BE-05, BE-07, BE-13. Identity/scope foundation inherited via approved earlier contracts. Manual complaint works without linked invoice/serial or reporting; verified source linkage uses earlier actual scope-minimal owner lookups, not return/finance or future report tables. Pending/Resolved only, local dashboard before BE-21. Prefix acceptance: US-001-QA10; use isolated disposable PostgreSQL, synthetic data, actual registered API/Web paths and earlier migrations only; run import/DI/migration checks including forbidden private and undeclared owner paths. No independently deployed service. Same-agent second-pass design review, not independent. Actual application tests NOT_RUN (no source); UIUX and exact Planning approval pending; no source or deployment authorization. All original QA IDs preserved.

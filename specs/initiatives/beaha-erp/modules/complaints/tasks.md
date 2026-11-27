@@ -16,8 +16,9 @@ US-001-QA06 | Service actor; permitted original serial and customer | Lookup and
 US-001-QA07 | Service actor; serial belongs to B, actor A only | Lookup | No permitted result | No customer/invoice disclosure | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Service actor; missing description | Save | Enter complaint description | No incomplete complaint | Desktop Web, Tablet Web, Mobile Web
 US-001-QA09 | Authorized service actor selects verified sold unit linked to customer X but submits customer Y | Save linked complaint | Review customer/device match | No mismatched verified source linkage | Desktop Web, Tablet Web, Mobile Web
+US-001-QA10 | Developer; isolated test database and delivered BE-19 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No undeclared schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid linkage, other branch, missing description specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — resolve complaint
 Outcome: One resolution and accurate pending/resolved history.
@@ -32,7 +33,7 @@ US-002-QA06 | View-only actor | Resolve via direct action | Permission required 
 US-002-QA07 | Two resolvers; same pending version | Resolve concurrently | One resolved; other refresh | One resolution record | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Resolution response lost | Replay same key | Original resolved result | No duplicate resolution | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized resolution, stale/repeated update specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — dashboard/search/detail
 Outcome: Counts reconcile with permitted list, no unrelated finance data.
@@ -46,7 +47,7 @@ US-003-QA05 | Manager; branch/date/status filters | Compare dashboard and list |
 US-003-QA06 | Service viewer; original linked invoice | Open complaint detail | No unrelated price/cost/payment | Minimal projection only | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Service actor may view complaint but lacks invoice finance and cost rights | Lookup verified device and open complaint | Required customer/device facts only; finance and cost hidden | Owner projection never returns restricted payment/finance/cost | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged cross-branch serial/invoice/details specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
