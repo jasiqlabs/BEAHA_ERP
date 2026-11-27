@@ -48,7 +48,7 @@ async function previous(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,dige
  return result;
 }
 async function finish(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,digest:Buffer,branchId:string,resultRef:string,resultDate:string|null,resultVersion:string,changes:Record<string,unknown>){
- await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:branchId,event_key:action,target_ref:resultRef,request_key:key,safe_changes:JSON.stringify(changes)});
+ await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:branchId,event_key:action,target_ref:resultRef,request_key:key,safe_changes:JSON.stringify({...changes,resultVersion,policyVersion:a.policyVersion})});
  await tx('attendance_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,branch_id:branchId,digest,result_kind:action===ATT.settingsManage?'SETTINGS':'ROSTER',result_ref:resultRef,result_date:resultDate,result_version:resultVersion});
  return {state:'CONFIRMED' as const,resultRef,resultVersion,branchId,resultDate};
 }
