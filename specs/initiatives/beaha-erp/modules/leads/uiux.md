@@ -19,7 +19,7 @@ Common loading vs empty/no result, validation, forbidden, session expired, confl
 Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
 
 ## Draft visual assets — source inventory (not acceptance)
-- `uiux-assets/responsive-draft.svg` — SHA-256 `86dff2b56767d0f28d7a373a868caae76a3d34c48152c363ad2acd39dcd3d422`; 6 targets, 18 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
+- `uiux-assets/responsive-draft.svg` — SHA-256 `236f4901ffd1ed30df6f21edeb735c7e267051bcb8813e5a66e332f8e8327e9d`; 6 targets, 18 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
 
 | Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
 |---|---:|---|---:|
@@ -34,4 +34,8 @@ All required states, roles, accessibility and actual print variants require revi
 
 
 ## Responsive reference correction — 27 November 2026
-Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 1ab3633767bd3135db160dfb4db859c47b52723276dce49dc331f26c1a1432cd; current draft 86dff2b56767d0f28d7a373a868caae76a3d34c48152c363ad2acd39dcd3d422. Replaced 6 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 0 repeated mobile sticky primary button(s) to 46px nominal height. Same exact template defect confirmed by rendered BE-02 branch directory before/after. This module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
+Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 1ab3633767bd3135db160dfb4db859c47b52723276dce49dc331f26c1a1432cd; current draft 236f4901ffd1ed30df6f21edeb735c7e267051bcb8813e5a66e332f8e8327e9d. Replaced 6 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 0 repeated mobile sticky primary button(s) to 46px nominal height. Same exact template defect confirmed by rendered BE-02 branch directory before/after. This module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
+
+
+## Approved-contract form and state correction — 27 November 2026
+Replaced unapproved lead source/reason input with inquiry date, alternate contact, expected purchase timeline and optional existing customer link. Eight-field form in each viewport; exact scheduled status. Additional state and theme variants require inspection. Updated draft SHA256 236f4901ffd1ed30df6f21edeb735c7e267051bcb8813e5a66e332f8e8327e9d. Source layout geometry and field inventory checked; no visual approval or runtime proof. Original QA cases unchanged and unapproved.
