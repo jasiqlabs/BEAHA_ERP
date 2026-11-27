@@ -58,7 +58,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Exact approved plan; actual BE-01 delivered owner contracts required. |
+| US-001 | IN_PROGRESS | Stacked preparation only on owner-authorized successor; actual BE-01 acceptance/integration gate BLOCKED. Pure independent input validation and isolated tests only; no routes or migration wiring. |
 | US-002 | BLOCKED | US-001 delivered predecessor and BE-01 account ownership required. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 All 28 QA NOT_RUN; no application code or testing. No prerequisite fabricated.

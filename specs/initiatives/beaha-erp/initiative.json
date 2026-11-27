@@ -6,14 +6,14 @@
   "authorized_branch": "feature/beaha-erp-development-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
-    "approved_pin_sha": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
-    "prior_observed_main_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "observed_main_sha": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+    "approved_pin_sha": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+    "prior_observed_main_sha": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Exact central main; owner-opt-in same-module candidate assembly with no acceptance or release waiver. Approved requirements unchanged.",
+    "compatibility_review": "Read authenticated exact central prior/new root, Development and manual standard; prior text preserved. New explicit stacked preparation only, approved product design and dependency acceptance unchanged. No central independent/regression proof.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/4d1aeb2de33d28abbd47e15573176c7b88dc3773",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/4d1aeb2de33d28abbd47e15573176c7b88dc3773/AGENTS.md",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/9304030e2b21aad89c2de1f1007c3db47cb9201d",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/9304030e2b21aad89c2de1f1007c3db47cb9201d/AGENTS.md",
     "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
     "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
-    "pin": "4d1aeb2de33d28abbd47e15573176c7b88dc3773"
+    "previous_pin": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
+    "pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d"
   },
   "approval_policy": {
     "mode": "OWNER_DELEGATED_DESIGN",
@@ -187,10 +187,10 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-01",
-    "story": "US-007",
-    "status": "MODULE_CANDIDATE_HANDOFF",
-    "note": "Re-reviewed seven-story candidate, local free OTP QA launchers added, 60 unit/policy and 50 fresh component scenarios passed. Local Node24 build, true HTTPS/API/PG acceptance, full original QA and review before merge; live OTP only at authorized deployment."
+    "module": "BE-02",
+    "story": "US-001",
+    "status": "IN_PROGRESS_STACKED_PREPARATION",
+    "note": "Implement pure location input and legal registration validation; actual isolated checks. Do not wire dependent APIs or migrations."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1002,7 +1002,7 @@
         "stories": 3,
         "qa": 28,
         "risk": "CRITICAL",
-        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "status": "PLANNING_APPROVED_DEPENDENCY_BLOCKED_STACKED_PREPARATION",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/locations/uiux-assets/responsive-draft.svg",
           "sha256": "3643fc15e6ca1916087a027836614adbda9b26c9763e1e04d753ec0d291f24e7",
@@ -1067,6 +1067,31 @@
             "US-003"
           ],
           "execution": "NOT_STARTED"
+        },
+        "execution": "IN_PROGRESS",
+        "stacked_preparation": {
+          "authority": "Owner instruction 27 November 2026: start successor branch from current BE-01 feature branch while local developer verifies and merges BE-01; align successor to main thereafter.",
+          "branch": "feature/beaha-be02-locations-20261127",
+          "base": "5dd3e2c236cdb94d40f8004535e0b5e953ef1214",
+          "predecessor": "feature/beaha-erp-development-20261127",
+          "observed_main": "00fe40778ed93c47017e5963e62c341d6cf59307",
+          "harness": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+          "dependency_gate": "BLOCKED_BE01_ACTUAL_ACCEPTANCE_PENDING",
+          "allowed_paths": [
+            "apps/api/src/modules/locations/location-input.ts",
+            "apps/api/test/location-input.test.mjs"
+          ],
+          "forbidden": "No predecessor imports or shared platform dependency, public routes, scope wiring, migration stream or database execution until alignment/acceptance.",
+          "alignment": "After verified actual BE01 acceptance and remote main merge, compare base to main including developer fixes; merge main into successor or safely rebase only with explicit branch authority; resolve conflicts without losing fixes, reconcile canonical tracker; re-review/retest before dependent source. No automatic alignment."
+        },
+        "current_story_candidate": {
+          "story": "US-001",
+          "stage": "INDEPENDENT_SOURCE_PREPARATION",
+          "reviewed_base": "5dd3e2c236cdb94d40f8004535e0b5e953ef1214",
+          "qa_ids": "US-001-QA01–08",
+          "risk": "CRITICAL eventual location scope/data; pure validation only now",
+          "approval_check": "Current authenticated DLD/module/tasks/UIUX matched approved reference revision via blob comparison pending; resolver and SHA256 recomputation NOT_RUN.",
+          "next": "Implement pure location input and legal registration validation; actual isolated checks. Do not wire dependent APIs or migrations."
         }
       },
       {
