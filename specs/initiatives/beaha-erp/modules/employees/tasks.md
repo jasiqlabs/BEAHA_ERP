@@ -6,7 +6,7 @@ Draft original IDs not approved immutable definitions. Cases require concrete fi
 ### US-001 — employee directory/profile
 Outcome: One profile, scoped directory; identity fields authoritative.
 Requirements: FR-013, FR-034/035, applicable BR/NFR.
-Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Create or edit linked employee with valid assigned branch; search and inspect role/mobile. No new scope.
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Create or edit a profile for an existing authorized account with valid assigned branch; search and inspect role/mobile, without requiring the portal-grant workflow of US-002. No new scope.
 Acceptance: US-001-QA01 | HR/Attendance Administrator; protected admin; authorized employee; authorized test fixture | Create or edit linked employee with valid assigned branch; search and inspect role/mobile | Valid operation or review with business-readable confirmed state | One profile, scoped directory; identity fields authoritative | Desktop Web, Tablet Web, Mobile Web
 US-001-QA02 | HR/Attendance Administrator; protected admin; authorized employee; invalid or conflicting test fixture | Duplicate user link or forged other branch | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One profile, scoped directory; identity fields authoritative | Desktop Web, Tablet Web, Mobile Web
 US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
@@ -14,8 +14,9 @@ US-001-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-001-QA05 | HR without identity create grant | Create profile for unknown account | Select eligible account or contact admin | No unauthorized account creation | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Admin; account already linked | Create second profile | Employee already exists | Unique user_id | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | HR has A only; employee belongs to A and proposed B reassignment | Submit branch change | Cannot assign this branch | No profile or account grant changed | Desktop Web, Tablet Web, Mobile Web
+US-001-QA08 | Developer; isolated test database and delivered BE-03 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate user link or forged other branch specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — eligible portal grant
 Outcome: Exactly one employee profile and atomic grant; rollback on failure.
@@ -29,7 +30,7 @@ US-002-QA05 | Admin; user has no authorized branch | Grant employee portal | Ass
 US-002-QA06 | Eligible user; injected profile insertion failure | Grant portal | Could not save access | Profile/grant rollback | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Root edits a role assigned to two active users; one has no authorized branch | Grant employee portal action to role | Review affected users and assign permitted branch first | No partial role grant or profile creation for either user | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Repeat/concurrent assignment or profile insert failure specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — employee status and role/access history
 Outcome: No new employee actions; historical actor/branch preserved.
@@ -43,7 +44,7 @@ US-003-QA05 | Employee holds unrelated cashier role | Deactivate employee profil
 US-003-QA06 | A-only HR; employee belongs to B | Open employee detail | Record unavailable | No PII leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Active employee has assigned branch A; grant A revoked | Open employee portal directly | Access removed; contact administrator | Effective portal guard denies, profile/history retained | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt change by view-only actor or unassigned branch specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
