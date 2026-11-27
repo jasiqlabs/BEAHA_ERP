@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ProductInputError, masterName, itemCode, barcode, variantAttributes, familyClassification, draftSkus, unitRatio, baseQuantity, exactScannerMatch } from './product-identity.ts';
+import { ProductInputError, masterName, itemCode, barcode, variantAttributes, familyClassification, draftSkus, unitRatio, baseQuantity, exactScannerMatch } from '../src/modules/products/product-identity.ts';
 const errorField = field => e => e instanceof ProductInputError && e.field === field;
 const sku = (code, bar, attributes = {}, active = true) => ({ attributes, itemCode: code, barcode: bar, active });
 test('master names trim and normalize case; required length applies', () => {

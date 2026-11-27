@@ -9,7 +9,8 @@ import ts from 'typescript';
 // do not silently add a future owner or alias. This is a source check, not a runtime boot test.
 // Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
 // Attendance is the explicitly authorized merged-predecessor candidate, not an accepted runtime owner.
-const delivered = new Set(['identity','locations','employees','attendance']);
+// BE-05 is an authorized source candidate; no permission/route registration yet.
+const delivered = new Set(['identity','locations','employees','attendance','products']);
 const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
@@ -47,7 +48,7 @@ function verify(files) {
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -111,4 +112,10 @@ test('attendance candidate accepts earlier public facades only, not reverse or p
 test('Sharp is restricted to the attendance private image decoder',()=>{
  assert.deepEqual(verify([['modules/attendance/attendance-private-image.ts',"import sharp from 'sharp';"]]),[]);
  for(const file of ['modules/attendance/service.ts','modules/identity/owner.ts','platform/config.ts'])assert.ok(verify([[file,"import sharp from 'sharp';"]]).some(x=>x.includes('unapproved module alias/package sharp')));
+});
+
+test('product candidate can use only identity and location public facades',()=>{
+ assert.deepEqual(verify([['modules/products/service.ts',"import '../identity/public.ts'; import '../locations/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;']]),[]);
+ const findings=verify([['modules/products/service.ts',"import '../locations/private.ts'; import '../attendance/public.ts';"],['modules/locations/private.ts','export const x=1;'],['modules/attendance/public.ts','export const y=1;']]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
 });

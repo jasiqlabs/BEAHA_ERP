@@ -545,8 +545,8 @@
       "observed_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
-      "scope": "DEPENDENCY_INDEPENDENT_PREPARATION_ONLY_PENDING_CURRENT_BE04_GATE",
-      "status": "US001_IN_PROGRESS_PURE_PREPARATION_NOT_REGISTERED",
+      "scope": "MERGED_DIRECT_PREDECESSOR_BE05_NONPRODUCTION_SOURCE_CANDIDATE",
+      "status": "US001_INPUT_AND_DB_CANDIDATE_IN_PROGRESS",
       "hard_prerequisites": [
         "BE-01",
         "BE-02"
@@ -566,7 +566,28 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Resume current BE04 postmerge full affected source/UI checks as feasible; then review BE01/02 public contracts, finish exact BE05 US001 DTOs/constraints, owner service, private image and auth integration, move validated pure code into owner and wire tests under approved prefix, render actual accepted UI, trace every original QA. Do not advance US002 without US001 checkpoint, no BE06, main merge, deployment, CI or production activation."
+      "next": "Implement owner transaction service, private image and facade with current permissions and bounded lookups. Test exact schema/privilege constraints in isolated Neon if tool permits; ensure key length maps to specific safe error. Then register actual delivered actions/routes/contracts and approved UI. Keep US001 IN_PROGRESS.",
+      "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
+      "backend_checkpoint": {
+        "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
+        "source_paths": [
+          "apps/api/src/modules/products/product-identity.ts",
+          "apps/api/src/modules/products/product-input.ts",
+          "database/migrations/020_products_master.mjs",
+          "database/privileges/020_products_master.sql"
+        ],
+        "input_tests": {
+          "status": "PASS_25_OF_25_NODE22_ISOLATED",
+          "typecheck": "PASS_STRICT_ES2022_TS5_8_3",
+          "input_blob": "e9056c2bec13105fbbc96755ae8bf4a718281ea5",
+          "input_test_blob": "4e7bd96430edbcb8e0b6f26084eef1221fdb4f15",
+          "identity_blob": "17261f6d57a25a5db5c05aa52f609f8c16a9a13d",
+          "scope": "pure DTO/identity validation only; test import path relocated, normal unit script updated; full suite not run"
+        },
+        "database": "SOURCE_CANDIDATE_NOT_EXECUTED",
+        "review": "SAME_AGENT_NOT_INDEPENDENT",
+        "known_pending": "Master/family/SKU service transaction, receipt and authorization, variant key size validator (DB currently enforces technical 2000-byte key limit), private image lifecycle, route/contract/action readiness, UI, full prefix/DB tests and original QA pending. No production grants activated."
+      }
     }
   },
   "approval_policy": {
@@ -1059,10 +1080,10 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-04",
-    "story": "US-003",
-    "status": "CANDIDATE_REVIEWED_LOCAL_VERIFICATION_PENDING",
-    "note": "BE03 inherited regression repair on current BE04 branch only: all 22 original QA source cases re-reviewed, 17 targeted tests, 408 component state executions including retests, focused rollback-protected Neon readiness SQL PASS. BE04 prior 25 original QA traces and 41 targeted evidence, 441 UI checks plus 42 current tablet regression checks. Combined local locked build/unit/contract/architecture, full live integration and independent QA pending; D06 privacy/storage and OTP safety remain release gates. No main merge/deploy or BE05. Latest global workspace modernization reconciled; combined verification pending."
+    "module": "BE-05",
+    "story": "US-001",
+    "status": "IN_PROGRESS_NONPRODUCTION_BACKEND_CANDIDATE",
+    "note": "Owner expressly permits feasible Node22 checks and unavailable runtime deferred; direct BE01/02 prerequisites merged, BE04 verification pending separately. US001 input + master schema candidate; services, image, authorization, UI and original QA incomplete. No main merge or BE06."
   },
   "be01_planning": {
     "module": "BE-01",
