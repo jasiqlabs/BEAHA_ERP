@@ -3,6 +3,7 @@ import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,bumpPolicy,cursorBinding,decodeCursor,encodeCursor,pageInput,searchText,queryActive,prefixPattern,employeeIdentityProjection,lockEmployeeBindingAccount} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {employeeBranches,employeeBranch,employeeBranchUsers,employeeBindingBranch,employeeCurrentGrants,lockEmployeeBranches} from '../locations/public.ts';
+import {employeePortalSelf} from './employee-portal.ts';
 import {EmployeeInputError,parseEmployeeCreate,parseEmployeePatch} from './employee-input.ts';
 export const E=Object.freeze({view:'employees.view',create:'employees.create',edit:'employees.edit'});
 type Request={token:unknown;csrf?:unknown};
@@ -69,6 +70,9 @@ export class EmployeeService{
    const rows=await query.orderBy('u.name_key').orderBy('p.id').limit(limit+1) as Projection[];
    const last=rows[limit-1];return {items:rows.slice(0,limit).map(r=>view(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
   });
+ }
+ async portal(req:Request){
+  return this.auth.authorize(req.token,{actions:['employees.portal.access'],interactive:true},async(tx,a)=>{const result=await employeePortalSelf(tx,a.user.id);if(!result)throw new ApiFault(403,{code:'ACCESS_DENIED',message:'Employee portal access is unavailable. Contact your administrator.'});return {name:a.user.display_name,branchName:result.branchName};});
  }
  async detail(req:Request,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{actions:[E.view],interactive:true},async(tx,a)=>{
