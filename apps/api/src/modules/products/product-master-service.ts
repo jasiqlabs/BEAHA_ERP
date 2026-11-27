@@ -99,12 +99,13 @@ export class ProductMasterService{
  }
  async listMasters(req:Request,kindValue:unknown,input:unknown){
   const kind=parse(()=>masterKind(kindValue)),{q,limit,cursor}=pageInput(input,['search','active']),search=searchText(q.search),active=queryActive(q.active),keys=requireAdminKeys(this.env);
-  return this.auth.authorize(req.token,{actions:[P.view],interactive:true},async(tx,a)=>{
+  return this.auth.authorize(req.token,{interactive:true},async(tx,a)=>{
+   if(!a.actions.includes(P.view)&&(!a.actions.includes(P.create)||active!==true))throw denied();
    const binding=cursorBinding(keys.cursor,a,'product-master-'+kind,{search,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const query=tx<Master>(masterTable[kind]).select('id','name','name_key','active','version',...(kind==='unit'?['abbreviation']:[]));
    if(search)query.whereRaw("name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(active!==undefined)query.where({active});if(anchor)query.whereRaw('(name_key,id) > (?,?::uuid)',anchor);
    const rows=await query.orderBy('name_key').orderBy('id').limit(limit+1) as Master[];const last=rows[limit-1];
-   return {items:rows.slice(0,limit).map(r=>masterView(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+   return {items:rows.slice(0,limit).map(r=>a.actions.includes(P.view)?masterView(r,a):{...masterView(r,a),allowedActions:[]}),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
   });
  }
  async createMaster(req:Request,kindValue:unknown,body:unknown){
