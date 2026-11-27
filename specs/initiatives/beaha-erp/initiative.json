@@ -546,7 +546,7 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
       "scope": "MERGED_DIRECT_PREDECESSOR_BE05_NONPRODUCTION_SOURCE_CANDIDATE",
-      "status": "US001_MASTER_SERVICE_CANDIDATE_IN_PROGRESS",
+      "status": "US001_MASTER_AND_IMAGE_SOURCE_CANDIDATE_IN_PROGRESS",
       "hard_prerequisites": [
         "BE-01",
         "BE-02"
@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Review/fix authored master service and public facade; actual compatible checks as feasible. Implement private images and action/route/contract readiness, then actual UI and original-case traces; no US002 until applicable US001 source checkpoint.",
+      "next": "Run feasible image policy/shared decoder tests and schema verification; review/fix service and privilege constraints; register complete US001 API/actions/readiness and implement accepted Web, original QA traces. No US002 or main merge until source checkpoint.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -608,6 +608,12 @@
           ],
           "review": "same-agent source review; full project typecheck, independent review and actual service tests not executed; do not expose before review/fix and image/action/route/contracts readiness",
           "scope": "finite master CRUD, family/SKU atomic create/edit/status, bounded cursor reads and operation receipts, actor/current action/CSRF guard, exact same-key replay, safe duplicate errors, active master selection, owner facade with family/SKU locking and exact unit conversion. No stock/rates/tax/image or routes registered."
+        },
+        "image": {
+          "status": "SOURCE_AUTHORED_NOT_REGISTERED_NOT_RUN",
+          "base": "c457e037131869febacccddcf892b958bee08504",
+          "scope": "Shared private image primitive extracted from actual Attendance implementation; attendance wrapper retains original flags, same decoder and filesystem logic. Products has separate explicitly enabled private volume, actor-bound 30m stages, bounded upload, SKU version and replay, immutable bound metadata and current order, reauthorized read, bounded expired-only cleanup. 021 migration and privilege script authored; no actual routes or grants registered. Policy tests authored, execution and full typecheck, SQL/integration and shared Attendance regression pending.",
+          "technical_decisions": "12 pending stages per actor, max 6 linked images per SKU, existing refs ordered before new staged refs, reuse of current refs only. Separate product private volume; no live storage activation."
         }
       }
     }

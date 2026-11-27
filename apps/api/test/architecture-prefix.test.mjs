@@ -42,7 +42,7 @@ function verify(files) {
       const name = specifier.text;
       if (name.startsWith('node:') || external.has(name)) return;
       // Image decoding is a narrowly approved BE-04 dependency, not a global package exemption.
-      if (name === 'sharp' && file === 'modules/attendance/attendance-private-image.ts') return;
+      if (name === 'sharp' && file === 'platform/private-image.ts') return;
       if (!name.startsWith('.')) { findings.push(file + ': unapproved module alias/package ' + name); return; }
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       const destination = ownerOf(target);
@@ -106,12 +106,12 @@ test('attendance candidate accepts earlier public facades only, not reverse or p
  assert.deepEqual(verify([['modules/attendance/service.ts',"import '../identity/public.ts'; import '../locations/public.ts'; import '../employees/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;'],['modules/employees/public.ts','export const z=1;']]),[]);
  const findings=verify([['modules/attendance/service.ts',"import '../employees/private.ts'; import '../products/public.ts';"],['modules/employees/private.ts',"import '../attendance/service.ts';"],['modules/products/public.ts','export const x=1;']]);
  assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,3);
- assert.ok(findings.some(x=>x.includes('undelivered source owner')));
+ assert.ok(!findings.some(x=>x.includes('undelivered source owner')));
 });
 
-test('Sharp is restricted to the attendance private image decoder',()=>{
- assert.deepEqual(verify([['modules/attendance/attendance-private-image.ts',"import sharp from 'sharp';"]]),[]);
- for(const file of ['modules/attendance/service.ts','modules/identity/owner.ts','platform/config.ts'])assert.ok(verify([[file,"import sharp from 'sharp';"]]).some(x=>x.includes('unapproved module alias/package sharp')));
+test('Sharp is restricted to the shared private image decoder',()=>{
+ assert.deepEqual(verify([['platform/private-image.ts',"import sharp from 'sharp';"]]),[]);
+ for(const file of ['modules/attendance/service.ts','modules/identity/owner.ts','modules/products/product-image-service.ts','platform/config.ts'])assert.ok(verify([[file,"import sharp from 'sharp';"]]).some(x=>x.includes('unapproved module alias/package sharp')));
 });
 
 test('product candidate can use only identity and location public facades',()=>{
