@@ -7,7 +7,7 @@ for(const [i,k] of ['OTP_CONFIG_HMAC_KEY','OTP_SUBJECT_HMAC_KEY','OTP_VERIFIER_H
 test('explicit test-only local scope and no inherited live provider credentials',()=>{
  const v=prepareLocalQa(env);assert.equal(v.providerEnv.OTP_PROVIDER,'aisensy');assert.equal(v.allowed.has(mobile),true);
  const neonUrl='postgresql://beaha_app:synthetic@ep-odd-hill.aws.neon.tech/beaha_test_manual_demo?sslmode=verify-full';
- assert.equal(prepareLocalQa({...env,BEAHA_DATABASE_URL:neonUrl}).providerEnv.OTP_PROVIDER,'aisensy');
+ assert.throws(()=>prepareLocalQa({...env,BEAHA_DATABASE_URL:neonUrl}));
  for(const patch of [{NODE_ENV:'production'},{BEAHA_LOCAL_QA:'0'},{BEAHA_DATABASE_URL:'postgresql://beaha_app:synthetic@127.0.0.1/beaha_prod'},{BEAHA_DATABASE_URL:'postgresql://beaha_app:synthetic@remote.example/beaha_test_manual_demo'},{BEAHA_DATABASE_URL:'postgresql://beaha_app:synthetic@ep-odd-hill.aws.neon.tech/beaha_test_manual_demo'},{BEAHA_DATABASE_URL:'postgresql://beaha_migrator:synthetic@127.0.0.1/beaha_test_manual_demo'},{BEAHA_BIND_HOST:'0.0.0.0'},{BEAHA_PUBLIC_ORIGIN:'https://erp.example.test'},{AISENSY_API_KEY:'not-allowed'},{OTP_PROVIDER:'msg91'},{BEAHA_TRUSTED_PROXY_IPS:'127.0.0.1'},{BEAHA_OPERATOR_DATABASE_URL:'not-allowed'},{BEAHA_QA_ALLOWED_MOBILES:''},{AUTH_CSRF_HMAC_KEY:env.OTP_CONFIG_HMAC_KEY}])assert.throws(()=>prepareLocalQa({...env,...patch}));
 });
 test('delivers the generated code only to local test sink, without any network fetch',async()=>{
