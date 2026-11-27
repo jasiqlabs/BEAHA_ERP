@@ -188,9 +188,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-01",
-    "story": "US-003",
+    "story": "US-004",
     "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "Run feasible session policy checks; review transaction guard, then responsive profile/shell/unknown logout state."
+    "note": "Implement guarded directory, eligible role options, mutations, idempotency, audit, then UI."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -449,30 +449,12 @@
           }
         },
         "current_story_candidate": {
-          "story": "US-003",
-          "stage": "FRONTEND_CANDIDATE",
-          "reviewed_base": "4a634ad107f3ba05905208995d6925116241ac1b",
-          "risk": "HIGH session/authorization",
-          "qa_ids": "US-003-QA01–09",
-          "paths": [
-            "apps/api/src/modules/identity/session-policy.ts",
-            "apps/api/src/modules/identity/auth-service.ts",
-            "apps/api/src/modules/identity/auth.controller.ts",
-            "apps/api/test/session-policy.test.mjs",
-            "apps/web/src/modules/identity/Workspace.tsx",
-            "apps/web/src/modules/identity/workspace.css",
-            "apps/web/src/app/App.tsx",
-            "apps/web/src/modules/identity/auth-api.ts"
-          ],
-          "next": "Run actual component inspection at approved widths/themes, including signout uncertainty and expiry. Review and fix before US-004.",
-          "unit_test": {
-            "result": "21/21 PASS (5 new session policy and 16 OTP regression); Node22 type stripping",
-            "session_blobs": [
-              "041b566badd084cd06543365cc9d0ced1c458be9",
-              "2707a25afc9deb1541f2211b37aff6b3ef3d9217"
-            ],
-            "command": "node --experimental-strip-types --test apps/api/test/session-policy.test.mjs apps/api/test/otp-policy.test.mjs apps/api/test/otp-provider.test.mjs"
-          }
+          "story": "US-004",
+          "stage": "BACKEND_PENDING",
+          "reviewed_base": "bb7ac174d041dfe5dc15de530801e8c63c0688bf",
+          "risk": "HIGH/CRITICAL account authorization and persistence",
+          "qa_ids": "US-004-QA01–10",
+          "next": "Implement guarded directory, eligible role options, mutations, idempotency, audit, then UI."
         },
         "story_candidates": {
           "US-002": {
@@ -595,6 +577,65 @@
               "QA12": "provider transport fixtures and rendered pending/reconcile path PASS; actual remote ambiguity NOT_RUN",
               "QA13-14": "otp-policy.ts/auth-service.ts/auth.controller.ts guards and unit tests; actual HTTP/race NOT_RUN"
             }
+          },
+          "US-003": {
+            "story": "US-003",
+            "stage": "REVIEWED_CANDIDATE",
+            "reviewed_base": "4a634ad107f3ba05905208995d6925116241ac1b",
+            "risk": "HIGH session/authorization",
+            "qa_ids": "US-003-QA01–09",
+            "paths": [
+              "apps/api/src/modules/identity/session-policy.ts",
+              "apps/api/src/modules/identity/auth-service.ts",
+              "apps/api/src/modules/identity/auth.controller.ts",
+              "apps/api/test/session-policy.test.mjs",
+              "apps/web/src/modules/identity/Workspace.tsx",
+              "apps/web/src/modules/identity/workspace.css",
+              "apps/web/src/app/App.tsx",
+              "apps/web/src/modules/identity/auth-api.ts"
+            ],
+            "next": "US-004 same-module candidate authoring; actual application/PG integrated QA pending.",
+            "unit_test": {
+              "result": "21/21 PASS (5 new session policy and 16 OTP regression); Node22 type stripping",
+              "session_blobs": [
+                "041b566badd084cd06543365cc9d0ced1c458be9",
+                "2707a25afc9deb1541f2211b37aff6b3ef3d9217"
+              ],
+              "command": "node --experimental-strip-types --test apps/api/test/session-policy.test.mjs apps/api/test/otp-policy.test.mjs apps/api/test/otp-provider.test.mjs"
+            },
+            "findings": [
+              "Passive /auth/me no longer renews idle. Interactive same-origin header only, coalesced update after server validation.",
+              "Current authorization shares transaction guard and checks actor, role epoch, security version and current actions.",
+              "Navigation supersedes in-flight passive refresh and removes private content before revalidation; stale response rejected; pending logout retains only non-sensitive history marker, CSRF in memory, no private cache.",
+              "Profile spacing tightened to accepted design and rerendered."
+            ],
+            "visual": {
+              "runtime": "Actual React19.3.0/esbuild/Chromium144, synthetic fetch + isolated history/storage in-memory fixture",
+              "result": "8/8 browser scenarios after correction at 1440/768/390/320 x light/dark; profile/system theme/no future menu, unknown sign-out clears PII, retry confirmed, no outbound requests/errors/overflow",
+              "blobs": [
+                "bf57a5e31842f62a8fab683610bcf8ba93ae567c",
+                "7e042646d516e4236f52f243eed5493341b4bd33",
+                "69005020d50cb570e31917a2549ad0a1e0968faa",
+                "0653866e7b4ea4daf1204bb1a585f3542265d59b"
+              ],
+              "screenshots": {
+                "desktop_light": "4f31d44ccd5d3a37343c93633bcea4eec48181fefb940bb4a8d51149cf050830",
+                "mobile_dark": "589dd2a4477d683e61ea0dbace05bd08b1b81a595bcd1d25470aed94aefdeb7f",
+                "narrow_dark": "5e219d6243722dc4730b9c2d1804d0ba2cc25b7369a74b66ca6d6db5b77e4366"
+              },
+              "limits": "Actual opened desktop/mobile renders; no full app routing, actual server revocation, BFCache restore or runtime expiry tested."
+            },
+            "qa_trace": {
+              "QA01": "Workspace profile, auth-service me/authorize source; fixture rendered",
+              "QA02": "Appearance-only storage/system selection actual fixture",
+              "QA03": "session-policy exact boundary tests; full runtime expiry pending",
+              "QA04": "auth.controller secure cookie + logout source, fixture retry confirmed; actual server pending",
+              "QA05": "authorize current action lookup and policyVersion keyed UI; actual mutation revocation US005/007 pending",
+              "QA06": "actual component unknown logout, private removal, retry PASS",
+              "QA07-08": "actual no operational menu, denied route and real profile fixture; actual backend prefix pending",
+              "QA09": "activeMeRequest and OTP origin/CSRF unit tests, actual HTTP negative pending"
+            },
+            "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT"
           }
         },
         "owner_provider_verification_disposition": {

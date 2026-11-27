@@ -16,27 +16,27 @@ export function App(){
   function suspend(){document.documentElement.dataset.privateSuspended='true';}
   function reveal(){delete document.documentElement.dataset.privateSuspended;}
   const refresh=useCallback(async(interactive=false,hide=true)=>{
-    if(loggingOut.current||refreshing.current)return;
+    if(loggingOut.current||(!hide&&refreshing.current))return;
     refreshing.current=true;const id=++sequence.current;
-    if(hide){suspend();setScreen('checking');}
+    if(hide){suspend();setMe(null);setScreen('checking');}
     try{
       const current=await authApi.me(interactive);
       if(id!==sequence.current||loggingOut.current)return;
       setMe(current);active.current=true;csrf.current=current.csrfToken;
       if(interactive)lastInteractive.current=Date.now();
-      reveal();setScreen('private');
+      if(document.visibilityState!=='hidden')reveal();setScreen('private');
     }catch(e){
       if(id!==sequence.current||loggingOut.current)return;
       const wasActive=active.current;active.current=false;setMe(null);csrf.current='';reveal();
       if(e instanceof RequestFault&&e.status===401){setScreen(wasActive?'expired':'login');history.replaceState(null,'','/login');}
       else setScreen('unavailable');
-    }finally{refreshing.current=false;}
+    }finally{if(id===sequence.current)refreshing.current=false;}
   },[]);
   useEffect(()=>{applyAppearance(appearance);},[appearance]);
   useEffect(()=>{
     if(loggingOut.current){setScreen('logout');return;}
     void refresh();
-    function restore(){if(loggingOut.current)return;void refresh(false,true);}
+    function restore(){if(loggingOut.current||!active.current)return;void refresh(false,true);}
     function hidden(){if(document.visibilityState==='hidden'&&active.current)suspend();else if(document.visibilityState==='visible'&&active.current)restore();}
     function pagehide(){if(active.current)suspend();}
     function pageshow(e:PageTransitionEvent){if(e.persisted)restore();}
@@ -44,12 +44,12 @@ export function App(){
     function interactive(e:Event){
       if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
     }
-    window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
+    window.addEventListener('focus',restore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
     document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);
-    return ()=>{window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
+    return ()=>{window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
   },[refresh]);
   function authenticated(current:AuthMe){
-    ++sequence.current;loggingOut.current=false;active.current=true;csrf.current=current.csrfToken;lastInteractive.current=Date.now();
+    ++sequence.current;refreshing.current=false;loggingOut.current=false;active.current=true;csrf.current=current.csrfToken;lastInteractive.current=Date.now();
     setMe(current);setPath('/home');history.replaceState(null,'','/home');reveal();setScreen('private');
   }
   function navigate(to:string){
@@ -58,7 +58,7 @@ export function App(){
   }
   async function signOut(){
     if(working)return;
-    loggingOut.current=true;active.current=false;++sequence.current;setMe(null);reveal();setScreen('logout');setWorking(true);
+    loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;setMe(null);reveal();setScreen('logout');setWorking(true);
     // Non-sensitive history marker prevents re-showing private data on reload while sign-out is uncertain.
     history.replaceState({beahaLogoutPending:true},'','/login');
     try{
