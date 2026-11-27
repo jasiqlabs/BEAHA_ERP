@@ -262,3 +262,7 @@ Reviewed normative inventory owner DLD and accepted product contract. Eight expl
 
 ### 2026-11-27 — BE-11 final design and planning acceptance
 20 named wallet states, 120 rendered static panels corrected/reviewed; exact asset 6a315f8cc6189d1e220d091753fb6b162d278b84; 25 original QA retained plus five risk cases (30 total), 78 UI case/client pairs and customer receiving reference retained. Exact DLD projection/amount/replay re-approved. See https://github.com/jasiqlabs/BEAHA_ERP/commit/3d9695e5d7731d593df3fbd3eee53c436543a9d5. BE-13/16 real posting deferred, all runtime/DB tests NOT_RUN. Next BE-12. Counts 20/21 DLD, 11/21 Planning; 636 QA.
+
+
+### 2026-11-27 — BE-12 final design and planning acceptance
+21 named delivery states and 126 actual static rendered panels corrected/reviewed; exact asset f4d42f0a342a5b95cd253b0f66b9ed364880fad2; 26 original QA retained plus seven risk cases (33 total), 93 UI case/client pairs. Exact dashboard/list/count semantics, identity and photo authority and immutable state re-approved. See https://github.com/jasiqlabs/BEAHA_ERP/commit/2c1a86ed363a56b542a48d6a4ceb66b94186432d. Application/runtime/DB/storage tests NOT_RUN. Next BE-13. Current counts 20/21 DLD and 12/21 Planning; 643 QA.
