@@ -117,7 +117,7 @@ Dependencies: US-006, US-005.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Backend candidate at 8b4b3ac5a39556044eac7e3dcc2c37006166a8dd; 21/21 local tests PASS (17 unit/adapter-double + 4 AST checks; Node22/TS5.8.3); all 10 source + five test blobs match GitHub; 10/10 TS transpile diagnostics clean, no typecheck/build. QA01/02 partial source only (migration, locked bootstrap, least privilege, idempotency/rollback double); QA03 actual source AST check passed, API/DB prefix boot NOT_RUN. Node24/PG17, verified dependency lock/install, critical DB/grant tests and Web scaffold remain blocked. RESOLVER_NOT_RUN, DB_GUARD_NOT_CHECKED. No predecessor acceptance, source completion or module handoff. Next: restore compatible environment, build/test/fix, Web scaffold and original QA before US-002. |
+| US-001 | IN_PROGRESS | Owner-directed same-module candidate assembly under new exact pin 4d1aeb2de33d28abbd47e15573176c7b88dc3773. Prior 21/21 unit/AST evidence retained for unchanged files. Added approved nested error envelope, public HTTP contract generator, deny-undelivered scope and technical Web entry; review/tests pending changed bytes. Actual Node24/PG17/lock/build/privileges/API boot still NOT_RUN; no predecessor acceptance. After complete source/review and feasible tests, same-module candidate authoring only; no next module or merge. |
 | US-002 | BLOCKED | US-001 delivered predecessor required; actual provider configuration and compatible verification facts gate affected tests. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 | US-004 | BLOCKED | US-001 and US-003 delivered predecessors required. |

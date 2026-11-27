@@ -7,7 +7,9 @@
     "node": ">=24 <25"
   },
   "workspaces": [
-    "apps/api"
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
   ],
   "scripts": {
     "build:backend": "npm run build --workspace @beaha/api",
@@ -15,6 +17,11 @@
     "test:backend:pg": "npm run test:pg --workspace @beaha/api",
     "db:migrate": "npm run db:migrate --workspace @beaha/api",
     "db:bootstrap": "npm run db:bootstrap --workspace @beaha/api",
-    "start:backend": "npm run start --workspace @beaha/api"
+    "start:backend": "npm run start --workspace @beaha/api",
+    "build:web": "npm run build --workspace @beaha/web",
+    "dev:web": "npm run dev --workspace @beaha/web",
+    "contracts:generate": "node scripts/generate-contracts.mjs",
+    "contracts:check": "node scripts/generate-contracts.mjs --check",
+    "build": "npm run contracts:check && npm run build:backend && npm run build:web"
   }
 }

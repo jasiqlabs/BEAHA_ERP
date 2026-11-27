@@ -29,7 +29,9 @@
     "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d/AGENTS.md",
     "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
     "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
-    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7"
+    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
+    "previous_pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "pin": "4d1aeb2de33d28abbd47e15573176c7b88dc3773"
   },
   "approval_policy": {
     "mode": "OWNER_DELEGATED_DESIGN",
@@ -187,8 +189,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-01",
     "story": "US-001",
-    "status": "IN_PROGRESS_RUNTIME_BLOCKED",
-    "note": "Restore approved compatible Node24/PG17 plus verified dependencies; resolve/review lockfile and run real build, migrations, grants, concurrent setup, rollback, actual API prefix tests; fix issues, then complete Web technical scaffold and integrated QA before US-002. No completed module handoff or source merge."
+    "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
+    "note": "Review current source and run feasible contract generation, unit and architecture tests; retain actual PG/build/privileges gates as NOT_RUN, then candidate-only authoring after complete source and review."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -318,8 +320,8 @@
         },
         "execution_checkpoint": {
           "story": "US-001",
-          "stage": "BACKEND_CANDIDATE_RUNTIME_BLOCKED",
-          "reviewed_base": "8b4b3ac5a39556044eac7e3dcc2c37006166a8dd",
+          "stage": "TECHNICAL_FOUNDATION_CANDIDATE_REVIEW_PENDING",
+          "reviewed_base": "bda71ebaa2151dae5d36d56183f292a3ba223d1e",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "exact_approval": "BRD, PRD, HLD, module, DLD and UIUX current Git blob matches approval evidence revision; immutable story definition byte-equivalent to approval revision",
           "change_reason": "Implement initial identity migration and locked operator bootstrap",
@@ -342,18 +344,26 @@
             "apps/api/src/modules/identity/foundation-readiness.ts",
             "database/privileges/001_identity_foundation.sql",
             "apps/api/test/foundation-readiness.test.mjs",
-            "apps/api/test/architecture-prefix.test.mjs"
+            "apps/api/test/architecture-prefix.test.mjs",
+            "apps/api/src/platform/http-schema.ts",
+            "apps/api/src/platform/http-fault.ts",
+            "apps/api/src/platform/location-scope.ts",
+            "apps/api/test/http-foundation.test.mjs",
+            "packages/contracts",
+            "scripts/generate-contracts.mjs",
+            "apps/web"
           ],
           "qa": "All three original QA NOT_RUN for required runtime acceptance; no source-complete or predecessor acceptance. Other 58 QA not implemented/executed.",
           "blocker": "Node24 and PG17 not available; npm registry DNS EAI_AGAIN; no verified project dependency lock or runtime; Library search did not locate a verified compatible Node24/PG17 bundle; no remote database provisioning authorized. RESOLVER_NOT_RUN and DB_GUARD_NOT_CHECKED (no checked-out project/Harness tooling).",
-          "next": "Restore approved compatible Node24/PG17 plus verified dependencies; resolve/review lockfile and run real build, migrations, grants, concurrent setup, rollback, actual API prefix tests; fix issues, then complete Web technical scaffold and integrated QA before US-002. No completed module handoff or source merge.",
+          "next": "Review current source and run feasible contract generation, unit and architecture tests; retain actual PG/build/privileges gates as NOT_RUN, then candidate-only authoring after complete source and review.",
           "findings": [
             "Bootstrap must advance protected role assignment revision and audit the committed policy version; fixed both in same transaction.",
             "Operator input buffers needed cleanup on oversize/read/parse failure; moved reading inside try/finally and cleared combined buffer.",
             "Identity schema readiness was in shared platform; moved to identity owner with explicit composition, checks migration and no bootstrap flag privilege.",
             "Connection parser now requires verified TLS outside loopback, and operator/migration commands use distinct role environment and PG17 runtime gate.",
             "Explicit public search path and trigger-level search_path protect schema lookup; added candidate initial least-privilege grant SQL, unexecuted.",
-            "Unexpected readiness exceptions log bounded sanitized diagnostics; startup failure closes app, and standard validation HTTP statuses remain human-readable."
+            "Unexpected readiness exceptions log bounded sanitized diagnostics; startup failure closes app, and standard validation HTTP statuses remain human-readable.",
+            "Approved DLD error envelope mismatch corrected to {error:{...}}; introduced server-owned generated health/error transport schemas, deny-undelivered scope and technical React/Vite entry. No authenticated UI or user route yet."
           ],
           "unit_test": {
             "runtime": "Node22.16.0 --experimental-strip-types; global TypeScript5.8.3 temporarily linked only in isolated local test tree, not project dependency installation",
@@ -2314,7 +2324,22 @@
       "visual_execution": "Harness COMPONENT_LOCAL using actual React source, exact accepted reference, Chromium in-memory Playwright if loopback unavailable, desktop/tablet/mobile and both themes as applicable; record commands, screenshots/digests, assertions and limitations. Full stack and real DB/provider verification separate.",
       "release": "No production source merge or deploy; independent final verification and human UAT remain required.",
       "merged_main": "00fe40778ed93c47017e5963e62c341d6cf59307",
-      "development_branch": "feature/beaha-erp-development-20261127"
+      "development_branch": "feature/beaha-erp-development-20261127",
+      "module_candidate_assembly": {
+        "module": "BE-01",
+        "branch": "feature/beaha-erp-development-20261127",
+        "pin": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
+        "prior_pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+        "mode": "MODULE_CANDIDATE_ASSEMBLY",
+        "scope": "Same-module source assembly only, owner-directed one complete module before local developer verification; no predecessor acceptance, no production or next module.",
+        "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "central_changed_blobs": [
+          "2a25cf30f6856633e49909fad620ec4103a0cd17",
+          "c87c7db161b73247871fb8b3ad286f7f668f841d",
+          "9b33450a24d2e03579be71ac4b50d0fd494eb62a"
+        ],
+        "limitations": "No central independent review or full regression; exact readback and preservation check only."
+      }
     }
   }
 }
