@@ -9,7 +9,7 @@ export const root='/products';
 export const can=(me:AuthMe,action:string)=>me.deliveredActions.includes(action);
 export const allowed=(me:AuthMe,actions:readonly string[],action:string)=>can(me,action)&&actions.includes(action);
 export const masterNames:Record<MasterKind,{single:string;plural:string;description:string}>={brand:{single:'Brand',plural:'Brands',description:'Brand names'},group:{single:'Group',plural:'Groups',description:'Product groups'},category:{single:'Category',plural:'Categories',description:'Product categories'},tag:{single:'Tag',plural:'Tags',description:'Product tags'},unit:{single:'Unit',plural:'Units',description:'Unit names and abbreviations'}};
-export type Choice={id:string;name:string;active:boolean};
+export type Choice={id:string;name:string;active?:boolean};
 export function useLoad<T>(load:()=>Promise<T>,key:string,onUnauthorized:()=>void){
  const [state,setState]=useState<{key:string;data:T|null;error:Notice|null;busy:boolean}>({key:'',data:null,error:null,busy:true}),[rev,setRev]=useState(0);
  const token=key+'|'+rev;
@@ -34,7 +34,7 @@ function Choices({kind,onChoose,onClose,selected,onUnauthorized}:{kind:MasterKin
 /** Lazy, paginated, active-only selector; no API call until the operator opens it. */
 export function MasterPicker({kind,label,id,selected,onSelect,onUnauthorized,disabled=false,optional=false,error}:{kind:MasterKind;label:string;id:string;selected:Choice|null;onSelect:(r:Choice|null)=>void;onUnauthorized:()=>void;disabled?:boolean;optional?:boolean;error?:Notice|null}){
  const [open,setOpen]=useState(false);
- return <div className="product-picker-wrap"><Field label={label} id={id} error={error}><button type="button" id={id} className="secondary-button product-select" disabled={disabled} aria-expanded={open&&!disabled} onClick={()=>setOpen(v=>!v)}>{selected?selected.name+(selected.active?'':' · Inactive'):'Choose '+label.toLowerCase()}</button></Field>
+ return <div className="product-picker-wrap"><Field label={label} id={id} error={error}><button type="button" id={id} className="secondary-button product-select" disabled={disabled} aria-expanded={open&&!disabled} onClick={()=>setOpen(v=>!v)}>{selected?selected.name+(selected.active===false?' · Inactive':''):'Choose '+label.toLowerCase()}</button></Field>
  {optional&&selected&&<button type="button" className="text-button" disabled={disabled} onClick={()=>{onSelect(null);setOpen(false);}}>Clear {label.toLowerCase()}</button>}
  {open&&!disabled&&<Choices kind={kind} selected={selected} onChoose={row=>{onSelect(row);setOpen(false);}} onClose={()=>setOpen(false)} onUnauthorized={onUnauthorized}/>}</div>;
 }

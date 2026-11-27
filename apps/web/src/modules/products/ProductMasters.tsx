@@ -14,7 +14,7 @@ export function MasterChooser(props:Props){
  const rows=masterKinds.filter(k=>(masterNames[k].plural+' '+masterNames[k].description).toLowerCase().includes(search.trim().toLowerCase()));
  return <main className="workspace-content product-content"><Title title="Product masters" subtitle="Choose the master you want to manage." back={()=>onNavigate(root)}/>
  <div className="admin-search"><input aria-label="Search master types" className="admin-input" placeholder="Search master types" value={search} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" onClick={()=>setSearch('')}>Clear</button></div>
- {rows.length?<section className="workspace-card admin-list" aria-label="Product master types">{rows.map(k=><article className="admin-row" key={k}><div><strong>{masterNames[k].plural}</strong><p>{masterNames[k].description}</p></div><button className="text-button" onClick={()=>onNavigate(mastersRoot+'/'+k)}>Open <span className="sr-only">{masterNames[k].plural}</span></button></article>)}</section>:<Empty/>}</main>;
+ {rows.length?<section className="workspace-card admin-list" aria-label="Product master types">{rows.map(k=><article className="admin-row" key={k}><div><strong>{masterNames[k].plural}</strong><p>{masterNames[k].description}</p></div><button className="text-button" aria-label={'Open '+masterNames[k].plural} onClick={()=>onNavigate(mastersRoot+'/'+k)}>Open</button></article>)}</section>:<Empty/>}</main>;
 }
 function Editor({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView|null;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const {me,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[abbreviation,setAbbreviation]=useState(row?.abbreviation??'');

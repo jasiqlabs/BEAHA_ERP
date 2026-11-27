@@ -64,7 +64,7 @@ export function FamilyRoute({props,id,segments}:{props:Props;id:string;segments:
  if(segments[0]==='skus'){
   if(segments.length===1)return <SkuList props={props} family={row}/>;
   if(segments[1]==='new'&&segments.length===2)return <SkuEditor props={props} family={row} onDone={ref=>onNavigate(base+'/skus/'+ref)} onCancel={()=>onNavigate(base+'/skus')} onRefresh={result.reload}/>;
-  if(segments.length<=3&&/^[0-9a-f-]{36}$/i.test(segments[1]??''))return <SkuRoute props={props} family={row} skuId={segments[1]!} mode={segments[2]}/>;
+  if(segments.length<=3&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(segments[1]??''))return <SkuRoute props={props} family={row} skuId={segments[1]!} mode={segments[2]}/>;
  }
  return <Unavailable onBack={back}/>;
 }

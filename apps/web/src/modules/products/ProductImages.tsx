@@ -22,7 +22,7 @@ function ImageEditor({props,sku,initial,onDone,onCancel,onRefresh}:{props:Props;
  const [items,setItems]=useState<Item[]>(()=>initial.map(i=>({id:i.id,source:'existing'}))),[uploading,setUploading]=useState(false),[uploadError,setUploadError]=useState<Notice|null>(null);
  const alive=useRef(true),inFlight=useRef(false);useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const m=useLogicalMutation<Omit<ProductImageLinks,'requestKey'>>(P.imageUpload,p=>productApi.linkImages(sku.id,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'images|'+sku.id,productApi.operation);
- const stale=m.error?.code==='STALE_RECORD',locked=m.locked||uploading||!edit;
+ const stale=m.error?.code==='STALE_RECORD',locked=m.locked||uploading||!edit||stale;
  async function stage(file:File){
   if(inFlight.current||locked||items.length>=6)return;setUploadError(null);
   if(!validProductImage(file)){setUploadError({message:'Select a valid JPEG or PNG image, up to 5 MB.'});return;}
