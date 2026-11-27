@@ -61,7 +61,7 @@ Dependencies: US-002.
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | All approved master/SKU/image source and menu wired; original 14 QA source traces recorded (13 source-traced, QA07 deferred to BE07); prior SQL/unit evidence, 5 Web transport tests and 8 SKU component-local groups PASS. Remaining actual page checks, full locked build/prefix/HTTP/independent verification pending. |
-| US-002 | BLOCKED | Exact Planning approved; delivered BE-01/02 and preceding local story prerequisites still required; D04 affected legal activation gated; all QA NOT_RUN. |
+| US-002 | IN_PROGRESS | US001 current-owner candidate checkpoint recorded; exact rate/tax policy validation source authored; tests, database, service, HTTP and Web pending. Legal activation gated. |
 | US-003 | BLOCKED | Exact Planning approved; delivered BE-01/02 and preceding local story prerequisites still required; D04 affected legal activation gated; all QA NOT_RUN. |
 
 ### Deferred integration disposition (not executed)
@@ -168,3 +168,6 @@ Actual ProductManagement and all product page components reconstructed at exact 
 | QA14 | SKU retired, sibling eligible; family retired, both unavailable. |
 
 Candidate US001 source and feasible offline page review checkpoint recorded; no integrated acceptance, independent review, SOURCE_COMPLETE, TESTED or release clearance. Owner-authorized same-module source continuation only, no main merge/deploy. US002/003 not yet implemented at this checkpoint.
+
+### US-002 pricing and tax policy start — 27 November 2026
+US001 source/offline candidate checkpoint at 6ca35b6538ca51590248e05463f382a28e733631 permits same-module continuation only. Re-read approved DLD round 4 and US002 QA01–10; client D04 inclusive retail, after-GST discount and nearest INR final amount reused; no statutory calculation or live activation. Added pure exact minor-unit patch validation, per-field authority requirements, protected projections, null pair/minimum constraint, fail-closed zero sale, finite inactive draft config and activation denial. No permissions/routes/schema exposed. Eight unit tests authored; execution pending. Same-agent review only. No US003 or merge/deploy.

@@ -546,7 +546,7 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
       "scope": "MERGED_DIRECT_PREDECESSOR_BE05_NONPRODUCTION_SOURCE_CANDIDATE",
-      "status": "US001_CANDIDATE_SOURCE_AND_OFFLINE_PAGE_CHECKPOINT",
+      "status": "US002_PRICING_TAX_POLICY_IN_PROGRESS",
       "hard_prerequisites": [
         "BE-01",
         "BE-02"
@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "US002 pricing/tax configuration source candidate, subject to pinned same-module continuation; do not activate unverified tax rules. Full Node24 prefix/integration and independent verification remain pending.",
+      "next": "Verify pricing policy tests, implement actual rate/tax migration, service, HTTP contracts and Web; no tax activation, no US003 before source and feasible page checks.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -696,6 +696,14 @@
           "source": "Fixed stale image controls, avoid guessing unknown master status, strict SKU UUID route, accessible master chooser, theme background. QA01-14 individually source-traced in tasks.md; QA07 deferred to inventory; QA09 prefix boot not executed. Actual 8/8 SKU field/duplicate-attribute/leading-zero/overflow checks at 1440/768/390/320 light and dark in Chromium using exact SkuFields/AdminShared/product CSS and existing theme/shell, synthetic actor and minimal fixture control styles. No full page or integrated QA PASS; secure localhost blocked and retry execution NOT_RUN. Full Node24 and API/DB/role verification deferred only if genuinely unavailable.",
           "page_evidence": "8/8 expanded viewport/theme groups PASS across separate Chromium runs; exact product source at c965ccd plus fixed CSS blob 6cb4126eaaa70a55673c7222d7e860d309cf3902. Synthetic transport only. Actual page workflows and original QA mapping in tasks.md."
         }
+      },
+      "pricing_checkpoint": {
+        "status": "PURE_POLICY_SOURCE_AUTHORED",
+        "base": "6ca35b6538ca51590248e05463f382a28e733631",
+        "review": "Owner-delegated same-agent review, independent unavailable",
+        "scope": "Exact int64 paise and zero-sale fail-closed, independent field guards and projections, no implicit cost/minimum, nullable pair, immutable copied snapshot, finite draft tax inputs; no legal activation/strategy, no routes/actions/schema yet",
+        "tests": "Authored, not run",
+        "D04": "Client inclusive retail and discount/nearest INR rule retained; statutory component/discount/tie policy unverified; draft only."
       }
     }
   },
