@@ -24,7 +24,8 @@ export async function visibleRegistration(tx:Tx,actor:AuthorizedIdentity,id:stri
 }
 export async function registrationManageContext(tx:Tx,actor:AuthorizedIdentity,id:string):Promise<string[]>{
  requireActions(actor,L.registrationManage);await visibleRegistration(tx,actor,id);
- const linked=await tx('locations_location').where({registration_id:id}).orderBy('id').pluck('id') as string[];
+ const linked=await tx('locations_location').where({registration_id:id}).orderBy('id').limit(1001).pluck('id') as string[];
+ if(linked.length>1000)throw denied();
  if(!actor.role.protected){if(!linked.length)return currentGrantContext(tx,actor);const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',linked).pluck('location_id') as string[];if(granted.length!==linked.length)throw denied();}
  return linked;
 }

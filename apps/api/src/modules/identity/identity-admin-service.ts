@@ -1,4 +1,6 @@
 import {randomUUID} from 'node:crypto';
+import {ApiFault} from '../../platform/http-fault.ts';
+import {scopeTarget} from './public.ts';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
 import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus,roleCreateInput,roleEditInput,assertRoleMutable,assertAssignmentRevision,exceeds,roleStatusInput,assertRoleStatus} from './identity-admin-policy.ts';
@@ -10,7 +12,6 @@ function summary(u:AdminUser,r:AdminRole,full=false){return {id:u.id,name:u.disp
 function detail(u:AdminUser,r:AdminRole,actor:AuthorizedIdentity){
   const allow:string[]=[A.userView,A.userHistory,A.userEdit,A.userAssign,A.userStatus].filter(k=>actor.actions.includes(k)&&(!r.protected||k===A.userView||k===A.userHistory||(actor.role.protected&&actor.user.id===u.id&&k===A.userEdit)));
   if(!actor.role.protected&&actor.user.id===u.id){const i=allow.indexOf(A.userAssign);if(i>=0)allow.splice(i,1);}
-  if(!r.protected&&u.active&&r.active&&u.id!==actor.user.id&&actor.actions.includes('locations.assign_scope')&&actor.actions.includes(A.userView))allow.push('locations.assign_scope');
   return {...summary(u,r,true),roleActive:r.active,allowedActions:allow,createdAt:new Date(u.created_at).toISOString(),updatedAt:new Date(u.updated_at).toISOString()};
 }
 
@@ -54,7 +55,9 @@ export class IdentityAdminService{
   }
   async user(req:IdentityRequest,value:unknown){
     const target=id(value);
-    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{const {user,role}=await visibleUser(tx,actor,target);return detail(user,role,actor);});
+    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{const {user,role}=await visibleUser(tx,actor,target);const result=detail(user,role,actor);
+      if(actor.actions.includes('locations.assign_scope')){try{await scopeTarget(tx,actor,target);result.allowedActions.push('locations.assign_scope');}catch(e){if(!(e instanceof ApiFault)||![403,404,409].includes(e.status))throw e;}}
+      return result;});
   }
   async options(req:IdentityRequest,input:unknown){
     const {q,limit,cursor}=pageInput(input,['search']),search=searchText(q.search),keys=requireAdminKeys(this.env);

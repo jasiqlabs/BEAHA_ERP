@@ -25,7 +25,7 @@ async function receiptAccess(tx:Tx,actor:AuthorizedIdentity,action:string,op:Rec
  if(!actor.role.protected&&op.context_refs.length){const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',op.context_refs).pluck('location_id') as string[];if(granted.length!==op.context_refs.length)throw denied();}
  if(op.result_kind==='LOCATION'&&action===L.status)requireActions(actor,L.view,L.status);
  if(op.result_kind==='LOCATION'&&action!==L.create&&action!==L.status)requireActions(actor,L.view,L.edit);
- if(op.result_kind==='LOCATION')return locationView(await scopedLocation(tx,actor,op.result_ref),actor);
+ if(op.result_kind==='LOCATION'){requireActions(actor,L.view);return locationView(await scopedLocation(tx,actor,op.result_ref),actor);}
  if(op.result_kind==='GRANTS'){await scopeTarget(tx,actor,op.result_ref);return {userId:op.result_ref,revision:String(op.result_version)};}
  if(op.result_kind==='REGISTRATION'){if(action===L.registrationManage)await registrationManageContext(tx,actor,op.result_ref);return registrationView(await visibleRegistration(tx,actor,op.result_ref));}
  throw absent();
@@ -190,8 +190,6 @@ export class LocationService{
   const action=q.action;
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,actor)=>{
    const op=await tx<Receipt>('locations_operation').where({actor_id:actor.user.id,action_key:action,request_key:key}).first();if(!op)throw absent();
-   if(op.result_kind==='LOCATION'&&action===L.status)requireActions(actor,L.view,L.status);
- if(op.result_kind==='LOCATION'&&action!==L.create&&action!==L.status)requireActions(actor,L.view,L.edit);
    await receiptAccess(tx,actor,action,op);return {state:'CONFIRMED' as const,resultRef:op.result_ref,resultVersion:String(op.result_version)};
   });
  }

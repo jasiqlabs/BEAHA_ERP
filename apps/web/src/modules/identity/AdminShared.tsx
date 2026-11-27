@@ -30,7 +30,7 @@ export function clearLogicalOperations(){pendingOperations.clear();}
 export function retainLogicalOperations(actor:string,actions:string[]){
  for(const [key,p] of pendingOperations){
   const payload=p.payload as Record<string,unknown>;
-  if(p.actor!==actor||!actions.includes(p.action)||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role')))pendingOperations.delete(key);
+  if(p.actor!==actor||!actions.includes(p.action)||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role'))||(p.action==='locations.assign_scope'&&!actions.includes('identity.users.view'))||((p.action==='locations.edit'||p.action==='locations.change_status')&&!actions.includes('locations.view'))||(p.action==='locations.registration.manage'&&'registrationId' in payload&&(!actions.includes('locations.view')||!actions.includes('locations.edit'))))pendingOperations.delete(key);
  }
 }
 export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string,checkOperation=identityApi.operation){
