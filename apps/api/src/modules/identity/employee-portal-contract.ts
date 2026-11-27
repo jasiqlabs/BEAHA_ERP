@@ -9,7 +9,8 @@ export type PortalReviewUser={id:string;name:string;scopeRevision:string;profile
 export type PortalReview={required:boolean;initialBranches:PortalBranch[];users:PortalReviewUser[]};
 export type PortalHook={
  review(tx:Tx,actor:AuthorizedIdentity,targets:readonly PortalTarget[],initial:boolean):Promise<PortalReview>;
- bind(tx:Tx,actor:AuthorizedIdentity,targets:readonly PortalTarget[],bindings:readonly PortalBinding[],requestKey:string):Promise<void>;
- bindInitial(tx:Tx,actor:AuthorizedIdentity,target:PortalTarget,branchId:string,requestKey:string):Promise<void>;
+ bind(tx:Tx,actor:AuthorizedIdentity,targets:readonly PortalTarget[],bindings:readonly PortalBinding[],requestKey:string,identityAction:string):Promise<void>;
+ bindInitial(tx:Tx,actor:AuthorizedIdentity,target:PortalTarget,branchId:string,requestKey:string,identityAction:string):Promise<void>;
  revoke(tx:Tx,actor:AuthorizedIdentity,targets:readonly PortalTarget[],requestKey:string):Promise<void>;
+ authorizeReceipt(tx:Tx,actor:AuthorizedIdentity,requestKey:string,identityAction:string):Promise<void>;
 };
