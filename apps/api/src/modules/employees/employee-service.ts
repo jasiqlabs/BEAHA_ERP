@@ -1,8 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {IdentityAuthService,absent,denied,invalid,id,stale,nextVersion,requireActions,requireAdminKeys,changeDigest,assertSamePayload,bumpPolicy,cursorBinding,decodeCursor,encodeCursor,pageInput,searchText,queryActive,prefixPattern,employeeIdentityProjection,lockEmployeeBindingAccount} from '../identity/public.ts';
+import {IdentityAuthService,absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,bumpPolicy,cursorBinding,decodeCursor,encodeCursor,pageInput,searchText,queryActive,prefixPattern,employeeIdentityProjection,lockEmployeeBindingAccount} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {employeeBranches,employeeBranch,employeeBranchUsers,employeeBindingBranch,employeeCurrentGrants} from '../locations/public.ts';
+import {employeeBranches,employeeBranch,employeeBranchUsers,employeeBindingBranch,employeeCurrentGrants,lockEmployeeBranches} from '../locations/public.ts';
 import {EmployeeInputError,parseEmployeeCreate,parseEmployeePatch} from './employee-input.ts';
 export const E=Object.freeze({view:'employees.view',create:'employees.create',edit:'employees.edit'});
 type Request={token:unknown;csrf?:unknown};
@@ -76,7 +76,7 @@ export class EmployeeService{
  }
  async branches(req:Request,input:unknown){
   const {q,limit,cursor}=pageInput(input,['action','profileId','search']),search=searchText(q.search),action=q.action??E.view;
-  if(typeof action!=='string'||![E.view,E.create,E.edit].includes(action as typeof E.view))throw invalid('action','Select an available employee action.');
+  if(typeof action!=='string'||!([E.view,E.create,E.edit] as readonly string[]).includes(action))throw invalid('action','Select an available employee action.');
   const target=q.profileId===undefined?undefined:id(q.profileId,'profileId');
   if((action===E.edit)!==!!target)throw invalid('profileId','Open the employee profile first.');
   const keys=requireAdminKeys(this.env);
@@ -106,7 +106,9 @@ export class EmployeeService{
   const x=parsed(()=>parseEmployeeCreate(body)),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,E.create,null,x);
   return this.auth.authorize(req.token,{actions:[E.create],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
    const op=await previous(tx,a,E.create,x.requestKey,hash);if(op)return op;
-   await writeBranch(tx,a,E.create,x.branchId);await lockEmployeeBindingAccount(tx,a,E.create,x.userId);
+   await writeBranch(tx,a,E.create,x.branchId);
+   if(!await employeeBranchUsers(tx,a,E.create,x.branchId).where('user_id',x.userId).first())throw unavailableAccount();
+   await lockEmployeeBindingAccount(tx,a,E.create,x.userId);await lockEmployeeBranches(tx,a,E.create,[x.branchId]);
    const branch=await employeeBindingBranch(tx,a,E.create,x.branchId,x.userId);
    const existing=await tx<Profile>('employees_profile').where({user_id:x.userId}).forUpdate().first();
    if(existing){try{await employeeBranch(tx,a,E.create,existing.branch_id);}catch(e){if(e instanceof ApiFault&&e.status===404)throw unavailableAccount();throw e;}throw duplicate();}
@@ -122,6 +124,7 @@ export class EmployeeService{
    const op=await previous(tx,a,E.edit,x.requestKey,hash);if(op)return op;
    const current=await profile(tx,a,target,E.view);await writeBranch(tx,a,E.edit,x.branchId);
    await lockEmployeeBindingAccount(tx,a,E.edit,current.user_id);
+   await lockEmployeeBranches(tx,a,E.edit,[current.branch_id,x.branchId]);
    const old=await employeeBranch(tx,a,E.edit,current.branch_id),branch=await employeeBindingBranch(tx,a,E.edit,x.branchId,current.user_id);
    const r=await tx<Profile>('employees_profile').where({id:target}).forUpdate().first();
    if(!r||r.branch_id!==current.branch_id||String(r.version)!==x.expectedVersion)throw stale();
