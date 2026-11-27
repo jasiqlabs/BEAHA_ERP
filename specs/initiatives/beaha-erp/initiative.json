@@ -287,10 +287,10 @@
       "owner_authorization": "Owner 27 November 2026 directs verify BE-03 merge, create a new feature branch from main and continue the next module step by step as before. BE-04 only on feature/beaha-be04-attendance-20261127, exact base/main d5a83bcd0184b29e4283c8fdce75c22832d6303b (BE-03 merge parents 908a07d1774c6398ad0956dfe5b0290f1078b833 and f84d0bafd9f8d2cedc4ed55288b3d8b45c42765f). Reuse reviewed pin e5d98db5d263baa1e13800b051bc642308c341a7 unchanged; central root merged-predecessor candidate rule and Dev/DB skill read. Developer tracker records Node24.21/npm11.19 clean install, contract check, backend/Web build and 128+22 units PASS on predecessor, not rerun here or independent/live acceptance. Current PRD/HLD/DLD/UIUX/module blobs equal exact approval commits, immutable task-definition prefix equal approved revision, attendance reference blob e062984c4e31c9029879bf7804e9b4fce64cfb4f matches accepted reference. Full resolver and SHA256 recomputation NOT_RUN. US-001 first, QA01–07, HIGH privacy/security/DB risk. Independent expert unavailable; owner-delegated same-agent review only. Actual location public resolveScope and employee resolveEmployee/portal contracts inspected; attendance-specific purpose-bounded branch and employee profile projections/locks must be delivered/reviewed before integration (no private foreign persistence). Begin independent settings/roster DTO and tests; continue only approved owner wiring, actual Neon isolated verification and strict dual source+offline responsive UI checkpoint before advancing. No main writes, merge/deploy, real selfie/GPS collection before privacy approval, CI or future module. Prior terminal OTP production-safety finding remains a release blocker; use safe isolated test mode, no production activation. Full integrated/independent acceptance pending; no SOURCE_COMPLETE or TESTED.",
       "story": "US-001",
       "actual_predecessor_acceptance": "LOCAL_BUILD_UNIT_VERIFIED_MERGED_NOT_INDEPENDENT_OR_INTEGRATED",
-      "status": "IN_PROGRESS_US001_SCHEMA_FACADES",
+      "status": "IN_PROGRESS_US001_BACKEND_SERVICE",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "Verify actual isolated 015 schema/privilege SQL, implement transactional service and API, then source trace and UI.",
+      "next": "US001 backend full review, contract generation and exact service checks then approved responsive Web and strict QA gates.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -305,6 +305,22 @@
           "partial_source_scan_pass": 1,
           "full_repo": "NOT_RUN",
           "source_blob": "c3e7d5924570744d096f3339b4e7a962c1a1b364"
+        },
+        "neon_setup": {
+          "version": "17.12",
+          "migration_prefix": "007-015",
+          "migration_statements": 61,
+          "privilege_statements": 34,
+          "mode": "ROLLBACK_PROTECTED_SQL_NOT_INSTALLED",
+          "status": "PASS",
+          "postcheck": "temporary tables absent; synthetic counts unchanged"
+        },
+        "setup_policy": {
+          "pass": 8,
+          "fail": 0,
+          "source_blob": "509385ed526bc4702cdbf8393f965e80405f9fe4",
+          "test_blob": "3198f205774ee2ef222e5547d53e24ca22bf2c77",
+          "typecheck": "PASS_STRICT_ES2022"
         }
       }
     }
@@ -802,7 +818,7 @@
     "module": "BE-04",
     "story": "US-001",
     "status": "IN_PROGRESS_MERGED_PREDECESSOR_CANDIDATE",
-    "note": "US-001 backend schema and predecessor public-contract subcheckpoint: add 015 settings/roster/operation/audit only (no later mark/file/action registration), scoped active retail branch projection and exclusive branch row lock; current eligible employee roster projection validates active profile, explicit target branch grant, active ordinary identity account/role and actor current roster action/scope; locks branch before employee profile. No private cross-owner queries by attendance. DB constraints, append-only history and elapsed roster trigger, least privilege SQL added. Same-agent source review; actual PostgreSQL and full source/build tests pending. No original QA acceptance promoted. Need execute isolated SQL constraints/privilege/rollback, transactional service and API registration before Web."
+    "note": "US-001 backend service candidate: transactional settings/roster/branch picker and same-key receipt endpoints implemented; shared current identity guard and scoped active retail branch lock serialize settings creation and roster writes, explicit eligible profile owner interface, exact versions, server Asia/Kolkata date, no guessed roster/start, no silent branch reassignment, append-only audit + receipt atomic, reauthorize original scope on receipt, CSRF/origin/current read+manage guards, bounded cursor lists. 015 exact SQL and privilege scripts exercised along with 007–014 in existing synthetic Neon PG17.12 rollback-protected nested subtransaction (61 DDL statements + 34 privilege statements); first multi-command prepared statement rejected; retried single DO with split statements and controlled rollback sentinel, fixture asserted valid disabled/enabled settings, warehouse/missing coordinates/invalid lat/unversioned write denial, duplicate roster, missing start, past date and privilege restrictions. Separate postcheck verified attendance/employee tables absent and identity user/action counts unchanged (1/0). Not installed migration or live HTTP. 20/20 actual isolated Node22.16 units (12 DTO + 8 policy), strict ES2022 noEmit PASS on exact policy/test blobs 509385ed526bc4702cdbf8393f965e80405f9fe4 / 3198f205774ee2ef222e5547d53e24ca22bf2c77. Service/controller/readiness, 016 registry, OpenAPI generation, full backend typecheck/review and UI still pending; no source/QA closure. Conservative roster reassignment rejects conflicting original branch; no new historical correction workflow."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1924,10 +1940,10 @@
           "execution": "NOT_STARTED"
         },
         "execution_checkpoint": {
-          "status": "IN_PROGRESS_US001_SCHEMA_FACADES",
+          "status": "IN_PROGRESS_US001_BACKEND_SERVICE",
           "branch": "feature/beaha-be04-attendance-20261127",
           "story": "US-001",
-          "note": "US-001 backend schema and predecessor public-contract subcheckpoint: add 015 settings/roster/operation/audit only (no later mark/file/action registration), scoped active retail branch projection and exclusive branch row lock; current eligible employee roster projection validates active profile, explicit target branch grant, active ordinary identity account/role and actor current roster action/scope; locks branch before employee profile. No private cross-owner queries by attendance. DB constraints, append-only history and elapsed roster trigger, least privilege SQL added. Same-agent source review; actual PostgreSQL and full source/build tests pending. No original QA acceptance promoted. Need execute isolated SQL constraints/privilege/rollback, transactional service and API registration before Web."
+          "note": "US-001 backend service candidate: transactional settings/roster/branch picker and same-key receipt endpoints implemented; shared current identity guard and scoped active retail branch lock serialize settings creation and roster writes, explicit eligible profile owner interface, exact versions, server Asia/Kolkata date, no guessed roster/start, no silent branch reassignment, append-only audit + receipt atomic, reauthorize original scope on receipt, CSRF/origin/current read+manage guards, bounded cursor lists. 015 exact SQL and privilege scripts exercised along with 007–014 in existing synthetic Neon PG17.12 rollback-protected nested subtransaction (61 DDL statements + 34 privilege statements); first multi-command prepared statement rejected; retried single DO with split statements and controlled rollback sentinel, fixture asserted valid disabled/enabled settings, warehouse/missing coordinates/invalid lat/unversioned write denial, duplicate roster, missing start, past date and privilege restrictions. Separate postcheck verified attendance/employee tables absent and identity user/action counts unchanged (1/0). Not installed migration or live HTTP. 20/20 actual isolated Node22.16 units (12 DTO + 8 policy), strict ES2022 noEmit PASS on exact policy/test blobs 509385ed526bc4702cdbf8393f965e80405f9fe4 / 3198f205774ee2ef222e5547d53e24ca22bf2c77. Service/controller/readiness, 016 registry, OpenAPI generation, full backend typecheck/review and UI still pending; no source/QA closure. Conservative roster reassignment rejects conflicting original branch; no new historical correction workflow."
         }
       },
       {
