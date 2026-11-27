@@ -183,3 +183,6 @@ Registered delivered rate and tax-draft HTTP routes, permission-aware operation 
 
 ### US-002 pricing registry verification and Web transport checkpoint
 Actual 024 action migration (blob e4d20d9d9016515bfbc4b5bd197e389d45a241c0) executed in rollback-protected synthetic Neon DB: exactly seven delivered organization actions, no auto-grants, policy revision increment; postcheck restored original state. Two readiness decision tests PASS on exact source 4eb7089e1eea8e49af2944f8b5091cfbf30e912d / test 555c5bc828f77b161ac45bb31880eaf6b72b02cf, Node22.16. Not actual locked API boot. Added strict rate/tax API adapter and exact rupee conversion; reject unexpected protected fields, clear pending sensitive request if grants revoked. Web transport tests/pages pending; no story closure.
+
+### US-002 rate and cost Web pages checkpoint
+Implemented actual separate SKU selling price and purchase-cost forms using accepted P17–P19, real typed API, authorized fields only, exact INR conversion, explicit not-configured and minimum validation, stable receipt and stale refresh, lazy bounded tax-class choice. No independent or visual test claim; tax management and source/QA checks remain.

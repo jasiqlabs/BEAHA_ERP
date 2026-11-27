@@ -733,6 +733,10 @@
         "webTransport": {
           "status": "SOURCE_AUTHORED_NOT_EXECUTED",
           "scope": "Exact paise/rupee conversion with BigInt, bounded tax class pages, strict protected field projection checks and no activation claim, receipt recovery, sensitive pending payload clearing on revoked field grant. Pages not yet wired."
+        },
+        "webRates": {
+          "status": "SOURCE_AUTHORED_REGISTERED_NOT_VERIFIED",
+          "scope": "Actual SKU rate and separate cost pages; current role and field projection; exact decimal entry, unconfigured explicit, minimum validation, version/replay/stale states, lazy authorized tax-class picker. Pending tax class pages, actual source/visual/transport checks."
         }
       }
     }

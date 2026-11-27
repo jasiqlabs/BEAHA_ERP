@@ -15,7 +15,7 @@ function rate(v:unknown,grants:readonly string[]):ProductRateView{
  // Reject over-broad server projections before rendering or retaining protected data.
  if(!permitted(R.view)&&[sale,minimum,mrp,discount,taxClassId,taxClassName,priceConfigured,taxConfigured].some(v=>v!==undefined))return bad();
  if(!permitted(R.minimum)&&minimum!==undefined||!permitted(R.costView)&&cost!==undefined||!permitted(R.taxView)&&(taxClassId!==undefined||taxClassName!==undefined))return bad();
- if(permitted(R.view)&&(sale===undefined||mrp===undefined||discount===undefined||priceConfigured===undefined||taxConfigured===undefined||priceConfigured!==(sale!==null)||sale==='0'))return bad();
+ if(permitted(R.view)&&(sale===undefined||mrp===undefined||discount===undefined||priceConfigured===undefined||taxConfigured===undefined||priceConfigured!==(sale!==null)||sale==='0'||taxConfigured!==false))return bad();
  if(permitted(R.view)&&permitted(R.minimum)&&(minimum===undefined||(sale===null)!==(minimum===null)||sale!=null&&minimum!=null&&BigInt(minimum)>BigInt(sale)))return bad();
  if(permitted(R.costView)&&cost===undefined)return bad();
  if(permitted(R.view)&&permitted(R.taxView)&&(taxClassId===undefined||taxClassName===undefined||(taxClassId===null)!==(taxClassName===null)))return bad();

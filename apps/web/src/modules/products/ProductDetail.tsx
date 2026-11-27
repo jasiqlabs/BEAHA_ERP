@@ -8,6 +8,8 @@ import {allowed,can,root,useCursor,useLoad,Empty,Retry,Unavailable} from './Prod
 import type {Props} from './ProductShared.tsx';
 import {SkuFields,blankSku,fromSku,skuPayload} from './ProductSkuFields.tsx';
 import {FamilyForm} from './ProductFamilyForm.tsx';
+import {ProductRates} from './ProductRates.tsx';
+import {R} from './pricing-api.ts';
 import {ProductImages} from './ProductImages.tsx';
 type Target={id:string;active:boolean;version:string;allowedActions:string[]};
 function StatusForm({props,row,label,scope,save,onDone,onCancel,onRefresh}:{props:Props;row:Target;label:string;scope:string;save:(p:ProductStatus)=>Promise<{resultRef:string}>;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
@@ -46,9 +48,10 @@ function SkuRoute({props,family,skuId,mode}:{props:Props;family:ProductFamilyDet
  const row=result.data,back=()=>onNavigate(path);
  if(mode==='edit')return <SkuEditor key={row.version} props={props} family={family} row={row} onDone={back} onCancel={back} onRefresh={result.reload}/>;
  if(mode==='status')return <StatusForm key={row.version} props={props} row={row} label={row.itemCode} scope={'sku|'+family.id+'|'+row.id} save={p=>productApi.skuStatus(family.id,row.id,p,me.csrfToken)} onDone={back} onCancel={back} onRefresh={result.reload}/>;
+ if(mode==='rates'||mode==='cost')return <ProductRates props={props} skuId={row.id} cost={mode==='cost'} onBack={back}/>;
  if(mode==='images')return <ProductImages key={row.version} props={props} sku={row} onDone={back} onCancel={back} onRefresh={result.reload}/>;
  if(mode)return <Unavailable onBack={back}/>;
- return <main className="workspace-content product-content"><Title title={row.itemCode} subtitle={family.name} back={()=>onNavigate(base)} action={<StatusBadge active={row.active}/>}/><section className="workspace-card admin-form product-form"><div className="product-grid"><ReadField label="Item code" value={row.itemCode}/><ReadField label="Barcode" value={row.barcode??'Not configured'}/><ReadField label="Variant" value={variantLabel(row.attributes)}/><ReadField label="New selection" value={row.eligible?'Available':'Unavailable'}/></div><div className="admin-actions">{allowed(me,row.allowedActions,P.edit)&&<button className="primary-button" onClick={()=>onNavigate(path+'/edit')}>Edit SKU</button>}{allowed(me,row.allowedActions,P.status)&&<button className="secondary-button" onClick={()=>onNavigate(path+'/status')}>{row.active?'Deactivate':'Activate'}</button>}{(can(me,P.imageView)||(allowed(me,row.allowedActions,P.edit)&&can(me,P.imageUpload)))&&<button className="secondary-button" onClick={()=>onNavigate(path+'/images')}>Product images</button>}</div></section></main>;
+ return <main className="workspace-content product-content"><Title title={row.itemCode} subtitle={family.name} back={()=>onNavigate(base)} action={<StatusBadge active={row.active}/>}/><section className="workspace-card admin-form product-form"><div className="product-grid"><ReadField label="Item code" value={row.itemCode}/><ReadField label="Barcode" value={row.barcode??'Not configured'}/><ReadField label="Variant" value={variantLabel(row.attributes)}/><ReadField label="New selection" value={row.eligible?'Available':'Unavailable'}/></div><div className="admin-actions">{allowed(me,row.allowedActions,P.edit)&&<button className="primary-button" onClick={()=>onNavigate(path+'/edit')}>Edit SKU</button>}{allowed(me,row.allowedActions,P.status)&&<button className="secondary-button" onClick={()=>onNavigate(path+'/status')}>{row.active?'Deactivate':'Activate'}</button>}{can(me,R.view)&&<button className="secondary-button" onClick={()=>onNavigate(path+'/rates')}>Selling prices</button>}{can(me,R.costView)&&<button className="secondary-button" onClick={()=>onNavigate(path+'/cost')}>Purchase cost</button>}{(can(me,P.imageView)||(allowed(me,row.allowedActions,P.edit)&&can(me,P.imageUpload)))&&<button className="secondary-button" onClick={()=>onNavigate(path+'/images')}>Product images</button>}</div></section></main>;
 }
 export function FamilyRoute({props,id,segments}:{props:Props;id:string;segments:string[]}){
  const {me,onNavigate,onUnauthorized}=props,base=root+'/'+id;
