@@ -188,9 +188,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-01",
-    "story": "US-004",
+    "story": "US-005",
     "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "Review backend SQL and source, run actual Neon schema/constraint and policy tests, generate approved contracts before frontend."
+    "note": "Implement explicit lifecycle status, review verified mobile/role change and revoke behavior; actual PG and component tests."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -449,63 +449,12 @@
           }
         },
         "current_story_candidate": {
-          "story": "US-004",
-          "stage": "FRONTEND_CANDIDATE",
-          "reviewed_base": "48acd90ccb7410ec49faff62f078e872480d74a6",
-          "risk": "HIGH/CRITICAL account mutation and audit",
-          "qa_ids": "US-004-QA01–10",
-          "paths": [
-            "database/migrations/003_identity_users.mjs",
-            "database/privileges/003_identity_users.sql",
-            "apps/api/src/modules/identity/identity-admin-policy.ts",
-            "apps/api/src/modules/identity/identity-admin-common.ts",
-            "apps/api/src/modules/identity/identity-admin-service.ts",
-            "apps/api/src/modules/identity/identity-admin.controller.ts",
-            "apps/web/src/modules/identity/admin-api.ts",
-            "apps/web/src/modules/identity/AdminShared.tsx",
-            "apps/web/src/modules/identity/admin.css",
-            "apps/web/src/modules/identity/UserManagement.tsx",
-            "apps/web/src/app/App.tsx"
-          ],
-          "next": "Inspect actual user list/form/detail/unknown state component and fix; then original QA trace before US-005.",
-          "findings": [
-            "Corrected PostgreSQL LIKE escape to explicit ! and normalized prefix input; no wildcard injection.",
-            "Role revision uses explicit arithmetic UPDATE; audit cursor preserves full DB timestamp precision.",
-            "Same logical replay checks current ceiling rather than requiring a still-active role for an already-committed mutation.",
-            "Operation reconciliation rechecks distinct role assignment/grant permission when original audit contains that change.",
-            "BE-01 canUseOperations remains false until operational owner delivers scope-capable routes."
-          ],
-          "neon": {
-            "database": "beaha_test_operator",
-            "version": "17.12",
-            "migration_blob": "c9355602fd4a787e04d6898cf40cb6a6d72c0388",
-            "grant_blob": "dc5d396bed57596400f57e529fa6af7e29ade664",
-            "executed": "7 migration + 8 grant statements on actual PG17 via connector; no application migration receipt or Node service execution",
-            "status": "PASS_DDL_AND_SQL_COMPONENT",
-            "assertions": [
-              "five delivered actions",
-              "app receipt insert true/update and delete false",
-              "bootstrap reset and protected role write denied",
-              "user deletion/audit update denied",
-              "literal prefix escape matched, wildcard rejected",
-              "valid version edit",
-              "stale update rejected",
-              "duplicate mobile rejected",
-              "duplicate operation rejected",
-              "receipt mutation denied",
-              "audit failure rolled back user edit",
-              "fixture rollback verified"
-            ]
-          },
-          "unit_test": {
-            "command": "node --experimental-strip-types --test apps/api/test/identity-admin-policy.test.mjs",
-            "runtime": "Node22 type stripping",
-            "result": "6/6 PASS",
-            "blobs": [
-              "f8ef458f2dd1eccfb7d794820856c4b1acafc2da",
-              "ddaca17b1022126b969d6e5564a58d5824325ae1"
-            ]
-          }
+          "story": "US-005",
+          "stage": "BACKEND_PENDING",
+          "reviewed_base": "ae9d4471d4e45f37215c97e1af71c0a793295ee4",
+          "risk": "HIGH/CRITICAL account lifecycle and revocation",
+          "qa_ids": "US-005-QA01–07",
+          "next": "Implement explicit lifecycle status, review verified mobile/role change and revoke behavior; actual PG and component tests."
         },
         "story_candidates": {
           "US-002": {
@@ -685,6 +634,87 @@
               "QA06": "actual component unknown logout, private removal, retry PASS",
               "QA07-08": "actual no operational menu, denied route and real profile fixture; actual backend prefix pending",
               "QA09": "activeMeRequest and OTP origin/CSRF unit tests, actual HTTP negative pending"
+            },
+            "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT"
+          },
+          "US-004": {
+            "story": "US-004",
+            "stage": "REVIEWED_CANDIDATE",
+            "reviewed_base": "ae9d4471d4e45f37215c97e1af71c0a793295ee4",
+            "risk": "HIGH/CRITICAL account mutation and audit",
+            "qa_ids": "US-004-QA01–10",
+            "paths": [
+              "database/migrations/003_identity_users.mjs",
+              "database/privileges/003_identity_users.sql",
+              "apps/api/src/modules/identity/identity-admin-policy.ts",
+              "apps/api/src/modules/identity/identity-admin-common.ts",
+              "apps/api/src/modules/identity/identity-admin-service.ts",
+              "apps/api/src/modules/identity/identity-admin.controller.ts",
+              "apps/web/src/modules/identity/admin-api.ts",
+              "apps/web/src/modules/identity/AdminShared.tsx",
+              "apps/web/src/modules/identity/admin.css",
+              "apps/web/src/modules/identity/UserManagement.tsx",
+              "apps/web/src/app/App.tsx"
+            ],
+            "next": "Inspect actual user list/form/detail/unknown state component and fix; then original QA trace before US-005.",
+            "findings": [
+              "Corrected PostgreSQL LIKE escape to explicit ! and normalized prefix input; no wildcard injection.",
+              "Role revision uses explicit arithmetic UPDATE; audit cursor preserves full DB timestamp precision.",
+              "Same logical replay checks current ceiling rather than requiring a still-active role for an already-committed mutation.",
+              "Operation reconciliation rechecks distinct role assignment/grant permission when original audit contains that change.",
+              "BE-01 canUseOperations remains false until operational owner delivers scope-capable routes.",
+              "Keep private form mounted but hidden during foreground revalidation; current policy version still invalidates stale permissions. Clear history after permission denial; retain chosen role during search; current edit permission checked and failed detail refresh clears prior snapshot."
+            ],
+            "neon": {
+              "database": "beaha_test_operator",
+              "version": "17.12",
+              "migration_blob": "c9355602fd4a787e04d6898cf40cb6a6d72c0388",
+              "grant_blob": "dc5d396bed57596400f57e529fa6af7e29ade664",
+              "executed": "7 migration + 8 grant statements on actual PG17 via connector; no application migration receipt or Node service execution",
+              "status": "PASS_DDL_AND_SQL_COMPONENT",
+              "assertions": [
+                "five delivered actions",
+                "app receipt insert true/update and delete false",
+                "bootstrap reset and protected role write denied",
+                "user deletion/audit update denied",
+                "literal prefix escape matched, wildcard rejected",
+                "valid version edit",
+                "stale update rejected",
+                "duplicate mobile rejected",
+                "duplicate operation rejected",
+                "receipt mutation denied",
+                "audit failure rolled back user edit",
+                "fixture rollback verified"
+              ]
+            },
+            "unit_test": {
+              "command": "node --experimental-strip-types --test apps/api/test/identity-admin-policy.test.mjs",
+              "runtime": "Node22 type stripping",
+              "result": "6/6 PASS",
+              "blobs": [
+                "f8ef458f2dd1eccfb7d794820856c4b1acafc2da",
+                "ddaca17b1022126b969d6e5564a58d5824325ae1"
+              ]
+            },
+            "visual": {
+              "runtime": "Actual React19.3.0/esbuild/Chromium144 in-memory component fixture, synthetic fetch/history/storage",
+              "result": "9/9: 8 viewport/theme scenarios plus view-only. Directory, filter, no matches, create, duplicate preserves draft, uncertain check/retry uses same key, detail/history; no network, no page errors; inspected desktop light directory and mobile dark form.",
+              "blobs": [
+                "fde9295cfb95c1fb6987c442fc4fc43402266a31",
+                "2a957d5ec363a96c1786397fc8ba6a4970891628",
+                "14b40a7328d79e6fcd72974263173e9c921d004e"
+              ],
+              "screenshots": {
+                "desktop_light": "7b85d201e63a81773a751694aab374c4cc0cb4b4f5a036dcef81c6742111a1b8",
+                "mobile_dark": "c57b820a65869dd56ebaef208c041220d04ec66bff29aa782e7b2b5a879e3187"
+              },
+              "limitations": "Fixture interactions only; no actual API/browser integration or timing acceptance. Test-locator ambiguity fixed before successful rerun."
+            },
+            "qa_trace": {
+              "QA01–03": "Scoped directory/filter, strict DTOs, uniqueness and receipt SQL tests; responsive fixture",
+              "QA04–06": "Current version, role ceiling, protected invariant; policy unit and SQL component checks",
+              "QA07–08": "Transaction, audit rollback and same-key receipt source/SQL; no actual concurrent service execution",
+              "QA09–10": "Role options and view-only history/form UX actual fixture; full API authorization acceptance pending"
             },
             "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT"
           }

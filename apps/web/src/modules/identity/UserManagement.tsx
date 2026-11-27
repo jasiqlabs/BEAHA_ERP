@@ -50,7 +50,7 @@ function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
  return <><main className="workspace-content"><Title title="User details" subtitle={user.name+' · '+(user.protected?'Protected':user.active?'Active':'Inactive')} back={()=>onNavigate(base)}/>
  <section className="workspace-card admin-form"><ReadField label="Name" value={user.name}/><ReadField label="Mobile number" value={user.mobileDisplay}/><ReadField label="Role" value={user.role.name}/><ReadField label="Status" value={user.active?'Active':'Inactive'}/>{!user.roleActive&&<p className="workspace-note">The assigned role is inactive. Sign-in is unavailable.</p>}</section>
  {user.protected&&<p className="workspace-note">Protected administrator cannot be deactivated or reassigned.</p>}
- {user.allowedActions.includes(P.userHistory)&&<History load={history}/>}
+ {user.allowedActions.includes(P.userHistory)&&<History load={history} onUnauthorized={onUnauthorized}/>}
  </main>{editable&&<Footer><button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button></Footer>}</>;
 }
 function RolePicker({value,onChange,disabled,initial}:{value:string;onChange:(v:string)=>void;disabled:boolean;initial?:RoleOption}){
@@ -61,9 +61,11 @@ function RolePicker({value,onChange,disabled,initial}:{value:string;onChange:(v:
   try{const page=await identityApi.options({search:applied,cursor,limit:25});if(token!==seq.current)return;setItems(prev=>append?[...prev,...page.items]:page.items);setNext(page.nextCursor);}catch(e){if(token===seq.current)setError(notice(e));}finally{if(token===seq.current)setPending(false);}
  },[applied]);
  useEffect(()=>{void load(null);return()=>{seq.current++;};},[load]);
- const options=initial&&value===initial.id&&!items.some(x=>x.id===initial.id)?[initial,...items]:items;
+ const [selected,setSelected]=useState<RoleOption|undefined>(initial);
+ const retained=selected?.id===value?selected:initial?.id===value?initial:undefined;
+ const options=retained&&!items.some(x=>x.id===retained.id)?[retained,...items]:items;
  return <div className="admin-field"><label htmlFor="roleId">Role</label><div className="admin-search"><input className="admin-input" aria-label="Search eligible roles" placeholder="Search eligible roles" value={search} disabled={disabled} onChange={e=>setSearch(e.target.value)} maxLength={120}/><button className="secondary-button" type="button" disabled={disabled||pending} onClick={()=>{if(applied===search)void load(null);else setApplied(search);}}>Find</button></div>
- <select className="admin-select" id="roleId" value={value} disabled={disabled||pending||!!error} onChange={e=>onChange(e.target.value)}><option value="">Select active eligible role</option>{options.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
+ <select className="admin-select" id="roleId" value={value} disabled={disabled||pending||!!error} onChange={e=>{setSelected(options.find(x=>x.id===e.target.value));onChange(e.target.value);}}><option value="">Select active eligible role</option>{options.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
  {pending&&<p role="status">Loading eligible roles…</p>}<Alert value={error}/>{next&&<button className="text-button" type="button" disabled={disabled||pending} onClick={()=>void load(next,true)}>More eligible roles</button>}
  {!pending&&!error&&!items.length&&<p>No eligible roles match your search.</p>}</div>;
 }
@@ -74,7 +76,7 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  const [localError,setLocalError]=useState<Notice|null>(null),[review,setReview]=useState(false);
  const canAssign=may(me,P.userAssign)&&(!editing||!!baseUser?.allowedActions.includes(P.userAssign));
  useEffect(()=>{if(user&&!baseUser){setBaseUser(user);setName(user.name);setMobile(user.mobileDisplay);setRoleId(user.role.id);setActive(user.active);}},[user,baseUser]);
- const permitted=editing?!!baseUser?.allowedActions.includes(P.userEdit):may(me,P.userCreate,P.userAssign);
+ const permitted=editing?!!baseUser?.allowedActions.includes(P.userEdit)&&may(me,P.userEdit):may(me,P.userCreate,P.userAssign);
  const mutation=useLogicalMutation<FormPayload>(editing?P.userEdit:P.userCreate,async payload=>{
   const saved=editing?await identityApi.editUser(id!,payload as UserEdit,me.csrfToken):await identityApi.createUser(payload as UserCreate,me.csrfToken);
   return {resultRef:saved.id};
@@ -90,7 +92,7 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
    if(!changed.name&&!changed.roleId){setLocalError({message:'No changes to save.'});return;}mutation.submit(changed);
   }
  }
- async function refreshRecord(){const v=await load();if(v){setBaseUser(v);setReview(true);mutation.clearError();}}
+ async function refreshRecord(){const v=await load();if(v){setBaseUser(v);setReview(true);mutation.clearError();}else setBaseUser(null);}
  if(editing&&pending&&!baseUser)return <main className="workspace-content"><Busy/></main>;
  if((editing&&!baseUser)||!permitted)return <main className="workspace-content"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={error??{message:'You do not have permission to perform this action.'}}/></main>;
  const msg=localError??mutation.error;

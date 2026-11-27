@@ -19,7 +19,7 @@ export function App(){
   const refresh=useCallback(async(interactive=false,hide=true)=>{
     if(loggingOut.current||(!hide&&refreshing.current))return;
     refreshing.current=true;const id=++sequence.current;
-    if(hide){suspend();setMe(null);setScreen('checking');}
+    if(hide){suspend();if(!active.current){setMe(null);setScreen('checking');}}
     try{
       const current=await authApi.me(interactive);
       if(id!==sequence.current||loggingOut.current)return;
