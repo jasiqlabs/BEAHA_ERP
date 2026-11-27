@@ -74,7 +74,8 @@ async function loadSubject(tx:Tx,key:Buffer,now:Date):Promise<Subject>{
   return row;
 }
 async function actionsFor(tx:Tx,a:Actor,portalCheck?:PortalCheck):Promise<string[]>{
-  const q=tx('identity_actions as action').where({'action.delivered':true}).where(function(){this.whereIn('action.scope_kind',['organization','location']);if(portalCheck&&!a.role.protected)this.orWhere('action.action_key','employees.portal.access');}).select('action.action_key');
+  const q=tx('identity_actions as action').where({'action.delivered':true}).select('action.action_key');
+  if(portalCheck&&!a.role.protected)q.where(function(){this.whereIn('action.scope_kind',['organization','location']).orWhere('action.action_key','employees.portal.access');});else q.whereIn('action.scope_kind',['organization','location']);
   if(!a.role.protected)q.join('identity_role_actions as grant','grant.action_key','action.action_key').where('grant.role_id',a.role.id);
   const rows=await q.orderBy('action.action_key');
   const keys=rows.map((r:{action_key:string})=>r.action_key);
