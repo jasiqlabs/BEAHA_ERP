@@ -188,9 +188,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-01",
-    "story": "US-001",
-    "status": "IN_PROGRESS_DB_SQL_VERIFIED",
-    "note": "Review remaining technical foundation source and feasible tests, continue same-module candidate-only source assembly under owner-authorized exact pin; preserve actual application runtime and provider verification gates. No next module or merge."
+    "story": "US-002",
+    "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
+    "note": "US-002 backend persistence candidate under owner-opt-in same-module assembly; no predecessor acceptance. Continue provider/security service and review, feasible actual PG tests, approved UI and source QA."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -355,7 +355,7 @@
           ],
           "qa": "Actual SQL component evidence captured for original US-001 QA01–03; original integrated acceptance not complete. Remaining 58 cases not implemented/accepted.",
           "blocker": "Database engine available via Neon. Local Node24 and exact project dependency installation/build still unavailable; verified pilot bundle retrieved (SHA256 11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a; Node22/React19.3.0, not exact BEAHA stack). Provider contract activation pending. No independent closure.",
-          "next": "Review remaining technical foundation source and feasible tests, continue same-module candidate-only source assembly under owner-authorized exact pin; preserve actual application runtime and provider verification gates. No next module or merge.",
+          "next": "US-001 candidate technical scaffold authored; exact runtime build and Knex/CLI verification remain pending. Owner-opt-in same-module assembly permits US-002 concrete source authoring, not acceptance.",
           "findings": [
             "Bootstrap must advance protected role assignment revision and audit the committed policy version; fixed both in same transaction.",
             "Operator input buffers needed cleanup on oversize/read/parse failure; moved reading inside try/finally and cleared combined buffer.",
@@ -441,6 +441,15 @@
             },
             "limitations": "No Node24/Knex runtime or actual role login; roles NOLOGIN, SET LOCAL ROLE used. No actual Nest API boot, provider or UI test. SQL equivalent of service transaction, not service invocation; no fake Knex receipt. No measured overlapping lock duration. Do not expose URLs/passwords or synthetic mobile values."
           }
+        },
+        "current_story_candidate": {
+          "story": "US-002",
+          "stage": "BACKEND_SCHEMA_CANDIDATE",
+          "reviewed_base": "1a1f502bec521f254dfd999c0b2e7c95c68ac995",
+          "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
+          "risk": "HIGH/CRITICAL auth and database",
+          "qa_ids": "US-002-QA01–14",
+          "next": "Run exact migration and negative PG constraints, review and fix; implement approved provider/challenge/service/HTTP contracts; no provider bypass."
         }
       },
       {
