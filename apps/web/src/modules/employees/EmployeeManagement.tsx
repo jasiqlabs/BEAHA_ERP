@@ -69,7 +69,7 @@ function StatusForm({row,me,onNavigate,onUnauthorized,onRefresh}:Props&{row:Empl
 }
 function EmployeeHistory({id,onUnauthorized}:{id:string;onUnauthorized:()=>void}){
  const load=useCallback((cursor:string|null)=>employeeApi.history(id,cursor),[id]);
- return <History load={load} onUnauthorized={onUnauthorized}/>;
+ return <div className="employee-history"><History load={load} onUnauthorized={onUnauthorized}/></div>;
 }
 function Detail(props:Props&{id:string;editing:boolean;statusChanging:boolean}){
  const {id,me,onNavigate,onUnauthorized,editing,statusChanging}=props,canView=me.deliveredActions.includes(E.view);
