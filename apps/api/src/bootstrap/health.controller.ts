@@ -1,9 +1,12 @@
 import { Controller, Get, Header, Inject, ServiceUnavailableException } from '@nestjs/common';
 import type { Knex } from 'knex';
-import { DATABASE, identityFoundationReady } from '../platform/database.ts';
+import { DATABASE } from '../platform/database.ts';
+import { identityFoundationReady } from '../modules/identity/foundation-readiness.ts';
+import { randomUUID } from 'node:crypto';
 
 @Controller('health')
 export class HealthController {
+  private lastDiagnosticAt = 0;
   constructor(@Inject(DATABASE) private readonly db: Knex) {}
 
   @Get('live')
@@ -16,7 +19,12 @@ export class HealthController {
     try {
       if (await identityFoundationReady(this.db)) return { status: 'ready' };
     } catch {
-      // Readiness may be polled. Do not publish driver errors or connection details.
+      // Bound diagnostics for repeated readiness polls; never expose driver details.
+      const now = Date.now();
+      if (now - this.lastDiagnosticAt >= 60000) {
+        this.lastDiagnosticAt = now;
+        console.error(JSON.stringify({ severity: 'error', category: 'READINESS_CHECK_FAILED', correlation: randomUUID() }));
+      }
     }
     throw new ServiceUnavailableException();
   }

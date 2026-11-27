@@ -318,8 +318,8 @@
         },
         "execution_checkpoint": {
           "story": "US-001",
-          "stage": "BACKEND_FOUNDATION_CANDIDATE",
-          "reviewed_base": "6e362334a7ec79077aa9de5df6e1d29a04b774c3",
+          "stage": "BACKEND_REVIEW_FIXED_TEST_PENDING",
+          "reviewed_base": "e88740a6dc4ccafb6d317cd1d6bcc529685ef933",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "exact_approval": "BRD, PRD, HLD, module, DLD and UIUX current Git blob matches approval evidence revision; immutable story definition byte-equivalent to approval revision",
           "change_reason": "Implement initial identity migration and locked operator bootstrap",
@@ -338,14 +338,20 @@
             "apps/api/src/bootstrap/health.controller.ts",
             "apps/api/src/bootstrap/main.ts",
             "apps/api/src/bootstrap/migrate.ts",
-            "apps/api/test/config.test.mjs"
+            "apps/api/test/config.test.mjs",
+            "apps/api/src/modules/identity/foundation-readiness.ts",
+            "database/privileges/001_identity_foundation.sql"
           ],
           "qa": "QA01/02 candidate source only; QA03 pending workspace/API/architecture checks; all three NOT_RUN on PostgreSQL",
           "blocker": "Node24 and PG17 absent; registry DNS EAI_AGAIN; candidate manifest only, package-lock not fabricated; no runtime/provider/DB or visual PASS.",
-          "next": "Review and run config/syntax tests on candidate bytes; actual lock/install, runtime DB grants, API/prefix integration and Web technical scaffold remain required.",
+          "next": "Run exact source config tests; verify backend workspace install and build/PG grant + prefix tests before Web checkpoint.",
           "findings": [
             "Bootstrap must advance protected role assignment revision and audit the committed policy version; fixed both in same transaction.",
-            "Operator input buffers needed cleanup on oversize/read/parse failure; moved reading inside try/finally and cleared combined buffer."
+            "Operator input buffers needed cleanup on oversize/read/parse failure; moved reading inside try/finally and cleared combined buffer.",
+            "Identity schema readiness was in shared platform; moved to identity owner with explicit composition, checks migration and no bootstrap flag privilege.",
+            "Connection parser now requires verified TLS outside loopback, and operator/migration commands use distinct role environment and PG17 runtime gate.",
+            "Explicit public search path and trigger-level search_path protect schema lookup; added candidate initial least-privilege grant SQL, unexecuted.",
+            "Unexpected readiness exceptions log bounded sanitized diagnostics; startup failure closes app, and standard validation HTTP statuses remain human-readable."
           ],
           "unit_test": {
             "runtime": "Node 22.16.0 type-strip; not approved Node 24 build",

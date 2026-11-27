@@ -117,7 +117,7 @@ Dependencies: US-006, US-005.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Exact backend input/transaction double unit tests 8/8 PASS (Node22, four matching Git blobs; not PG). Fixed assignment/audit versions and input cleanup. Added candidate npm workspace, Node24 config, migration runner, Nest API health/error scaffolding; current revision pending review and config tests. Actual dependency lock/install, restricted DB grants, PG17 migration/concurrency and API/prefix boot NOT_RUN; Web technical scaffold pending. No predecessor acceptance. |
+| US-001 | IN_PROGRESS | Backend review fixes: owner-owned readiness and migration/privilege checks, fail-closed separate connections and verified remote TLS, fixed search paths, bounded diagnostics, candidate initial grants. Prior 8/8 exact unit tests PASS on unchanged input/provision service; new config tests pending. Full install/lock/build, actual PG grants/migrations/concurrency and API/prefix boot NOT_RUN; Web technical scaffold awaits verified backend. No predecessor acceptance. |
 | US-002 | BLOCKED | US-001 delivered predecessor required; actual provider configuration and compatible verification facts gate affected tests. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 | US-004 | BLOCKED | US-001 and US-003 delivered predecessors required. |

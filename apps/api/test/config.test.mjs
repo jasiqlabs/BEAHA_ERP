@@ -21,3 +21,10 @@ test('approved runtime version gate', () => {
   requireNode24('24.12.0');
   for (const version of ['22.16.0','25.1.0','24.1.0-rc.1']) assert.throws(() => requireNode24(version), ConfigError);
 });
+
+test('non-loopback connections require explicit hostname-verified TLS', () => {
+  const remote = 'postgresql://fixture:synthetic@db.example.test/beaha_test_config';
+  for (const suffix of ['', '?sslmode=disable', '?sslmode=require', '?sslmode=verify-full&sslmode=disable']) assert.throws(() => requireDatabaseUrl(remote + suffix), ConfigError);
+  assert.equal(requireDatabaseUrl(remote + '?sslmode=verify-full'), remote + '?sslmode=verify-full');
+  assert.equal(requireDatabaseUrl(sample + '?sslmode=disable'), sample + '?sslmode=disable');
+});

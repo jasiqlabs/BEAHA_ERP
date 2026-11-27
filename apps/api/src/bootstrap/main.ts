@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { Inject, Injectable, Module } from '@nestjs/common';
-import type { OnApplicationShutdown } from '@nestjs/common';
+import type { INestApplication, OnApplicationShutdown } from '@nestjs/common';
 import { NestFactory, HttpAdapterHost } from '@nestjs/core';
 import type { Knex } from 'knex';
 import { loadApiConfig, requireNode24, ConfigError } from '../platform/config.ts';
@@ -23,8 +23,9 @@ async function main() {
     providers: [{ provide: DATABASE, useValue: db }, DatabaseShutdown],
   })
   class ApplicationModule {}
+  let app: INestApplication | undefined;
   try {
-    const app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
+    app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
     app.getHttpAdapter().getInstance().disable('x-powered-by');
     app.setGlobalPrefix('api/v1');
     app.useGlobalFilters(new SafeHttpErrorFilter(app.get(HttpAdapterHost)));
@@ -32,7 +33,8 @@ async function main() {
     await app.listen(config.port, config.host);
     console.info(JSON.stringify({ category: 'API_STARTED' }));
   } catch (error) {
-    await db.destroy();
+    if (app) await app.close();
+    else await db.destroy();
     throw error;
   }
 }

@@ -3,6 +3,7 @@
 import knex from 'knex';
 import { provisionProtectedAdministrator } from '../modules/identity/provision-admin.ts';
 import { BootstrapInputError } from '../modules/identity/bootstrap-input.ts';
+import { ConfigError, requireDatabaseUrl, requireNode24 } from '../platform/config.ts';
 
 async function readOperatorInput(): Promise<{ name: unknown; mobile: unknown }> {
   if (process.stdin.isTTY) throw new BootstrapInputError('Supply administrator input through a protected pipe.');
@@ -32,11 +33,14 @@ async function readOperatorInput(): Promise<{ name: unknown; mobile: unknown }> 
 }
 
 async function main() {
-  const connection = process.env.BEAHA_OPERATOR_DATABASE_URL;
-  if (!connection) throw new BootstrapInputError('Configure the authorized operator database connection.');
+  requireNode24(process.versions.node);
+  if (process.env.BEAHA_DATABASE_URL || process.env.BEAHA_MIGRATION_DATABASE_URL) throw new ConfigError('Use only the authorized operator database connection.');
+  const connection = requireDatabaseUrl(process.env.BEAHA_OPERATOR_DATABASE_URL);
   const input = await readOperatorInput();
-  const db = knex({ client: 'pg', connection, pool: { min: 0, max: 1 }, acquireConnectionTimeout: 10000 });
+  const db = knex({ client: 'pg', searchPath: ['public'], connection, pool: { min: 0, max: 1 }, acquireConnectionTimeout: 10000 });
   try {
+    const version = await db.raw('SHOW server_version_num');
+    if (!/^17[0-9]{4}$/.test(String(version.rows[0]?.server_version_num))) throw new ConfigError('Use the approved PostgreSQL 17 database.');
     const outcome = await provisionProtectedAdministrator(db, input.name, input.mobile);
     process.stdout.write(outcome === 'INITIALIZED' ? 'Protected administrator initialized.\n' : 'Administrator setup is already complete.\n');
   } finally {
@@ -45,7 +49,7 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  process.stderr.write(error instanceof BootstrapInputError ? error.message + '\n' :
+  process.stderr.write(error instanceof BootstrapInputError || error instanceof ConfigError ? error.message + '\n' :
     'Administrator setup could not be confirmed. Check the authorized database and retry setup safely.\n');
   process.exitCode = 1;
 });

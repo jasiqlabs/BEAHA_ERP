@@ -15,7 +15,7 @@ test('US-001 QA01/02: actual PostgreSQL foundation and protected setup', { skip:
   assert.ok(['localhost','127.0.0.1','[::1]'].includes(target.hostname));
   assert.match(target.pathname, /^\/beaha_test_[a-z0-9_]+$/);
   assert.equal(target.search, '', 'No alternate host/connection options.');
-  const db = knex({ client: 'pg', connection: url, pool: { min: 0, max: 4 }, acquireConnectionTimeout: 5000 });
+  const db = knex({ client: 'pg', searchPath: ['public'], connection: url, pool: { min: 0, max: 4 }, acquireConnectionTimeout: 5000 });
   try {
     const version = await db.raw('SHOW server_version_num');
     assert.match(version.rows[0].server_version_num, /^17[0-9]{4}$/);

@@ -17,8 +17,10 @@ export function requireDatabaseUrl(value: unknown): string {
         [...url.searchParams.keys()].some((key) => !['sslmode'].includes(key))) {
       throw new Error();
     }
-    if (url.searchParams.has('sslmode') &&
-        !['require', 'verify-ca', 'verify-full', 'disable'].includes(url.searchParams.get('sslmode') ?? '')) {
+    const modes = url.searchParams.getAll('sslmode');
+    const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (modes.length > 1 || (modes.length === 1 && !['verify-full', 'disable'].includes(modes[0])) ||
+        (!loopback && modes[0] !== 'verify-full')) {
       throw new Error();
     }
     return value;

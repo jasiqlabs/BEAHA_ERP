@@ -8,7 +8,12 @@ const messages: Record<number, string> = {
   401: 'Sign in to continue.',
   403: 'You do not have permission for this action.',
   404: 'This page or record is unavailable.',
+  405: 'This action is unavailable.',
+  408: 'The request timed out. Try again.',
   409: 'This information has changed. Refresh and try again.',
+  413: 'The request is too large.',
+  415: 'This request format is unsupported.',
+  422: 'Check the entered information and try again.',
   429: 'Too many requests. Wait before trying again.',
   503: 'Service is temporarily unavailable. Please try again later.',
 };
