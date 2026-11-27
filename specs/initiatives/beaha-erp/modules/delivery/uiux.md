@@ -1,42 +1,16 @@
-# BE-12 — Booking & Delivery: UI/UX design specification draft
-Version 0.1 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+# BE-12 — Booking & Delivery: accepted static UI/UX specification
+Version 1.0 | DELEGATED DESIGN ACCEPTED | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING. Owner-delegated expert design review, not independent. Actual application/runtime/accessibility tests NOT_RUN.
 
-## Screen and interaction inventory
-Delivery dashboard with total/pending/completed/scheduled; booking list/search/date/branch filters; create/edit date/type/customer/address/instructions/photo; detail/history; pending→dispatched→delivered; later POS-linked booking.
+## Exact reference and scope
+FR-007/008; dashboard, manual booking list, branch/date search/filter, active type configuration, customer/contact, schedule/address/instructions/private photo, detail, immutable history and actual dispatch/deliver. [Delivery atlas](uiux-assets/delivery-v1.svg), SHA-256 `50d624159baa6ab8670995a2f33555f4b7063eb24fe392f6280903660f661fe9`, Git blob `f4d42f0a342a5b95cd253b0f66b9ed364880fad2`. 21 named states, desktop 1440×900/tablet 768×1024/mobile 390×844 × Light/Dark = 126 actual CairoSVG static rendered panels. Initial adaptation was inspected; missing editable address/instructions controls, sparse stacked dashboard, unclear review edits and missing cancel/confirmation controls corrected with actual grouped layout, selection affordances, type/edit controls, and separate confirmation states. Rerendered all and inspected all nine desktop/tablet/mobile overview sheets. Coordinates x=24/1488/2280; y=36+1072×(2×(ordinal−1)+theme index 0/1). Synthetic fixture only; no live business data, runtime or accessibility PASS.
 
-| Booking | FR-007/008 | BE-12 | Delivery dashboard; booking list; create/edit booking; date/type, customer/address, optional photo/instructions; booking detail/history; pending/dispatched/delivered actions and POS link; Date/branch filters and counts; mobile delivery layout; automatic applicable POS booking |
+## State behavior and approved contextual adaptations
+- D01 metrics: scheduled subset pending; exact branch/date scope; D16 branch/date filters apply to dashboard, status only on list; scheduled tile opens filtered pending future list. D02 name/number search uses actual BE-07 I18 search input pattern, filter button opens D16; bounded list pagination. D03 authorized existing customer lookup via BE-06 C1/C2/C3 or manual contact with no master creation; branch fixed on edit, manual name/mobile/address required. D04 active type/date, optional instructions and private photo; use I20/I21 preview and expiry/error pattern with booking copy and separate current photo grant; optional photo stage only until final save. D05 review all fields/attachments; edit returns to field, cancel safely discards local changes. D06 pending only, edit/dispatch independently granted, details/history reachable via D19/D15. D19 actual full permitted contact and current photo action via I19/I20; never show ungranted image or prior reference. D07 dispatched read-only fields except actual deliver action, D08 delivered immutable; D20/D21 explicit confirm and cancel, pending/unknown shared states, no skip or downgrade. D09/D10 type directory/edit active/inactive, specific duplicate field error from common pattern; no default type invented or historical mutation. D11 adapt specific field errors incl invalid selected identity, inactive/stale type; D12 invalid/expired/foreign stage with safe copy; D13 generic forbidden/unavailable without other branch facts; D14 unknown operation check, same key only after safe outcome; S7 for known rollback, not unknown. D15 actual at most three status events, omit pager shown in shared list pattern; edits recorded in protected audit not fictitious status. D17 actual outstanding delivery blocker in BE-02 context; no extra cancellation. D18 receiving context only after BE-13 actual eligible completion and current source permission; ordinary manual booking has no sale link. No courier/fleet, native or finance prerequisite. Actual 320/360/1024, zoom, keyboard/focus, accessible input, storage and API tests remain required.
 
-## Visual and behavior contract
-Use approved HLD Modern Enterprise Retail direction and BE-01 draft shared shell as direction only, not accepted reference. Desktop 1440×900, tablet 768×1024, phone 390×844 (also verify 360/320, 1024 and zoom). Desktop sidebar and responsive tables/detail/forms; tablet rail and touch, phone drawer/stacked fields and readable list cards; sticky critical action/total where appropriate; no missing action by viewport. Light default, Dark/System, consistent semantic status and paper-light printable docs where contracted. Real keyboard/scanner/camera/print path where applicable; visible focus, meaningful touch targets, accessible form labels and status; no fake logo or synthetic data in production. Role and active location evident; authorized menu only; preserve permitted draft fields on validation, scope switch requires reauthorization, no silent reassignment. Every distinct page/form/dialog/history/status and actual report/PDF variant needs accepted reference or explicitly approved pattern adaptation.
-
-## Primary user journeys and consequential states
-- manual booking and types: Configure delivery type, create/edit valid booking with optional photo; expected result Unique booking and actual pending history. Invalid state: Invalid date/type or unauthorized location/file; provide specific safe explanation, correction and no false commit.
-- delivery state: Dispatch pending then deliver with proper permission; expected result One transition per state, accurate history and counts. Invalid state: Skip dispatch, replay or unauthorized action; provide specific safe explanation, correction and no false commit.
-- dashboard and POS link: Filter counts/list by allowed branch/date; later post eligible POS delivery; expected result Scoped reconciled totals and exactly one linked booking, no fake booking. Invalid state: Unrelated branch or retry same sale; provide specific safe explanation, correction and no false commit.
-Common loading vs empty/no result, validation, forbidden, session expired, conflict/stale, duplicate, unavailable/network, pending/unknown, confirmed result; no raw technical IDs. D08 client-configured delivery types; no courier/fleet integration. Independent manual booking before BE-13.
-
-## Reference acceptance gate
-Static responsive draft atlas authored; actual rendered inspection and reference acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
-
-## Draft visual assets — source inventory (not acceptance)
-- `uiux-assets/responsive-draft.svg` — SHA-256 `4b8a9eb812a5b247bccdae43892aaec3c13177df730c2df227a362afd0b711db`; 7 targets, 21 viewport panels. Desktop 1440×900, tablet 768×1024, phone 390×844; final alert dark example. All data illustrative. No rendered visual evidence or exact QA-reference binding yet.
-
-| Target | Atlas row | Desktop / tablet / phone x offsets | y offset |
-|---|---:|---|---:|
-| Delivery dashboard | 1 | 24 / 1488 / 2280 | 36 |
-| Booking directory | 2 | 24 / 1488 / 2280 | 1108 |
-| Create or edit booking | 3 | 24 / 1488 / 2280 | 2180 |
-| Delivery type settings | 4 | 24 / 1488 / 2280 | 3252 |
-| Booking detail and history | 5 | 24 / 1488 / 2280 | 4324 |
-| Delivery confirmation | 6 | 24 / 1488 / 2280 | 5396 |
-| Invalid status or scope | 7 | 24 / 1488 / 2280 | 6468 |
-
-All required states, roles, accessibility and actual print variants require review before approval. These are layout drafts, not final accepted references.
-
-
-## Responsive reference correction — 27 November 2026
-Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest cb6912cad4122e8e602855a5897eedafd3eb5e2ab735a45560e299b8cdae2136; current draft 4b8a9eb812a5b247bccdae43892aaec3c13177df730c2df227a362afd0b711db. Replaced 7 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 0 repeated mobile sticky primary button(s) to 46px nominal height. Same exact template defect confirmed by rendered BE-02 branch directory before/after. This module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
-
-
-## Approved-contract alignment review — 27 November 2026
-Dashboard displays required total/pending/completed/scheduled counts. Synthetic total 14 includes 4 pending, 2 dispatched, 8 completed; 3 scheduled is a subset of pending, never added again. Actual dispatch state preserved in records. Draft asset digest 4b8a9eb812a5b247bccdae43892aaec3c13177df730c2df227a362afd0b711db. Actual reference source/text reviewed against approved design, not rendered or accepted in this step. All required screen/state variants, responsive review and original QA bindings remain pending.
+## Exact shared references
+- Desktop Web 1440x900: specs/initiatives/beaha-erp/modules/identity/uiux-assets/desktop-v1.svg SHA-256 8c86a1711fbe9b6dfa67f77884fc78d1a870238210460fdd76c659b109202974, S1–S12/L9 contextual common states.
+- Tablet Web 768x1024: specs/initiatives/beaha-erp/modules/identity/uiux-assets/tablet-v1.svg SHA-256 6603f55935dfb33e05f241796e4644ab9bb5a28cfbaf84431d2d429077dedff2, S1–S12/L9 contextual common states.
+- Mobile Web 390x844: specs/initiatives/beaha-erp/modules/identity/uiux-assets/mobile-v1.svg SHA-256 175bc8254bd62f5bb3a9eabdc5621c367c3e90efa17b79f426fdee315f086a8b, S1–S12/L9 contextual common states.
+- specs/initiatives/beaha-erp/modules/inventory/uiux-assets/inventory-v1.svg SHA-256 f2ecf0341163376945fb6a9408db4023e1ce3c80e78f4c6962455010dd742cc0: I18/I19/I20/I21/I25/I28 scoped search/selection/photo and safe error patterns.
+- specs/initiatives/beaha-erp/modules/customers/uiux-assets/customers-v1.svg SHA-256 d7607bf9bb688065bcb7da69efd685827e50c55c4107ae2a98357ddddf96b9ac: C1/C2/C3 minimal customer selection, C5 validation, C14/C19 safe denied/unknown origin.
+All original case/client mappings in module.md. No actual app or independent acceptance.
