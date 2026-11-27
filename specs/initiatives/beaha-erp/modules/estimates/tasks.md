@@ -1,8 +1,8 @@
 # BE-15 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+Version 1.0 | DELEGATED PLANNING ACCEPTED | Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d; NONPRODUCTION_ENGINEERING; source/runtime not run.
+Original IDs preserved; added risk cases; approved definitions, actual execution NOT_RUN.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — create and edit estimate
 Outcome: Saved estimate and accurate PDF, zero stock/payment movement.
 Requirements: FR-030, FR-034/035, applicable BR/NFR.
@@ -15,6 +15,8 @@ US-001-QA05 | Sales staff; estimate with eligible goods | Save estimate | Estima
 US-001-QA06 | Staff; required approved quote tax missing | Save/print | Review required tax setup | No fabricated tax | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Sales actor; serialized SKU has no available physical unit; verified quote price/tax | Save estimate for desired quantity | Estimate saved, no stock reservation or serial selection required | No stock, coupon, wallet or payment write | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Developer; isolated test database and delivered BE-15 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
+US-001-QA09 | Authorized estimate actor; reviewed quote; applicable verified place-of-supply input changes | Attempt save old quote | Review updated quote; valid fields retained | Stale fingerprint rejected; no estimate update or stock/payment/coupon effects | Desktop Web, Tablet Web, Mobile Web
+US-001-QA10 | Estimate actor; forged checkout coupon, wallet, payment or serial reservation input | Quote/save through direct API | Unsupported estimate input | Purpose ESTIMATE rejects checkout-only fields; no owner write or sale capability | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid qty/rate or missing lawful required input specifically tested.
 Dependencies: None.
 
@@ -30,6 +32,7 @@ US-002-QA05 | Staff permitted estimates not billing | Convert | Billing permissi
 US-002-QA06 | Cashier; current rate/stock changed | Convert | Review updated eligibility and total | No stale sale | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Two requests for same estimate | Convert concurrently | One invoice; other already converted | One sale/link | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Open estimate; eligible conversion fails during sale stock write | Confirm conversion | Sale not completed; estimate remains open | No linked invoice, stock, payment or conversion change | Desktop Web, Tablet Web, Mobile Web
+US-002-QA09 | Estimate actor with sale permission; original customer and branch A | Submit conversion replacing customer or branch | Original customer/location required | No sale, source change or stock effect; original estimate stays open | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Price/stock changed, concurrent conversion or replay specifically tested.
 Dependencies: US-001.
 
@@ -43,12 +46,13 @@ US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Viewer; converted estimate | Attempt edit | Converted estimate cannot be edited | Original snapshot immutable | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | A-only viewer; B estimate PDF | Open | Estimate unavailable | Document scope guard | Desktop Web, Tablet Web, Mobile Web
+US-003-QA07 | Authorized estimate printer; saved estimate; catalog price subsequently changes | Preview/download saved revision | Original quote amounts shown | Stored snapshot not repriced; no new sale, payment or numbering | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized branch, converted edit or forged PDF specifically tested.
 Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Delivered prerequisite owner/story evidence pending; all QA NOT_RUN. |
+| US-002 | BLOCKED | Delivered prerequisite owner/story evidence pending; all QA NOT_RUN. |
+| US-003 | BLOCKED | Delivered prerequisite owner/story evidence pending; all QA NOT_RUN. |
