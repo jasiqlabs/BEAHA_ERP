@@ -39,7 +39,7 @@ const seconds=(end:Date,now:Date)=>Math.max(0,Math.ceil((end.getTime()-now.getTi
 const invalidated={state:'invalidated',verifier_digest:null,provider_ref_ciphertext:null,send_claim_token:null,verify_claim_token:null,verify_claim_until:null};
 function pending(){return new ApiFault(409,{code:'VERIFY_PENDING',message:'Verification is still being checked. Check sign-in before trying again.'});}
 function notSignedIn(){return new ApiFault(401,{code:'SIGN_IN_REQUIRED',message:'Sign in to continue.'});}
-function safeSelf(a:Actor,actions:string[]=[]):Self{return {id:a.user.id,name:a.user.display_name,mobileDisplay:a.user.mobile_e164,roleName:a.role.name,canUseOperations:false};}
+function safeSelf(a:Actor,actions:string[]=[]):Self{return {id:a.user.id,name:a.user.display_name,mobileDisplay:a.user.mobile_e164,roleName:a.role.name,canUseOperations:actions.includes('locations.context')};}
 function validToken(token:unknown):token is string{return typeof token==='string'&&/^[A-Za-z0-9_-]{43}$/.test(token);}
 async function dbNow(tx:Tx):Promise<Date>{const r=await tx.raw('SELECT clock_timestamp() AS current_time');const n=r.rows[0]?.current_time;if(!(n instanceof Date))throw unavailable();return n;}
 async function txRetry<T>(db:Knex,fn:(tx:Tx)=>Promise<T>):Promise<T>{
@@ -279,7 +279,7 @@ export class IdentityAuthService {
     const key=this.sessionKey();
     return this.authorize(token,{interactive},async(_tx,a)=>({
       user:safeSelf(a,[...a.actions]),csrfToken:csrfToken(key,token),policyVersion:a.policyVersion,
-      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[])],
+      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('locations.context')?[{label:'Working location',path:'/working-location',allowedActions:['locations.context']}]:[])],
     }));
   }
   async logout(token:unknown,csrf:unknown){

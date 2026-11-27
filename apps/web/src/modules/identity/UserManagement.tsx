@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import type {AuthMe,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
 import {identityApi,permissions as P} from './admin-api.ts';
+import {LocationAssignments} from '../locations/LocationAssignments.tsx';
 import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation} from './AdminShared.tsx';
 import type {Notice} from './AdminShared.tsx';
 
@@ -51,7 +52,7 @@ function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
  <section className="workspace-card admin-form"><ReadField label="Name" value={user.name}/><ReadField label="Mobile number" value={user.mobileDisplay}/><ReadField label="Role" value={user.role.name}/><ReadField label="Status" value={user.active?'Active':'Inactive'}/>{!user.roleActive&&<p className="workspace-note">The assigned role is inactive. Sign-in is unavailable.</p>}</section>
  {user.protected&&<p className="workspace-note">Protected administrator cannot be deactivated or reassigned.</p>}
  {user.allowedActions.includes(P.userHistory)&&<History load={history} onUnauthorized={onUnauthorized}/>}
- </main>{(editable||status)&&<Footer>{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
+ </main>{(editable||status||user.allowedActions.includes('locations.assign_scope'))&&<Footer>{user.allowedActions.includes('locations.assign_scope')&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/locations')}>Location assignments</button>}{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
 }
 function RolePicker({value,onChange,disabled,initial}:{value:string;onChange:(v:string)=>void;disabled:boolean;initial?:RoleOption}){
  const [items,setItems]=useState<RoleOption[]>([]),[search,setSearch]=useState(''),[applied,setApplied]=useState(''),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
@@ -133,6 +134,7 @@ export function UserManagement(props:Props){
  if(props.path===base+'/new')return <UserEditor {...props}/>;
  const rest=props.path.slice(base.length+1).split('/'),id=rest[0];
  if(!/^[0-9a-f-]{36}$/i.test(id))return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate(base)}/></main>;
+ if(rest.length===2&&rest[1]==='locations')return <LocationAssignments {...props} id={id}/>;
  if(rest.length===2&&rest[1]==='edit')return <UserEditor {...props} id={id}/>;
  if(rest.length===2&&(rest[1]==='mobile'||rest[1]==='status'))return <Lifecycle {...props} id={id} mobileChange={rest[1]==='mobile'}/>;
  if(rest.length===1)return <UserDetails {...props} id={id}/>;
