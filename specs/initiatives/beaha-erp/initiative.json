@@ -90,13 +90,205 @@
       "D09"
     ],
     "client_configuration_pending": [
-      "D04 billing/tax samples and lawful settings",
-      "D05 four DO samples, approved calculations, recipients, authorized mailbox"
+      "D04 samples and retail rule received; lawful after-discount tax/rounding treatment, actual legal registration/document settings pending; see client_configuration_response_20261127",
+      "D05 two of four DO samples and common down-payment formula received; Samsung/HDBFS, source email/access/sender/recipients and finance/receipt mapping pending; see client_configuration_response_20261127"
     ],
     "operational_gates": "As §10: real provider/device/hosting/privacy/statutory inputs and release evidence remain pending; no fake defaults.",
     "next_stage_gate": "CLEARED_D10_FOR_DESIGN_ONLY",
     "note": "No independent reviewer or executed QA. User reported questions sent; no response received or inferred. Product default decisions approved, not unknown client financial values or production use.",
-    "d10_disposition": "Exact new main policy and product-specific design-only adoption recorded; full engineering adoption pending. PRD exact bytes and approval unchanged."
+    "d10_disposition": "Exact new main policy and product-specific design-only adoption recorded; full engineering adoption pending. PRD exact bytes and approval unchanged.",
+    "client_configuration_response_20261127": {
+      "date": "2026-11-27",
+      "authority": "Client WhatsApp screenshot supplied by product owner with explicit instruction to assess and update current branch; received client facts, not client UAT, CA validation or new scope approval.",
+      "reviewed_base": "3f1e785acfc7e5d0a7461461eb82ab88879545f3",
+      "branch": "feature/beaha-be02-locations-20261127",
+      "harness_pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+      "review_method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT; inspected supplied PDF page images/text and verified uploaded file SHA-256; compared original BR, approved PRD D04/D05, HLD and current affected module tasks. No external access, actual parser, application or visual runtime tests.",
+      "evidence_privacy": "Original files retained in authorized BEAHA project conversation uploads dated 2026-11-27; digest and filename identify exact bytes. Do not commit customer/lender PII, contact details, bank account data, live DO identifiers, email links, credentials or original PDFs. Use redacted or synthetic fixtures for development and approved reference review.",
+      "sources": [
+        {
+          "file": "Screenshot_2026-11-27-11-08-54-359_com.whatsapp.w4b.jpg",
+          "sha256": "9221c176cd5d7f4c19887a1b9cd0421a9793e17f3aec3744916c23057ea90439",
+          "use": "Verbatim client calculation instructions below"
+        },
+        {
+          "file": "17956913597321544896_invoice_a4.pdf",
+          "sha256": "34dc043c9dec4f33fbced7b9304a3673cbdf2a8efa002d6eed13f7dc091759e9",
+          "pages": 1,
+          "use": "Supplier tax invoice: bill/ship, order and invoice identifiers, article and serial/IMEI, HSN, quantity, gross price, promotion discount, taxable base, tax components, payment and paise total. 16999.00 less 3739.78 = 13259.22, taxable 11236.62 + tax 2022.60. Supplier invoice is not retail rounding policy."
+        },
+        {
+          "file": "RETAIL_INVOICE_2026_27-2296_27-11-2026.pdf",
+          "sha256": "0848cb95ec4c671484920fd370ef4739a8589a83d1d1f85a48756d979d468a4b",
+          "pages": 1,
+          "use": "Retail tax invoice layout: seller registration, customer/ship-to, sales/counter, payment mode and due, line item/code/HSN/qty/rate/discount/tax/amount incl tax; component totals, taxable base, grand total, amount in words, bank/signature. 21700.00 = 18389.83 + 3310.17; CGST 1655.09 + SGST 1655.08; due 5000.00. Zero-price line observed, not permission to bypass minimum-price rules. No nonzero retail discount example."
+        },
+        {
+          "file": "INVOICE_621_27-11-2026.pdf",
+          "sha256": "7a6aab8e307d2079a56fae5e31c4b6db57a58c5f3b53b81cf8e6ef61c8f5a241",
+          "pages": 1,
+          "use": "Bill of Supply layout: separate document title/series, billing/shipping, place of supply, item/code/description/qty/rate/amount, discount/adjustment, words and signatures. Example 3700.00. No legal exemption or registration status inferred."
+        },
+        {
+          "file": "RECEIPT_27-11-2026.pdf",
+          "sha256": "b088418b6b91f6400e354dbd324e673c96452fac3297776b7332a6150f1eed02",
+          "pages": 1,
+          "use": "Receipt layout: party/date/payment type/reference/deposit destination, linked invoice and payment amount, totals and words, signatures. Invoice 21700, receipt allocation 16700, due 5000 from matching retail invoice. Sample incorrectly says Total Paid Amount 0 and Zero Rupees; BEAHA must show actual receipt allocation 16700 and matching words, not copy defect."
+        },
+        {
+          "file": "bajaj finserv sample do.pdf",
+          "sha256": "4f903bf873011674d723727a4639689673993db86f2c757c74d8e993d6333256",
+          "pages": 2,
+          "use": "Printed email DO with lender DO ID, customer/deal/date, product, loan, charges, deductions, customer DP field Y and explicit AA Net Disbursement; p2 also asks for invoice, receipted delivery challan and DP receipt. Displayed product/net loan 13600, lender DP 619, deductions 1983, net disbursement 11617. If invoice total equals shown product price, client formula yields 1983, not lender DP 619."
+        },
+        {
+          "file": "idfc finance sample do.pdf",
+          "sha256": "4c0cac031db6cc607f84b1535ef17f3dbe5ccf9230721c676f362ec2719a7f42",
+          "pages": 4,
+          "use": "Delivery Advice application ID, brand/model/scheme/tenor/serial; p1 product 5900, DBD 105 incl GST, customer DP collected 1, explicit net disbursement 5794; p2 margin 1 but total DP 0. If invoice total equals shown product price, client formula yields 106. p3 lender conditions mention invoice timing/serial and delivery proof; record as sample evidence, no unapproved automated scope."
+        }
+      ],
+      "client_verbatim": {
+        "tax": "Tax Rule: Our retail prices are GST-Inclusive . Discounts are applied after GST, and final bill totals are rounded off to the nearest ₹1.",
+        "finance": "Calculation Rule: Customer Down Payment = [Invoice Total – Net DO Disbursement Amount]"
+      },
+      "D04": {
+        "status": "SAMPLES_AND_RETAIL_RULE_RECEIVED_AFFECTED_LEGAL_POLICY_VALIDATION_PENDING",
+        "received": [
+          "GST purchase and retail invoice, non-GST bill, receipt",
+          "GST-inclusive retail rates; apply discounts after GST-inclusive value; round final retail bill to nearest INR 1"
+        ],
+        "interpretation": "Client rule fixes retail gross pricing/discount sequence and final payable precision. Do not add GST on top of inclusive price. Preserve original approved item/bill discount and allocation ordering, minimum-price check, no mixed class invoice, exact paise calculation and explicit reconciliation of round-off. Do not apply retail rounding to supplier invoice; retain supplier amount. Do not silently choose taxable base/tax treatment on nonzero discounts or exact half-rupee tie, per-component rounding or legal document eligibility; validate with client/CA and exact DLD before affected posting. Keep taxable totals + GST - applicable discounts + signed rounding adjustment reconciled per approved lawful policy; one authoritative quote and persisted transaction-time amounts; receipts reflect real allocations.",
+        "remaining": [
+          "Confirm lawful taxable value/GST treatment for after-GST discounts with representative nonzero retail discount example (not supplier invoice); confirm tie and tax component allocation/rounding under approved lawful policy.",
+          "Verify each actual seller registration, place-of-supply, legal non-GST eligibility, invoice series and authorized bank/receipt configuration; no actual identifiers seeded from samples."
+        ],
+        "acceptance": "No new source-ready status; existing approved design bytes unchanged; reconcile/reapprove affected exact designs/definitions and visual document references when necessary, before affected source."
+      },
+      "D05": {
+        "status": "PARTIAL_CLIENT_FACTS_RECEIVED_BE14_REMAINS_BLOCKED",
+        "received": [
+          "Bajaj printed DO email and IDFC Delivery Advice PDF",
+          "Common business down payment formula: final invoice total minus explicit Net DO Disbursement Amount"
+        ],
+        "formula": "Customer down payment due = final persisted/quoted invoice total (after applicable approved retail rounding) - verified net DO disbursement. Lender-stated DP, gross/net loan, deductions, net disbursement, and actual collected payments remain distinct. Computed amount is due, not a receipt or proof of collection. For negative/mismatched/ambiguous values reject or route to authorized review, no posting until valid allocation. Do not subtract deductions again, infer net from gross, or equate lender printed DP or deduction field with computed DP. No inference about financed amount accounting/settlement, fee allocation or lender receipt before client-approved mapping. Do not enable live finance from PDFs alone.",
+        "vectors": [
+          {
+            "lender": "Bajaj",
+            "illustrative_invoice": 13600,
+            "net_do": 11617,
+            "expected_customer_dp": 1983,
+            "lender_printed_dp": 619,
+            "printed_deductions": 1983
+          },
+          {
+            "lender": "IDFC",
+            "illustrative_invoice": 5900,
+            "net_do": 5794,
+            "expected_customer_dp": 106,
+            "lender_printed_dp": 1,
+            "other_printed_dp_total": 0,
+            "dealer_discount": 105
+          }
+        ],
+        "vector_limitation": "Invoice totals assumed equal sample product prices for arithmetic illustrations only; no corresponding finance sale invoice or actual receipt provided. Numbers are not evidence of a collected payment. Confirm with client treatment of lender fees/subsidy and payer/receipt mapping for differences; do not ask client to repeat formula.",
+        "remaining": [
+          "Samsung Finance and HDBFS representative source DO emails/attachments",
+          "Authorized source mailbox/access; representative original email format/body/attachment structure and verified sender matching per lender (PDF print alone does not prove live retrieval format; Bajaj sample shows a sender but verify before activation)",
+          "Approved invoice submission recipients per lender, exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
+          "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure mailbox/transport tests, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
+        ]
+      },
+      "affected": {
+        "BE-02": {
+          "qa": [
+            "US-001-QA02",
+            "US-001-QA06"
+          ],
+          "next": "Registration examples inform field verification only; no real registration activation or changed source."
+        },
+        "BE-05": {
+          "qa": [
+            "US-002-QA02",
+            "US-002-QA07",
+            "US-002-QA10"
+          ],
+          "next": "Verify shared tax configuration and basis with D04 lawful policy."
+        },
+        "BE-08": {
+          "qa": [
+            "US-002-QA02",
+            "US-002-QA06",
+            "US-002-QA09",
+            "US-003-QA01"
+          ],
+          "next": "Supplier invoice reference, serial and inclusive total in paise; do not round supplier invoice to rupee."
+        },
+        "BE-10": {
+          "qa": [
+            "US-002-QA06",
+            "US-002-QA08",
+            "US-002-QA09"
+          ],
+          "next": "Reconcile discount ordering/allocations/minimum without new engine."
+        },
+        "BE-13": {
+          "qa": [
+            "US-002-QA01",
+            "US-002-QA05",
+            "US-002-QA06",
+            "US-002-QA07",
+            "US-002-QA11",
+            "US-003-QA05",
+            "US-003-QA06",
+            "US-003-QA11"
+          ],
+          "next": "Review exact invoice/receipt layouts, inclusive prices, discount/tax and final round-off, actual allocation/amount in words; ordinary POS independent of BE-14."
+        },
+        "BE-14": {
+          "qa": [
+            "US-001-QA01",
+            "US-001-QA02",
+            "US-001-QA05",
+            "US-001-QA06",
+            "US-001-QA13",
+            "US-001-QA14",
+            "US-002-QA05",
+            "US-002-QA06",
+            "US-002-QA10",
+            "US-003-QA05",
+            "US-003-QA10"
+          ],
+          "next": "Source evidence partially received; resolve remaining facts, redact/approve sample-specific fields and references, review/reapprove draft design and full QA before development."
+        },
+        "BE-15": {
+          "qa": [
+            "US-001-QA01",
+            "US-001-QA06",
+            "US-002-QA01"
+          ],
+          "next": "Revalidate existing pricing facade and estimate-to-sale re-quote; no stock/payment effect."
+        },
+        "BE-16": {
+          "qa": [
+            "US-002-QA10",
+            "US-003-QA05"
+          ],
+          "next": "Revalidate return calculations against stored original invoice/rounding, no recomputation against new rate."
+        },
+        "BE-21": {
+          "qa": [
+            "US-002-QA11",
+            "US-002-QA12",
+            "US-002-QA14",
+            "US-002-QA20",
+            "US-002-QA22"
+          ],
+          "next": "Reconcile receipt/tax/finance totals from actual owner fields; BE14 receiving gate remains."
+        }
+      },
+      "disposition": "This checkpoint records received client configuration facts and limitations only; no source development, no changed approved PRD/HLD/module/DLD/UIUX/immutable tasks or approval hashes; no readiness or dependency gate change. Preserve existing 20 approved design envelopes, BE14 blocked and actual BE01 acceptance/BE02 integration gate. Original QA IDs retained; all affected new checks NOT_RUN. Before affected implementation review exact designs, add/approve case-specific evidence/definitions as needed and run applicable real tests. No main/predecessor write or merge/deploy."
+    }
   },
   "hld_review": {
     "status": "DELEGATED_APPROVED",
@@ -1113,6 +1305,16 @@
             "QA07": "Shared registration scope authorization depends on delivered identity/scope; BLOCKED",
             "QA08": "No imported predecessor source and no route/migration registration; actual prefix boot and architecture gate NOT_RUN"
           }
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-001-QA02",
+            "US-001-QA06"
+          ],
+          "next": "Registration examples inform field verification only; no real registration activation or changed source.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -1339,6 +1541,17 @@
           "execution": "NOT_STARTED",
           "qa_case_client_bindings": 90,
           "reference_lines": 180
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-002-QA02",
+            "US-002-QA07",
+            "US-002-QA10"
+          ],
+          "next": "Verify shared tax configuration and basis with D04 lawful policy.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -1585,6 +1798,18 @@
           "blob": "a4cc324e1e68d2f7c69b848d46e4367c3b2346d4",
           "states": 27,
           "panels": 162
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-002-QA02",
+            "US-002-QA06",
+            "US-002-QA09",
+            "US-003-QA01"
+          ],
+          "next": "Supplier invoice reference, serial and inclusive total in paise; do not round supplier invoice to rupee.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -1757,6 +1982,17 @@
           "blob": "df334e22bc2091a771c56d3827a10c2e3c9a1688",
           "states": 19,
           "panels": 114
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-002-QA06",
+            "US-002-QA08",
+            "US-002-QA09"
+          ],
+          "next": "Reconcile discount ordering/allocations/minimum without new engine.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -2007,6 +2243,22 @@
           "blob": "cddcca63a4c81698b06ffe90ad6bee94713d5237",
           "states": 37,
           "panels": 222
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-002-QA01",
+            "US-002-QA05",
+            "US-002-QA06",
+            "US-002-QA07",
+            "US-002-QA11",
+            "US-003-QA05",
+            "US-003-QA06",
+            "US-003-QA11"
+          ],
+          "next": "Review exact invoice/receipt layouts, inclusive prices, discount/tax and final round-off, actual allocation/amount in words; ordinary POS independent of BE-14.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -2074,7 +2326,40 @@
             "transport confirmation"
           ],
           "source_runtime": "NOT_RUN",
-          "continue": "BE-15"
+          "continue": "BE-15",
+          "latest_client_response": {
+            "status": "PARTIAL_CLIENT_FACTS_RECEIVED_BE14_REMAINS_BLOCKED",
+            "source": "prd_review.client_configuration_response_20261127",
+            "received": [
+              "Bajaj printed DO email and IDFC Delivery Advice PDF",
+              "Common business down payment formula: final invoice total minus explicit Net DO Disbursement Amount"
+            ],
+            "remaining": [
+              "Samsung Finance and HDBFS representative source DO emails/attachments",
+              "Authorized source mailbox/access; representative original email format/body/attachment structure and verified sender matching per lender (PDF print alone does not prove live retrieval format; Bajaj sample shows a sender but verify before activation)",
+              "Approved invoice submission recipients per lender, exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
+              "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure mailbox/transport tests, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
+            ]
+          }
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-001-QA01",
+            "US-001-QA02",
+            "US-001-QA05",
+            "US-001-QA06",
+            "US-001-QA13",
+            "US-001-QA14",
+            "US-002-QA05",
+            "US-002-QA06",
+            "US-002-QA10",
+            "US-003-QA05",
+            "US-003-QA10"
+          ],
+          "next": "Source evidence partially received; resolve remaining facts, redact/approve sample-specific fields and references, review/reapprove draft design and full QA before development.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -2160,6 +2445,17 @@
           "blob": "5f9dd774523d973941b7a71f7da5bebeb50b93a3",
           "states": 10,
           "panels": 60
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-001-QA01",
+            "US-001-QA06",
+            "US-002-QA01"
+          ],
+          "next": "Revalidate existing pricing facade and estimate-to-sale re-quote; no stock/payment effect.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -2245,6 +2541,16 @@
           "blob": "d56861a8b5ff05066204a4eb3929ef1a6a760eef",
           "states": 12,
           "panels": 72
+        },
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-002-QA10",
+            "US-003-QA05"
+          ],
+          "next": "Revalidate return calculations against stored original invoice/rounding, no recomputation against new rate.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
         }
       },
       {
@@ -2688,7 +2994,20 @@
             "Q28"
           ]
         },
-        "finance_receiving_gate": "BE-14 verified owner/fields/rules and actual reference re-review before finance report data-state approval, source and runtime QA. Q28 not accepted sample-specific reference."
+        "finance_receiving_gate": "BE-14 verified owner/fields/rules and actual reference re-review before finance report data-state approval, source and runtime QA. Q28 not accepted sample-specific reference.",
+        "client_configuration_response_20261127": {
+          "source": "prd_review.client_configuration_response_20261127",
+          "qa": [
+            "US-002-QA11",
+            "US-002-QA12",
+            "US-002-QA14",
+            "US-002-QA20",
+            "US-002-QA22"
+          ],
+          "next": "Reconcile receipt/tax/finance totals from actual owner fields; BE14 receiving gate remains.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED"
+        }
       }
     ],
     "note": "20 DLD, 20 UIUX and Planning envelopes approved; BE-14 fact-blocked. BE-21 finance receiving re-review retained; BE-01 US-001 is first dependency-ready approved story. Actual development not started.",
@@ -2963,7 +3282,8 @@
       "finance_do": {
         "disposition": "SYNTHETIC_FIXTURE_PLANNING_ONLY; client fact-dependent design approval still pending",
         "assumptions": "Four lenders use authorized email lookup by configured sender and DO number; synthetic test fixture supplies explicit verified-field-shaped values for down payment, financed amount and net disbursement separately. No guessed real lender parsing, formulas, deductions or real posting. Ordinary POS remains independent.",
-        "before_production": "Obtain actual per-lender samples or workflow references, approved field/calculation/receipt mapping, verify mailbox/sender/recipient/transport, review exact DLD/UIUX/task definitions, run isolated actual tests and verify receiving reports. No test fixture activation for real users; no fake approval."
+        "before_production": "Obtain actual per-lender samples or workflow references, approved field/calculation/receipt mapping, verify mailbox/sender/recipient/transport, review exact DLD/UIUX/task definitions, run isolated actual tests and verify receiving reports. No test fixture activation for real users; no fake approval.",
+        "latest_client_response": "Two real sample PDFs and common DP rule now received; previous synthetic-only disposition historical; fact-dependent approval still blocked. See prd_review.client_configuration_response_20261127."
       },
       "visual_execution": "Harness COMPONENT_LOCAL using actual React source, exact accepted reference, Chromium in-memory Playwright if loopback unavailable, desktop/tablet/mobile and both themes as applicable; record commands, screenshots/digests, assertions and limitations. Full stack and real DB/provider verification separate.",
       "release": "No production source merge or deploy; independent final verification and human UAT remain required.",
