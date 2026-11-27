@@ -525,8 +525,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-02",
     "story": "US-001",
-    "status": "IN_PROGRESS_DEPENDENCY_BLOCKED_AFTER_MAIN_SYNC",
-    "note": "Main source synchronized. Before DB/API/UI integration, resolve predecessor post-lock authorization timing, PG17/18 compatibility/approval and remote QA isolation; record applicable actual acceptance. No further dependency-independent US-001 input gap identified."
+    "status": "IN_PROGRESS_FOUNDATION_SOURCE_REPAIRED_DEPENDENCY_BLOCKED",
+    "note": "Owner directed F01–F03 repairs in current successor only and initial developer build/unit/fix handoff, live integration later. Repairs committed at f1108f5cdc24b38daa3cb6412ca9ad59ae64481b; 6 hash-matched unit tests passed, full current build/unit and live acceptance not run. See identity and locations task progress; pinned central cross-module gate remains until compatible scoped adoption or actual acceptance."
   },
   "be01_planning": {
     "module": "BE-01",
