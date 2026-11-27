@@ -23,6 +23,8 @@ import { AttendanceSetupController } from '../modules/attendance/attendance-setu
 import { AttendanceMarkService } from '../modules/attendance/attendance-mark-service.ts';
 import { AttendanceMarkController } from '../modules/attendance/attendance-mark.controller.ts';
 import { AttendanceStageCleanup } from '../modules/attendance/attendance-stage-cleanup.ts';
+import { AttendanceHistoryService } from '../modules/attendance/attendance-history-service.ts';
+import { AttendanceHistoryController } from '../modules/attendance/attendance-history.controller.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -35,8 +37,8 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController, EmployeeController, AttendanceSetupController, AttendanceMarkController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, {provide:AttendanceSetupService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceSetupService(auth,process.env)}, {provide:AttendanceMarkService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceMarkService(auth,process.env)}, {provide:AttendanceStageCleanup,inject:[AttendanceMarkService],useFactory:(mark:AttendanceMarkService)=>new AttendanceStageCleanup(db,mark.images)}, DatabaseShutdown],
+    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController, EmployeeController, AttendanceSetupController, AttendanceMarkController, AttendanceHistoryController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, {provide:AttendanceSetupService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceSetupService(auth,process.env)}, {provide:AttendanceMarkService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceMarkService(auth,process.env)}, {provide:AttendanceStageCleanup,inject:[AttendanceMarkService],useFactory:(mark:AttendanceMarkService)=>new AttendanceStageCleanup(db,mark.images)}, {provide:AttendanceHistoryService,inject:[IdentityAuthService,AttendanceMarkService],useFactory:(auth:IdentityAuthService,mark:AttendanceMarkService)=>new AttendanceHistoryService(auth,process.env,mark.images)}, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;
