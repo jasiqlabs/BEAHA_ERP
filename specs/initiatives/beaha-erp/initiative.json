@@ -586,7 +586,7 @@
     "module": "BE-02",
     "story": "US-003",
     "status": "IN_PROGRESS_BE01_BE02_CASE_SOURCE_REVIEWED_UNIT_VERIFICATION_PENDING",
-    "note": "Owner mandatory per-story source review retroactive BE-01 and future all modules. BE-01 7 stories / 61 individual QA dispositions and repairs F15–F19, current 8 selected unit PASS; BE-02 3 stories / 28 dispositions, prior 23 selected unit PASS. Combined full Node24 build/backend/Web tests and actual service tests pending. Runtime and independent QA retained; no next module/merge."
+    "note": "Owner mandatory per-story source review retroactive BE-01 and future all modules. BE-01 7 stories / 61 original QA dispositions (59 source path verified; 2 not verifiable here), F15–F20 and earlier F01–F03. Current selected combined Web 17/17 PASS (6 identity, 11 locations), readiness 4/4 earlier unchanged; no duplicate counts. BE-02 3 stories / 28 dispositions. Combined full Node24 build/backend/Web unit and actual service tests pending. Runtime and independent QA retained; no next module/merge."
   },
   "be01_planning": {
     "module": "BE-01",
