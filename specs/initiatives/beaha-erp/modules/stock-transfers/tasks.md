@@ -1,8 +1,7 @@
-# BE-09 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+# BE-09 — Stock Transfer (STN): approved story definitions
+Version 1.0 | PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; delegated design review, not independent execution. Original QA IDs retained. All actual tests NOT_RUN.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — create and dispatch
 Outcome: One dispatch, source reduced, units only in transit.
 Requirements: FR-017, FR-034/035, applicable BR/NFR.
@@ -17,7 +16,10 @@ US-001-QA07 | Actor has destination receive but lacks source dispatch | Dispatch
 US-001-QA08 | Root; actual STN dispatched between W1 and A | Try deactivating source and destination separately | Resolve outstanding transfer first | Registered BE-09 checker blocks BE-02 status change for both endpoints | Desktop Web, Tablet Web, Mobile Web
 Receiving acceptance (original ID, not new QA): locations/US-003-QA06 | Root; BE-09 in-transit obligation delivered | Deactivate location | Resolve outstanding transfer first | No status mutation | Desktop Web, Tablet Web, Mobile Web | Owner stock-transfers/US-001; Actual unresolved STN checker registered by BE-09; BE-02 tests the owner-check interface without future schema.
 US-001-QA09 | Developer; isolated test database and delivered BE-09 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
-Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Same source/destination, W→W, missing source permission or stale quantity specifically tested.
+US-001-QA10 | Creator has source grant but destination grant revoked after form open | Attempt create or edit draft with previously permitted destination, and replay prior create key | Safe permission error; source/destination fixed on edit | No unauthorized draft mutation or replay disclosure; both endpoint grants rechecked | Desktop Web, Tablet Web, Mobile Web
+US-001-QA11 | Mixed draft includes duplicate selected unit or stale available quantity | Attempt dispatch after another authorized movement changes source availability | Review current eligible stock; no dispatch confirmed | All source and unit changes roll back; STN remains DRAFT; physical set unique across all lines | Desktop Web, Tablet Web, Mobile Web
+US-001-QA12 | Authorized source actor; DRAFT and stable operation key | Dispatch; retry same key with changed version or payload and inspect outcome | Original outcome or safe conflict; no second dispatch | Immutable original digest/result and current state separated; no second source deduction | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/browser/scanner/visual tests and independent source closure later, NOT_RUN. Same source/destination, W→W, missing source permission or stale quantity specifically tested.
 Dependencies: None.
 
 ### US-002 — receive exact transfer
@@ -33,7 +35,10 @@ US-002-QA06 | Destination actor; expected 10, received 9 | Confirm | Receive ful
 US-002-QA07 | Destination actor; unexpected serial | Confirm all lines | Scan expected serials | Whole receipt blocked | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Actual dispatched STN; destination-only receiver has no source stock permission | Receive exact full unit set; attempt general source stock query | Receipt permitted; unrelated source stock denied | One destination addition; no implicit source grant | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Actual nonserialized STN for 5 base units; dispatch then exact receive | Confirm and retry receipt | One completed STN, no second addition | Source −5, transit 5 then 0, destination +5 once | Desktop Web, Tablet Web, Mobile Web
-Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Wrong/missing/extra serial or partial qty, forged destination specifically tested.
+US-002-QA10 | Actual dispatched STN; SKU retired after dispatch, matching immutable original unit and conversion snapshot | Destination actor receives full matching transfer | Receipt succeeds without editing original SKU or quantities | Valid original lineage reaches destination once; no retired-item new dispatch or catalog mutation | Desktop Web, Tablet Web, Mobile Web
+US-002-QA11 | Mixed transfer with aggregate and serialized lines; aggregate matches but one serialized unit is missing | Confirm receipt then correct missing unit and confirm exact set | First whole receipt blocked; second full receipt confirmed | No partial destination addition, line or history changes on first attempt; exact all-line atomic commit on second | Desktop Web, Tablet Web, Mobile Web
+US-002-QA12 | Authorized destination actor; committed or pending receipt key | Retry same logical request with altered scan set or quantity, and inspect status | Conflict or known original outcome; no false confirmed state | Digest prevents changed-payload replay, current authorized projection only, no duplicate receipt | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/browser/scanner/visual tests and independent source closure later, NOT_RUN. Wrong/missing/extra serial or partial qty, forged destination specifically tested.
 Dependencies: US-001.
 
 ### US-003 — transfer history and race
@@ -47,15 +52,17 @@ US-003-QA04 | Authorized actor; pending or lost response / concurrent version ch
 US-003-QA05 | Two destination staff same STN | Confirm simultaneously | One receipt; other already received | One destination addition | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Actor unrelated to source/destination | Open transfer URL | Transfer unavailable | No scope leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Root; in-transit STN exists | Deactivate either location | Resolve transfer first | Delivered obligation checker rejects | Desktop Web, Tablet Web, Mobile Web
-Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Two simultaneous receipt attempts or unrelated branch specifically tested.
+US-003-QA08 | Authorized source-only participant, destination-only participant, unrelated actor | Filter by authorized and forged locations, query counts/history; reload after receipt | Only permitted transfer records; no unrelated stock or foreign scope inferred | Scope enforced before pagination/counts, history immutable and actor/location references correct | Desktop Web, Tablet Web, Mobile Web
+US-003-QA09 | Root; actual in-transit STN, then exact receipt completed | Race location deactivation and receipt; retry deactivation after resolved obligation | Block while unresolved; allowed after all obligations and normal location checks pass | Location locks serialize checks with posting; no unresolved in-transit orphan or false blanket permission | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/browser/scanner/visual tests and independent source closure later, NOT_RUN. Two simultaneous receipt attempts or unrelated branch specifically tested.
 Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-002 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-003 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 
 ### Receiving-owner integration disposition
 - locations/US-003-QA06 assigned to US-001; NOT_RUN. Preserve source ID and evidence link; no extra original case count.
