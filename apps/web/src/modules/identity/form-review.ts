@@ -14,3 +14,12 @@ export function accessUnavailable(error:{code?:string;status?:number}|null):bool
 export function uncertainOtpRequest(status:number|undefined):boolean {
   return status===undefined||status===0||status>=500;
 }
+
+/** Assignment options originate only from an authorized lookup, never from the current account's role. */
+export function eligibleRoleChoices<T extends {id:string}>(items:readonly T[],selected:T|undefined,value:string):T[]{
+  return selected?.id===value&&!items.some(x=>x.id===selected.id)?[selected,...items]:[...items];
+}
+/** An empty choice means leave the current role unchanged, including after a stale-record refresh. */
+export function replacementRole(draft:string,current:string):string|undefined{
+  return draft&&draft!==current?draft:undefined;
+}
