@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Register reviewed US002 backend contracts/readiness/actions only after service checks, then build actual Web P17–P23 and trace all ten QA; US003 not started.",
+      "next": "Execute readiness/registry verification and feasible service checks; build Web P17–P23; review, render and trace original QA01–10 before US003.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -721,6 +721,10 @@
           "status": "AUTHORED_SELF_REVIEWED_NOT_REGISTERED",
           "base": "73bb647a7546faadf01779100d6b81b1696a1e6c",
           "review": "Fixed typed tax draft row key fields; separate field authorization and master view for central rate read, stable primary action from changed fields and recheck all immutable audit fields on replay; family/SKU/rate lock order and immutable tax draft class lock. Explicit current location argument in internal pricing snapshot requires BE02 resolveScope; SELL branch only, PURCHASE may use authorized active location; future posting purpose action must be verified by receiving owner. Empty strategy gate returns CONFIG_REQUIRED; no actual service compile/integration or independent review."
+        },
+        "registration": {
+          "status": "SOURCE_REGISTERED_NOT_RUNTIME_VERIFIED",
+          "scope": "024 seven org actions, no ordinary grants; cost, minimum, write sensitive; central rate/tax routes, replay routing, generated OpenAPI/TS DTOs, restricted readiness. No tax activation. Web menu not yet registered. Two readiness decision tests authored not run."
         }
       }
     }
