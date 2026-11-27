@@ -7,7 +7,7 @@ import type { AuthApi } from './auth-api.ts';
 import './auth.css';
 import {uncertainOtpRequest} from './form-review.ts';
 
-type Phase='mobile'|'code'|'check'|'requestUnknown';
+type Phase='mobile'|'code'|'check'|'requestUnknown'|'unavailable'|'rateLimit';
 type Notice={message:string;field?:string;retry?:number};
 type Deadline={resendAt:number;expiresAt:number};
 function localMobile(value:string):string{
@@ -39,6 +39,14 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
   },[deadline,waitUntil]);
   useEffect(()=>{heading.current?.focus();},[phase]);
   function setFailure(e:unknown){const n=notice(e);setError(n);if(n.retry){setWaitUntil(Date.now()+n.retry*1000);setNow(Date.now());}}
+  function sendFailure(e:unknown,initial:boolean){
+    setFailure(e);
+    if(uncertainOtpRequest(e instanceof RequestFault?e.status:undefined)){
+      // Even a known unavailable envelope may follow an unconfirmed send; retain the safety wait.
+      setPhase(e instanceof RequestFault&&e.status===503&&e.details.code==='SIGN_IN_UNAVAILABLE'?'unavailable':'requestUnknown');
+      setWaitUntil(old=>Math.max(old,Date.now()+60000));setNow(Date.now());
+    }else if(initial&&e instanceof RequestFault&&e.status===429&&e.details.code==='WAIT')setPhase('rateLimit');
+  }
   function acceptFlow(next:OtpFlow){
     const t=Date.now();setFlow(next);setDeadline({resendAt:t+next.resendAfterSeconds*1000,expiresAt:t+next.expiresInSeconds*1000});
     setNow(t);setCode('');setError(null);setPhase('code');
@@ -56,14 +64,14 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
     setMobile(m);
     await run(async()=>{
       try{acceptFlow(await api.request('+91'+m));}
-      catch(e){setFailure(e);if(uncertainOtpRequest(e instanceof RequestFault?e.status:undefined)){setPhase('requestUnknown');setWaitUntil(old=>Math.max(old,Date.now()+60000));setNow(Date.now());}}
+      catch(e){sendFailure(e,true);}
     });
   }
   async function resend(){
     if(!flow||resendLeft||waitLeft||busy.current)return;
     await run(async()=>{
       try{acceptFlow(await api.resend(flow.flowRef));}
-      catch(e){setFailure(e);if(uncertainOtpRequest(e instanceof RequestFault?e.status:undefined)){setPhase('requestUnknown');setWaitUntil(old=>Math.max(old,Date.now()+60000));setNow(Date.now());}}
+      catch(e){sendFailure(e,false);}
     });
   }
   async function verify(e:FormEvent){
@@ -87,8 +95,8 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
       catch(e){setFailure(e);if(e instanceof RequestFault&&e.status===401){const next=deadline?.resendAt??Date.now();changeNumber();setError({message:'Sign-in was not confirmed. Request a fresh code when available.'});setWaitUntil(next);setNow(Date.now());}}
     });
   }
-  const title=phase==='mobile'?'Sign in':phase==='code'||phase==='check'?'Verify code':'Code request not confirmed';
-  const subtitle=phase==='mobile'?'Use your registered mobile number.':phase==='code'?flow?.message:phase==='check'?'Do not submit another verification while this is pending.':'Do not assume the message was delivered.';
+  const title=phase==='mobile'?'Sign in':phase==='code'||phase==='check'?'Verify code':phase==='unavailable'?'Sign in unavailable':phase==='rateLimit'?'Request limit reached':'Code request not confirmed';
+  const subtitle=phase==='mobile'?'Use your registered mobile number.':phase==='code'?flow?.message:phase==='check'?'Do not submit another verification while this is pending.':phase==='unavailable'?'Your sign-in could not be completed.':phase==='rateLimit'?'Your account details remain private.':'Do not assume the message was delivered.';
   return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div>
     <h1 tabIndex={-1} ref={heading}>{title}</h1><p className="auth-subtitle">{subtitle}</p>
     {phase==='mobile'&&<form onSubmit={request} noValidate>
@@ -107,6 +115,8 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
       <button className="primary-button" type="submit" disabled={pending||waitLeft>0||!expiresLeft}>{pending?'Verifying…':'Verify'}</button>
     </form>}
     {phase==='check'&&<><div className="auth-card status-card"><p role="status">Verification is unconfirmed. Wait before checking your session.</p>{error&&<p role="alert">{error.message}</p>}</div><button className="primary-button" disabled={pending} onClick={check}>{pending?'Checking…':'Check sign-in'}</button></>}
+    {phase==='unavailable'&&<><div className="auth-card status-card">{error&&<p role="alert">{error.message}</p>}<p>Do not assume the message was delivered.</p>{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div><button className="primary-button" disabled={pending} onClick={changeNumber}>Try again</button></>}
+    {phase==='rateLimit'&&<><div className="auth-card status-card">{error&&<p role="alert">{error.message}</p>}{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div><button className="primary-button" disabled={pending} onClick={changeNumber}>Return to sign in</button></>}
     {phase==='requestUnknown'&&<><div className="auth-card status-card"><p role="status">Wait before requesting a new code. Never submit an old code.</p>{error&&<p role="alert">{error.message}</p>}</div><button className="primary-button" disabled={pending} onClick={changeNumber}>Return to sign in</button></>}
   </main>;
 }
