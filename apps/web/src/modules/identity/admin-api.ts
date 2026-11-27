@@ -11,9 +11,9 @@ export function string(v:unknown):string{if(typeof v!=='string')return bad();ret
 export function boolean(v:unknown):boolean{if(typeof v!=='boolean')return bad();return v;}
 export function number(v:unknown):number{if(typeof v!=='number'||!Number.isSafeInteger(v)||v<0)return bad();return v;}
 export function array<T>(v:unknown,parse:(x:unknown)=>T):T[]{if(!Array.isArray(v))return bad();return v.map(parse);}
-export function roleOption(v:unknown):RoleOption{const x=record(v);return {id:string(x.id),name:string(x.name)};}
+export function roleOption(v:unknown):RoleOption{const x=record(v);return {id:string(x.id),name:string(x.name),...(Object.hasOwn(x,'employeePortal')?{employeePortal:boolean(x.employeePortal)}:{})};}
 export function userSummary(v:unknown):UserSummary{const x=record(v);return {id:string(x.id),name:string(x.name),mobileDisplay:string(x.mobileDisplay),role:roleOption(x.role),active:boolean(x.active),version:string(x.version),protected:boolean(x.protected)};}
-export function userDetail(v:unknown):UserDetail{const x=record(v);return {...userSummary(x),roleActive:boolean(x.roleActive),allowedActions:array(x.allowedActions,string),createdAt:string(x.createdAt),updatedAt:string(x.updatedAt)};}
+export function userDetail(v:unknown):UserDetail{const x=record(v);return {...userSummary(x),roleActive:boolean(x.roleActive),allowedActions:array(x.allowedActions,string),createdAt:string(x.createdAt),updatedAt:string(x.updatedAt),...(Object.hasOwn(x,'employeePortal')?{employeePortal:boolean(x.employeePortal)}:{})};}
 export function auditSummary(v:unknown):AuditSummary{const x=record(v);return {at:string(x.at),actorDisplay:string(x.actorDisplay),actionLabel:string(x.actionLabel),summary:string(x.summary)};}
 export function page<T>(v:unknown,parse:(x:unknown)=>T):{items:T[];nextCursor:string|null}{const x=record(v);return {items:array(x.items,parse),nextCursor:x.nextCursor===null?null:string(x.nextCursor)};}
 export function params(q:Record<string,string|number|boolean|undefined|null>){const out=new URLSearchParams();for(const [k,v] of Object.entries(q))if(v!==undefined&&v!==null&&v!=='')out.set(k,String(v));return out.size?'?'+out.toString():'';}
