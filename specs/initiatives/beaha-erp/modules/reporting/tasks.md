@@ -1,8 +1,8 @@
 # BE-21 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+Version 1.0 | DELEGATED PLANNING ACCEPTED | Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d; NONPRODUCTION_ENGINEERING. Same-agent design review, not independent. Actual tests NOT_RUN.
+Original QA preserved plus four risk cases; execution NOT_RUN.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — report access and filters
 Outcome: Only allowed reports/rows/totals, counts match source predicate.
 Requirements: FR-006, FR-031, FR-034/035, applicable BR/NFR.
@@ -17,6 +17,7 @@ US-001-QA07 | Authorized viewer; valid date/location with no data | Run report |
 US-001-QA08 | Authorized viewer; report owner query fails | Run report | Report unavailable; retry safely | Not reported as zero | Desktop Web, Tablet Web, Mobile Web
 US-001-QA09 | A+B non-root; W2 unassigned; actual report data in A, B and W2 | Select all authorized reporting locations, then try forged W2 | Report includes A+B only; no W2 choice or data | Same scope predicate for rows/counts/totals; all-scope never posting authority | Desktop Web, Tablet Web, Mobile Web
 US-001-QA10 | Developer; isolated test database and delivered BE-21 prefix only | Boot all delivered owners and the report registry; check public read projection versus forbidden private foreign import/write | No user UI assertion; architectural verification | No undeclared schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
+US-001-QA11 | Query starts under A; authorization changes before response; old filter cursor | Return query and reuse cursor under changed scope/filter | Access changed; restart permitted report | Discard old result; reject cursor; no leakage | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged branch, unauthorized report/field, invalid filter specifically tested.
 Dependencies: None.
 
@@ -46,6 +47,8 @@ US-002-QA19 | W1-only operator; W1/W2 and branch stock fixtures | Run warehouse-
 US-002-QA20 | Tax viewer; verified lawful non-GST invoice and unconfigured draft exist | Run non-GST report | Only actual lawful posted non-GST transaction | Missing tax config is not non-GST; no draft amount | Desktop Web, Tablet Web, Mobile Web
 US-002-QA21 | Sale has two SKU lines and two payment allocations; filter one SKU | Run sales report | Matching line subtotal and unique invoice count; no inflated payment totals | Header/receipt joins do not multiply amounts; no unsupported payment attribution | Desktop Web, Tablet Web, Mobile Web
 US-002-QA22 | Delivered BE-14 owner; no verified lender configuration or active integration | Open permitted finance report | Unavailable, not zero transactions | No fabricated finance totals or inferred disbursement | Desktop Web, Tablet Web, Mobile Web
+US-002-QA23 | Current stock report; forged historical date filter | Submit unsupported date | Current stock does not support that date | No fake reconstruction or ignored filter | Desktop Web, Tablet Web, Mobile Web
+US-002-QA24 | Both transfer endpoints authorized; incompatible SKU/base units and retained unavailable stock | Run inventory and transfer reports | Unique transfer; compatible quantities separate | No duplicate transit, incompatible sum or removed stock counted | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate transit, estimate counted as sale, unauthorized cost specifically tested.
 Dependencies: US-001.
 
@@ -65,12 +68,13 @@ US-003-QA09 | Service manager; complaint fixture | Run complaint report | Pendin
 US-003-QA10 | HR viewer; scheduled and unconfigured roster | Run attendance report | Actual marked/eligible absence; unknown schedule | No fabricated absences or private photos | Desktop Web, Tablet Web, Mobile Web
 US-003-QA11 | Manager; mixed report and POS load | Run bounded report during billing | Truthful pending/timeout or results | Measured p95 and no POS starvation | Desktop Web, Tablet Web, Mobile Web
 US-003-QA12 | Viewer; drill-down link outside scope | Open source detail | Record unavailable | Reauthorize at owner endpoint | Desktop Web, Tablet Web, Mobile Web
+US-003-QA13 | Finance unverified; separate actual delivered verified empty fixture after BE-14 | Open report; later test genuine configured empty | Unavailable before verification; empty only on actual query | No fake zero; BE-14 receiving re-review required | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Empty vs timeout, denied drilldown, mixed load specifically tested.
 Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
