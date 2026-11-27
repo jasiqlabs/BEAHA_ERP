@@ -1,8 +1,8 @@
-# BE-05 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+# BE-05 — Approved planning stories and QA
+Version 1.0 | DELEGATED PLANNING ACCEPTED | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; approved PRD/HLD unchanged. Owner-delegated same-agent specialist planning review, not independent source QA. Actual delivered earlier-owner prerequisite contracts and runtime tests required. No source or deployment.
+All original and three current-checkpoint additional story/QA IDs retained; exact static reference bindings accepted; all tests NOT_RUN.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — master and product setup
 Outcome: Unique authoritative master and eligible product visible.
 Requirements: FR-012, FR-015, FR-022, FR-034/035, applicable BR/NFR.
@@ -36,7 +36,7 @@ US-002-QA06 | Cashier view rates only | Request cost/edit API | Restricted acces
 US-002-QA07 | Tax admin; required approved legal data missing | Enable classification | Tax setup incomplete | No fake rate/exemption | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Admin; product created without selling/minimum rate | Open catalog and request sale pricing | Price not configured; cannot bill this item | No fake zero price or active pricing rule | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Actor may edit selling price but lacks purchase-cost permission | Submit cost field with rate patch | Cost change denied | No unauthorized field change | Desktop Web, Tablet Web, Mobile Web
-Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized price/cost or inconsistent minimum; missing tax facts specifically tested.
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized price/cost or inconsistent minimum; missing tax facts specifically required at execution; NOT_RUN.
 Dependencies: US-001.
 
 ### US-003 — catalog and minimal lookup
@@ -50,7 +50,7 @@ US-003-QA04 | Catalog viewer; search pending while authorized branch context cha
 US-003-QA05 | BE-07 not delivered | View branch availability | Availability not yet available | No fabricated zero | Desktop Web, Tablet Web, Mobile Web
 US-003-QA06 | Cashier; rate changed after quote | Submit old cart in BE-13 | Price changed; review | Current rate validation | Desktop Web, Tablet Web, Mobile Web
 Draft disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
-Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt cost disclosure or future inventory lookup specifically tested.
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt cost disclosure or future inventory lookup specifically required at execution; NOT_RUN.
 Dependencies: US-002.
 
 ## Execution progress
