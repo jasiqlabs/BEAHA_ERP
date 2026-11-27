@@ -3941,7 +3941,7 @@
     "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
     "scope": "BE01–03 delivered authenticated workspace, directory/table/card patterns, forms, permission panels, location selector, profile, existing feedback. No backend, contracts, schema, dependency, provider, business or permission changes. Existing approved original cases remain normative.",
     "reference": "Owner supplied 14 current screen screenshots and approved preceding conversation premium design patterns, with data from actual delivered projections only; future modules hidden.",
-    "status": "IMPLEMENTED_SHARED_COMPONENT_CHECKS_PASSED_PAGE_REGRESSION_PENDING",
+    "status": "SHARED_COMPONENT_REGRESSION_PASSED_FULL_PAGE_AND_INTEGRATION_PENDING",
     "review": "Same-agent scoped Handoff/Frontend expert review; independent clearance pending.",
     "source_revision": "ff3ebd9c1d05ccdd4dff12cb414bc3bf5fb49981",
     "findings_fixed": [
@@ -3967,6 +3967,35 @@
         "results": "75c42122857730076f1cd378e09e0ba09c062168c25236d97e7bd13542e57d55",
         "desktop": "c2e0490371f99413e13ec0bbeb55cf21fa0d9b6c6c9ecb1ccfd435f8434d753e",
         "mobile": "4c141c04258890c591af560d0cfaf02220213d15e6ba939814a84e6609e40e96"
+      }
+    },
+    "followup_regression_review": {
+      "source_revision": "7a4046bf314b2dcb8dc4f5f00a2f80de4efcaea0",
+      "scope": "Owner-requested regression review of global modernization, frontend-only; Handoff/Frontend pinned e5d98db5d263baa1e13800b051bc642308c341a7. Same-agent review, not independent. Read exact affected changes against main; source checks on directories, create/edit/detail, forms, role matrix, assigned users, location choice/assignments, employee portal, profile/nav and existing error/pending states; not full original QA case closure.",
+      "findings_fixed": [
+        "Toolbar wrapping gap between 640–767px; location selection/tabs adapt at same mobile breakpoint; long labels/fields, pager and footer action wrapping; scroll margins for sticky header.",
+        "Long directory values could clip controls or squeeze Open into two lines. Content container fallback scroll, fixed desktop column allocation for mobile number/status/actions/numeric, narrow cards and inset focus.",
+        "Long location labels could expand sticky header; two-line visual clamp with full accessible name/title and full selector text; drawer scroll containment and minimum mobile menu target.",
+        "Working location confirmation lacked pending label; reuse LoadingLabel with existing busy flag and unchanged handler/authorization."
+      ],
+      "verification": {
+        "component": "Final source isolated esbuild bundle PASS. 21/21 Chromium groups (1440,1024,768,767,640,390,320 × light/dark/system-dark), using exact committed Workspace, WorkspaceIcon, DirectoryTable and shared styles; synthetic actor/route/row data, unchanged global control CSS excerpt. Long location/branch names, compact header, accessible full location button label, no page overflow, no clipped Open button, authorized nav/cards, denied route, desktop collapse, mobile dialog Escape/privacy/route selection, all row cells/status, callback/profile/theme/sign-out, zero browser errors or network requests. Final desktop/mobile captures opened and inspected. Earlier intermediate visual issue fixed and final suite rerun. Not real integrated pages.",
+        "source_blobs": {
+          "workspace": "eb2332f4485e02f9c6c06b6deeefb5dab505761d",
+          "workspace_css": "9649d5b32ac5a3ecbbb3d1a059c6b004c716fac5",
+          "directory": "a1217712757abd672c77966d8afc8af31c15f02b",
+          "directory_css": "5aa0e42b70e6145e8419fcc19e0eaa85ff2a3cbe",
+          "admin_css": "c2c0fde9d0b9531494322e82cfd3a7baeb5a48da",
+          "location_css": "c1625be591572d252ad576efb98b7816b455cc20",
+          "working_location": "74f3ffc4cbe53b9f5df4903191468a94c86809d3"
+        },
+        "evidence_sha256": {
+          "runner": "425af1aaa425bda15b0b4eba3c1326ca8198309448f4ca6b4b194952434f21ec",
+          "results": "ed77c1a8724b56dc722ac6eb6b83c3b9e3c6a53e2adfa21cbdff1754a55b07ab",
+          "desktop": "1a98d1ba1d240d5d48a2b18b6d93201aea5992f6fc6ec070b15f773cdacbc686",
+          "mobile": "7fec73ff1d3eb84a109b23a628cb97c73f18196213c00667a4dd889fceaad90d"
+        },
+        "remaining": "Full locked Node24 checkout/build/unit, actual directory/editor/page interaction visual regression (including new admin/location styles and location confirmation), original-case source closure, live API/Neon/OTP, measured performance and independent QA NOT_RUN; direct checkout DNS blocked, offline component fixture not full app. No merge/deploy. Local verification prompt is for pending checks only, not a formally cleared handoff."
       }
     }
   }
