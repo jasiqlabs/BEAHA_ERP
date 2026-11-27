@@ -56,3 +56,6 @@ Dependencies: US-002.
 | US-001 | BLOCKED | Delivered prerequisite owner/story evidence pending; all QA NOT_RUN. |
 | US-002 | BLOCKED | Delivered prerequisite owner/story evidence pending; all QA NOT_RUN. |
 | US-003 | BLOCKED | Delivered prerequisite owner/story evidence pending; all QA NOT_RUN. |
+
+### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
+Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Revalidate existing pricing facade and estimate-to-sale re-quote; no stock/payment effect. Original cases: US-001-QA01, US-001-QA06, US-002-QA01. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
