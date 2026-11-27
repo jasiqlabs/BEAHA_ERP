@@ -20,7 +20,7 @@ Common loading vs empty/no result, validation, forbidden, session expired, confl
 Initial product-owned responsive static atlas authored; rendered review and acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
 
 ## Draft reference checkpoint
-[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/inventory/uiux-assets/responsive-draft.svg`, SHA-256 `6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb`. 7 distinct layout targets, 21 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
+[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/inventory/uiux-assets/responsive-draft.svg`, SHA-256 `26030f7a54106497c939498f92e346bdc3911ab1d697ec26dbaa140cc2916438`. 7 distinct layout targets, 21 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
 
 - Panel 01: Stock overview
 - Panel 02: Stock and serial list
@@ -29,3 +29,7 @@ Initial product-owned responsive static atlas authored; rendered review and acce
 - Panel 05: Serial / IMEI details
 - Panel 06: Movement history
 - Panel 07: Duplicate or unavailable
+
+
+## Responsive reference correction — 27 November 2026
+Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb; current draft 26030f7a54106497c939498f92e346bdc3911ab1d697ec26dbaa140cc2916438. Replaced 7 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 7 repeated mobile sticky primary button(s) to 46px nominal height. Same exact repeated source defects corrected; this module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.

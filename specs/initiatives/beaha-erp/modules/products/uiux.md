@@ -21,7 +21,7 @@ Common loading vs empty/no result, validation, forbidden, session expired, confl
 Initial product-owned responsive static atlas authored; rendered review and acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
 
 ## Draft reference checkpoint
-[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/products/uiux-assets/responsive-draft.svg`, SHA-256 `c2a76736cad2b7acf08a6f9324a7affba3baec9c4738d99f25813403f2120e78`. 7 distinct layout targets, 21 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
+[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/products/uiux-assets/responsive-draft.svg`, SHA-256 `fbf72cab143ee6974a4c7ebbdfafabd662fcf0d89f4e282c3f6d14facc36a164`. 7 distinct layout targets, 21 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
 
 - Panel 01: Product directory
 - Panel 02: Product master
@@ -30,3 +30,7 @@ Initial product-owned responsive static atlas authored; rendered review and acce
 - Panel 05: Tax classification
 - Panel 06: Catalogue and availability
 - Panel 07: Duplicate or stale product
+
+
+## Responsive reference correction — 27 November 2026
+Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest c2a76736cad2b7acf08a6f9324a7affba3baec9c4738d99f25813403f2120e78; current draft fbf72cab143ee6974a4c7ebbdfafabd662fcf0d89f4e282c3f6d14facc36a164. Replaced 7 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 7 repeated mobile sticky primary button(s) to 46px nominal height. Same exact repeated source defects corrected; this module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.

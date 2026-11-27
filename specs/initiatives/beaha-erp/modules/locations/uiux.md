@@ -20,7 +20,7 @@ Common loading vs empty/no result, validation, forbidden, session expired, confl
 Initial product-owned responsive static atlas authored; rendered review and acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
 
 ## Draft reference checkpoint
-[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/locations/uiux-assets/responsive-draft.svg`, SHA-256 `3643fc15e6ca1916087a027836614adbda9b26c9763e1e04d753ec0d291f24e7`. 7 distinct layout targets, 21 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
+[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/locations/uiux-assets/responsive-draft.svg`, SHA-256 `f6fa8adf6be8a3f5ba5e953076329222008c990a7a9a08d41246d4215e87cb6f`. 7 distinct layout targets, 21 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
 
 - Panel 01: Branch directory
 - Panel 02: Warehouse directory
@@ -29,3 +29,7 @@ Initial product-owned responsive static atlas authored; rendered review and acce
 - Panel 05: User location assignments
 - Panel 06: Working location
 - Panel 07: Deactivation blocked
+
+
+## Responsive reference correction — 27 November 2026
+Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 3643fc15e6ca1916087a027836614adbda9b26c9763e1e04d753ec0d291f24e7; current draft f6fa8adf6be8a3f5ba5e953076329222008c990a7a9a08d41246d4215e87cb6f. Replaced 7 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 7 repeated mobile sticky primary button(s) to 46px nominal height. Actual extracted first mobile branch directory panel (390×844) rendered before/after with CairoSVG 2.8.2 and both PNGs opened; exact wrapper hashes fb64ed2cc902c1b4aa8e499085c762081b50fdda10bf0f3995613feebbf78e80 and 5a8f19223f9ee6a50e23a2e163965963ce30a9fb161b4d4ab1ce2830135f2471. Broken glyph visibly resolved and footer button increased from 42 to 46 pixels; no live interaction or full atlas proof. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
