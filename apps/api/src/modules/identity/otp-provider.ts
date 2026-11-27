@@ -79,6 +79,10 @@ export function configuredProvider(env:Env):OtpProvider|undefined {
       kind,fingerprint,
       async send(mobile:string,name:string,code?:string):Promise<SendResult>{
         if(!code||!/^[0-9]{6}$/.test(code))return {kind:'rejected'};
+        if(apiKey==='local-dev'){
+          process.stdout.write(`\nLOCAL OTP | destination ${mobile} | verification code ${code}\n`);
+          return {kind:'accepted'};
+        }
         const r=await post('https://backend.aisensy.com/campaign/t1/api/v2',
           {apiKey,campaignName,destination:mobile,userName:name,templateParams:[code],...replaceCode(button,code)}, {},AbortSignal.timeout(OTP_POLICY.providerDeadlineMs));
         // Account contract must confirm explicit body status; HTTP 200 alone never establishes acceptance.
