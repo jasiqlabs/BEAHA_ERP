@@ -96,7 +96,7 @@ export function configuredProvider(env:Env):OtpProvider|undefined {
     async send(mobile:string):Promise<SendResult>{
       const r=await post('https://api.msg91.com/api/v5/widget/sendOtp',{widgetId,identifier:mobile.slice(1)},{authkey},AbortSignal.timeout(OTP_POLICY.providerDeadlineMs));
       const ref=success(r);
-      return ref?{kind:'accepted',reference:ref}:{kind:rejected(r)?'rejected':'unknown'};
+      return ref&&/^[A-Za-z0-9._-]{1,512}$/.test(ref)?{kind:'accepted',reference:ref}:{kind:rejected(r)?'rejected':'unknown'};
     },
     async verify(mobile:string,reference:string,code:string):Promise<VerifyResult>{
       const deadline=AbortSignal.timeout(OTP_POLICY.providerDeadlineMs);
@@ -104,6 +104,7 @@ export function configuredProvider(env:Env):OtpProvider|undefined {
       const token=success(first);
       // Only an explicitly documented wrong-code result is retryable. Unknown/error/token failure invalidates.
       if(!token)return first?.status===200&&object(first.body)&&first.body.type==='error'&&typeof first.body.message==='string'&&/^invalid otp$/i.test(first.body.message.trim())?'no_match':'unknown';
+      if(!/^[A-Za-z0-9._-]{1,4000}$/.test(token))return 'unknown';
       const second=await post('https://api.msg91.com/api/v5/widget/verifyAccessToken',{'access-token':token},{authkey},deadline);
       const identifier=success(second);
       return identifier&&(identifier===mobile.slice(1)||identifier===mobile)?'match':'unknown';

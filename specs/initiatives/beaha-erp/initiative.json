@@ -450,12 +450,12 @@
         },
         "current_story_candidate": {
           "story": "US-002",
-          "stage": "BACKEND_REVIEW_FIX_CANDIDATE",
-          "reviewed_base": "d39fa67e4a7c34b960b922fce8db6349364f5286",
+          "stage": "BACKEND_TEST_EXPANSION",
+          "reviewed_base": "8d2673a5b23ff47dcba91950c7c121858ce0f699",
           "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
           "risk": "HIGH/CRITICAL auth and database",
           "qa_ids": "US-002-QA01–14",
-          "next": "Execute feasible exact-source policy/provider and contract tests, actual PG state/retention tests; review/fix before implementing approved UI.",
+          "next": "Run current exact unit/transport fixture tests; complete source review and actual UI component checks before next story.",
           "neon": {
             "project": "fragrant-block-39656800",
             "branch": "br-shy-union-bibxgwiy",
@@ -483,7 +483,8 @@
               "fixture rollback"
             ],
             "result": "PASS",
-            "limitations": "Service-level challenge transitions, anti-enumeration, admission races, OTP verification, session issuance, provider I/O, actual Node/Knex build, UI and all 14 original integrated acceptance cases NOT_RUN."
+            "limitations": "Service-level challenge transitions, anti-enumeration, admission races, OTP verification, session issuance, provider I/O, actual Node/Knex build, UI and all 14 original integrated acceptance cases NOT_RUN.",
+            "concurrent_consumption_attempt": "NOT_RUN: two connector transaction calls rejected by tool safety checks; synthetic fixture remains accepted, attempt_count 0, sessions 0. Do not bypass connector rejection; run normal application service integration in authorized local synthetic environment."
           },
           "paths": [
             "apps/api/src/modules/identity/otp-policy.ts",
@@ -510,8 +511,20 @@
             "Existing sessions use dedicated CSRF key even if OTP provider keys/config absent.",
             "MSG91 unknown, identity mismatch or consumed token failure invalidates rather than retries; only explicit wrong-code response retryable.",
             "Canonicalized IPv4-mapped source address; fixed method-level no-store decorators; added bounded admitted-request retention (100 deletions/60s) and redacted diagnostics.",
-            "Generated approved request/response contracts for delivered auth endpoints."
-          ]
+            "Generated approved request/response contracts for delivered auth endpoints.",
+            "Bound MSG91 references/tokens to documented ASCII-like identifier shape; invalid IPv6 zone rejected safely. Added real adapter execution with intercepted fetch fixtures (not live provider)."
+          ],
+          "unit_test": {
+            "runtime": "Node22.16.0 --experimental-strip-types; not full build",
+            "command": "node --experimental-strip-types --test apps/api/test/otp-policy.test.mjs",
+            "result": "9/9 PASS; exact Git blob matches",
+            "blobs": [
+              "beb3e0c0ad8c49dedd81cb84ff694057484f6457",
+              "e7f519cb6216ced79d2bc54fd6c4d637c000fb04",
+              "fbff7ae56489b87abe3b4c399a068e5c3d551a63",
+              "57418adbbf793f7b362c3ebffd96b8c8c1f71642"
+            ]
+          }
         }
       },
       {
