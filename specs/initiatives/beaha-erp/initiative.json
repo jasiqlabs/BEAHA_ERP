@@ -450,17 +450,29 @@
         },
         "current_story_candidate": {
           "story": "US-003",
-          "stage": "BACKEND_CANDIDATE",
-          "reviewed_base": "9267f2e9a7b9ea29248e8ed59ae3476594c4b84a",
+          "stage": "FRONTEND_CANDIDATE",
+          "reviewed_base": "4a634ad107f3ba05905208995d6925116241ac1b",
           "risk": "HIGH session/authorization",
           "qa_ids": "US-003-QA01–09",
           "paths": [
             "apps/api/src/modules/identity/session-policy.ts",
             "apps/api/src/modules/identity/auth-service.ts",
             "apps/api/src/modules/identity/auth.controller.ts",
-            "apps/api/test/session-policy.test.mjs"
+            "apps/api/test/session-policy.test.mjs",
+            "apps/web/src/modules/identity/Workspace.tsx",
+            "apps/web/src/modules/identity/workspace.css",
+            "apps/web/src/app/App.tsx",
+            "apps/web/src/modules/identity/auth-api.ts"
           ],
-          "next": "Run feasible session policy checks; review transaction guard, then responsive profile/shell/unknown logout state."
+          "next": "Run actual component inspection at approved widths/themes, including signout uncertainty and expiry. Review and fix before US-004.",
+          "unit_test": {
+            "result": "21/21 PASS (5 new session policy and 16 OTP regression); Node22 type stripping",
+            "session_blobs": [
+              "041b566badd084cd06543365cc9d0ced1c458be9",
+              "2707a25afc9deb1541f2211b37aff6b3ef3d9217"
+            ],
+            "command": "node --experimental-strip-types --test apps/api/test/session-policy.test.mjs apps/api/test/otp-policy.test.mjs apps/api/test/otp-provider.test.mjs"
+          }
         },
         "story_candidates": {
           "US-002": {

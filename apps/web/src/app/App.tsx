@@ -1,21 +1,78 @@
-import { useEffect, useState } from 'react';
-import type { AuthMe } from '@beaha/contracts';
-import { AuthScreen } from '../modules/identity/AuthScreen.tsx';
-import { authApi } from '../modules/identity/auth-api.ts';
-import { RequestFault } from '../shared/api.ts';
+import {useCallback,useEffect,useRef,useState} from 'react';
+import type {AuthMe} from '@beaha/contracts';
+import {AuthScreen} from '../modules/identity/AuthScreen.tsx';
+import {authApi} from '../modules/identity/auth-api.ts';
+import {Workspace,readAppearance,applyAppearance} from '../modules/identity/Workspace.tsx';
+import type {Appearance} from '../modules/identity/Workspace.tsx';
+import {RequestFault} from '../shared/api.ts';
 
+type Screen='checking'|'login'|'private'|'expired'|'unavailable'|'logout';
+function initialRoute(){return location.pathname==='/'||location.pathname==='/login'||location.pathname==='/verify'?'/home':location.pathname;}
 export function App(){
-  const [me,setMe]=useState<AuthMe|null>(null),[checking,setChecking]=useState(true),[message,setMessage]=useState('');
-  const [retry,setRetry]=useState(0);
+  const [me,setMe]=useState<AuthMe|null>(null),[screen,setScreen]=useState<Screen>('checking'),[path,setPath]=useState(initialRoute);
+  const [appearance,setAppearance]=useState<Appearance>(readAppearance),[working,setWorking]=useState(false);
+  const sequence=useRef(0),active=useRef(false),loggingOut=useRef(history.state?.beahaLogoutPending===true),csrf=useRef('');
+  const lastInteractive=useRef(0),refreshing=useRef(false);
+  function suspend(){document.documentElement.dataset.privateSuspended='true';}
+  function reveal(){delete document.documentElement.dataset.privateSuspended;}
+  const refresh=useCallback(async(interactive=false,hide=true)=>{
+    if(loggingOut.current||refreshing.current)return;
+    refreshing.current=true;const id=++sequence.current;
+    if(hide){suspend();setScreen('checking');}
+    try{
+      const current=await authApi.me(interactive);
+      if(id!==sequence.current||loggingOut.current)return;
+      setMe(current);active.current=true;csrf.current=current.csrfToken;
+      if(interactive)lastInteractive.current=Date.now();
+      reveal();setScreen('private');
+    }catch(e){
+      if(id!==sequence.current||loggingOut.current)return;
+      const wasActive=active.current;active.current=false;setMe(null);csrf.current='';reveal();
+      if(e instanceof RequestFault&&e.status===401){setScreen(wasActive?'expired':'login');history.replaceState(null,'','/login');}
+      else setScreen('unavailable');
+    }finally{refreshing.current=false;}
+  },[]);
+  useEffect(()=>{applyAppearance(appearance);},[appearance]);
   useEffect(()=>{
-    let active=true;
-    setChecking(true);
-    authApi.me().then(result=>{if(active){setMe(result);history.replaceState(null,'','/home');}})
-      .catch(e=>{if(active){setMe(null);history.replaceState(null,'','/login');if(!(e instanceof RequestFault&&e.status===401))setMessage('Sign-in status could not be confirmed. Check your connection or try again.');}})
-      .finally(()=>{if(active)setChecking(false);});
-    return ()=>{active=false;};
-  },[retry]);
-  if(checking)return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Checking sign-in</h1><p role="status">Please wait.</p></main>;
-  if(!me)return <AuthScreen initialMessage={message} onAuthenticated={result=>{setMe(result);setMessage('');history.replaceState(null,'','/home');}}/>;
-  return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Workspace</h1><p className="auth-subtitle">Welcome, {me.user.name}</p><div className="auth-card status-card"><p>No operational access is available yet.</p><p>Only delivered and authorized features are displayed.</p></div><button className="primary-button" onClick={()=>setRetry(x=>x+1)}>Refresh access</button></main>;
+    if(loggingOut.current){setScreen('logout');return;}
+    void refresh();
+    function restore(){if(loggingOut.current)return;void refresh(false,true);}
+    function hidden(){if(document.visibilityState==='hidden'&&active.current)suspend();else if(document.visibilityState==='visible'&&active.current)restore();}
+    function pagehide(){if(active.current)suspend();}
+    function pageshow(e:PageTransitionEvent){if(e.persisted)restore();}
+    function pop(){if(loggingOut.current)return;setPath(initialRoute());restore();}
+    function interactive(e:Event){
+      if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
+    }
+    window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
+    document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);
+    return ()=>{window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
+  },[refresh]);
+  function authenticated(current:AuthMe){
+    ++sequence.current;loggingOut.current=false;active.current=true;csrf.current=current.csrfToken;lastInteractive.current=Date.now();
+    setMe(current);setPath('/home');history.replaceState(null,'','/home');reveal();setScreen('private');
+  }
+  function navigate(to:string){
+    if(loggingOut.current)return;
+    setPath(to);history.pushState(null,'',to);void refresh(true,true);
+  }
+  async function signOut(){
+    if(working)return;
+    loggingOut.current=true;active.current=false;++sequence.current;setMe(null);reveal();setScreen('logout');setWorking(true);
+    // Non-sensitive history marker prevents re-showing private data on reload while sign-out is uncertain.
+    history.replaceState({beahaLogoutPending:true},'','/login');
+    try{
+      if(!csrf.current){try{csrf.current=(await authApi.me()).csrfToken;}catch(e){if(!(e instanceof RequestFault&&e.status===401))throw e;}}
+      await authApi.logout(csrf.current);
+      csrf.current='';loggingOut.current=false;history.replaceState(null,'','/login');setPath('/home');setScreen('login');
+    }catch(e){
+      if(e instanceof RequestFault&&e.status===403)csrf.current='';
+      setScreen('logout');
+    }finally{setWorking(false);}
+  }
+  if(screen==='private'&&me)return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()}/>;
+  if(screen==='login')return <AuthScreen onAuthenticated={authenticated}/>;
+  if(screen==='checking')return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Checking sign-in</h1><p role="status">Please wait.</p></main>;
+  const expired=screen==='expired',logout=screen==='logout';
+  return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>{expired?'Session expired':logout?'Sign-out status unknown':'Sign-in unavailable'}</h1><p className="auth-subtitle">{expired||logout?'Your private screen is cleared.':'Your sign-in could not be confirmed.'}</p><section className="auth-card status-card"><p role="status">{expired?'Sign in again to continue.':logout?(working?'Signing out. Please wait.':'We could not confirm server sign-out. Retry safely before continuing.'):'Check your connection and try again.'}</p></section><button className="primary-button" disabled={working} onClick={()=>expired?setScreen('login'):logout?void signOut():void refresh(false,true)}>{expired?'Sign in':logout?(working?'Signing out…':'Retry sign out'):'Try again'}</button></main>;
 }

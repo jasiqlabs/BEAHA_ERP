@@ -30,7 +30,7 @@ export const authApi={
   async request(mobile:string){return flow(await post('/auth/otp/request',{mobile}));},
   async resend(flowRef:string){return flow(await post('/auth/otp/resend',{flowRef}));},
   async verify(flowRef:string,code:string){return authResult(await post('/auth/otp/verify',{flowRef,code}));},
-  async me(){return me(await requestJson('/auth/me',{signal:AbortSignal.timeout(8000)}));},
+  async me(interactive=false){return me(await requestJson('/auth/me',{signal:AbortSignal.timeout(8000),headers:interactive?{'X-BEAHA-Activity':'interactive'}:{}}));},
   async logout(csrf:string){await post('/auth/logout',{},csrf);},
 };
 export type AuthApi=typeof authApi;
