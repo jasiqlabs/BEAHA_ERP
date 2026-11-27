@@ -3997,6 +3997,31 @@
         },
         "remaining": "Full locked Node24 checkout/build/unit, actual directory/editor/page interaction visual regression (including new admin/location styles and location confirmation), original-case source closure, live API/Neon/OTP, measured performance and independent QA NOT_RUN; direct checkout DNS blocked, offline component fixture not full app. No merge/deploy. Local verification prompt is for pending checks only, not a formally cleared handoff."
       }
+    },
+    "local_verification_20261127": {
+      "runtime": "Node.js v24.21.0, npm 11.19.0, Windows x64",
+      "status": "BUILD_AND_UNIT_TESTS_VERIFIED",
+      "checks": {
+        "npm_ci": "clean, 0 vulnerabilities",
+        "contracts_check": "passed",
+        "build_backend": "passed (tsc)",
+        "build_web": "passed (tsc + vite build)",
+        "test_backend_unit": "128/128 passed (0 failed, 0 skipped)",
+        "test_web_unit": "22/22 passed (0 failed, 0 skipped)"
+      },
+      "fixes_applied": [
+        "Nested Pager inside DirectoryTable panel for consistent card docking and responsive container queries across User and Role management directories and assigned users view.",
+        "Added previous page navigation fallback in User and Role directories when reaching an empty page with an active stack.",
+        "Set numeric tabular alignment and width on state code column in LocationManagement directory.",
+        "Refined cell/header class string concatenation in DirectoryTable to eliminate whitespace artifacts."
+      ],
+      "invariants_verified": [
+        "RBAC and feature visibility enforced server-side and reflected client-side.",
+        "Branch/warehouse isolation and policy matching preserved in WorkingLocation and context handling.",
+        "Session privacy suspension and modal cleanup maintained.",
+        "Zero hardcoded business data or duplicate components; shared DirectoryTable, Loading and Admin components reused consistently."
+      ],
+      "remaining_blockers": "Live integration/DB/provider/browser acceptance and branch merge into main remain pending authorization."
     }
   }
 }
