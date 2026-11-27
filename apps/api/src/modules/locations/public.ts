@@ -20,9 +20,9 @@ export async function employeeBranch(tx:Tx,actor:AuthorizedIdentity,action:strin
  return {id:row.id,name:row.name,active:row.active};
 }
 /** Query for eligible accounts, bound to an authorized branch, not arbitrary account lookup. */
-export async function employeeBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:string,branchId:string){
- await employeeBranch(tx,actor,action,branchId,true);
- return tx('locations_user_grant').where({location_id:branchId}).select('user_id');
+export function employeeBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:string,branchId:string){
+ employeeAction(actor,action);
+ return tx('locations_user_grant').where({location_id:branchId}).whereIn('location_id',employeeBranches(tx,actor,action,true).clearSelect().select('l.id')).select('user_id');
 }
 export async function employeeBindingBranch(tx:Tx,actor:AuthorizedIdentity,action:string,branchId:string,userId:string){
  employeeAction(actor,action);
