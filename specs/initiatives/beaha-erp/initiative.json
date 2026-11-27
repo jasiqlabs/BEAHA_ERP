@@ -56,7 +56,7 @@
         "full_build_and_unit": "NOT_RUN_PENDING_LOCAL_DEVELOPER_NODE24",
         "integrated_qa": "NOT_RUN_28_ORIGINAL_CASES",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-        "next": "Run full current Node24 build and backend/Web unit verification; fix and record. Later runtime and independent QA separate.",
+        "next": "Combined current Node24 build + backend/Web unit tests, fix failures; runtime later. No advance without required gates.",
         "pre_handoff_review": {
           "reviewed_head": "be8ca8d1aa3f3be1566fd60696c0456ad27b6ef7",
           "actual_targeted_unit_tests": 22,
@@ -76,7 +76,20 @@
           "failed": 0,
           "environment": "Node22.16 exact hash-matched partial mirror, no full repository build"
         },
-        "new_backend_service_tests": "AUTHORED_SOURCE_REVIEWED_NOT_RUN"
+        "new_backend_service_tests": "AUTHORED_SOURCE_REVIEWED_NOT_RUN",
+        "be01_source_review": {
+          "stories": 7,
+          "qa_cases": 61,
+          "path_reviewed": 59,
+          "not_verifiable": 2,
+          "integrated_pass_current": 0,
+          "reviewed_head": "a024c390120b66703382ee6e4774493b526f1fab",
+          "selected_unit_pass": 8,
+          "selected_unit_fail": 0,
+          "new_pg_cases": "AUTHORED_SOURCE_REVIEWED_NOT_RUN",
+          "fixes": "F15–F19; earlier F01–F03 retained",
+          "owner": "non-negotiable applies to all 21 modules"
+        }
       }
     }
   },
@@ -572,8 +585,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-02",
     "story": "US-003",
-    "status": "IN_PROGRESS_CASE_SOURCE_REVIEWED_UNIT_VERIFICATION_PENDING",
-    "note": "Per-story backend/Web/UIUX/QA-source re-review and fixes F12–F14, 28 individual trace dispositions, case-linked service and readiness test code; 23 selected tests executed PASS on exact blobs. Full current Node24 build/unit and actual service regression execution pending; live integrated QA deferred. No formal source closure or next module."
+    "status": "IN_PROGRESS_BE01_BE02_CASE_SOURCE_REVIEWED_UNIT_VERIFICATION_PENDING",
+    "note": "Owner mandatory per-story source review retroactive BE-01 and future all modules. BE-01 7 stories / 61 individual QA dispositions and repairs F15–F19, current 8 selected unit PASS; BE-02 3 stories / 28 dispositions, prior 23 selected unit PASS. Combined full Node24 build/backend/Web tests and actual service tests pending. Runtime and independent QA retained; no next module/merge."
   },
   "be01_planning": {
     "module": "BE-01",

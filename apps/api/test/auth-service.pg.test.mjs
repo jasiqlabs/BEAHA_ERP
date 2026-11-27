@@ -29,7 +29,7 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
   let sends=0,code;
   globalThis.fetch=async(url,options)=>{
     assert.equal(url,'https://backend.aisensy.com/campaign/t1/api/v2');
-    const payload=JSON.parse(options.body);assert.equal(payload.destination,mobile);
+    const payload=JSON.parse(options.body);assert.ok([mobile,'+919876543212','+919876543214'].includes(payload.destination),'Only synthetic allowlisted destinations');
     sends++;code=payload.templateParams[0];return new Response('{"status":200}',{status:200});
   };
   try{
@@ -68,6 +68,20 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     assert.deepEqual(copy.actionKeys,[]);assert.deepEqual((await admin.role(req,ordinary.id)).actionKeys,['identity.users.view']);
     const userBody={name:'Synthetic QA staff',mobile:'+919876543212',roleId:ordinary.id,active:true,requestKey:key()};
     const staff=await admin.createUser(req,userBody);
+    // US-002-QA05/07; synthetic subject timestamp fixture, not an app authentication bypass.
+    const firstStaff=await svc.request(userBody.mobile,'127.0.0.1'),oldCode=code;
+    const wrong=oldCode==='000000'?'111111':'000000';
+    for(let attempt=0;attempt<5;attempt++)await assert.rejects(svc.verify(firstStaff.flowRef,wrong,'127.0.0.1'),e=>e.status===401);
+    await assert.rejects(svc.verify(firstStaff.flowRef,oldCode,'127.0.0.1'),e=>e.status===401);
+    const firstRow=await owner('identity_otp_challenges').where({id:firstStaff.flowRef}).first();
+    assert.equal(firstRow.state,'invalidated');assert.equal(firstRow.attempt_count,5);
+    await owner('identity_otp_subject').where({subject_key:firstRow.subject_key}).update({last_requested_at:owner.raw("clock_timestamp()-interval '61 seconds'")});
+    const staffFlow=await svc.resend(firstStaff.flowRef,'127.0.0.1'),staffCode=code;
+    await assert.rejects(svc.verify(firstStaff.flowRef,oldCode,'127.0.0.1'),e=>e.status===401);
+    const staffLogin=await svc.verify(staffFlow.flowRef,staffCode,'127.0.0.1');
+    const staffReq={token:staffLogin.token,csrf:staffLogin.csrfToken};
+    assert.ok((await admin.users(staffReq,{})).items.some(u=>u.id===staff.id));
+    await assert.rejects(admin.editUser(staffReq,staff.id,{name:'Denied',expectedVersion:staff.version,requestKey:key()}),e=>e.status===403);
     assert.equal((await admin.createUser(req,userBody)).id,staff.id);
     await assert.rejects(admin.createUser(req,{...userBody,mobile:'98765 43212',requestKey:key()}),e=>e.safe?.code==='DUPLICATE_MOBILE');
     await assert.rejects(admin.createUser(req,{...userBody,mobile:'+919876543213',roleId:protectedRole.id,requestKey:key()}),e=>e.status===403);
@@ -80,25 +94,39 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     await assert.rejects(admin.editUser(req,staff.id,{mobile:'+919876543214',expectedVersion:edited.version,requestKey:key()}),e=>e.status===422);
     const changed=await admin.editUser(req,staff.id,{mobile:'+919876543214',identityChecked:true,expectedVersion:edited.version,requestKey:key()});
     assert.equal(changed.mobileDisplay,'+919876543214');
+    await assert.rejects(svc.me(staffLogin.token),e=>e.status===401);
+    const changedFlow=await svc.request(changed.mobileDisplay,'127.0.0.1');
+    const changedLogin=await svc.verify(changedFlow.flowRef,code,'127.0.0.1');
     const history=await admin.userHistory(req,staff.id,{});assert.ok(history.items.length>=3);
     const oldRole=await admin.role(req,ordinary.id);
     const off={active:false,expectedVersion:changed.version,requestKey:key()};
     const inactive=await admin.userStatus(req,staff.id,off);assert.equal(inactive.active,false);
+    await assert.rejects(svc.me(changedLogin.token),e=>e.status===401);
     assert.equal((await admin.operation(req,off.requestKey,{action:'identity.users.change_status'})).resultRef,staff.id);
     await assert.rejects(admin.roleStatus(req,ordinary.id,{active:false,expectedVersion:oldRole.version,expectedAssignmentRevision:oldRole.assignmentRevision,expectedAffectedCount:oldRole.assignedCount,requestKey:key()}),e=>e.safe?.code==='STALE_MEMBERSHIP');
     const active=await admin.userStatus(req,staff.id,{active:true,expectedVersion:inactive.version,requestKey:key()});assert.equal(active.active,true);
+    await assert.rejects(svc.me(changedLogin.token),e=>e.status===401);
+    const changedRow=await owner('identity_otp_challenges').where({id:changedFlow.flowRef}).first();
+    await owner('identity_otp_subject').where({subject_key:changedRow.subject_key}).update({last_requested_at:owner.raw("clock_timestamp()-interval '61 seconds'")});
+    const reactivatedFlow=await svc.request(changed.mobileDisplay,'127.0.0.1');
+    const reactivatedLogin=await svc.verify(reactivatedFlow.flowRef,code,'127.0.0.1');
+    const reactivatedReq={token:reactivatedLogin.token,csrf:reactivatedLogin.csrfToken};
     const reviewed=await admin.role(req,ordinary.id);
     const grantEdit={actionKeys:[],expectedVersion:reviewed.version,expectedAssignmentRevision:reviewed.assignmentRevision,requestKey:key()};
     const granted=await admin.editRole(req,ordinary.id,grantEdit);assert.deepEqual(granted.actionKeys,[]);
+    await assert.rejects(admin.users(reactivatedReq,{}),e=>e.status===403);
+    assert.equal((await svc.me(reactivatedLogin.token)).deliveredActions.includes('identity.users.view'),false);
     assert.equal((await admin.operation(req,grantEdit.requestKey,{action:'identity.roles.edit'})).resultRef,ordinary.id);
     await assert.rejects(admin.editRole(req,ordinary.id,{name:'Stale role',expectedVersion:reviewed.version,requestKey:key()}),e=>e.safe?.code==='STALE_RECORD');
     assert.ok((await admin.roleUsers(req,ordinary.id,{})).items.some(u=>u.id===staff.id));
     assert.ok((await admin.roleHistory(req,ordinary.id,{})).items.length>=2);
     const disabledRole=await admin.roleStatus(req,ordinary.id,{active:false,expectedVersion:granted.version,expectedAssignmentRevision:granted.assignmentRevision,expectedAffectedCount:granted.assignedCount,requestKey:key()});
     assert.equal(disabledRole.active,false);
+    await assert.rejects(svc.me(reactivatedLogin.token),e=>e.status===401);
     await assert.rejects(admin.createUser(req,{...userBody,mobile:'+919876543215',requestKey:key()}),e=>e.safe?.code==='ROLE_INACTIVE');
     const restored=await admin.roleStatus(req,ordinary.id,{active:true,expectedVersion:disabledRole.version,expectedAssignmentRevision:disabledRole.assignmentRevision,expectedAffectedCount:disabledRole.assignedCount,requestKey:key()});
     assert.equal(restored.active,true);
+    await assert.rejects(svc.me(reactivatedLogin.token),e=>e.status===401);
     await assert.rejects(admin.userStatus(req,login.user.id,{active:false,expectedVersion:(await admin.user(req,login.user.id)).version,requestKey:key()}),e=>e.safe?.code==='PROTECTED_ACCOUNT');
     // US-004-QA10: deliberate audit failure in this fresh synthetic database only.
     await owner.raw("CREATE FUNCTION beaha_test_identity_audit_fault() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'synthetic QA audit fault'; END; $");
