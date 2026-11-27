@@ -1,6 +1,7 @@
 /** BE-03 US-001: isolated DTO shape validation, not account eligibility or branch authorization. */
 export class EmployeeInputError extends Error {
-  constructor(readonly field: string, message: string) { super(message); this.name = 'EmployeeInputError'; }
+  readonly field: string;
+  constructor(field: string, message: string) { super(message); this.field = field; this.name = 'EmployeeInputError'; }
 }
 function invalid(field: string, message: string): never { throw new EmployeeInputError(field, message); }
 function fields(body: unknown, keys: readonly string[]): Record<string, unknown> {
