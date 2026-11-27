@@ -91,7 +91,7 @@
     ],
     "client_configuration_pending": [
       "D04 samples and retail rule received; lawful discount tax/rounding treatment and actual legal configuration remain pending",
-      "D05 DP formula and two DO samples received; Samsung/HDBFS, original source email/inbound access/sender, finance receipt mapping pending; outgoing recipients/transport only if ON"
+      "D05 DP formula and three DO samples received; HDBFS, original source email/inbound access/sender, finance receipt mapping pending; outgoing recipients/transport only if ON"
     ],
     "operational_gates": "As §10: real provider/device/hosting/privacy/statutory inputs and release evidence remain pending; no fake defaults.",
     "next_stage_gate": "CLEARED_D10_FOR_DESIGN_ONLY",
@@ -169,7 +169,8 @@
         "status": "PARTIAL_CLIENT_FACTS_RECEIVED_BE14_REMAINS_BLOCKED",
         "received": [
           "Bajaj printed DO email and IDFC Delivery Advice PDF",
-          "Common business down payment formula: final invoice total minus explicit Net DO Disbursement Amount"
+          "Common business down payment formula: final invoice total minus explicit Net DO Disbursement Amount",
+          "Samsung Finance+ DMI Finance two-page DO PDF; exact raw net precision and separate device/add-on/customer collection mapping observed"
         ],
         "formula": "Customer down payment due = final persisted/quoted invoice total (after applicable approved retail rounding) - verified net DO disbursement. Lender-stated DP, gross/net loan, deductions, net disbursement, and actual collected payments remain distinct. Computed amount is due, not a receipt or proof of collection. For negative/mismatched/ambiguous values reject or route to authorized review, no posting until valid allocation. Do not subtract deductions again, infer net from gross, or equate lender printed DP or deduction field with computed DP. No inference about financed amount accounting/settlement, fee allocation or lender receipt before client-approved mapping. Do not enable live finance from PDFs alone.",
         "vectors": [
@@ -191,14 +192,53 @@
             "dealer_discount": 105
           }
         ],
-        "vector_limitation": "Invoice totals assumed equal sample product prices for arithmetic illustrations only; no corresponding finance sale invoice or actual receipt provided. Numbers are not evidence of a collected payment. Confirm with client treatment of lender fees/subsidy and payer/receipt mapping for differences; do not ask client to repeat formula.",
+        "vector_limitation": "Invoice totals assumed equal sample product prices for arithmetic illustrations only; no corresponding finance sale invoice or actual receipt provided. Numbers are not evidence of a collected payment. Confirm with client treatment of lender fees/subsidy and payer/receipt mapping for differences; do not ask client to repeat formula. Samsung raw precision and printed customer collection differ; approved quantization and receipt allocation still required.",
         "remaining": [
-          "Samsung Finance and HDBFS representative source DO emails/attachments",
+          "HDBFS representative source DO email/attachment; verify original inbound Samsung/DMI email format and applicability",
           "Authorized source mailbox/access; representative original email format/body/attachment structure and verified sender matching per lender (PDF print alone does not prove live retrieval format; Bajaj sample shows a sender but verify before activation)",
-          "Invoice submission recipients only if optional sending ON; exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
+          "Invoice submission recipients only if optional sending ON; exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the three provided samples, including Samsung source sub-paise precision; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
           "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure inbound mailbox tests and outgoing transport tests only when ON, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
         ],
-        "optional_email_amendment": "See finance_email_amendment_20261127; original statements about mandatory outgoing recipients superseded. Inbound remains mandatory."
+        "optional_email_amendment": "See finance_email_amendment_20261127; original statements about mandatory outgoing recipients superseded. Inbound remains mandatory.",
+        "samsung_sample": {
+          "file": "samsung do sample.pdf",
+          "sha256": "fd60f9d70a4e3e423d08de83bb746862b24672793b6d9f0eea10d4d382aedbdb",
+          "pages": 2,
+          "received": "2026-11-27",
+          "lender_key": "SAMSUNG",
+          "issuer_observed": "DMI Finance Private Limited",
+          "scheme": "Samsung Finance+",
+          "evidence": "Actual uploaded PDF inspected page images and text, local pdftotext and SHA256 verified. Original protected upload retained; no PII, DO identifiers, bank data or PDF committed. PDF is representative format, not sender/access or actual disbursement confirmation.",
+          "fields": {
+            "page1": "Ref. No for DO; loan account/number; application number; customer identity; device model/IMEI/quantity; device price; optional add-on details; EMI count/amount; care/buyback fields if present.",
+            "page2": "Device and add-on prices/down payments/loan amounts; total purchase price; combined loan; processing fees; dealer interest subsidy for device and add-on; adjustment fields; explicit Net Disbursement Amount from DMI; separate customer total collection; DO validity 3 days from issue."
+          },
+          "amounts_decimal_strings": {
+            "device_price": "17499",
+            "addon_price": "1349.000",
+            "total_purchase_price": "18848.00",
+            "device_dp": "2632.00",
+            "device_loan": "14867.00",
+            "addon_loan": "1349.000",
+            "combined_loan": "16216.000",
+            "processing_fee": "530.00",
+            "device_subsidy": "263.15",
+            "addon_subsidy": "238.773",
+            "customer_collection": "3162.00",
+            "net_disbursement": "15184.077",
+            "illustrative_invoice_total": "18848.00",
+            "client_formula_dp_raw": "3663.923",
+            "difference_from_printed_customer_collection": "501.923"
+          },
+          "precision": "Raw source decimal exact, do not parse into integer paise prematurely; source values and posted money distinct. Approved final invoice-total rounding does not define net lender sub-paise rounding. No posting before verified quantization and fee/receipt allocation policy; no floating point, truncation, invented rounding, duplicate deduction or unsupported add-on financing.",
+          "limitations": "Illustrative invoice equals sample total purchase price, no linked actual sale invoice or receipt. Document issuer is DMI, not proof of authenticated sender; retain existing SAMSUNG key rather than add fifth lender. Example issued 12 April 2026; three-day validity noted, historical sample not a live eligible DO. Beneficiary appears to be another retailer; no assumption this proves client mailbox or account ownership. Verify sample applicability and actual live sender/access; no real customer or bank fields copied.",
+          "qa": [
+            "US-001-QA06",
+            "US-002-QA05",
+            "US-002-QA10"
+          ],
+          "status": "SAMPLE_FORMAT_RECEIVED_NOT_ACTIVATED"
+        }
       },
       "affected": {
         "BE-02": {
@@ -318,7 +358,7 @@
       "off": "No recipient/send credentials, intent, call, retry or error; authorized PDF download/print; NOT_REQUIRED; inbound lookup and finance billing still subject to own facts.",
       "on": "Verified recipient/transport; future sales only, existing durable bounded job; disable blocks unsent work and retries; preserve actual history; no retro-send or blind retry.",
       "status": "REQUIREMENT_APPROVED; BE14 DESIGN_FACTS_AND_REFERENCE_APPROVAL_PENDING; no source or runtime",
-      "remaining": "Samsung/HDBFS samples, authorized inbound mailbox/sender and verified finance/receipt allocation, D04 lawful tax and actual registration/series. Outbound recipient/transport only if explicitly enabled. No new blocker for current BE02."
+      "remaining": "HDBFS sample, Samsung sub-paise quantization, authorized inbound mailbox/sender and verified finance/receipt allocation, D04 lawful tax and actual registration/series. Outbound recipient/transport only if explicitly enabled. No new blocker for current BE02."
     }
   },
   "hld_review": {
@@ -2363,12 +2403,13 @@
             "source": "prd_review.client_configuration_response_20261127",
             "received": [
               "Bajaj printed DO email and IDFC Delivery Advice PDF",
-              "Common business down payment formula: final invoice total minus explicit Net DO Disbursement Amount"
+              "Common business down payment formula: final invoice total minus explicit Net DO Disbursement Amount",
+              "Samsung Finance+ DMI Finance two-page DO PDF; exact raw net precision and separate device/add-on/customer collection mapping observed"
             ],
             "remaining": [
-              "Samsung Finance and HDBFS representative source DO emails/attachments",
+              "HDBFS representative source DO email/attachment; verify original inbound Samsung/DMI email format and applicability",
               "Authorized source mailbox/access; representative original email format/body/attachment structure and verified sender matching per lender (PDF print alone does not prove live retrieval format; Bajaj sample shows a sender but verify before activation)",
-              "Invoice submission recipients only if optional sending ON; exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the two provided samples; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
+              "Invoice submission recipients only if optional sending ON; exact financed amount/receipt and actual lender settlement versus expected net mapping, including differences in the three provided samples, including Samsung source sub-paise precision; representative separate finance/down-payment receipts or approved reuse of ordinary receipt format",
               "Exact BE-14 DLD/UIUX/Planning approval and original QA, secure inbound mailbox tests and outgoing transport tests only when ON, downstream BE-21 reference and report review; all four inactive until their verified facts and dependencies."
             ]
           }
@@ -2407,6 +2448,22 @@
           "status": "DRAFT_REVISED_NOT_APPROVED",
           "reference": "Existing atlas requires revised OFF/ON and history references and visual inspection; no visual PASS",
           "source_runtime": "NOT_RUN"
+        },
+        "samsung_sample_checkpoint": {
+          "source": "prd_review.client_configuration_response_20261127.D05.samsung_sample",
+          "reviewed_base": "1cf9c5a30ed71e1cbcf547078aed365012fd73ad",
+          "harness_pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+          "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "sample_formats_received": 3,
+          "missing": "HDBFS",
+          "qa_ids": [
+            "US-001-QA06",
+            "US-002-QA05",
+            "US-002-QA10"
+          ],
+          "qa_execution": "NOT_RUN",
+          "approval": "DRAFT_NOT_APPROVED",
+          "status": "BLOCKED_REQUIRED_CLIENT_FACTS"
         }
       },
       {
@@ -3330,7 +3387,7 @@
         "disposition": "SYNTHETIC_FIXTURE_PLANNING_ONLY; client fact-dependent design approval still pending",
         "assumptions": "Four lenders use authorized email lookup by configured sender and DO number; synthetic test fixture supplies explicit verified-field-shaped values for down payment, financed amount and net disbursement separately. No guessed real lender parsing, formulas, deductions or real posting. Ordinary POS remains independent.",
         "before_production": "Obtain actual per-lender samples or workflow references, approved field/calculation/receipt mapping, verify mailbox/sender/recipient/transport, review exact DLD/UIUX/task definitions, run isolated actual tests and verify receiving reports. No test fixture activation for real users; no fake approval.",
-        "latest_client_response": "Two DO samples and DP formula received, optional outbound email OFF approved; actual per-lender inbound facts and financial receipt mapping remain pending. Recipient/send transport only if ON."
+        "latest_client_response": "Three sample PDFs and DP formula received; HDBFS pending; Samsung precision/fee/receipt mapping and inbound verification still required. Optional outbound email OFF; recipient only if ON."
       },
       "visual_execution": "Harness COMPONENT_LOCAL using actual React source, exact accepted reference, Chromium in-memory Playwright if loopback unavailable, desktop/tablet/mobile and both themes as applicable; record commands, screenshots/digests, assertions and limitations. Full stack and real DB/provider verification separate.",
       "release": "No production source merge or deploy; independent final verification and human UAT remain required.",
