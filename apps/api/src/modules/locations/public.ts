@@ -125,3 +125,13 @@ export function attendanceBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:'att
  return tx('locations_user_grant as g').where('g.location_id',branchId)
  .whereIn('g.location_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id')).select('g.user_id');
 }
+
+/** Self attendance is only the current session's explicitly assigned active retail branch. */
+export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,lock=false){
+ requireActions(actor,'employees.portal.access','attendance.own.mark');
+ if(actor.role.protected)throw denied();
+ const q=tx('locations_location as l').where({'l.id':branchId,'l.type':'BRANCH','l.active':true})
+  .whereIn('l.id',tx('locations_user_grant').where({user_id:actor.user.id}).select('location_id')).select('l.id','l.name');
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string}|undefined;
+ if(!row)throw denied();return row;
+}

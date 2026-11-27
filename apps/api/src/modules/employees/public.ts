@@ -51,3 +51,19 @@ export async function attendanceRosterTarget(tx:Tx,actor:AuthorizedIdentity,acti
  }
  return {...profile,branchName:branch.name};
 }
+
+import {attendanceOwnBranch} from '../locations/public.ts';
+/** Session-derived active employee only; shared identity policy guard held by caller.
+ * Branch row is locked first so even creation of missing settings serializes with marks.
+ */
+export async function attendanceOwnEmployee(tx:Tx,actor:AuthorizedIdentity,lock=false){
+ requireActions(actor,'employees.portal.access','attendance.own.mark');
+ if(actor.role.protected)throw denied();
+ const hint=await tx('employees_profile').where({user_id:actor.user.id,active:true}).first('id','branch_id');
+ if(!hint)throw denied();
+ const branch=await attendanceOwnBranch(tx,actor,hint.branch_id,lock);
+ const q=tx('employees_profile').where({id:hint.id,user_id:actor.user.id,branch_id:branch.id,active:true}).select('id');
+ const profile=await (lock?q.forShare():q).first();
+ if(!profile)throw denied();
+ return {id:profile.id as string,branchId:branch.id,branchName:branch.name,employeeName:actor.user.display_name};
+}
