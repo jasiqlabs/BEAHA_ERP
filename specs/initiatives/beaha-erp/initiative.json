@@ -138,7 +138,7 @@
       "scope": "Development and integration testing only; configured isolated nonproduction database/branch; approved PG17 family",
       "authority": "Owner 27 November 2026: no local postgres, Neon DB will be used going forward",
       "restrictions": "No local PostgreSQL installation required; verify target/version/roles/TLS, separate migrator, no production/destructive testing or provisioning without approval; no credentials in Git/chat.",
-      "actual_connection": "NOT_VERIFIED",
+      "actual_connection": "VERIFIED_ISOLATED_NEON_PG17_12_ROLLBACK_PROTECTED_SQL_NOT_PERMANENT_INSTALL",
       "developer_handoff": "Locked build, full automated unit and applicable Neon integration tests/fix/retest; no live browser/manual screenshot testing in developer handoff; strict offline UI checks by story unchanged."
     },
     "be03_reviewed_stacked_candidate": {
@@ -157,7 +157,7 @@
       "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
       "alignment": "Aligned via two-parent merge with main c837f3c5e79dc008c0a4666a277aff907ba54a9b; all 12 nonoverlapping developer files retained exactly and initiative evidence reconciled; no formal independent acceptance.",
       "strict_gate": "All original source outcomes and actual applicable UI before next story; no acceptance or further module",
-      "status": "ALL_STORIES_CANDIDATE_CHECKPOINT_LOCAL_BUILD_PENDING",
+      "status": "IN_PROGRESS_MODULE_CANDIDATE_ONLY",
       "actual_checks": {
         "predecessor_location_grant_plan": {
           "pass": 4,
@@ -172,7 +172,7 @@
           "single_raw_transaction_and_down_refusal": "PASS_NO_SQL_EXECUTION"
         },
         "privileges_blob": "a3badef51d8b79a76f05536af92e5abaf43a4544",
-        "actual_neon": "PASS_ROLLBACK_PROTECTED_EXACT_SQL_007_TO_014_AND_PRIVILEGES_007_009_010_011_014_PG17_12; NOT_PERMANENT_INSTALL_OR_INTEGRATED_HTTP",
+        "actual_neon": "PASS_ROLLBACK_PROTECTED_EXACT_SQL_007_TO_014_AND_PRIVILEGES_007_009_010_011_014_PG17_12_NOT_PERMANENT_INSTALL_OR_HTTP",
         "db_guard": "NOT_CHECKED",
         "full_build": "NOT_RUN",
         "independent_review": "UNAVAILABLE",
@@ -213,27 +213,36 @@
           "portal_plan_test_blob": "dee0a71ee186b6aa9a11a440c481f30e11282ef0"
         },
         "lifecycle_component_local": {
-          "status": "PASS_EXERCISED_FIXTURE_STATES_NOT_FULL_VISUAL_ACCEPTANCE",
-          "source_blob": "d999b1efe79838d089a38b98ca200602d99b9a4d",
-          "widths": [
-            1440,
-            1024,
-            768,
-            390,
-            360,
-            320
-          ],
-          "themes": [
-            "light",
-            "dark"
-          ],
-          "states": 14,
-          "screenshot_count": 168,
-          "limitations": "Actual source mirrored with synthetic API/navigation boundary. Full locked application, zoom/System and integrated independent acceptance pending."
-        }
+          "scenarios": 108,
+          "narrow_retests": 36,
+          "unique_captures": 168,
+          "source_blob": "cf2885641b5c70e1f2ac5510f95b0ccc3c3b554d",
+          "css_blob": "aac7f9e2da69567c16220eefbb837feab83dcb11",
+          "scope": "ACTUAL_COMPONENT_SYNTHETIC_API_NOT_INTEGRATED"
+        },
+        "employee_final_units": {
+          "pass": 16,
+          "fail": 0,
+          "node": "22.16.0",
+          "dto_source_blob": "9ae1bebd611eabf47cf1a3952d408f9cd104ee23",
+          "dto_test_blob": "fa47b05bac5d6155a2119645e7620993cddec4dd"
+        },
+        "portal_component_local": {
+          "shared_scenarios": 144,
+          "role_editor_scenarios": 64,
+          "user_editor_scenarios": 18,
+          "scope": "ACTUAL_COMPONENT_SYNTHETIC_API_NOT_INTEGRATED"
+        },
+        "original_case_trace": {
+          "total": 22,
+          "integrated_pass": 0,
+          "method": "INDIVIDUAL_SOURCE_TRACE_AND_APPLICABLE_ACTUAL_COMPONENT_FIXTURE_NOT_INDEPENDENT",
+          "backend_only": 1
+        },
+        "contract_recomputed": "JSON_AND_TYPES_BYTE_MATCH"
       },
-      "latest_source_revision": "1219f2a3e5d80cf6f9d624699768a2fcbd09f4f4",
-      "next": "Owner-directed local locked build, automated unit tests, fix and retest only. No separate manual migration/browser task; no merge, deployment or subsequent module authorized by this checkpoint.",
+      "latest_source_revision": "5f74cbc744e98e816a5c47c72966e781e1dc9bd7",
+      "next": "Local developer locked Node24 clean install/build/backend and Web units/fix/retest; separate full integrated and independent gates pending. Do not merge or advance automatically.",
       "predecessor_main_checkpoint": {
         "stage": "DEVELOPMENT",
         "module": "BE-02",
@@ -735,8 +744,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-03",
     "story": "US-003",
-    "status": "ALL_STORIES_CANDIDATE_CHECKPOINT_LOCAL_BUILD_PENDING",
-    "note": "All 22 original QA source outcomes reviewed and recorded; applicable offline UI checks and isolated PG17 rollback-protected SQL executed. 16/16 current targeted unit tests passed. Local locked build/unit/fix/retest next; no formal SOURCE_COMPLETE/TESTED, integrated HTTP or independent QA acceptance, merge or deployment."
+    "status": "IN_PROGRESS_MODULE_CANDIDATE_SOURCE_AND_COMPONENT_CHECKPOINTS_RECONCILED_LOCAL_BUILD_UNIT_PENDING",
+    "note": "All three original stories and 22 QA IDs individually source traced; applicable actual component fixtures and isolated rollback-protected Neon SQL prefix 007–014 verified. Selected 16/16 employee tests passed Node22.16; full locked Node24 build/full unit/architecture, integrated HTTP/concurrency, independent QA, NFR/UAT pending. Owner-directed local developer build/test/fix/retest only, no manual migration or browser request. No SOURCE_COMPLETE/TESTED/merge/deploy or next module."
   },
   "be01_planning": {
     "module": "BE-01",
