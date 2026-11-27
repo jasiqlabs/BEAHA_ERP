@@ -1,11 +1,11 @@
 # BEAHA ERP — Greenfield initiative
 
-Status: BRD_DELEGATED_APPROVED; PRD v1.0 DELEGATED_APPROVED; HLD DELEGATED_APPROVED v1.0 — BE-01 Planning ready; original BR verified. Authorized branch: `feature/beaha-greenfield-planning-20261126`. Original agreement: BEAHA_Software_Development_Deal_Agreement_Final.docx (25 November 2026), SHA-256 `70fd0b73de072a07db8ca9e9d1f6dd8ae40af90f912849f391b82a75e91039fa`, preserved in Project. Client signature/commencement not independently verified.
+Status: all 21 modules planned; 20 DLD/UIUX/Planning envelopes delegated approved, BE-14 client-specific finance facts pending. BE-01 US-001 authorized to begin nonproduction development after the planning-only merge. Original BR verified. Planning branch: `feature/beaha-greenfield-planning-20261126`.
 
 ## Canonical sources
 - [Consolidated BRD](brd.md) — normative BR baseline plus owner product requirements, role/location model, complete screen inventory and UX quality; baseline accepted under express owner delegation; conditional defaults remain pending.
 - [PRD](prd.md) — approved PRD v1.0; D01–D09 product decisions resolved, client configuration dependencies retained.
-- [Initiative metadata](initiative.json) and [approval evidence](approvals.json) — exact delegated BRD and PRD approvals; no HLD/release approval.
+- [Initiative metadata](initiative.json) and [approval evidence](approvals.json) — exact delegated BRD, PRD, HLD and applicable module approvals; no release approval.
 - [BR](br.md) — verbatim requirements, including full Schedule A, platform and delivery/scope clauses; no commercial pricing/identifiers/signatures copied.
 - [BR addendum](br-addendum.md) — separate original owner OTP requirement.
 - [UX research](ux-research.md) — pre-PRD market and design evidence, proposals only, not approved design or new scope.
@@ -15,18 +15,16 @@ Status: BRD_DELEGATED_APPROVED; PRD v1.0 DELEGATED_APPROVED; HLD DELEGATED_APPRO
 ## BR verification — 2026-11-26
 Source DOCX inspected directly with python-docx; normalized text in original order checked against the GitHub file read-back. Nine source blocks (platform/overview; §§5–8; seven Schedule A page groups), all matched by per-block normalized text fingerprints and total 257 entries (244 nonempty paragraphs, 13 table rows). Formatting normalization removes bullet/heading/table Markdown syntax and collapses whitespace only. 148 Schedule A bullets; 17 delivery/scope bullets; 10 numbered Finance DO steps; both tables complete (4 institutions, 7 report categories). BR commit `3ac9d64290a988077b7af38159d99ddf058c210b`, blob `0399af1e154850d826019983054a78f97ab48f45`. Review: source completeness self-review + deterministic content check; independent reviewer not invoked. No runtime or implementation checks applicable. No scope rewritten or approved by this check.
 
-## Workflow state
+## Workflow state — 27 November 2026
 | Stage | State |
 | --- | --- |
-| BR capture | Verified transcription |
-| Consolidated BRD | DELEGATED_APPROVED baseline; conditional decisions remain open |
-| PRD | DELEGATED_APPROVED v1.0; exact hash-bound approval; client configuration dependencies retained |
-| HLD | DELEGATED_APPROVED v1.0 — exact approval recorded |
-| Module planning / applicable DLD / UIUX | Not started; requires approved HLD |
-| User stories / QA | Not started; requires planning and applicable design approval |
-| Development / independent QA / release | Not authorized |
+| BR / BRD / PRD / HLD | Verified BR; exact delegated approvals |
+| Module planning / DLD / UIUX | 20/21 envelopes approved; BE-14 client fact gate, BE-21 affected finance receiving review retained |
+| User stories / QA | 67 stories, 680 planned cases; BE-01 US-001 READY, all execution NOT_RUN |
+| Development | Owner authorized bounded NONPRODUCTION_ENGINEERING after planning merge |
+| Independent QA / production | Not authorized / not executed |
 
-Use latest central Harness main checked on every entry, record exact commit and review compatibility before adoption. Owner explicitly requested latest main on 26 Nov 2026. Current observed release `4f88a4c3b723788f4892d5b71981c8066ffa8e9f` (#62); pending independent review/regression evidence and root candidate warning remain disclosed. No fake approval records; create actual stage approvals per current skill at their respective gates. No empty placeholder PRD/HLD or task definitions. Next: HLD using the exact design-only pin; full engineering adoption remains separately gated; client configuration values remain gates for affected implementation and live use, not PRD blockers.
+Canonical order: [HLD section 4](hld.md#4-business-ownership-and-dependency-order); progress: [initiative metadata](initiative.json) and each module tasks.md. Exact current Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d. See latest owner handoff in initiative.json. Earlier checkpoints below are historical.
 
 ## Consolidated BRD review — 2026-11-26
 Reopened original DOCX and independently of prior chat recomputed its file SHA-256 and nine normalized section fingerprints in container; matched current GitHub BR read-back (257 entries, 148 Schedule A bullets). Author self-review checked 29 minimum screen inventory rows covering every contract area and shared states, 12 proposed default roles, mandatory visual synchronization, granular actions and location access. CareGanga CG-01/02 requirements and root access rules at 888b5a862bd4f6893c0ea394a82d1a59475a3590 read-only, including documented delegation gaps. Code search yielded no matches for tested queries; no implementation/runtime proof. BRD committed at ac334181653fd7819fbba23e4398658cf7b1859e, blob 02ffbb5ec7f1745c554bbc6936d5a9e35a684d23. At that earlier checkpoint, no independent reviewer, formal approval or PRD had started.
@@ -311,3 +309,6 @@ https://github.com/jasiqlabs/BEAHA_ERP/commit/d61369df927633a310c09dbbfbff6ec9ed
 
 ### Final planning reconciliation — 27 November 2026
 Verified immutable branch revision c689b0c290d436ff2555d0a57e58ec4bdf53c047. All 21 HLD dependency rows match the canonical tracker, with zero forward dependencies. 20/21 delegated DLD, UIUX and Planning envelopes approved; BE-14 factual design gate remains open. 680 QA defined (645 in approved envelopes, 35 BE-14 draft). BE-16–21 read back: 30 exact artifact/definition/atlas digests matched, 561 case/client pairs, no missing structural bindings; 522 static panels rendered, including six unaccepted BE-21 Q28 finance placeholders. This is not executable resolver, application, DB, provider, independent or runtime QA evidence. BE-01/US-001 READY for owner-directed nonproduction development; subsequent stories require actual delivered prerequisites. BE-21 retains all prior owner dependencies and BE-14 sample-specific receiving review. No merge, source development or deployment.
+
+## Owner handoff — 27 November 2026
+Planning-only merge to main authorized; subsequent development on separate branch from merged main. Finance DO may be understood and planned with synthetic explicit field fixtures; client actual email references, approved calculations/receipt rules and provider facts remain mandatory before affected exact acceptance and production. No invented real formulas, parser formats or lender verification. BE-15–20 proceed when their own prerequisites are verified. Use actual component-local React rendering and interaction against approved design at desktop/tablet/mobile; do not treat static mockups or isolated components as full-stack QA. Current approved artifacts and original QA IDs preserved.
