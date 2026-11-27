@@ -483,19 +483,90 @@
         "runtime_gates": "DEFER_NOT_RUN_IF_GENUINELY_UNAVAILABLE"
       },
       "main_alignment": {
-        "status": "LATEST_MAIN_TREE_RECONCILED_RETEST_PENDING",
+        "status": "LATEST_MAIN_TREE_RECONCILED_SHARED_UI_REGRESSION_PASSED_FULL_VERIFICATION_PENDING",
         "verified_base": "9ca65929c25d5e268b0c31c676ad296d90e4429b",
         "latest_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
         "overlap": [
           "AGENTS.md",
-          "apps/web/src/app/App.tsx",
+          "apps/web/src/modules/employees/EmployeeManagement.tsx",
           "apps/web/src/modules/identity/AdminShared.tsx",
-          "specs/initiatives/beaha-erp/initiative.json"
+          "apps/web/src/modules/identity/Workspace.tsx",
+          "specs/initiatives/beaha-erp/initiative.json",
+          "specs/initiatives/beaha-erp/modules/employees/tasks.md"
         ],
-        "note": "19 incoming files reconciled; 13 exact main blobs, 6 merged; BE04 authorized branch preserved. Latest main global UI evidence retained. Current verification pending.",
-        "merge_commit": "490ac0890633334a1aff60baabf5247a09e7ccf2",
-        "behind": 0
+        "note": "Latest main b87da68c9d73ad2cb8552de4fec011d7e0e121d1 is the second parent of f907dc1f0639f03f2cc80f52451d02f6b48e1479. Complete tree comparison against both parents and prior aligned main: 19 incoming changed blobs, 13 exact main, six reconciled overlaps, no dropped tracked file from either parent; attendance and employee CSS separately adapted. App.tsx retains the prior attendance route wiring. Earlier 490ac089 alignment and four overlaps are historical, not this merge.",
+        "merge_commit": "f907dc1f0639f03f2cc80f52451d02f6b48e1479",
+        "behind": 0,
+        "prior_alignment_commit": "490ac0890633334a1aff60baabf5247a09e7ccf2",
+        "post_merge_checks": {
+          "reviewed_head": "f907dc1f0639f03f2cc80f52451d02f6b48e1479",
+          "review": "SAME_AGENT_AFFECTED_SOURCE_REVIEW_NOT_INDEPENDENT",
+          "component": {
+            "status": "PASS_EXERCISED_SHARED_COMPONENT_FIXTURE_ONLY",
+            "groups": 21,
+            "widths": [
+              1440,
+              1024,
+              768,
+              767,
+              640,
+              390,
+              320
+            ],
+            "themes": [
+              "light",
+              "dark",
+              "system-dark"
+            ],
+            "runtime": "Node22.16.0 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96; verified all 12 pilot parts and archive SHA256 11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a, offline lock-derived minimal package set",
+            "source_blobs": {
+              "workspace": "3d0d82d9e69f00e30dcae563557f23611977c3d0",
+              "workspace_css": "9649d5b32ac5a3ecbbb3d1a059c6b004c716fac5",
+              "table": "f2f57167e5fd60d9fbd3511bbed92542f8620260",
+              "directory_css": "5aa0e42b70e6145e8419fcc19e0eaa85ff2a3cbe",
+              "icon": "2751179d2034d5ccb7270653a3bf401cef6dd7b7",
+              "theme": "b7b08533e7c78df3aa37b2c8c572a497af4040a1"
+            },
+            "assertions": "Actual shared Workspace/DirectoryTable/Icon and styles, synthetic authorized actor, rows and callback state; copied control CSS subset from auth/admin. Four allowed feature cards, denied role hidden and denied route, collapse, mobile drawer/Escape/privacy suspension, attendance active route, employee table 14 cells/statuses, docked fixture pager previous/next, Open callback, no document overflow/clipped Open, zero JS errors or network requests. Desktop and 320px top screenshots inspected. Initial harness selector for hidden sidebar corrected; final 21/21 rerun.",
+            "evidence_sha256": {
+              "runner": "d0bf7bcc5c389cd5da92d828af3fe3ad9b00e27097c643433e698ac5938d92bd",
+              "results": "26bfaed3a889214754a24056ce0e04bbe9cf563ef50a3ca806c40251d38dabed",
+              "desktop": "6f1c6c7cf8718acfd24bb4108d29cd7644cc227e2c8fa8eb65f82ca41818e750",
+              "mobile320": "4604392a2c7c4225160ed1439f7cb1ec66dfbb7d2b3e6d390cb5457801117169"
+            }
+          },
+          "remaining": "Direct Git checkout DNS fails, local Node22 not locked Node24. Actual full affected employee/attendance pages, postmerge full original-case regression, combined build/contract/prefix/unit, live DB/provider, privacy and independent acceptance pending. No new acceptance. No main write."
+        }
       }
+    },
+    "be05_same_branch_preparation": {
+      "branch": "feature/beaha-be04-attendance-20261127",
+      "base": "f907dc1f0639f03f2cc80f52451d02f6b48e1479",
+      "observed_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
+      "scope": "DEPENDENCY_INDEPENDENT_PREPARATION_ONLY_PENDING_CURRENT_BE04_GATE",
+      "status": "US001_IN_PROGRESS_PURE_PREPARATION_NOT_REGISTERED",
+      "hard_prerequisites": [
+        "BE-01",
+        "BE-02"
+      ],
+      "dependency_note": "HLD explicitly lists only BE01/02 for BE05; they are merged with recorded developer build/unit evidence, but no formal independent or integrated acceptance. BE04 still candidate, not a direct BE05 prerequisite. Do not use BE04 as an accepted dependency; retain full combined regression gate before wiring/advancing or handoff.",
+      "agreement": "Reopened exact Library BEAHA_Software_Development_Deal_Agreement_Final.docx, Schedule A Module 6, 8.1, 8.6, 8.7; no client data committed. Reuse confirmed inclusive retail pricing/discount/rounding later; D04 activation remains gated.",
+      "approvals": "Current PRD/HLD/product DLD/UIUX/module blobs match exact approval evidence commits; immutable task definition prefix equals planning evidence; actual products-v1.svg blob dd96b4146eb3e564bc715e8008b213b94a4105be equals accepted reference. Resolver and standalone SHA256 recomputation NOT_RUN. All 31 original QA retained.",
+      "preparation": {
+        "paths": [
+          "apps/api/preparation/products/product-identity.ts",
+          "apps/api/preparation/products/product-identity.test.mjs"
+        ],
+        "source_blob": "17261f6d57a25a5db5c05aa52f609f8c16a9a13d",
+        "test_blob": "4dace5e86a81652c2d89e50915897fb5616030b8",
+        "status": "14_TARGETED_PURE_TESTS_PASS_STRICT_TYPECHECK_PASS",
+        "runtime": "Node22.16.0 experimental strip types, TypeScript5.8.3 strict ES2022 NodeNext noEmit; not locked Node24 product build",
+        "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
+        "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
+      },
+      "next": "Resume current BE04 postmerge full affected source/UI checks as feasible; then review BE01/02 public contracts, finish exact BE05 US001 DTOs/constraints, owner service, private image and auth integration, move validated pure code into owner and wire tests under approved prefix, render actual accepted UI, trace every original QA. Do not advance US002 without US001 checkpoint, no BE06, main merge, deployment, CI or production activation."
     }
   },
   "approval_policy": {
