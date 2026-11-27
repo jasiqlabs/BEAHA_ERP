@@ -297,23 +297,23 @@
     "dld/purchases": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/purchases/dld.md",
-      "sha256": "5e05c114e8f5aded8a536cec326ecb751d95983ba4334ed5c21a4314ebd2a87e",
+      "sha256": "dc00b073e6f9164f029c6a9053ef116cd123f890ca885877426ed5a8b8f6dbff",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; owner renewed module-by-module review/fix/approval and honest PRD/HLD alignment",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c",
-      "approved_at": "2026-11-26T18:12:12Z",
-      "note": "Purchase owner draft and atomic posting envelope accepted; actual D04 lawful tax/document/sample-specific calculation remains gated, not approved. No UIUX, Planning, source, independent or runtime approval.",
+      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated review and approval, 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+      "approved_at": "2026-11-27T02:25:13Z",
+      "note": "Supersedes 5e05c114e8f5aded8a536cec326ecb751d95983ba4334ed5c21a4314ebd2a87e; explicit supplier authority/context, typed D04 draft facts and cost/payment authorization; actual lawful tax activation remains gated.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "5e05c114e8f5aded8a536cec326ecb751d95983ba4334ed5c21a4314ebd2a87e",
-        "rounds": 3,
+        "artifact_sha256": "dc00b073e6f9164f029c6a9053ef116cd123f890ca885877426ed5a8b8f6dbff",
+        "rounds": 4,
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/9c9238c279c85494a6fc10d172b202d9aef8db4c"
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/90c2b5b6e505017ee66c296abf8ddcb7412d6c6b"
       }
     },
     "dld/stock-transfers": {
@@ -835,6 +835,52 @@
         "task_definitions_sha256": "b18d7685225709f60d072234cf6572b251387433137f958a907555d4bca8a2a7"
       },
       "task_definitions_sha256": "b18d7685225709f60d072234cf6572b251387433137f958a907555d4bca8a2a7"
+    },
+    "uiux/purchases": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/purchases/uiux.md",
+      "sha256": "cf2ffc0ed9fc6dfe05a05ace634b6c1671d63ebbb3f375aa8e1d0084bbdfcd70",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated review and approval, 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+      "approved_at": "2026-11-27T02:25:13Z",
+      "note": "27 states, 162 rendered static panels, corrected and inspected; exact prior patterns reused. No application/runtime QA.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "cf2ffc0ed9fc6dfe05a05ace634b6c1671d63ebbb3f375aa8e1d0084bbdfcd70",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/90c2b5b6e505017ee66c296abf8ddcb7412d6c6b"
+      }
+    },
+    "planning/purchases": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/purchases/module.md",
+      "sha256": "98ad20f06644679748084fc2070096e3410cfb058dba896e8e3e4513468fcb17",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated review and approval, 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+      "approved_at": "2026-11-27T02:25:13Z",
+      "note": "23 original IDs retained, six additional risk QA; 29 cases and 84 responsive case/client pairs. Delivered prerequisites and D04 actual activation gates separate.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "98ad20f06644679748084fc2070096e3410cfb058dba896e8e3e4513468fcb17",
+        "rounds": 3,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+        "task_definitions_sha256": "32aafa83ecb0b39cd3a2f63636b7248932f8271094bdd4a993d51d4221e05ea3"
+      },
+      "task_definitions_sha256": "32aafa83ecb0b39cd3a2f63636b7248932f8271094bdd4a993d51d4221e05ea3"
     }
   }
 }
