@@ -1,0 +1,31 @@
+import type {UserSummary,UserDetail,UserPage,RoleOption,RoleOptionPage,AuditPage,AuditSummary,UserCreate,UserEdit,OperationResult} from '@beaha/contracts';
+import {requestJson,RequestFault} from '../../shared/api.ts';
+
+export const permissions={
+ userView:'identity.users.view',userCreate:'identity.users.create',userEdit:'identity.users.edit',userAssign:'identity.users.assign_role',userStatus:'identity.users.change_status',userHistory:'identity.users.history',
+ roleView:'identity.roles.view',roleCreate:'identity.roles.create',roleEdit:'identity.roles.edit',roleGrants:'identity.roles.manage_grants',roleStatus:'identity.roles.change_status',roleHistory:'identity.roles.history',roleUsers:'identity.roles.assigned_users',
+} as const;
+export function record(v:unknown):Record<string,unknown>{if(!v||typeof v!=='object'||Array.isArray(v))return bad();return v as Record<string,unknown>;}
+export function bad():never{throw new RequestFault(0,{code:'INVALID_RESPONSE',message:'The response could not be confirmed.'});}
+export function string(v:unknown):string{if(typeof v!=='string')return bad();return v;}
+export function boolean(v:unknown):boolean{if(typeof v!=='boolean')return bad();return v;}
+export function number(v:unknown):number{if(typeof v!=='number'||!Number.isSafeInteger(v)||v<0)return bad();return v;}
+export function array<T>(v:unknown,parse:(x:unknown)=>T):T[]{if(!Array.isArray(v))return bad();return v.map(parse);}
+export function roleOption(v:unknown):RoleOption{const x=record(v);return {id:string(x.id),name:string(x.name)};}
+export function userSummary(v:unknown):UserSummary{const x=record(v);return {id:string(x.id),name:string(x.name),mobileDisplay:string(x.mobileDisplay),role:roleOption(x.role),active:boolean(x.active),version:string(x.version),protected:boolean(x.protected)};}
+export function userDetail(v:unknown):UserDetail{const x=record(v);return {...userSummary(x),roleActive:boolean(x.roleActive),allowedActions:array(x.allowedActions,string),createdAt:string(x.createdAt),updatedAt:string(x.updatedAt)};}
+export function auditSummary(v:unknown):AuditSummary{const x=record(v);return {at:string(x.at),actorDisplay:string(x.actorDisplay),actionLabel:string(x.actionLabel),summary:string(x.summary)};}
+export function page<T>(v:unknown,parse:(x:unknown)=>T):{items:T[];nextCursor:string|null}{const x=record(v);return {items:array(x.items,parse),nextCursor:x.nextCursor===null?null:string(x.nextCursor)};}
+export function params(q:Record<string,string|number|boolean|undefined|null>){const out=new URLSearchParams();for(const [k,v] of Object.entries(q))if(v!==undefined&&v!==null&&v!=='')out.set(k,String(v));return out.size?'?'+out.toString():'';}
+export function segment(v:string){if(!/^[0-9a-f-]{36}$/i.test(v))throw new RequestFault(404,{code:'NOT_FOUND',message:'This record is unavailable. Return to the list and refresh.'});return v;}
+export async function read(path:string){return requestJson(path,{signal:AbortSignal.timeout(8000)});}
+export async function write(path:string,method:'POST'|'PATCH',body:object,csrf:string){return requestJson(path,{method,body:JSON.stringify(body),headers:{'X-CSRF-Token':csrf},signal:AbortSignal.timeout(15000)});}
+export const identityApi={
+ async users(q:Record<string,string|number|boolean|undefined|null>):Promise<UserPage>{return page(await read('/identity/users'+params(q)),userSummary);},
+ async user(id:string):Promise<UserDetail>{return userDetail(await read('/identity/users/'+segment(id)));},
+ async options(q:Record<string,string|number|boolean|undefined|null>):Promise<RoleOptionPage>{return page(await read('/identity/role-options'+params(q)),roleOption);},
+ async createUser(body:UserCreate,csrf:string){return userDetail(await write('/identity/users','POST',body,csrf));},
+ async editUser(id:string,body:UserEdit,csrf:string){return userDetail(await write('/identity/users/'+segment(id),'PATCH',body,csrf));},
+ async userHistory(id:string,cursor:string|null):Promise<AuditPage>{return page(await read('/identity/users/'+segment(id)+'/history'+params({cursor})),auditSummary);},
+ async operation(key:string,action:string):Promise<OperationResult>{const x=record(await read('/identity/operations/'+segment(key)+params({action})));if(x.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:string(x.resultRef),resultVersion:string(x.resultVersion)};},
+};

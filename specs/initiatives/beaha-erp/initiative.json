@@ -450,8 +450,8 @@
         },
         "current_story_candidate": {
           "story": "US-004",
-          "stage": "BACKEND_REVIEW_FIX",
-          "reviewed_base": "9c125d50198d01abf9cba18a35e1166cfbb03dc3",
+          "stage": "FRONTEND_CANDIDATE",
+          "reviewed_base": "48acd90ccb7410ec49faff62f078e872480d74a6",
           "risk": "HIGH/CRITICAL account mutation and audit",
           "qa_ids": "US-004-QA01–10",
           "paths": [
@@ -460,9 +460,14 @@
             "apps/api/src/modules/identity/identity-admin-policy.ts",
             "apps/api/src/modules/identity/identity-admin-common.ts",
             "apps/api/src/modules/identity/identity-admin-service.ts",
-            "apps/api/src/modules/identity/identity-admin.controller.ts"
+            "apps/api/src/modules/identity/identity-admin.controller.ts",
+            "apps/web/src/modules/identity/admin-api.ts",
+            "apps/web/src/modules/identity/AdminShared.tsx",
+            "apps/web/src/modules/identity/admin.css",
+            "apps/web/src/modules/identity/UserManagement.tsx",
+            "apps/web/src/app/App.tsx"
           ],
-          "next": "Run updated admin-policy tests and actual database negative constraints; review generated contract before user Web implementation.",
+          "next": "Inspect actual user list/form/detail/unknown state component and fix; then original QA trace before US-005.",
           "findings": [
             "Corrected PostgreSQL LIKE escape to explicit ! and normalized prefix input; no wildcard injection.",
             "Role revision uses explicit arithmetic UPDATE; audit cursor preserves full DB timestamp precision.",
@@ -476,7 +481,30 @@
             "migration_blob": "c9355602fd4a787e04d6898cf40cb6a6d72c0388",
             "grant_blob": "dc5d396bed57596400f57e529fa6af7e29ade664",
             "executed": "7 migration + 8 grant statements on actual PG17 via connector; no application migration receipt or Node service execution",
-            "status": "PASS_DDL_ONLY"
+            "status": "PASS_DDL_AND_SQL_COMPONENT",
+            "assertions": [
+              "five delivered actions",
+              "app receipt insert true/update and delete false",
+              "bootstrap reset and protected role write denied",
+              "user deletion/audit update denied",
+              "literal prefix escape matched, wildcard rejected",
+              "valid version edit",
+              "stale update rejected",
+              "duplicate mobile rejected",
+              "duplicate operation rejected",
+              "receipt mutation denied",
+              "audit failure rolled back user edit",
+              "fixture rollback verified"
+            ]
+          },
+          "unit_test": {
+            "command": "node --experimental-strip-types --test apps/api/test/identity-admin-policy.test.mjs",
+            "runtime": "Node22 type stripping",
+            "result": "6/6 PASS",
+            "blobs": [
+              "f8ef458f2dd1eccfb7d794820856c4b1acafc2da",
+              "ddaca17b1022126b969d6e5564a58d5824325ae1"
+            ]
           }
         },
         "story_candidates": {

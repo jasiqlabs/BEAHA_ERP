@@ -5,6 +5,7 @@ import {authApi} from '../modules/identity/auth-api.ts';
 import {Workspace,readAppearance,applyAppearance} from '../modules/identity/Workspace.tsx';
 import type {Appearance} from '../modules/identity/Workspace.tsx';
 import {RequestFault} from '../shared/api.ts';
+import {UserManagement} from '../modules/identity/UserManagement.tsx';
 
 type Screen='checking'|'login'|'private'|'expired'|'unavailable'|'logout';
 function initialRoute(){return location.pathname==='/'||location.pathname==='/login'||location.pathname==='/verify'?'/home':location.pathname;}
@@ -70,7 +71,8 @@ export function App(){
       setScreen('logout');
     }finally{setWorking(false);}
   }
-  if(screen==='private'&&me)return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()}/>;
+  const unauthorized=useCallback(()=>{++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
+  if(screen==='private'&&me)return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()}>{path.startsWith('/administration/users')&&<UserManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}</Workspace>;
   if(screen==='login')return <AuthScreen onAuthenticated={authenticated}/>;
   if(screen==='checking')return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Checking sign-in</h1><p role="status">Please wait.</p></main>;
   const expired=screen==='expired',logout=screen==='logout';
