@@ -185,9 +185,9 @@
   },
   "next_stage": {
     "stage": "PLANNING",
-    "module": "BE-02",
+    "module": "BE-03",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "BE-01 exact UIUX and Planning approved; US-001 ready for owner-authorized nonproduction source, no code started. Continue BE-02–21 planning in canonical order. Finance DO sample-dependent gate retained."
+    "note": "BE-01 and BE-02 exact UIUX/Planning accepted; BE-01 US-001 READY; BE-02 source blocked until delivered BE-01. Continue BE-03 and later modules. Finance DO sample gate retained."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -322,9 +322,9 @@
         "module": "BE-02",
         "slug": "locations",
         "stories": 3,
-        "qa": 26,
+        "qa": 28,
         "risk": "CRITICAL",
-        "status": "DLD_APPROVED_UIUX_PENDING",
+        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/locations/uiux-assets/responsive-draft.svg",
           "sha256": "3643fc15e6ca1916087a027836614adbda9b26c9763e1e04d753ec0d291f24e7",
@@ -341,9 +341,14 @@
           "remaining": "UIUX exact rendered reference review and Planning QA bindings; engineering adoption and source/runtime gates separate."
         },
         "uiux_review_checkpoint": {
-          "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
-          "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
-          "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "ae031316a6e09915a019f8215b2c148735e103f5",
+          "sha256": "7e06e9058bff1117f7b20a596b3a204bd7048c2d66e4c07446fe84c2161b04e2",
+          "states": 26,
+          "rendered_static_panels": 156,
+          "qa_case_client_bindings": 81,
+          "reference_lines": 111,
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -364,6 +369,26 @@
             "FR-034",
             "FR-035"
           ]
+        },
+        "dld_alignment_round": {
+          "status": "DELEGATED_APPROVED",
+          "revision": "ae031316a6e09915a019f8215b2c148735e103f5",
+          "sha256": "644ef3c96daab22a52d96067443858171dc528770cc9a13faf38c26f2e2e9e87",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "remaining": "Actual D04 configuration, source/runtime verification."
+        },
+        "planning_approval": {
+          "status": "DELEGATED_APPROVED",
+          "reviewed_head": "ae031316a6e09915a019f8215b2c148735e103f5",
+          "sha256": "b147fcb9cf9846103abb5e4d14d2c4935003ac690baa4a47af51be96b3e3df2c",
+          "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947",
+          "ready_stories": [],
+          "blocked_stories": [
+            "US-001",
+            "US-002",
+            "US-003"
+          ],
+          "execution": "NOT_STARTED"
         }
       },
       {
@@ -1402,7 +1427,7 @@
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 595,
+    "qa_total": 597,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -1425,7 +1450,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 595,
+      "original_qa": 597,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 20,
@@ -1460,8 +1485,8 @@
         "BE-19 register complaint upper/lower 390x844 light"
       ],
       "prior_be01_partial_visual_retained": true,
-      "uiux_approved": 1,
-      "planning_approved": 1,
+      "uiux_approved": 2,
+      "planning_approved": 2,
       "original_qa": 575,
       "finance_do": {
         "owner_visual_samples_authorized": true,
@@ -1509,6 +1534,15 @@
         "states": 59,
         "panels": 354,
         "mappings": 168,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "STATIC_DESIGN_ONLY"
+      },
+      "locations_final": {
+        "status": "DELEGATED_APPROVED",
+        "reviewed_head": "ae031316a6e09915a019f8215b2c148735e103f5",
+        "states": 26,
+        "panels": 156,
+        "mappings": 81,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "scope": "STATIC_DESIGN_ONLY"
       }

@@ -95,24 +95,28 @@
     "dld/locations": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/locations/dld.md",
-      "sha256": "686fcca19123a938b0507cd018f21fd4b64b92396d97f12954b53801f0d13edc",
+      "sha256": "644ef3c96daab22a52d96067443858171dc528770cc9a13faf38c26f2e2e9e87",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; renewed owner request: continue one by one module and review fix in group and approve and move to next module",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb",
-      "note": "Exact DLD design only. No UIUX, Planning, source, independent review, actual DB tests or release acceptance. Later-owner integration and real configuration gates retained.",
+      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
+      "approved_at": "2026-11-27T01:48:05Z",
+      "note": "Final scoped replacement clarification: preserve hidden grants; current manageable-set fingerprint, inactive grants and bounded registration query. Actual D04/client facts and runtime separate.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "686fcca19123a938b0507cd018f21fd4b64b92396d97f12954b53801f0d13edc",
-        "rounds": 3,
+        "artifact_sha256": "644ef3c96daab22a52d96067443858171dc528770cc9a13faf38c26f2e2e9e87",
+        "rounds": 4,
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb"
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5"
       },
-      "approved_at": "2026-11-26T17:49:51Z"
+      "supersedes": {
+        "sha256": "686fcca19123a938b0507cd018f21fd4b64b92396d97f12954b53801f0d13edc",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb"
+      }
     },
     "dld/customers": {
       "status": "DELEGATED_APPROVED",
@@ -555,6 +559,52 @@
         "task_definitions_sha256": "cac32564ba4806db9f833cb9cb6af8c637920134896454ec6b8624052b8a8ff0"
       },
       "task_definitions_sha256": "cac32564ba4806db9f833cb9cb6af8c637920134896454ec6b8624052b8a8ff0"
+    },
+    "uiux/locations": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/locations/uiux.md",
+      "sha256": "7e06e9058bff1117f7b20a596b3a204bd7048c2d66e4c07446fe84c2161b04e2",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
+      "approved_at": "2026-11-27T01:48:05Z",
+      "note": "26 state patterns × three clients × two palettes (156 actual static panels); exact bytes verified, common accepted BE-01 patterns; runtime not run.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "7e06e9058bff1117f7b20a596b3a204bd7048c2d66e4c07446fe84c2161b04e2",
+        "rounds": 4,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5"
+      }
+    },
+    "planning/locations": {
+      "status": "DELEGATED_APPROVED",
+      "artifact": "modules/locations/module.md",
+      "sha256": "b147fcb9cf9846103abb5e4d14d2c4935003ac690baa4a47af51be96b3e3df2c",
+      "approved_by": "ChatGPT (GPT-6.2)",
+      "approval_mode": "OWNER_DELEGATED",
+      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
+      "approved_at": "2026-11-27T01:48:05Z",
+      "note": "3 stories, 28 QA, 81 original UI case/client pairs plus common-state references; actual BE-01 prerequisite not yet delivered. No source readiness until it is.",
+      "quality_review": {
+        "status": "COMPLETE",
+        "artifact_sha256": "b147fcb9cf9846103abb5e4d14d2c4935003ac690baa4a47af51be96b3e3df2c",
+        "rounds": 4,
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
+        "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947"
+      },
+      "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947"
     }
   }
 }
