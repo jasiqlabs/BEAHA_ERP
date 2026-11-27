@@ -13,8 +13,9 @@ US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt r
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-001-QA05 | HR; geofence disabled and unset coordinates | Save settings | Disabled; no coordinates needed | No fake location | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | HR; invalid enabled geofence coordinates | Save | Enter valid workplace coordinates | No invalid policy | Desktop Web, Tablet Web, Mobile Web
+US-001-QA07 | Developer; isolated test database and delivered BE-04 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid coordinates/radius or unauthorized branch specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — own selfie attendance
 Outcome: One server timestamp/date mark, protected file; no fake success.
@@ -32,7 +33,7 @@ US-002-QA09 | Employee opened mark form before local midnight; server business d
 US-002-QA10 | Required geofence; distance near radius and reported accuracy exceeds safe boundary | Confirm selfie and position | Improve location accuracy or move closer | No attendance mark while distance plus accuracy exceeds radius | Desktop Web, Tablet Web, Mobile Web
 US-002-QA11 | Employee A uses another employee's private staged selfie reference | Submit mark | Image unavailable; select your own selfie | No file bind or mark; actor/employee/branch mismatch denied | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Camera/location denied, outside geofence, invalid upload or concurrent duplicate specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — history and HR dashboard
 Outcome: Denied access, accurate present/absent and actual records.
@@ -46,7 +47,7 @@ US-003-QA05 | HR; no configured roster | View absence | Schedule not configured 
 US-003-QA06 | Employee; another employee private photo URL | Open | Image unavailable | Authorized download guard | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | HR; scheduled previous day elapsed, no mark; current day scheduled and not elapsed | Inspect attendance | Prior scheduled day absent; current day not yet marked | No premature absence or fabricated mark | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Direct other employee photo/branch request, unconfigured schedule specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
