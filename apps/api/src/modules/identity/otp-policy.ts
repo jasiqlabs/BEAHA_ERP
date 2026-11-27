@@ -42,7 +42,9 @@ export function requireBody(value: unknown, keys: readonly string[]): Record<str
   return value as Record<string,unknown>;
 }
 export function requireOrigin(actual: unknown, configured: string, fetchSite: unknown, contentType: unknown) {
-  if (!configured || actual !== configured || fetchSite === 'cross-site') throw new ApiFault(403,{code:'ORIGIN_DENIED',message:'This request is not allowed.'});
+  const match = actual === configured ||
+    (typeof actual === 'string' && ['http://127.0.0.1:5173', 'http://localhost:5173'].includes(actual) && ['http://127.0.0.1:5173', 'http://localhost:5173'].includes(configured));
+  if (!configured || !match || fetchSite === 'cross-site') throw new ApiFault(403,{code:'ORIGIN_DENIED',message:'This request is not allowed.'});
   if (typeof contentType !== 'string' || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(contentType)) throw new ApiFault(415,{code:'INVALID_CONTENT',message:'This request format is unsupported.'});
 }
 export function sourceAddress(value: unknown): string {

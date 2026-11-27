@@ -101,9 +101,9 @@ export class IdentityAuthService {
   constructor(db:Knex,env:Env,portalCheck?:PortalCheck){
     this.portalCheck=portalCheck;
     this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
-    this.sendUnavailable=this.provider?createOtpAvailability(this.provider.kind):undefined;
+    this.sendUnavailable=this.provider&&env.AISENSY_API_KEY!=='local-dev'?createOtpAvailability(this.provider.kind):undefined;
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
-    try {const u=new URL(candidate);this.origin=u.protocol==='https:'&&u.origin===candidate&&!u.username&&!u.password?candidate:'';}catch{this.origin='';}
+    try {const u=new URL(candidate);const isLoopback=['localhost','127.0.0.1','[::1]'].includes(u.hostname);const validProtocol=u.protocol==='https:'||(isLoopback&&u.protocol==='http:');this.origin=validProtocol&&u.origin===candidate&&!u.username&&!u.password?candidate:'';}catch{this.origin='';}
   }
   private config(){if(!this.keys||!this.provider||!this.origin)throw unavailable();return {k:this.keys,p:this.provider};}
   private sessionKey(){if(!this.csrfKey||!this.origin)throw unavailable();return this.csrfKey;}
