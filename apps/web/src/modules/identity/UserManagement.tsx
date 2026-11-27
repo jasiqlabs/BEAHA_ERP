@@ -97,7 +97,7 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
    if(!changed.name&&!changed.roleId){setLocalError({message:'No changes to save.'});return;}mutation.submit(changed);
   }
  }
- async function refreshRecord(){const v=await load();if(v&&baseUser){setName(old=>rebaseField(baseUser.name,old,v.name));setRoleId(old=>replacementRole(old,v.role.id)??'');portal.refresh();setBaseUser(v);setReview(true);mutation.clearError();}else setBaseUser(null);}
+ async function refreshRecord(){const v=await load();if(v&&baseUser){setName(old=>rebaseField(baseUser.name,old,v.name));setRoleId(old=>replacementRole(old,v.role.id)??'');portal.refresh();setBaseUser(v);setActive(v.active);setReview(true);mutation.clearError();}else setBaseUser(null);}
  if(editing&&pending&&!baseUser)return <main className="workspace-content"><Busy/></main>;
  if((editing&&!baseUser)||!permitted||accessUnavailable(mutation.error))return <main className="workspace-content"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={mutation.error??error??{message:'You do not have permission to perform this action.'}}/></main>;
  const msg=localError??mutation.error;
