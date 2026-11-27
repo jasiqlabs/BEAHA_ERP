@@ -23,3 +23,6 @@ export function eligibleRoleChoices<T extends {id:string}>(items:readonly T[],se
 export function replacementRole(draft:string,current:string):string|undefined{
   return draft&&draft!==current?draft:undefined;
 }
+
+/** A rejected stale record or membership cannot be confirmed again until a fresh review. */
+export function reviewNeedsRefresh(error:{code?:string}|null):boolean{return error?.code==='STALE_RECORD'||error?.code==='STALE_MEMBERSHIP';}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rebaseField,rebaseGrants,accessUnavailable,uncertainOtpRequest,eligibleRoleChoices,replacementRole} from '../src/modules/identity/form-review.ts';
+import {rebaseField,rebaseGrants,accessUnavailable,uncertainOtpRequest,eligibleRoleChoices,replacementRole,reviewNeedsRefresh} from '../src/modules/identity/form-review.ts';
 test('US-004-QA06: stale refresh preserves intentional fields, not old untouched values',()=>{
   assert.equal(rebaseField('old','old','new'),'new');
   assert.equal(rebaseField('old','intentional','new'),'intentional');
@@ -30,4 +30,10 @@ test('US-004-QA06: keeping current role never overwrites a concurrent change; on
   assert.equal(replacementRole('','new-current'),undefined);
   assert.equal(replacementRole('new-current','new-current'),undefined);
   assert.equal(replacementRole('intentional','new-current'),'intentional');
+});
+
+test('US-006-QA09 / US-007-QA02 and BE-02 stale mutations require a fresh review',()=>{
+  for(const code of ['STALE_RECORD','STALE_MEMBERSHIP'])assert.equal(reviewNeedsRefresh({code}),true);
+  for(const code of ['VALIDATION','NAME_IN_USE','CHECK_STATUS','ACCESS_DENIED'])assert.equal(reviewNeedsRefresh({code}),false);
+  assert.equal(reviewNeedsRefresh(null),false);
 });
