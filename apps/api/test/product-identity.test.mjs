@@ -82,3 +82,7 @@ test('serialized base quantities must be whole', () => {
   assert.equal(baseQuantity('1','12','1',true),'12');
   assert.throws(()=>baseQuantity('1','1','2',true),errorField('quantity'));
 });
+test('variant key size is bounded in UTF-8 bytes before database indexing', () => {
+  assert.throws(() => variantAttributes({Color:'😀'.repeat(600)}), errorField('attributes'));
+  assert.equal(variantAttributes({Color:'Blue'}).attributeKey,'{"Color":"Blue"}');
+});

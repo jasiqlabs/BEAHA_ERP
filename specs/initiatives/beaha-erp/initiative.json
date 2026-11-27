@@ -546,7 +546,7 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
       "scope": "MERGED_DIRECT_PREDECESSOR_BE05_NONPRODUCTION_SOURCE_CANDIDATE",
-      "status": "US001_INPUT_AND_DB_CANDIDATE_IN_PROGRESS",
+      "status": "US001_MASTER_SERVICE_CANDIDATE_IN_PROGRESS",
       "hard_prerequisites": [
         "BE-01",
         "BE-02"
@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Implement owner transaction service, private image and facade with current permissions and bounded lookups. Test exact schema/privilege constraints in isolated Neon if tool permits; ensure key length maps to specific safe error. Then register actual delivered actions/routes/contracts and approved UI. Keep US001 IN_PROGRESS.",
+      "next": "Review/fix authored master service and public facade; actual compatible checks as feasible. Implement private images and action/route/contract readiness, then actual UI and original-case traces; no US002 until applicable US001 source checkpoint.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -577,16 +577,38 @@
           "database/privileges/020_products_master.sql"
         ],
         "input_tests": {
-          "status": "PASS_25_OF_25_NODE22_ISOLATED",
+          "status": "PASS_26_OF_26_NODE22_ISOLATED",
           "typecheck": "PASS_STRICT_ES2022_TS5_8_3",
           "input_blob": "e9056c2bec13105fbbc96755ae8bf4a718281ea5",
           "input_test_blob": "4e7bd96430edbcb8e0b6f26084eef1221fdb4f15",
-          "identity_blob": "17261f6d57a25a5db5c05aa52f609f8c16a9a13d",
-          "scope": "pure DTO/identity validation only; test import path relocated, normal unit script updated; full suite not run"
+          "identity_blob": "6506ad1e9483aa972894fbac3675ecf2c5b1cad8",
+          "identity_test_blob": "4788eec664553f8b280641fc3a3db73dd30b4b6c",
+          "scope": "pure DTO/identity validation, added variant UTF8 B-tree safe length; full normal suite not run"
         },
         "database": "SOURCE_CANDIDATE_NOT_EXECUTED",
         "review": "SAME_AGENT_NOT_INDEPENDENT",
-        "known_pending": "Master/family/SKU service transaction, receipt and authorization, variant key size validator (DB currently enforces technical 2000-byte key limit), private image lifecycle, route/contract/action readiness, UI, full prefix/DB tests and original QA pending. No production grants activated."
+        "known_pending": "Actual master service review/fix, locked build/unit and service SQL/HTTP concurrency, private image stage/bind/read/cleanup, action registration, readiness, API/transport contracts and responsive Web, all original QA and independent QA. No release clearance.",
+        "schema_verification": {
+          "status": "PASS_ROLLBACK_PROTECTED_POSTGRESQL17",
+          "version": "17.12 (170012)",
+          "migration_blob": "dcdc1b1743d20659ad02046ddf9ee20e61b699be",
+          "privileges_blob": "db5d5536b366c6409815c7a661dab8dd91b4b604",
+          "migration_statements": 37,
+          "earlier_007_statements": 19,
+          "privilege_statements": 23,
+          "checks": "normalized names/SKU/barcode/variant key; duplicate master/code/barcode/variant denied; serialized service and orphan family denied; app no SKU delete/family reassignment or audit update; app barcode insert allowed",
+          "rollback_postcheck": "locations and products tables absent; no permanent schema installation",
+          "scope": "actual exact SQL in existing authorized synthetic Neon project, not Knex, HTTP, concurrent race or service integration"
+        },
+        "service": {
+          "status": "SOURCE_AUTHORED_NOT_REGISTERED",
+          "paths": [
+            "apps/api/src/modules/products/product-master-service.ts",
+            "apps/api/src/modules/products/public.ts"
+          ],
+          "review": "same-agent source review; full project typecheck, independent review and actual service tests not executed; do not expose before review/fix and image/action/route/contracts readiness",
+          "scope": "finite master CRUD, family/SKU atomic create/edit/status, bounded cursor reads and operation receipts, actor/current action/CSRF guard, exact same-key replay, safe duplicate errors, active master selection, owner facade with family/SKU locking and exact unit conversion. No stock/rates/tax/image or routes registered."
+        }
       }
     }
   },
@@ -1083,7 +1105,7 @@
     "module": "BE-05",
     "story": "US-001",
     "status": "IN_PROGRESS_NONPRODUCTION_BACKEND_CANDIDATE",
-    "note": "Owner expressly permits feasible Node22 checks and unavailable runtime deferred; direct BE01/02 prerequisites merged, BE04 verification pending separately. US001 input + master schema candidate; services, image, authorization, UI and original QA incomplete. No main merge or BE06."
+    "note": "US001 actual master schema SQL/privilege assertions passed in isolated rollback; 26 pure tests pass; master service/public facade authored, not registered. Source review/test, images, permissions/routes, UI and QA incomplete; owner deferral only for unavailable runtime."
   },
   "be01_planning": {
     "module": "BE-01",

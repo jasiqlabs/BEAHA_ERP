@@ -43,6 +43,7 @@ export function variantAttributes(value: unknown) {
   const sorted = [...normalized].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   // Serialize sorted pairs explicitly so integer-like attribute names cannot change the key order.
   const attributeKey = '{' + sorted.map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',') + '}';
+  if (new TextEncoder().encode(attributeKey).length > 2000) return invalid('attributes', 'Shorten the variant attribute names or values.');
   return { attributes: Object.fromEntries(sorted), attributeKey };
 }
 export function familyClassification(kind: unknown, serialized: unknown) {
