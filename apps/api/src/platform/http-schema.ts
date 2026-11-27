@@ -1,4 +1,4 @@
-// BE-01–03 US-001: authoritative delivered HTTP contracts.
+// BE-01–03 US-001/002: authoritative delivered HTTP contracts.
 export const openApi = {
   "openapi": "3.1.0",
   "info": {
@@ -5736,6 +5736,265 @@ export const openApi = {
           }
         }
       }
+    },
+    "/identity/employee-portal-review": {
+      "get": {
+        "operationId": "employeePortalReview",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePortalReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user-create",
+                "user-role",
+                "user-activate",
+                "role-grant",
+                "role-activate"
+              ]
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "roleId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/employees/portal": {
+      "get": {
+        "operationId": "employeePortalSelf",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePortalSelf"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -5998,6 +6257,9 @@ export const openApi = {
           },
           "name": {
             "type": "string"
+          },
+          "employeePortal": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -6084,6 +6346,9 @@ export const openApi = {
           },
           "updatedAt": {
             "type": "string"
+          },
+          "employeePortal": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -6120,6 +6385,10 @@ export const openApi = {
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "employeePortalInitialBranchId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -6154,6 +6423,13 @@ export const openApi = {
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "employeePortalBindings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePortalBinding"
+            },
+            "maxItems": 1000
           }
         },
         "required": [
@@ -6290,6 +6566,13 @@ export const openApi = {
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "employeePortalBindings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePortalBinding"
+            },
+            "maxItems": 1000
           }
         },
         "required": [
@@ -6495,6 +6778,13 @@ export const openApi = {
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "employeePortalBindings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePortalBinding"
+            },
+            "maxItems": 1000
           }
         },
         "required": [
@@ -6601,6 +6891,13 @@ export const openApi = {
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "employeePortalBindings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePortalBinding"
+            },
+            "maxItems": 1000
           }
         },
         "required": [
@@ -7447,6 +7744,148 @@ export const openApi = {
         "required": [
           "items",
           "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "EmployeePortalBinding": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedScopeRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "expectedProfileVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "userId",
+          "branchId",
+          "expectedScopeRevision"
+        ],
+        "additionalProperties": false
+      },
+      "EmployeePortalBranch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "EmployeePortalReviewUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scopeRevision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "profileVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profileState": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "ACTIVE",
+              "INACTIVE"
+            ]
+          },
+          "currentBranchId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePortalBranch"
+            },
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scopeRevision",
+          "profileVersion",
+          "profileState",
+          "currentBranchId",
+          "branches"
+        ],
+        "additionalProperties": false
+      },
+      "EmployeePortalReview": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "initialBranches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePortalBranch"
+            },
+            "maxItems": 1000
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePortalReviewUser"
+            },
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "required",
+          "initialBranches",
+          "users"
+        ],
+        "additionalProperties": false
+      },
+      "EmployeePortalSelf": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "branchName"
         ],
         "additionalProperties": false
       }
