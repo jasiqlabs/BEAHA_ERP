@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Execute readiness/registry verification and feasible service checks; build Web P17–P23; review, render and trace original QA01–10 before US003.",
+      "next": "Review and fix US002 backend/Web, run feasible transport and actual page verification, map QA01–10; US003 not yet authorized by preceding story checkpoint.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -737,6 +737,10 @@
         "webRates": {
           "status": "SOURCE_AUTHORED_REGISTERED_NOT_VERIFIED",
           "scope": "Actual SKU rate and separate cost pages; current role and field projection; exact decimal entry, unconfigured explicit, minimum validation, version/replay/stale states, lazy authorized tax-class picker. Pending tax class pages, actual source/visual/transport checks."
+        },
+        "webTax": {
+          "status": "SOURCE_AUTHORED_REGISTERED_NOT_VERIFIED",
+          "scope": "Tax class list, detail and inactive draft create/edit P20–P23; exact percent and proposed dates, conditional GST fields, no fabricated legal basis or activation; permission-controlled navigation, recovery and stale guard. Actual UI verification pending."
         }
       }
     }

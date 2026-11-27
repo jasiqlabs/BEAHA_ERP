@@ -186,3 +186,6 @@ Actual 024 action migration (blob e4d20d9d9016515bfbc4b5bd197e389d45a241c0) exec
 
 ### US-002 rate and cost Web pages checkpoint
 Implemented actual separate SKU selling price and purchase-cost forms using accepted P17–P19, real typed API, authorized fields only, exact INR conversion, explicit not-configured and minimum validation, stable receipt and stale refresh, lazy bounded tax-class choice. No independent or visual test claim; tax management and source/QA checks remain.
+
+### US-002 tax Web checkpoint
+Added actual tax class directory, detail, create/edit inactive draft, exact percentage inputs and conditional GST fields, explicit verification-required message; separate menu only with tax view. No editable activation before D04 evidence; no live posting. Source, transport, visual and original QA checks remain pending.
