@@ -9,6 +9,8 @@ export class IdentityAdminController{
   constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(IdentityAdminService) private readonly admin:IdentityAdminService){}
   private read(req:Request){return {token:browserCookie(req.headers)};}
   private write(req:Request){requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);return {...this.read(req),csrf:req.headers['x-csrf-token']};}
+  @Get('employee-portal-review') @Header('Cache-Control','no-store')
+  portalReview(@Req() req:Request,@Query() q:unknown){return this.admin.portalReview(this.read(req),q);}
   @Get('users') @Header('Cache-Control','no-store')
   users(@Req() req:Request,@Query() q:unknown){return this.admin.users(this.read(req),q);}
   @Get('role-options') @Header('Cache-Control','no-store')
