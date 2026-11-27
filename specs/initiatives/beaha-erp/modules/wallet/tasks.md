@@ -1,8 +1,7 @@
-# BE-11 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+# BE-11 — Customer Wallet / Store Credit: approved story definitions
+Version 1.0 | PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; delegated design review, not independent execution. All actual tests NOT_RUN; original receiving dispositions preserved.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — authorized credit
 Outcome: One ledger entry and exact balance, no duplicate credit.
 Requirements: FR-026, FR-034/035, applicable BR/NFR.
@@ -16,6 +15,9 @@ US-001-QA06 | Credit actor; response lost | Retry same logical key | Original cr
 US-001-QA07 | Cashier without credit authority | Credit via API | Credit permission required | No mutation | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Credit actor completed in A; scope A revoked | Replay original credit key from B | Access removed; original result unavailable | No second credit or original A result leak | Desktop Web, Tablet Web, Mobile Web
 US-001-QA09 | Developer; isolated test database and delivered BE-11 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
+US-001-QA10 | Explicit credit authority without balance or history grant | Add allowed positive credit; inspect review, response, receipt and operation status | Confirmed credited amount only, no available balance or ledger | Entry posted once; separate permission applied before projection | Desktop Web, Tablet Web, Mobile Web
+US-001-QA11 | Authorized credit actor; overprecision, exponent, zero, negative or overflow input | Submit each invalid input including account near bigint limit | Enter valid positive INR amount; no confirmation | Canonical integer paise and checked bound; no rounding/truncation or partial account/entry | Desktop Web, Tablet Web, Mobile Web
+US-001-QA12 | Authorized actor, first credit posted and a later distinct credit changes balance | Replay same original key and then altered amount/context | Original confirmed amount and separately current authorized balance; changed request conflict | No second entry, no stale available balance, digest covers original scope/customer/amount | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid amount, unauthorized credit, replay specifically tested.
 Dependencies: None.
 
@@ -31,6 +33,7 @@ US-002-QA05 | Cashier; shared customer | Lookup permitted balance | Current avai
 US-002-QA06 | A-only accountant; B ledger entries exist | View history | Only authorized entries | No B disclosure | Desktop Web, Tablet Web, Mobile Web
 Receiving acceptance (original ID, not new QA): customers/US-003-QA06 | Cashier balance lookup but no ledger grant | View wallet after BE-11 | Balance only | Ledger separate authorization | Desktop Web, Tablet Web, Mobile Web | Owner wallet/US-002; BE-11 owns wallet balance/history distinction.
 US-002-QA07 | A-only ledger viewer without global balance permission; B credit exists | Inspect entries and filtered totals | Only A entries and A-filtered totals; no global balance-after | No inference of B amounts through running balance | Desktop Web, Tablet Web, Mobile Web
+US-002-QA08 | Authorized existing customer with no account; separate nonexistent/forged customer or unauthorized location; history-only scope with no rows | Read permitted balance and filtered history, then forged lookup | Actual zero only for verified existing permitted customer; scoped empty distinct from global zero; forged access denied | No dummy account created, no false balance or cross-scope inference | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Cashier requests unrestricted ledger or other branch entry specifically tested.
 Dependencies: US-001.
 
@@ -39,28 +42,29 @@ Outcome: Authoritative wallet contracts enforce nonnegative balance, replay prot
 Requirements: FR-026, FR-034/035, applicable BR/NFR.
 Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Verify owner commands with isolated synthetic caller refs and authorized history; actual bill and return posting belong to receiving modules. No new scope.
 Acceptance: US-003-QA01 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; authorized test fixture | Use partial/full wallet in sale and approved return credit | Valid operation or review with business-readable confirmed state | One eligible debit only, rollback on failure, never negative | Desktop Web, Tablet Web, Mobile Web
-Draft disposition for US-003-QA01: DEFERRED_TO_OWNER sales/US-003, sales-returns/US-002 — original acceptance retained; not a prerequisite for standalone core or PASS.
+Disposition for US-003-QA01: DEFERRED_TO_OWNER sales/US-003, sales-returns/US-002 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA02 | Protected admin/explicit wallet-credit actor; scoped cashier balance lookup; authorized accountant history; invalid or conflicting test fixture | Two simultaneous debits exceed balance or failed bill | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One eligible debit only, rollback on failure, never negative | Desktop Web, Tablet Web, Mobile Web
-Draft disposition for US-003-QA02: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
+Disposition for US-003-QA02: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
 US-003-QA05 | Two cashiers; combined debit exceeds balance | Complete concurrently | Insufficient balance for ineligible sale | Balance never negative | Desktop Web, Tablet Web, Mobile Web
-Draft disposition for US-003-QA05: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
+Disposition for US-003-QA05: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA06 | Sale fails after proposed debit | Check balance | Credit remains unchanged | Debit rolled back | Desktop Web, Tablet Web, Mobile Web
-Draft disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
+Disposition for US-003-QA06: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA07 | Return credit repeated | Retry same return | Original result | Unique credit source | Desktop Web, Tablet Web, Mobile Web
-Draft disposition for US-003-QA07: DEFERRED_TO_OWNER sales-returns/US-002 — original acceptance retained; not a prerequisite for standalone core or PASS.
+Disposition for US-003-QA07: DEFERRED_TO_OWNER sales-returns/US-002 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA08 | Authorized developer; actual isolated wallet with ₹100 synthetic credit; no sale owner registered | Invoke two debit contracts for ₹70 each in isolated UoWs; replay original key | No UI; one typed insufficient-balance outcome and stable replay | Exactly one debit, balance ₹30; no real invoice fabricated; owner contract only | BACKEND_ONLY (owner contract/DB test)
 US-003-QA09 | Authorized developer; isolated wallet with approved credit | Invoke debit in transaction then force rollback; invoke same eligible return-credit contract twice with synthetic source | No UI; typed rollback/replay | Rollback unchanged; one credit per synthetic reference; real sale/return integration remains later | BACKEND_ONLY (owner contract/DB test)
+US-003-QA10 | Disposable DB; authorized test participant and new customer | Force audit or ledger insert failure on first credit, then concurrent valid first credits; test duplicate source across distinct keys | No UI; atomic rollback and exact committed sum | No orphan account after failure; one account, signed ledger sum equals balance, source uniqueness, no overflow | BACKEND_ONLY (owner persistence and transaction test)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Two simultaneous debits exceed balance or failed bill specifically tested.
 Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-002 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-003 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 
 ### Deferred integration disposition (not executed)
 - US-003-QA01 → sales/US-003: BE-13 owns actual bill debit, split/full wallet and sale rollback; return-credit part separately exercised by BE-16. Status DEFERRED_TO_OWNER; not PASS.
