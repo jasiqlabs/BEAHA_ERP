@@ -1,8 +1,8 @@
 # BE-20 — Draft stories and QA
-Version 0.1 | DRAFT_UNAPPROVED | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
-Draft original IDs not approved immutable definitions. Cases require concrete fixture splitting and accepted actual QA-reference binding before final approval; no test execution.
+Version 1.0 | DELEGATED PLANNING ACCEPTED | Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d; NONPRODUCTION_ENGINEERING. Same-agent design review, not independent. Actual tests NOT_RUN.
+Original QA preserved plus four risk cases; execution NOT_RUN.
 
-## Draft task definitions
+## Approved task definitions
 ### US-001 — account and draft setup
 Outcome: Valid draft, meaningful difference displayed.
 Requirements: FR-033, FR-034/035, applicable BR/NFR.
@@ -34,6 +34,8 @@ US-002-QA08 | Two requests same journal/version | Post concurrently | One posted
 US-002-QA09 | Balanced posting audit fails | Post | Journal not posted | Atomic rollback | Desktop Web, Tablet Web, Mobile Web
 US-002-QA10 | Authorized isolated DB test actor using effective app role; posted journal exists | Attempt direct insert/update/delete of posted lines and unbalanced post | No UI; DB constraint rejects mutation | Posted totals/snapshots unchanged; transaction rolls back | BACKEND_ONLY (actual PG17 invariant test)
 US-002-QA11 | Accountant with draft using account X; another administrator deactivates X concurrently | Post after deactivation commits | Choose active account; posting not confirmed | Current account locked and revalidated; draft retained | Desktop Web, Tablet Web, Mobile Web
+US-002-QA12 | Valid individual lines; balanced mathematical sum exceeds int64 | Review and post | Total exceeds supported amount | Numeric sum checked before conversion; no posted record | Desktop Web, Tablet Web, Mobile Web
+US-002-QA13 | Balanced draft; concurrent edit and posting; separate audit failure fixture | Race edit/post; inject audit failure | Consistent result or stale edit; failed audit not posted | Parent lock; audit failure rolls back all | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unbalanced/zero/both-side line or concurrent stale post specifically tested.
 Dependencies: US-001.
 
@@ -49,12 +51,14 @@ US-003-QA05 | Viewer; posted journal | Attempt edit/delete | Posted record canno
 US-003-QA06 | Authorized correction actor; original posted record | Post linked balanced correction | Original and correction visible | Two balanced immutable records | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Completed posting response lost | Replay same key | Original journal | No duplicate entry | Desktop Web, Tablet Web, Mobile Web
 US-003-QA08 | Correction actor created linked draft; correction permission revoked before posting | Submit correction | Permission required; no posting | Current correction action rechecked, original unchanged | Desktop Web, Tablet Web, Mobile Web
+US-003-QA09 | Posted journal; admin renames account | Open original history | Original account code/name shown | No historical mutation | Desktop Web, Tablet Web, Mobile Web
+US-003-QA10 | Correction actor authorized A; original is B or draft | Attempt linked correction | Select permitted same-branch posted original | No cross-branch or draft-source link/post | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt edit posted journal or unrelated branch specifically tested.
 Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-002 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
-| US-003 | BLOCKED | Draft design/actual visual reference approval, prerequisite contracts, full engineering adoption pending; all QA NOT_RUN. |
+| US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
