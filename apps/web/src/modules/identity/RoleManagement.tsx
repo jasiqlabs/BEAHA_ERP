@@ -6,7 +6,6 @@ import {PORTAL,useEmployeePortalReview,EmployeePortalReviewPanel} from './Employ
 import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation} from './AdminShared.tsx';
 import type {Notice} from './AdminShared.tsx';
 import {accessUnavailable,rebaseField,rebaseGrants,reviewNeedsRefresh} from './form-review.ts';
-import {PORTAL,useEmployeePortalReview,EmployeePortalReviewPanel} from './EmployeePortalReview.tsx';
 const base='/administration/roles';
 type Props={me:AuthMe;path:string;onNavigate:(p:string)=>void;onUnauthorized:()=>void};
 const has=(me:AuthMe,...keys:string[])=>keys.every(k=>me.deliveredActions.includes(k));
