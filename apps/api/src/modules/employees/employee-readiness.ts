@@ -1,0 +1,24 @@
+import type {Knex} from 'knex';
+const tables=['employees_profile','employees_operation','employees_audit'];
+const migrations=['011_employees_profile.mjs','012_employees_directory_actions.mjs'];
+export async function employeeReady(db:Knex):Promise<boolean>{
+ const result=await db.raw(`SELECT count(*)::int AS present,
+  coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT')),false) AS restricted
+  FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])`,[tables]);
+ const row=result.rows?.[0];if(row?.present!==tables.length||row.restricted!==true)return false;
+ const rights=await db.raw(`SELECT NOT has_table_privilege('public.employees_profile','DELETE,TRUNCATE')
+ AND NOT has_column_privilege('public.employees_profile','user_id','UPDATE')
+ AND NOT has_column_privilege('public.employees_profile','active','UPDATE')
+ AND NOT has_table_privilege('public.employees_audit','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.employees_operation','UPDATE,DELETE,TRUNCATE')
+ AND has_column_privilege('public.employees_profile','id','INSERT')
+ AND has_column_privilege('public.employees_profile','branch_id','UPDATE')
+ AND has_column_privilege('public.employees_profile','version','UPDATE')
+ AND has_column_privilege('public.employees_operation','request_key','INSERT')
+ AND has_column_privilege('public.employees_audit','id','INSERT') AS ready`);
+ if(rights.rows?.[0]?.ready!==true)return false;
+ const installed=await db('knex_migrations').whereIn('name',migrations).select('name');
+ if(!migrations.every(name=>installed.some(row=>row.name===name)))return false;
+ const delivered=await db('identity_actions').where({delivered:true}).whereIn('action_key',['employees.view','employees.create','employees.edit']).pluck('action_key');
+ return delivered.length===3;
+}
