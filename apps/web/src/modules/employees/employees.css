@@ -7,3 +7,6 @@
 .employee-filters{margin-bottom:12px}
 .employee-picker select{max-width:100%;text-overflow:ellipsis}
 @media(max-width:639px){.employee-directory-search input{flex-basis:100%}.employee-directory-search button{flex:1 1 auto}.employee-account-panel{padding:8px}}
+
+/* The expanded account picker must remain fully reachable on narrow screens. */
+@media(max-width:639px){.workspace-main:has(.employee-account-panel) .admin-footer{position:static}}
