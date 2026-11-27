@@ -1,5 +1,5 @@
 import {ApiFault} from '../../platform/http-fault.ts';
-import {IdentityAuthService,requireAdminKeys,id,invalid,denied,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
+import {IdentityAuthService,requireActions,requireAdminKeys,id,invalid,denied,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
 import {attendanceReportBranches,attendanceReportBranch} from '../locations/public.ts';
 import {attendanceOwnHistoryEmployee,attendanceOwnHistoryLabels,attendanceCurrentReportProfiles,attendanceReportNames} from '../employees/public.ts';
@@ -23,46 +23,11 @@ function view(row:Fact,day:string,branchName:string|null,employeeName:string,all
 }
 function photoUnavailable(){return new ApiFault(404,{code:'SELFIE_UNAVAILABLE',message:'The requested image is unavailable.'});}
 function boundedCount(value:unknown){const n=Number(value);if(!Number.isSafeInteger(n)||n<0)throw new Error('Invalid attendance count');return n;}
-export class AttendanceHistoryService{
- private readonly auth:IdentityAuthService;private readonly env:Readonly<Record<string,string|undefined>>;private readonly images:AttendancePrivateImages;
- constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,images:AttendancePrivateImages){this.auth=auth;this.env=env;this.images=images;}
- async own(req:Request,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['from','to']);const keys=requireAdminKeys(this.env);
-  return this.auth.authorize(req.token,{actions:['employees.portal.access',OWN],interactive:true},async(tx,a)=>{
-   const emp=await attendanceOwnHistoryEmployee(tx,a),day=await today(tx),range=parsed(()=>historyRange(q.from,q.to,day));
-   const binding=cursorBinding(keys.cursor,a,'attendance-own-history',{...range,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
-   if(anchor&&anchor[1]!==emp.id)throw invalid('cursor','Refresh attendance history.');
-   const rows=await tx.raw(`
-    WITH facts AS (
-     SELECT ?::uuid AS employee_id,coalesce(m.branch_id,r.branch_id) AS branch_id,d.day::date AS business_date,
-      m.id AS mark_id,m.captured_at AS marked_at,CASE WHEN m.id IS NOT NULL THEN m.roster_scheduled ELSE r.scheduled END AS scheduled,
-      CASE WHEN m.id IS NOT NULL THEN m.work_start_snapshot ELSE r.start_time END AS work_start,m.geofence_result
-     FROM generate_series(?::date,?::date,interval '1 day') AS d(day)
-     LEFT JOIN attendance_mark m ON m.employee_id=?::uuid AND m.business_date=d.day::date
-     LEFT JOIN attendance_roster r ON r.employee_id=?::uuid AND r.business_date=d.day::date
-    )
-    SELECT f.employee_id,f.branch_id,to_char(f.business_date,'YYYY-MM-DD') AS business_date,f.mark_id,f.marked_at,f.scheduled,f.work_start,f.geofence_result,
-     ${ATTENDANCE_STATUS_SQL} AS status
-    FROM facts f WHERE (?::date IS NULL OR f.business_date<?::date) ORDER BY f.business_date DESC LIMIT ?
-   `,[emp.id,range.from,range.to,emp.id,emp.id,day,day,anchor?.[0]??null,anchor?.[0]??null,limit+1]);
-   const page=(rows.rows as Fact[]).slice(0,limit),names=await attendanceOwnHistoryLabels(tx,a,page.flatMap(x=>x.branch_id?[x.branch_id]:[])),last=page.at(-1);
-   return {today:day,employeeName:emp.employeeName,items:page.map(row=>{const v=view(row,day,row.branch_id?names.get(row.branch_id)??null:null,emp.employeeName,false);return {...v,markId:null,photoAvailable:false};}),nextCursor:rows.rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.business_date,emp.id]):null};
-  });
- }
- async branches(req:Request,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['search']);const search=searchText(q.search),keys=requireAdminKeys(this.env);
-  return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},async(tx,a)=>{
-   const query=attendanceReportBranches(tx,a,VIEW),binding=cursorBinding(keys.cursor,a,'attendance-report-branches',{search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
-   if(search)query.whereRaw("lower(l.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
-   if(anchor)query.whereRaw('(lower(l.name),l.id) > (?,?::uuid)',anchor);
-   const rows=await query.select(tx.raw('lower(l.name) AS name_key')).orderByRaw('lower(l.name),l.id').limit(limit+1) as {id:string;name:string;active:boolean;name_key:string}[];
-   const page=rows.slice(0,limit),last=page.at(-1);return {items:page.map(({id,name,active})=>({id,name,active})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
-  });
- }
- async records(req:Request,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status']);const keys=requireAdminKeys(this.env);
-  const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status));
-  return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},async(tx,a)=>{
+/** Bounded owner report projection for authorized, current transaction actors. No file bytes or storage references. */
+export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:unknown,env:Readonly<Record<string,string|undefined>>){
+ requireActions(a,VIEW);
+ const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status']);const keys=requireAdminKeys(env);
+ const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status));
    const day=await today(tx),range=parsed(()=>historyRange(q.from,q.to,day)),scope=attendanceReportBranches(tx,a,VIEW);
    if(branchIds){scope.whereIn('l.id',branchIds);const authorized=await scope.clone();if(authorized.length!==branchIds.length)throw denied();}
    const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
@@ -106,7 +71,45 @@ export class AttendanceHistoryService{
    return {today:day,counts:{present:boundedCount(summary.present),absent:boundedCount(summary.absent),notMarked:boundedCount(summary.not_marked),unknown:boundedCount(summary.unknown)},
     items:page.map(row=>{const name=names.get(row.employee_id);if(!name||!row.branch_name)throw new Error('Attendance record label unavailable');return view(row,day,row.branch_name,name,allowPhoto);}),
     nextCursor:summary.items.length>limit&&last?encodeCursor(keys.cursor,binding,[last.business_date,last.employee_id]):null};
+}
+export class AttendanceHistoryService{
+ private readonly auth:IdentityAuthService;private readonly env:Readonly<Record<string,string|undefined>>;private readonly images:AttendancePrivateImages;
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,images:AttendancePrivateImages){this.auth=auth;this.env=env;this.images=images;}
+ async own(req:Request,input:unknown){
+  const {q,limit,cursor}=pageInput(input,['from','to']);const keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{actions:['employees.portal.access',OWN],interactive:true},async(tx,a)=>{
+   const emp=await attendanceOwnHistoryEmployee(tx,a),day=await today(tx),range=parsed(()=>historyRange(q.from,q.to,day));
+   const binding=cursorBinding(keys.cursor,a,'attendance-own-history',{...range,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   if(anchor&&anchor[1]!==emp.id)throw invalid('cursor','Refresh attendance history.');
+   const rows=await tx.raw(`
+    WITH facts AS (
+     SELECT ?::uuid AS employee_id,coalesce(m.branch_id,r.branch_id) AS branch_id,d.day::date AS business_date,
+      m.id AS mark_id,m.captured_at AS marked_at,CASE WHEN m.id IS NOT NULL THEN m.roster_scheduled ELSE r.scheduled END AS scheduled,
+      CASE WHEN m.id IS NOT NULL THEN m.work_start_snapshot ELSE r.start_time END AS work_start,m.geofence_result
+     FROM generate_series(?::date,?::date,interval '1 day') AS d(day)
+     LEFT JOIN attendance_mark m ON m.employee_id=?::uuid AND m.business_date=d.day::date
+     LEFT JOIN attendance_roster r ON r.employee_id=?::uuid AND r.business_date=d.day::date
+    )
+    SELECT f.employee_id,f.branch_id,to_char(f.business_date,'YYYY-MM-DD') AS business_date,f.mark_id,f.marked_at,f.scheduled,f.work_start,f.geofence_result,
+     ${ATTENDANCE_STATUS_SQL} AS status
+    FROM facts f WHERE (?::date IS NULL OR f.business_date<?::date) ORDER BY f.business_date DESC LIMIT ?
+   `,[emp.id,range.from,range.to,emp.id,emp.id,day,day,anchor?.[0]??null,anchor?.[0]??null,limit+1]);
+   const page=(rows.rows as Fact[]).slice(0,limit),names=await attendanceOwnHistoryLabels(tx,a,page.flatMap(x=>x.branch_id?[x.branch_id]:[])),last=page.at(-1);
+   return {today:day,employeeName:emp.employeeName,items:page.map(row=>{const v=view(row,day,row.branch_id?names.get(row.branch_id)??null:null,emp.employeeName,false);return {...v,markId:null,photoAvailable:false};}),nextCursor:rows.rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.business_date,emp.id]):null};
   });
+ }
+ async branches(req:Request,input:unknown){
+  const {q,limit,cursor}=pageInput(input,['search']);const search=searchText(q.search),keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},async(tx,a)=>{
+   const query=attendanceReportBranches(tx,a,VIEW),binding=cursorBinding(keys.cursor,a,'attendance-report-branches',{search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   if(search)query.whereRaw("lower(l.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
+   if(anchor)query.whereRaw('(lower(l.name),l.id) > (?,?::uuid)',anchor);
+   const rows=await query.select(tx.raw('lower(l.name) AS name_key')).orderByRaw('lower(l.name),l.id').limit(limit+1) as {id:string;name:string;active:boolean;name_key:string}[];
+   const page=rows.slice(0,limit),last=page.at(-1);return {items:page.map(({id,name,active})=>({id,name,active})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+  });
+ }
+ async records(req:Request,input:unknown){
+  return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},(tx,a)=>attendanceScopedReport(tx,a,input,this.env));
  }
  private async photoMetadata(tx:Tx,a:AuthorizedIdentity,markId:string):Promise<Photo>{
   const row=await tx('attendance_mark as m').join('attendance_file as f','f.id','m.photo_id')
