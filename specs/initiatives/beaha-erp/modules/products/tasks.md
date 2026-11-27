@@ -116,3 +116,6 @@ Added real API-backed product family directory, kind/status/brand/group/category
 
 ### US-001 family form checkpoint
 Implemented source candidate for approved family identity/details/units/SKU/review wizard and separate family edit. Structured attributes, exact ratio strings, lazy permitted references, atomic final request, stable operation recovery; source not yet wired/rendered or compiled. No story closure.
+
+### US-001 detail and status checkpoint
+Implemented product detail, paginated SKU list, exact SKU detail read (same existing master-view permission and family relationship, not a new business capability), SKU edit/add and separate status confirmation. Generated OpenAPI path updated; existing DTO reused. Image manager and app navigation next; no compile/runtime claims.

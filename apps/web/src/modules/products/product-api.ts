@@ -36,6 +36,7 @@ export const productApi={
  async patchFamily(id:string,body:ProductFamilyPatch,csrf:string){return receipt(await write('/products/'+segment(ref(id)),'PATCH',body,csrf),id);},
  async familyStatus(id:string,body:ProductStatus,csrf:string){return receipt(await write('/products/'+segment(ref(id))+'/status','POST',body,csrf),id);},
  async skus(id:string,q:Query):Promise<ProductSkuPage>{return bounded(await read('/products/'+segment(ref(id))+'/skus'+params(q)),sku);},
+ async sku(family:string,id:string){const result=sku(await read(skuPath(family,id)));if(result.id!==id)return bad();return result;},
  async createSku(id:string,body:ProductSkuCreate,csrf:string){return receipt(await write('/products/'+segment(ref(id))+'/skus','POST',body,csrf));},
  async patchSku(family:string,id:string,body:ProductSkuPatch,csrf:string){return receipt(await write(skuPath(family,id),'PATCH',body,csrf),id);},
  async skuStatus(family:string,id:string,body:ProductStatus,csrf:string){return receipt(await write(skuPath(family,id)+'/status','POST',body,csrf),id);},

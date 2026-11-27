@@ -163,6 +163,14 @@ export class ProductMasterService{
    return {...familyView(row,a),tags,unitMappings:units.map(u=>({unitId:u.id,unitName:u.name,active:u.active,numerator:String(u.numerator),denominator:String(u.denominator)})),skus:await this.skuPage(tx,a,row,25,undefined)};
   });
  }
+ async skuDetail(req:Request,familyValue:unknown,skuValue:unknown){
+  const family=id(familyValue),sku=id(skuValue);
+  return this.auth.authorize(req.token,{actions:[P.view],interactive:true},async(tx,a)=>{
+   const row=await tx<Family>('products_family').where({id:family}).forShare().first();if(!row)throw absent();
+   const item=await tx<Sku>('products_sku').where({id:sku,family_id:family}).forShare().first();if(!item)throw absent();
+   return skuView(item,a,row.active);
+  });
+ }
  async listSkus(req:Request,value:unknown,input:unknown){
   const family=id(value),{limit,cursor}=pageInput(input);
   return this.auth.authorize(req.token,{actions:[P.view],interactive:true},async(tx,a)=>{const row=await tx<Family>('products_family').where({id:family}).forShare().first();if(!row)throw absent();return this.skuPage(tx,a,row,limit,cursor);});

@@ -52,6 +52,8 @@ export class ProductsController{
  skus(@Req() req:Request,@Param('id') family:string,@Query() query:unknown){return this.service.listSkus(read(req),family,query);}
  @Post(':id/skus') @HttpCode(200) @Header('Cache-Control','no-store')
  createSku(@Req() req:Request,@Param('id') family:string,@Body() body:unknown){return this.service.createSku(write(req,this.auth),family,body);}
+ @Get(':id/skus/:skuId') @Header('Cache-Control','no-store')
+ sku(@Req() req:Request,@Param('id') family:string,@Param('skuId') sku:string){return this.service.skuDetail(read(req),family,sku);}
  @Patch(':id/skus/:skuId') @Header('Cache-Control','no-store')
  patchSku(@Req() req:Request,@Param('id') family:string,@Param('skuId') sku:string,@Body() body:unknown){return this.service.patchSku(write(req,this.auth),family,sku,body);}
  @Post(':id/skus/:skuId/status') @HttpCode(200) @Header('Cache-Control','no-store')
