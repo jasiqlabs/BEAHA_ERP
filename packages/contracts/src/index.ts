@@ -32,3 +32,4 @@ export type DeliveredAction = { key: string; label: string; kind: string; assign
 export type ActionFeature = { label: string; actions: Array<DeliveredAction>; };
 export type ActionGroup = { moduleLabel: string; features: Array<ActionFeature>; };
 export type ActionRegistry = { groups: Array<ActionGroup>; };
+export type RoleStatus = { active: boolean; expectedVersion: string; expectedAssignmentRevision: string; expectedAffectedCount: number; requestKey: string; };

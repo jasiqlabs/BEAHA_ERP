@@ -126,3 +126,16 @@ export function roleEditInput(body:unknown){const x=objectFields(body,['expected
 }
 export function assertRoleMutable(actorRoleId:string,role:{id:string;protected:boolean}){if(role.protected)throw protectedAccount();if(actorRoleId===role.id)throw denied();}
 export function assertAssignmentRevision(actual:string,expected:string){if(actual!==expected)throw new ApiFault(409,{code:'STALE_MEMBERSHIP',message:'Assigned users have changed. Refresh and review the affected users before continuing.'});}
+
+export function roleStatusInput(body:unknown){
+ const x=objectFields(body,['active','expectedVersion','expectedAssignmentRevision','expectedAffectedCount','requestKey']);
+ if(typeof x.expectedAffectedCount!=='number'||!Number.isSafeInteger(x.expectedAffectedCount)||x.expectedAffectedCount<0)throw invalid('expectedAffectedCount','Review the affected users before continuing.');
+ return {active:bool(x.active),expectedVersion:version(x.expectedVersion),expectedAssignmentRevision:version(x.expectedAssignmentRevision,'expectedAssignmentRevision'),expectedAffectedCount:x.expectedAffectedCount,requestKey:id(x.requestKey,'requestKey')};
+}
+export function assertRoleStatus(target:{active:boolean;protected:boolean;version:string;assignmentRevision:string;assignedCount:number},requested:{active:boolean;expectedVersion:string;expectedAssignmentRevision:string;expectedAffectedCount:number}){
+ if(target.protected)throw protectedAccount();
+ if(target.version!==requested.expectedVersion)throw stale();
+ assertAssignmentRevision(target.assignmentRevision,requested.expectedAssignmentRevision);
+ if(target.assignedCount!==requested.expectedAffectedCount)throw new ApiFault(409,{code:'STALE_MEMBERSHIP',message:'Assigned users have changed. Refresh and review the affected users before continuing.'});
+ if(target.active===requested.active)throw invalid('active','The role already has this status.');
+}

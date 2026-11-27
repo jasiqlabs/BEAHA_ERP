@@ -450,11 +450,19 @@
         },
         "current_story_candidate": {
           "story": "US-007",
-          "stage": "BACKEND_PENDING",
+          "stage": "BACKEND_IMPLEMENTED_CANDIDATE",
           "reviewed_base": "4107083e51c7311c64513330b19febcf19feb394",
           "risk": "HIGH/CRITICAL role revocation and current access",
           "qa_ids": "US-007-QA01–09",
-          "next": "Role status and reviewed affected users; assigned user projection; final regression and local developer candidate handoff after source review."
+          "next": "Review status role epoch and membership revision; execute available DB and unit verification; finish confirmation/projection UI.",
+          "paths": [
+            "apps/api/src/modules/identity/identity-admin-policy.ts",
+            "apps/api/src/modules/identity/identity-admin-service.ts",
+            "apps/api/src/modules/identity/identity-admin.controller.ts",
+            "apps/api/src/platform/http-schema.ts",
+            "database/migrations/006_identity_role_status.mjs",
+            "database/privileges/006_identity_role_status.sql"
+          ]
         },
         "story_candidates": {
           "US-002": {

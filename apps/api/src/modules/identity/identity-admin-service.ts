@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
-import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus,roleCreateInput,roleEditInput,assertRoleMutable,assertAssignmentRevision,exceeds} from './identity-admin-policy.ts';
+import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus,roleCreateInput,roleEditInput,assertRoleMutable,assertAssignmentRevision,exceeds,roleStatusInput,assertRoleStatus} from './identity-admin-policy.ts';
 import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser,visibleRole,allActions} from './identity-admin-common.ts';
 import type {AdminRole,AdminUser,Tx} from './identity-admin-common.ts';
 
@@ -218,6 +218,37 @@ export class IdentityAdminService{
       await completeOperation(tx,actor,A.roleEdit,x.requestKey,hash,'role',target,String(updated.version));
       return roleDetail(tx,updated,actor);
     });}catch(e){mapWriteError(e);}
+  }
+  async roleStatus(req:IdentityRequest,value:unknown,body:unknown){
+    const target=id(value),x=roleStatusInput(body),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.roleStatus,target,x);
+    return this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.roleStatus,A.roleGrants]},async(tx,actor)=>{
+      const previous=await operationLookup(tx,actor,A.roleStatus,x.requestKey,hash);
+      const role=await visibleRole(tx,actor,target);assertRoleMutable(actor.role.id,role);
+      if(previous)return roleDetail(tx,role,actor);
+      const assignedCount=await countAssigned(tx,target);
+      assertRoleStatus({active:role.active,protected:role.protected,version:String(role.version),assignmentRevision:String(role.assignment_revision),assignedCount},x);
+      const [updated]=await tx<AdminRole>('identity_roles').where({id:target,version:role.version,assignment_revision:role.assignment_revision}).update({active:x.active,version:nextVersion(String(role.version)),auth_epoch:nextVersion(String(role.auth_epoch)),updated_at:tx.fn.now()}).returning('*');
+      if(!updated)throw stale();
+      // Role epoch denies every old session; account security version also prevents pre-deactivation OTP from becoming valid again.
+      await tx('identity_users').where({role_id:target}).update({security_version:tx.raw('security_version + 1'),updated_at:tx.fn.now()});
+      const policy=await bumpPolicy(tx);
+      await audit(tx,actor,A.roleStatus,'role',target,{active:{before:role.active,after:x.active}},policy,x.requestKey,keys.operation);
+      await completeOperation(tx,actor,A.roleStatus,x.requestKey,hash,'role',target,String(updated.version));
+      return roleDetail(tx,updated,actor);
+    });
+  }
+  async roleUsers(req:IdentityRequest,value:unknown,input:unknown){
+    const target=id(value),{limit,cursor}=pageInput(input),keys=requireAdminKeys(this.env);
+    return this.auth.authorize(req.token,{actions:[A.roleView,A.roleUsers],interactive:true},async(tx,actor)=>{
+      const role=await visibleRole(tx,actor,target),binding=cursorBinding(keys.cursor,actor,'role-users',{target,limit,revision:String(role.assignment_revision)}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const q=tx<AdminUser>('identity_users').where({role_id:target}).select('id','display_name','active','version','role_id');
+      if(actor.actions.includes(A.userView))q.select('mobile_e164');
+      if(anchor)q.whereRaw('(display_name,id) > (?,?::uuid)',anchor);
+      const rows=await q.orderBy('display_name').orderBy('id').limit(limit+1);
+      const items=rows.slice(0,limit).map(u=>({id:u.id,name:u.display_name,mobileDisplay:actor.actions.includes(A.userView)?maskMobile(u.mobile_e164):'',role:{id:role.id,name:role.name},active:u.active,version:String(u.version),protected:role.protected}));
+      const last=rows.length>limit?rows[limit-1]:undefined;
+      return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null};
+    });
   }
   async roleHistory(req:IdentityRequest,value:unknown,input:unknown){
     const target=id(value),{limit,cursor}=pageInput(input),keys=requireAdminKeys(this.env);

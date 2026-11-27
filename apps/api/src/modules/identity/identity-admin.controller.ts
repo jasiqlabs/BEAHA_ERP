@@ -33,6 +33,10 @@ export class IdentityAdminController{
   createRole(@Req() req:Request,@Body() body:unknown){return this.admin.createRole(this.write(req),body);}
   @Patch('roles/:id') @HttpCode(200) @Header('Cache-Control','no-store')
   editRole(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.admin.editRole(this.write(req),id,body);}
+  @Post('roles/:id/status') @HttpCode(200) @Header('Cache-Control','no-store')
+  roleStatus(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.admin.roleStatus(this.write(req),id,body);}
+  @Get('roles/:id/users') @Header('Cache-Control','no-store')
+  roleUsers(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.admin.roleUsers(this.read(req),id,q);}
   @Get('roles/:id/history') @Header('Cache-Control','no-store')
   roleHistory(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.admin.roleHistory(this.read(req),id,q);}
   @Get('operations/:key') @Header('Cache-Control','no-store')
