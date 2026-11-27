@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-premium-ui-shared-loading-20261127",
+  "authorized_branch": "feature/beaha-global-ui-modernization-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
@@ -3933,5 +3933,15 @@
         "desktop_otp": "2733335c7120f7bb4286140463dcf9d7bf749f9be5222ac84c9016d3f41fbf26"
       }
     }
+  },
+  "global_ui_modernization_20261127": {
+    "authority": "Owner explicitly approves preceding workspace design concepts and directs separate branch from main, frontend-only, data-driven tables, reuse existing components, preserve APIs and functionality.",
+    "branch": "feature/beaha-global-ui-modernization-20261127",
+    "base": "9ca65929c25d5e268b0c31c676ad296d90e4429b",
+    "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "scope": "BE01–03 delivered authenticated workspace, directory/table/card patterns, forms, permission panels, location selector, profile, existing feedback. No backend, contracts, schema, dependency, provider, business or permission changes. Existing approved original cases remain normative.",
+    "reference": "Owner supplied 14 current screen screenshots and approved preceding conversation premium design patterns, with data from actual delivered projections only; future modules hidden.",
+    "status": "IN_PROGRESS",
+    "review": "Same-agent scoped Handoff/Frontend expert review; independent clearance pending."
   }
 }
