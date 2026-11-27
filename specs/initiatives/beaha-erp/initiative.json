@@ -3918,8 +3918,20 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "workflow": "Handoff / existing-scope presentation refinement; BE01 US-002 QA01–13 and US-003 QA03/04/06 affected auth shell states; backend-only QA14/QA09 not changed.",
       "scope": "AuthLayout.tsx and auth.css; single centered parent card, compact branding, static capability iconography, responsive theme-aware layout and footer; no authentication, API, loader, dependency or business logic changes.",
-      "status": "IN_PROGRESS",
-      "checks": "Current layout runtime pending; prior evidence historical. No merge or deployment."
+      "status": "IMPLEMENTED_COMPONENT_CHECKS_PASSED_INTEGRATION_PENDING",
+      "checks": "Actual source blobs matched isolated local files; esbuild transpile/bundle passed; 12/12 Chromium viewport/theme scenario groups (1440x900, 768x1024, 390x844, 320x568; light/dark/system-dark) passed with injected synthetic API, history stub, shared loading and reduced-motion checks. Actual desktop login, desktop OTP and 320px login visually inspected. AuthScreen and backend unchanged by exact source commit diff. No full locked build/unit, live OTP/backend, independent QA or full app session integration run. No merge/deployment.",
+      "source_revision": "381883a6d23af6361768d777150310844a59dac7",
+      "source_blobs": {
+        "AuthLayout": "dbc6f83aa2ffe4dbda32db510b671643dbbf6a86",
+        "auth_css": "4f20fccaff397a5db6987179e3304afea48a3778"
+      },
+      "evidence": {
+        "runner_sha256": "f97e0a0d8cf194397a32d249bbd103890c267229096040a615cd2766be466372",
+        "desktop_login": "6722ad9c25fa5ff934990c8d0af23f4a1865b1750289f88334a1ae9fdd2151aa",
+        "mobile_390": "bb29f52f7c8c18659d4ab1316e6bd709bfe56432fd92eda0745bf2f0a616c7c2",
+        "mobile_320": "4a68fe9285a835901f7f40a77208f83e40fd8fefdfc8edae16dcef45371965d0",
+        "desktop_otp": "2733335c7120f7bb4286140463dcf9d7bf749f9be5222ac84c9016d3f41fbf26"
+      }
     }
   }
 }
