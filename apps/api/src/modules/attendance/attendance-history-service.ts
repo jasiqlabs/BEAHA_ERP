@@ -110,7 +110,7 @@ export class AttendanceHistoryService{
  }
  private async photoMetadata(tx:Tx,a:AuthorizedIdentity,markId:string):Promise<Photo>{
   const row=await tx('attendance_mark as m').join('attendance_file as f','f.id','m.photo_id')
-   .where('m.id',markId).whereRaw('f.bound_at = m.captured_at').whereNull('f.delete_claimed_at').whereNull('f.deleted_at')
+   .where('m.id',markId).whereIn('m.branch_id',attendanceReportBranches(tx,a,PHOTO).clearSelect().select('l.id')).whereRaw('f.bound_at = m.captured_at').whereNull('f.delete_claimed_at').whereNull('f.deleted_at')
    .select('m.id','m.employee_id','m.branch_id','f.storage_ref','f.sha256','f.byte_size','f.content_type').first() as Photo|undefined;
   if(!row)throw photoUnavailable();
   try{await attendanceReportBranch(tx,a,row.branch_id,PHOTO);}catch(e){if(e instanceof ApiFault&&[403,404].includes(e.status))throw photoUnavailable();throw e;}

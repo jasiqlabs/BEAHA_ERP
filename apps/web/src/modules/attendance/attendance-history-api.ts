@@ -36,8 +36,8 @@ export const attendanceHistoryApi={
   if(!response.ok)throw new RequestFault(response.status,{code:'SELFIE_UNAVAILABLE',message:'The requested image is unavailable.'});
   const type=response.headers.get('Content-Type');if(type!=='image/jpeg'&&type!=='image/png')return bad();
   const length=Number(response.headers.get('Content-Length'));if(!Number.isSafeInteger(length)||length<=0||length>SELFIE_MAX||!response.body)return bad();
-  const reader=response.body.getReader(),chunks:Uint8Array<ArrayBuffer>[]=[];let n=0;
-  try{for(;;){const part=await reader.read();if(part.done)break;n+=part.value.byteLength;if(n>SELFIE_MAX||n>length){await reader.cancel();return bad();}chunks.push(new Uint8Array(part.value));}}finally{reader.releaseLock();}
+  const reader=response.body.getReader(),chunks:ArrayBuffer[]=[];let n=0;
+  try{for(;;){const part=await reader.read();if(part.done)break;n+=part.value.byteLength;if(n>SELFIE_MAX||n>length){await reader.cancel();return bad();}chunks.push(Uint8Array.from(part.value).buffer);}}finally{reader.releaseLock();}
   if(n!==length)return bad();return new Blob(chunks,{type});
  }
 };
