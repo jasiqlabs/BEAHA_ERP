@@ -145,3 +145,26 @@ Current scope: all master/family/SKU/image UI and permission-aware app wiring au
 | QA14 | ProductDetail.StatusForm → familyStatus/skuStatus → distinct P.status + expectedVersion, family/SKU locks, no delete; skuView eligible requires family.active AND sku.active; FamilyOverview/SkuList renders active and new-selection status. | SOURCE_TRACED; source/constraint review; actual sibling/family transition HTTP/UI NOT_RUN |
 
 Actual evidence: Node22.16 exact committed product-api.test.mjs 5/5 PASS (product-api blob b09fa2de8ddd16dcfc5c19e21d0bfba0599b508b, test blob 4b5631ad71e756bf3da271e4cef1e7e387d8c768). Command: node --experimental-strip-types --test test/product-api.test.mjs. Browser component-local: Chromium via Playwright in-memory; actual exact SkuFields blob 9a8c17c80a16f90ece2fe48bc43349cf68d047dd, AdminShared f9df8f6a75d3a71f4d1b592f11c4606d1625c82b, admin.css c2c0fde9d0b9531494322e82cfd3a7baeb5a48da and product CSS 4c0a782e3de88127e1a299a1e7b02c0204b7855e at reviewed base 0498651725ee0f339734f08f1d1d6af5ab0af7e9. Synthetic actor/form wrapper and minimal fixture styles for unavailable auth control stylesheet; actual input and attribute manipulation; duplicate name blocks save, leading zero retained, no document horizontal overflow or uncaught page error. 1440/768/390/320 × Light/Dark = 8/8 groups PASS; manually opened desktop dark and mobile light renders. Not full product pages, not secure transport or actual API. Localhost navigation blocked by environment administrator; secure browser logical retry NOT_RUN; direct repository checkout unavailable due DNS. Full Node24 locked build and integration remain NOT_RUN. Do not infer independent acceptance or declare US001 complete based on component checks alone.
+
+
+### US-001 expanded offline page verification and responsive fix — 27 November 2026
+Actual ProductManagement and all product page components reconstructed at exact Git blobs from c965ccd580c1e9a06274aa5675746fdf4700b2cc, with actual shared AdminShared, DirectoryTable, shell and theme primitives; minimal fixture control styles and fixture actor/mock fetch (not secure transport or actual API/DB). Chromium/Playwright at 1440, 768, 390, 320 widths x Light/Dark, expanded groups 8/8 PASS across separate runs. Initial 320px image upload overflow reproduced (scrollWidth 373); fixed file input minimum width/grid constraint, final CSS blob 6cb4126eaaa70a55673c7222d7e860d309cf3902; reran. Browser assertions include zero document horizontal overflow at captured states and no uncaught page errors. Desktop/mobile montages inspected. Local fixture SHA256 ca73a6f521eb3c7c7d5d13abc6c6338f2e55619251798cb8ea207d213e59f052; full-run.py SHA256 09f4704720ccd50e9bc2dd2bf157cce5f03906b99d0bdfc1cd37182e36e975d4. Full script desktop/tablet passed before tool time limit, phone/narrow runs separately completed. Synthetic screenshots/fixtures not deployed. Local secure localhost blocked; direct Git checkout/locked dependency restore unavailable. All prior backend evidence retained.
+
+| Original case | Additional executed offline UI evidence (not integrated PASS) |
+|---|---|
+| QA01 | Directory, filters, five master create forms, service and serialized goods creation, atomic family/SKU payload and reopen with mocked response. |
+| QA02 | Duplicate barcode visible, draft retained; service disables serialized. |
+| QA03 | Read-only list lacks create control; direct edit/image page unavailable under fixture actor. Actual backend role denial NOT_RUN. |
+| QA04 | Lost response -> unconfirmed -> same request retry and identical request body; stale image mutation locks controls until refresh. Real concurrent write/secure transport NOT_RUN. |
+| QA05 | Duplicate SKU item code error and retained input. |
+| QA06 | Service disabled serialized and payload false; goods payload true. |
+| QA07 | Deferred to BE07 inventory owner; no new UI claim. |
+| QA08 | Leading-zero barcode retained in submitted payload and explicit matching choices. |
+| QA09 | Backend-only; actual locked prefix boot NOT_RUN. |
+| QA10 | Zero denominator blocks next step, ratio 12/1 exact payload, distinct variant attributes, previous duplicate attribute component check. |
+| QA11 | SVG and >5MB rejected, PNG preview, stale lock, refresh, bind confirmation and saved image page; real protected byte/auth/expiry/race integration NOT_RUN. |
+| QA12 | Ambiguous search displays two explicit choices, no automatic selection. |
+| QA13 | Duplicate brand, rename, retire confirmation; actual retained references backend test remains pending. |
+| QA14 | SKU retired, sibling eligible; family retired, both unavailable. |
+
+Candidate US001 source and feasible offline page review checkpoint recorded; no integrated acceptance, independent review, SOURCE_COMPLETE, TESTED or release clearance. Owner-authorized same-module source continuation only, no main merge/deploy. US002/003 not yet implemented at this checkpoint.
