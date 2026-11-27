@@ -290,7 +290,7 @@
       "status": "CANDIDATE_REVIEWED_LOCAL_VERIFICATION_PENDING",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "All 3 BE04 stories and 25/25 original QA source walkthroughs re-reviewed, actual findings fixed; aligned current main 9ca65929c25d5e268b0c31c676ad296d90e4429b. Actual exact-component offline fixture checks at six viewport widths light/dark (365 state executions plus 76 affected tablet rechecks); 37 unchanged DTO/policy test evidence and 4 current private-image regression tests PASS; corrected isolated PG17 roster snapshot/privilege SQL regression PASS. No full live HTTP or independent QA acceptance. Ready for local developer locked build/test/fix and deferred verification; complete Node24/architecture, 016 safety-blocked, 017–019 actual application migrations/privilege/service concurrency/report, real device and full accessibility/zoom remain pending. D06 privacy/storage readiness and inherited OTP safety gate release. No merge/deploy or next module authorized by this review.",
+      "next": "Combined BE03 inherited repairs and BE04 candidate now source-reviewed; local locked build/unit verification pending. No independent/integrated acceptance. Prior release blockers remain.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -436,6 +436,42 @@
           "source_blob": "c40ae16e19e4a6c0064d7319678c3086db0c9a13",
           "test_blob": "511860a64ea04fa71a9a29dbb23ee858ad4da110",
           "service_race": "NOT_RUN"
+        },
+        "inherited_be03_regression": {
+          "branch": "feature/beaha-be04-attendance-20261127",
+          "source_head": "49db1c88516a72eb0d4550e03a82bb67e794b98a",
+          "status": "INHERITED_REGRESSION_REVIEWED_LOCAL_REVERIFICATION_PENDING",
+          "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+          "original_cases": 22,
+          "integrated_pass": 0,
+          "actual_targeted_tests": {
+            "pass": 17,
+            "fail": 0
+          },
+          "actual_ui": {
+            "executions": 408,
+            "distinct_capture_files": 372,
+            "widths": [
+              320,
+              360,
+              390,
+              768,
+              1024,
+              1440
+            ],
+            "themes": [
+              "light",
+              "dark"
+            ],
+            "boundary": "Actual employee components/adapters and receiving panel synthetic API/session/navigation/confirmation fixture; prior parent editor evidence retained; full product/current parent editors/zoom/System/accessibility not rerun."
+          },
+          "neon": "PASS_ROLLBACK_PROTECTED_EXACT_READINESS_RIGHTS_SQL_007_011_AND_PRIVILEGES_007_011_014",
+          "attendance_regression": {
+            "pass": 42,
+            "fail": 0,
+            "scope": "768 light/dark HR and mark component fixtures"
+          },
+          "limitations": "Same-agent source review; prior local main merge build historical; complete combined locked build/unit, full prefix/HTTP/concurrency/independent acceptance pending; no merge/deploy."
         }
       },
       "source_head": "76581e375f548b2e80e73cdc76a7ea9cdf7b9556",
@@ -955,7 +991,7 @@
     "module": "BE-04",
     "story": "US-003",
     "status": "CANDIDATE_REVIEWED_LOCAL_VERIFICATION_PENDING",
-    "note": "All 3 BE04 stories and 25/25 original QA source walkthroughs re-reviewed, actual findings fixed; aligned current main 9ca65929c25d5e268b0c31c676ad296d90e4429b. Actual exact-component offline fixture checks at six viewport widths light/dark (365 state executions plus 76 affected tablet rechecks); 37 unchanged DTO/policy test evidence and 4 current private-image regression tests PASS; corrected isolated PG17 roster snapshot/privilege SQL regression PASS. No full live HTTP or independent QA acceptance. Ready for local developer locked build/test/fix and deferred verification; complete Node24/architecture, 016 safety-blocked, 017–019 actual application migrations/privilege/service concurrency/report, real device and full accessibility/zoom remain pending. D06 privacy/storage readiness and inherited OTP safety gate release. No merge/deploy or next module authorized by this review."
+    "note": "BE03 inherited regression repair on current BE04 branch only: all 22 original QA source cases re-reviewed, 17 targeted tests, 408 component state executions including retests, focused rollback-protected Neon readiness SQL PASS. BE04 prior 25 original QA traces and 41 targeted evidence, 441 UI checks plus 42 current tablet regression checks. Combined local locked build/unit/contract/architecture, full live integration and independent QA pending; D06 privacy/storage and OTP safety remain release gates. No main merge/deploy or BE05."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2004,6 +2040,42 @@
           "dependency_gate": "BLOCKED_PENDING_PREDECESSOR_VERIFICATION_MERGE_ALIGNMENT",
           "ui": "NOT_RUN_NO_AUTHORIZED_WIRING",
           "original_qa": "22 NOT_RUN_INTEGRATED"
+        },
+        "execution_checkpoint": {
+          "branch": "feature/beaha-be04-attendance-20261127",
+          "source_head": "49db1c88516a72eb0d4550e03a82bb67e794b98a",
+          "status": "INHERITED_REGRESSION_REVIEWED_LOCAL_REVERIFICATION_PENDING",
+          "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+          "original_cases": 22,
+          "integrated_pass": 0,
+          "actual_targeted_tests": {
+            "pass": 17,
+            "fail": 0
+          },
+          "actual_ui": {
+            "executions": 408,
+            "distinct_capture_files": 372,
+            "widths": [
+              320,
+              360,
+              390,
+              768,
+              1024,
+              1440
+            ],
+            "themes": [
+              "light",
+              "dark"
+            ],
+            "boundary": "Actual employee components/adapters and receiving panel synthetic API/session/navigation/confirmation fixture; prior parent editor evidence retained; full product/current parent editors/zoom/System/accessibility not rerun."
+          },
+          "neon": "PASS_ROLLBACK_PROTECTED_EXACT_READINESS_RIGHTS_SQL_007_011_AND_PRIVILEGES_007_011_014",
+          "attendance_regression": {
+            "pass": 42,
+            "fail": 0,
+            "scope": "768 light/dark HR and mark component fixtures"
+          },
+          "limitations": "Same-agent source review; prior local main merge build historical; complete combined locked build/unit, full prefix/HTTP/concurrency/independent acceptance pending; no merge/deploy."
         }
       },
       {
@@ -2080,8 +2152,8 @@
           "status": "CANDIDATE_REVIEWED_LOCAL_VERIFICATION_PENDING",
           "branch": "feature/beaha-be04-attendance-20261127",
           "story": "US-003",
-          "note": "All 3 BE04 stories and 25/25 original QA source walkthroughs re-reviewed, actual findings fixed; aligned current main 9ca65929c25d5e268b0c31c676ad296d90e4429b. Actual exact-component offline fixture checks at six viewport widths light/dark (365 state executions plus 76 affected tablet rechecks); 37 unchanged DTO/policy test evidence and 4 current private-image regression tests PASS; corrected isolated PG17 roster snapshot/privilege SQL regression PASS. No full live HTTP or independent QA acceptance. Ready for local developer locked build/test/fix and deferred verification; complete Node24/architecture, 016 safety-blocked, 017–019 actual application migrations/privilege/service concurrency/report, real device and full accessibility/zoom remain pending. D06 privacy/storage readiness and inherited OTP safety gate release. No merge/deploy or next module authorized by this review.",
-          "source_head": "76581e375f548b2e80e73cdc76a7ea9cdf7b9556"
+          "note": "Combined BE03 inherited repairs and BE04 candidate now source-reviewed; local locked build/unit verification pending. No independent/integrated acceptance. Prior release blockers remain.",
+          "source_head": "49db1c88516a72eb0d4550e03a82bb67e794b98a"
         }
       },
       {
