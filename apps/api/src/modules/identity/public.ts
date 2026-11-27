@@ -26,3 +26,31 @@ export async function actorLabels(tx:Tx,ids:readonly string[]):Promise<Map<strin
  const rows=await tx('identity_users').whereIn('id',[...new Set(ids)]).select('id','display_name') as Array<{id:string;display_name:string}>;
  return new Map(rows.map(r=>[r.id,r.display_name]));
 }
+
+// Employee owner projections: only caller-authorized profile/branch user subqueries,
+// never an unrestricted account directory or permission-management authority.
+export {pageInput,searchText,queryActive,prefixPattern} from './identity-admin-policy.ts';
+import {prefixPattern,mobilePrefix,invalid} from './identity-admin-policy.ts';
+import type {Knex} from 'knex';
+export function employeeIdentityProjection(tx:Tx,actor:AuthorizedIdentity,action:string,allowedUsers:Knex.QueryBuilder,search='',eligibleOnly=false,fullMobile=false){
+ if(!['employees.view','employees.create','employees.edit'].includes(action))throw denied();
+ requireActions(actor,action);
+ if(fullMobile)requireActions(actor,'employees.view');
+ const q=tx('identity_users as u').join('identity_roles as r','r.id','u.role_id')
+  .whereIn('u.id',allowedUsers).select('u.id as user_id','u.display_name as name','r.name as role_name','u.active as account_active','r.active as role_active','r.protected as protected_role')
+  .select(tx.raw('lower(u.display_name) as name_key'))
+  .select(fullMobile?'u.mobile_e164 as mobile_display':tx.raw("concat('+91 ••••••',right(u.mobile_e164,4)) as mobile_display"))
+  .select(tx.raw("EXISTS (SELECT 1 FROM identity_role_actions g JOIN identity_actions a ON a.action_key=g.action_key WHERE g.role_id=r.id AND a.delivered AND a.action_key='employees.portal.access') AS portal_granted"));
+ if(eligibleOnly)q.where({'u.active':true,'r.active':true,'r.protected':false});
+ if(search){const mobile=mobilePrefix(search);q.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhereRaw("u.mobile_e164 LIKE ? ESCAPE '!'",[prefixPattern(mobile)]);});}
+ return q;
+}
+/** Call inside exclusive identity policy guard, before locking the location/profile. */
+export async function lockEmployeeBindingAccount(tx:Tx,actor:AuthorizedIdentity,action:string,userId:string){
+ if(!['employees.create','employees.edit'].includes(action))throw denied();
+ requireActions(actor,action);
+ const hint=await tx('identity_users').where({id:userId}).first('role_id');
+ const role=hint?await tx('identity_roles').where({id:hint.role_id}).forShare().first('active','protected'):undefined;
+ const user=hint?await tx('identity_users').where({id:userId,role_id:hint.role_id}).forShare().first('active'):undefined;
+ if(!role?.active||role.protected||!user?.active)throw invalid('userId','Select an eligible existing user account or contact your administrator.');
+}
