@@ -58,7 +58,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Dependency gate BLOCKED; pure location/registration input, link/unlink, bounded directory filters/cursor shape and literal prefix implemented. Actual Node22 11/11 unit tests + strict isolated TypeScript check PASS. All original integrated acceptance NOT_RUN. Align accepted BE-01 main before DB/API/UI. |
+| US-001 | IN_PROGRESS | Dependency gate BLOCKED; pure location/registration input, link/unlink, bounded directory filters/cursor shape and literal prefix implemented. Actual Node22 11/11 unit tests + strict isolated TypeScript check PASS. All original integrated acceptance NOT_RUN. Source aligned to merged BE-01 main; actual predecessor acceptance and review findings still gate DB/API/UI. |
 | US-002 | BLOCKED | US-001 delivered predecessor and BE-01 account ownership required. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 All 28 original integrated QA NOT_RUN; isolated validation source/tests only. No prerequisite fabricated.
@@ -73,3 +73,6 @@ Mandatory: before affected source or QA, read [canonical initiative](../../initi
 
 ### Stacked preparation regression — 27 November 2026
 Prior source and test blobs matched exact remote revision and 7/7 baseline tests passed. Added independent registration link/unlink version/key checks, bounded directory/registration filter input (internal status values active/inactive, omitted means all), opaque cursor shape and literal prefix escaping. 11/11 tests and strict isolated TypeScript noEmit passed. No actual query, cursor authentication, authorization, legal activation or API integration claimed. Developer BE-01 commit d8292039ab0e4bc7eee2e82f8ef796567236ee18 reports successful build/unit/PG and partial browser runtime; main still planning baseline. Review PG18 compatibility, post-lock session expiry recheck and remote synthetic QA isolation during alignment. Client evidence reuse checkpoint read, no new legal/business facts inferred. All 28 original integrated QA remain NOT_RUN.
+
+### Main synchronization — 27 November 2026
+Remote main 1b2a1e9c682c57f75df0203ad8db474d9805fdb3 includes developer BE-01 commit d8292039ab0e4bc7eee2e82f8ef796567236ee18. Source synchronized into successor at d563ed0b36ff5d0e260bb1f94fe8ad525a4e5f59 via non-force two-parent merge; 18 main changes, no conflicting paths. All prior client evidence and BE02 validation changes retained. Developer reports actual build/64 unit/AST tests, PG integration and partial responsive runtime. Remaining critical tests NOT_RUN; actual dependency acceptance not asserted. Review PG17 approved baseline versus added PG18 support, post-lock DB-time session expiry recheck, and remote Neon QA isolation before dependent integration. Next: resolve predecessor gate, then reviewed schema/CRUD/registration and original QA. No new runtime or independent acceptance claim.

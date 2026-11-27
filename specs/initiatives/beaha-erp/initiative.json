@@ -525,8 +525,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-02",
     "story": "US-001",
-    "status": "IN_PROGRESS_STACKED_PREPARATION",
-    "note": "After BE-01 acceptance and verified main alignment: implement reviewed location-owned schema, guarded CRUD/registration and audit/idempotency; then responsive UI and original QA. Actual registration facts gate activation; no tax/legal verification claimed."
+    "status": "IN_PROGRESS_DEPENDENCY_BLOCKED_AFTER_MAIN_SYNC",
+    "note": "Main source synchronized. Before DB/API/UI integration, resolve predecessor post-lock authorization timing, PG17/18 compatibility/approval and remote QA isolation; record applicable actual acceptance. No further dependency-independent US-001 input gap identified."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1329,6 +1329,18 @@
             },
             "local_qa_guide": "docs/LOCAL_OTP_QA.md",
             "limits": "No new live provider traffic or deployment; no fixed OTP; all original QA cases remain integrated NOT_RUN; no independent review, no formal acceptance or BE02."
+          },
+          "merged_developer_checkpoint": {
+            "main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
+            "developer_head": "d8292039ab0e4bc7eee2e82f8ef796567236ee18",
+            "status": "MERGED_SOURCE_NOT_FORMAL_PREDECESSOR_ACCEPTANCE",
+            "evidence": "modules/identity/tasks.md latest execution progress and local verification section",
+            "reported_results": [
+              "Node24.19.0 npm ci + build + 64/64 unit/AST",
+              "Neon PG18.7 backend PG and PG auth integration, migrate/grants/bootstrap/readiness",
+              "Partial actual Chrome responsive login, profile, users and roles"
+            ],
+            "limits": "Developer recorded owner-authorized early merge and remaining critical integrated tests NOT_RUN; do not claim independent verification or 61/61. Existing approved PostgreSQL17 HLD not amended. Outstanding source/security review findings recorded under BE02 stacked predecessor observation."
           }
         }
       },
@@ -1412,7 +1424,7 @@
           "predecessor": "feature/beaha-erp-development-20261127",
           "observed_main": "00fe40778ed93c47017e5963e62c341d6cf59307",
           "harness": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
-          "dependency_gate": "BLOCKED_BE01_ACTUAL_ACCEPTANCE_PENDING",
+          "dependency_gate": "BLOCKED_BE01_APPLICABLE_ACCEPTANCE_AND_REVIEW_FINDINGS_PENDING",
           "allowed_paths": [
             "apps/api/src/modules/locations/location-input.ts",
             "apps/api/test/location-input.test.mjs"
@@ -1421,14 +1433,21 @@
           "alignment": "After verified actual BE01 acceptance and remote main merge, compare base to main including developer fixes; merge main into successor or safely rebase only with explicit branch authority; resolve conflicts without losing fixes, reconcile canonical tracker; re-review/retest before dependent source. No automatic alignment.",
           "predecessor_observation": {
             "observed_head": "d8292039ab0e4bc7eee2e82f8ef796567236ee18",
-            "main": "00fe40778ed93c47017e5963e62c341d6cf59307",
-            "reported": "Developer tracker reports Node24 build, 64/64 unit/AST, PG18.7 integration and partial live Chrome; not independently rerun here; remaining QA NOT_RUN, merge not yet on main. Initiative status still stale on predecessor branch.",
+            "main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
+            "reported": "BE-01 developer commit d8292039ab0e4bc7eee2e82f8ef796567236ee18 merged into main; original feature branch removed. Developer reports actual Node24 build, 64/64 unit/AST, PG18.7 integration and partial browser checks; remaining critical cases NOT_RUN. Not independently executed here. Exact merged identity tasks are current evidence.",
             "alignment_review_items": [
               "Developer added PG18 support to PG17-approved baseline; review compatibility and exact approval before consuming shared database contract.",
               "Developer's authorize() now samples database clock before acquiring final session row lock; recheck after lock to preserve expiry invariant under contention.",
               "QA transport accepts verified TLS remote Neon synthetic DB names; review isolation scope and reconcile local-only guide with actual approved test environment."
             ],
             "disposition": "No writes to developer branch or main. Verify actual predecessor acceptance and resolve affected findings at alignment, never infer acceptance from build alone."
+          },
+          "alignment_completed": {
+            "main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
+            "successor_merge": "d563ed0b36ff5d0e260bb1f94fe8ad525a4e5f59",
+            "previous_successor": "e56e017a6430b8658dac35bd9ee37e712782adf3",
+            "method": "Three-way Git blob comparison to frozen common base; 18 main changes imported, zero conflicting paths, two-parent non-force merge into BE-02. Both sets of changes preserved. Owner explicitly requested synchronization upon BE-01 main merge.",
+            "gate": "SYNCHRONIZED_SOURCE_ONLY_NOT_PREDECESSOR_ACCEPTANCE"
           }
         },
         "current_story_candidate": {
@@ -1438,7 +1457,7 @@
           "qa_ids": "US-001-QA01–08",
           "risk": "CRITICAL eventual location scope/data; pure validation only now",
           "approval_check": "Exact DLD/module/UIUX/reference Git blobs and immutable task definition bytes matched approval evidence commit ae031316a6e09915a019f8215b2c148735e103f5; approval SHA256 resolver recomputation NOT_RUN; current approval records retain exact hashes.",
-          "next": "After BE-01 acceptance and verified main alignment: implement reviewed location-owned schema, guarded CRUD/registration and audit/idempotency; then responsive UI and original QA. Actual registration facts gate activation; no tax/legal verification claimed.",
+          "next": "Main source synchronized. Before DB/API/UI integration, resolve predecessor post-lock authorization timing, PG17/18 compatibility/approval and remote QA isolation; record applicable actual acceptance. No further dependency-independent US-001 input gap identified.",
           "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "paths": [
             "apps/api/src/modules/locations/location-input.ts",
