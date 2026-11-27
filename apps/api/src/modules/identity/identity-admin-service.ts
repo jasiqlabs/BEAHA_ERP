@@ -67,7 +67,7 @@ export class IdentityAdminService{
   }
   async portalReview(req:IdentityRequest,input:unknown){
     const q=objectFields(input,['mode'],['userId','roleId']),mode=q.mode;
-    if(!['user-create','user-role','user-activate','role-grant','role-activate'].includes(String(mode)))throw invalid('mode','Review the employee access change.');
+    if(typeof mode!=='string'||!['user-create','user-role','user-activate','role-grant','role-activate'].includes(mode))throw invalid('mode','Review the employee access change.');
     const wantsUser=mode==='user-role'||mode==='user-activate',wantsRole=mode!=='user-activate';
     if(wantsUser!==Object.hasOwn(q,'userId')||wantsRole!==Object.hasOwn(q,'roleId'))throw invalid('request','Review the selected user or role.');
     const userId=wantsUser?id(q.userId,'userId'):undefined,roleId=wantsRole?id(q.roleId,'roleId'):undefined;
