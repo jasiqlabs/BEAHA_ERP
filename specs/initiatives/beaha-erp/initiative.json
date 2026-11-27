@@ -188,9 +188,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-01",
-    "story": "US-006",
+    "story": "US-007",
     "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "Implement role directory/detail and action registry, explicit grants/copy, audited edit and review UX."
+    "note": "Role status and reviewed affected users; assigned user projection; final regression and local developer candidate handoff after source review."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -449,33 +449,12 @@
           }
         },
         "current_story_candidate": {
-          "story": "US-006",
-          "stage": "FRONTEND_CANDIDATE",
-          "reviewed_base": "d5a9a2d357e1344976b9e79aa42c61139f8285c6",
-          "risk": "HIGH/CRITICAL permission administration",
-          "qa_ids": "US-006-QA01–09",
-          "next": "Inspect role directory/matrix/copy/review and error states, run available component tests; then US-007.",
-          "paths": [
-            "apps/api/src/modules/identity/identity-admin-policy.ts",
-            "apps/api/src/modules/identity/identity-admin-service.ts",
-            "apps/api/src/modules/identity/identity-admin.controller.ts",
-            "apps/api/src/modules/identity/auth-service.ts",
-            "apps/api/src/platform/http-schema.ts",
-            "database/migrations/005_identity_roles.mjs",
-            "database/privileges/005_identity_roles.sql",
-            "apps/web/src/modules/identity/RoleManagement.tsx",
-            "apps/web/src/modules/identity/admin-api.ts",
-            "apps/web/src/app/App.tsx",
-            "apps/web/src/modules/identity/admin.css"
-          ],
-          "unit_test": {
-            "result": "4/4 PASS",
-            "source_blob": "d2602007e3af0ab8410af287160df5e35c99ab4c",
-            "test_blob": "3606a56d4bb7b1adb3bb7eab2235b3efe05b1a8d"
-          },
-          "neon": {
-            "result": "PG17.12 2 migration + 3 grant statements; 12 templates, 1 protected, 11 delivered actions at this prefix; name update allowed, protected write/delete denied; synthetic explicit one grant, duplicate normalized name, protected rename, future FK rejection, stale version and rollback cleanup passed. SQL component not actual service."
-          }
+          "story": "US-007",
+          "stage": "BACKEND_PENDING",
+          "reviewed_base": "4107083e51c7311c64513330b19febcf19feb394",
+          "risk": "HIGH/CRITICAL role revocation and current access",
+          "qa_ids": "US-007-QA01–09",
+          "next": "Role status and reviewed affected users; assigned user projection; final regression and local developer candidate handoff after source review."
         },
         "story_candidates": {
           "US-002": {
@@ -781,6 +760,50 @@
               "QA05": "Protected invariant and status policy unit + SQL rejection",
               "QA06": "Exclusive security guard vs shared request guard; actual race pending",
               "QA07": "Shared same-key operation reconciliation; actual fixture US-004 and status path source; service response-loss pending"
+            }
+          },
+          "US-006": {
+            "story": "US-006",
+            "stage": "REVIEWED_CANDIDATE",
+            "reviewed_base": "4107083e51c7311c64513330b19febcf19feb394",
+            "risk": "HIGH/CRITICAL permission administration",
+            "qa_ids": "US-006-QA01–09",
+            "next": "Inspect role directory/matrix/copy/review and error states, run available component tests; then US-007.",
+            "paths": [
+              "apps/api/src/modules/identity/identity-admin-policy.ts",
+              "apps/api/src/modules/identity/identity-admin-service.ts",
+              "apps/api/src/modules/identity/identity-admin.controller.ts",
+              "apps/api/src/modules/identity/auth-service.ts",
+              "apps/api/src/platform/http-schema.ts",
+              "database/migrations/005_identity_roles.mjs",
+              "database/privileges/005_identity_roles.sql",
+              "apps/web/src/modules/identity/RoleManagement.tsx",
+              "apps/web/src/modules/identity/admin-api.ts",
+              "apps/web/src/app/App.tsx",
+              "apps/web/src/modules/identity/admin.css"
+            ],
+            "unit_test": {
+              "result": "4/4 PASS",
+              "source_blob": "d2602007e3af0ab8410af287160df5e35c99ab4c",
+              "test_blob": "3606a56d4bb7b1adb3bb7eab2235b3efe05b1a8d"
+            },
+            "neon": {
+              "result": "PG17.12 2 migration + 3 grant statements; 12 templates, 1 protected, 11 delivered actions at this prefix; name update allowed, protected write/delete denied; synthetic explicit one grant, duplicate normalized name, protected rename, future FK rejection, stale version and rollback cleanup passed. SQL component not actual service."
+            },
+            "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+            "visual": {
+              "runtime": "React19.3.0/esbuild/Chromium144 synthetic in-memory fetch",
+              "result": "9/9: four widths x two themes plus view-only, protected role read-only, empty create explicit grant, copy, stale membership re-review retaining draft; no page errors/network or horizontal overflow. Inspected mobile dark matrix; corrected existing token names and sticky footer, reran all.",
+              "blobs": [
+                "188329c45afc87603ab8ad63cc6685f0dd257d1b",
+                "091cf216930fb791f92ff39edda3b79b892a7498"
+              ]
+            },
+            "qa_trace": {
+              "QA01": "Actual PG12 templates, current 11-action prefix, fixture list",
+              "QA02–04": "Explicit grant create/copy/edit and audit transaction source; PG grant test and fixture create/copy",
+              "QA05–07": "PG duplicate/protected/FK rejects, role ceiling tests, protected fixture",
+              "QA08–09": "View-only fixture and stale-membership re-review, server distinct action guards and version check; actual API pending"
             }
           }
         },
