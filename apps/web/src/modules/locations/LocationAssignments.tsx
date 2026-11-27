@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import type {AuthMe,GrantView,GrantInput,GrantOption} from '@beaha/contracts';
 import {Alert,Busy,Title,Footer,UnknownActions,useLogicalMutation,notice} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
-import {L,locationApi} from './location-api.ts';
+import {L,locationApi,scopeUnavailable} from './location-api.ts';
 import './locations.css';
 type Props={me:AuthMe;id:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
 const back=(id:string)=>'/administration/users/'+id;
@@ -12,6 +12,7 @@ function Editor({data,me,id,onNavigate,onUnauthorized,onRefresh}:Props&{data:Gra
  const add=all.filter(x=>selected.includes(x.id)&&!x.assigned),remove=all.filter(x=>!selected.includes(x.id)&&x.assigned);
  const mutation=useLogicalMutation<Omit<GrantInput,'requestKey'>>(L.assign,async p=>({resultRef:(await locationApi.saveGrants(id,p,me.csrfToken)).userId}),ref=>onNavigate(back(ref)),onUnauthorized,me.user.id,id,locationApi.operation);
  function group(title:string,items:GrantOption[]){return <section className="workspace-card admin-form"><h2>{title}</h2>{items.length?items.map(x=><label className="admin-check" key={x.id}><input type="checkbox" checked={selected.includes(x.id)} disabled={mutation.locked||(!x.active&&!x.assigned)} onChange={e=>{setReview(false);setSelected(v=>e.target.checked?[...v,x.id]:v.filter(i=>i!==x.id));}}/>{x.name}{!x.active&&' — inactive, historical access'}</label>):<p>No permitted locations in this group.</p>}</section>;}
+ if(scopeUnavailable(mutation.error))return <main className="workspace-content"><Title title="Access unavailable" back={()=>onNavigate('/administration/users')}/><p role="alert">Your current assignment access could not be confirmed. Return to the user list and review available accounts.</p></main>;
  return <><main className="workspace-content"><Title title="Location assignments" subtitle={data.userName} back={()=>onNavigate(back(id))}/><p className="workspace-note">Choose independent branch and warehouse access. Only locations you can manage are displayed. Saving affects only this reviewed selection.</p><Alert value={mutation.error}/>
  {!review?<div className="location-grant-grid">{group('Branches',data.branches)}{group('Warehouses',data.warehouses)}</div>:<section className="workspace-card admin-form"><h2>Review changes</h2><p>Grant access: {add.length?add.map(x=>x.name).join(', '):'None'}</p><p>Revoke access: {remove.length?remove.map(x=>x.name).join(', '):'None'}</p><p>Unchanged: {all.filter(x=>x.assigned&&selected.includes(x.id)).map(x=>x.name).join(', ')||'None'}</p><p>Other assignments remain unchanged. Current access is rechecked before saving.</p></section>}
  {mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" disabled={mutation.locked} onClick={onRefresh}>Refresh current assignments</button>}<UnknownActions mutation={mutation}/></main>
