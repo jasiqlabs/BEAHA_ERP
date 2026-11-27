@@ -16,8 +16,9 @@ US-001-QA06 | Operator; new unit has two different unique IMEIs | Save one unit 
 US-001-QA07 | Operator; IMEI already attached to another product | Save inbound unit | IMEI already used | Global unique IMEI; rollback entire inward | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Operator; service product | Attempt stock inward | Service does not require stock | No physical movement | Desktop Web, Tablet Web, Mobile Web
 Receiving acceptance (original ID, not new QA): products/US-001-QA07 | Product has actual stock movement after BE-07 | Change base unit/serialization | Existing stock requires approved correction | No historical reinterpretation | Desktop Web, Tablet Web, Mobile Web | Owner inventory/US-001; BE-07 owns actual movement evidence and installs product identity-change check; BE-05 prefix checks contract only.
+US-001-QA09 | Developer; isolated test database and delivered BE-07 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Duplicate serial across locations, duplicate IMEI, service quantity or wrong location specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — outward and eligibility
 Outcome: One succeeds, other safe conflict; no negative stock.
@@ -32,7 +33,7 @@ US-002-QA06 | Two operators; one available unit | Confirm both removals | One su
 US-002-QA07 | Authorized operator; audit insertion fails | Confirm inward | Stock entry could not be saved | Unit, balance and movement all rollback | Desktop Web, Tablet Web, Mobile Web
 US-002-QA08 | Isolated inventory facade; nonserialized dispatch 5 then receive same full line 5 | Execute both owner legs and replay receipt | No UI; inspect exact transaction result | Source −5, transit 5 then 0, destination +5 once | BACKEND_ONLY (owner contract, actual STN integration at BE-09)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Two simultaneous last-unit removals or ineligible unit specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — serial portal and owner boundary
 Outcome: No leakage; later sale/purchase/STN/return consumers use owner commands, not foreign table writes.
@@ -48,7 +49,7 @@ US-003-QA07 | Authorized stock viewer; BE-07 delivered and BE-13/19 absent | Ope
 US-003-QA08 | Two authorized product families have same serial text; distinct physical units | Search serial | Select correct product and unit; no automatic match | Scoped candidate set; no false unique unit | Desktop Web, Tablet Web, Mobile Web
 US-003-QA09 | Authorized photo editor; existing unit with image | Replace with valid staged image; try unrelated photo ref | New image only after save; unrelated photo denied | Bind once; previous reference retained protected | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Forged other-branch direct link/photo and unauthorized cost specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
