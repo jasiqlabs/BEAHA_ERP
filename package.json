@@ -1,0 +1,20 @@
+{
+  "name": "beaha-erp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/api"
+  ],
+  "scripts": {
+    "build:backend": "npm run build --workspace @beaha/api",
+    "test:backend:unit": "npm run test:unit --workspace @beaha/api",
+    "test:backend:pg": "npm run test:pg --workspace @beaha/api",
+    "db:migrate": "npm run db:migrate --workspace @beaha/api",
+    "db:bootstrap": "npm run db:bootstrap --workspace @beaha/api",
+    "start:backend": "npm run start --workspace @beaha/api"
+  }
+}
