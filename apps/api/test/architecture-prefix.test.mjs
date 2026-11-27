@@ -41,7 +41,7 @@ function verify(files) {
       }
       const name = specifier.text;
       if (name.startsWith('node:') || external.has(name)) return;
-      // Image decoding is a narrowly approved BE-04 dependency, not a global package exemption.
+      // Shared private image decoding is narrowly approved for BE-04/05, not a global package exemption.
       if (name === 'sharp' && file === 'platform/private-image.ts') return;
       if (!name.startsWith('.')) { findings.push(file + ': unapproved module alias/package ' + name); return; }
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));

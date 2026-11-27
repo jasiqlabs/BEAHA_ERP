@@ -61,6 +61,9 @@ export class ProductImageService{
   const sku=id(skuValue);let x;try{x=parseImageLinks(body);}catch(e){if(e instanceof ProductInputError)throw invalid(e.field,e.message);throw e;}
   const digest=changeDigest(requireAdminKeys(this.env).operation,PI.upload,sku,x),opts={actions:LINK,mutation:true,csrf:req.csrf};
   const pre=await this.auth.authorize(req.token,opts,async(tx,a)=>{
+   // Same lock order as commit: a concurrent same-key request may have already bound these stages.
+   // Serialize the receipt check with that commit before interpreting any stage as unavailable.
+   await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['products|'+a.user.id+'|'+PI.upload+'|'+x.requestKey]);
    const old=await receipt(tx,a,x.requestKey);if(old){assertSamePayload(old.digest,digest);return {old} as const;}
    await lockSku(tx,sku,false);
    const rows=x.stageIds.length?await tx<Row>('products_image').whereIn('id',x.stageIds).where({actor_id:a.user.id}):[];
