@@ -96,7 +96,7 @@ FROM (VALUES
   ('employee','Employee')
 ) AS templates(key, title);
 
-CREATE FUNCTION identity_guard_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $
+CREATE FUNCTION identity_guard_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'Identity guard cannot be removed' USING ERRCODE = '23514';
@@ -111,7 +111,7 @@ $$;
 CREATE TRIGGER identity_guard_protect BEFORE UPDATE OR DELETE ON identity_security_guard
 FOR EACH ROW EXECUTE FUNCTION identity_guard_immutable();
 
-CREATE FUNCTION identity_protect_role() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $
+CREATE FUNCTION identity_protect_role() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'Roles must retain their history' USING ERRCODE = '23514';
@@ -127,7 +127,7 @@ $$;
 CREATE TRIGGER identity_role_protect BEFORE UPDATE OR DELETE ON identity_roles
 FOR EACH ROW EXECUTE FUNCTION identity_protect_role();
 
-CREATE FUNCTION identity_protect_user() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $
+CREATE FUNCTION identity_protect_user() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 DECLARE
   old_root boolean;
   new_root boolean;
@@ -156,7 +156,7 @@ CREATE TRIGGER identity_user_protect BEFORE INSERT OR UPDATE OR DELETE ON identi
 FOR EACH ROW EXECUTE FUNCTION identity_protect_user();
 
 -- Verify the invariant at commit, allowing the operator to create the root and set the guard atomically.
-CREATE FUNCTION identity_assert_root() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $
+CREATE FUNCTION identity_assert_root() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 DECLARE
   initialized timestamptz;
   roots bigint;
@@ -180,7 +180,7 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION identity_assert_root
 CREATE CONSTRAINT TRIGGER identity_root_guard AFTER UPDATE ON identity_security_guard
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION identity_assert_root();
 
-CREATE FUNCTION identity_audit_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $
+CREATE FUNCTION identity_audit_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
   RAISE EXCEPTION 'Audit records are immutable' USING ERRCODE = '23514';
 END;

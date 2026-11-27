@@ -6,14 +6,14 @@
   "authorized_branch": "feature/beaha-erp-development-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
-    "approved_pin_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
-    "prior_observed_main_sha": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
+    "observed_main_sha": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
+    "approved_pin_sha": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
+    "prior_observed_main_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Exact central current main read back; revised root/Dev/reviewer/QA/DB/manual standards permit scoped nonproduction predecessor acceptance after actual complete approved source, delegated review and tests. Planning/UIUX contracts unchanged; approved PRD/HLD and NFR-23 final release gates unchanged. No native, CI, product stack or business change.",
+    "compatibility_review": "Exact central main; owner-opt-in same-module candidate assembly with no acceptance or release waiver. Approved requirements unchanged.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,8 +25,8 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d/AGENTS.md",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/4d1aeb2de33d28abbd47e15573176c7b88dc3773",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/4d1aeb2de33d28abbd47e15573176c7b88dc3773/AGENTS.md",
     "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
     "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
@@ -363,7 +363,8 @@
             "Connection parser now requires verified TLS outside loopback, and operator/migration commands use distinct role environment and PG17 runtime gate.",
             "Explicit public search path and trigger-level search_path protect schema lookup; added candidate initial least-privilege grant SQL, unexecuted.",
             "Unexpected readiness exceptions log bounded sanitized diagnostics; startup failure closes app, and standard validation HTTP statuses remain human-readable.",
-            "Approved DLD error envelope mismatch corrected to {error:{...}}; introduced server-owned generated health/error transport schemas, deny-undelivered scope and technical React/Vite entry. No authenticated UI or user route yet."
+            "Approved DLD error envelope mismatch corrected to {error:{...}}; introduced server-owned generated health/error transport schemas, deny-undelivered scope and technical React/Vite entry. No authenticated UI or user route yet.",
+            "Neon test preflight revealed malformed opening dollar delimiters introduced by JS replacement semantics in five migration functions; fixed before database execution."
           ],
           "unit_test": {
             "runtime": "Node22.16.0 --experimental-strip-types; global TypeScript5.8.3 temporarily linked only in isolated local test tree, not project dependency installation",
@@ -395,7 +396,17 @@
             "US-001-QA02": "PARTIAL_SOURCE_VERIFIED: provisionProtectedAdministrator initialized guard; adapter double idempotency/rollback pass; actual concurrent PG17 setup NOT_RUN",
             "US-001-QA03": "PARTIAL_SOURCE_VERIFIED: architecture-prefix.test.mjs all four AST checks PASS on actual current 10 API source files including forbidden fixtures; actual prefix API/DB boot NOT_RUN; Web technical scaffold pending"
           },
-          "review_disposition": "Delegated same-agent backend/DB/security/NFR source review, identified findings fixed and unit/AST checks rerun. Real critical DB/privilege/runtime and independent final review pending. No assurance of zero runtime defects."
+          "review_disposition": "Delegated same-agent backend/DB/security/NFR source review, identified findings fixed and unit/AST checks rerun. Real critical DB/privilege/runtime and independent final review pending. No assurance of zero runtime defects.",
+          "neon": {
+            "project": "fragrant-block-39656800",
+            "branch": "br-shy-union-bibxgwiy",
+            "database": "beaha_test_identity",
+            "version": "17.12",
+            "synthetic_only": true,
+            "initial_user_tables": 0,
+            "authorization": "Owner directed connected Neon database tests; new isolated free-plan project, no other project changed.",
+            "state": "MIGRATION_EXECUTION_PENDING"
+          }
         }
       },
       {

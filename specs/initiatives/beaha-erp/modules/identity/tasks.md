@@ -117,7 +117,7 @@ Dependencies: US-006, US-005.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Owner-directed same-module candidate assembly under new exact pin 4d1aeb2de33d28abbd47e15573176c7b88dc3773. Prior 21/21 unit/AST evidence retained for unchanged files. Added approved nested error envelope, public HTTP contract generator, deny-undelivered scope and technical Web entry; review/tests pending changed bytes. Actual Node24/PG17/lock/build/privileges/API boot still NOT_RUN; no predecessor acceptance. After complete source/review and feasible tests, same-module candidate authoring only; no next module or merge. |
+| US-001 | IN_PROGRESS | Owner-directed same-module candidate assembly under new exact pin 4d1aeb2de33d28abbd47e15573176c7b88dc3773. Prior 21/21 unit/AST evidence retained for unchanged files. Added approved nested error envelope, public HTTP contract generator, deny-undelivered scope and technical Web entry; review/tests pending changed bytes. Neon PG17.12 isolated empty test database created; fixed five malformed migration function delimiters before execution. Actual Node24/PG17/lock/build/privileges/API boot still NOT_RUN; no predecessor acceptance. After complete source/review and feasible tests, same-module candidate authoring only; no next module or merge. |
 | US-002 | BLOCKED | US-001 delivered predecessor required; actual provider configuration and compatible verification facts gate affected tests. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 | US-004 | BLOCKED | US-001 and US-003 delivered predecessors required. |
