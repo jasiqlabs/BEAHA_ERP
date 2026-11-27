@@ -1,11 +1,11 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {IdentityAuthService,absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,bumpPolicy,cursorBinding,decodeCursor,encodeCursor,pageInput,searchText,queryActive,prefixPattern,employeeIdentityProjection,lockEmployeeBindingAccount} from '../identity/public.ts';
+import {IdentityAuthService,absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,bumpPolicy,cursorBinding,decodeCursor,encodeCursor,pageInput,searchText,queryActive,prefixPattern,actorLabels,employeeIdentityProjection,lockEmployeeBindingAccount} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {employeeBranches,employeeBranch,employeeBranchUsers,employeeBindingBranch,employeeCurrentGrants,lockEmployeeBranches} from '../locations/public.ts';
 import {employeePortalSelf} from './employee-portal.ts';
-import {EmployeeInputError,parseEmployeeCreate,parseEmployeePatch} from './employee-input.ts';
-export const E=Object.freeze({view:'employees.view',create:'employees.create',edit:'employees.edit'});
+import {EmployeeInputError,parseEmployeeCreate,parseEmployeePatch,parseEmployeeStatus} from './employee-input.ts';
+export const E=Object.freeze({view:'employees.view',create:'employees.create',edit:'employees.edit',status:'employees.change_status',history:'employees.history',lookup:'employees.lookup'});
 type Request={token:unknown;csrf?:unknown};
 type Profile={id:string;user_id:string;branch_id:string;active:boolean;version:string};
 type Projection=Profile & {name:string;name_key:string;mobile_display:string;role_name:string;account_active:boolean;role_active:boolean;portal_granted:boolean;branch_name:string;branch_active:boolean;grant_current:boolean};
@@ -29,7 +29,7 @@ function base(tx:Tx,a:AuthorizedIdentity,search=''){
 function view(r:Projection,a:AuthorizedIdentity,detail=false){
  return {id:r.id,userId:r.user_id,name:r.name,mobileDisplay:r.mobile_display,roleName:r.role_name,branchName:r.branch_name,active:r.active,
  portalEligible:r.active&&r.branch_active&&r.account_active&&r.role_active&&r.portal_granted&&r.grant_current,
- version:String(r.version),allowedActions:[E.view,...(a.actions.includes(E.edit)&&r.account_active&&r.role_active?[E.edit]:[])],
+ version:String(r.version),allowedActions:[E.view,...(a.actions.includes(E.edit)&&r.account_active&&r.role_active?[E.edit]:[]),...(a.actions.includes(E.status)&&r.account_active&&r.role_active&&r.branch_active&&r.grant_current?[E.status]:[]),...(a.actions.includes(E.history)?[E.history]:[])],
  ...(detail?{branchId:r.branch_id,accountActive:r.account_active,roleActive:r.role_active}: {})};
 }
 async function profile(tx:Tx,a:AuthorizedIdentity,target:string,action:string):Promise<Profile>{
@@ -140,11 +140,61 @@ export class EmployeeService{
    return finish(tx,a,E.edit,x.requestKey,hash,{...r,branch_id:x.branchId,version},r.branch_id,{event:'reassigned',branch:{before:old.name,after:branch.name}});
   });
  }
+ async status(req:Request,value:unknown,body:unknown){
+  const target=id(value),x=parsed(()=>parseEmployeeStatus(body)),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,E.status,target,x);
+  return this.auth.authorize(req.token,{actions:[E.view,E.status],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
+   const op=await previous(tx,a,E.status,x.requestKey,hash);if(op)return op;
+   const current=await profile(tx,a,target,E.status);
+   await lockEmployeeBindingAccount(tx,a,E.status,current.user_id);
+   await lockEmployeeBranches(tx,a,E.status,[current.branch_id]);
+   const branch=await employeeBindingBranch(tx,a,E.status,current.branch_id,current.user_id);
+   const r=await tx<Profile>('employees_profile').where({id:target}).forUpdate().first();
+   if(!r||r.branch_id!==current.branch_id||String(r.version)!==x.expectedVersion)throw stale();
+   if(r.active===x.active)throw invalid('active','The employee profile already has this status.');
+   const version=nextVersion(String(r.version));
+   if(!await tx('employees_profile').where({id:target,version:r.version}).update({active:x.active,version,updated_at:tx.fn.now()}))throw stale();
+   return finish(tx,a,E.status,x.requestKey,hash,{...r,active:x.active,version},null,{event:'status_changed',branch:branch.name,active:{before:r.active,after:x.active}});
+  });
+ }
+ async history(req:Request,value:unknown,input:unknown){
+  const target=id(value),{limit,cursor}=pageInput(input),key=requireAdminKeys(this.env).cursor;
+  return this.auth.authorize(req.token,{actions:[E.view,E.history],interactive:true},async(tx,a)=>{
+   await profile(tx,a,target,E.history);
+   const binding=cursorBinding(key,a,'employee-history',{target,limit}),anchor=decodeCursor(key,binding,cursor);
+   const q=tx('employees_audit as e').join(employeeBranches(tx,a,E.history).as('b'),'b.id','e.branch_id')
+    .where('e.employee_id',target).select('e.id','e.actor_id','e.event_key','e.occurred_at','e.redacted_changes','b.name as current_branch_name',tx.raw('e.occurred_at::text AS sort_at'));
+   if(anchor)q.whereRaw('(e.occurred_at,e.id) < (?::timestamptz,?::uuid)',anchor);
+   const rows=await q.orderBy('e.occurred_at','desc').orderBy('e.id','desc').limit(limit+1) as {id:string;actor_id:string;event_key:string;occurred_at:Date;sort_at:string;current_branch_name:string;redacted_changes:{branch?:string|{after?:string};active?:{after?:boolean}}}[];
+   const labels=await actorLabels(tx,rows.slice(0,limit).map(r=>r.actor_id));
+   const items=rows.slice(0,limit).map(r=>{
+    const x=r.redacted_changes,branch=typeof x.branch==='string'?x.branch:typeof x.branch?.after==='string'?x.branch.after:r.current_branch_name;
+    const actionLabel=r.event_key===E.create?'Employee profile created':r.event_key===E.edit?'Employee branch reassigned':r.event_key===E.status?(x.active?.after?'Employee profile activated':'Employee profile deactivated'):r.event_key==='employees.portal.access'?'Employee portal access granted':r.event_key==='employees.portal.revoked'?'Employee portal access revoked':'Employee profile changed';
+    // Do not expose old branch names from a reassignment outside current actor scope, raw audit JSON or IDs.
+    return {at:new Date(r.occurred_at).toISOString(),actorDisplay:labels.get(r.actor_id)??'Authorized operator',actionLabel,summary:branch};
+   });
+   const last=rows.length>limit?rows[limit-1]:undefined;
+   return {items,nextCursor:last?encodeCursor(key,binding,[last.sort_at,last.id]):null};
+  });
+ }
+ async options(req:Request,input:unknown){
+  const {q,limit,cursor}=pageInput(input,['branchId','search']),branchId=id(q.branchId,'branchId'),search=searchText(q.search),key=requireAdminKeys(this.env).cursor;
+  return this.auth.authorize(req.token,{actions:[E.lookup],interactive:true},async(tx,a)=>{
+   await employeeBranch(tx,a,E.lookup,branchId,true);
+   const users=tx('employees_profile').where({branch_id:branchId,active:true}).whereIn('user_id',employeeBranchUsers(tx,a,E.lookup,branchId)).select('user_id');
+   const identities=employeeIdentityProjection(tx,a,E.lookup,users,search,true);
+   const query=tx('employees_profile as p').join(identities.as('u'),'u.user_id','p.user_id').where({'p.branch_id':branchId,'p.active':true}).select('p.id','u.name','u.name_key');
+   const binding=cursorBinding(key,a,'employee-options',{branchId,search,limit}),anchor=decodeCursor(key,binding,cursor);
+   if(anchor)query.whereRaw('(u.name_key,p.id) > (?,?::uuid)',anchor);
+   const rows=await query.orderBy('u.name_key').orderBy('p.id').limit(limit+1) as {id:string;name:string;name_key:string}[];
+   const last=rows.length>limit?rows[limit-1]:undefined;
+   return {items:rows.slice(0,limit).map(({id,name})=>({id,name})),nextCursor:last?encodeCursor(key,binding,[last.name_key,last.id]):null};
+  });
+ }
  async operation(req:Request,key:unknown,input:unknown){
   const requestKey=id(key,'requestKey');if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==1||!Object.hasOwn(input,'action'))throw invalid('action','Select a valid employee action.');
   const action=(input as {action:unknown}).action;
-  if(action!==E.create&&action!==E.edit)throw invalid('action','Select a valid employee action.');
-  return this.auth.authorize(req.token,{actions:action===E.edit?[E.view,E.edit]:[E.create],interactive:true},async(tx,a)=>{
+  if(action!==E.create&&action!==E.edit&&action!==E.status)throw invalid('action','Select a valid employee action.');
+  return this.auth.authorize(req.token,{actions:action===E.create?[E.create]:[E.view,action],interactive:true},async(tx,a)=>{
    const op=await tx<Receipt>('employees_operation').where({actor_id:a.user.id,action_key:action,request_key:requestKey}).first();if(!op)throw absent();return receiptAccess(tx,a,action,op);
   });
  }

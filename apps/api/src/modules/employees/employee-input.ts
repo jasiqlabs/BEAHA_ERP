@@ -36,3 +36,10 @@ export function parseEmployeePatch(body: unknown) {
     requestKey: reference(x.requestKey, 'requestKey', 'Refresh and try again.'),
   };
 }
+
+/** Status is profile-only; identity account/role mutations have their own owner. */
+export function parseEmployeeStatus(body:unknown){
+ const x=fields(body,['active','expectedVersion','requestKey']);
+ if(typeof x.active!=='boolean')return invalid('active','Choose an employee profile status.');
+ return {active:x.active,expectedVersion:revision(x.expectedVersion),requestKey:reference(x.requestKey,'requestKey','Refresh and try again.')};
+}

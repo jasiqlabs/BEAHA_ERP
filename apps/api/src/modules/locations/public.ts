@@ -5,7 +5,7 @@ import {limitLocations,scopedLocation} from './location-policy.ts';
 import {denied,invalid,requireActions} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 function employeeAction(actor:AuthorizedIdentity,action:string){
- if(!['employees.view','employees.create','employees.edit'].includes(action))throw denied();requireActions(actor,action);
+ if(!['employees.view','employees.create','employees.edit','employees.change_status','employees.history','employees.lookup'].includes(action))throw denied();requireActions(actor,action);
 }
 /** Branch-only projection, scoped to the current actor. No grant mutation. */
 export function employeeBranches(tx:Tx,actor:AuthorizedIdentity,action:string,activeOnly=false){

@@ -33,7 +33,7 @@ export {pageInput,searchText,queryActive,prefixPattern} from './identity-admin-p
 import {prefixPattern,mobilePrefix,invalid} from './identity-admin-policy.ts';
 import type {Knex} from 'knex';
 export function employeeIdentityProjection(tx:Tx,actor:AuthorizedIdentity,action:string,allowedUsers:Knex.QueryBuilder,search='',eligibleOnly=false){
- if(!['employees.view','employees.create','employees.edit'].includes(action))throw denied();
+ if(!['employees.view','employees.create','employees.edit','employees.lookup'].includes(action))throw denied();
  requireActions(actor,action);
  const q=tx('identity_users as u').join('identity_roles as r','r.id','u.role_id')
   .whereIn('u.id',allowedUsers).select('u.id as user_id','u.display_name as name','r.name as role_name','u.active as account_active','r.active as role_active','r.protected as protected_role')
@@ -46,7 +46,7 @@ export function employeeIdentityProjection(tx:Tx,actor:AuthorizedIdentity,action
 }
 /** Call inside exclusive identity policy guard, before locking the location/profile. */
 export async function lockEmployeeBindingAccount(tx:Tx,actor:AuthorizedIdentity,action:string,userId:string){
- if(!['employees.create','employees.edit'].includes(action))throw denied();
+ if(!['employees.create','employees.edit','employees.change_status'].includes(action))throw denied();
  requireActions(actor,action);
  const hint=await tx('identity_users').where({id:userId}).first('role_id');
  const role=hint?await tx('identity_roles').where({id:hint.role_id}).forShare().first('active','protected'):undefined;

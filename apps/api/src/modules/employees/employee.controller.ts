@@ -19,6 +19,12 @@ export class EmployeeController{
  operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){return this.service.operation(this.read(req),key,q);}
  @Get('portal') @Header('Cache-Control','no-store')
  portal(@Req() req:Request){return this.service.portal(this.read(req));}
+ @Get('options') @Header('Cache-Control','no-store')
+ options(@Req() req:Request,@Query() q:unknown){return this.service.options(this.read(req),q);}
+ @Get(':id/history') @Header('Cache-Control','no-store')
+ history(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.service.history(this.read(req),id,q);}
+ @Post(':id/status') @HttpCode(200) @Header('Cache-Control','no-store')
+ status(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.status(this.write(req),id,body);}
  @Get(':id') @Header('Cache-Control','no-store')
  detail(@Req() req:Request,@Param('id') id:string){return this.service.detail(this.read(req),id);}
  @Patch(':id') @HttpCode(200) @Header('Cache-Control','no-store')
