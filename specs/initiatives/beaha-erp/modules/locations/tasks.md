@@ -58,9 +58,9 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | 8/8 outcome retraces; F23/F25/F26; 7 source-derived, 1 prefix NOT_VERIFIABLE. F27 delegated-create confirmation corrected. Full current Node24 build/unit, applicable live tests and independent gate pending. |
-| US-002 | IN_PROGRESS | 14/14 outcome retraces; 12 source-derived, 2 transferred BE13; F21/F22, report portion BE21. Full current Node24 build/unit, applicable live tests and independent gate pending. |
-| US-003 | IN_PROGRESS | 6/6 outcome retraces; 5 source-derived, 1 transferred BE09; F23/F25. Full current Node24 build/unit, applicable live tests and independent gate pending. |
+| US-001 | IN_PROGRESS | 8/8 outcome retraces; F23/F25/F26; 7 source-derived, 1 prefix NOT_VERIFIABLE. F27 delegated-create confirmation corrected. Full current Node24 build/unit, applicable live tests and independent gate pending. Strict dual gate: actual directory/create/edit/registration/F27 UI states pending; BE-01 retrospective gate first. |
+| US-002 | IN_PROGRESS | 14/14 outcome retraces; 12 source-derived, 2 transferred BE13; F21/F22, report portion BE21. Full current Node24 build/unit, applicable live tests and independent gate pending. Strict dual gate: working-location F28 component evidence partial; assignment/revocation/other case-specific UI states pending. |
+| US-003 | IN_PROGRESS | 6/6 outcome retraces; 5 source-derived, 1 transferred BE09; F23/F25. Full current Node24 build/unit, applicable live tests and independent gate pending. Strict dual gate: actual status/history scenario UI pending. |
 All 28 original integrated QA NOT_RUN (including receiving-owner cases); candidate authoring is not SOURCE_COMPLETE, TESTED or predecessor acceptance. No prerequisite fabricated.
 
 ### Deferred integration disposition (not executed)

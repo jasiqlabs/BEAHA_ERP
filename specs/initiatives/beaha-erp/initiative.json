@@ -6,14 +6,14 @@
   "authorized_branch": "feature/beaha-be02-locations-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
-    "approved_pin_sha": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
-    "prior_observed_main_sha": "14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
+    "observed_main_sha": "61fee208c57c80d635ae643cc391723792584c42",
+    "approved_pin_sha": "61fee208c57c80d635ae643cc391723792584c42",
+    "prior_observed_main_sha": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Owner-directed scoped upgrade from 14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381 to a3e762eb4086f28a0e48fe873bc4686d1f043a26: root unchanged; prior Development/Handoff/tracker text preserved by exact authenticated readback. Original-case outcome and offline component recovery required; no scope/approval/acceptance change. Same-agent compatibility review, full regression and independent release pending.",
+    "compatibility_review": "Owner-directed strict dual story gate upgrade a3e762eb4086f28a0e48fe873bc4686d1f043a26 -> 61fee208c57c80d635ae643cc391723792584c42. Exact readback root/Dev/Handoff/central tracker preserves prior text. Stricter product opt-in applies to every original case and story before progression or module handoff, no new module/merge/deployment authority or independent gate relaxation; same-agent compatibility review, full central regression NOT_RUN.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/a3e762eb4086f28a0e48fe873bc4686d1f043a26",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/a3e762eb4086f28a0e48fe873bc4686d1f043a26/AGENTS.md",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/61fee208c57c80d635ae643cc391723792584c42",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/61fee208c57c80d635ae643cc391723792584c42/AGENTS.md",
     "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
     "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
-    "pin": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
+    "previous_pin": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
+    "pin": "61fee208c57c80d635ae643cc391723792584c42",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -39,7 +39,7 @@
       "main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
       "owner_direction": "Owner 27 November 2026: fix foundation issues on current branch only and continue; initial local developer handoff runs build + automated unit tests and fixes failures; live integration testing later; complete development first.",
       "prior_pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
-      "pin": "a3e762eb4086f28a0e48fe873bc4686d1f043a26",
+      "pin": "61fee208c57c80d635ae643cc391723792584c42",
       "scope": "SOURCE_CANDIDATE_ONLY_UNIT_FIRST",
       "actual_predecessor_acceptance": "PENDING",
       "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
@@ -583,10 +583,10 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-02",
-    "story": "US-003",
-    "status": "IN_PROGRESS_BE01_BE02_FULL_FLOW_SOURCE_RETRACED_UNIT_AND_RUNTIME_PENDING",
-    "note": "89 original case outcomes recorded: 82 SOURCE_VERIFIED, 4 NOT_VERIFIABLE (isolated prefix checks, global provider outage recognition, measured NFR), 3 transferred; F23–F27 repaired, no known remaining current-owner source gap in these traced outcomes. Provider-wide detection requires actual approved health signal/evidence; do not infer external provider state or activate. Selected 38/38 unit tests PASS Node22 partial exact mirror before F27; current complete Node24 build/unit, F27 UI and integrated/independent gates pending. No merge or next module. Subsequent owner-requested partial local verification: 32/32 selected tests passed (9 Web, 23 backend; overlaps earlier 38), six test files and six source files exact Git blob matches at 557d887e3d41b009160b562eca2067834f053162; strict TypeScript 5.8.3 check of three pure modules exit 0. Node22.16, DNS blocked direct checkout and npm registry, pinned Node24/full build/full suites/F27 browser/PG/provider/independent still NOT_RUN. Evidence recorded in both canonical task trackers; no status promotion. Owner-directed offline recovery restored real React component execution (compatible React19.3.0, not pinned19.3.1). BE01 auth 8/8 configurations, 32 screenshots; BE02 WorkingLocation F28 corrected current/available/fixed labels, access reminder and warehouse-only explanation; 56/56 configurations, 104 screenshots, zero browser errors/overflow/unexpected network; exact tested source blobs ee1b7c7d8610861f4acdda83835df6dae3210b7c, 542097b2112e3cefbfde131ca56b6aa7fbef96a0. Partial COMPONENT_LOCAL only; all other screen states, F27 UI, exact full build/suites and integrated checks pending. Source outcomes and approved definitions unchanged. Actual BE01 Workspace/profile partial browser verification 8/8, 28 screenshots, read-only profile/allowed navigation/Light-Dark-System controls and sign-out callback verified with fixtures, real storage/reload/session/logout NOT_RUN. Total component-local configurations 72/72; 164 actual screenshots, no integrated status promotion. Remaining management screens and F27 actual UI, exact locked build/full unit/DB/provider/integrated and independent pending."
+    "module": "BE-01",
+    "story": "US-001",
+    "status": "IN_PROGRESS_STRICT_DUAL_STORY_RECONCILIATION",
+    "note": "89 original case outcomes recorded: 82 SOURCE_VERIFIED, 4 NOT_VERIFIABLE (isolated prefix checks, global provider outage recognition, measured NFR), 3 transferred; F23–F27 repaired, no known remaining current-owner source gap in these traced outcomes. Provider-wide detection requires actual approved health signal/evidence; do not infer external provider state or activate. Selected 38/38 unit tests PASS Node22 partial exact mirror before F27; current complete Node24 build/unit, F27 UI and integrated/independent gates pending. No merge or next module. Subsequent owner-requested partial local verification: 32/32 selected tests passed (9 Web, 23 backend; overlaps earlier 38), six test files and six source files exact Git blob matches at 557d887e3d41b009160b562eca2067834f053162; strict TypeScript 5.8.3 check of three pure modules exit 0. Node22.16, DNS blocked direct checkout and npm registry, pinned Node24/full build/full suites/F27 browser/PG/provider/independent still NOT_RUN. Evidence recorded in both canonical task trackers; no status promotion. Owner-directed offline recovery restored real React component execution (compatible React19.3.0, not pinned19.3.1). BE01 auth 8/8 configurations, 32 screenshots; BE02 WorkingLocation F28 corrected current/available/fixed labels, access reminder and warehouse-only explanation; 56/56 configurations, 104 screenshots, zero browser errors/overflow/unexpected network; exact tested source blobs ee1b7c7d8610861f4acdda83835df6dae3210b7c, 542097b2112e3cefbfde131ca56b6aa7fbef96a0. Partial COMPONENT_LOCAL only; all other screen states, F27 UI, exact full build/suites and integrated checks pending. Source outcomes and approved definitions unchanged. Actual BE01 Workspace/profile partial browser verification 8/8, 28 screenshots, read-only profile/allowed navigation/Light-Dark-System controls and sign-out callback verified with fixtures, real storage/reload/session/logout NOT_RUN. Total component-local configurations 72/72; 164 actual screenshots, no integrated status promotion. Remaining management screens and F27 actual UI, exact locked build/full unit/DB/provider/integrated and independent pending. Owner 27 November strict gate: resume earliest incomplete story BE-01 US-001, backend-only UI N/A for three cases; isolated prefix source/runtime limitation to reconcile, then US-002 per-case UI completion; subsequent existing stories are candidates only, not advancement clearance. All 10 stories require source+applicable actual UI gates; no module candidate handoff until complete. Preserve historical 89 QA dispositions and 72 component configurations; no aggregate coverage promotion."
   },
   "be01_planning": {
     "module": "BE-01",
