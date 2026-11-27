@@ -59,3 +59,7 @@ Current checkpoint: BE-01 DLD v1.0 DELEGATED_APPROVED at cf0fb47efc07022cf72ff98
 
 ## 27 November — dependency and readiness re-review
 HLD §2.1–2.3/§4 and approved PRD FR-001/003/004/034/035; direct module prerequisites: None. Identity/scope foundation is inherited only via approved earlier contracts. Bootstrap only identity; US-002 delivers the minimal authenticated landing and session validation needed by sign-in QA. US-003 extends profile, appearance, revocation and full shell. No future location/employee schema. Prefix acceptance: US-001-QA03; use isolated disposable PostgreSQL, synthetic data, actual registered API/Web paths and earlier migrations only; run import/DI/migration checks including forbidden private and future owner paths. No independently deployed service. Same-agent second-pass design review, not independent. Actual application tests NOT_RUN (no source); UIUX and exact Planning approval pending; no source or deployment authorization. All original QA IDs preserved.
+
+
+## 27 November — draft QA-to-reference inventory
+See UIUX original QA reference inventory for all 56 UI cases × three named responsive clients (168 proposed case/client mappings) with exact current asset hashes and panel numbers, remaining distinct state gaps recorded. Five backend-only original QA cases retained. These are draft mappings, not accepted REFERENCE_QA_V1 lines or final module approval. Owner explicitly delegated final UIUX/Planning approval and new nonproduction Harness scope adopted; actual missing references and full design acceptance remain mandatory.

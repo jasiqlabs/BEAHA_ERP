@@ -269,9 +269,9 @@
         "qa": 61,
         "status": "DLD_APPROVED_UIUX_PENDING",
         "uiux_review_checkpoint": {
-          "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
-          "reviewed_head": "7da8b7afccd078573b0599922ef93799b6efa602",
-          "remaining": "Actual full all-state and all-viewport reference coverage incl role matrix expanded actions, dialog variants and exact QA bindings; no final approval."
+          "status": "PARTIAL_ACTUAL_RENDER_REVIEW_AND_DRAFT_QA_MAPPING_NOT_ACCEPTED",
+          "reviewed_head": "1505bc6070091ee393aef6a43e48915087e517fc",
+          "remaining": "All missing distinct UI/state variants, tablet/mobile/theme acceptance, exact accepted QA mappings and final delegated approval."
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -1458,6 +1458,27 @@
         "corrected_wrapper_sha256": "4bfa6a0cf2c064e78379e0ee5d82f60665649b1bb302602d8bdc3bff25cbcbf9",
         "corrected_atlas_sha256": "b4ef8d6917e522a72e06d8627ab3d06910dc76a07566a66b088387bc6592d382",
         "observed": "Broken tablet glyphs and crowded fixture footer corrected; actual description input and assigned-user action added. Full visual acceptance remains pending."
+      },
+      "identity_desktop_review": {
+        "reviewed_head": "1505bc6070091ee393aef6a43e48915087e517fc",
+        "method": "ACTUAL_20_DESKTOP_PANELS_RENDERED_CONTACT_SHEETS_OPENED",
+        "original_atlas_sha256": "56401ecdd81404e227b3e1cb81f08b5a3d51fef5cd0207bf52ae64cab7d7b1da",
+        "corrected_atlas_sha256": "13e322afe544cd442c51d53ee7b8a292d91a263b760efc1055f099115ac41a1b",
+        "corrected_full_size_panels_opened": [
+          7,
+          8,
+          14,
+          18
+        ],
+        "qa_reference_inventory": {
+          "ui_qa": 56,
+          "clients": 3,
+          "case_client_mappings": 168,
+          "backend_only_qa": 5,
+          "status": "DRAFT_NOT_ACCEPTED"
+        },
+        "status": "PARTIAL_VISUAL_REVIEW_NOT_ACCEPTED",
+        "remaining": "Full action inventory, missing state designs, all tablet/mobile panels/theme parity, accepted reference mappings and exact final Planning approvals."
       }
     },
     "dependency_re_review": {

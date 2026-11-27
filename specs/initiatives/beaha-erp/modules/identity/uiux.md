@@ -31,7 +31,7 @@ Each static SVG is a real product-owned draft design artifact, not UI implementa
 
 | Client / viewport | Draft asset | SHA-256 | Git blob |
 | --- | --- | --- | --- |
-| Desktop Web 1440×900 | [uiux-assets/desktop-draft.svg](uiux-assets/desktop-draft.svg) | 56401ecdd81404e227b3e1cb81f08b5a3d51fef5cd0207bf52ae64cab7d7b1da | f68ce99eea7f6cf9ae58f101e105ca5cff0b7054 |
+| Desktop Web 1440×900 | [uiux-assets/desktop-draft.svg](uiux-assets/desktop-draft.svg) | 13e322afe544cd442c51d53ee7b8a292d91a263b760efc1055f099115ac41a1b | f68ce99eea7f6cf9ae58f101e105ca5cff0b7054 |
 | Tablet Web 768×1024 | [uiux-assets/tablet-draft.svg](uiux-assets/tablet-draft.svg) | b4ef8d6917e522a72e06d8627ab3d06910dc76a07566a66b088387bc6592d382 | bdd9efa784dfc877e04827d52685573921acab30 |
 | Mobile Web 390×844 | [uiux-assets/mobile-draft.svg](uiux-assets/mobile-draft.svg) | 5dfde852f6536c8311f3fd367dacd86c58a20d9cbe507ce04b21b723ed92fe4e | 0b3b7104298547d21857d6c1a3ee127c44ca35df |
 
@@ -44,3 +44,73 @@ Current authorized exact Harness de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52 DESIGN
 
 ## Tablet role editor actual rendered correction — 27 November 2026
 BE-01 I11 panel 14, 768×1024 Light at atlas x816 y4366; local CairoSVG 2.8.2 rendered and opened exact original and corrected wrappers. SHA256 original 5c4903ea101d5a75763942e390d9b07661c57371ebed0788ba7348bd94506aa2, corrected 4bfa6a0cf2c064e78379e0ee5d82f60665649b1bb302602d8bdc3bff25cbcbf9; authenticated source and local wrapper hashes matched. Original rail displayed broken duplicate Home glyphs, unclear U/R initials, and footer fixture label crowded against action. Corrected all 17 repeated tablet rail/fixture instances to vector icons with short visible Home/Users/Roles labels and outer fixture marking. I11 tablet now shows actual description input and assigned-user link (separately permission-gated), vector group chevrons, preserved count and sticky actions. Corrected rendered sample visually opened; observed broken glyphs and footer crowding resolved. Atlas previous draft 211ddcb8bc8eb61a9083b61b4d3aacd85df0ca37179b173fef76f7c03aa9f9ab, corrected b4ef8d6917e522a72e06d8627ab3d06910dc76a07566a66b088387bc6592d382. Static sample only; full action matrix/expanded groups, protected/empty/copy states, desktop/phone parity, theme/state and exact QA binding still require completion; no final visual or Planning approval. Same-agent review, no independent/runtime proof.
+
+
+## Desktop atlas exact rendered review — 27 November 2026
+Current exact scoped nonproduction Harness 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d. Original 20-panel desktop atlas extracted from authenticated source bytes; verified full original SHA256 56401ecdd81404e227b3e1cb81f08b5a3d51fef5cd0207bf52ae64cab7d7b1da, rendered each 1440×900 panel with CairoSVG and opened all five four-panel contact sheets. Observed broken dropdown glyph, overly vague role description/assigned-user action, fixture caption crowding sticky action, absent protected account indicator, and denied screen incorrectly showing admin navigation. Corrected source, verified exact corrected full atlas SHA256 13e322afe544cd442c51d53ee7b8a292d91a263b760efc1055f099115ac41a1b against locally rendered source. Reopened corrected desktop panels 07, 08, 14, 18 at 1440×900; corrected selector, protected indicator, description and assigned-user affordance, denied navigation and fixture label observed. Panel 09 rerendered (not separately opened after correction). Remaining: accordion expand affordance, full action inventory/scroll continuation and distinct missing state designs, all tablet/mobile panels and both palette parity; no complete visual approval. This is static design evidence, not runtime or accessibility PASS. Prior partial phone/tablet review retained. All atlas labels identify synthetic fixture outside screen. Delegated actual expert review, no fictitious independent reviewer.
+
+## Original QA reference inventory — draft, not accepted REFERENCE_QA_V1 binding
+All 56 UI QA cases and their three named clients mapped to actual draft atlas panels; five actual backend-only cases remain no UI. For each panel number use these exact current product-relative draft assets:
+- Desktop Web, 1440×900: `specs/initiatives/beaha-erp/modules/identity/uiux-assets/desktop-draft.svg` — SHA256 13e322afe544cd442c51d53ee7b8a292d91a263b760efc1055f099115ac41a1b.
+- Tablet Web, 768×1024: `specs/initiatives/beaha-erp/modules/identity/uiux-assets/tablet-draft.svg` — SHA256 b4ef8d6917e522a72e06d8627ab3d06910dc76a07566a66b088387bc6592d382.
+- Mobile Web, 390×844: `specs/initiatives/beaha-erp/modules/identity/uiux-assets/mobile-draft.svg` — SHA256 5dfde852f6536c8311f3fd367dacd86c58a20d9cbe507ce04b21b723ed92fe4e.
+All entries below are draft candidate/pattern references, not approved or final qa-reference lines. Complete any missing variant and actual inspection before accepting; original task definitions unchanged. No fake hash/approval.
+
+| Original QA ID | Existing draft panel IDs on each client | Additional reference/state needed before final approval |
+| --- | --- | --- |
+| US-002-QA01 | 01, 02, 04 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA02 | 01, 02, 04 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA03 | 01 | mobile format inline error |
+| US-002-QA04 | 01, 02, 03 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA05 | 02, 03 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA06 | 02 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA07 | 02, 03 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA08 | 03 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA09 | 02, 03, 04 | pending verify / reconcile |
+| US-002-QA10 | 03 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-002-QA11 | 01, 03 | provider unavailable |
+| US-002-QA12 | 01, 02, 03 | ambiguous send/verify status |
+| US-002-QA13 | 01, 02 | rate-limit wait |
+| US-003-QA01 | 04, 06 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-003-QA02 | 06 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-003-QA03 | 01, 18 | expired session notice |
+| US-003-QA04 | 06, 01 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-003-QA05 | 05, 18 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-003-QA06 | 06, 01, 19 | logout unknown (private state cleared) |
+| US-003-QA07 | 04 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-003-QA08 | 05, 18 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-004-QA01 | 07, 17, 20 | confirmed empty and pagination |
+| US-004-QA02 | 08, 07 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-004-QA03 | 09 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-004-QA04 | 08, 18 | role picker disabled/ineligible |
+| US-004-QA05 | 07, 18 | view-only action state |
+| US-004-QA06 | 09, 19 | stale conflict |
+| US-004-QA07 | 08, 09, 19 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-004-QA08 | 08, 09, 18 | grant ceiling error |
+| US-004-QA09 | 10 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-004-QA10 | 08, 09, 19 | confirmed mutation failure |
+| US-005-QA01 | 10, 11, 18 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-005-QA02 | 10, 11, 01 | activation confirm |
+| US-005-QA03 | 09, 10, 01 | mobile-change identity confirmation |
+| US-005-QA04 | 09, 11 | identity confirmation required |
+| US-005-QA05 | 07, 10, 18 | protected user detail |
+| US-005-QA06 | 05, 18, 19 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-005-QA07 | 10, 11, 19 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-006-QA01 | 12, 13 | full actual template catalogue |
+| US-006-QA02 | 14, 15, 12 | create empty role/full matrix |
+| US-006-QA03 | 13, 14, 15 | copy ordinary role |
+| US-006-QA04 | 14, 15, 12 | full expanded matrix |
+| US-006-QA05 | 14, 19 | role-name inline error |
+| US-006-QA06 | 13, 18 | protected role detail |
+| US-006-QA07 | 14, 18 | disabled permission/grant ceiling |
+| US-006-QA08 | 12, 18 | view-only role actions |
+| US-006-QA09 | 14, 19 | stale role edit |
+| US-007-QA01 | 14, 15, 13 | actual changed grants and assigned list |
+| US-007-QA02 | 15, 16, 19 | stale membership |
+| US-007-QA03 | 16, 13, 18 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-007-QA04 | 16, 13, 01 | activation confirm |
+| US-007-QA05 | 13, 18 | view-only grant/status controls |
+| US-007-QA06 | 15, 19 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-007-QA07 | 05, 18, 19 | Review actual theme, viewport, authorization and applicable interaction variants |
+| US-007-QA08 | 13, 15 | assigned users history/filter/page |
+| US-007-QA09 | 01, 07, 12, 18, 20 | Review actual theme, viewport, authorization and applicable interaction variants |
