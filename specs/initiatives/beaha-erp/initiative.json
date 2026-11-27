@@ -187,7 +187,7 @@
     "stage": "PLANNING",
     "module": "BE-07",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "BE-01–06 exact UIUX/Planning accepted; BE-05 supplemental QA re-approved (31 cases); BE-01 US-001 READY; later modules require delivered prerequisites. Finance DO sample gate retained."
+    "note": "BE-01–06 exact UIUX/Planning accepted; BE-07 supplemental draft risk review completed (34 cases), actual visual references and exact approvals remain pending. BE-01 US-001 READY; later prerequisites undelivered."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -685,7 +685,7 @@
         "module": "BE-07",
         "slug": "inventory",
         "stories": 3,
-        "qa": 26,
+        "qa": 34,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -733,6 +733,16 @@
             "FR-034",
             "FR-035"
           ]
+        },
+        "supplemental_review": {
+          "status": "DRAFT_RISK_REVIEW_COMPLETE_UIUX_PENDING",
+          "method": "SAME_AGENT_OWNER_DELEGATED_DRAFT_REVIEW",
+          "original_qa": 26,
+          "added_qa": 8,
+          "qa_total": 34,
+          "receiving_case": "products/US-001-QA07",
+          "source": "NOT_RUN",
+          "remaining": "Actual visual rendering and inspection, exact QA bindings, delegated UIUX/Planning acceptance; delivered prerequisites and runtime gates separate."
         }
       },
       {
@@ -1501,7 +1511,7 @@
       }
     ],
     "note": "All 21 owner designs drafted. Exact approvals.json is authoritative; 20 DLD, 4 UIUX, 4 Planning approved. BE-14 actual lender facts gate sample-dependent design. BE-05 next; no source/runtime proof. Current scoped NONPRODUCTION_ENGINEERING adoption permits only approved dependency-ready tasks.",
-    "qa_total": 604,
+    "qa_total": 612,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -1524,7 +1534,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 604,
+      "original_qa": 612,
       "source": "NOT_RUN",
       "uiux": "BE01_BE06_ACCEPTED_OTHERS_PENDING",
       "dld_approved": 20,
@@ -1561,7 +1571,7 @@
       "prior_be01_partial_visual_retained": true,
       "uiux_approved": 6,
       "planning_approved": 6,
-      "original_qa": 604,
+      "original_qa": 612,
       "finance_do": {
         "owner_visual_samples_authorized": true,
         "original_visual_retrieval": "NOT_RECOVERED",

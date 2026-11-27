@@ -1,5 +1,5 @@
 # BE-07 — Inventory, Serial Number & IMEI: UI/UX design specification draft
-Version 0.1 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+Version 0.2 | REFERENCE_CREATION_AND_REVIEW_PENDING | Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
 
 ## Screen and interaction inventory
 Stock overview/list/detail by location; inward/outward entry and history; dedicated serial portal list/manual/barcode/IMEI scan/photo; unit detail and authorized linked history; scanner and duplicate/ineligible states; catalog availability contribution.
@@ -33,3 +33,24 @@ Initial product-owned responsive static atlas authored; rendered review and acce
 
 ## Responsive reference correction — 27 November 2026
 Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb; current draft 26030f7a54106497c939498f92e346bdc3911ab1d697ec26dbaa140cc2916438. Replaced 7 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 7 repeated mobile sticky primary button(s) to 46px nominal height. Same exact repeated source defects corrected; this module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
+
+## 27 November — critical-state reference brief (draft, not visual acceptance)
+Extend the seven initial layouts with distinct interaction/state targets below. Use the accepted earlier shared shell and controls only within explicit pattern boundaries; location permission and current selection visible. No new routes or permissions implied. Render each target in light/dark at 1440×900, 768×1024 and 390×844; inspect actual panels and correct errors before exact acceptance. Retain permitted local input on rejected/unknown requests; never display synthetic results as actual production data.
+
+| Target | Required visual distinction |
+| --- | --- |
+| Stock overview/list/detail | Eligible vs in-transit vs physically retained unavailable; removed/supplier-returned excluded from retained total; location scope, bounded list, no cost leakage |
+| Inward aggregate | Product/SKU selection, purchase/base unit conversion, exact quantity, reason, lines and confirmation |
+| Inward serialized | Manual/scan, multiple IMEIs for one physical unit, optional private stage, count and line limits |
+| Inward rejection | Duplicate serial vs duplicate IMEI vs ambiguous match vs service vs invalid quantity/conversion; whole-entry rejection without false success |
+| Outward aggregate | Available quantity, quantity/reason, review, confirmed entry number |
+| Outward serialized | Available physical units, selected unit count/reason; ineligible unit unavailable and no arbitrary state edit |
+| Concurrent/unknown result | Insufficient aggregate quantity, stale serialized selection, lost response status lookup, changed-payload conflict and retry |
+| Serial search/results | Exact serial/IMEI/barcode, ambiguous permitted candidate selection, no result and unauthorized denial |
+| Serial detail/history | Actual product/unit/location/state and scoped movement history; sold/transit read-only; no links to undelivered owner data |
+| Photo interaction | Private upload preview, replace eligible unit, expired/claimed/wrong-scope error, denied sold/transit/removed edit; no public URL |
+| Movement history | Business entry number, reason/state, signed quantities and scope/date filters; real reconciliation, pagination |
+| Catalog contribution | Actual permitted availability only after inventory owner delivery; no fake counts |
+| Context and common states | Context switch discards stale lookup; no cross-scope totals, accessible loading/empty/forbidden/session expired/network/pending/confirmed states |
+
+Exact QA-reference mappings must include all 30 UI-bearing original owner cases across the three Web clients plus receiving-owner products/US-001-QA07, with four backend-only cases explicitly exempt. Actual render review, responsive/accessibility checks and delegated approval remain pending.

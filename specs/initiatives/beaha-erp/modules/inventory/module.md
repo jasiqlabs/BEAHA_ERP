@@ -1,5 +1,5 @@
 # BE-07 — Inventory, Serial Number & IMEI
-Version 0.1 | DESIGN DRAFT | 26 November 2026
+Version 0.2 | DESIGN DRAFT | 26 November 2026
 planning_contract: REFERENCE_QA_V1
 uiux_decision: REQUIRED
 uiux_reason: New business screens, states and responsive interaction targets; actual accepted references required.
@@ -9,7 +9,7 @@ database_impact: CRITICAL
 database_reason: Critical authorization, financial, stock or integrity boundary; delegated expert design review allowed, independent source/runtime review retained.
 mobile_store_impact: NOT_APPLICABLE
 mobile_store_reason: Responsive Web only, no native.
-Harness exact de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52, DESIGN_ONLY; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
+Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.
 
 ## Original requirement trace
 | FR-010 M4 | Dedicated serial/IMEI portal: manual entry, barcode/IMEI scan, optional photo, search and manage records; links product, inventory, customer, sales invoice, POS/complaint and branch/warehouse. | Unique eligible unit tracked; invalid/duplicate serial or duplicate sale denied; related data only visible with permission; history reflects actual movement. |
@@ -35,3 +35,6 @@ Compared approved FR text, HLD primary owner and dependency rows, BRD/HLD UI inv
 
 ## 27 November — dependency and readiness re-review
 HLD §2.1–2.3/§4 and approved PRD FR-010/016; direct module prerequisites: BE-02, BE-05. Identity/scope foundation inherited via approved earlier contracts. Standalone inward/outward and serial/IMEI portal own all physical units and stock movements. No purchase, sale, STN, return or complaint tables in the prefix. Later owner commands preserve physical identity; original product identity-change receiving QA retained. Prefix acceptance: US-001-QA09; use isolated disposable PostgreSQL, synthetic data, actual registered API/Web paths and earlier migrations only; run import/DI/migration checks including forbidden private and future owner paths. No independently deployed service. Same-agent second-pass design review, not independent. Actual application tests NOT_RUN (no source); UIUX and exact Planning approval pending; no source or deployment authorization. All original QA IDs preserved.
+
+## 27 November — supplemental critical-risk draft review
+Re-read normative approved DLD round 3 and exact re-review disposition against current BE-05 accepted planning. Existing DLD bytes retained; 26 original QA IDs and products/US-001-QA07 receiving trace retained; eight explicit risk scenarios added (34 original owner QA total). Clarified successful multi-line inward/outward, cross-location duplicate actor, aggregate concurrency and audit rollback. Added exact conversion/bounds, multi-line atomic rejection, entry limits, unavailable-reason conservation, replay conflict, private photo eligibility/cleanup, context-switch isolation and D07 measured lookup/list/freshness. All are existing contract checks, not new business features. No earlier/future owner source presumed. UIUX remains draft pending actual rendered review and exact case/client bindings. All QA NOT_RUN, all three stories BLOCKED; no final Planning/UIUX approval. Actual DB/provider/physical scanner and independent release evidence remain required.
