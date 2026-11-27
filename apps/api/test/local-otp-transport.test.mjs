@@ -19,6 +19,11 @@ test('delivers the generated code only to local test sink, without any network f
  for(const bad of [{...body,destination:'+919876543211'},{...body,templateParams:['wrong']},{...body,apiKey:'other'},{...body,button:{parameters:[{text:'000000'}]}}])assert.equal((await fetch(url,{method:'POST',body:JSON.stringify(bad)})).status,400);
  await assert.rejects(fetch('https://api.msg91.com/api/v5/widget/sendOtp',{method:'POST',body:'{}'}));
  await assert.rejects(fetch(url,{method:'GET'}));assert.equal(seen.length,1);
+ assert.equal((await fetch(url,{method:'HEAD'})).status,405);
+ assert.equal((await fetch('https://status.aisensy.com/index.json',{method:'GET'})).status,200);
+ await assert.rejects(fetch(url,{method:'HEAD',headers:{secret:'synthetic'}}));
+ await assert.rejects(fetch('https://status.aisensy.com/index.json',{method:'POST',body:'{}'}));
+ assert.equal(seen.length,1);
 });
 
 test('real AiSensy adapter uses the local transport with a fresh generated challenge code',async()=>{

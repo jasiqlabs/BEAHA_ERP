@@ -26,8 +26,10 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
   const open=u=>knex({client:'pg',connection:u.toString(),searchPath:['public'],pool:{min:0,max:4},acquireConnectionTimeout:5000});
   const owner=open(migration),db=open(application),op=open(operator),originalFetch=globalThis.fetch;
   const mobile='+919876543210',env={BEAHA_PUBLIC_ORIGIN:'https://erp.example.test',OTP_PROVIDER:'aisensy',OTP_PROVIDER_ACTIVATED:'true',OTP_CONFIG_REVISION:'fixture',OTP_CONFIG_HMAC_KEY:'1'.repeat(64),OTP_SUBJECT_HMAC_KEY:'2'.repeat(64),OTP_VERIFIER_HMAC_KEY:'3'.repeat(64),OTP_REFERENCE_ENCRYPTION_KEY:'4'.repeat(64),OTP_RATE_HMAC_KEY:'5'.repeat(64),AUTH_CSRF_HMAC_KEY:'6'.repeat(64),AISENSY_API_KEY:'synthetic',AISENSY_CAMPAIGN_NAME:'fixture',AISENSY_AUTH_BUTTON_JSON:'{"button":{"parameters":[{"type":"text","text":"__OTP__"}]}}',AISENSY_ACCEPTANCE_STATUS:'200'};
-  let sends=0,code;
+  let sends=0,code,providerDown=false;
   globalThis.fetch=async(url,options)=>{
+    if(url==='https://status.aisensy.com/index.json'&&options.method==='GET')return Response.json({data:{attributes:{custom_domain:'status.aisensy.com'}},included:[{type:'status_page_resource',attributes:{public_name:'API Campaign',status:providerDown?'downtime':'operational',status_not_updated_since:null}}]});
+    if(url==='https://backend.aisensy.com/campaign/t1/api/v2'&&options.method==='HEAD')return new Response(null,{status:providerDown?503:405});
     assert.equal(url,'https://backend.aisensy.com/campaign/t1/api/v2');
     const payload=JSON.parse(options.body);assert.ok([mobile,'+919876543212','+919876543214'].includes(payload.destination),'Only synthetic allowlisted destinations');
     sends++;code=payload.templateParams[0];return new Response('{"status":200}',{status:200});
@@ -52,6 +54,17 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     const disabled=new IdentityAuthService(db,{...env,OTP_PROVIDER_ACTIVATED:'false'});
     assert.equal((await disabled.me(login.token)).user.id,login.user.id);
     await assert.rejects(disabled.request(mobile,'127.0.0.1'),e=>e.status===503);
+    // QA11: independent provider outage before any account/subject lookup, no message or session side effects.
+    providerDown=true;
+    const outage=new IdentityAuthService(db,env);
+    const beforeSubjects=await owner('identity_otp_subject').count('* as n').first(),beforeChallenges=await owner('identity_otp_challenges').count('* as n').first(),beforeSends=sends;
+    for(const number of [mobile,'+919876543213'])await assert.rejects(outage.request(number,'127.0.0.1'),e=>e.status===503&&e.safe.code==='SIGN_IN_UNAVAILABLE');
+    await assert.rejects(outage.resend(f.flowRef,'127.0.0.1'),e=>e.status===503&&e.safe.code==='SIGN_IN_UNAVAILABLE');
+    assert.deepEqual(await owner('identity_otp_subject').count('* as n').first(),beforeSubjects);
+    assert.deepEqual(await owner('identity_otp_challenges').count('* as n').first(),beforeChallenges);
+    assert.equal(sends,beforeSends);
+    assert.equal((await outage.me(login.token)).user.id,login.user.id);
+    providerDown=false;
     // US-004/005/006/007: actual service commands under the existing isolated root session.
     const admin=new IdentityAdminService(svc,{...env,IDENTITY_CURSOR_HMAC_KEY:'7'.repeat(64),IDENTITY_OPERATION_HMAC_KEY:'8'.repeat(64)});
     const req={token:login.token,csrf:login.csrfToken},key=()=>randomUUID();

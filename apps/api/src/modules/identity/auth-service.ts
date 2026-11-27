@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
 import { configuredProvider } from './otp-provider.ts';
+import { createOtpAvailability } from './otp-availability.ts';
 import { sessionValid, shouldTouchSession } from './session-policy.ts';
 import { cleanupExpiredSecurityRecords } from './auth-retention.ts';
 import type { OtpProvider } from './otp-provider.ts';
@@ -88,11 +89,13 @@ export class IdentityAuthService {
   private readonly db:Knex;
   private readonly keys:Keys|undefined;
   private readonly provider:OtpProvider|undefined;
+  private readonly sendUnavailable:(()=>Promise<boolean>)|undefined;
   private readonly csrfKey:Buffer|undefined;
   private nextCleanupAt=0;
   readonly origin:string;
   constructor(db:Knex,env:Env){
     this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
+    this.sendUnavailable=this.provider?createOtpAvailability(this.provider.kind):undefined;
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
     try {const u=new URL(candidate);this.origin=u.protocol==='https:'&&u.origin===candidate&&!u.username&&!u.password?candidate:'';}catch{this.origin='';}
   }
@@ -128,11 +131,13 @@ export class IdentityAuthService {
   async request(mobileValue:unknown,source:string):Promise<Flow>{
     const mobile=normalizeMobile(mobileValue),{k,p}=this.config();
     await this.admit(source,'send',k);
+    if(await this.sendUnavailable?.())throw unavailable();
     return this.issue({key:subjectKey(k.subject,mobile),mobile},k,p);
   }
   async resend(flowValue:unknown,source:string):Promise<Flow>{
     const flow=requireFlow(flowValue),{k,p}=this.config();
     await this.admit(source,'send',k);
+    if(await this.sendUnavailable?.())throw unavailable();
     const hint=await this.db<Challenge>('identity_otp_challenges').where({id:flow}).first('subject_key','user_id');
     if(!hint)throw invalidCode();
     return this.issue({key:hint.subject_key,flow,userId:hint.user_id??undefined},k,p);
