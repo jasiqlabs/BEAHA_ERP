@@ -262,9 +262,9 @@
         "qa": 61,
         "status": "DLD_APPROVED_UIUX_PENDING",
         "uiux_review_checkpoint": {
-          "status": "PRIOR_PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
-          "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
-          "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+          "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
+          "reviewed_head": "7da8b7afccd078573b0599922ef93799b6efa602",
+          "remaining": "Actual full all-state and all-viewport reference coverage incl role matrix expanded actions, dialog variants and exact QA bindings; no final approval."
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -274,7 +274,18 @@
           "prefix_qa": "US-001-QA03",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-001",
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-005",
+            "FR-006",
+            "FR-013",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -314,7 +325,15 @@
           "prefix_qa": "US-001-QA08",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-005",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -362,7 +381,13 @@
           "prefix_qa": "US-001-QA08",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-003",
+            "FR-013",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -410,7 +435,12 @@
           "prefix_qa": "US-001-QA07",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-014",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -465,7 +495,15 @@
           "prefix_qa": "US-001-QA09",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-012",
+            "FR-015",
+            "FR-021",
+            "FR-022",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -506,7 +544,12 @@
           "prefix_qa": "US-001-QA07",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-018",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -554,7 +597,13 @@
           "prefix_qa": "US-001-QA09",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-010",
+            "FR-016",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -603,7 +652,14 @@
           "prefix_qa": "US-001-QA07",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-016",
+            "FR-021",
+            "FR-027",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -652,7 +708,13 @@
           "prefix_qa": "US-001-QA09",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-016",
+            "FR-017",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -701,7 +763,13 @@
           "prefix_qa": "US-001-QA07",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-022",
+            "FR-032",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -742,7 +810,12 @@
           "prefix_qa": "US-001-QA09",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-026",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -783,7 +856,14 @@
           "prefix_qa": "US-001-QA11",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-006",
+            "FR-007",
+            "FR-008",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -836,7 +916,17 @@
           "prefix_qa": "US-001-QA10",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-008",
+            "FR-019",
+            "FR-020",
+            "FR-021",
+            "FR-022",
+            "FR-023",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -881,7 +971,13 @@
           "prefix_qa": "US-001-QA15",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-024",
+            "FR-025",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -930,7 +1026,12 @@
           "prefix_qa": "US-001-QA08",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-030",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -979,7 +1080,12 @@
           "prefix_qa": "US-001-QA08",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-028",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -1027,7 +1133,12 @@
           "prefix_qa": "US-001-QA09",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-029",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -1076,7 +1187,12 @@
           "prefix_qa": "US-001-QA08",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-009",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -1127,7 +1243,13 @@
           "prefix_qa": "US-001-QA10",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-006",
+            "FR-011",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -1168,7 +1290,12 @@
           "prefix_qa": "US-001-QA09",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-033",
+            "FR-034",
+            "FR-035"
+          ]
         }
       },
       {
@@ -1234,7 +1361,13 @@
           "prefix_qa": "US-001-QA10",
           "prefix_execution": "NOT_RUN_NO_SOURCE",
           "independent_review": "UNAVAILABLE",
-          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY",
+          "prd_fr_reference_presence": [
+            "FR-006",
+            "FR-031",
+            "FR-034",
+            "FR-035"
+          ]
         }
       }
     ],
@@ -1308,7 +1441,17 @@
         "affected_only": true
       },
       "full_engineering_adoption": "PENDING_DESIGN_ONLY_PIN",
-      "limitations": "Actual selected static render only; no full responsive/theme/state acceptance, exact QA bindings, resolver, independent review or runtime QA. Source work not authorized."
+      "limitations": "Actual selected static render only; no full responsive/theme/state acceptance, exact QA bindings, resolver, independent review or runtime QA. Source work not authorized.",
+      "new_identity_tablet_partial_render": {
+        "commit": "7da8b7afccd078573b0599922ef93799b6efa602",
+        "viewport": "768x1024 Light",
+        "panel": "I11 panel 14",
+        "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
+        "original_wrapper_sha256": "5c4903ea101d5a75763942e390d9b07661c57371ebed0788ba7348bd94506aa2",
+        "corrected_wrapper_sha256": "4bfa6a0cf2c064e78379e0ee5d82f60665649b1bb302602d8bdc3bff25cbcbf9",
+        "corrected_atlas_sha256": "b4ef8d6917e522a72e06d8627ab3d06910dc76a07566a66b088387bc6592d382",
+        "observed": "Broken tablet glyphs and crowded fixture footer corrected; actual description input and assigned-user action added. Full visual acceptance remains pending."
+      }
     },
     "dependency_re_review": {
       "reviewed_head": "8a68ace1e32db453b93ca8138e5e651902e0aac5",
@@ -1338,7 +1481,26 @@
       "visual_approval": "0/21",
       "planning_approval": "0/21",
       "test_deployment": "NOT_DEPLOYED",
-      "user_instruction": "Finish remaining planning, review each module independently, commit module fixes separately, enforce earlier-only dependencies, then test and deploy in a testing environment only before starting subsequent work."
+      "user_instruction": "Finish remaining planning, review each module independently, commit module fixes separately, enforce earlier-only dependencies, then test and deploy in a testing environment only before starting subsequent work.",
+      "final_readback_revision": "7da8b7afccd078573b0599922ef93799b6efa602",
+      "dld_hashes_matched": 20,
+      "dld_pending": [
+        "finance-do"
+      ],
+      "named_future_fk_scan": {
+        "modules": 21,
+        "findings": 0,
+        "method": "Explicit FK/REFERENCES target prefix scan of actual DLD text; not executable migration proof or complete SQL parsing"
+      },
+      "prd_fr_reference_presence": {
+        "referenced": 35,
+        "expected": 35,
+        "method": "FR identifiers in all 21 module.md files; identifier presence is not complete semantic acceptance"
+      },
+      "hld_planned_api_web_path_presence": 21,
+      "actual_application_source_paths": "ABSENT",
+      "transfer_mirrors_readback": "28 origin-to-receiving assignments, original IDs retained; 27 distinct deferred IDs, all unexecuted",
+      "actual_structural_check_scope": "Module and story declared dependency order, QA six-column shape, preserved IDs, declared transfer mirror readback, approved hash and FR/path references; not runtime or independent review"
     }
   }
 }
