@@ -585,8 +585,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-02",
     "story": "US-003",
-    "status": "IN_PROGRESS_END_TO_END_SOURCE_WALKTHROUGH_REFINEMENT",
-    "note": "Owner clarified CareGanga-style logical end-to-end scenario execution through actual Web/backend/database/response, not marker/path checks. All original 89 QA IDs retained; current abbreviated matrices require outcome-depth confirmation. BE-02 US002 QA01/05/08/10/13/14 detailed walkthrough, F21/F22 repaired/retraced, 13/13 targeted adapter tests PASS; current combined full Node24 build/unit/runtime and independent verification pending. No next module or merge."
+    "status": "IN_PROGRESS_BE01_BE02_FULL_FLOW_SOURCE_RETRACED_FIX_PENDING",
+    "note": "All original 89 cases logically re-traced with actual outcomes in canonical trackers; 81 source-derived, 4 NOT_VERIFIABLE, 3 transferred, 1 delegated-create confirmation source gap pending repair. F23–F26 committed and re-read. 38/38 selected units PASS Node22 partial exact mirror; current Node24 full build/unit/runtime/independent gates pending. No merge or next module."
   },
   "be01_planning": {
     "module": "BE-01",
