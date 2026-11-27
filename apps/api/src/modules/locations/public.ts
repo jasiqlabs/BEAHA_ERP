@@ -45,3 +45,52 @@ export async function lockEmployeeBranches(tx:Tx,actor:AuthorizedIdentity,action
  const rows=await employeeBranches(tx,actor,action).whereIn('l.id',ids).orderBy('l.id').forShare();
  if(rows.length!==ids.length)throw denied();
 }
+
+import {randomUUID} from 'node:crypto';
+import {bumpPolicy,changeDigest,requireAdminKeys} from '../identity/public.ts';
+import {grantReview,applyGrants} from './location-grants.ts';
+import {ApiFault} from '../../platform/http-fault.ts';
+
+/** Portal binding receives identity-validated target accounts under the same policy guard. */
+export async function portalBranchReview(tx:Tx,actor:AuthorizedIdentity,users:readonly string[],initial=false){
+ const manageable=limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name'),tx,actor);
+ if(initial){
+  requireActions(actor,'identity.users.create','identity.users.assign_role','identity.users.view','locations.assign_scope');
+  const rows=await manageable.orderBy('l.name').orderBy('l.id').limit(1001) as {id:string;name:string}[];
+  if(rows.length>1000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branches to review safely. Contact your administrator.'});
+  return {initialBranches:rows,choices:new Map<string,{id:string;name:string}[]>(),revisions:new Map<string,string>()};
+ }
+ const choices=new Map<string,{id:string;name:string}[]>(),revisions=new Map<string,string>();
+ if(!users.length)return {initialBranches:[],choices,revisions};
+ const rows=await tx('locations_user_grant as g').join(manageable.as('b'),'b.id','g.location_id').whereIn('g.user_id',[...users]).select('g.user_id','b.id','b.name').orderBy('g.user_id').orderBy('b.name').orderBy('b.id').limit(10001) as {user_id:string;id:string;name:string}[];
+ if(rows.length>10000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branch assignments to review safely. Contact your administrator.'});
+ for(const row of rows){const items=choices.get(row.user_id)??[];items.push({id:row.id,name:row.name});choices.set(row.user_id,items);}
+ const revs=await tx('locations_scope_revision').whereIn('user_id',[...users]).select('user_id','version') as {user_id:string;version:string}[];
+ for(const row of revs)revisions.set(row.user_id,String(row.version));
+ return {initialBranches:[],choices,revisions};
+}
+export async function portalAuthorizedBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string){
+ const row=await scopedLocation(tx,actor,branchId);if(row.type!=='BRANCH')throw denied();return {id:row.id,name:row.name,active:row.active};
+}
+export async function lockPortalBranches(tx:Tx,actor:AuthorizedIdentity,ids:readonly string[]){
+ const sorted=[...new Set(ids)].sort();if(!sorted.length)return;
+ const rows=await limitLocations(tx('locations_location as l').where('l.type','BRANCH').whereIn('l.id',sorted).select('l.id'),tx,actor).orderBy('l.id').forShare();
+ if(rows.length!==sorted.length)throw denied();
+}
+/** Used only with the session-derived account or an identity-validated receiving target. */
+export async function currentPortalBranch(tx:Tx,userId:string,branchId:string){
+ const row=await tx('locations_location as l').join('locations_user_grant as g','g.location_id','l.id').where({'l.id':branchId,'l.type':'BRANCH','l.active':true,'g.user_id':userId}).select('l.id','l.name').first() as {id:string;name:string}|undefined;
+ return row??null;
+}
+/** Explicit initial assignment for an account just inserted by identity, never an implicit grant. */
+export async function assignInitialPortalBranch(tx:Tx,actor:AuthorizedIdentity,userId:string,branchId:string,requestKey:string,env:Readonly<Record<string,string|undefined>>){
+ requireActions(actor,'identity.users.create','identity.users.assign_role','identity.users.view','locations.assign_scope');
+ const review=await grantReview(tx,actor,userId);
+ if(review.view.revision!=='0'||review.current.length||!review.view.branches.some(x=>x.id===branchId&&x.active))throw invalid('employeePortalInitialBranchId','Choose an authorized active branch before granting employee portal access.');
+ await lockPortalBranches(tx,actor,[branchId]);
+ const input={locationIds:[branchId],expectedRevision:'0',expectedManageableFingerprint:review.view.manageableFingerprint,requestKey};
+ const changed=await applyGrants(tx,actor,userId,input,env),policy=await bumpPolicy(tx);
+ const hash=changeDigest(requireAdminKeys(env).operation,'locations.assign_scope',userId,input);
+ await tx('locations_audit').insert({id:randomUUID(),actor_id:actor.user.id,action_key:'locations.assign_scope',target_kind:'GRANTS',target_ref:userId,safe_changes:JSON.stringify(changed.changes),policy_version:policy,request_key:requestKey});
+ await tx('locations_operation').insert({actor_id:actor.user.id,action_key:'locations.assign_scope',request_key:requestKey,payload_digest:hash,result_kind:'GRANTS',result_ref:userId,result_version:changed.revision,context_refs:[...new Set(changed.context)].sort()});
+}
