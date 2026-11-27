@@ -106,3 +106,7 @@ Registered product owner contracts for master/family/SKU/status/operation/image 
 
 ### US-001 Web transport candidate
 Added generated-contract typed product API adapter with strict bounded master/family/SKU/image parsing, exact scanner ambiguity, same-origin image transport and logical receipt checks. Shared pending operations now discard edit/status/image payloads if required current permission revoked. Five Web transport tests authored; actual execution/compile and real screens pending. No frontend menu yet.
+
+
+### US-001 master Web candidate
+Read accepted products-v1.svg exact Git blob dd96b4146eb3e564bc715e8008b213b94a4105be and pinned frontend skill. Implemented P1–P3 chooser, actual master directory, create/edit/status forms with shared responsive table, pending/unknown receipt recovery, field-level errors, permission-aware actions and bounded lazy active selectors; no sample data. Family/SKU/image UI, navigation and actual visual/compile/source QA remain pending. No current product route yet; no independent claims.
