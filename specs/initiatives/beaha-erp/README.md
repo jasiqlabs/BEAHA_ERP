@@ -299,3 +299,7 @@ https://github.com/jasiqlabs/BEAHA_ERP/commit/aecd2c4ee007332da5d58d36565ff57935
 
 ### BE-19 final acceptance
 https://github.com/jasiqlabs/BEAHA_ERP/commit/3ac38cf2a870ca12af54a792807e577efad9a2e4; 12 states, 72 static panels, 29 QA, 84 pairs. Runtime/DB/independent QA NOT_RUN.
+
+
+### BE-20 final acceptance
+https://github.com/jasiqlabs/BEAHA_ERP/commit/546acdc4f22b679a9463ee99428a858a55d823e8; 12 states, 72 static panels, 32 QA, 90 pairs. Runtime/DB/independent QA NOT_RUN.
