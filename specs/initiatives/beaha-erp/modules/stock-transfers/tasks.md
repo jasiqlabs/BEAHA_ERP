@@ -16,8 +16,9 @@ US-001-QA06 | Operator; identical source and destination | Create STN | Choose d
 US-001-QA07 | Actor has destination receive but lacks source dispatch | Dispatch | Dispatch permission required | No source deduction | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Root; actual STN dispatched between W1 and A | Try deactivating source and destination separately | Resolve outstanding transfer first | Registered BE-09 checker blocks BE-02 status change for both endpoints | Desktop Web, Tablet Web, Mobile Web
 Receiving acceptance (original ID, not new QA): locations/US-003-QA06 | Root; BE-09 in-transit obligation delivered | Deactivate location | Resolve outstanding transfer first | No status mutation | Desktop Web, Tablet Web, Mobile Web | Owner stock-transfers/US-001; Actual unresolved STN checker registered by BE-09; BE-02 tests the owner-check interface without future schema.
+US-001-QA09 | Developer; isolated test database and delivered BE-09 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Same source/destination, W→W, missing source permission or stale quantity specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — receive exact transfer
 Outcome: No partial receipt; remains in transit until exact match.
@@ -33,7 +34,7 @@ US-002-QA07 | Destination actor; unexpected serial | Confirm all lines | Scan ex
 US-002-QA08 | Actual dispatched STN; destination-only receiver has no source stock permission | Receive exact full unit set; attempt general source stock query | Receipt permitted; unrelated source stock denied | One destination addition; no implicit source grant | Desktop Web, Tablet Web, Mobile Web
 US-002-QA09 | Actual nonserialized STN for 5 base units; dispatch then exact receive | Confirm and retry receipt | One completed STN, no second addition | Source −5, transit 5 then 0, destination +5 once | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Wrong/missing/extra serial or partial qty, forged destination specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — transfer history and race
 Outcome: One destination addition, immutable history, no duplicate stock.
@@ -47,7 +48,7 @@ US-003-QA05 | Two destination staff same STN | Confirm simultaneously | One rece
 US-003-QA06 | Actor unrelated to source/destination | Open transfer URL | Transfer unavailable | No scope leakage | Desktop Web, Tablet Web, Mobile Web
 US-003-QA07 | Root; in-transit STN exists | Deactivate either location | Resolve transfer first | Delivered obligation checker rejects | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Two simultaneous receipt attempts or unrelated branch specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
