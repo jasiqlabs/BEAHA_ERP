@@ -15,8 +15,7 @@ type Screen='checking'|'login'|'private'|'expired'|'unavailable'|'logout';
 const logoutPendingKey='beaha-logout-pending';
 // Tab-scoped boolean only: never store account data, credentials or session tokens.
 function logoutPending(){
-  try{if(sessionStorage.getItem(logoutPendingKey)==='1')return true;}catch{/* history fallback */}
-  return history.state?.beahaLogoutPending===true;
+  try{return sessionStorage.getItem(logoutPendingKey)==='1';}catch{return history.state?.beahaLogoutPending===true;}
 }
 function rememberLogoutPending(){
   try{sessionStorage.setItem(logoutPendingKey,'1');}catch{/* history fallback */}
@@ -100,7 +99,7 @@ export function App(){
       setScreen('logout');
     }finally{setWorking(false);}
   }
-  const unauthorized=useCallback(()=>{setWorkingLocation(null);clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
+  const unauthorized=useCallback(()=>{if(loggingOut.current)return;setWorkingLocation(null);clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';reveal();setScreen('expired');history.replaceState(null,'','/login');},[]);
   if(screen==='private'&&me){const currentLocation=workingLocation?.actor===me.user.id&&workingLocation.policyVersion===me.policyVersion?workingLocation.option:undefined;return <Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>void signOut()} workingLocation={currentLocation?.name}>{path.startsWith('/administration/users')&&<UserManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/roles')&&<RoleManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/locations')&&<LocationManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path==='/working-location'&&<WorkingLocation key={me.user.id+':'+me.policyVersion} me={me} selectedId={currentLocation?.id} scopeChanged={!!workingLocation&&!currentLocation} onAccessChanged={()=>{setWorkingLocation(null);void refresh(false,true);}} onSelected={(option,policyVersion)=>setWorkingLocation({actor:me.user.id,policyVersion,option})} onNavigate={navigate} onUnauthorized={unauthorized}/>}</Workspace>;}
   if(screen==='login')return <AuthScreen onAuthenticated={authenticated}/>;
   if(screen==='checking')return <main className="auth-layout"><div className="auth-brand">BEAHA ERP</div><h1>Checking sign-in</h1><p role="status">Please wait.</p></main>;
