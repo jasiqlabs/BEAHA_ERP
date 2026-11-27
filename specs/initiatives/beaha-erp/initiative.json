@@ -318,8 +318,8 @@
         },
         "execution_checkpoint": {
           "story": "US-001",
-          "stage": "BACKEND_REVIEW_FIXED_TEST_PENDING",
-          "reviewed_base": "e88740a6dc4ccafb6d317cd1d6bcc529685ef933",
+          "stage": "BACKEND_SOURCE_TEST_EXPANSION",
+          "reviewed_base": "da153eb2fcfdce07c424bd0be97387d8b8bacf16",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "exact_approval": "BRD, PRD, HLD, module, DLD and UIUX current Git blob matches approval evidence revision; immutable story definition byte-equivalent to approval revision",
           "change_reason": "Implement initial identity migration and locked operator bootstrap",
@@ -340,11 +340,13 @@
             "apps/api/src/bootstrap/migrate.ts",
             "apps/api/test/config.test.mjs",
             "apps/api/src/modules/identity/foundation-readiness.ts",
-            "database/privileges/001_identity_foundation.sql"
+            "database/privileges/001_identity_foundation.sql",
+            "apps/api/test/foundation-readiness.test.mjs",
+            "apps/api/test/architecture-prefix.test.mjs"
           ],
           "qa": "QA01/02 candidate source only; QA03 pending workspace/API/architecture checks; all three NOT_RUN on PostgreSQL",
           "blocker": "Node24 and PG17 absent; registry DNS EAI_AGAIN; candidate manifest only, package-lock not fabricated; no runtime/provider/DB or visual PASS.",
-          "next": "Run exact source config tests; verify backend workspace install and build/PG grant + prefix tests before Web checkpoint.",
+          "next": "Execute readiness unit and AST prefix checks on exact source; actual PG/Node24 install/build and API boot remain mandatory.",
           "findings": [
             "Bootstrap must advance protected role assignment revision and audit the committed policy version; fixed both in same transaction.",
             "Operator input buffers needed cleanup on oversize/read/parse failure; moved reading inside try/finally and cleared combined buffer.",
@@ -354,14 +356,16 @@
             "Unexpected readiness exceptions log bounded sanitized diagnostics; startup failure closes app, and standard validation HTTP statuses remain human-readable."
           ],
           "unit_test": {
-            "runtime": "Node 22.16.0 type-strip; not approved Node 24 build",
-            "command": "node --experimental-strip-types --test apps/api/test/bootstrap-input.test.mjs apps/api/test/provision-admin.test.mjs",
-            "result": "8/8 pass; adapter double only",
+            "runtime": "Node 22.16.0 type-strip; not approved Node24 build",
+            "command": "node --experimental-strip-types --test apps/api/test/bootstrap-input.test.mjs apps/api/test/provision-admin.test.mjs apps/api/test/config.test.mjs",
+            "result": "13/13 pass; no actual PostgreSQL",
             "exact_blobs": [
               "cc66c8704bc80c654cd6e2bfb76c04f5bab511de",
               "9f628cddcbc518fc0da294f8972c917ecdc4208e",
               "7d09d07075297704eedfd385b537d8305ec0a11a",
-              "b30944301849a82cb48c48f5377966427475b4da"
+              "b30944301849a82cb48c48f5377966427475b4da",
+              "5c765eacd33427000c47c0edbfe5860efbc8109c",
+              "844ae07ecbdb484397e1687d3aa415597932a69a"
             ]
           }
         }

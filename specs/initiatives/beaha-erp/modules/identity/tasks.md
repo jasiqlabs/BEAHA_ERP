@@ -117,7 +117,7 @@ Dependencies: US-006, US-005.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Backend review fixes: owner-owned readiness and migration/privilege checks, fail-closed separate connections and verified remote TLS, fixed search paths, bounded diagnostics, candidate initial grants. Prior 8/8 exact unit tests PASS on unchanged input/provision service; new config tests pending. Full install/lock/build, actual PG grants/migrations/concurrency and API/prefix boot NOT_RUN; Web technical scaffold awaits verified backend. No predecessor acceptance. |
+| US-001 | IN_PROGRESS | 13/13 exact Node22 input/provision/config unit tests PASS, not PG or approved build. Backend source review fixes recorded; added readiness decision tests and BE-01 AST prefix guard (execution pending). Actual lock/install/build, PG grants/migration/concurrency and API boot NOT_RUN; Web technical scaffold awaits verified backend. No predecessor acceptance. |
 | US-002 | BLOCKED | US-001 delivered predecessor required; actual provider configuration and compatible verification facts gate affected tests. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 | US-004 | BLOCKED | US-001 and US-003 delivered predecessors required. |
