@@ -50,9 +50,9 @@ export async function visibleUser(tx:Tx,actor:AuthorizedIdentity,id:string):Prom
   const role=await visibleRole(tx,actor,u.role_id);
   return {user:u,role};
 }
-export async function operationLookup(tx:Tx,actor:AuthorizedIdentity,action:string,requestKey:string,hash:Buffer):Promise<Operation|undefined>{
+export async function operationLookup(tx:Tx,actor:AuthorizedIdentity,action:string,requestKey:string,hash:Buffer,beforeDigest?:()=>Promise<void>):Promise<Operation|undefined>{
   const result=await tx<Operation>('identity_operations').where({actor_id:actor.user.id,action_key:action,request_key:requestKey}).first();
-  if(result)assertSamePayload(result.payload_digest,hash);
+  if(result){await beforeDigest?.();assertSamePayload(result.payload_digest,hash);}
   return result;
 }
 export async function completeOperation(tx:Tx,actor:AuthorizedIdentity,action:string,requestKey:string,hash:Buffer,kind:'user'|'role',ref:string,version:string){

@@ -133,8 +133,8 @@ export class IdentityAdminService{
   async createUser(req:IdentityRequest,body:unknown){
     const x=createInput(body,!!this.portal),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.userCreate,null,x);
     try{return await this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.userCreate,A.userAssign]},async(tx,actor)=>{
-      const previous=await operationLookup(tx,actor,A.userCreate,x.requestKey,hash);
-      if(previous){await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.userCreate);const {user,role}=await visibleUser(tx,actor,previous.result_ref);const grants=await roleGrants(tx,role);assertCeiling(actor,grants.map(k=>k.action_key),grants.filter(k=>k.sensitive).map(k=>k.action_key));return detail(user,role,actor);}
+      const previous=await operationLookup(tx,actor,A.userCreate,x.requestKey,hash,async()=>{await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.userCreate);});
+      if(previous){const {user,role}=await visibleUser(tx,actor,previous.result_ref);const grants=await roleGrants(tx,role);assertCeiling(actor,grants.map(k=>k.action_key),grants.filter(k=>k.sensitive).map(k=>k.action_key));return detail(user,role,actor);}
       const role=await eligibleRole(tx,actor,x.roleId),newId=randomUUID(),needsPortal=x.active&&await hasPortal(tx,role);
       if(needsPortal){this.receivingPortal();if(!x.employeePortalInitialBranchId)throw invalid('employeePortalInitialBranchId','Choose an authorized active branch before granting employee portal access.');}
       else noBindings(x.employeePortalInitialBranchId);
@@ -151,8 +151,8 @@ export class IdentityAdminService{
   async editUser(req:IdentityRequest,value:unknown,body:unknown){
     const target=id(value),x=editInput(body,!!this.portal),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.userEdit,target,x);
     try{return await this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.userEdit]},async(tx,actor)=>{
-      const previous=await operationLookup(tx,actor,A.userEdit,x.requestKey,hash);
-      if(previous){await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.userEdit);const current=await visibleUser(tx,actor,previous.result_ref);if(x.roleId!==undefined){requireActions(actor,A.userAssign);const grants=await roleGrants(tx,current.role);assertCeiling(actor,grants.map(k=>k.action_key),grants.filter(k=>k.sensitive).map(k=>k.action_key));}return detail(current.user,current.role,actor);}
+      const previous=await operationLookup(tx,actor,A.userEdit,x.requestKey,hash,async()=>{await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.userEdit);});
+      if(previous){const current=await visibleUser(tx,actor,previous.result_ref);if(x.roleId!==undefined){requireActions(actor,A.userAssign);const grants=await roleGrants(tx,current.role);assertCeiling(actor,grants.map(k=>k.action_key),grants.filter(k=>k.sensitive).map(k=>k.action_key));}return detail(current.user,current.role,actor);}
       const {user,role}=await visibleUser(tx,actor,target);
       if(role.protected&&(!actor.role.protected||actor.user.id!==user.id))throw protectedAccount();
       if(String(user.version)!==x.expectedVersion)throw stale();
@@ -188,9 +188,9 @@ export class IdentityAdminService{
   async userStatus(req:IdentityRequest,value:unknown,body:unknown){
     const target=id(value),x=userStatusInput(body,!!this.portal),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.userStatus,target,x);
     return this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.userStatus]},async(tx,actor)=>{
-      const previous=await operationLookup(tx,actor,A.userStatus,x.requestKey,hash);
+      const previous=await operationLookup(tx,actor,A.userStatus,x.requestKey,hash,async()=>{await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.userStatus);});
       const {user,role}=await visibleUser(tx,actor,target);
-      if(previous){await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.userStatus);return detail(user,role,actor);}
+      if(previous){return detail(user,role,actor);}
       assertUserStatus({protected:role.protected,active:user.active,roleActive:role.active,version:String(user.version)},x);
       const portalRole=await hasPortal(tx,role);
       if(x.active&&portalRole){await eligibleRole(tx,actor,role.id);await lockPortalAccounts(tx,[role.id],[user.id]);await this.bindPortal(tx,actor,[targetFor(user)],x.employeePortalBindings,x.requestKey,A.userStatus);}else noBindings(x.employeePortalBindings);
@@ -267,9 +267,9 @@ export class IdentityAdminService{
     const target=id(value),x=roleEditInput(body,!!this.portal),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.roleEdit,target,x);
     try{return await this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.roleEdit]},async(tx,actor)=>{
       if(x.actionKeys!==undefined)requireActions(actor,A.roleGrants);
-      const previous=await operationLookup(tx,actor,A.roleEdit,x.requestKey,hash);
+      const previous=await operationLookup(tx,actor,A.roleEdit,x.requestKey,hash,async()=>{await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.roleEdit);});
       const role=await visibleRole(tx,actor,target);assertRoleMutable(actor.role.id,role);
-      if(previous){await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.roleEdit);return roleDetail(tx,role,actor);}
+      if(previous){return roleDetail(tx,role,actor);}
       if(String(role.version)!==x.expectedVersion)throw stale();
       const existing=await roleGrants(tx,role),oldKeys=existing.map(a=>a.action_key).sort();
       const fields:Record<string,unknown>={},patch:Record<string,unknown>={};
@@ -299,9 +299,9 @@ export class IdentityAdminService{
   async roleStatus(req:IdentityRequest,value:unknown,body:unknown){
     const target=id(value),x=roleStatusInput(body,!!this.portal),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.roleStatus,target,x);
     return this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.roleStatus,A.roleGrants]},async(tx,actor)=>{
-      const previous=await operationLookup(tx,actor,A.roleStatus,x.requestKey,hash);
+      const previous=await operationLookup(tx,actor,A.roleStatus,x.requestKey,hash,async()=>{await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.roleStatus);});
       const role=await visibleRole(tx,actor,target);assertRoleMutable(actor.role.id,role);
-      if(previous){await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.roleStatus);return roleDetail(tx,role,actor);}
+      if(previous){return roleDetail(tx,role,actor);}
       const assignedCount=await countAssigned(tx,target);
       assertRoleStatus({active:role.active,protected:role.protected,version:String(role.version),assignmentRevision:String(role.assignment_revision),assignedCount},x);
       const portalRole=await hasPortal(tx,role);
