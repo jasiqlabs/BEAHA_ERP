@@ -30,7 +30,7 @@ export function clearLogicalOperations(){pendingOperations.clear();}
 export function retainLogicalOperations(actor:string,actions:string[]){
  for(const [key,p] of pendingOperations){
   const payload=p.payload as Record<string,unknown>;
-  if(p.actor!==actor||!actions.includes(p.action)||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role'))||(p.action==='locations.assign_scope'&&!actions.includes('identity.users.view'))||((p.action==='locations.edit'||p.action==='locations.change_status')&&!actions.includes('locations.view'))||(p.action==='locations.registration.manage'&&'registrationId' in payload&&(!actions.includes('locations.view')||!actions.includes('locations.edit'))))pendingOperations.delete(key);
+  if(p.actor!==actor||!actions.includes(p.action)||(p.action.startsWith('identity.users.')&&!actions.includes('identity.users.view'))||(p.action.startsWith('identity.roles.')&&!actions.includes('identity.roles.view'))||(p.action==='identity.users.create'&&!actions.includes('identity.users.assign_role'))||((p.action==='identity.roles.create'||p.action==='identity.roles.change_status')&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role'))||(p.action==='locations.assign_scope'&&!actions.includes('identity.users.view'))||((p.action==='locations.edit'||p.action==='locations.change_status')&&!actions.includes('locations.view'))||(p.action==='locations.registration.manage'&&'registrationId' in payload&&(!actions.includes('locations.view')||!actions.includes('locations.edit'))))pendingOperations.delete(key);
  }
 }
 export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string,checkOperation=identityApi.operation){
@@ -49,7 +49,7 @@ export function useLogicalMutation<T extends object>(action:string,execute:(payl
  async function check(){
   if(busy.current||!saved.current||pendingOperations.get(key)?.payload!==saved.current)return;busy.current=true;setState('checking');setError(null);
   try{const r=await checkOperation(saved.current.requestKey,action);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
-  catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
+  catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.code==='ACCESS_DENIED'||n.code==='GRANT_EXCEEDS_ACCESS'){pendingOperations.delete(key);saved.current=null;setState('idle');setError(n);}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
   finally{busy.current=false;}
  }
  return {state,error,submit,check,retry:()=>{if(saved.current)void send(saved.current);},clearError:()=>setError(null),locked:state!=='idle'};

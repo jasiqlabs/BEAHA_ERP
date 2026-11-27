@@ -5,6 +5,7 @@ import { RequestFault } from '../../shared/api.ts';
 import { authApi } from './auth-api.ts';
 import type { AuthApi } from './auth-api.ts';
 import './auth.css';
+import {uncertainOtpRequest} from './form-review.ts';
 
 type Phase='mobile'|'code'|'check'|'requestUnknown';
 type Notice={message:string;field?:string;retry?:number};
@@ -55,14 +56,14 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
     setMobile(m);
     await run(async()=>{
       try{acceptFlow(await api.request('+91'+m));}
-      catch(e){setFailure(e);if(e instanceof RequestFault&&e.status===0){setPhase('requestUnknown');setWaitUntil(Date.now()+60000);setNow(Date.now());}}
+      catch(e){setFailure(e);if(uncertainOtpRequest(e instanceof RequestFault?e.status:undefined)){setPhase('requestUnknown');setWaitUntil(old=>Math.max(old,Date.now()+60000));setNow(Date.now());}}
     });
   }
   async function resend(){
     if(!flow||resendLeft||waitLeft||busy.current)return;
     await run(async()=>{
       try{acceptFlow(await api.resend(flow.flowRef));}
-      catch(e){setFailure(e);if(e instanceof RequestFault&&e.status===0){setPhase('requestUnknown');setWaitUntil(Date.now()+60000);setNow(Date.now());}}
+      catch(e){setFailure(e);if(uncertainOtpRequest(e instanceof RequestFault?e.status:undefined)){setPhase('requestUnknown');setWaitUntil(old=>Math.max(old,Date.now()+60000));setNow(Date.now());}}
     });
   }
   async function verify(e:FormEvent){
