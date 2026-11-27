@@ -285,12 +285,12 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "scope": "MERGED_PREDECESSOR_CANDIDATE_AUTHORING_ONLY",
       "owner_authorization": "Owner 27 November 2026 directs verify BE-03 merge, create a new feature branch from main and continue the next module step by step as before. BE-04 only on feature/beaha-be04-attendance-20261127, exact base/main d5a83bcd0184b29e4283c8fdce75c22832d6303b (BE-03 merge parents 908a07d1774c6398ad0956dfe5b0290f1078b833 and f84d0bafd9f8d2cedc4ed55288b3d8b45c42765f). Reuse reviewed pin e5d98db5d263baa1e13800b051bc642308c341a7 unchanged; central root merged-predecessor candidate rule and Dev/DB skill read. Developer tracker records Node24.21/npm11.19 clean install, contract check, backend/Web build and 128+22 units PASS on predecessor, not rerun here or independent/live acceptance. Current PRD/HLD/DLD/UIUX/module blobs equal exact approval commits, immutable task-definition prefix equal approved revision, attendance reference blob e062984c4e31c9029879bf7804e9b4fce64cfb4f matches accepted reference. Full resolver and SHA256 recomputation NOT_RUN. US-001 first, QA01–07, HIGH privacy/security/DB risk. Independent expert unavailable; owner-delegated same-agent review only. Actual location public resolveScope and employee resolveEmployee/portal contracts inspected; attendance-specific purpose-bounded branch and employee profile projections/locks must be delivered/reviewed before integration (no private foreign persistence). Begin independent settings/roster DTO and tests; continue only approved owner wiring, actual Neon isolated verification and strict dual source+offline responsive UI checkpoint before advancing. No main writes, merge/deploy, real selfie/GPS collection before privacy approval, CI or future module. Prior terminal OTP production-safety finding remains a release blocker; use safe isolated test mode, no production activation. Full integrated/independent acceptance pending; no SOURCE_COMPLETE or TESTED.",
-      "story": "US-001",
+      "story": "US-002",
       "actual_predecessor_acceptance": "LOCAL_BUILD_UNIT_VERIFIED_MERGED_NOT_INDEPENDENT_OR_INTEGRATED",
-      "status": "IN_PROGRESS_US001_SOURCE_REVIEW",
+      "status": "IN_PROGRESS_US002_MARK_POLICY",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "Complete original case source trace and repair US001; continue candidate authoring US002 once current source gaps are resolved; retain all deferred verification.",
+      "next": "Implement privacy-gated private selfie storage, actual current self-action guard, mark schema and service with receipt/cleanup, source review and Web; all original cases trace before US003.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -337,6 +337,14 @@
           "status": "NOT_RUN",
           "runtime": "Verified archive restored; React19.3.0/esbuild0.25.12; actual source render pending",
           "source_blob": "653c44a2e78eea3e5dc8408203b45a4f3c9c809e"
+        },
+        "mark_policy": {
+          "pass": 10,
+          "fail": 0,
+          "source_blob": "0ca3b7400913c0ac367e2aeabcd911bca1531d67",
+          "test_blob": "95cb599e6fdae102b48c4b7afea8a8859ad5a6a8",
+          "node": "22.16.0",
+          "typecheck": "PASS_STRICT_NOEMIT"
         }
       },
       "source_head": "f8869eb0e62c710584ba0fa0caf14ee1254c636f",
@@ -840,9 +848,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-04",
-    "story": "US-001",
+    "story": "US-002",
     "status": "IN_PROGRESS_MERGED_PREDECESSOR_CANDIDATE",
-    "note": "Owner follow-up 27 November 2026: 'if something can't be verified from your local context, it can be deferred to later and continue development. But need tobtry best to fix all the issues'. Explicitly relax prior product strict dual-story stop solely for genuinely unavailable local/runtime/visual verification, for BE-04 candidate on the authorized feature branch; use pinned MODULE_CANDIDATE_ASSEMBLY / merged-predecessor nonproduction continuation. No waiver of approved source requirements, original QA source walkthrough, review/fix/re-review, all feasible tests, or actual independent/release acceptance. Attempt applicable offline UI; unavailable evidence remains NOT_RUN with reason and developer follow-up, never PASS. No known actionable source defect may be transferred or ignored. No automatic future-module authority, pin change, main write, merge, deployment, production data, CI or bypass of tool safety. Full locked build, unit, integration and deferred actual visual/provider verification remain required before applicable clearance. Same-agent review only. US001 review follow-up: QA01/05 settings editor sends explicit disabled/null coordinates and configured time, service locks scoped branch and version, absence is not persisted (derived report is US003); roster explicit schedule/start policy, DB/audit and confirmed response. QA02/06 client field validation plus DTO finite range/precision, authorization deny wrong branch, DB type/check constraints; retains fields for validation and no mutation. QA03 view/manage actions checked by UI, current session+CSRF+branch facade and profile projection, direct writes denied. QA04 logical mutation retains key, receipt lookup current actor/original branch/profile, exact digest, expected revision, receipt/audit same transaction, scope-change denies receipt and UI clears stale data; full concurrency execution pending. QA07 static architecture source/fixture evidence only; real prefix boot, full build and contract CLI not run. Review finding F02: audit lacked recorded current rule/revision in safe_changes; add policyVersion and committed resultVersion to atomic audit JSON for both settings and roster. No raw coordinates recorded. Re-review of changed line confirms transaction and safe copy. Review remains same-agent; no full case QA passed. Browser capability and compatible runtime present, exact authenticated transitive source checkout not available locally; actual responsive render still pending and best effort required. Owner latest deferral is not a waiver of source trace."
+    "note": "US-002 candidate authoring started under latest owner verification deferral: pure mark DTO, finite bounded location, conservative distance plus accuracy, same actor/employee/branch unexpired/unclaimed/unbound stage and authoritative Asia/Kolkata date calculation. Actual isolated Node22.16.0 10/10 tests PASS and strict TS noEmit PASS on exact blobs 0ca3b7400913c0ac367e2aeabcd911bca1531d67 / 95cb599e6fdae102b48c4b7afea8a8859ad5a6a8. QA02/05/06/09/10/11 input/policy subassertions only. Full file decoder, private storage, current eligible portal action, transactional insert, unique constraints, cleanup and frontend remain pending. No real data or provider activation. US001 remains IN_PROGRESS candidate with actual visual/full integrated tests deferred; source trace and F02 recorded at 5169619. No formal predecessor acceptance or full QA pass."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1964,10 +1972,10 @@
           "execution": "NOT_STARTED"
         },
         "execution_checkpoint": {
-          "status": "IN_PROGRESS_US001_SOURCE_REVIEW",
+          "status": "IN_PROGRESS_US002_MARK_POLICY",
           "branch": "feature/beaha-be04-attendance-20261127",
-          "story": "US-001",
-          "note": "US001 review follow-up: QA01/05 settings editor sends explicit disabled/null coordinates and configured time, service locks scoped branch and version, absence is not persisted (derived report is US003); roster explicit schedule/start policy, DB/audit and confirmed response. QA02/06 client field validation plus DTO finite range/precision, authorization deny wrong branch, DB type/check constraints; retains fields for validation and no mutation. QA03 view/manage actions checked by UI, current session+CSRF+branch facade and profile projection, direct writes denied. QA04 logical mutation retains key, receipt lookup current actor/original branch/profile, exact digest, expected revision, receipt/audit same transaction, scope-change denies receipt and UI clears stale data; full concurrency execution pending. QA07 static architecture source/fixture evidence only; real prefix boot, full build and contract CLI not run. Review finding F02: audit lacked recorded current rule/revision in safe_changes; add policyVersion and committed resultVersion to atomic audit JSON for both settings and roster. No raw coordinates recorded. Re-review of changed line confirms transaction and safe copy. Review remains same-agent; no full case QA passed. Browser capability and compatible runtime present, exact authenticated transitive source checkout not available locally; actual responsive render still pending and best effort required. Owner latest deferral is not a waiver of source trace."
+          "story": "US-002",
+          "note": "US-002 candidate authoring started under latest owner verification deferral: pure mark DTO, finite bounded location, conservative distance plus accuracy, same actor/employee/branch unexpired/unclaimed/unbound stage and authoritative Asia/Kolkata date calculation. Actual isolated Node22.16.0 10/10 tests PASS and strict TS noEmit PASS on exact blobs 0ca3b7400913c0ac367e2aeabcd911bca1531d67 / 95cb599e6fdae102b48c4b7afea8a8859ad5a6a8. QA02/05/06/09/10/11 input/policy subassertions only. Full file decoder, private storage, current eligible portal action, transactional insert, unique constraints, cleanup and frontend remain pending. No real data or provider activation. US001 remains IN_PROGRESS candidate with actual visual/full integrated tests deferred; source trace and F02 recorded at 5169619. No formal predecessor acceptance or full QA pass."
         }
       },
       {
