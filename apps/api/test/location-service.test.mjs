@@ -93,3 +93,17 @@ test('US-003-QA05: inactive location is unavailable for current context even for
  const f=fixture(root,[['locations_location as l','first',{...row,active:false}]]);
  await assert.rejects(f.service.context(req,{locationId:a}),fail(403,'ACCESS_DENIED'));f.done();
 });
+test('US-002-QA12: revoked grant operation context denies receipt and exact grant replay',async()=>{
+ const target=b,body={locationIds:[a],expectedRevision:'1',expectedManageableFingerprint:'c'.repeat(64),requestKey:key};
+ const op={result_kind:'GRANTS',result_ref:target,result_version:'2',context_refs:[a,b],payload_digest:changeDigest(Buffer.from(env.IDENTITY_OPERATION_HMAC_KEY,'hex'),L.assign,target,body)};
+ const f=fixture(scoped,[['locations_operation','first',op],['locations_user_grant','pluck',[a]],['locations_operation','first',op],['locations_user_grant','pluck',[a]]]);
+ await assert.rejects(f.service.operation(req,key,{action:L.assign}),fail(403,'ACCESS_DENIED'));
+ await assert.rejects(f.service.saveGrants(req,target,body),fail(403,'ACCESS_DENIED'));
+ f.done();
+});
+test('US-002-QA13/14: missing review fingerprint, duplicate IDs or forged shape rejected before authorization',async()=>{
+ const f=fixture(root),valid={locationIds:[a],expectedRevision:'1',expectedManageableFingerprint:'c'.repeat(64),requestKey:key};
+ const {expectedManageableFingerprint:_omit,...missing}=valid;
+ for(const body of [missing,{...valid,locationIds:[a,a]},{...valid,actorId:uid},{...valid,expectedManageableFingerprint:'bad'}])await assert.rejects(f.service.saveGrants(req,b,body),e=>e instanceof ApiFault&&e.status===422);
+ assert.equal(f.authorization.length,0);f.done();
+});
