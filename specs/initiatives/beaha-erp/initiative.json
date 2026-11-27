@@ -546,7 +546,7 @@
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "owner_authorization": "27 November 2026 owner: continue feasible current verification, then start Module 5 in this same feature branch only, and consolidate foundation for local developer build/test/fix/authorized remote main merge after completion.",
       "scope": "MERGED_DIRECT_PREDECESSOR_BE05_NONPRODUCTION_SOURCE_CANDIDATE",
-      "status": "US002_PRICING_TAX_POLICY_IN_PROGRESS",
+      "status": "US002_CURRENT_OWNER_SOURCE_AND_OFFLINE_CANDIDATE_QA08_CATALOG_RECEIVING",
       "hard_prerequisites": [
         "BE-01",
         "BE-02"
@@ -566,7 +566,7 @@
         "scope": "Normalized master/SKU identity, exact string barcode, service classification, draft variants and duplicates, reduced int64 rational unit conversion, exact scale6 numeric18,6, ambiguous scanner results. No service, database, API, shared platform import or registered Web route. Actual database normalization/collation, global uniqueness, transaction, guards, image and all UI remain unverified.",
         "review": "Owner-delegated same-agent source review not independent; no original integrated case PASS."
       },
-      "next": "Complete actual rate/tax offline page verification and original QA traces; catalog QA08 receiving UI pending; no advance on failed current-owner gate.",
+      "next": "Implement US003 scoped catalog source and actual responsive checks; complete original US003 QA01–07 and revisit US002-QA08 catalog receiving evidence; no BE06 or merge. Full locked build/integration and independent evidence remain pending.",
       "runtime_deferral": "Owner 27 November 2026 explicitly authorizes Node22 compatible feasible isolated checks and genuinely unavailable local/runtime verification deferred. BE05 direct prerequisites BE01/02 merged with developer build/unit evidence; BE04 is not direct prerequisite. No waiver of actual source gaps, feasible review/tests, legal/security constraints, independent/integrated/release gates, or locked Node24 developer build. No next story until US001 current-owner source checkpoint.",
       "backend_checkpoint": {
         "base": "5f9023afcc190d8c4dae9319cedbf8eaf25c60ec",
@@ -752,6 +752,19 @@
             "24f97d18c97a7fc0dffb6656628641aee607026c"
           ],
           "scope": "Exact local hash-matched source after defensive response fix; 7 Web transport tests passed; 10 existing policy/readiness tests rerun PASS. Synthetic responses, not live HTTP. Tax evidence and revision labels added to match approved P20–23; actual visual pending."
+        },
+        "webVisual": {
+          "status": "PASS_8_OF_8_VIEWPORT_THEME_GROUPS",
+          "base": "1307e9e8e3c8b0336edc36ca57062d5ac6082021",
+          "source": {
+            "rates": "559e781d36b5269e4e37f78dc6b9f3103127f1dd",
+            "tax": "5804f4dd47d9a07c2af74d70062b07077fb4d2ad",
+            "transport": "c718112f1e6f87d051b28d8c75981e5e46024a72",
+            "shared": "9f5931e25131ca8bf2eaeee14af22447b1f867a0",
+            "workspace": "3d0d82d9e69f00e30dcae563557f23611977c3d0",
+            "productsCss": "6cb4126eaaa70a55673c7222d7e860d309cf3902"
+          },
+          "scope": "Actual isolated Chromium page execution; hash-matched real components and shared shell/css, synthetic transport/actor and secure key fixture, shell fixture paths adapted to exercise actual component guards. Four widths 1440/768/390/320 x light/dark; 13 captured states per group, extended rerun 8/8 PASS. No document overflow or page exception; inspected six-state montage plus narrow tax render. Not actual server/router/DB/secure-origin acceptance. Original QA08 catalog receiving screen pending US003."
         }
       }
     }
@@ -1247,9 +1260,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-05",
-    "story": "US-001",
-    "status": "IN_PROGRESS_NONPRODUCTION_BACKEND_CANDIDATE",
-    "note": "US001 actual master schema SQL/privilege assertions passed in isolated rollback; 26 pure tests pass; master service/public facade authored, not registered. Source review/test, images, permissions/routes, UI and QA incomplete; owner deferral only for unavailable runtime."
+    "story": "US-003",
+    "status": "READY_SAME_MODULE_CURRENT_OWNER_CANDIDATE",
+    "note": "US002 pricing/tax current-owner source and feasible offline UI case evidence recorded; US002-QA08 catalog receiving leg must close in US003; D04 no legal activation. No independent or integrated approval."
   },
   "be01_planning": {
     "module": "BE-01",
