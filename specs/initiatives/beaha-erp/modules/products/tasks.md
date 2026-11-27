@@ -60,7 +60,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Product master and private image backend candidate authored; 26 input/identity tests, 4 image policy tests, 4 shared Attendance image regressions passed in compatible isolated runtime, rollback-protected PG17 schema checks passed. Route/action registration, actual service verification, Web and original-case traces pending. |
+| US-001 | IN_PROGRESS | Master/image backend, routes/actions and readiness candidate registered; 26 input/identity, 4 image-policy, 4 shared Attendance image regressions and 3 readiness decisions passed isolated; rollback-protected PG17 schema/action checks passed. Actual Web, complete original QA source trace, locked build and integrated service checks pending. |
 | US-002 | BLOCKED | Exact Planning approved; delivered BE-01/02 and preceding local story prerequisites still required; D04 affected legal activation gated; all QA NOT_RUN. |
 | US-003 | BLOCKED | Exact Planning approved; delivered BE-01/02 and preceding local story prerequisites still required; D04 affected legal activation gated; all QA NOT_RUN. |
 
@@ -94,3 +94,7 @@ Exact committed pure image-policy and test blobs match local reconstruction: 4/4
 
 ### US-001 backend route/action candidate — 27 November 2026
 Added actual Nest master/product/image controllers, bootstrap providers and cleanup registration; origin/CSRF and existing cookie session, no-store responses and private image bytes. Added 022 migration: six approved organization master/image actions only; existing ordinary roles not automatically granted any, no pricing/tax/catalog/stock action. Health readiness checks 12 restricted owner tables, retained-history privileges, three migration receipts and six delivered org actions. Separate SKU status endpoint validates status-only DTO. Product directory now returns explicit bounded exact identifier match/ambiguity with human product/variant fields (no automatic selection) only on nonempty search. No navigation until real approved product page is implemented. Same-agent source candidate; controller/service full locked compile, actual route/role execution, SQL/readiness and original QA still NOT_RUN at this commit; three readiness decision tests authored. Preserve all prior checks and no independent acceptance. No deployment or main merge.
+
+
+### US-001 backend registration verification — 27 November 2026
+Exact readiness source blob 614b4fabc031f7f62357908cb368065f7e095ac4 and test blob 8b9949f9debc1696f2b5ae70580c72e7dbe364e3 matched local reconstruction: 3/3 actual Node22.16 isolated readiness-decision tests PASS (adapter double). Exact action migration blob 90e15f6c632bd9469aa25fc52d262cfa4bfd01fe executed with sentinel rollback in authorized synthetic PG17.12: exactly six delivered organization actions, no automatic ordinary role grant, policy-version increment, rollback restored no product action and original policy revision. Full restricted-role readiness SQL, actual service/controller HTTP, locked build/unit/prefix, image volume integration, Web and original case traces remain NOT_RUN. No navigation or pricing/tax/catalog exposure. All changes current branch only; no independent/release clearance.
