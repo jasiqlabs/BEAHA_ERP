@@ -6,14 +6,14 @@
   "authorized_branch": "feature/beaha-erp-development-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
-    "approved_pin_sha": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
-    "prior_observed_main_sha": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
+    "observed_main_sha": "14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
+    "approved_pin_sha": "14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
+    "prior_observed_main_sha": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Read authenticated exact central prior/new root, Development and manual standard; prior text preserved. New explicit stacked preparation only, approved product design and dependency acceptance unchanged. No central independent/regression proof.",
+    "compatibility_review": "Same-agent exact readback of changed root/Development/manual standard/central tracker, prior text retained; original product approvals and invariants unchanged. Explicit bounded merged-predecessor candidate path only, no actual predecessor acceptance or release.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,28 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/9304030e2b21aad89c2de1f1007c3db47cb9201d",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/9304030e2b21aad89c2de1f1007c3db47cb9201d/AGENTS.md",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381/AGENTS.md",
     "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
     "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "4d1aeb2de33d28abbd47e15573176c7b88dc3773",
-    "pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d"
+    "previous_pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+    "pin": "14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
+    "merged_predecessor_candidate": {
+      "module": "BE-02",
+      "branch": "feature/beaha-be02-locations-20261127",
+      "base": "48c4469db8635d0f05fd54d38208c18a40ec5f3b",
+      "main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
+      "owner_direction": "Owner 27 November 2026: fix foundation issues on current branch only and continue; initial local developer handoff runs build + automated unit tests and fixes failures; live integration testing later; complete development first.",
+      "prior_pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+      "pin": "14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381",
+      "scope": "SOURCE_CANDIDATE_ONLY_UNIT_FIRST",
+      "actual_predecessor_acceptance": "PENDING",
+      "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+      "prior_evidence": "Merged predecessor developer build and 64 unit/AST tests; six new targeted readiness/OTP unit tests passed; complete current build and session-lock unit regressions not run here.",
+      "approval_check": "Recomputed PRD, HLD, DLD, UIUX, module and immutable story definitions SHA256 all match approved records; locations SVG digest matches. Resolver NOT_RUN.",
+      "stop": "Known actionable source defect, failed feasible test, missing facts, incompatible source/design, or revoked authority. No merge/deployment/further module."
+    }
   },
   "approval_policy": {
     "mode": "OWNER_DELEGATED_DESIGN",
@@ -525,8 +540,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-02",
     "story": "US-001",
-    "status": "IN_PROGRESS_FOUNDATION_SOURCE_REPAIRED_DEPENDENCY_BLOCKED",
-    "note": "Owner directed F01–F03 repairs in current successor only and initial developer build/unit/fix handoff, live integration later. Repairs committed at f1108f5cdc24b38daa3cb6412ca9ad59ae64481b; 6 hash-matched unit tests passed, full current build/unit and live acceptance not run. See identity and locations task progress; pinned central cross-module gate remains until compatible scoped adoption or actual acceptance."
+    "status": "IN_PROGRESS_CANDIDATE_ONLY",
+    "note": "Exact scoped unit-first pin adopted. Actual predecessor acceptance remains pending. Start location schema and approved contract source, then review/fix/test; no integrated PASS."
   },
   "be01_planning": {
     "module": "BE-01",

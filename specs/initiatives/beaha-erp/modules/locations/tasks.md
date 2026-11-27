@@ -58,7 +58,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Dependency gate BLOCKED; pure location/registration input, link/unlink, bounded directory filters/cursor shape and literal prefix implemented. Actual Node22 11/11 unit tests + strict isolated TypeScript check PASS. All original integrated acceptance NOT_RUN. Source aligned to merged BE-01 main; actual predecessor acceptance and review findings still gate DB/API/UI. |
+| US-001 | IN_PROGRESS | Candidate authoring authorized under exact scoped unit-first pin; actual predecessor acceptance BLOCKED. Pure location/registration input, link/unlink, bounded directory filters/cursor shape and literal prefix implemented. Actual Node22 11/11 unit tests + strict isolated TypeScript check PASS. All original integrated acceptance NOT_RUN. Source aligned to merged BE-01 main; actual predecessor acceptance and review findings still gate DB/API/UI. |
 | US-002 | BLOCKED | US-001 delivered predecessor and BE-01 account ownership required. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 All 28 original integrated QA NOT_RUN; isolated validation source/tests only. No prerequisite fabricated.
@@ -86,3 +86,6 @@ Remote main 1b2a1e9c682c57f75df0203ad8db474d9805fdb3 includes developer BE-01 co
 
 ### Foundation repairs and unit-first handoff — 27 November 2026
 Owner directed F01–F03 repair on this branch only. Readback source head `f1108f5cdc24b38daa3cb6412ca9ad59ae64481b`; all three repairs committed, six actual hash-matched readiness/OTP unit cases PASS; new session-lock regression tests and existing 11 BE-02 tests included in default unit runner. See [BE-01 tracker](../identity/tasks.md) for exact evidence and remaining checks. No live backend or paid OTP call. Complete current Node24 build/unit suite and session-lock execution pending. Existing 28 integrated BE-02 cases remain NOT_RUN; no predecessor acceptance or dependent API/schema/UI wiring yet. Owner requests development candidate first, integrated verification later; central pinned cross-module gate unchanged until compatible scoped adoption or actual acceptance.
+
+### Unit-first candidate adoption — 27 November 2026
+Exact Harness 14cb1d1c77b9d9c4453d6de33e8c4d4aff8c8381, prior 9304030e2b21aad89c2de1f1007c3db47cb9201d; owner direction and compatibility in AGENTS/initiative. Actual main-aligned predecessor build/64 unit evidence, F01–F03 source repairs and six targeted PASS retained; full current build/unit suite pending. Verified SHA256 PRD/HLD/DLD/UIUX/Planning, immutable task definitions c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947, accepted SVG 08ad84bbebd6052f02600b10548017c880c1a870e10ae91dd463b1b86d365d4c. Resolver NOT_RUN; actual dependency acceptance/28 integrated cases unchanged. Start US-001 schema and API against reviewed real identity source; no future module, no merge/deploy.
