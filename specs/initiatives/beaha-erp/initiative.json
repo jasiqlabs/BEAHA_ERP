@@ -318,15 +318,20 @@
         },
         "execution_checkpoint": {
           "story": "US-001",
-          "stage": "BACKEND_PARTIAL",
+          "stage": "BACKEND_CANDIDATE_REVIEW_PENDING",
+          "reviewed_base": "97d76f42d303ecb351506dd50354516cb178da1e",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-          "reviewed_source_blob": "cc66c8704bc80c654cd6e2bfb76c04f5bab511de",
-          "test_blob": "7d09d07075297704eedfd385b537d8305ec0a11a",
-          "unit_test": "Node 22.16.0 --experimental-strip-types --test apps/api/test/bootstrap-input.test.mjs; 3/3 passed on exact candidate bytes; not approved Node 24 build",
-          "browser_probe": "Chromium 144.0.7559.96 in-memory Playwright DOM click passed; capability only, no product UI",
-          "qa": "QA01/02/03 NOT_RUN; input validator partial source only",
-          "blocker": "Approved Node 24 runtime and PostgreSQL 17 not present in current shell; no installed/verified BEAHA dependencies or lock yet; no provider/DB/visual acceptance",
-          "next": "Complete root workspace with verified dependency resolution, migration/seed/locked operator provisioning, registry/architecture checks, and actual tests; then Web technical scaffolding and original QA trace. No dependent story unlocked."
+          "exact_approval": "BRD, PRD, HLD, module, DLD and UIUX current Git blob matches approval evidence revision; immutable story definition byte-equivalent to approval revision",
+          "change_reason": "Implement initial identity migration and locked operator bootstrap",
+          "paths": [
+            "database/migrations/001_identity_foundation.mjs",
+            "apps/api/src/modules/identity/provision-admin.ts",
+            "apps/api/src/bootstrap/provision-admin-cli.ts",
+            "apps/api/test/provision-admin.test.mjs"
+          ],
+          "qa": "QA01/02 candidate source only; QA03 pending workspace/API/architecture checks; all three NOT_RUN on PostgreSQL",
+          "blocker": "Local Node 22.16.0; PostgreSQL server absent; npm registry DNS EAI_AGAIN; no verified project lock or installed Knex. No external DB or deployment provisioned.",
+          "next": "Review exact candidate, run permitted source/unit checks, fix findings; complete approved stack and real isolated migration/rollback/concurrency/prefix tests before dependent stories."
         }
       },
       {
