@@ -190,7 +190,7 @@
     "module": "BE-01",
     "story": "US-004",
     "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "Implement guarded directory, eligible role options, mutations, idempotency, audit, then UI."
+    "note": "Review backend SQL and source, run actual Neon schema/constraint and policy tests, generate approved contracts before frontend."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -450,11 +450,19 @@
         },
         "current_story_candidate": {
           "story": "US-004",
-          "stage": "BACKEND_PENDING",
-          "reviewed_base": "bb7ac174d041dfe5dc15de530801e8c63c0688bf",
-          "risk": "HIGH/CRITICAL account authorization and persistence",
+          "stage": "BACKEND_CANDIDATE",
+          "reviewed_base": "2637b59f3407d0baf67b8654f729cfb16b081e6f",
+          "risk": "HIGH/CRITICAL account mutation and audit",
           "qa_ids": "US-004-QA01–10",
-          "next": "Implement guarded directory, eligible role options, mutations, idempotency, audit, then UI."
+          "paths": [
+            "database/migrations/003_identity_users.mjs",
+            "database/privileges/003_identity_users.sql",
+            "apps/api/src/modules/identity/identity-admin-policy.ts",
+            "apps/api/src/modules/identity/identity-admin-common.ts",
+            "apps/api/src/modules/identity/identity-admin-service.ts",
+            "apps/api/src/modules/identity/identity-admin.controller.ts"
+          ],
+          "next": "Review backend SQL and source, run actual Neon schema/constraint and policy tests, generate approved contracts before frontend."
         },
         "story_candidates": {
           "US-002": {

@@ -10,6 +10,8 @@ import { SafeHttpErrorFilter } from '../platform/errors.ts';
 import { HealthController } from './health.controller.ts';
 import { AuthController } from '../modules/identity/auth.controller.ts';
 import { IdentityAuthService } from '../modules/identity/auth-service.ts';
+import { IdentityAdminService } from '../modules/identity/identity-admin-service.ts';
+import { IdentityAdminController } from '../modules/identity/identity-admin.controller.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -22,8 +24,8 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController, AuthController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, DatabaseShutdown],
+    controllers: [HealthController, AuthController, IdentityAdminController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;

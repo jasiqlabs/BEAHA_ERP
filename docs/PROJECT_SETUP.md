@@ -70,3 +70,7 @@ Use the current BE-01 branch until every story has complete reviewed source. Loc
 
 ## Isolated Neon PostgreSQL QA — 27 November 2026
 Owner authorized connected Neon direct database tests. Dedicated free-plan project `beaha-erp-db-qa` (`fragrant-block-39656800`), branch `qa-synthetic` (`br-shy-union-bibxgwiy`), PostgreSQL 17.12, Singapore region, synthetic-only databases `beaha_test_identity` and `beaha_test_operator`. No existing product database or deployment changed. Exact committed migration SQL and initial grant SQL executed via connector; transaction-equivalent bootstrap and real constraints/permissions tested. NOLOGIN fixture roles with SET LOCAL ROLE, no app credential generated, no Knex migration receipt fabricated. Actual application build, Knex migration and CLI, API boot and integration/provider checks remain pending. For exact evidence and original QA trace see the initiative and BE-01 task tracker. This is test infrastructure only, not a production host selection.
+
+
+## BE-01 administration source checkpoint
+Configure distinct 32-byte hexadecimal `IDENTITY_CURSOR_HMAC_KEY` and `IDENTITY_OPERATION_HMAC_KEY` in protected server settings; do not store or print secrets. Opaque cursor authentication is bound to actor, current policy version and query. Operation digests are keyed and contain no plaintext payload; retain receipts with associated audit history. Apply 003 identity-user migration and reviewed grants on an isolated DB only; no live acceptance yet.
