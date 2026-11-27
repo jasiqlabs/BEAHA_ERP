@@ -14,8 +14,7 @@ function urlFor(key,role){
   const u=new URL(process.env[key]??'invalid:');
   assert.ok(['postgresql:','postgres:'].includes(u.protocol));
   const loopback=['localhost','127.0.0.1','[::1]'].includes(u.hostname);
-  const neon=u.hostname.endsWith('.neon.tech')&&u.search==='?sslmode=verify-full';
-  assert.ok((loopback&&u.search==='')||neon,'Require disposable loopback or verified Neon TLS test DB.');
+  assert.ok(loopback && u.search === '','Require a disposable loopback test DB.');
   assert.match(u.pathname,/^\/beaha_test_auth_[a-z0-9_]+$/);
   assert.equal(u.username,role);return u;
 }
@@ -32,7 +31,7 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     sends++;code=payload.templateParams[0];return new Response('{"status":200}',{status:200});
   };
   try{
-    const version=await owner.raw('SHOW server_version_num');assert.match(String(version.rows[0].server_version_num),/^(17|18)[0-9]{4}$/);
+    const version=await owner.raw('SHOW server_version_num');assert.match(String(version.rows[0].server_version_num),/^17[0-9]{4}$/);
     const existing=await owner.raw("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') AND schemaname NOT LIKE 'pg_%'");
     assert.equal(existing.rows[0].n,0);
     await owner.migrate.latest({directory:fileURLToPath(new URL('../../../database/migrations/',import.meta.url)),loadExtensions:['.mjs']});
