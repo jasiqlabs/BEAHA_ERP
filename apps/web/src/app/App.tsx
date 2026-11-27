@@ -12,12 +12,26 @@ import {WorkingLocation} from '../modules/locations/WorkingLocation.tsx';
 import {LocationManagement} from '../modules/locations/LocationManagement.tsx';
 
 type Screen='checking'|'login'|'private'|'expired'|'unavailable'|'logout';
+const logoutPendingKey='beaha-logout-pending';
+// Tab-scoped boolean only: never store account data, credentials or session tokens.
+function logoutPending(){
+  try{if(sessionStorage.getItem(logoutPendingKey)==='1')return true;}catch{/* history fallback */}
+  return history.state?.beahaLogoutPending===true;
+}
+function rememberLogoutPending(){
+  try{sessionStorage.setItem(logoutPendingKey,'1');}catch{/* history fallback */}
+  history.replaceState({beahaLogoutPending:true},'','/login');
+}
+function clearLogoutPending(){
+  try{sessionStorage.removeItem(logoutPendingKey);}catch{/* history fallback */}
+  history.replaceState(null,'','/login');
+}
 function initialRoute(){return location.pathname==='/'||location.pathname==='/login'||location.pathname==='/verify'?'/home':location.pathname;}
 export function App(){
   const [me,setMe]=useState<AuthMe|null>(null),[screen,setScreen]=useState<Screen>('checking'),[path,setPath]=useState(initialRoute);
   const [workingLocation,setWorkingLocation]=useState<{actor:string;policyVersion:string;option:LocationOption}|null>(null);
   const [appearance,setAppearance]=useState<Appearance>(readAppearance),[working,setWorking]=useState(false);
-  const sequence=useRef(0),active=useRef(false),loggingOut=useRef(history.state?.beahaLogoutPending===true),csrf=useRef('');
+  const sequence=useRef(0),active=useRef(false),loggingOut=useRef(logoutPending()),csrf=useRef('');
   const lastInteractive=useRef(0),refreshing=useRef(false);
   function suspend(){document.documentElement.dataset.privateSuspended='true';}
   function reveal(){delete document.documentElement.dataset.privateSuspended;}
@@ -40,13 +54,19 @@ export function App(){
   },[]);
   useEffect(()=>{applyAppearance(appearance);},[appearance]);
   useEffect(()=>{
-    if(loggingOut.current){setScreen('logout');return;}
-    void refresh();
-    function restore(){if(loggingOut.current||!active.current)return;void refresh(false,true);}
+    if(loggingOut.current){setScreen('logout');}else void refresh();
+    function restore(){
+      if(logoutPending()){
+        loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;
+        clearLogicalOperations();setWorkingLocation(null);setMe(null);csrf.current='';reveal();setScreen('logout');
+        return;
+      }
+      if(loggingOut.current||!active.current)return;void refresh(false,true);
+    }
     function hidden(){if(document.visibilityState==='hidden'&&active.current)suspend();else if(document.visibilityState==='visible'&&active.current)restore();}
     function pagehide(){if(active.current)suspend();}
     function pageshow(e:PageTransitionEvent){if(e.persisted)restore();}
-    function pop(){if(loggingOut.current)return;setPath(initialRoute());restore();}
+    function pop(){if(loggingOut.current){rememberLogoutPending();return;}setPath(initialRoute());restore();}
     function interactive(e:Event){
       if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
     }
@@ -69,12 +89,12 @@ export function App(){
     if(working)return;
     clearLogicalOperations();
     loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;setMe(null);reveal();setScreen('logout');setWorking(true);
-    // Non-sensitive history marker prevents re-showing private data on reload while sign-out is uncertain.
-    history.replaceState({beahaLogoutPending:true},'','/login');
+    // Preserve logout uncertainty across Back/reload until the server confirms it.
+    rememberLogoutPending();
     try{
       if(!csrf.current){try{csrf.current=(await authApi.me()).csrfToken;}catch(e){if(!(e instanceof RequestFault&&e.status===401))throw e;}}
       await authApi.logout(csrf.current);
-      csrf.current='';loggingOut.current=false;history.replaceState(null,'','/login');setPath('/home');setScreen('login');
+      csrf.current='';clearLogoutPending();loggingOut.current=false;setPath('/home');setScreen('login');
     }catch(e){
       if(e instanceof RequestFault&&e.status===403)csrf.current='';
       setScreen('logout');
