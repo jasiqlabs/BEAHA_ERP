@@ -1,0 +1,1 @@
+.location-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.location-tabs button[aria-current=page]{border-color:var(--action);color:var(--action);font-weight:700}.location-filter{max-width:280px;margin-bottom:12px}.location-tabs button{min-height:44px}@media(max-width:639px){.location-tabs{gap:6px}.location-tabs button{flex:1 1 auto}.location-filter{max-width:none}}

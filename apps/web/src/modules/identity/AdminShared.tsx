@@ -33,7 +33,7 @@ export function retainLogicalOperations(actor:string,actions:string[]){
   if(p.actor!==actor||!actions.includes(p.action)||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role')))pendingOperations.delete(key);
  }
 }
-export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string){
+export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string,checkOperation=identityApi.operation){
  const key=actor+'|'+action+'|'+scope;
  const restored=pendingOperations.get(key)?.payload as (T&{requestKey:string})|undefined;
  const [state,setState]=useState<'idle'|'pending'|'unknown'|'checking'>(()=>restored?'unknown':'idle'),[error,setError]=useState<Notice|null>(null);
@@ -48,7 +48,7 @@ export function useLogicalMutation<T extends object>(action:string,execute:(payl
  function submit(payload:T){if(busy.current||saved.current||pendingOperations.has(key))return;if(pendingOperations.size>=32){setError({message:'Resolve an earlier unconfirmed change before starting another.'});return;}try{const next={...payload,requestKey:crypto.randomUUID()};pendingOperations.set(key,{actor,action,payload:next});saved.current=next;void send(next);}catch{setError({message:'A secure request could not be created. Use the approved secure application connection.'});}}
  async function check(){
   if(busy.current||!saved.current||pendingOperations.get(key)?.payload!==saved.current)return;busy.current=true;setState('checking');setError(null);
-  try{const r=await identityApi.operation(saved.current.requestKey,action);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
+  try{const r=await checkOperation(saved.current.requestKey,action);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
   catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
   finally{busy.current=false;}
  }

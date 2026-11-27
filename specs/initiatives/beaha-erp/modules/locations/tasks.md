@@ -101,3 +101,6 @@ Registered location controller with authenticated no-store routes and origin/CSR
 
 ### US-001 backend self-review corrections — 27 November 2026
 Restored isolated BE-01 migration-prefix selection in existing PG fixture (no PG run); aligned session-lock fixture to location action lookup; bounded shared registration/receipt grant checks using set queries; required current edit/view on location edit/link replay. Added location schema/role/privilege readiness check. Source inspection only, full Node24 build/unit and actual integration pending. No production DB or provider contact.
+
+### US-001 responsive Web candidate — 27 November 2026
+Reused approved B1/B2/B3/B4/B5/B6/B7/B8/B10 and BE-01 shared screen patterns; implemented separate branch/warehouse/legal-registration tabs, bounded directory/search/filter/paging, create/edit/detail forms, explicit draft-registration state, radio link/unlink, permission-filtered navigation/actions and stable-key unknown operation reconciliation. Responsive CSS uses shared theme/sidebar/44px touch controls and stacked form patterns; actual desktop/tablet/mobile browser inspection and full build/unit pending. No acceptance claimed. Next US-002 grants/context and US-003 lifecycle/history, then original QA source trace and developer unit-first handoff.

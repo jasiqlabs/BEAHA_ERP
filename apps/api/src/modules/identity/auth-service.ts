@@ -279,7 +279,7 @@ export class IdentityAuthService {
     const key=this.sessionKey();
     return this.authorize(token,{interactive},async(_tx,a)=>({
       user:safeSelf(a,[...a.actions]),csrfToken:csrfToken(key,token),policyVersion:a.policyVersion,
-      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[])],
+      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[])],
     }));
   }
   async logout(token:unknown,csrf:unknown){
