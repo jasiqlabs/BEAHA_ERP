@@ -40,3 +40,7 @@ Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previ
 
 ## Owner-authorized screenshot/video sample route
 Screenshots or video frames can be accepted as readable representative source/format evidence when actual original bytes are inspected; workflow-only images do not prove mailbox parsing or calculation. Current original visual sample unavailable after Project/Library/prior-chat retrieval; previous workflow interpretation retained as unverified reference lead, no invented values. Lender setup remains unavailable/disabled until actual per-lender format, rules and access accepted. See DLD for exact disposition. Actual UIUX reference acceptance remains pending.
+
+
+## Current predecessor alignment
+Ordinary POS accepted at b7ef022420932e930c710fd464bd74f906ffb1ee. Finance entry/selection, verified result, separate receipt and email outcomes are disabled/unavailable until relevant lender facts accepted. Do not fabricate sample amounts, sender, rule or send outcome. Actual visual acceptance remains pending.

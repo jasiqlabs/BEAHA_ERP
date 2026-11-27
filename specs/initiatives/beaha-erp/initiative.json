@@ -185,9 +185,9 @@
   },
   "next_stage": {
     "stage": "PLANNING",
-    "module": "BE-14",
+    "module": "BE-15",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "Review actual lender inputs; continue later module planning if blocked."
+    "note": "BE-14 factual gate retained; proceed with unaffected earlier-owner planning."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -259,7 +259,7 @@
     }
   },
   "module_planning_batch": {
-    "status": "20_DLD_13_UIUX_13_PLANNING_APPROVED_BE14_FACT_REVIEW_PENDING",
+    "status": "20_DLD_13_UIUX_13_PLANNING_APPROVED_BE14_BLOCKED_BE15_NEXT",
     "pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
     "modules": [
       {
@@ -1334,6 +1334,23 @@
             "FR-034",
             "FR-035"
           ]
+        },
+        "factual_recheck": {
+          "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+          "base": "b7ef022420932e930c710fd464bd74f906ffb1ee",
+          "source": "Accessible Project/Library agreement search and accepted BE-13 contract",
+          "missing": [
+            "readable representative per-lender source samples",
+            "approved field/rule/calculation vectors",
+            "sample-dependent receipt allocation mapping"
+          ],
+          "activation_gates": [
+            "authorized mailbox and verified sender",
+            "recipient allowlist",
+            "transport confirmation"
+          ],
+          "source_runtime": "NOT_RUN",
+          "continue": "BE-15"
         }
       },
       {
@@ -1727,7 +1744,7 @@
         }
       }
     ],
-    "note": "All 21 owner designs drafted; approvals.json authoritative: 20 DLD, 13 UIUX, 13 Planning approved. BE-14 sample-dependent fact review pending; no source/runtime proof.",
+    "note": "All 21 drafted. 20 DLD, 13 UIUX, 13 Planning accepted. BE-14 factual gate rechecked; continue independent BE-15–20; BE-21 finance owner remains prerequisite for source readiness.",
     "qa_total": 652,
     "visual_draft_additions": {
       "modules": 20,
