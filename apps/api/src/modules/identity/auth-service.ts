@@ -9,6 +9,7 @@ import type { OtpProvider } from './otp-provider.ts';
 import { OTP_POLICY as P, neutralMessage, unavailable, invalidCode, waitFault, normalizeMobile, requireCode, requireFlow, secret, digest, subjectKey, verifier, equal, newOtp, newSession, sessionDigest, csrfToken, csrfMatches, sealReference, openReference, windowCounter, neutralRelease, sourceAddress } from './otp-policy.ts';
 
 type Tx = Knex.Transaction;
+type PortalCheck=(tx:Tx,userId:string)=>Promise<boolean>;
 type Env = Readonly<Record<string,string|undefined>>;
 type User = {id:string;display_name:string;mobile_e164:string;role_id:string;active:boolean;security_version:string;version:string};
 type Role = {id:string;name:string;active:boolean;protected:boolean;auth_epoch:string};
@@ -72,11 +73,13 @@ async function loadSubject(tx:Tx,key:Buffer,now:Date):Promise<Subject>{
   if(!row)throw unavailable();
   return row;
 }
-async function actionsFor(tx:Tx,a:Actor):Promise<string[]>{
-  const q=tx('identity_actions as action').where({'action.delivered':true}).whereIn('action.scope_kind',['organization','location']).select('action.action_key');
+async function actionsFor(tx:Tx,a:Actor,portalCheck?:PortalCheck):Promise<string[]>{
+  const q=tx('identity_actions as action').where({'action.delivered':true}).where(function(){this.whereIn('action.scope_kind',['organization','location']);if(portalCheck&&!a.role.protected)this.orWhere('action.action_key','employees.portal.access');}).select('action.action_key');
   if(!a.role.protected)q.join('identity_role_actions as grant','grant.action_key','action.action_key').where('grant.role_id',a.role.id);
   const rows=await q.orderBy('action.action_key');
-  return rows.map((r:{action_key:string})=>r.action_key);
+  const keys=rows.map((r:{action_key:string})=>r.action_key);
+  if(keys.includes('employees.portal.access')&&(!portalCheck||!await portalCheck(tx,a.user.id)))return keys.filter((k:string)=>k!=='employees.portal.access');
+  return keys;
 }
 async function createSession(tx:Tx,a:Actor,c:Challenge,now:Date,k:Keys,oldToken:unknown):Promise<Login>{
   const token=newSession();
@@ -93,7 +96,9 @@ export class IdentityAuthService {
   private readonly csrfKey:Buffer|undefined;
   private nextCleanupAt=0;
   readonly origin:string;
-  constructor(db:Knex,env:Env){
+  private readonly portalCheck:PortalCheck|undefined;
+  constructor(db:Knex,env:Env,portalCheck?:PortalCheck){
+    this.portalCheck=portalCheck;
     this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
     this.sendUnavailable=this.provider?createOtpAvailability(this.provider.kind):undefined;
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
@@ -272,7 +277,7 @@ export class IdentityAuthService {
       const touch=shouldTouchSession(row,a,now,active);
       // Never upgrade a shared row lock in place: roll back before owner work and retry once.
       if(touch&&!writeLock)throw retryForTouch;
-      const actions=await actionsFor(tx,a);
+      const actions=await actionsFor(tx,a,this.portalCheck);
       if(options.actions?.some(action=>!actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'You do not have permission to perform this action. Contact your administrator.'});
       if(touch)await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
       return work(tx,{...a,actions,policyVersion:String(g.policy_version)});
@@ -284,7 +289,7 @@ export class IdentityAuthService {
     const key=this.sessionKey();
     return this.authorize(token,{interactive},async(_tx,a)=>({
       user:safeSelf(a,[...a.actions]),csrfToken:csrfToken(key,token),policyVersion:a.policyVersion,
-      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[]),...(['employees.view','employees.create'].some(k=>a.actions.includes(k))?[{label:'Employees',path:'/employees',allowedActions:[['employees.view','employees.create'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('locations.context')?[{label:'Working location',path:'/working-location',allowedActions:['locations.context']}]:[])],
+      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[]),...(['employees.view','employees.create'].some(k=>a.actions.includes(k))?[{label:'Employees',path:'/employees',allowedActions:[['employees.view','employees.create'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('employees.portal.access')?[{label:'Employee portal',path:'/employee-portal',allowedActions:['employees.portal.access']}]:[]),...(a.actions.includes('locations.context')?[{label:'Working location',path:'/working-location',allowedActions:['locations.context']}]:[])],
     }));
   }
   async logout(token:unknown,csrf:unknown){
