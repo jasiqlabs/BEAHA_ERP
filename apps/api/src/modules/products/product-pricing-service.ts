@@ -9,7 +9,7 @@ import type {RateField,RateValues,TaxDraft} from './product-pricing-policy.ts';
 type Req={token:unknown;csrf?:unknown};
 type RateRow={sku_id:string;purchase_minor:string|null;sale_minor:string|null;minimum_minor:string|null;mrp_minor:string|null;discount_applicable:boolean|null;tax_class_id:string|null;version:string};
 type TaxClass={id:string;name:string;name_key:string;classification:'UNCONFIGURED';active:false;version:string;current_policy_id:string|null};
-type TaxRow={revision:string;classification:TaxDraft['classification'];effective_from:string|null;effective_to:string|null;rate_bps:number|null;cgst_bps:number|null;sgst_bps:number|null;igst_bps:number|null;basis:TaxDraft['basis']};
+type TaxRow={id:string;class_id:string;revision:string;classification:TaxDraft['classification'];effective_from:string|null;effective_to:string|null;rate_bps:number|null;cgst_bps:number|null;sgst_bps:number|null;igst_bps:number|null;basis:TaxDraft['basis']};
 type Receipt={context_id:string|null;digest:Buffer;target_kind:string;target_ref:string;target_version:string};
 type Work={ref:string;version:string;fields:readonly string[]};
 const writeActions=[A.edit,A.minimum,A.costEdit,A.taxManage];
