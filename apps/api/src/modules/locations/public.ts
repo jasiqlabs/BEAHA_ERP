@@ -94,3 +94,10 @@ export async function assignInitialPortalBranch(tx:Tx,actor:AuthorizedIdentity,u
  await tx('locations_audit').insert({id:randomUUID(),actor_id:actor.user.id,action_key:'locations.assign_scope',target_kind:'GRANTS',target_ref:userId,safe_changes:JSON.stringify(changed.changes),policy_version:policy,request_key:requestKey});
  await tx('locations_operation').insert({actor_id:actor.user.id,action_key:'locations.assign_scope',request_key:requestKey,payload_digest:hash,result_kind:'GRANTS',result_ref:userId,result_version:changed.revision,context_refs:[...new Set(changed.context)].sort()});
 }
+
+/** Set-based check for review and receipt, with no branch information returned to callers outside scope. */
+export async function portalAuthorizedBranches(tx:Tx,actor:AuthorizedIdentity,ids:readonly string[]){
+ const sorted=[...new Set(ids)].sort();if(!sorted.length)return new Map<string,{id:string;name:string}>();
+ const rows=await limitLocations(tx('locations_location as l').where('l.type','BRANCH').whereIn('l.id',sorted).select('l.id','l.name'),tx,actor) as {id:string;name:string}[];
+ if(rows.length!==sorted.length)throw denied();return new Map(rows.map(r=>[r.id,r]));
+}
