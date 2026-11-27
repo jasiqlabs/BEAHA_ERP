@@ -19,7 +19,7 @@ Common loading vs empty/no result, validation, forbidden, session expired, confl
 Initial product-owned responsive static atlas authored; rendered review and acceptance pending. Source screen inventory is explicit; map each applicable QA/client/state to real product-relative reference bytes and SHA-256 in module.md/uiux.md after render/inspection/fix, with allowed pattern differences. No inferred visual PASS or exact approval. Finance client workflow reference if applicable is authorized email-based mechanism only; protect private screenshots and real sample data. No frontend readiness until complete.
 
 ## Draft reference checkpoint
-[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/discounts/uiux-assets/responsive-draft.svg`, SHA-256 `6dc8f402d24a3ecd1504a72c2e213c168f004ed1e40785cdcf957edb4397879d`. 6 distinct layout targets, 18 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
+[Responsive draft atlas](uiux-assets/responsive-draft.svg), product-relative `specs/initiatives/beaha-erp/modules/discounts/uiux-assets/responsive-draft.svg`, SHA-256 `f4ed071befed04485197b0b6acbcc354320a23b7c98b574f8288f09067cfd909`. 6 distinct layout targets, 18 actual viewport panels: desktop 1440×900 (x=24), tablet 768×1024 (x=1488), phone 390×844 (x=2280); y=36 + 1072 × (panel−1). Synthetic fixtures only; final panel dark example, others light. Actual rendered inspection, all state/interaction/theme variants, accessibility, exact QA-reference mapping and delegated acceptance remain pending. No visual PASS.
 
 - Panel 01: Discount directory
 - Panel 02: Discount rule
@@ -27,3 +27,7 @@ Initial product-owned responsive static atlas authored; rendered review and acce
 - Panel 04: Usage history
 - Panel 05: Coupon review in POS
 - Panel 06: Coupon blocked
+
+
+## Responsive reference correction — 27 November 2026
+Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest 6dc8f402d24a3ecd1504a72c2e213c168f004ed1e40785cdcf957edb4397879d; current draft f4ed071befed04485197b0b6acbcc354320a23b7c98b574f8288f09067cfd909. Replaced 6 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 6 repeated mobile sticky primary button(s) to 46px nominal height. Same exact template defect confirmed by rendered BE-02 branch directory before/after. This module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
