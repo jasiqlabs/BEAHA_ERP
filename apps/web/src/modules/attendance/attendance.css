@@ -17,3 +17,6 @@
 
 /* Long selfie/confirmation and branch-filter flows must remain reachable on narrow screens. */
 @media(max-width:639px){.workspace-main:has(.attendance-content .attendance-selfie,.attendance-content .admin-unknown,.attendance-filter-nav) .admin-footer{position:static}.attendance-tabs>button{min-width:0;overflow-wrap:anywhere}}
+
+/* Keep the attendance navigation label readable at tablet widths without changing other modules. */
+@media(min-width:640px) and (max-width:1023px){.workspace:has(.attendance-content){grid-template-columns:100px minmax(0,1fr)}}
