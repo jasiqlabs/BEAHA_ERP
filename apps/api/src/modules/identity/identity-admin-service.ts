@@ -38,7 +38,11 @@ async function replaceGrants(tx:Tx,roleId:string,keys:readonly string[],actorId:
 }
 
 export class IdentityAdminService{
-  constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
+  private readonly auth:IdentityAuthService;
+  private readonly env:Readonly<Record<string,string|undefined>>;
+  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){
+    this.auth=auth;this.env=env;
+  }
   async users(req:IdentityRequest,input:unknown){
     const {q,limit,cursor}=pageInput(input,['search','roleId','active']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{

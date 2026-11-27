@@ -3,7 +3,7 @@
 const endpoint='https://backend.aisensy.com/campaign/t1/api/v2';
 const syntheticKey='local-qa-transport-only';
 const campaign='local-qa';
-function invalid(){return new Error('Local QA requires explicit opt-in, a disposable loopback database, HTTPS localhost and distinct test keys.');}
+function invalid(){return new Error('Local QA requires explicit opt-in, a disposable loopback or verified Neon database, HTTPS localhost and distinct test keys.');}
 export function prepareLocalQa(env){
   if(env.NODE_ENV!=='test'||env.BEAHA_LOCAL_QA!=='1')throw invalid();
   if(env.BEAHA_MIGRATION_DATABASE_URL||env.BEAHA_OPERATOR_DATABASE_URL||env.BEAHA_TRUSTED_PROXY_IPS)throw invalid();
@@ -14,7 +14,8 @@ export function prepareLocalQa(env){
   if(env.OTP_PROVIDER||env.OTP_PROVIDER_ACTIVATED||env.OTP_CONFIG_REVISION)throw invalid();
   let db;try{db=new URL(env.BEAHA_DATABASE_URL);}catch{throw invalid();}
   const loopback=['127.0.0.1','localhost','[::1]'].includes(db.hostname)&&!db.search;
-  if(!['postgres:','postgresql:'].includes(db.protocol)||!loopback||
+  const neon=db.hostname.endsWith('.neon.tech')&&db.search==='?sslmode=verify-full';
+  if(!['postgres:','postgresql:'].includes(db.protocol)||(!loopback&&!neon)||
     db.username!=='beaha_app'||!/^\/beaha_test_manual_[a-z0-9_]+$/.test(db.pathname)||db.hash)throw invalid();
   const keyNames=['OTP_CONFIG_HMAC_KEY','OTP_SUBJECT_HMAC_KEY','OTP_VERIFIER_HMAC_KEY','OTP_REFERENCE_ENCRYPTION_KEY','OTP_RATE_HMAC_KEY','AUTH_CSRF_HMAC_KEY','IDENTITY_CURSOR_HMAC_KEY','IDENTITY_OPERATION_HMAC_KEY'];
   const keys=keyNames.map(k=>env[k]);
