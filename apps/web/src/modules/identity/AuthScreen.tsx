@@ -97,7 +97,7 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
       <div className="auth-feedback"><p id="mobile-hint">Contact your administrator for access.</p>{pending&&<p role="status">Please wait. Do not submit again.</p>}{error&&<p role="alert" id="auth-message">{error.message}</p>}{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div>
       <button className="primary-button" disabled={pending||waitLeft>0} type="submit">{pending?'Sending…':'Send verification code'}</button>
     </form>}
-    {phase==='code'&&<form onSubmit={verify} noValidate>
+    {phase==='code'&&<form className="auth-verify" onSubmit={verify} noValidate>
       <div className="auth-card"><span className="field-label">Registered mobile</span><div className="readonly-value">+91 ••••••{mobile.slice(-4)}</div>
         <label htmlFor="code">Verification code</label><div className={'auth-input-group'+(error?.field==='code'?' invalid':'')}><input ref={input} id="code" aria-invalid={error?.field==='code'} aria-describedby="code-guidance" autoComplete="one-time-code" inputMode="numeric" type="text" maxLength={6} placeholder="Enter 6-digit code" value={code} onChange={e=>setCode(e.target.value)} disabled={pending}/></div>
       </div>
