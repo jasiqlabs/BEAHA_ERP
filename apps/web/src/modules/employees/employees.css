@@ -16,3 +16,7 @@
 
 /* History must remain fully readable on narrow screens, including the last paginated row. */
 @media(max-width:639px){.workspace-main:has(.employee-history) .admin-footer{position:static}}
+
+/* Preserve readable employee navigation and unobstructed recovery controls at narrow widths. */
+@media(min-width:640px) and (max-width:1023px){.employee-workspace,.workspace:has(.employee-portal-review){grid-template-columns:112px minmax(0,1fr)}}
+@media(max-width:639px){.employee-workspace .workspace-main:has(.admin-unknown) .admin-footer{position:static}}

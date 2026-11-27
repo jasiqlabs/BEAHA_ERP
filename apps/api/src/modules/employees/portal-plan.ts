@@ -1,5 +1,9 @@
 import type {PortalBinding,PortalReviewUser} from '../identity/public.ts';
 export type PortalPlanResult={ok:true;items:{user:PortalReviewUser;binding:PortalBinding;reassign:boolean}[]}|{ok:false;reason:'MISSING_BRANCH'|'INACTIVE'|'STALE'|'DENIED'};
+/** A portal grant can reuse the current assignment without employee.edit, but may not offer reassignment. */
+export function portalBranchChoices<T extends {id:string}>(branches:readonly T[],currentBranchId:string|null,canReassign:boolean):T[]{
+ return currentBranchId!==null&&!canReassign?branches.filter(b=>b.id===currentBranchId):[...branches];
+}
 /** All rows must be valid before any write; never partially grant a role. */
 export function planPortalBindings(users:readonly PortalReviewUser[],bindings:readonly PortalBinding[],canReassign:boolean):PortalPlanResult{
  if(users.length!==bindings.length||new Set(bindings.map(b=>b.userId)).size!==bindings.length)return {ok:false,reason:'MISSING_BRANCH'};

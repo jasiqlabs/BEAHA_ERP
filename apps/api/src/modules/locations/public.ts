@@ -64,7 +64,7 @@ export async function portalBranchReview(tx:Tx,actor:AuthorizedIdentity,users:re
  if(!users.length)return {initialBranches:[],choices,revisions};
  const rows=await tx('locations_user_grant as g').join(manageable.as('b'),'b.id','g.location_id').whereIn('g.user_id',[...users]).select('g.user_id','b.id','b.name').orderBy('g.user_id').orderBy('b.name').orderBy('b.id').limit(10001) as {user_id:string;id:string;name:string}[];
  if(rows.length>10000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branch assignments to review safely. Contact your administrator.'});
- for(const row of rows){const items=choices.get(row.user_id)??[];items.push({id:row.id,name:row.name});choices.set(row.user_id,items);}
+ for(const row of rows){const items=choices.get(row.user_id)??[];if(items.length>=1000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branch assignments for an employee to review safely. Contact your administrator.'});items.push({id:row.id,name:row.name});choices.set(row.user_id,items);}
  const revs=await tx('locations_scope_revision').whereIn('user_id',[...users]).select('user_id','version') as {user_id:string;version:string}[];
  for(const row of revs)revisions.set(row.user_id,String(row.version));
  return {initialBranches:[],choices,revisions};
