@@ -112,3 +112,17 @@ export function assertSamePayload(a:Buffer,b:Buffer){if(!equal(a,b))throw confli
 
 export function userStatusInput(body:unknown){const x=objectFields(body,['active','expectedVersion','requestKey']);return {active:bool(x.active),expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};}
 export function assertUserStatus(target:{protected:boolean;active:boolean;roleActive:boolean;version:string},requested:{active:boolean;expectedVersion:string}){if(target.protected)throw protectedAccount();if(target.version!==requested.expectedVersion)throw stale();if(target.active===requested.active)throw invalid('active','The account already has this status.');if(requested.active&&!target.roleActive)throw inactiveRole();}
+
+export function actionKeys(value:unknown):string[]{
+  if(!Array.isArray(value)||value.length>500||value.some(k=>typeof k!=='string'||k.length>160||!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/u.test(k)))throw invalid('actionKeys','Select valid delivered permissions.');
+  if(new Set(value).size!==value.length)throw invalid('actionKeys','Select each permission only once.');
+  return [...value].sort() as string[];
+}
+export function roleCreateInput(body:unknown){const x=objectFields(body,['name','description','actionKeys','requestKey'],['copyFromRoleId']);return {name:name(x.name,'name',80),description:description(x.description),actionKeys:actionKeys(x.actionKeys),requestKey:id(x.requestKey,'requestKey'),...(Object.hasOwn(x,'copyFromRoleId')?{copyFromRoleId:id(x.copyFromRoleId,'copyFromRoleId')}:{})};}
+export function roleEditInput(body:unknown){const x=objectFields(body,['expectedVersion','requestKey'],['name','description','actionKeys','expectedAssignmentRevision']);
+  if(!['name','description','actionKeys'].some(k=>Object.hasOwn(x,k)))throw invalid('request','Enter at least one change.');
+  if(Object.hasOwn(x,'actionKeys')!==Object.hasOwn(x,'expectedAssignmentRevision'))throw invalid('expectedAssignmentRevision','Review the affected users before saving permissions.');
+  return {expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey'),...(Object.hasOwn(x,'name')?{name:name(x.name,'name',80)}:{}),...(Object.hasOwn(x,'description')?{description:description(x.description)}:{}),...(Object.hasOwn(x,'actionKeys')?{actionKeys:actionKeys(x.actionKeys),expectedAssignmentRevision:version(x.expectedAssignmentRevision,'expectedAssignmentRevision')}:{})};
+}
+export function assertRoleMutable(actorRoleId:string,role:{id:string;protected:boolean}){if(role.protected)throw protectedAccount();if(actorRoleId===role.id)throw denied();}
+export function assertAssignmentRevision(actual:string,expected:string){if(actual!==expected)throw new ApiFault(409,{code:'STALE_MEMBERSHIP',message:'Assigned users have changed. Refresh and review the affected users before continuing.'});}

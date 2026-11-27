@@ -450,11 +450,20 @@
         },
         "current_story_candidate": {
           "story": "US-006",
-          "stage": "BACKEND_PENDING",
+          "stage": "BACKEND_IMPLEMENTED_CANDIDATE",
           "reviewed_base": "d5a9a2d357e1344976b9e79aa42c61139f8285c6",
           "risk": "HIGH/CRITICAL permission administration",
           "qa_ids": "US-006-QA01–09",
-          "next": "Implement role directory/detail and action registry, explicit grants/copy, audited edit and review UX."
+          "next": "Review role transactions and grants against DLD; actual DB and unit tests, then reference-based frontend.",
+          "paths": [
+            "apps/api/src/modules/identity/identity-admin-policy.ts",
+            "apps/api/src/modules/identity/identity-admin-service.ts",
+            "apps/api/src/modules/identity/identity-admin.controller.ts",
+            "apps/api/src/modules/identity/auth-service.ts",
+            "apps/api/src/platform/http-schema.ts",
+            "database/migrations/005_identity_roles.mjs",
+            "database/privileges/005_identity_roles.sql"
+          ]
         },
         "story_candidates": {
           "US-002": {

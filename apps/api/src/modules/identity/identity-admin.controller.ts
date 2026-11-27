@@ -23,6 +23,18 @@ export class IdentityAdminController{
   status(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.admin.userStatus(this.write(req),id,body);}
   @Get('users/:id/history') @Header('Cache-Control','no-store')
   history(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.admin.userHistory(this.read(req),id,q);}
+  @Get('roles') @Header('Cache-Control','no-store')
+  roles(@Req() req:Request,@Query() q:unknown){return this.admin.roles(this.read(req),q);}
+  @Get('actions') @Header('Cache-Control','no-store')
+  actions(@Req() req:Request){return this.admin.actions(this.read(req));}
+  @Get('roles/:id') @Header('Cache-Control','no-store')
+  role(@Req() req:Request,@Param('id') id:string){return this.admin.role(this.read(req),id);}
+  @Post('roles') @HttpCode(201) @Header('Cache-Control','no-store')
+  createRole(@Req() req:Request,@Body() body:unknown){return this.admin.createRole(this.write(req),body);}
+  @Patch('roles/:id') @HttpCode(200) @Header('Cache-Control','no-store')
+  editRole(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.admin.editRole(this.write(req),id,body);}
+  @Get('roles/:id/history') @Header('Cache-Control','no-store')
+  roleHistory(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.admin.roleHistory(this.read(req),id,q);}
   @Get('operations/:key') @Header('Cache-Control','no-store')
   operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){return this.admin.operation(this.read(req),key,q);}
 }

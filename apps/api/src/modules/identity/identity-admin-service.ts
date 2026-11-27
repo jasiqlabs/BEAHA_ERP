@@ -1,8 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
-import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus} from './identity-admin-policy.ts';
-import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser} from './identity-admin-common.ts';
+import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus,roleCreateInput,roleEditInput,assertRoleMutable,assertAssignmentRevision,exceeds} from './identity-admin-policy.ts';
+import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser,visibleRole,allActions} from './identity-admin-common.ts';
 import type {AdminRole,AdminUser,Tx} from './identity-admin-common.ts';
 
 export type IdentityRequest={token:unknown;csrf?:unknown};
@@ -12,6 +12,29 @@ function detail(u:AdminUser,r:AdminRole,actor:AuthorizedIdentity){
   if(!actor.role.protected&&actor.user.id===u.id){const i=allow.indexOf(A.userAssign);if(i>=0)allow.splice(i,1);}
   return {...summary(u,r,true),roleActive:r.active,allowedActions:allow,createdAt:new Date(u.created_at).toISOString(),updatedAt:new Date(u.updated_at).toISOString()};
 }
+
+function roleSummary(r:AdminRole,permissionCount:number,assignedCount:number){return {id:r.id,name:r.name,description:r.description,active:r.active,protected:r.protected,permissionCount,assignedCount,version:String(r.version),assignmentRevision:String(r.assignment_revision)};}
+async function countAssigned(tx:Tx,roleId:string){const row=await tx('identity_users').where({role_id:roleId}).count('* as n').first();return Number(row?.n??0);}
+async function roleDetail(tx:Tx,r:AdminRole,actor:AuthorizedIdentity){
+  const grants=await roleGrants(tx,r),mutable=!r.protected&&r.id!==actor.role.id;
+  const allowed=[A.roleView,A.roleHistory,A.roleUsers].filter(k=>actor.actions.includes(k));
+  if(mutable&&actor.actions.includes(A.roleEdit))allowed.push(A.roleEdit);
+  if(mutable&&actor.actions.includes(A.roleGrants))allowed.push(A.roleGrants);
+  if(mutable&&actor.actions.includes(A.roleStatus)&&actor.actions.includes(A.roleGrants))allowed.push(A.roleStatus);
+  return {...roleSummary(r,grants.length,await countAssigned(tx,r.id)),actionKeys:grants.map(g=>g.action_key),allowedActions:allowed,template:r.protected?'Protected template':r.template_key?'Default template':'Custom role'};
+}
+async function validateGrants(tx:Tx,actor:AuthorizedIdentity,keys:readonly string[]){
+  const catalog=await allActions(tx),selected=catalog.filter(a=>keys.includes(a.action_key));
+  if(selected.length!==keys.length)throw invalid('actionKeys','Select only currently delivered permissions.');
+  assertCeiling(actor,selected.map(a=>a.action_key),selected.filter(a=>a.sensitive).map(a=>a.action_key));
+  return selected;
+}
+async function replaceGrants(tx:Tx,roleId:string,keys:readonly string[],actorId:string){
+  // Replace delivered grants only; never broaden or delete not-yet-delivered receiving-owner policy.
+  await tx('identity_role_actions').where({role_id:roleId}).whereIn('action_key',tx('identity_actions').where({delivered:true}).select('action_key')).del();
+  if(keys.length)await tx('identity_role_actions').insert(keys.map(action_key=>({role_id:roleId,action_key,granted_by:actorId})));
+}
+
 export class IdentityAdminService{
   constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
   async users(req:IdentityRequest,input:unknown){
@@ -116,6 +139,92 @@ export class IdentityAdminService{
       await visibleUser(tx,actor,target);
       const binding=cursorBinding(keys.cursor,actor,'user-history',{target,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const result=await historyRows(tx,'user',target,limit,anchor);
+      return {items:result.items,nextCursor:result.anchor?encodeCursor(keys.cursor,binding,result.anchor):null};
+    });
+  }
+
+  async roles(req:IdentityRequest,input:unknown){
+    const {q,limit,cursor}=pageInput(input,['search','active']),search=searchText(q.search),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+    return this.auth.authorize(req.token,{actions:[A.roleView],interactive:true},async(tx,actor)=>{
+      const binding=cursorBinding(keys.cursor,actor,'roles',{search,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const grants=tx('identity_role_actions as g').join('identity_actions as a','a.action_key','g.action_key').where('a.delivered',true).select('g.role_id').count('* as permission_count').groupBy('g.role_id').as('gc');
+      const members=tx('identity_users').select('role_id').count('* as assigned_count').groupBy('role_id').as('uc');
+      const query=limitRoleQuery(tx('identity_roles as r').leftJoin(grants,'gc.role_id','r.id').leftJoin(members,'uc.role_id','r.id').select('r.*','gc.permission_count','uc.assigned_count'),actor,'r');
+      if(active!==undefined)query.where('r.active',active);
+      if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
+      if(anchor)query.whereRaw('(r.name_key,r.id) > (?,?::uuid)',anchor);
+      const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1),rootCount=(await allActions(tx)).length;
+      const last=rows.length>limit?rows[limit-1]:undefined;
+      return {items:rows.slice(0,limit).map(r=>roleSummary(r,r.protected?rootCount:Number(r.permission_count??0),Number(r.assigned_count??0))),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+    });
+  }
+  async role(req:IdentityRequest,value:unknown){
+    const target=id(value);
+    return this.auth.authorize(req.token,{actions:[A.roleView],interactive:true},async(tx,actor)=>roleDetail(tx,await visibleRole(tx,actor,target),actor));
+  }
+  async actions(req:IdentityRequest){
+    return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
+      if(!actor.actions.includes(A.roleView)&&!actor.actions.includes(A.roleGrants))throw denied();
+      const catalog=await allActions(tx),groups=new Map<string,Map<string,{key:string;label:string;kind:string;assignable:boolean}[]>>();
+      for(const a of catalog){
+        const label=a.module_key==='identity'?'Identity and access':a.module_key;
+        if(!groups.has(label))groups.set(label,new Map());const features=groups.get(label)!;
+        if(!features.has(a.feature_label))features.set(a.feature_label,[]);
+        features.get(a.feature_label)!.push({key:a.action_key,label:a.label,kind:a.kind,assignable:actor.actions.includes(A.roleGrants)&&(actor.role.protected||(actor.actions.includes(a.action_key)&&!a.sensitive))});
+      }
+      return {groups:[...groups].map(([moduleLabel,features])=>({moduleLabel,features:[...features].map(([label,actions])=>({label,actions}))}))};
+    });
+  }
+  async createRole(req:IdentityRequest,body:unknown){
+    const x=roleCreateInput(body),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.roleCreate,null,x);
+    try{return await this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.roleCreate,A.roleGrants]},async(tx,actor)=>{
+      const previous=await operationLookup(tx,actor,A.roleCreate,x.requestKey,hash);
+      if(previous)return roleDetail(tx,await visibleRole(tx,actor,previous.result_ref),actor);
+      if(x.copyFromRoleId){requireActions(actor,A.roleView);const source=await visibleRole(tx,actor,x.copyFromRoleId);if(source.protected)throw protectedAccount();if(!source.active)throw invalid('copyFromRoleId','Select an active ordinary role to copy.');await validateGrants(tx,actor,(await roleGrants(tx,source)).map(a=>a.action_key));}
+      const selected=await validateGrants(tx,actor,x.actionKeys),target=randomUUID();
+      const [role]=await tx<AdminRole>('identity_roles').insert({id:target,name:x.name,name_key:tx.raw('lower(?)',[x.name]),description:x.description,active:true}).returning('*');
+      await replaceGrants(tx,target,x.actionKeys,actor.user.id);
+      const policy=await bumpPolicy(tx);
+      await audit(tx,actor,A.roleCreate,'role',target,{name:x.name,description:x.description,permissions:selected.map(a=>a.label)},policy,x.requestKey,keys.operation);
+      await completeOperation(tx,actor,A.roleCreate,x.requestKey,hash,'role',target,String(role.version));
+      return roleDetail(tx,role,actor);
+    });}catch(e){mapWriteError(e);}
+  }
+  async editRole(req:IdentityRequest,value:unknown,body:unknown){
+    const target=id(value),x=roleEditInput(body),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.roleEdit,target,x);
+    try{return await this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.roleEdit]},async(tx,actor)=>{
+      if(x.actionKeys!==undefined)requireActions(actor,A.roleGrants);
+      const previous=await operationLookup(tx,actor,A.roleEdit,x.requestKey,hash);
+      const role=await visibleRole(tx,actor,target);assertRoleMutable(actor.role.id,role);
+      if(previous)return roleDetail(tx,role,actor);
+      if(String(role.version)!==x.expectedVersion)throw stale();
+      const existing=await roleGrants(tx,role),oldKeys=existing.map(a=>a.action_key).sort();
+      const fields:Record<string,unknown>={},patch:Record<string,unknown>={};
+      if(x.name!==undefined&&x.name!==role.name){patch.name=x.name;patch.name_key=tx.raw('lower(?)',[x.name]);fields.name={before:role.name,after:x.name};}
+      if(x.description!==undefined&&x.description!==role.description){patch.description=x.description;fields.description={before:role.description,after:x.description};}
+      if(x.actionKeys!==undefined){
+        assertAssignmentRevision(String(role.assignment_revision),x.expectedAssignmentRevision!);
+        const selected=await validateGrants(tx,actor,x.actionKeys);
+        if(JSON.stringify(oldKeys)!==JSON.stringify(x.actionKeys)){
+          await replaceGrants(tx,target,x.actionKeys,actor.user.id);
+          fields.permissions={before:existing.map(a=>a.label),after:selected.map(a=>a.label)};
+        }
+      }
+      if(!Object.keys(fields).length)throw invalid('request','No changes to save.');
+      const [updated]=await tx<AdminRole>('identity_roles').where({id:target,version:role.version}).update({...patch,version:nextVersion(String(role.version)),updated_at:tx.fn.now()}).returning('*');
+      if(!updated)throw stale();
+      const policy=await bumpPolicy(tx);
+      await audit(tx,actor,A.roleEdit,'role',target,fields,policy,x.requestKey,keys.operation);
+      await completeOperation(tx,actor,A.roleEdit,x.requestKey,hash,'role',target,String(updated.version));
+      return roleDetail(tx,updated,actor);
+    });}catch(e){mapWriteError(e);}
+  }
+  async roleHistory(req:IdentityRequest,value:unknown,input:unknown){
+    const target=id(value),{limit,cursor}=pageInput(input),keys=requireAdminKeys(this.env);
+    return this.auth.authorize(req.token,{actions:[A.roleView,A.roleHistory],interactive:true},async(tx,actor)=>{
+      await visibleRole(tx,actor,target);
+      const binding=cursorBinding(keys.cursor,actor,'role-history',{target,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const result=await historyRows(tx,'role',target,limit,anchor);
       return {items:result.items,nextCursor:result.anchor?encodeCursor(keys.cursor,binding,result.anchor):null};
     });
   }
