@@ -40,7 +40,7 @@ export const productApi={
  async createSku(id:string,body:ProductSkuCreate,csrf:string){return receipt(await write('/products/'+segment(ref(id))+'/skus','POST',body,csrf));},
  async patchSku(family:string,id:string,body:ProductSkuPatch,csrf:string){return receipt(await write(skuPath(family,id),'PATCH',body,csrf),id);},
  async skuStatus(family:string,id:string,body:ProductStatus,csrf:string){return receipt(await write(skuPath(family,id)+'/status','POST',body,csrf),id);},
- async operation(key:string,action:string){if(![P.create,P.edit,P.status,P.imageUpload].some(a=>a===action))return bad();return receipt(await read('/products/operations/'+segment(ref(key))+params({action})));},
+ async operation(key:string,action:string){if(![P.create,P.edit,P.status,P.imageUpload,'products.pricing.edit','products.pricing.minimum_edit','products.cost.edit','products.tax.manage'].some(a=>a===action))return bad();return receipt(await read('/products/operations/'+segment(ref(key))+params({action})));},
  async stage(file:Blob,csrf:string):Promise<ProductImageStage>{
   if(!validProductImage(file))throw new RequestFault(422,{code:'VALIDATION',field:'images',message:'Select a valid JPEG or PNG image, up to 5 MB.'});
   let response:Response;try{response=await fetch('/api/v1/products/images',{method:'POST',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{Accept:'application/json','Content-Type':file.type,'X-CSRF-Token':csrf},body:file,signal:AbortSignal.timeout(30000)});}catch{throw new RequestFault(0,{code:'NETWORK',message:'Image upload could not be confirmed. Select the image again.'});}

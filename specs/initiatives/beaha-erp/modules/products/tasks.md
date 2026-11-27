@@ -180,3 +180,6 @@ Actual eight isolated Node22.16 tests PASS and strict TypeScript noEmit PASS for
 
 ### US-002 backend registration candidate
 Registered delivered rate and tax-draft HTTP routes, permission-aware operation recovery and seven organization-level pricing/minimum/cost/tax actions (no ordinary auto-grants). Added restricted DB readiness and its decision tests; generated OpenAPI/TS exact prior generator logic. No verified legal activation, no catalog or stock grant, no menu until Web screens delivered. Actual registry SQL/readiness/service/HTTP and locked build pending. No integrated case PASS.
+
+### US-002 pricing registry verification and Web transport checkpoint
+Actual 024 action migration (blob e4d20d9d9016515bfbc4b5bd197e389d45a241c0) executed in rollback-protected synthetic Neon DB: exactly seven delivered organization actions, no auto-grants, policy revision increment; postcheck restored original state. Two readiness decision tests PASS on exact source 4eb7089e1eea8e49af2944f8b5091cfbf30e912d / test 555c5bc828f77b161ac45bb31880eaf6b72b02cf, Node22.16. Not actual locked API boot. Added strict rate/tax API adapter and exact rupee conversion; reject unexpected protected fields, clear pending sensitive request if grants revoked. Web transport tests/pages pending; no story closure.
