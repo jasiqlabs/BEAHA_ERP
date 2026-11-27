@@ -189,8 +189,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-01",
     "story": "US-001",
-    "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "Review current source and run feasible contract generation, unit and architecture tests; retain actual PG/build/privileges gates as NOT_RUN, then candidate-only authoring after complete source and review."
+    "status": "IN_PROGRESS_DB_SQL_VERIFIED",
+    "note": "Review remaining technical foundation source and feasible tests, continue same-module candidate-only source assembly under owner-authorized exact pin; preserve actual application runtime and provider verification gates. No next module or merge."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -320,8 +320,8 @@
         },
         "execution_checkpoint": {
           "story": "US-001",
-          "stage": "TECHNICAL_FOUNDATION_CANDIDATE_REVIEW_PENDING",
-          "reviewed_base": "bda71ebaa2151dae5d36d56183f292a3ba223d1e",
+          "stage": "DB_SQL_VERIFIED_APPLICATION_RUNTIME_PENDING",
+          "reviewed_base": "468cbf74d2e66bcd66eb6e225f9942945b461144",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "exact_approval": "BRD, PRD, HLD, module, DLD and UIUX current Git blob matches approval evidence revision; immutable story definition byte-equivalent to approval revision",
           "change_reason": "Implement initial identity migration and locked operator bootstrap",
@@ -353,9 +353,9 @@
             "scripts/generate-contracts.mjs",
             "apps/web"
           ],
-          "qa": "All three original QA NOT_RUN for required runtime acceptance; no source-complete or predecessor acceptance. Other 58 QA not implemented/executed.",
-          "blocker": "Node24 and PG17 not available; npm registry DNS EAI_AGAIN; no verified project dependency lock or runtime; Library search did not locate a verified compatible Node24/PG17 bundle; no remote database provisioning authorized. RESOLVER_NOT_RUN and DB_GUARD_NOT_CHECKED (no checked-out project/Harness tooling).",
-          "next": "Review current source and run feasible contract generation, unit and architecture tests; retain actual PG/build/privileges gates as NOT_RUN, then candidate-only authoring after complete source and review.",
+          "qa": "Actual SQL component evidence captured for original US-001 QA01–03; original integrated acceptance not complete. Remaining 58 cases not implemented/accepted.",
+          "blocker": "Database engine available via Neon. Local Node24 and exact project dependency installation/build still unavailable; verified pilot bundle retrieved (SHA256 11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a; Node22/React19.3.0, not exact BEAHA stack). Provider contract activation pending. No independent closure.",
+          "next": "Review remaining technical foundation source and feasible tests, continue same-module candidate-only source assembly under owner-authorized exact pin; preserve actual application runtime and provider verification gates. No next module or merge.",
           "findings": [
             "Bootstrap must advance protected role assignment revision and audit the committed policy version; fixed both in same transaction.",
             "Operator input buffers needed cleanup on oversize/read/parse failure; moved reading inside try/finally and cleared combined buffer.",
@@ -392,20 +392,54 @@
           },
           "transpile_check": "Global TS5.8.3 transpileModule on 10 exact Git-matched TS files: zero diagnostic errors; no project typecheck, dependencies or build",
           "qa_trace": {
-            "US-001-QA01": "PARTIAL_SOURCE_VERIFIED: 001_identity_foundation.mjs up, provision-admin.ts, provision-admin-cli.ts, migration runner, privileges SQL; actual PG17 migration, role privileges and root result NOT_RUN",
-            "US-001-QA02": "PARTIAL_SOURCE_VERIFIED: provisionProtectedAdministrator initialized guard; adapter double idempotency/rollback pass; actual concurrent PG17 setup NOT_RUN",
-            "US-001-QA03": "PARTIAL_SOURCE_VERIFIED: architecture-prefix.test.mjs all four AST checks PASS on actual current 10 API source files including forbidden fixtures; actual prefix API/DB boot NOT_RUN; Web technical scaffold pending"
+            "US-001-QA01": "Actual PG17 SQL migration, templates, root, rollback and restricted-role SQL verified; actual Knex migration/setup CLI and app connection NOT_RUN.",
+            "US-001-QA02": "Actual PostgreSQL concurrent SQL-equivalent setup under owner and restricted operator: one initialized, one no-op; actual CLI/service NOT_RUN.",
+            "US-001-QA03": "Existing AST tests plus PG prefix migration SQL on two empty databases; actual Nest boot/Knex metadata/lock and Web build NOT_RUN."
           },
           "review_disposition": "Delegated same-agent backend/DB/security/NFR source review, identified findings fixed and unit/AST checks rerun. Real critical DB/privilege/runtime and independent final review pending. No assurance of zero runtime defects.",
           "neon": {
             "project": "fragrant-block-39656800",
+            "project_name": "beaha-erp-db-qa",
             "branch": "br-shy-union-bibxgwiy",
-            "database": "beaha_test_identity",
-            "version": "17.12",
+            "branch_name": "qa-synthetic",
+            "region": "aws-ap-southeast-1",
+            "version": "17.12 (170012)",
+            "databases": [
+              "beaha_test_identity",
+              "beaha_test_operator"
+            ],
             "synthetic_only": true,
-            "initial_user_tables": 0,
-            "authorization": "Owner directed connected Neon database tests; new isolated free-plan project, no other project changed.",
-            "state": "MIGRATION_EXECUTION_PENDING"
+            "authorization": "Owner instructed use connected Neon for database testing; new dedicated free-plan project, no existing product touched.",
+            "evidence_method": "Connected Neon SQL on actual PG17; source migration SQL extracted exactly and split outside quoted function bodies; manual SQL equivalent of locked bootstrap service, NOT Node/Knex integration",
+            "migration_blob": "12e2ae87a41eb6adb7244e03c8e7bce41f7af076",
+            "grants_blob": "3af5c22532100603309ed5a15ee01e43c9afbbac",
+            "readiness_blob": "aab43308e00d57b7d77c5abd63487505d1132f2c",
+            "results": {
+              "fresh_databases": 2,
+              "migration_statements_per_db": 27,
+              "grants_statements_per_db": 9,
+              "seed": {
+                "roles": 12,
+                "protected_roles": 1,
+                "users_before": 0,
+                "actions_before": 0
+              },
+              "audit_constraint_fault_rollback": "PASS: user, audit, guard and assignment revision unchanged",
+              "concurrent_owner_setup": "PASS: 2 submitted transactions, 1 root insert, 1 already initialized, one audit, role and guard revisions 2",
+              "concurrent_restricted_operator_setup": "PASS: SET LOCAL ROLE beaha_operator; 2 submitted transactions, 1 root insert, 1 already initialized, one audit, revisions 2",
+              "negative_tests": [
+                "root user deactivation rejected",
+                "root role deactivation rejected",
+                "guard reset rejected",
+                "second protected user rejected",
+                "audit modification rejected",
+                "duplicate mobile rejected"
+              ],
+              "restricted_app": "SET LOCAL ROLE beaha_app: users SELECT false, audit INSERT false, bootstrap UPDATE false, users TRUNCATE false, public CREATE false, migration SELECT true; initialized guard readable",
+              "restricted_operator": "mobile INSERT true, bootstrap UPDATE true, user DELETE false, audit UPDATE false, role INSERT false",
+              "readiness": "Exact SQL under app role: version=170012, restricted=true, schema_ready=true, flag update denied, initialized=true. Knex migration receipt absent (metadata tables intentionally fixtures only); application readiness not claimed."
+            },
+            "limitations": "No Node24/Knex runtime or actual role login; roles NOLOGIN, SET LOCAL ROLE used. No actual Nest API boot, provider or UI test. SQL equivalent of service transaction, not service invocation; no fake Knex receipt. No measured overlapping lock duration. Do not expose URLs/passwords or synthetic mobile values."
           }
         }
       },
