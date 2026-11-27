@@ -64,3 +64,6 @@
 .workspace-header .working-location-label>span{min-width:0;overflow-wrap:anywhere}.workspace-header-actions .workspace-profile-action{flex:none}.workspace-header .working-location-label{max-width:min(260px,40vw)}.workspace-sidebar .nav-label,.workspace-drawer .nav-label{min-width:0;overflow-wrap:anywhere}.workspace-drawer{overscroll-behavior:contain}.workspace-drawer:focus-visible{outline-offset:-3px}
 @media(max-width:767px){.workspace-header .working-location-label{max-width:145px}.workspace-menu{min-width:44px}.workspace-header .workspace-header-title{flex:1 1 auto}}
 @media(max-width:380px){.workspace-header .working-location-label{max-width:110px}}
+
+/* Keep the sticky mobile header compact; full location remains the accessible name and selector text. */
+@media(max-width:767px){.workspace-header .working-location-label>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}}
