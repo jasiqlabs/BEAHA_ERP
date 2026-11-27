@@ -15,7 +15,7 @@ function fixture({expiry=100000,idle=60000,clock=[0,0]}={}){
   const tx=table=>{
    let lock='none';
    const q={
-    where(){return q;},select(){return q;},
+    where(){return q;},whereIn(){return q;},select(){return q;},
     forShare(){lock='share';return q;},forUpdate(){lock='update';return q;},
     async first(){
      if(table==='identity_security_guard')return {policy_version:'1',bootstrapped_at:new Date(start)};

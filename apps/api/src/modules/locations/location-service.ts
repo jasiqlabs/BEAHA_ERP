@@ -18,7 +18,8 @@ function mapWriteError(e:unknown):never{
 }
 async function receiptAccess(tx:Tx,actor:AuthorizedIdentity,action:string,op:Receipt){
  if(!op.context_refs.length&&!actor.role.protected)throw denied();
- for(const loc of op.context_refs)await scopedLocation(tx,actor,loc);
+ if(!actor.role.protected&&op.context_refs.length){const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',op.context_refs).pluck('location_id') as string[];if(granted.length!==op.context_refs.length)throw denied();}
+ if(op.result_kind==='LOCATION'&&action!==L.create)requireActions(actor,L.view,L.edit);
  if(op.result_kind==='LOCATION')return locationView(await scopedLocation(tx,actor,op.result_ref),actor);
  if(op.result_kind==='REGISTRATION'){if(action===L.registrationManage)await registrationManageContext(tx,actor,op.result_ref);return registrationView(await visibleRegistration(tx,actor,op.result_ref));}
  throw absent();

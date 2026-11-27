@@ -2,7 +2,7 @@ import type {Knex} from 'knex';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,requireActions} from '../identity/public.ts';
 export const L=Object.freeze({view:'locations.view',create:'locations.create',edit:'locations.edit',registrationView:'locations.registration.view',registrationManage:'locations.registration.manage',assign:'locations.assign_scope',context:'locations.context',status:'locations.change_status',history:'locations.history'});
-export type LocationRow={id:string;type:'BRANCH'|'WAREHOUSE';name:string;name_key:string;address:string|null;registration_id:string|null;active:boolean;version:string};
+export type LocationRow={id:string;type:'BRANCH'|'WAREHOUSE';name:string;name_key:string;address:string|null;registration_id:string|null;active:boolean;version:string;created_at:Date;updated_at:Date};
 export type RegistrationRow={id:string;gstin:string|null;legal_name:string;registered_address:string;state_code:string;active:boolean;version:string};
 export function limitLocations(q:Knex.QueryBuilder,tx:Tx,actor:AuthorizedIdentity){
  if(!actor.role.protected)q.whereIn('l.id',tx('locations_user_grant').select('location_id').where({user_id:actor.user.id}));return q;
@@ -25,7 +25,7 @@ export async function visibleRegistration(tx:Tx,actor:AuthorizedIdentity,id:stri
 export async function registrationManageContext(tx:Tx,actor:AuthorizedIdentity,id:string):Promise<string[]>{
  requireActions(actor,L.registrationManage);await visibleRegistration(tx,actor,id);
  const linked=await tx('locations_location').where({registration_id:id}).orderBy('id').pluck('id') as string[];
- if(!actor.role.protected){for(const loc of linked)await scopedLocation(tx,actor,loc);if(!linked.length)return currentGrantContext(tx,actor);}
+ if(!actor.role.protected){if(!linked.length)return currentGrantContext(tx,actor);const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',linked).pluck('location_id') as string[];if(granted.length!==linked.length)throw denied();}
  return linked;
 }
 export async function currentGrantContext(tx:Tx,actor:AuthorizedIdentity):Promise<string[]>{

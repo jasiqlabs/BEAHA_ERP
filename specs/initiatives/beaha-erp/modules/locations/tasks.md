@@ -98,3 +98,6 @@ Added explicit identity public facade, scoped location/registration projections 
 
 ### US-001 HTTP and contract source checkpoint — 27 November 2026
 Registered location controller with authenticated no-store routes and origin/CSRF writes; composed service at backend entry. Migration 008 registers only US-001 actions and scoped read defaults, no implicit location grants. Identity action lookup now includes delivered location-scoped actions; location service independently enforces explicit scope. API-owned OpenAPI and generated contract source updated together. Web navigation not exposed yet; no build/actual integration acceptance, no migration run. Need current full unit/build, readiness and identity prefix regression review, responsive US-001 Web and further stories. Actual D04 activation remains denied.
+
+### US-001 backend self-review corrections — 27 November 2026
+Restored isolated BE-01 migration-prefix selection in existing PG fixture (no PG run); aligned session-lock fixture to location action lookup; bounded shared registration/receipt grant checks using set queries; required current edit/view on location edit/link replay. Added location schema/role/privilege readiness check. Source inspection only, full Node24 build/unit and actual integration pending. No production DB or provider contact.
