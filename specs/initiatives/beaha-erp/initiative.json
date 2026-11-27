@@ -281,7 +281,7 @@
     "be04_merged_predecessor_candidate": {
       "branch": "feature/beaha-be04-attendance-20261127",
       "base": "d5a83bcd0184b29e4283c8fdce75c22832d6303b",
-      "observed_main": "d5a83bcd0184b29e4283c8fdce75c22832d6303b",
+      "observed_main": "9ca65929c25d5e268b0c31c676ad296d90e4429b",
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "scope": "MERGED_PREDECESSOR_CANDIDATE_AUTHORING_ONLY",
       "owner_authorization": "Owner 27 November 2026 directs verify BE-03 merge, create a new feature branch from main and continue the next module step by step as before. BE-04 only on feature/beaha-be04-attendance-20261127, exact base/main d5a83bcd0184b29e4283c8fdce75c22832d6303b (BE-03 merge parents 908a07d1774c6398ad0956dfe5b0290f1078b833 and f84d0bafd9f8d2cedc4ed55288b3d8b45c42765f). Reuse reviewed pin e5d98db5d263baa1e13800b051bc642308c341a7 unchanged; central root merged-predecessor candidate rule and Dev/DB skill read. Developer tracker records Node24.21/npm11.19 clean install, contract check, backend/Web build and 128+22 units PASS on predecessor, not rerun here or independent/live acceptance. Current PRD/HLD/DLD/UIUX/module blobs equal exact approval commits, immutable task-definition prefix equal approved revision, attendance reference blob e062984c4e31c9029879bf7804e9b4fce64cfb4f matches accepted reference. Full resolver and SHA256 recomputation NOT_RUN. US-001 first, QA01–07, HIGH privacy/security/DB risk. Independent expert unavailable; owner-delegated same-agent review only. Actual location public resolveScope and employee resolveEmployee/portal contracts inspected; attendance-specific purpose-bounded branch and employee profile projections/locks must be delivered/reviewed before integration (no private foreign persistence). Begin independent settings/roster DTO and tests; continue only approved owner wiring, actual Neon isolated verification and strict dual source+offline responsive UI checkpoint before advancing. No main writes, merge/deploy, real selfie/GPS collection before privacy approval, CI or future module. Prior terminal OTP production-safety finding remains a release blocker; use safe isolated test mode, no production activation. Full integrated/independent acceptance pending; no SOURCE_COMPLETE or TESTED.",
@@ -290,7 +290,7 @@
       "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "Local developer verify exact candidate on Node24, locked build/units, isolated Neon migrations/privileges and 25 original integrated cases; actual responsive/device checks and independent acceptance remain pending. Fix/re-review any findings before separately authorized merge.",
+      "next": "Final remote readback: main advanced independently from verified BE03 base d5a83bc to 9ca65929c25d5e268b0c31c676ad296d90e4429b (8 commits, premium responsive authentication/shared loading and owner-approved refinement). Overlap includes App.tsx, AdminShared.tsx, AGENTS.md and initiative.json. No main write or merge performed here. Align/reconcile on the authorized BE04 branch before merge eligibility, preserving both auth visual improvements and attendance routes/receipts, exact approvals/pin and canonical evidence; rerun locked full checks after alignment. No claim conflict-free without actual reconciliation. Local developer verify exact candidate on Node24, locked build/units, isolated Neon migrations/privileges and 25 original integrated cases; actual responsive/device checks and independent acceptance remain pending. Fix/re-review any findings before separately authorized merge.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -409,6 +409,19 @@
         "source_head": "0b247714ad7f8d69cf638997784e3e507b4ed4a5",
         "strict_source_gate": "RETAINED",
         "runtime_gates": "DEFER_NOT_RUN_IF_GENUINELY_UNAVAILABLE"
+      },
+      "main_alignment": {
+        "status": "PENDING_SAFE_RECONCILIATION",
+        "verified_base": "d5a83bcd0184b29e4283c8fdce75c22832d6303b",
+        "latest_main": "9ca65929c25d5e268b0c31c676ad296d90e4429b",
+        "main_ahead_of_base": 8,
+        "overlap": [
+          "apps/web/src/app/App.tsx",
+          "apps/web/src/modules/identity/AdminShared.tsx",
+          "AGENTS.md",
+          "specs/initiatives/beaha-erp/initiative.json"
+        ],
+        "note": "Final remote readback: main advanced independently from verified BE03 base d5a83bc to 9ca65929c25d5e268b0c31c676ad296d90e4429b (8 commits, premium responsive authentication/shared loading and owner-approved refinement). Overlap includes App.tsx, AdminShared.tsx, AGENTS.md and initiative.json. No main write or merge performed here. Align/reconcile on the authorized BE04 branch before merge eligibility, preserving both auth visual improvements and attendance routes/receipts, exact approvals/pin and canonical evidence; rerun locked full checks after alignment. No claim conflict-free without actual reconciliation."
       }
     }
   },
@@ -905,7 +918,7 @@
     "module": "BE-04",
     "story": "US-003",
     "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
-    "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production."
+    "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production. Final remote readback: main advanced independently from verified BE03 base d5a83bc to 9ca65929c25d5e268b0c31c676ad296d90e4429b (8 commits, premium responsive authentication/shared loading and owner-approved refinement). Overlap includes App.tsx, AdminShared.tsx, AGENTS.md and initiative.json. No main write or merge performed here. Align/reconcile on the authorized BE04 branch before merge eligibility, preserving both auth visual improvements and attendance routes/receipts, exact approvals/pin and canonical evidence; rerun locked full checks after alignment. No claim conflict-free without actual reconciliation."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2030,7 +2043,7 @@
           "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
           "branch": "feature/beaha-be04-attendance-20261127",
           "story": "US-003",
-          "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production.",
+          "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production. Final remote readback: main advanced independently from verified BE03 base d5a83bc to 9ca65929c25d5e268b0c31c676ad296d90e4429b (8 commits, premium responsive authentication/shared loading and owner-approved refinement). Overlap includes App.tsx, AdminShared.tsx, AGENTS.md and initiative.json. No main write or merge performed here. Align/reconcile on the authorized BE04 branch before merge eligibility, preserving both auth visual improvements and attendance routes/receipts, exact approvals/pin and canonical evidence; rerun locked full checks after alignment. No claim conflict-free without actual reconciliation.",
           "source_head": "553bf8b094668c915171305b43933cdc0cecc400"
         }
       },
