@@ -36,3 +36,7 @@ All required states, roles, accessibility and actual print variants require revi
 
 ## Responsive reference correction — 27 November 2026
 Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previous draft digest c350be79569ea3f18a405350bee96f77a8296f1607208f1692ccf8dbd10f10e8; current draft ddf12c38cd7ccd553e052ee7b391733a1617329d358d46b1253ecf0d3ac65b5e. Replaced 7 unsupported mobile menu glyph(s) with a theme-aware vector icon; increased 0 repeated mobile sticky primary button(s) to 46px nominal height. Same exact template defect confirmed by rendered BE-02 branch directory before/after. This module atlas has not been visually rendered/reviewed in this pass. All distinct screen/interaction/theme variants, actual visual inspection, original QA bindings and final acceptance remain pending. This correction is design evidence, not runtime, accessibility or independent QA acceptance.
+
+
+## Owner-authorized screenshot/video sample route
+Screenshots or video frames can be accepted as readable representative source/format evidence when actual original bytes are inspected; workflow-only images do not prove mailbox parsing or calculation. Current original visual sample unavailable after Project/Library/prior-chat retrieval; previous workflow interpretation retained as unverified reference lead, no invented values. Lender setup remains unavailable/disabled until actual per-lender format, rules and access accepted. See DLD for exact disposition. Actual UIUX reference acceptance remains pending.

@@ -39,3 +39,7 @@ Exact authorized design-only pin de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52. Previ
 
 ## Approved-contract form and state correction — 27 November 2026
 Replaced unapproved lead source/reason input with inquiry date, alternate contact, expected purchase timeline and optional existing customer link. Eight-field form in each viewport; exact scheduled status. Additional state and theme variants require inspection. Updated draft SHA256 236f4901ffd1ed30df6f21edeb735c7e267051bcb8813e5a66e332f8e8327e9d. Source layout geometry and field inventory checked; no visual approval or runtime proof. Original QA cases unchanged and unapproved.
+
+
+## Rendered form review — 27 November 2026
+Rendered and opened actual 390×844 Light form panel(s) with CairoSVG 2.8.2. Authenticated current atlas SHA256 236f4901ffd1ed30df6f21edeb735c7e267051bcb8813e5a66e332f8e8327e9d; exact extracted standalone wrapper hashes matched local rendered bytes: x=2280 y=1108: 77c617de4e3b046aaea920487a1fb78108b2fc94f9cbeeb7c3436e8d31ef06e9. Observed all listed fields readable within viewport and 44px nominal inputs/primary action; no broken menu glyph or footer overlap on these samples. Complaint upper/lower depict scroll positions of one form. Remaining work: multiline description/notes behavior, accessible selector and focus/keyboard, error/empty/denied/pending state variants, both palettes and full desktop/tablet/phone reference review and QA mapping. This is partial static design review, not full acceptance or runtime PASS.
