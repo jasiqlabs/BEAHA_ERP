@@ -8,8 +8,9 @@ import ts from 'typescript';
 // BE-01 prefix verification. Extend the delivered-owner graph when the next owner is accepted;
 // do not silently add a future owner or alias. This is a source check, not a runtime boot test.
 // Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
-const delivered = new Set(['identity','locations','employees']);
-const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts']);
+// Attendance is the explicitly authorized merged-predecessor candidate, not an accepted runtime owner.
+const delivered = new Set(['identity','locations','employees','attendance']);
+const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
 
@@ -44,7 +45,7 @@ function verify(files) {
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -96,4 +97,11 @@ test('employee candidate consumes only predecessor public facades; no reverse de
  assert.deepEqual(verify([['modules/employees/service.ts',"import '../identity/public.ts'; import '../locations/public.ts';"],['modules/identity/public.ts',"export const x=1;"],['modules/locations/public.ts',"export const y=1;"]]),[]);
  const findings=verify([['modules/employees/service.ts',"import '../locations/private.ts';"],['modules/locations/private.ts',"import '../employees/service.ts';"]]);
  assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
+});
+
+test('attendance candidate accepts earlier public facades only, not reverse or private/future dependencies',()=>{
+ assert.deepEqual(verify([['modules/attendance/service.ts',"import '../identity/public.ts'; import '../locations/public.ts'; import '../employees/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;'],['modules/employees/public.ts','export const z=1;']]),[]);
+ const findings=verify([['modules/attendance/service.ts',"import '../employees/private.ts'; import '../products/public.ts';"],['modules/employees/private.ts',"import '../attendance/service.ts';"],['modules/products/public.ts','export const x=1;']]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,3);
+ assert.ok(findings.some(x=>x.includes('undelivered source owner')));
 });
