@@ -17,8 +17,9 @@ US-001-QA07 | Branch A operator; branch B private photo ref | Attach photo | Att
 US-001-QA08 | Authorized uploader; invalid or oversized file | Attach | Choose supported image | Invalid file rejected before posting | Desktop Web, Tablet Web, Mobile Web
 US-001-QA09 | Authorized booking creator; expired unbound image cleanup claimed stage | Attempt attach same stage | Upload expired; select image again | No reference to deleted or claimed object; no booking partial write | Desktop Web, Tablet Web, Mobile Web
 US-001-QA10 | Delivery type active when form opened; deactivated before save | Confirm new booking | Delivery type unavailable; choose active type | No booking using stale inactive type | Desktop Web, Tablet Web, Mobile Web
+US-001-QA11 | Developer; isolated test database and delivered BE-12 prefix only | Boot with current/earlier migrations and delivered registrations; exercise this owner's first story and check allowed public import versus forbidden future/private import | No user UI assertion; architectural verification | No future schema/seed/route/import or private foreign persistence; positive public contract works, negative import rejected | BACKEND_ONLY (architecture and startup)
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Invalid date/type or unauthorized location/file specifically tested.
-Dependencies: HLD hard prerequisites and exact approved designs.
+Dependencies: None.
 
 ### US-002 — delivery state
 Outcome: One transition per state, accurate history and counts.
@@ -32,7 +33,7 @@ US-002-QA05 | Delivery actor; pending booking | Mark delivered without dispatch 
 US-002-QA06 | Two actors with same pending version | Dispatch simultaneously | One confirmed; refresh other | Single transition and audit | Desktop Web, Tablet Web, Mobile Web
 US-002-QA07 | Delivery actor; dispatch response lost | Replay same key | Original dispatch result | No duplicate history | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Skip dispatch, replay or unauthorized action specifically tested.
-Dependencies: US-001 and delivered prerequisite contracts.
+Dependencies: US-001.
 
 ### US-003 — Manual delivery dashboard and sale-link contract
 Outcome: Manual booking dashboard counts reconcile with its own records; sale-link contract is available to BE-13, not required for BE-12 completion.
@@ -49,7 +50,7 @@ US-003-QA07 | Cashier; eligible delivery sale retried | Complete same logical sa
 Draft disposition for US-003-QA07: DEFERRED_TO_OWNER sales/US-003 — original acceptance retained; not a prerequisite for standalone core or PASS.
 US-003-QA08 | Root; branch has unresolved pending or dispatched booking | Attempt branch deactivation | Resolve outstanding delivery first | Delivered obligation checker denies location status change | Desktop Web, Tablet Web, Mobile Web
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unrelated branch or retry same sale specifically tested.
-Dependencies: US-002 and delivered prerequisite contracts.
+Dependencies: US-002.
 
 ## Execution progress
 | Story | State | Evidence / next |
