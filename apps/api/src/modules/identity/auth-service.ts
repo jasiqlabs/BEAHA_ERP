@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
 import { configuredProvider } from './otp-provider.ts';
+import { sessionValid, shouldTouchSession } from './session-policy.ts';
 import { cleanupExpiredSecurityRecords } from './auth-retention.ts';
 import type { OtpProvider } from './otp-provider.ts';
 import { OTP_POLICY as P, neutralMessage, unavailable, invalidCode, waitFault, normalizeMobile, requireCode, requireFlow, secret, digest, subjectKey, verifier, equal, newOtp, newSession, sessionDigest, csrfToken, csrfMatches, sealReference, openReference, windowCounter, neutralRelease, sourceAddress } from './otp-policy.ts';
@@ -11,6 +12,7 @@ type Env = Readonly<Record<string,string|undefined>>;
 type User = {id:string;display_name:string;mobile_e164:string;role_id:string;active:boolean;security_version:string;version:string};
 type Role = {id:string;name:string;active:boolean;protected:boolean;auth_epoch:string};
 type Actor = {user:User;role:Role};
+export type AuthorizedIdentity = Readonly<Actor & { actions:readonly string[]; policyVersion:string }>;
 type Guard = {policy_version:string;bootstrapped_at:Date|null};
 type Subject = {subject_key:Buffer;current_challenge_id:string|null;subject_window_start:Date;send_count:number;day_window_start:Date;day_send_count:number;verify_window_start:Date;verify_count:number;last_requested_at:Date|null};
 type Challenge = {id:string;subject_key:Buffer;user_id:string|null;user_security_version:string|null;provider:'aisensy'|'msg91';config_fingerprint:string;state:string;verifier_digest:Buffer|null;provider_ref_ciphertext:Buffer|null;expires_at:Date;resend_after:Date;attempt_count:number;send_claim_token:string|null;verify_claim_token:string|null;verify_claim_until:Date|null};
@@ -38,8 +40,6 @@ const invalidated={state:'invalidated',verifier_digest:null,provider_ref_ciphert
 function pending(){return new ApiFault(409,{code:'VERIFY_PENDING',message:'Verification is still being checked. Check sign-in before trying again.'});}
 function notSignedIn(){return new ApiFault(401,{code:'SIGN_IN_REQUIRED',message:'Sign in to continue.'});}
 function safeSelf(a:Actor,actions:string[]=[]):Self{return {id:a.user.id,name:a.user.display_name,mobileDisplay:a.user.mobile_e164,roleName:a.role.name,canUseOperations:actions.length>0};}
-function roleMatches(s:Session,a:Actor){return s.role_id===a.role.id&&String(s.role_auth_epoch)===String(a.role.auth_epoch)&&String(s.user_security_version)===String(a.user.security_version);}
-function sessionValid(s:Session,a:Actor,now:Date){return !s.revoked_at&&roleMatches(s,a)&&s.expires_at>now&&s.last_seen_at>plus(now,-P.idleSeconds);}
 function validToken(token:unknown):token is string{return typeof token==='string'&&/^[A-Za-z0-9_-]{43}$/.test(token);}
 async function dbNow(tx:Tx):Promise<Date>{const r=await tx.raw('SELECT clock_timestamp() AS current_time');const n=r.rows[0]?.current_time;if(!(n instanceof Date))throw unavailable();return n;}
 async function txRetry<T>(db:Knex,fn:(tx:Tx)=>Promise<T>):Promise<T>{
@@ -50,8 +50,9 @@ async function txRetry<T>(db:Knex,fn:(tx:Tx)=>Promise<T>):Promise<T>{
       await new Promise<void>(resolve=>setTimeout(resolve,10+Math.random()*30));}
   }
 }
-async function guard(tx:Tx):Promise<Guard>{
-  const g=await tx<Guard>('identity_security_guard').where({id:1}).forShare().first();
+async function guard(tx:Tx,exclusive=false):Promise<Guard>{
+  const q=tx<Guard>('identity_security_guard').where({id:1});
+  const g=await (exclusive?q.forUpdate():q.forShare()).first();
   if(!g?.bootstrapped_at)throw unavailable();
   return g;
 }
@@ -243,21 +244,31 @@ export class IdentityAuthService {
     if('fault' in finished)await neutralRelease(started);
     return unwrap(finished);
   }
-  async me(token:unknown){
+  /** All protected owner calls must use this transaction, never a cached browser role. */
+  async authorize<T>(token:unknown,options:{exclusive?:boolean;mutation?:boolean;csrf?:unknown;actions?:readonly string[];interactive?:boolean},work:(tx:Tx,actor:AuthorizedIdentity)=>Promise<T>):Promise<T>{
     if(!validToken(token))throw notSignedIn();
-    const k=this.sessionKey();
-    const d=sessionDigest(token);
-    return unwrap(await txRetry(this.db,async tx=>{
-      const g=await guard(tx),hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
-      if(!hint)return fault(notSignedIn());
+    const key=this.sessionKey(),d=sessionDigest(token);
+    if(options.mutation&&!csrfMatches(key,token,options.csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
+    return txRetry(this.db,async tx=>{
+      const g=await guard(tx,options.exclusive===true);
+      const hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
+      if(!hint)throw notSignedIn();
       const a=await actorFor(tx,{id:hint.user_id});
-      if(!a)return fault(notSignedIn());
-      const s=await tx<Session>('identity_sessions').where({token_digest:d}).forUpdate().first(),now=await dbNow(tx);
-      if(!s||!sessionValid(s,a,now))return fault(notSignedIn());
-      if(s.last_seen_at<=plus(now,-60))await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
+      if(!a)throw notSignedIn();
+      const row=await tx<Session>('identity_sessions').where({token_digest:d}).forUpdate().first(),now=await dbNow(tx);
+      if(!row||!sessionValid(row,a,now))throw notSignedIn();
       const actions=await actionsFor(tx,a);
-      // Navigation is extended only when the owning route is delivered.
-      return value({user:safeSelf(a,actions),csrfToken:csrfToken(k,token),policyVersion:String(g.policy_version),deliveredActions:actions,navigation:[] as {label:string;path:string;allowedActions:string[]}[]});
+      if(options.actions?.some(action=>!actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'You do not have permission to perform this action. Contact your administrator.'});
+      if(shouldTouchSession(row,a,now,options.interactive===true||options.mutation===true))await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
+      return work(tx,{...a,actions,policyVersion:String(g.policy_version)});
+    });
+  }
+  async me(token:unknown,interactive=false){
+    if(!validToken(token))throw notSignedIn();
+    const key=this.sessionKey();
+    return this.authorize(token,{interactive},async(_tx,a)=>({
+      user:safeSelf(a,[...a.actions]),csrfToken:csrfToken(key,token),policyVersion:a.policyVersion,
+      deliveredActions:[...a.actions],navigation:[] as {label:string;path:string;allowedActions:string[]}[],
     }));
   }
   async logout(token:unknown,csrf:unknown){

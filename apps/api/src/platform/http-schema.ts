@@ -1,4 +1,4 @@
-// BE-01 US-001/002: authoritative schemas for delivered HTTP responses only.
+// BE-01 US-001–003: authoritative delivered HTTP contracts.
 export const openApi = {
   "openapi": "3.1.0",
   "info": {
@@ -434,6 +434,20 @@ export const openApi = {
         "security": [
           {
             "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-BEAHA-Activity",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "interactive"
+              ]
+            },
+            "description": "Only explicit same-origin user activity renews idle; passive checks do not."
           }
         ]
       }

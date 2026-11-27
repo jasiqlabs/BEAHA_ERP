@@ -188,9 +188,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-01",
-    "story": "US-002",
-    "status": "IN_PROGRESS_DB_SCHEMA_VERIFIED",
-    "note": "Implement and review authoritative OTP/challenge/rate/session service, approved provider adapters and HTTP contracts; no real delivery without authorized configuration. Then approved responsive UI and feasible visual tests."
+    "story": "US-003",
+    "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
+    "note": "Run feasible session policy checks; review transaction guard, then responsive profile/shell/unknown logout state."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -449,125 +449,18 @@
           }
         },
         "current_story_candidate": {
-          "story": "US-002",
-          "stage": "REVIEWED_CANDIDATE",
-          "reviewed_base": "af34d31ff52aa6526236b87d30aec3269798816a",
-          "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
-          "risk": "HIGH/CRITICAL auth and database",
-          "qa_ids": "US-002-QA01–14",
-          "next": "US-003 same-module candidate permitted; no acceptance. Complete live provider config and exact Node24 build/PG/HTTP tests during local module QA.",
-          "neon": {
-            "project": "fragrant-block-39656800",
-            "branch": "br-shy-union-bibxgwiy",
-            "database": "beaha_test_operator",
-            "version": "17.12",
-            "migration_blob": "f718f6d7fb21e7b45abe30434125b8daff23c5d8",
-            "grant_blob": "daa69e617bff02424d16ade24b1dfb0252bbaec6",
-            "executed_migration_statements": 12,
-            "executed_grant_statements": 7,
-            "method": "Exact source SQL; actual restricted NOLOGIN app fixture role via SET LOCAL ROLE. Assertions in rolled-back synthetic fixture; not application service or provider execution.",
-            "assertions": [
-              "guard/user/role share locks",
-              "same-subject pointer",
-              "cross-subject pointer rejected",
-              "attempt overflow rejected",
-              "shadow verifier rejected",
-              "overlong OTP rejected",
-              "missing send claim rejected",
-              "MSG91 missing reference rejected",
-              "AiSensy missing verifier rejected",
-              "consumption without timestamp rejected",
-              "valid 8h session",
-              "9h session rejected",
-              "negative counter rejected",
-              "fixture rollback"
-            ],
-            "result": "PASS",
-            "limitations": "Service-level challenge transitions, anti-enumeration, admission races, OTP verification, session issuance, provider I/O, actual Node/Knex build, UI and all 14 original integrated acceptance cases NOT_RUN.",
-            "concurrent_consumption_attempt": "NOT_RUN: two connector transaction calls rejected by tool safety checks; synthetic fixture remains accepted, attempt_count 0, sessions 0. Do not bypass connector rejection; run normal application service integration in authorized local synthetic environment."
-          },
+          "story": "US-003",
+          "stage": "BACKEND_CANDIDATE",
+          "reviewed_base": "9267f2e9a7b9ea29248e8ed59ae3476594c4b84a",
+          "risk": "HIGH session/authorization",
+          "qa_ids": "US-003-QA01–09",
           "paths": [
-            "apps/api/src/modules/identity/otp-policy.ts",
-            "apps/api/src/modules/identity/otp-provider.ts",
-            "apps/api/test/otp-policy.test.mjs",
+            "apps/api/src/modules/identity/session-policy.ts",
             "apps/api/src/modules/identity/auth-service.ts",
             "apps/api/src/modules/identity/auth.controller.ts",
-            "apps/api/src/bootstrap/main.ts",
-            "apps/api/src/modules/identity/auth-retention.ts",
-            "apps/api/src/platform/http-schema.ts",
-            "packages/contracts/openapi.json",
-            "packages/contracts/src/index.ts",
-            "apps/web/src/modules/identity/auth-api.ts",
-            "apps/web/src/modules/identity/AuthScreen.tsx",
-            "apps/web/src/modules/identity/auth.css",
-            "apps/web/src/app/App.tsx",
-            "apps/api/test/auth-service.pg.test.mjs"
+            "apps/api/test/session-policy.test.mjs"
           ],
-          "provider_docs": [
-            "https://wiki.aisensy.com/en/articles/11501833-how-to-create-and-automate-the-authentication-whatsapp-template-messages",
-            "https://wiki.aisensy.com/en/articles/11501889-api-reference-docs",
-            "https://docs.msg91.com/en/otp-widget/send-otp-1",
-            "https://docs.msg91.com/en/otp-widget/verify-otp",
-            "https://docs.msg91.com/en/otp-widget/verify-access-token"
-          ],
-          "findings": [
-            "Clock sampled after subject/challenge lock to avoid stale expiry/cooldown decisions.",
-            "Resend invalidates stale user/config binding instead of sending a fresh code for changed identity.",
-            "Existing sessions use dedicated CSRF key even if OTP provider keys/config absent.",
-            "MSG91 unknown, identity mismatch or consumed token failure invalidates rather than retries; only explicit wrong-code response retryable.",
-            "Canonicalized IPv4-mapped source address; fixed method-level no-store decorators; added bounded admitted-request retention (100 deletions/60s) and redacted diagnostics.",
-            "Generated approved request/response contracts for delivered auth endpoints.",
-            "Bound MSG91 references/tokens to documented ASCII-like identifier shape; invalid IPv6 zone rejected safely. Added real adapter execution with intercepted fetch fixtures (not live provider)."
-          ],
-          "unit_test": {
-            "runtime": "Node22.16.0 --experimental-strip-types; not approved full build",
-            "command": "node --experimental-strip-types --test apps/api/test/otp-policy.test.mjs apps/api/test/otp-provider.test.mjs",
-            "result": "16/16 PASS (9 policy + 7 intercepted transport); no live provider",
-            "blobs": [
-              "53851852313fcef86d5284df46b79da0a5b05fa9",
-              "a3c521c1ec622a469c2b8a1475e58b1bc982fbf0",
-              "fbff7ae56489b87abe3b4c399a068e5c3d551a63",
-              "af1aeaa34e88432e24ee39d6a43f8d0ba36d0139",
-              "57418adbbf793f7b362c3ebffd96b8c8c1f71642"
-            ]
-          },
-          "contract_check": "Actual authenticated source schema and generated JSON/types byte-equivalent by deterministic generator algorithm; Node generator execution and full build NOT_RUN.",
-          "ui_reference_blobs": [
-            "ee72f45e046a37280bb142085d97390abdb73da3",
-            "1cbfd279c1ec58f7432c1e6e627db525eab09b85",
-            "97dcc1d2e08dec2153a9ca71f407b4a1a37b2524"
-          ],
-          "visual": {
-            "runtime": "Actual React19.3.0 / esbuild0.25.12 / Chromium144.0.7559.96 offline in-memory component test, synthetic fetch, not full app",
-            "result": "8/8 interaction scenarios passed (1440/768/390/320 x light/dark), 16 screenshots; actual opened mobile and desktop/tablet/narrow montage; spacing and dark disabled link corrected then rerendered",
-            "tested_blobs": [
-              "49537ba60f8c5c50585940898593bc50feecbcf1",
-              "bf0a07321c6db21c2f72b3691b6bb56d74ad5747",
-              "8e0ea83208a3526b0e66f0a5293c762f20b07400",
-              "58f37977c5f8cfd8ad1e298cd3501b4b0",
-              "8a8afd2677012b38a1b8ec0892c2fef28e09c71b"
-            ],
-            "screenshots": {
-              "mobile_dark_verify": "413d252bd0783ad0b1a7b7f485dcd93df3d6ee9798fb9ad19fc43a4865d0540b",
-              "desktop_light_login": "cd049557e3ac5b214b13764b223d51a8af075177294425fd034d090291e3a428",
-              "tablet_light_verify": "3dd5bda5d8df6f773a99bf12cb5fc4f76d7cc4d3e60e1bcea6a5ef4aa18d2ca2",
-              "narrow_dark_verify": "b53668273e805d4fe8af3254df164b3768c2308b89dbd04399d2652eb3f897cf"
-            },
-            "limitations": "No network app or live providers, normal navigation rejected, no full visual/state acceptance; original QA remains NOT_RUN"
-          },
-          "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-          "qa_trace": {
-            "QA01-02": "otp-provider.ts/auth-service.ts/AuthScreen.tsx; transport fixtures only, actual providers NOT_RUN",
-            "QA03": "otp-policy.ts + rendered client validation no fetch PASS",
-            "QA04": "auth-service.ts shadow; schema constraints tested, actual neutral runtime NOT_RUN",
-            "QA05": "auth-service.ts attempt limits; rendered invalid code clears input; five actual attempts NOT_RUN",
-            "QA06": "auth-service.ts cooldown; actual component disabled cooldown PASS",
-            "QA07-08": "auth-service.ts replacement/expiry; actual transition NOT_RUN",
-            "QA09": "local auth-service.pg.test.mjs authored; connector blocked, NOT_RUN",
-            "QA10-11": "policy fingerprint/session isolation source and policy tests; actual switch/outage NOT_RUN",
-            "QA12": "provider transport fixtures and rendered pending/reconcile path PASS; actual remote ambiguity NOT_RUN",
-            "QA13-14": "otp-policy.ts/auth-service.ts/auth.controller.ts guards and unit tests; actual HTTP/race NOT_RUN"
-          }
+          "next": "Run feasible session policy checks; review transaction guard, then responsive profile/shell/unknown logout state."
         },
         "story_candidates": {
           "US-002": {
@@ -691,6 +584,11 @@
               "QA13-14": "otp-policy.ts/auth-service.ts/auth.controller.ts guards and unit tests; actual HTTP/race NOT_RUN"
             }
           }
+        },
+        "owner_provider_verification_disposition": {
+          "owner_direction": "27 November 2026: live OTP verification occurs during deployment; use isolated test doubles for feasible source verification and complete whole module before handoff.",
+          "existing_harness": "4d1aeb2de33d28abbd47e15573176c7b88dc3773 MODULE_CANDIDATE_ASSEMBLY already permits runtime/provider-only deferral; no central policy change needed.",
+          "scope": "No live provider activation or production mock. Unavailable provider acceptance stays NOT_RUN until authorized deployment verification; no waiver of source/DB/security/contract/visual or release gates."
         }
       },
       {

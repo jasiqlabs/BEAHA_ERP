@@ -434,6 +434,20 @@
           {
             "sessionCookie": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-BEAHA-Activity",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "interactive"
+              ]
+            },
+            "description": "Only explicit same-origin user activity renews idle; passive checks do not."
+          }
         ]
       }
     },
