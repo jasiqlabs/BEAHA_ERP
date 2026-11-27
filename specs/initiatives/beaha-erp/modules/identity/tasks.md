@@ -117,11 +117,11 @@ Dependencies: US-006, US-005.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | 13/13 exact Node22 input/provision/config unit tests PASS, not PG or approved build. Backend source review fixes recorded; added readiness decision tests and BE-01 AST prefix guard (execution pending). Actual lock/install/build, PG grants/migration/concurrency and API boot NOT_RUN; Web technical scaffold awaits verified backend. No predecessor acceptance. |
+| US-001 | IN_PROGRESS | Backend candidate at 8b4b3ac5a39556044eac7e3dcc2c37006166a8dd; 21/21 local tests PASS (17 unit/adapter-double + 4 AST checks; Node22/TS5.8.3); all 10 source + five test blobs match GitHub; 10/10 TS transpile diagnostics clean, no typecheck/build. QA01/02 partial source only (migration, locked bootstrap, least privilege, idempotency/rollback double); QA03 actual source AST check passed, API/DB prefix boot NOT_RUN. Node24/PG17, verified dependency lock/install, critical DB/grant tests and Web scaffold remain blocked. RESOLVER_NOT_RUN, DB_GUARD_NOT_CHECKED. No predecessor acceptance, source completion or module handoff. Next: restore compatible environment, build/test/fix, Web scaffold and original QA before US-002. |
 | US-002 | BLOCKED | US-001 delivered predecessor required; actual provider configuration and compatible verification facts gate affected tests. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 | US-004 | BLOCKED | US-001 and US-003 delivered predecessors required. |
 | US-005 | BLOCKED | US-004 delivered predecessor required. |
 | US-006 | BLOCKED | US-004 delivered predecessor required. |
 | US-007 | BLOCKED | US-006 and US-005 delivered predecessors required. |
-All 61 QA NOT_RUN; no source execution. NONPROD_PREDECESSOR_ACCEPTED only after exact approved source and actual required isolated tests. No future-module or false independent evidence.
+All 61 original QA acceptance cases remain NOT_RUN for required runtime acceptance; source and adapter-double evidence recorded above. NONPROD_PREDECESSOR_ACCEPTED only after exact approved source and actual required isolated tests. No future-module or false independent evidence.
