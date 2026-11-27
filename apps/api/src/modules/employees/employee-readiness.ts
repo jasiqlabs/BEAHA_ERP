@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 const tables=['employees_profile','employees_operation','employees_audit'];
-const migrations=['011_employees_profile.mjs','012_employees_directory_actions.mjs'];
+const migrations=['011_employees_profile.mjs','012_employees_directory_actions.mjs','013_employee_portal.mjs'];
 export async function employeeReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT count(*)::int AS present,
   coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT')),false) AS restricted
@@ -19,6 +19,6 @@ export async function employeeReady(db:Knex):Promise<boolean>{
  if(rights.rows?.[0]?.ready!==true)return false;
  const installed=await db('knex_migrations').whereIn('name',migrations).select('name');
  if(!migrations.every(name=>installed.some(row=>row.name===name)))return false;
- const delivered=await db('identity_actions').where({delivered:true}).whereIn('action_key',['employees.view','employees.create','employees.edit']).pluck('action_key');
- return delivered.length===3;
+ const delivered=await db('identity_actions').where({delivered:true}).whereIn('action_key',['employees.view','employees.create','employees.edit','employees.portal.access']).pluck('action_key');
+ return delivered.length===4;
 }
