@@ -90,8 +90,8 @@
       "D09"
     ],
     "client_configuration_pending": [
-      "D04 samples and retail rule received; lawful discount tax/rounding treatment and actual legal configuration remain pending",
-      "D05 DP formula and three DO samples received; HDBFS, original source email/inbound access/sender, finance receipt mapping pending; outgoing recipients/transport only if ON"
+      "D04 retail rules and all billing formats received; statutory tax/rounding and actual registration/series activation validation only, no repeat sample request",
+      "D05 three DO samples and DP formula received; HDBFS only outstanding document request; inbound access/sender, sample applicability, finance receipt mapping and sub-paise precision validation at integration; outgoing config only when ON"
     ],
     "operational_gates": "As §10: real provider/device/hosting/privacy/statutory inputs and release evidence remain pending; no fake defaults.",
     "next_stage_gate": "CLEARED_D10_FOR_DESIGN_ONLY",
@@ -160,7 +160,7 @@
         ],
         "interpretation": "Client rule fixes retail gross pricing/discount sequence and final payable precision. Do not add GST on top of inclusive price. Preserve original approved item/bill discount and allocation ordering, minimum-price check, no mixed class invoice, exact paise calculation and explicit reconciliation of round-off. Do not apply retail rounding to supplier invoice; retain supplier amount. Do not silently choose taxable base/tax treatment on nonzero discounts or exact half-rupee tie, per-component rounding or legal document eligibility; validate with client/CA and exact DLD before affected posting. Keep taxable totals + GST - applicable discounts + signed rounding adjustment reconciled per approved lawful policy; one authoritative quote and persisted transaction-time amounts; receipts reflect real allocations.",
         "remaining": [
-          "Confirm lawful taxable value/GST treatment for after-GST discounts with representative nonzero retail discount example (not supplier invoice); confirm tie and tax component allocation/rounding under approved lawful policy.",
+          "During affected design/implementation validate lawful taxable value/GST treatment for after-GST discounts, tie and component rounding with synthetic discounted retail QA and client accountant; existing GST/non-GST formats sufficient as design references, no repeat document request. Nonzero retail example optional if genuinely needed for unresolved validation.",
           "Verify each actual seller registration, place-of-supply, legal non-GST eligibility, invoice series and authorized bank/receipt configuration; no actual identifiers seeded from samples."
         ],
         "acceptance": "No new source-ready status; existing approved design bytes unchanged; reconcile/reapprove affected exact designs/definitions and visual document references when necessary, before affected source."
@@ -326,6 +326,44 @@
             "US-002-QA22"
           ],
           "next": "Reconcile receipt/tax/finance totals from actual owner fields; BE14 receiving gate remains."
+        },
+        "BE-06": {
+          "qa": [
+            "US-001-QA01",
+            "US-003-QA05"
+          ],
+          "next": "Use approved customer/bill-to/ship-to fields only, do not seed customer PII or widen history access; link sample customer identity display via sales owner."
+        },
+        "BE-07": {
+          "qa": [
+            "US-001-QA01",
+            "US-001-QA02",
+            "US-003-QA01"
+          ],
+          "next": "Supplier invoice and lender DO model/serial/IMEI evidence inform authorized physical-unit lookup; maintain one stock unit and no stock from DO alone."
+        },
+        "BE-11": {
+          "qa": [
+            "US-001-QA11",
+            "US-002-QA05",
+            "US-002-QA07"
+          ],
+          "next": "Keep actual recorded wallet credit/debit distinct from down-payment due and external disbursement; paise-ledger remains authoritative; no new wallet financing workflow."
+        },
+        "BE-17": {
+          "qa": [
+            "US-001-QA01",
+            "US-002-QA07",
+            "US-002-QA12"
+          ],
+          "next": "Use original supplier invoice taxable/tax/discount components and paise totals for eligible returns; do not apply retail rounding or invent supplier credit."
+        },
+        "BE-20": {
+          "qa": [
+            "US-002-QA01",
+            "US-002-QA05"
+          ],
+          "next": "Manual balanced journal only; no automatic GL from finance DO or receipt sample, no inferred lender settlement; actual amounts must reconcile."
         }
       },
       "disposition": "This checkpoint records received client configuration facts and limitations only; no source development, no changed approved PRD/HLD/module/DLD/UIUX/immutable tasks or approval hashes; no readiness or dependency gate change. Preserve existing 20 approved design envelopes, BE14 blocked and actual BE01 acceptance/BE02 integration gate. Original QA IDs retained; all affected new checks NOT_RUN. Before affected implementation review exact designs, add/approve case-specific evidence/definitions as needed and run applicable real tests. No main/predecessor write or merge/deploy."
@@ -359,6 +397,41 @@
       "on": "Verified recipient/transport; future sales only, existing durable bounded job; disable blocks unsent work and retries; preserve actual history; no retro-send or blind retry.",
       "status": "REQUIREMENT_APPROVED; BE14 DESIGN_FACTS_AND_REFERENCE_APPROVAL_PENDING; no source or runtime",
       "remaining": "HDBFS sample, Samsung sub-paise quantization, authorized inbound mailbox/sender and verified finance/receipt allocation, D04 lawful tax and actual registration/series. Outbound recipient/transport only if explicitly enabled. No new blocker for current BE02."
+    },
+    "client_evidence_reuse_policy_20261127": {
+      "owner_instruction": "27 November 2026: remember all samples for the software, record them properly in every relevant module, reuse them, and do not repeat questions already answered.",
+      "canonical": "initiative.json prd_review.client_configuration_response_20261127; current PRD/HLD/BR addendum and finance_email_amendment_20261127",
+      "source_precedence": "Original agreement + explicit approved changes; received examples are references, not authorization for new scope, real data or live provider success.",
+      "reviewed_base": "317170a607e95cbb14addb2c483b8550b46f974d",
+      "harness_pin": "9304030e2b21aad89c2de1f1007c3db47cb9201d",
+      "review_method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT; reopened supplier, retail GST, bill of supply, receipt, Bajaj and IDFC files; Samsung evidence previously directly inspected; no application tests.",
+      "source_inventory": {
+        "received_pdf_count": 7,
+        "received_do_count": 3,
+        "expected_do_count": 4,
+        "missing_document": "HDBFS DO representative sample",
+        "sources": "Existing sources array plus D05.samsung_sample; exact filenames/digests/protected original upload locators retained.",
+        "rules": "Existing client_verbatim and current D04/D05 interpretations; optional outgoing email per lender OFF default per approved amendment."
+      },
+      "client_question_policy": {
+        "do_not_reask": [
+          "GST-inclusive retail prices",
+          "discount applied after GST-inclusive price",
+          "nearest rupee final retail bill",
+          "customer DP = invoice total minus net DO disbursement",
+          "GST and non-GST document samples",
+          "purchase and payment receipt samples",
+          "Bajaj, IDFC, Samsung DO samples",
+          "whether finance invoices auto-email (optional OFF)"
+        ],
+        "only_current_document_request": "HDB Finance DO sample",
+        "implementation_validation": [
+          "Use synthetic discounted sale and accountant-reviewed statutory taxable value/rounding, including half-rupee and tax-component rounding; a discounted retail sample may help but is not a required repeat client request.",
+          "Confirm actual legal registrations and document series, sender/mailbox access, sample applicability, receipt mapping and source sub-paise quantization before affected live activation; no guessing; group genuine unresolved decision questions once if evidence is insufficient.",
+          "Outbound recipient/transport only if enabled; secure inbound credentials at integration. Do not request credentials in chat or Git."
+        ],
+        "workflow": "At every module entry, read latest client evidence and existing module/task QA mapping, reopen exact protected reference for relevant visual/field mapping, inspect and reuse. If historical question marked pending but new answer exists, reconcile stale status before asking. If source unavailable, search existing Project/Library/authorized records before requesting reupload. Record new information in same canonical record and affected original QA progress; don't add alternate backlog or alter approved task definition without renewed approval."
+      }
     }
   },
   "hld_review": {
@@ -1378,14 +1451,16 @@
           }
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-001-QA02",
             "US-001-QA06"
           ],
           "next": "Registration examples inform field verification only; no real registration activation or changed source.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -1614,7 +1689,8 @@
           "reference_lines": 180
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-002-QA02",
             "US-002-QA07",
@@ -1622,7 +1698,8 @@
           ],
           "next": "Verify shared tax configuration and basis with D04 lawful policy.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -1687,6 +1764,18 @@
             "US-003"
           ],
           "execution": "NOT_STARTED"
+        },
+        "client_configuration_response_20261127": {
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
+          "qa": [
+            "US-001-QA01",
+            "US-003-QA05"
+          ],
+          "next": "Use approved customer/bill-to/ship-to fields only, do not seed customer PII or widen history access; link sample customer identity display via sales owner.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -1782,6 +1871,19 @@
           "blob": "aa34c4d54daa14315de59bb81da07159f1cd8585",
           "states": 32,
           "panels": 192
+        },
+        "client_configuration_response_20261127": {
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
+          "qa": [
+            "US-001-QA01",
+            "US-001-QA02",
+            "US-003-QA01"
+          ],
+          "next": "Supplier invoice and lender DO model/serial/IMEI evidence inform authorized physical-unit lookup; maintain one stock unit and no stock from DO alone.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -1871,7 +1973,8 @@
           "panels": 162
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-002-QA02",
             "US-002-QA06",
@@ -1880,7 +1983,8 @@
           ],
           "next": "Supplier invoice reference, serial and inclusive total in paise; do not round supplier invoice to rupee.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -2055,7 +2159,8 @@
           "panels": 114
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-002-QA06",
             "US-002-QA08",
@@ -2063,7 +2168,8 @@
           ],
           "next": "Reconcile discount ordering/allocations/minimum without new engine.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -2141,6 +2247,19 @@
           "blob": "6a315f8cc6189d1e220d091753fb6b162d278b84",
           "states": 20,
           "panels": 120
+        },
+        "client_configuration_response_20261127": {
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
+          "qa": [
+            "US-001-QA11",
+            "US-002-QA05",
+            "US-002-QA07"
+          ],
+          "next": "Keep actual recorded wallet credit/debit distinct from down-payment due and external disbursement; paise-ledger remains authoritative; no new wallet financing workflow.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -2316,7 +2435,8 @@
           "panels": 222
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-002-QA01",
             "US-002-QA05",
@@ -2329,7 +2449,8 @@
           ],
           "next": "Review exact invoice/receipt layouts, inclusive prices, discount/tax and final round-off, actual allocation/amount in words; ordinary POS independent of BE-14.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -2415,7 +2536,8 @@
           }
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-001-QA01",
             "US-001-QA02",
@@ -2429,9 +2551,10 @@
             "US-003-QA05",
             "US-003-QA10"
           ],
-          "next": "Resolve remaining inbound/financial facts; optional email OFF independent of recipient. Review and approve exact DLD/UIUX/Planning.",
+          "next": "Source evidence partially received; resolve remaining facts, redact/approve sample-specific fields and references, review/reapprove draft design and full QA before development.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         },
         "finance_email_amendment": {
           "decision": "OPTIONAL_PER_LENDER_DEFAULT_OFF",
@@ -2551,7 +2674,8 @@
           "panels": 60
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-001-QA01",
             "US-001-QA06",
@@ -2559,7 +2683,8 @@
           ],
           "next": "Revalidate existing pricing facade and estimate-to-sale re-quote; no stock/payment effect.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -2647,14 +2772,16 @@
           "panels": 72
         },
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-002-QA10",
             "US-003-QA05"
           ],
           "next": "Revalidate return calculations against stored original invoice/rounding, no recomputation against new rate.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -2739,6 +2866,19 @@
           "blob": "ac1d6aa707df1a218a8b1a8b1aca2a006fdebbb7",
           "states": 12,
           "panels": 72
+        },
+        "client_configuration_response_20261127": {
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
+          "qa": [
+            "US-001-QA01",
+            "US-002-QA07",
+            "US-002-QA12"
+          ],
+          "next": "Use original supplier invoice taxable/tax/discount components and paise totals for eligible returns; do not apply retail rounding or invent supplier credit.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -2989,6 +3129,18 @@
           "blob": "39d20defaf65e74158b8a6913c57cf141a3881f9",
           "states": 12,
           "panels": 72
+        },
+        "client_configuration_response_20261127": {
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
+          "qa": [
+            "US-002-QA01",
+            "US-002-QA05"
+          ],
+          "next": "Manual balanced journal only; no automatic GL from finance DO or receipt sample, no inferred lender settlement; actual amounts must reconcile.",
+          "qa_execution": "NOT_RUN",
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       },
       {
@@ -3100,7 +3252,8 @@
         },
         "finance_receiving_gate": "BE-14 verified owner/fields/rules and actual reference re-review before finance report data-state approval, source and runtime QA. Q28 not accepted sample-specific reference. Optional email OFF = NOT_REQUIRED distinct from unavailable inbound finance, failure/unknown and true empty. Re-review receiving reference/contract before affected report source.",
         "client_configuration_response_20261127": {
-          "source": "prd_review.client_configuration_response_20261127",
+          "source": "initiative.json:prd_review.client_configuration_response_20261127",
+          "policy": "prd_review.client_evidence_reuse_policy_20261127",
           "qa": [
             "US-002-QA11",
             "US-002-QA12",
@@ -3110,7 +3263,8 @@
           ],
           "next": "Reconcile receipt/tax/finance totals from actual owner fields; BE14 receiving gate remains.",
           "qa_execution": "NOT_RUN",
-          "approval_and_dependency_status": "UNCHANGED"
+          "approval_and_dependency_status": "UNCHANGED",
+          "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         }
       }
     ],
@@ -3424,6 +3578,29 @@
       "resolver": "NOT_RUN",
       "runtime": "NOT_RUN",
       "independent": "NOT_PERFORMED"
+    },
+    "client_evidence_reuse_checkpoint": {
+      "reviewed_base": "317170a607e95cbb14addb2c483b8550b46f974d",
+      "scope": [
+        "BE-02",
+        "BE-05",
+        "BE-08",
+        "BE-10",
+        "BE-13",
+        "BE-14",
+        "BE-15",
+        "BE-16",
+        "BE-21",
+        "BE-06",
+        "BE-07",
+        "BE-11",
+        "BE-17",
+        "BE-20"
+      ],
+      "original_qa_total": 684,
+      "approval_status": "UNCHANGED",
+      "execution": "NOT_RUN",
+      "next": "Link applicable original task execution sections to existing evidence; preserve approved definition bytes. HDBFS only outstanding document request; remaining validations assigned to actual owners."
     }
   }
 }
