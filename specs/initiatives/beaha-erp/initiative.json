@@ -190,7 +190,7 @@
     "module": "BE-02",
     "story": "US-001",
     "status": "IN_PROGRESS_STACKED_PREPARATION",
-    "note": "Implement pure location input and legal registration validation; actual isolated checks. Do not wire dependent APIs or migrations."
+    "note": "After BE-01 acceptance and verified main alignment: implement reviewed location-owned schema, guarded CRUD/registration and audit/idempotency; then responsive UI and original QA. Actual registration facts gate activation; no tax/legal verification claimed."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1086,12 +1086,33 @@
         },
         "current_story_candidate": {
           "story": "US-001",
-          "stage": "INDEPENDENT_SOURCE_PREPARATION",
+          "stage": "INDEPENDENT_VALIDATION_REVIEWED",
           "reviewed_base": "5dd3e2c236cdb94d40f8004535e0b5e953ef1214",
           "qa_ids": "US-001-QA01–08",
           "risk": "CRITICAL eventual location scope/data; pure validation only now",
-          "approval_check": "Current authenticated DLD/module/tasks/UIUX matched approved reference revision via blob comparison pending; resolver and SHA256 recomputation NOT_RUN.",
-          "next": "Implement pure location input and legal registration validation; actual isolated checks. Do not wire dependent APIs or migrations."
+          "approval_check": "Exact DLD/module/UIUX/reference Git blobs and immutable task definition bytes matched approval evidence commit ae031316a6e09915a019f8215b2c148735e103f5; approval SHA256 resolver recomputation NOT_RUN; current approval records retain exact hashes.",
+          "next": "After BE-01 acceptance and verified main alignment: implement reviewed location-owned schema, guarded CRUD/registration and audit/idempotency; then responsive UI and original QA. Actual registration facts gate activation; no tax/legal verification claimed.",
+          "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+          "paths": [
+            "apps/api/src/modules/locations/location-input.ts",
+            "apps/api/test/location-input.test.mjs"
+          ],
+          "unit": {
+            "result": "7/7 PASS, actual Node22.16.0 --experimental-strip-types --test; review fixed field-specific registered-address error and reran 7/7",
+            "source_blob": "7888ac963848ea6d340d9287973191969c9e2266",
+            "test_blob": "9b5143b2708b1eb3a701908614f82159cee28cc1",
+            "command": "node --experimental-strip-types --test apps/api/test/location-input.test.mjs"
+          },
+          "qa_trace": {
+            "QA01": "Pure branch/warehouse shape and independent type validated; CRUD/DB/Web NOT_RUN",
+            "QA02": "Invalid field and registration shape tests; DB unique and D04 actual legal config pending",
+            "QA03": "Unknown authority fields rejected; server RBAC/scope integration BLOCKED",
+            "QA04": "Version and operation-key syntax validated; same-key transaction and UI NOT_RUN",
+            "QA05": "Trimmed name validated; DB normalization/unique constraints NOT_RUN",
+            "QA06": "Null GSTIN preserved; structural format only, no activation or legal confirmation",
+            "QA07": "Shared registration scope authorization depends on delivered identity/scope; BLOCKED",
+            "QA08": "No imported predecessor source and no route/migration registration; actual prefix boot and architecture gate NOT_RUN"
+          }
         }
       },
       {

@@ -58,7 +58,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Stacked preparation only on owner-authorized successor; actual BE-01 acceptance/integration gate BLOCKED. Pure independent input validation and isolated tests only; no routes or migration wiring. |
+| US-001 | IN_PROGRESS | Dependency gate BLOCKED; independently reviewed location/registration shape validation implemented, 7/7 actual Node22 unit tests PASS (field-specific error fixed and regression rerun). No registered API, DB, scope or UI. Exact approved definitions/references unchanged; all original acceptance NOT_RUN. Align accepted BE-01 main before dependent implementation. |
 | US-002 | BLOCKED | US-001 delivered predecessor and BE-01 account ownership required. |
 | US-003 | BLOCKED | US-002 delivered predecessor required. |
 All 28 QA NOT_RUN; no application code or testing. No prerequisite fabricated.
