@@ -1,0 +1,30 @@
+{
+  "name": "beaha-erp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "build:backend": "npm run build --workspace @beaha/api",
+    "test:backend:unit": "npm run test:unit --workspace @beaha/api",
+    "test:backend:pg": "npm run test:pg --workspace @beaha/api",
+    "db:migrate": "npm run db:migrate --workspace @beaha/api",
+    "db:bootstrap": "npm run db:bootstrap --workspace @beaha/api",
+    "start:backend": "npm run start --workspace @beaha/api",
+    "build:web": "npm run build --workspace @beaha/web",
+    "dev:web": "npm run dev --workspace @beaha/web",
+    "contracts:generate": "node scripts/generate-contracts.mjs",
+    "contracts:check": "node scripts/generate-contracts.mjs --check",
+    "build": "npm run contracts:check && npm run build:backend && npm run build:web",
+    "test:backend:pg:auth": "npm run test:pg:auth --workspace @beaha/api",
+    "dev:qa:api": "npm run dev:qa --workspace @beaha/api",
+    "dev:qa:web": "npm run dev:qa --workspace @beaha/web"
+  }
+}

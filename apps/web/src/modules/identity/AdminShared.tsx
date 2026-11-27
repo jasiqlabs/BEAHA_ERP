@@ -1,0 +1,60 @@
+import {useEffect,useRef,useState} from 'react';
+import type {ReactNode} from 'react';
+import {RequestFault} from '../../shared/api.ts';
+import {identityApi} from './admin-api.ts';
+import './admin.css';
+
+export type Notice={message:string;field?:string;code?:string;status?:number};
+export function notice(e:unknown):Notice{
+ if(e instanceof RequestFault)return {message:e.details.message,field:e.details.field,code:e.details.code,status:e.status};
+ return {message:'We could not confirm this action. Check your connection and try again.',status:0};
+}
+export function Alert({value}:{value:Notice|null}){return value?<div className="admin-alert" role="alert">{value.message}</div>:null;}
+export function Busy(){return <div className="workspace-card" role="status">Loading… Please wait.</div>;}
+export function Footer({children}:{children:ReactNode}){return <footer className="workspace-footer admin-footer">{children}</footer>;}
+export function Title({title,subtitle,back}:{title:string;subtitle?:string;back?:()=>void}){return <><div className="admin-title-row"><h1>{title}</h1>{back&&<button className="text-button" onClick={back}>Back</button>}</div>{subtitle&&<p className="workspace-subtitle">{subtitle}</p>}</>;}
+export function Pager({previous,next,onPrevious,onNext,busy,count}:{previous:boolean;next:boolean;onPrevious:()=>void;onNext:()=>void;busy:boolean;count:number}){return <div className="admin-pager"><span>{count} current results</span><div><button className="text-button" disabled={!previous||busy} onClick={onPrevious}>Previous</button><button className="text-button" disabled={!next||busy} onClick={onNext}>Next</button></div></div>;}
+export function Field({label,id,error,children}:{label:string;id:string;error?:Notice|null;children:ReactNode}){return <div className="admin-field"><label htmlFor={id}>{label}</label>{children}{error?.field===id&&<p role="alert" className="field-error">{error.message}</p>}</div>;}
+export function ReadField({label,value}:{label:string;value:string}){return <div className="admin-field"><span className="field-label">{label}</span><div className="readonly-value">{value}</div></div>;}
+export function History({load,onUnauthorized}:{onUnauthorized?:()=>void;load:(cursor:string|null)=>Promise<{items:{at:string;actorDisplay:string;actionLabel:string;summary:string}[];nextCursor:string|null}>}){
+ const [rows,setRows]=useState<{at:string;actorDisplay:string;actionLabel:string;summary:string}[]>([]),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
+ const seq=useRef(0);
+ async function fetchPage(cursor:string|null,append=false){const id=++seq.current;setPending(true);setError(null);try{const p=await load(cursor);if(id!==seq.current)return;setRows(old=>append?[...old,...p.items]:p.items);setNext(p.nextCursor);}catch(e){if(id===seq.current){const n=notice(e);setError(n);if(n.status===401||n.status===403||n.status===404){setRows([]);setNext(null);if(n.status===401)onUnauthorized?.();}}}finally{if(id===seq.current)setPending(false);}}
+ useEffect(()=>{void fetchPage(null);return()=>{seq.current++;};},[load]);
+ return <section className="workspace-card admin-history"><h2>History</h2><Alert value={error}/>{pending&&!rows.length?<p role="status">Loading history…</p>:!rows.length&&!error?<p>No history available.</p>:rows.map((row,i)=><article key={i}><strong>{row.actionLabel}</strong><p>{row.actorDisplay} · <time dateTime={row.at}>{new Date(row.at).toLocaleString('en-IN')}</time></p><p>{row.summary}</p></article>)}{error&&<button className="text-button" onClick={()=>void fetchPage(null)}>Refresh history</button>}{next&&<button className="text-button" disabled={pending} onClick={()=>void fetchPage(next,true)}>Load more</button>}</section>;
+}
+export type LogicalResult={resultRef:string};
+type Pending={actor:string;action:string;payload:object&{requestKey:string}};
+const pendingOperations=new Map<string,Pending>();
+export function clearLogicalOperations(){pendingOperations.clear();}
+export function retainLogicalOperations(actor:string,actions:string[]){
+ for(const [key,p] of pendingOperations){
+  const payload=p.payload as Record<string,unknown>;
+  if(p.actor!==actor||!actions.includes(p.action)||(p.action==='identity.roles.edit'&&'actionKeys' in payload&&!actions.includes('identity.roles.manage_grants'))||(p.action==='identity.users.edit'&&'roleId' in payload&&!actions.includes('identity.users.assign_role')))pendingOperations.delete(key);
+ }
+}
+export function useLogicalMutation<T extends object>(action:string,execute:(payload:T&{requestKey:string})=>Promise<LogicalResult>,onConfirmed:(ref:string)=>void,onUnauthorized:()=>void,actor:string,scope:string){
+ const key=actor+'|'+action+'|'+scope;
+ const restored=pendingOperations.get(key)?.payload as (T&{requestKey:string})|undefined;
+ const [state,setState]=useState<'idle'|'pending'|'unknown'|'checking'>(()=>restored?'unknown':'idle'),[error,setError]=useState<Notice|null>(null);
+ const saved=useRef<(T&{requestKey:string})|null>(restored??null),busy=useRef(false),mounted=useRef(true);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ async function send(payload:T&{requestKey:string}){
+  if(busy.current||pendingOperations.get(key)?.payload!==payload)return;busy.current=true;setState('pending');setError(null);
+  try{const result=await execute(payload);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(result.resultRef);}
+  catch(e){if(!mounted.current)return;const n=notice(e);setError(n);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.status===0||(n.status??500)>=500){setState('unknown');}else{pendingOperations.delete(key);saved.current=null;setState('idle');}}
+  finally{busy.current=false;}
+ }
+ function submit(payload:T){if(busy.current||saved.current||pendingOperations.has(key))return;if(pendingOperations.size>=32){setError({message:'Resolve an earlier unconfirmed change before starting another.'});return;}try{const next={...payload,requestKey:crypto.randomUUID()};pendingOperations.set(key,{actor,action,payload:next});saved.current=next;void send(next);}catch{setError({message:'A secure request could not be created. Use the approved secure application connection.'});}}
+ async function check(){
+  if(busy.current||!saved.current||pendingOperations.get(key)?.payload!==saved.current)return;busy.current=true;setState('checking');setError(null);
+  try{const r=await identityApi.operation(saved.current.requestKey,action);if(!mounted.current)return;pendingOperations.delete(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
+  catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){pendingOperations.delete(key);saved.current=null;setState('idle');onUnauthorized();}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
+  finally{busy.current=false;}
+ }
+ return {state,error,submit,check,retry:()=>{if(saved.current)void send(saved.current);},clearError:()=>setError(null),locked:state!=='idle'};
+}
+export function UnknownActions({mutation}:{mutation:{state:string;check:()=>void;retry:()=>void}}){
+ if(mutation.state!=='unknown'&&mutation.state!=='checking')return null;
+ return <section className="workspace-card admin-unknown"><h2>Change not confirmed</h2><p>Check its status before trying again. Retrying uses the same request, not a new change.</p><div className="admin-actions"><button className="primary-button" disabled={mutation.state==='checking'} onClick={mutation.check}>Check status</button><button className="secondary-button" disabled={mutation.state==='checking'} onClick={mutation.retry}>Retry same request</button></div></section>;
+}

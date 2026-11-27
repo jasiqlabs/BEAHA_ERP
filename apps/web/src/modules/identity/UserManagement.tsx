@@ -1,0 +1,140 @@
+import {useCallback,useEffect,useRef,useState} from 'react';
+import type {FormEvent} from 'react';
+import type {AuthMe,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
+import {identityApi,permissions as P} from './admin-api.ts';
+import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation} from './AdminShared.tsx';
+import type {Notice} from './AdminShared.tsx';
+
+const base='/administration/users';
+type Props={me:AuthMe;path:string;onNavigate:(p:string)=>void;onUnauthorized:()=>void};
+function may(me:AuthMe,...keys:string[]){return keys.every(k=>me.deliveredActions.includes(k));}
+type Filters={search:string;roleId:string;active:string};
+const emptyFilters:Filters={search:'',roleId:'',active:''};
+function Directory({me,onNavigate,onUnauthorized}:Props){
+ const [filters,setFilters]=useState(emptyFilters),[applied,setApplied]=useState(emptyFilters),[showFilters,setShowFilters]=useState(false);
+ const [items,setItems]=useState<UserSummary[]>([]),[roleOptions,setRoleOptions]=useState<RoleOption[]>([]),[next,setNext]=useState<string|null>(null),[stack,setStack]=useState<(string|null)[]>([null]);
+ const [pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null),[loaded,setLoaded]=useState(false);
+ const sequence=useRef(0),canCreate=may(me,P.userCreate,P.userAssign);
+ const load=useCallback(async(f:Filters,cursor:string|null)=>{
+  const id=++sequence.current;setPending(true);setError(null);setLoaded(false);setItems([]);setNext(null);
+  try{const page=await identityApi.users({...f,cursor,limit:25});if(id!==sequence.current)return;setItems(page.items);setNext(page.nextCursor);setLoaded(true);setRoleOptions(old=>{const all=new Map(old.map(x=>[x.id,x]));for(const item of page.items)all.set(item.role.id,item.role);return [...all.values()];});}
+  catch(e){if(id!==sequence.current)return;const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}finally{if(id===sequence.current)setPending(false);}
+ },[onUnauthorized]);
+ useEffect(()=>{void load(applied,stack[stack.length-1]);return()=>{sequence.current++;};},[applied,stack,load]);
+ function apply(e?:FormEvent){e?.preventDefault();setApplied({...filters});setStack([null]);setShowFilters(false);}
+ function clear(){setFilters(emptyFilters);setApplied({...emptyFilters});setStack([null]);}
+ return <><main className="workspace-content"><Title title="Users" subtitle={canCreate?'Manage authorized accounts':'Read-only directory'}/>
+ <form className="admin-search" onSubmit={apply}><input className="admin-input" aria-label="Search name or mobile" placeholder="Search name / mobile" value={filters.search} maxLength={120} onChange={e=>setFilters(f=>({...f,search:e.target.value}))}/><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" aria-expanded={showFilters} onClick={()=>setShowFilters(v=>!v)}>Filters</button></form>
+ {showFilters&&<form className="workspace-card admin-filters" onSubmit={apply}><Field label="Role" id="filter-role"><select className="admin-select" id="filter-role" value={filters.roleId} onChange={e=>setFilters(f=>({...f,roleId:e.target.value}))}><option value="">All visible roles</option>{roleOptions.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></Field><Field label="Status" id="filter-status"><select className="admin-select" id="filter-status" value={filters.active} onChange={e=>setFilters(f=>({...f,active:e.target.value}))}><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select></Field><div className="admin-actions"><button className="primary-button">Apply filters</button><button className="secondary-button" type="button" onClick={clear}>Clear filters</button></div></form>}
+ {Object.values(applied).some(Boolean)&&<button className="text-button" onClick={clear}>Clear search and filters</button>}
+ {pending?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>void load(applied,stack.at(-1)??null)}>Refresh list</button></>:loaded&&items.length===0?<section className="workspace-card admin-empty"><h2>{Object.values(applied).some(Boolean)?'No matching users':'No users available'}</h2><p>{Object.values(applied).some(Boolean)?'Try a different search or clear filters.':'Authorized accounts will appear here.'}</p></section>:<section className="workspace-card admin-list" aria-label="User directory">{items.map(u=><article className="admin-row" key={u.id}><div><strong>{u.name}</strong><p>{u.mobileDisplay} · {u.role.name} · {u.active?'Active':'Inactive'}{u.protected?' · Protected':''}</p></div><button className="text-button" onClick={()=>onNavigate(base+'/'+u.id)}>Open <span className="sr-only">{u.name}</span></button></article>)}</section>}
+ {loaded&&<Pager count={items.length} previous={stack.length>1} next={!!next} busy={pending} onPrevious={()=>setStack(s=>s.slice(0,-1))} onNext={()=>next&&setStack(s=>[...s,next])}/>}
+ </main>{canCreate&&<Footer><button className="primary-button" onClick={()=>onNavigate(base+'/new')}>Create user</button></Footer>}</>;
+}
+function useUser(id:string|undefined,onUnauthorized:()=>void){
+ const [user,setUser]=useState<UserDetail|null>(null),[pending,setPending]=useState(!!id),[error,setError]=useState<Notice|null>(null);
+ const seq=useRef(0);
+ const load=useCallback(async()=>{
+  if(!id)return;const n=++seq.current;setPending(true);setError(null);
+  try{const v=await identityApi.user(id);if(n===seq.current)setUser(v);return v;}catch(e){if(n===seq.current){const x=notice(e);setError(x);setUser(null);if(x.status===401)onUnauthorized();}}finally{if(n===seq.current)setPending(false);}
+ },[id,onUnauthorized]);
+ useEffect(()=>{setUser(null);void load();return()=>{seq.current++;};},[load]);
+ return {user,pending,error,load};
+}
+function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
+ const {user,pending,error,load}=useUser(id,onUnauthorized);
+ const history=useCallback((cursor:string|null)=>identityApi.userHistory(id,cursor),[id]);
+ if(pending)return <main className="workspace-content"><Busy/></main>;
+ if(!user)return <main className="workspace-content"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={error}/><button className="secondary-button" onClick={()=>void load()}>Refresh</button></main>;
+ const editable=user.allowedActions.includes(P.userEdit)&&may(me,P.userEdit),status=user.allowedActions.includes(P.userStatus)&&may(me,P.userStatus)&&!user.protected,mobile=editable&&(me.user.id!==user.id||user.protected);
+ return <><main className="workspace-content"><Title title="User details" subtitle={user.name+' · '+(user.protected?'Protected':user.active?'Active':'Inactive')} back={()=>onNavigate(base)}/>
+ <section className="workspace-card admin-form"><ReadField label="Name" value={user.name}/><ReadField label="Mobile number" value={user.mobileDisplay}/><ReadField label="Role" value={user.role.name}/><ReadField label="Status" value={user.active?'Active':'Inactive'}/>{!user.roleActive&&<p className="workspace-note">The assigned role is inactive. Sign-in is unavailable.</p>}</section>
+ {user.protected&&<p className="workspace-note">Protected administrator cannot be deactivated or reassigned.</p>}
+ {user.allowedActions.includes(P.userHistory)&&<History load={history} onUnauthorized={onUnauthorized}/>}
+ </main>{(editable||status)&&<Footer>{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
+}
+function RolePicker({value,onChange,disabled,initial}:{value:string;onChange:(v:string)=>void;disabled:boolean;initial?:RoleOption}){
+ const [items,setItems]=useState<RoleOption[]>([]),[search,setSearch]=useState(''),[applied,setApplied]=useState(''),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
+ const seq=useRef(0);
+ const load=useCallback(async(cursor:string|null,append=false)=>{
+  const token=++seq.current;setPending(true);setError(null);
+  try{const page=await identityApi.options({search:applied,cursor,limit:25});if(token!==seq.current)return;setItems(prev=>append?[...prev,...page.items]:page.items);setNext(page.nextCursor);}catch(e){if(token===seq.current)setError(notice(e));}finally{if(token===seq.current)setPending(false);}
+ },[applied]);
+ useEffect(()=>{void load(null);return()=>{seq.current++;};},[load]);
+ const [selected,setSelected]=useState<RoleOption|undefined>(initial);
+ const retained=selected?.id===value?selected:initial?.id===value?initial:undefined;
+ const options=retained&&!items.some(x=>x.id===retained.id)?[retained,...items]:items;
+ return <div className="admin-field"><label htmlFor="roleId">Role</label><div className="admin-search"><input className="admin-input" aria-label="Search eligible roles" placeholder="Search eligible roles" value={search} disabled={disabled} onChange={e=>setSearch(e.target.value)} maxLength={120}/><button className="secondary-button" type="button" disabled={disabled||pending} onClick={()=>{if(applied===search)void load(null);else setApplied(search);}}>Find</button></div>
+ <select className="admin-select" id="roleId" value={value} disabled={disabled||pending||!!error} onChange={e=>{setSelected(options.find(x=>x.id===e.target.value));onChange(e.target.value);}}><option value="">Select active eligible role</option>{options.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
+ {pending&&<p role="status">Loading eligible roles…</p>}<Alert value={error}/>{next&&<button className="text-button" type="button" disabled={disabled||pending} onClick={()=>void load(next,true)}>More eligible roles</button>}
+ {!pending&&!error&&!items.length&&<p>No eligible roles match your search.</p>}</div>;
+}
+type FormPayload=Omit<UserCreate,'requestKey'>|Omit<UserEdit,'requestKey'>;
+function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
+ const editing=!!id,{user,pending,error,load}=useUser(id,onUnauthorized);
+ const [name,setName]=useState(''),[mobile,setMobile]=useState(''),[roleId,setRoleId]=useState(''),[active,setActive]=useState(true),[baseUser,setBaseUser]=useState<UserDetail|null>(null);
+ const [localError,setLocalError]=useState<Notice|null>(null),[review,setReview]=useState(false);
+ const canAssign=may(me,P.userAssign)&&(!editing||!!baseUser?.allowedActions.includes(P.userAssign));
+ useEffect(()=>{if(user&&!baseUser){setBaseUser(user);setName(user.name);setMobile(user.mobileDisplay);setRoleId(user.role.id);setActive(user.active);}},[user,baseUser]);
+ const permitted=editing?!!baseUser?.allowedActions.includes(P.userEdit)&&may(me,P.userEdit):may(me,P.userCreate,P.userAssign);
+ const mutation=useLogicalMutation<FormPayload>(editing?P.userEdit:P.userCreate,async payload=>{
+  const saved=editing?await identityApi.editUser(id!,payload as UserEdit,me.csrfToken):await identityApi.createUser(payload as UserCreate,me.csrfToken);
+  return {resultRef:saved.id};
+ },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,editing?base+'/'+id+'/edit':base+'/new');
+ function submit(e:FormEvent){
+  e.preventDefault();if(!permitted||mutation.locked)return;setLocalError(null);mutation.clearError();
+  if(!name.trim()){setLocalError({field:'name',message:'Enter a name.'});document.getElementById('name')?.focus();return;}
+  if(!editing){const compact=mobile.replace(/[ ()-]/g,'').replace(/^\+91/,'');if(!/^[6-9][0-9]{9}$/.test(compact)){setLocalError({field:'mobile',message:'Enter a valid 10-digit mobile number.'});document.getElementById('mobile')?.focus();return;}
+   if(!roleId){setLocalError({field:'roleId',message:'Select an eligible active role.'});return;}
+   mutation.submit({name:name.trim(),mobile:'+91'+compact,roleId,active});
+  }else if(baseUser){
+   const changed:Omit<UserEdit,'requestKey'>={expectedVersion:baseUser.version};if(name.trim()!==baseUser.name)changed.name=name.trim();if(canAssign&&roleId!==baseUser.role.id)changed.roleId=roleId;
+   if(!changed.name&&!changed.roleId){setLocalError({message:'No changes to save.'});return;}mutation.submit(changed);
+  }
+ }
+ async function refreshRecord(){const v=await load();if(v){setBaseUser(v);setReview(true);mutation.clearError();}else setBaseUser(null);}
+ if(editing&&pending&&!baseUser)return <main className="workspace-content"><Busy/></main>;
+ if((editing&&!baseUser)||!permitted)return <main className="workspace-content"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={error??{message:'You do not have permission to perform this action.'}}/></main>;
+ const msg=localError??mutation.error;
+ return <><main className="workspace-content"><Title title={editing?'Edit user':'Create user'} subtitle={editing?'Update permitted fields.':'Create an ordinary account.'} back={()=>onNavigate(editing?base+'/'+id:base)}/>
+ <form id="user-form" className="workspace-card admin-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked}>
+ <Field label="Name" id="name" error={msg}><input className="admin-input" id="name" value={name} maxLength={120} aria-invalid={msg?.field==='name'} onChange={e=>setName(e.target.value)}/></Field>
+ {editing?<ReadField label="Mobile number" value={baseUser!.mobileDisplay}/>:<Field label="Mobile number" id="mobile" error={msg}><input className="admin-input" id="mobile" type="tel" autoComplete="off" placeholder="+91 Enter mobile number" maxLength={40} aria-invalid={msg?.field==='mobile'} value={mobile} onChange={e=>setMobile(e.target.value)}/></Field>}
+ {!editing||canAssign?<RolePicker value={roleId} onChange={setRoleId} disabled={mutation.locked} initial={baseUser?.role}/>:<ReadField label="Role" value={baseUser!.role.name}/>}
+ {msg?.field==='roleId'&&<p role="alert" className="field-error">{msg.message}</p>}
+ {!editing&&<label className="admin-check"><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/>Active account</label>}
+ </fieldset></form>
+ {editing&&<p className="workspace-note">Change mobile separately after identity verification.</p>}{!editing&&<p className="workspace-note">Only authorized roles can be assigned.</p>}
+ {msg&&!['name','mobile','roleId'].includes(msg.field??'')&&<Alert value={msg}/>}
+ {mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" disabled={pending} onClick={()=>void refreshRecord()}>Refresh and review latest details</button>}
+ {review&&baseUser&&<section className="workspace-card"><h2>Latest saved details</h2><p>{baseUser.name} · {baseUser.role.name}</p><p>Your draft has been retained. Review it before saving.</p></section>}
+ <UnknownActions mutation={mutation}/>
+ </main><Footer><button className="primary-button" type="submit" form="user-form" disabled={mutation.locked}>{mutation.state==='pending'?'Saving…':editing?'Save changes':'Save user'}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(editing?base+'/'+id:base)}>Cancel</button></Footer></>;
+}
+function Lifecycle({me,id,onNavigate,onUnauthorized,mobileChange}:Props&{id:string;mobileChange:boolean}){
+ const {user,pending,error,load}=useUser(id,onUnauthorized);
+ const [mobile,setMobile]=useState(''),[confirmed,setConfirmed]=useState(false),[localError,setLocalError]=useState<Notice|null>(null);
+ const mutation=useLogicalMutation<Omit<UserEdit,'requestKey'>|Omit<UserStatus,'requestKey'>>(mobileChange?P.userEdit:P.userStatus,async payload=>{
+  const saved=mobileChange?await identityApi.editUser(id,payload as UserEdit,me.csrfToken):await identityApi.userStatus(id,payload as UserStatus,me.csrfToken);return {resultRef:saved.id};
+ },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,base+'/'+id+(mobileChange?'/mobile':'/status'));
+ if(pending)return <main className="workspace-content"><Busy/></main>;
+ const allowed=user&&(mobileChange?may(me,P.userEdit)&&user.allowedActions.includes(P.userEdit)&&(me.user.id!==id||user.protected):may(me,P.userStatus)&&user.allowedActions.includes(P.userStatus)&&!user.protected);
+ if(!user||!allowed)return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(base+'/'+id)}/><Alert value={error??{message:'You do not have permission to perform this action.'}}/></main>;
+ const title=mobileChange?'Change mobile number':user.active?'Deactivate user':'Activate user';
+ function submit(e:FormEvent){e.preventDefault();if(!user||!confirmed||mutation.locked)return;setLocalError(null);
+  if(mobileChange){const compact=mobile.replace(/[ ()-]/g,'').replace(/^\+91/,'');if(!/^[6-9][0-9]{9}$/.test(compact)){setLocalError({field:'mobile',message:'Enter a valid 10-digit mobile number.'});return;}mutation.submit({mobile:'+91'+compact,identityChecked:true,expectedVersion:user.version});}
+  else mutation.submit({active:!user.active,expectedVersion:user.version});
+ }
+ return <><main className="workspace-content"><Title title={title} subtitle={user.name} back={()=>onNavigate(base+'/'+id)}/><form id="lifecycle-form" className="workspace-card admin-form" onSubmit={submit}><fieldset disabled={mutation.locked}><ReadField label="Current mobile number" value={user.mobileDisplay}/><ReadField label="Account status" value={user.active?'Active':'Inactive'}/>{mobileChange?<Field id="mobile" label="New mobile number" error={localError??mutation.error}><input className="admin-input" id="mobile" type="tel" value={mobile} maxLength={40} onChange={e=>{setMobile(e.target.value);setConfirmed(false);}}/></Field>:null}<p>{mobileChange?'Changing the registered mobile number revokes existing sessions. Verify the user’s identity before continuing.':user.active?'Deactivation prevents sign-in and revokes existing sessions.':'Activation permits a new sign-in only if the assigned role is active. Old sessions remain revoked.'}</p><label className="admin-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>{mobileChange?'I have verified the user’s identity.':'I confirm this account status change.'}</label></fieldset></form><Alert value={localError??mutation.error}/>{mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" onClick={()=>{setConfirmed(false);void load();mutation.clearError();}}>Refresh latest details</button>}<UnknownActions mutation={mutation}/></main><Footer><button className="primary-button" type="submit" form="lifecycle-form" disabled={!confirmed||mutation.locked}>{mutation.state==='pending'?'Saving…':title}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(base+'/'+id)}>Cancel</button></Footer></>;
+}
+export function UserManagement(props:Props){
+ if(!may(props.me,P.userView))return <main className="workspace-content"><Title title="Users"/><Alert value={{message:'You do not have permission to view users.'}}/></main>;
+ if(props.path===base)return <Directory {...props}/>;
+ if(props.path===base+'/new')return <UserEditor {...props}/>;
+ const rest=props.path.slice(base.length+1).split('/'),id=rest[0];
+ if(!/^[0-9a-f-]{36}$/i.test(id))return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate(base)}/></main>;
+ if(rest.length===2&&rest[1]==='edit')return <UserEditor {...props} id={id}/>;
+ if(rest.length===2&&(rest[1]==='mobile'||rest[1]==='status'))return <Lifecycle {...props} id={id} mobileChange={rest[1]==='mobile'}/>;
+ if(rest.length===1)return <UserDetails {...props} id={id}/>;
+ return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate(base)}/></main>;
+}

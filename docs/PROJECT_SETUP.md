@@ -49,3 +49,32 @@ This Project is BEAHA ERP, jasiqlabs/BEAHA_ERP. For engineering work read reposi
 
 ## Current scope update — 27 November 2026
 Initial bootstrap-only and subsequent design-only checkpoint history above is superseded for BEAHA by exact authorized Harness pin 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING. See current AGENTS.md and initiative.json. Final UIUX/Planning exact approvals and real earlier prerequisites still required; delegated review truthfully attributed; no source work started. Production release separately gated.
+
+
+# BE-01 development checkpoint — not a completed module handoff
+
+Current source is an incomplete nonproduction backend candidate. No public registration, password login, real OTP or future module routes exist. Node.js 24 and PostgreSQL 17 required. The candidate manifests select exact published Nest 11.2.12/Knex 3.3.0/pg 8.23.1 and TS 5.9.3 versions; actual compatibility, dependency security, lockfile and clean installation **not verified**. Registry DNS failed in this execution environment. Do not deploy.
+
+Package evidence consulted 2026-11-27: https://www.npmjs.com/package/@nestjs/core?activeTab=versions ; https://www.npmjs.com/package/@nestjs/common?activeTab=versions ; https://www.npmjs.com/package/@nestjs/platform-express?activeTab=versions ; https://www.npmjs.com/package/knex?activeTab=versions ; https://www.npmjs.com/package/pg?activeTab=versions ; https://docs.nestjs.com/faq/versions ; https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-9.html . Candidate legacy-compatible Nest major selected rather than unverified newer major.
+
+Use fresh isolated synthetic PostgreSQL only. Configure three distinct authorized database roles/connections: migration owner (DDL), initial protected-admin operator (limited provisioning writes), API (non-owner, no DDL, no TRUNCATE, no bootstrapped_at update; least privileges per DLD). Never include migration or operator URL in API environment. Use the reviewed candidate `database/privileges/001_identity_foundation.sql` after migration and separate authorized DBA role creation; grants and actual least-privilege tests are still NOT_RUN, not an approved live role-grant procedure. Stable role identifiers beaha_migrator, beaha_operator and beaha_app are technical defaults; credentials are external. Non-loopback connection requires sslmode=verify-full; loopback synthetic test may omit TLS. Use a trusted CA appropriate to the approved host.
+
+Before any clean install, resolve/inspect the actual lockfile on Node 24 and review advisories. Commands (candidate, not successful build evidence): `npm install --package-lock-only --ignore-scripts`, `npm ci`, `npm run build:backend`, `npm run test:backend:unit`. On a fresh disposable PostgreSQL 17 database named beaha_test_<identifier> with loopback address and explicit BEAHA_ALLOW_DISPOSABLE_DB_TEST=1, supply BEAHA_TEST_DATABASE_URL and run `npm run test:backend:pg`. This test does not drop the database and must never be pointed at a non-test instance. For normal isolated setup use BEAHA_MIGRATION_DATABASE_URL with `npm run db:migrate`; separately use BEAHA_OPERATOR_DATABASE_URL and a protected pipe with JSON fields name/mobile for `npm run db:bootstrap`; do not type real PII or secrets in shell history or logs. API uses BEAHA_DATABASE_URL, optional BEAHA_PORT/BEAHA_BIND_HOST (defaults local), `npm run start:backend`; check /api/v1/health/live and /api/v1/health/ready. Health readiness checks restricted role and initialized identity schema; actual runtime checks pending.
+
+Full BE-01 remains blocked until real US-001 predecessor tests and the subsequent six stories have been delivered and reviewed. See canonical initiative.json and identity/tasks.md, not a separate backlog.
+
+
+## Owner-directed module candidate assembly
+Use the current BE-01 branch until every story has complete reviewed source. Local developer performs actual installation, build, PostgreSQL/provider/runtime/visual verification and corrections before separately authorized merge. Root `npm run contracts:generate` and `npm run contracts:check` produce/check only delivered HTTP contracts; `npm run build` coordinates API and Web. Vite 8.4.0, React/React DOM 19.3.1 and React type packages 19.3.0 are candidate published versions, not installed or lock-verified. No authenticated route is present at the US-001 technical checkpoint. Never deploy this partial candidate.
+
+
+## Isolated Neon PostgreSQL QA — 27 November 2026
+Owner authorized connected Neon direct database tests. Dedicated free-plan project `beaha-erp-db-qa` (`fragrant-block-39656800`), branch `qa-synthetic` (`br-shy-union-bibxgwiy`), PostgreSQL 17.12, Singapore region, synthetic-only databases `beaha_test_identity` and `beaha_test_operator`. No existing product database or deployment changed. Exact committed migration SQL and initial grant SQL executed via connector; transaction-equivalent bootstrap and real constraints/permissions tested. NOLOGIN fixture roles with SET LOCAL ROLE, no app credential generated, no Knex migration receipt fabricated. Actual application build, Knex migration and CLI, API boot and integration/provider checks remain pending. For exact evidence and original QA trace see the initiative and BE-01 task tracker. This is test infrastructure only, not a production host selection.
+
+
+## BE-01 administration source checkpoint
+Configure distinct 32-byte hexadecimal `IDENTITY_CURSOR_HMAC_KEY` and `IDENTITY_OPERATION_HMAC_KEY` in protected server settings; do not store or print secrets. Opaque cursor authentication is bound to actor, current policy version and query. Operation digests are keyed and contain no plaintext payload; retain receipts with associated audit history. Apply 003 identity-user migration and reviewed grants on an isolated DB only; no live acceptance yet.
+
+
+## Current BE-01 local OTP QA re-review
+See [free local OTP testing](LOCAL_OTP_QA.md) for the latest test-only launch workflow. Supersedes earlier checkpoint-only local setup notes where applicable. Full Node24 installation/build, actual app/API/PG17 acceptance, all approved QA and provider delivery remain pending as recorded in the module handoff. Health readiness now requires all six BE-01 migration receipts and the full identity schema.

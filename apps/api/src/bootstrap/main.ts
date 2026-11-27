@@ -1,0 +1,54 @@
+import 'reflect-metadata';
+import { isIP } from 'node:net';
+import { Inject, Injectable, Module } from '@nestjs/common';
+import type { INestApplication, OnApplicationShutdown } from '@nestjs/common';
+import { NestFactory, HttpAdapterHost } from '@nestjs/core';
+import type { Knex } from 'knex';
+import { loadApiConfig, requireNode24, ConfigError } from '../platform/config.ts';
+import { createDatabase, DATABASE } from '../platform/database.ts';
+import { SafeHttpErrorFilter } from '../platform/errors.ts';
+import { HealthController } from './health.controller.ts';
+import { AuthController } from '../modules/identity/auth.controller.ts';
+import { IdentityAuthService } from '../modules/identity/auth-service.ts';
+import { IdentityAdminService } from '../modules/identity/identity-admin-service.ts';
+import { IdentityAdminController } from '../modules/identity/identity-admin.controller.ts';
+
+@Injectable()
+class DatabaseShutdown implements OnApplicationShutdown {
+  constructor(@Inject(DATABASE) private readonly db: Knex) {}
+  async onApplicationShutdown() { await this.db.destroy(); }
+}
+
+async function main() {
+  requireNode24(process.versions.node);
+  const config = loadApiConfig(process.env);
+  const db = createDatabase(config.databaseUrl);
+  @Module({
+    controllers: [HealthController, AuthController, IdentityAdminController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env) }, DatabaseShutdown],
+  })
+  class ApplicationModule {}
+  let app: INestApplication | undefined;
+  try {
+    app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
+    const server = app.getHttpAdapter().getInstance();
+    server.disable('x-powered-by');
+    // No client-supplied forwarded IP trusted by default. Explicit exact proxy IPs only.
+    const proxies = (process.env.BEAHA_TRUSTED_PROXY_IPS ?? '').split(',').map(x=>x.trim()).filter(Boolean);
+    if (proxies.some(x=>!isIP(x))) throw new ConfigError('Configure exact trusted proxy IP addresses.');
+    if(proxies.length)server.set('trust proxy',proxies);
+    app.setGlobalPrefix('api/v1');
+    app.useGlobalFilters(new SafeHttpErrorFilter(app.get(HttpAdapterHost)));
+    app.enableShutdownHooks();
+    await app.listen(config.port, config.host);
+    console.info(JSON.stringify({ category: 'API_STARTED' }));
+  } catch (error) {
+    if (app) await app.close();
+    else await db.destroy();
+    throw error;
+  }
+}
+main().catch((error: unknown) => {
+  console.error(error instanceof ConfigError ? error.message : 'API startup failed. Check the protected configuration and runtime.');
+  process.exitCode = 1;
+});
