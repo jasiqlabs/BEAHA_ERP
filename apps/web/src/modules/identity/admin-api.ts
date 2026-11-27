@@ -18,8 +18,8 @@ export function auditSummary(v:unknown):AuditSummary{const x=record(v);return {a
 export function page<T>(v:unknown,parse:(x:unknown)=>T):{items:T[];nextCursor:string|null}{const x=record(v);return {items:array(x.items,parse),nextCursor:x.nextCursor===null?null:string(x.nextCursor)};}
 export function params(q:Record<string,string|number|boolean|undefined|null>){const out=new URLSearchParams();for(const [k,v] of Object.entries(q))if(v!==undefined&&v!==null&&v!=='')out.set(k,String(v));return out.size?'?'+out.toString():'';}
 export function segment(v:string){if(!/^[0-9a-f-]{36}$/i.test(v))throw new RequestFault(404,{code:'NOT_FOUND',message:'This record is unavailable. Return to the list and refresh.'});return v;}
-export async function read(path:string){return requestJson(path,{signal:AbortSignal.timeout(8000)});}
-export async function write(path:string,method:'POST'|'PATCH',body:object,csrf:string){return requestJson(path,{method,body:JSON.stringify(body),headers:{'X-CSRF-Token':csrf},signal:AbortSignal.timeout(15000)});}
+export async function read(path:string){return requestJson(path,{signal:AbortSignal.timeout(12000)});}
+export async function write(path:string,method:'POST'|'PATCH',body:object,csrf:string){return requestJson(path,{method,body:JSON.stringify(body),headers:{'X-CSRF-Token':csrf},signal:AbortSignal.timeout(20000)});}
 export const identityApi={
  async users(q:Record<string,string|number|boolean|undefined|null>):Promise<UserPage>{return page(await read('/identity/users'+params(q)),userSummary);},
  async user(id:string):Promise<UserDetail>{return userDetail(await read('/identity/users/'+segment(id)));},

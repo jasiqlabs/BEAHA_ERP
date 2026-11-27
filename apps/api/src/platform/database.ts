@@ -6,8 +6,8 @@ export function createDatabase(connectionString: string, max = 8): Knex {
   return knex({
     client: 'pg',
     searchPath: ['public'],
-    connection: { connectionString, statement_timeout: 3000, query_timeout: 4000 },
-    pool: { min: 0, max },
-    acquireConnectionTimeout: 5000,
+    connection: { connectionString, statement_timeout: 8000, query_timeout: 10000 },
+    pool: { min: 1, max },
+    acquireConnectionTimeout: 25000,
   });
 }

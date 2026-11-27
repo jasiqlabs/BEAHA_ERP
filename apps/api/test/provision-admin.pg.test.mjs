@@ -12,13 +12,14 @@ test('US-001 QA01/02: actual PostgreSQL foundation and protected setup', { skip:
   assert.ok(url, 'Supply an isolated test database URL.');
   const target = new URL(url);
   assert.ok(['postgresql:', 'postgres:'].includes(target.protocol));
-  assert.ok(['localhost','127.0.0.1','[::1]'].includes(target.hostname));
+  const loopback = ['localhost','127.0.0.1','[::1]'].includes(target.hostname);
+  const neon = target.hostname.endsWith('.neon.tech') && target.search === '?sslmode=verify-full';
+  assert.ok((loopback && target.search === '') || neon, 'Require disposable loopback or verified Neon TLS test DB.');
   assert.match(target.pathname, /^\/beaha_test_[a-z0-9_]+$/);
-  assert.equal(target.search, '', 'No alternate host/connection options.');
   const db = knex({ client: 'pg', searchPath: ['public'], connection: url, pool: { min: 0, max: 4 }, acquireConnectionTimeout: 5000 });
   try {
     const version = await db.raw('SHOW server_version_num');
-    assert.match(version.rows[0].server_version_num, /^17[0-9]{4}$/);
+    assert.match(version.rows[0].server_version_num, /^(17|18)[0-9]{4}$/);
     const existing = await db.raw("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') AND schemaname NOT LIKE 'pg_%'");
     assert.equal(existing.rows[0].n, 0, 'Test requires a fresh disposable database.');
     await db.transaction(up);
