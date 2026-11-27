@@ -7,7 +7,9 @@ import ts from 'typescript';
 
 // BE-01 prefix verification. Extend the delivered-owner graph when the next owner is accepted;
 // do not silently add a future owner or alias. This is a source check, not a runtime boot test.
-const delivered = new Set(['identity']);
+// Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
+const delivered = new Set(['identity','locations']);
+const allowedPublic = new Set(['modules/identity/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
 
@@ -42,7 +44,7 @@ function verify(files) {
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform') findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(owner === 'locations' && destination === 'identity' && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -56,7 +58,7 @@ function verify(files) {
   }
   return findings;
 }
-test('actual BE-01 API source has no reverse/future import', () => {
+test('actual candidate API source has no reverse/future/private owner import', () => {
   assert.deepEqual(verify(collect(sourceRoot)), []);
 });
 test('allowed composition and owner-local imports pass', () => {
@@ -71,12 +73,18 @@ test('future owner, platform reverse dependency and dynamic import are rejected'
   const findings = verify([
     ['platform/config.ts',"import '../modules/identity/owner.ts';"],
     ['modules/identity/owner.ts',"export * from '../locations/owner.ts'; import(variable);"],
-    ['modules/locations/owner.ts',"export const x = 1;"],
+    ['modules/locations/owner.ts',"import '../identity/private.ts'; export const x = 1;"],
+    ['modules/identity/private.ts',"export const x = 1;"],
+    ['modules/future/owner.ts',"export const x = 1;"],
   ]);
   assert.ok(findings.some(x => x.includes('reverse platform')));
   assert.ok(findings.some(x => x.includes('forbidden owner')));
   assert.ok(findings.some(x => x.includes('undelivered source owner')));
   assert.ok(findings.some(x => x.includes('nonliteral module reference')));
+});
+test('locations may consume only the identity public facade', () => {
+  assert.deepEqual(verify([['modules/locations/service.ts',"import '../identity/public.ts';"],['modules/identity/public.ts',"export const x=1;"]]),[]);
+  assert.ok(verify([['modules/locations/service.ts',"import '../identity/private.ts';"],['modules/identity/private.ts',"export const x=1;"]]).some(x=>x.includes('forbidden owner')));
 });
 test('missing target and unknown aliases fail closed', () => {
   const findings = verify([['bootstrap/main.ts',"import '../modules/identity/missing.ts'; import '@beaha/future';"]]);
