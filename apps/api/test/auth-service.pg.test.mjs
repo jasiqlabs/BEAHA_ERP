@@ -16,14 +16,15 @@ function urlFor(key,role){
   const u=new URL(process.env[key]??'invalid:');
   assert.ok(['postgresql:','postgres:'].includes(u.protocol));
   const loopback=['localhost','127.0.0.1','[::1]'].includes(u.hostname);
-  assert.ok(loopback && u.search === '','Require a disposable loopback test DB.');
+  const neon=u.hostname.endsWith('.neon.tech')&&u.search==='?sslmode=verify-full';
+  assert.ok((loopback&&u.search==='')||neon,'Require a disposable loopback or verified Neon TLS test DB.');
   assert.match(u.pathname,/^\/beaha_test_auth_[a-z0-9_]+$/);
   assert.equal(u.username,role);return u;
 }
-test('US-002 real service on disposable PostgreSQL with synthetic provider transport', {skip:!enabled,timeout:240000},async()=>{
+test('US-002 real service on disposable PostgreSQL with synthetic provider transport', {skip:!enabled,timeout:600000},async()=>{
   const migration=urlFor('BEAHA_TEST_MIGRATION_DATABASE_URL','beaha_migrator'),application=urlFor('BEAHA_TEST_APP_DATABASE_URL','beaha_app'),operator=urlFor('BEAHA_TEST_OPERATOR_DATABASE_URL','beaha_operator');
   for(const u of [application,operator])assert.equal(u.host+u.pathname,migration.host+migration.pathname);
-  const open=u=>knex({client:'pg',connection:u.toString(),searchPath:['public'],pool:{min:0,max:4},acquireConnectionTimeout:5000});
+  const open=u=>knex({client:'pg',connection:u.toString(),searchPath:['public'],pool:{min:1,max:4},acquireConnectionTimeout:15000});
   const owner=open(migration),db=open(application),op=open(operator),originalFetch=globalThis.fetch;
   const mobile='+919876543210',env={BEAHA_PUBLIC_ORIGIN:'https://erp.example.test',OTP_PROVIDER:'aisensy',OTP_PROVIDER_ACTIVATED:'true',OTP_CONFIG_REVISION:'fixture',OTP_CONFIG_HMAC_KEY:'1'.repeat(64),OTP_SUBJECT_HMAC_KEY:'2'.repeat(64),OTP_VERIFIER_HMAC_KEY:'3'.repeat(64),OTP_REFERENCE_ENCRYPTION_KEY:'4'.repeat(64),OTP_RATE_HMAC_KEY:'5'.repeat(64),AUTH_CSRF_HMAC_KEY:'6'.repeat(64),AISENSY_API_KEY:'synthetic',AISENSY_CAMPAIGN_NAME:'fixture',AISENSY_AUTH_BUTTON_JSON:'{"button":{"parameters":[{"type":"text","text":"__OTP__"}]}}',AISENSY_ACCEPTANCE_STATUS:'200'};
   let sends=0,code,providerDown=false;
@@ -35,7 +36,7 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     sends++;code=payload.templateParams[0];return new Response('{"status":200}',{status:200});
   };
   try{
-    const version=await owner.raw('SHOW server_version_num');assert.match(String(version.rows[0].server_version_num),/^17[0-9]{4}$/);
+    const version=await owner.raw('SHOW server_version_num');assert.match(String(version.rows[0].server_version_num),/^(17|18)[0-9]{4}$/);
     const existing=await owner.raw("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') AND schemaname NOT LIKE 'pg_%'");
     assert.equal(existing.rows[0].n,0);
     for(const name of ['001_identity_foundation.mjs','002_identity_auth.mjs','003_identity_users.mjs','004_identity_lifecycle.mjs','005_identity_roles.mjs','006_identity_role_status.mjs'])await owner.migrate.up({name,directory:fileURLToPath(new URL('../../../database/migrations/',import.meta.url)),loadExtensions:['.mjs']});
@@ -142,7 +143,7 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     await assert.rejects(svc.me(reactivatedLogin.token),e=>e.status===401);
     await assert.rejects(admin.userStatus(req,login.user.id,{active:false,expectedVersion:(await admin.user(req,login.user.id)).version,requestKey:key()}),e=>e.safe?.code==='PROTECTED_ACCOUNT');
     // US-004-QA10: deliberate audit failure in this fresh synthetic database only.
-    await owner.raw("CREATE FUNCTION beaha_test_identity_audit_fault() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'synthetic QA audit fault'; END; $");
+    await owner.raw("CREATE FUNCTION beaha_test_identity_audit_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic QA audit fault'; END; $$");
     await owner.raw("CREATE TRIGGER beaha_test_identity_audit_fault BEFORE INSERT ON identity_audit FOR EACH ROW EXECUTE FUNCTION beaha_test_identity_audit_fault()");
     try {
       const prior=await admin.user(req,staff.id);

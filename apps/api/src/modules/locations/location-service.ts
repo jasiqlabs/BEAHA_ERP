@@ -12,7 +12,7 @@ import type {LocationRow,RegistrationRow} from './location-policy.ts';
 
 type Request={token:unknown;csrf?:unknown};
 type Kind='LOCATION'|'REGISTRATION'|'GRANTS';
-type Receipt={result_kind:Kind;result_ref:string;result_version:string;context_refs:string[];payload_digest:Buffer};
+type Receipt={actor_id:string;action_key:string;request_key:string;result_kind:Kind;result_ref:string;result_version:string;context_refs:string[];payload_digest:Buffer};
 function validated<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof LocationInputError)throw invalid(e.field,e.message);throw e;}}
 function mapWriteError(e:unknown):never{
  if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e){
@@ -40,7 +40,12 @@ async function finish(tx:Tx,actor:AuthorizedIdentity,action:string,key:string,ha
  await tx('locations_operation').insert({actor_id:actor.user.id,action_key:action,request_key:key,payload_digest:hash,result_kind:kind,result_ref:ref,result_version:version,context_refs:[...new Set(context)].sort()});
 }
 export class LocationService{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>,private readonly obligationChecks:readonly LocationObligationCheck[]){}
+ private readonly auth:IdentityAuthService;
+ private readonly env:Readonly<Record<string,string|undefined>>;
+ private readonly obligationChecks:readonly LocationObligationCheck[];
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,obligationChecks:readonly LocationObligationCheck[]){
+  this.auth=auth;this.env=env;this.obligationChecks=obligationChecks;
+ }
  async list(req:Request,input:unknown){
   const x=validated(()=>parseDirectoryQuery(input,'locations')),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{

@@ -29,9 +29,10 @@ test('readiness requires the approved schema, migration, restricted role and ini
   assert.equal(await identityFoundationReady(f.db), true);
   assert.deepEqual(f.queries, ['raw','raw','knex_migrations','identity_security_guard']);
   assert.equal(await identityFoundationReady(fixture({version:170007}).db), true);
+  assert.equal(await identityFoundationReady(fixture({version:180007}).db), true);
 });
 test('wrong PG version, elevated role and absent schema fail before accessing identity data', async () => {
-  for (const options of [{version:160010},{version:180007},{version:190001},{restricted:false},{schema:false}]) {
+  for (const options of [{version:160010},{version:190001},{restricted:false},{schema:false}]) {
     const f = fixture(options);
     assert.equal(await identityFoundationReady(f.db), false);
     assert.deepEqual(f.queries, ['raw']);

@@ -10,8 +10,8 @@ async function main() {
   const db = knex({ client: 'pg', searchPath: ['public'], connection: connectionSettings, pool: { min: 0, max: 1 }, acquireConnectionTimeout: 10000 });
   try {
     const v = await db.raw('SHOW server_version_num');
-    if (!/^17[0-9]{4}$/.test(String(v.rows[0]?.server_version_num))) {
-      throw new ConfigError('Use the approved PostgreSQL 17 database.');
+    if (!/^(17|18)[0-9]{4}$/.test(String(v.rows[0]?.server_version_num))) {
+      throw new ConfigError('Use the approved PostgreSQL 17+ database.');
     }
     await db.migrate.latest({
       directory: fileURLToPath(new URL('../../../../database/migrations/', import.meta.url)),

@@ -145,17 +145,17 @@
       "branch": "feature/beaha-be03-employees-20261127",
       "base": "36d44e8c616667b0664e2a347c0fc6e740676c37",
       "predecessor_branch": "feature/beaha-be02-locations-20261127",
-      "observed_main": "1b2a1e9c682c57f75df0203ad8db474d9805fdb3",
+      "observed_main": "c837f3c5e79dc008c0a4666a277aff907ba54a9b",
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "prior_pin": "61fee208c57c80d635ae643cc391723792584c42",
       "scope": "REVIEWED_STACKED_CANDIDATE_AUTHORING_ONLY",
       "story": "US-001",
       "owner_authorization": "27 November 2026: continue on top of module 2 feature branch; align after main merge; latest owner direction: all three stories sequentially, actual feasible Neon and UI verification here, local developer build/test/fix only, no separate migration request.",
-      "predecessor_acceptance": "PENDING",
-      "predecessor_development_evidence": "10 stories source and applicable actual component checkpoints reconciled per predecessor tracker; full locked Node24 build/unit/Neon integration/independent pending",
+      "predecessor_acceptance": "LOCAL_BUILD_AND_UNIT_VERIFIED_OWNER_AUTHORIZED_MERGE; independent/integrated acceptance pending",
+      "predecessor_development_evidence": "Local developer verification completed on Node v24.19.0 / npm 11.17.0: fixed TS2769 Receipt typing and Node 24 strip-only parameter properties in LocationService (and IdentityAdminService), and enabled Neon PG 18.7 TLS compatibility per owner instruction. Clean npm ci, npm run build (contracts:check + backend tsc + web tsc/vite), npm run test:backend:unit (111/111 PASS including 5 AST checks), and npm run test:web:unit (22/22 PASS) all passed. Neon PG 18.7 checks prior to owner stop-DB instruction: test:backend:pg (1/1 PASS) and BE-01->BE-02 upgrade on beaha_test_manual_demo (migrations 001-010, privileges 007/009/010, idempotent db:bootstrap, identityFoundationReady & locationReady true). Per owner instruction ('ignore db migrations etc. build project, and run tests if failed fix commit push and merge in remote main'), further long Neon PG integration runs (test:backend:pg:auth rerun and full BE-02 HTTP/PG integration), live OTP delivery, D04 statutory registration activation, live browser UAT, and independent formal acceptance remain NOT_RUN; 3 retained future-module transfers (BE-13/BE-09) and BE-21 report portion unchanged.",
       "contract_review": "Concrete BE01 identity projection and BE02 location branch/grant checks integrated on successor. Same-agent source review and scoped corrections; independent and full runtime pending.",
       "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
-      "alignment": "After recorded actual predecessor verification/merge, compare frozen base to remote main, preserve all developer fixes, align without force push, re-review affected real contracts and rerun checks before integration.",
+      "alignment": "Aligned via two-parent merge with main c837f3c5e79dc008c0a4666a277aff907ba54a9b; all 12 nonoverlapping developer files retained exactly and initiative evidence reconciled; no formal independent acceptance.",
       "strict_gate": "All original source outcomes and actual applicable UI before next story; no acceptance or further module",
       "status": "IN_PROGRESS_CANDIDATE_ONLY",
       "actual_checks": {
@@ -206,7 +206,14 @@
         }
       },
       "latest_source_revision": "4d5c1ecb76886648d0d06023a2a38b90d67ede17",
-      "next": "US001 remaining strict applicable checks and final evidence, then US002 atomic portal receiving hook and US003 status/history in story order. No main merge wait; no module handoff yet."
+      "next": "US001 remaining strict applicable checks and final evidence, then US002 atomic portal receiving hook and US003 status/history in story order. No main merge wait; no module handoff yet.",
+      "predecessor_main_checkpoint": {
+        "stage": "DEVELOPMENT",
+        "module": "BE-02",
+        "story": "US-003",
+        "status": "LOCAL_BUILD_AND_UNIT_VERIFIED_OWNER_AUTHORIZED_MERGE",
+        "note": "Local developer verification completed on Node v24.19.0 / npm 11.17.0: fixed TS2769 Receipt typing and Node 24 strip-only parameter properties in LocationService (and IdentityAdminService), and enabled Neon PG 18.7 TLS compatibility per owner instruction. Clean npm ci, npm run build (contracts:check + backend tsc + web tsc/vite), npm run test:backend:unit (111/111 PASS including 5 AST checks), and npm run test:web:unit (22/22 PASS) all passed. Neon PG 18.7 checks prior to owner stop-DB instruction: test:backend:pg (1/1 PASS) and BE-01->BE-02 upgrade on beaha_test_manual_demo (migrations 001-010, privileges 007/009/010, idempotent db:bootstrap, identityFoundationReady & locationReady true). Per owner instruction ('ignore db migrations etc. build project, and run tests if failed fix commit push and merge in remote main'), further long Neon PG integration runs (test:backend:pg:auth rerun and full BE-02 HTTP/PG integration), live OTP delivery, D04 statutory registration activation, live browser UAT, and independent formal acceptance remain NOT_RUN; 3 retained future-module transfers (BE-13/BE-09) and BE-21 report portion unchanged."
+      }
     }
   },
   "approval_policy": {
