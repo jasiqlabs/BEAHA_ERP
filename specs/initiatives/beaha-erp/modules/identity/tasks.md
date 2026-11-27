@@ -1,7 +1,7 @@
 # BE-01 — Draft vertical stories and individual QA
 Version 0.1 | DRAFT_UNAPPROVED | 26 November 2026
 [Module](module.md) / [DLD](dld.md) / [UIUX](uiux.md) / [PRD](../../prd.md) / [HLD](../../hld.md).
-Harness 50c988d7a04aac84943336257d872c17a4476d15, DESIGN_ONLY. These are proposed original story/QA identifiers, not approved definitions or source-ready tasks. Finalize only after independent qualified CRITICAL database review, current exact DLD/UIUX approvals, actual reference coverage and mapping, then exact Planning approval. Real provider access/setup required before applicable live verification. No code or runtime executed. Named clients: Desktop Web, Tablet Web, Mobile Web. Backend-only explicit for operations with no UI. All UI cases require visual reference binding before readiness. Synthetic fixtures only. 
+Harness 50c988d7a04aac84943336257d872c17a4476d15, DESIGN_ONLY. These are proposed original story/QA identifiers, not approved definitions or source-ready tasks. Finalize only after current exact DLD/UIUX approvals (critical design accepted by owner-delegated expert self-review; independent DB source review still required), actual reference coverage and mapping, then exact Planning approval. Real provider access/setup required before applicable live verification. No code or runtime executed. Named clients: Desktop Web, Tablet Web, Mobile Web. Backend-only explicit for operations with no UI. All UI cases require visual reference binding before readiness. Synthetic fixtures only. 
 ## Draft task definitions
 
 ### US-001 — Initialize the shared foundation and first protected administrator
@@ -17,7 +17,7 @@ Dependencies: None.
 ### US-002 — Sign in using a registered mobile number and verification code
 Outcome: Authorized active staff sign in through the selected server-side provider, with bounded and safe recovery from invalid/expired codes and provider failures.
 Requirements: FR-001, D01, NFR-09/10/14/17, ERR-01–04, HLD §5/7.
-Scope: OTP provider adapter, challenge and rate windows, trusted origin and typed auth endpoints → I01/I02/I13 login, verification, resend/change mobile → real provider contract tests and original QA. AiSensy default; MSG91 configurable alternative, no browser provider selection. No public signup/password reset.
+Scope: OTP provider adapter, challenge and rate windows, trusted origin and typed auth endpoints → I01/I02/I13 login, verification, resend/change mobile and minimal I03 authorized landing/session validation (no future modules) → real provider contract tests and original QA. AiSensy default; MSG91 configurable alternative, no browser provider selection. No public signup/password reset.
 Acceptance: US-002-QA01 | active authorized test account, AiSensy configured with approved campaign | enter registered number, receive actual code, verify | signed in with permitted home | locally bound HMAC code consumed once, secure session issued, no secrets logged | Desktop Web, Tablet Web, Mobile Web
 US-002-QA02 | active authorized test account, MSG91 configured and independently verified compatible widget/API | enter mobile, receive actual code, verify | same sign-in journey and allowed home | verified request-specific provider proof matches mobile and local challenge, secure session issued | Desktop Web, Tablet Web, Mobile Web
 US-002-QA03 | staff on login | enter malformed number | field-specific number guidance, no request accepted | validated rejection, no provider request | Desktop Web, Tablet Web, Mobile Web
@@ -121,9 +121,9 @@ Dependencies: US-006, US-005.
 | US-002 | BLOCKED | Above, provider real access/compatible config and tests pending. |
 | US-003 | BLOCKED | Draft only; required designs and upstream story not delivered. |
 | US-004 | BLOCKED | Draft only; required designs and upstream story not delivered. |
-| US-005 | BLOCKED | CRITICAL review and approved designs/upstream source absent. |
+| US-005 | BLOCKED | Independent critical source review, approved UIUX/Planning and upstream source pending. |
 | US-006 | BLOCKED | Draft only; actual role UI references incomplete and approvals pending. |
 | US-007 | BLOCKED | Draft only; same gates and upstream source absent. |
-All QA cases NOT_RUN. No execution status inflated; no exact immutable task-definition approval. Before finalizing, verify correct original requirement IDs, bind each applicable QA/client to actual approved reference bytes (REFERENCE_QA_V1), complete qualified independent DLD review, obtain exact approvals and mark ready only if actual prerequisites satisfied. No parallel tracker. 
+All QA cases NOT_RUN. No execution status inflated; no exact immutable task-definition approval. Before finalizing, verify correct original requirement IDs, bind each applicable QA/client to actual approved reference bytes (REFERENCE_QA_V1), retain exact delegated DLD review, obtain remaining exact UIUX/Planning approvals and mark ready only if actual prerequisites satisfied. No parallel tracker. 
 
 Draft re-review 26 November 2026: before approval, moved protected-home/no-access checks to US-003 and audit mutation rollback to US-004 so US-001 needs no undelivered same-module story. Draft-only QA numbering corrected before approval; 61 individual cases remain, no approved ID changed. No runtime execution.
