@@ -698,12 +698,19 @@
         }
       },
       "pricing_checkpoint": {
-        "status": "PURE_POLICY_SOURCE_AUTHORED",
+        "status": "POLICY_TESTS_PASS_SCHEMA_AUTHORED",
         "base": "6ca35b6538ca51590248e05463f382a28e733631",
         "review": "Owner-delegated same-agent review, independent unavailable",
         "scope": "Exact int64 paise and zero-sale fail-closed, independent field guards and projections, no implicit cost/minimum, nullable pair, immutable copied snapshot, finite draft tax inputs; no legal activation/strategy, no routes/actions/schema yet",
-        "tests": "Authored, not run",
-        "D04": "Client inclusive retail and discount/nearest INR rule retained; statutory component/discount/tie policy unverified; draft only."
+        "tests": {
+          "status": "PASS_8_OF_8_NODE22_16_ISOLATED_STRICT_TYPECHECK_PASS",
+          "policy_blob": "af3f678e5052fcf3b3f1e94bba7107500ce1bd52",
+          "test_blob": "096ade5f2a59f7493e07660d11b4504fb3154cce",
+          "identity_blob": "6506ad1e9483aa972894fbac3675ecf2c5b1cad8",
+          "scope": "Actual Node22 strip-types and strict TS ES2022 NodeNext noEmit; corrected validator default optional argument. No service or database test implied."
+        },
+        "D04": "Client inclusive retail and discount/nearest INR rule retained; statutory component/discount/tie policy unverified; draft only.",
+        "schema": "023 current rate, inactive class and immutable draft policies; nullable paired sale/minimum, fail closed on zero sale, protected verification/strategy unavailable to app role. Extends existing audit/receipt kinds, no action registration. Schema execution pending."
       }
     }
   },

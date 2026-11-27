@@ -7,7 +7,7 @@ export const RATE_ACTION={view:'products.pricing.view',edit:'products.pricing.ed
 export const EMPTY_RATE:Readonly<RateValues>=Object.freeze({saleMinor:null,minimumMinor:null,purchaseMinor:null,mrpMinor:null,discountApplicable:null,taxClassId:null});
 const max=9223372036854775807n;
 function fail(field:string,message:string):never{throw new ProductInputError(field,message);}
-function fields(value:unknown,required:readonly string[],optional:readonly string[]){
+function fields(value:unknown,required:readonly string[],optional:readonly string[]=[]){
  if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))return fail('request','Review the supplied details.');
  const x=value as Record<string,unknown>;if(required.some(k=>!Object.hasOwn(x,k))||Object.keys(x).some(k=>!required.includes(k)&&!optional.includes(k)))return fail('request','Review the supplied details.');return x;
 }
