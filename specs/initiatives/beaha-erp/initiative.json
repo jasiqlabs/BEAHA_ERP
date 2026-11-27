@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-be03-employees-20261127",
+  "authorized_branch": "feature/beaha-premium-ui-shared-loading-20261127",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
@@ -3896,6 +3896,41 @@
         "definition_bytes_preserved": true,
         "original_qa_total": 684,
         "approved_artifacts_unchanged": true
+      }
+    }
+  },
+  "ui_refinement_20261127": {
+    "scope": "OWNER_AUTHORIZED_EXISTING_SCOPE_UI_REFINEMENT",
+    "branch": "feature/beaha-premium-ui-shared-loading-20261127",
+    "base": "d5a83bcd0184b29e4283c8fdce75c22832d6303b",
+    "harness_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "authority": "Owner explicitly requests implementation of preceding desktop/mobile premium login concept and reusable application loading states in separate feature branch, preserving functionality.",
+    "design_pattern": "Navy desktop brand panel and centered white/appropriate theme form; mobile compact header; existing OTP state and all current controls; use existing theme and no invented business data or official logo.",
+    "review": "Same-agent affected diff review: backend, APIs, contracts, request handlers, permissions, mutation locks and integration files unchanged; one missing registration/link pending label corrected in source follow-up. No deployment/merge. Original QA definitions and historical baseline evidence preserved.",
+    "status": "IMPLEMENTED_COMPONENT_CHECKS_PASSED_INTEGRATION_PENDING",
+    "checks": "Actual exact-source AuthScreen/AuthLayout/Loading and CSS in isolated Chromium: 12/12 viewport-theme scenario groups passed (1440x900, 768x1024, 390x844, 320x568; Light, Dark, System with dark OS preference). Synthetic injected API, route-history stub; invalid mobile/code, send/resend/verify pending, invalid code, uncertain verify/me, rate limit, unavailable, uncertain request, recovery and shared loader reduced-motion verified. Desktop and 320px screenshots inspected. Node 22.16 / React 19.3.0 offline instead of pinned Node 24 / React 19.3.1; no locked build/unit or live backend/DB/OTP integration; private admin page runtime regression and independent QA pending. No claim of full original QA closure.",
+    "source_revision": "e15985ff21332486c45e101b43176c121e993e72",
+    "compact_card_revision": {
+      "authority": "Owner supplied annotated current screenshot and compact parent-card reference, then explicitly asked implement in same branch.",
+      "reference": "Current conversation image(1).png SHA256 d432a443ee902b28fb3c21bbbec38a6456dd829a1d93afe8609ad79cb9184bbe; owner-approved preceding response's compact desktop/mobile adaptation. Original design approval remains for unaffected states.",
+      "branch": "feature/beaha-premium-ui-shared-loading-20261127",
+      "base": "b3e3dbbe5f9bdcbdacacf2f991e980f7c9d88c3b",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "workflow": "Handoff / existing-scope presentation refinement; BE01 US-002 QA01–13 and US-003 QA03/04/06 affected auth shell states; backend-only QA14/QA09 not changed.",
+      "scope": "AuthLayout.tsx and auth.css; single centered parent card, compact branding, static capability iconography, responsive theme-aware layout and footer; no authentication, API, loader, dependency or business logic changes.",
+      "status": "IMPLEMENTED_COMPONENT_CHECKS_PASSED_INTEGRATION_PENDING",
+      "checks": "Actual source blobs matched isolated local files; esbuild transpile/bundle passed; 12/12 Chromium viewport/theme scenario groups (1440x900, 768x1024, 390x844, 320x568; light/dark/system-dark) passed with injected synthetic API, history stub, shared loading and reduced-motion checks. Actual desktop login, desktop OTP and 320px login visually inspected. AuthScreen and backend unchanged by exact source commit diff. No full locked build/unit, live OTP/backend, independent QA or full app session integration run. No merge/deployment.",
+      "source_revision": "381883a6d23af6361768d777150310844a59dac7",
+      "source_blobs": {
+        "AuthLayout": "dbc6f83aa2ffe4dbda32db510b671643dbbf6a86",
+        "auth_css": "4f20fccaff397a5db6987179e3304afea48a3778"
+      },
+      "evidence": {
+        "runner_sha256": "f97e0a0d8cf194397a32d249bbd103890c267229096040a615cd2766be466372",
+        "desktop_login": "6722ad9c25fa5ff934990c8d0af23f4a1865b1750289f88334a1ae9fdd2151aa",
+        "mobile_390": "bb29f52f7c8c18659d4ab1316e6bd709bfe56432fd92eda0745bf2f0a616c7c2",
+        "mobile_320": "4a68fe9285a835901f7f40a77208f83e40fd8fefdfc8edae16dcef45371965d0",
+        "desktop_otp": "2733335c7120f7bb4286140463dcf9d7bf749f9be5222ac84c9016d3f41fbf26"
       }
     }
   }
