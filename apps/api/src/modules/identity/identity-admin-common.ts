@@ -9,7 +9,7 @@ export type Tx=Knex.Transaction;
 export type AdminRole={id:string;name:string;name_key:string;description:string;active:boolean;protected:boolean;template_key:string|null;version:string;auth_epoch:string;assignment_revision:string;created_at:Date;updated_at:Date};
 export type AdminUser={id:string;display_name:string;mobile_e164:string;role_id:string;active:boolean;security_version:string;version:string;created_at:Date;updated_at:Date};
 export type Operation={actor_id:string;action_key:string;request_key:string;payload_digest:Buffer;result_ref:string;result_version:string;result_kind:'user'|'role';completed_at:Date};
-type ActionRow={action_key:string;label:string;kind:string;sensitive:boolean;feature_label:string;module_key:string;scope_kind:string};
+type ActionRow={action_key:string;label:string;kind:string;sensitive:boolean;feature_label:string;module_key:string;scope_kind:string;delivered?:boolean};
 export function requireAdminKeys(env:Readonly<Record<string,string|undefined>>){
   const cursor=secret(env.IDENTITY_CURSOR_HMAC_KEY),operation=secret(env.IDENTITY_OPERATION_HMAC_KEY);
   if(!cursor||!operation||cursor.equals(operation))throw new ApiFault(503,{code:'ADMIN_UNAVAILABLE',message:'Administration is temporarily unavailable. Please contact your administrator.'});

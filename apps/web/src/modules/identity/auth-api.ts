@@ -24,13 +24,13 @@ function me(v:unknown):AuthMe{
   return {...authResult(v),policyVersion:v.policyVersion,deliveredActions:v.deliveredActions,navigation};
 }
 async function post(path:string,body:object,csrf?:string){
-  return requestJson(path,{method:'POST',body:JSON.stringify(body),headers:csrf?{'X-CSRF-Token':csrf}:{},signal:AbortSignal.timeout(18000)});
+  return requestJson(path,{method:'POST',body:JSON.stringify(body),headers:csrf?{'X-CSRF-Token':csrf}:{},signal:AbortSignal.timeout(25000)});
 }
 export const authApi={
   async request(mobile:string){return flow(await post('/auth/otp/request',{mobile}));},
   async resend(flowRef:string){return flow(await post('/auth/otp/resend',{flowRef}));},
   async verify(flowRef:string,code:string){return authResult(await post('/auth/otp/verify',{flowRef,code}));},
-  async me(interactive=false){return me(await requestJson('/auth/me',{signal:AbortSignal.timeout(8000),headers:interactive?{'X-BEAHA-Activity':'interactive'}:{}}));},
+  async me(interactive=false){return me(await requestJson('/auth/me',{signal:AbortSignal.timeout(12000),headers:interactive?{'X-BEAHA-Activity':'interactive'}:{}}));},
   async logout(csrf:string){await post('/auth/logout',{},csrf);},
 };
 export type AuthApi=typeof authApi;

@@ -30,7 +30,7 @@ export async function identityFoundationReady(db: Knex): Promise<boolean> {
   const row: unknown = result.rows?.[0];
   if (!row || typeof row !== 'object') return false;
   const info = row as Record<string, unknown>;
-  if (typeof info.version !== 'number' || info.version < 170000 || info.version >= 180000 ||
+  if (typeof info.version !== 'number' || info.version < 170000 || info.version >= 190000 ||
       info.restricted !== true || info.schema_ready !== true) return false;
   const rights = await db.raw("SELECT NOT has_column_privilege('public.identity_security_guard','bootstrapped_at','UPDATE') AS restricted");
   if (rights.rows?.[0]?.restricted !== true) return false;

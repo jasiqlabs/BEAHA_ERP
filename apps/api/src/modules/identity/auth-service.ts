@@ -13,7 +13,7 @@ type User = {id:string;display_name:string;mobile_e164:string;role_id:string;act
 type Role = {id:string;name:string;active:boolean;protected:boolean;auth_epoch:string};
 type Actor = {user:User;role:Role};
 export type AuthorizedIdentity = Readonly<Actor & { actions:readonly string[]; policyVersion:string }>;
-type Guard = {policy_version:string;bootstrapped_at:Date|null};
+type Guard = {id:number;policy_version:string;bootstrapped_at:Date|null};
 type Subject = {subject_key:Buffer;current_challenge_id:string|null;subject_window_start:Date;send_count:number;day_window_start:Date;day_send_count:number;verify_window_start:Date;verify_count:number;last_requested_at:Date|null};
 type Challenge = {id:string;subject_key:Buffer;user_id:string|null;user_security_version:string|null;provider:'aisensy'|'msg91';config_fingerprint:string;state:string;verifier_digest:Buffer|null;provider_ref_ciphertext:Buffer|null;expires_at:Date;resend_after:Date;attempt_count:number;send_claim_token:string|null;verify_claim_token:string|null;verify_claim_until:Date|null};
 type Session = {token_digest:Buffer;user_id:string;user_security_version:string;role_id:string;role_auth_epoch:string;issued_at:Date;expires_at:Date;last_seen_at:Date;revoked_at:Date|null};
@@ -255,7 +255,10 @@ export class IdentityAuthService {
       if(!hint)throw notSignedIn();
       const a=await actorFor(tx,{id:hint.user_id});
       if(!a)throw notSignedIn();
-      const row=await tx<Session>('identity_sessions').where({token_digest:d}).forUpdate().first(),now=await dbNow(tx);
+      const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),now=await dbNow(tx);
+      if(!candidate||!sessionValid(candidate,a,now))throw notSignedIn();
+      const willTouch=shouldTouchSession(candidate,a,now,options.interactive===true||options.mutation===true);
+      const row=await (options.mutation===true||willTouch?tx<Session>('identity_sessions').where({token_digest:d}).forUpdate():tx<Session>('identity_sessions').where({token_digest:d}).forShare()).first();
       if(!row||!sessionValid(row,a,now))throw notSignedIn();
       const actions=await actionsFor(tx,a);
       if(options.actions?.some(action=>!actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'You do not have permission to perform this action. Contact your administrator.'});

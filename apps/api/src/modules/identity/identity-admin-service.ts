@@ -45,7 +45,7 @@ export class IdentityAdminService{
       if(roleId)query.where('u.role_id',roleId);if(active!==undefined)query.where('u.active',active);
       if(search){const mobile=mobilePrefix(search);query.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhere('u.mobile_e164','like',mobile+'%');});}
       if(anchor)query.whereRaw('(u.display_name,u.id) > (?,?::uuid)',anchor);
-      const rows=await query.orderBy('u.display_name').orderBy('u.id').limit(limit+1);
+      const rows=await query.orderBy('u.display_name').orderBy('u.id').limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean}>;
       const items=rows.slice(0,limit).map(row=>({id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected}));
       const last=rows.length>limit?rows[limit-1]:undefined;
       return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null};
@@ -63,7 +63,7 @@ export class IdentityAdminService{
       const query=limitRoleQuery(tx('identity_roles as r').select('r.id','r.name','r.name_key'),actor,'r',true);
       if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
       if(anchor)query.whereRaw('(r.name_key,r.id) > (?,?::uuid)',anchor);
-      const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1);
+      const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1) as Array<Pick<AdminRole,'id'|'name'|'name_key'>>;
       const last=rows.length>limit?rows[limit-1]:undefined;
       return {items:rows.slice(0,limit).map(x=>({id:x.id,name:x.name})),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
     });
@@ -153,7 +153,7 @@ export class IdentityAdminService{
       if(active!==undefined)query.where('r.active',active);
       if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
       if(anchor)query.whereRaw('(r.name_key,r.id) > (?,?::uuid)',anchor);
-      const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1),rootCount=(await allActions(tx)).length;
+      const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1) as Array<AdminRole&{permission_count:string|number|null;assigned_count:string|number|null}>,rootCount=(await allActions(tx)).length;
       const last=rows.length>limit?rows[limit-1]:undefined;
       return {items:rows.slice(0,limit).map(r=>roleSummary(r,r.protected?rootCount:Number(r.permission_count??0),Number(r.assigned_count??0))),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
     });
@@ -244,8 +244,8 @@ export class IdentityAdminService{
       const q=tx<AdminUser>('identity_users').where({role_id:target}).select('id','display_name','active','version','role_id');
       if(actor.actions.includes(A.userView))q.select('mobile_e164');
       if(anchor)q.whereRaw('(display_name,id) > (?,?::uuid)',anchor);
-      const rows=await q.orderBy('display_name').orderBy('id').limit(limit+1);
-      const items=rows.slice(0,limit).map(u=>({id:u.id,name:u.display_name,mobileDisplay:actor.actions.includes(A.userView)?maskMobile(u.mobile_e164):'',role:{id:role.id,name:role.name},active:u.active,version:String(u.version),protected:role.protected}));
+      const rows=await q.orderBy('display_name').orderBy('id').limit(limit+1) as Array<Pick<AdminUser,'id'|'display_name'|'active'|'version'|'role_id'>&{mobile_e164?:string}>;
+      const items=rows.slice(0,limit).map(u=>({id:u.id,name:u.display_name,mobileDisplay:actor.actions.includes(A.userView)&&u.mobile_e164?maskMobile(u.mobile_e164):'',role:{id:role.id,name:role.name},active:u.active,version:String(u.version),protected:role.protected}));
       const last=rows.length>limit?rows[limit-1]:undefined;
       return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null};
     });

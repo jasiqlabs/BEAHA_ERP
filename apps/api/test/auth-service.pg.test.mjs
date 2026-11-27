@@ -13,9 +13,11 @@ const enabled=process.env.BEAHA_ALLOW_DISPOSABLE_DB_TEST==='1';
 function urlFor(key,role){
   const u=new URL(process.env[key]??'invalid:');
   assert.ok(['postgresql:','postgres:'].includes(u.protocol));
-  assert.ok(['localhost','127.0.0.1','[::1]'].includes(u.hostname));
+  const loopback=['localhost','127.0.0.1','[::1]'].includes(u.hostname);
+  const neon=u.hostname.endsWith('.neon.tech')&&u.search==='?sslmode=verify-full';
+  assert.ok((loopback&&u.search==='')||neon,'Require disposable loopback or verified Neon TLS test DB.');
   assert.match(u.pathname,/^\/beaha_test_auth_[a-z0-9_]+$/);
-  assert.equal(u.username,role);assert.equal(u.search,'');return u;
+  assert.equal(u.username,role);return u;
 }
 test('US-002 real service on disposable PostgreSQL with synthetic provider transport', {skip:!enabled,timeout:180000},async()=>{
   const migration=urlFor('BEAHA_TEST_MIGRATION_DATABASE_URL','beaha_migrator'),application=urlFor('BEAHA_TEST_APP_DATABASE_URL','beaha_app'),operator=urlFor('BEAHA_TEST_OPERATOR_DATABASE_URL','beaha_operator');
@@ -30,7 +32,7 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     sends++;code=payload.templateParams[0];return new Response('{"status":200}',{status:200});
   };
   try{
-    const version=await owner.raw('SHOW server_version_num');assert.match(String(version.rows[0].server_version_num),/^17[0-9]{4}$/);
+    const version=await owner.raw('SHOW server_version_num');assert.match(String(version.rows[0].server_version_num),/^(17|18)[0-9]{4}$/);
     const existing=await owner.raw("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') AND schemaname NOT LIKE 'pg_%'");
     assert.equal(existing.rows[0].n,0);
     await owner.migrate.latest({directory:fileURLToPath(new URL('../../../database/migrations/',import.meta.url)),loadExtensions:['.mjs']});
