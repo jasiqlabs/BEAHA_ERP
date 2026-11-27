@@ -188,9 +188,9 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-01",
-    "story": "US-005",
+    "story": "US-006",
     "status": "IN_PROGRESS_CANDIDATE_ASSEMBLY",
-    "note": "Implement explicit lifecycle status, review verified mobile/role change and revoke behavior; actual PG and component tests."
+    "note": "Implement role directory/detail and action registry, explicit grants/copy, audited edit and review UX."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -449,22 +449,12 @@
           }
         },
         "current_story_candidate": {
-          "story": "US-005",
-          "stage": "IMPLEMENTED_CANDIDATE",
-          "reviewed_base": "ae9d4471d4e45f37215c97e1af71c0a793295ee4",
-          "risk": "HIGH/CRITICAL account lifecycle and revocation",
-          "qa_ids": "US-005-QA01–07",
-          "next": "Review exact lifecycle source, SQL and unit tests; inspect UI and trace QA.",
-          "paths": [
-            "apps/api/src/modules/identity/identity-admin-policy.ts",
-            "apps/api/src/modules/identity/identity-admin-service.ts",
-            "apps/api/src/modules/identity/identity-admin.controller.ts",
-            "apps/api/src/platform/http-schema.ts",
-            "apps/web/src/modules/identity/admin-api.ts",
-            "apps/web/src/modules/identity/UserManagement.tsx",
-            "database/migrations/004_identity_lifecycle.mjs",
-            "database/privileges/004_identity_lifecycle.sql"
-          ]
+          "story": "US-006",
+          "stage": "BACKEND_PENDING",
+          "reviewed_base": "d5a9a2d357e1344976b9e79aa42c61139f8285c6",
+          "risk": "HIGH/CRITICAL permission administration",
+          "qa_ids": "US-006-QA01–09",
+          "next": "Implement role directory/detail and action registry, explicit grants/copy, audited edit and review UX."
         },
         "story_candidates": {
           "US-002": {
@@ -727,6 +717,50 @@
               "QA09–10": "Role options and view-only history/form UX actual fixture; full API authorization acceptance pending"
             },
             "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT"
+          },
+          "US-005": {
+            "story": "US-005",
+            "stage": "REVIEWED_CANDIDATE",
+            "reviewed_base": "d5a9a2d357e1344976b9e79aa42c61139f8285c6",
+            "risk": "HIGH/CRITICAL account lifecycle and revocation",
+            "qa_ids": "US-005-QA01–07",
+            "next": "Review exact lifecycle source, SQL and unit tests; inspect UI and trace QA.",
+            "paths": [
+              "apps/api/src/modules/identity/identity-admin-policy.ts",
+              "apps/api/src/modules/identity/identity-admin-service.ts",
+              "apps/api/src/modules/identity/identity-admin.controller.ts",
+              "apps/api/src/platform/http-schema.ts",
+              "apps/web/src/modules/identity/admin-api.ts",
+              "apps/web/src/modules/identity/UserManagement.tsx",
+              "database/migrations/004_identity_lifecycle.mjs",
+              "database/privileges/004_identity_lifecycle.sql"
+            ],
+            "review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+            "unit_test": {
+              "command": "node --experimental-strip-types --test apps/api/test/identity-lifecycle.test.mjs apps/api/test/identity-admin-policy.test.mjs",
+              "result": "9/9 PASS (3 lifecycle + 6 regression)",
+              "policy_blob": "82b22709774de8f9335721db064a25f32d17ec97",
+              "test_blob": "b102013a708f8174156664eafecd478a673d9bca"
+            },
+            "neon": {
+              "database": "beaha_test_operator",
+              "version": "17.12",
+              "result": "Actual 2 migration + 2 grant statements; action delivered, active update granted, delete/protected write denied. Rolled-back synthetic ordinary deactivate/reactivate version & security revision, assignment revision, protected deactivation rejection, fixture remaining=0. Initial connector multi-statement prepared error corrected by splitting exact statements. No actual session/OTP issuance or service race acceptance."
+            },
+            "visual": {
+              "result": "8/8 viewport/theme fixture scenarios: deactivate/activate confirmation disabled until checked, verified mobile payload, no overflow/network/page errors; inspected desktop light and mobile dark",
+              "source_blobs": [
+                "29e147334f12b72296912c3c91ea9b6fad87f1ea",
+                "e8393507b323c6c3f172548afb3cfce795fe612c"
+              ]
+            },
+            "qa_trace": {
+              "QA01–02": "Status mutation, revision and session revoke transaction; actual SQL component and fixture; real session runtime pending",
+              "QA03–04": "identityChecked validated; new mobile unique; security version and session revocation; fixture verified payload",
+              "QA05": "Protected invariant and status policy unit + SQL rejection",
+              "QA06": "Exclusive security guard vs shared request guard; actual race pending",
+              "QA07": "Shared same-key operation reconciliation; actual fixture US-004 and status path source; service response-loss pending"
+            }
           }
         },
         "owner_provider_verification_disposition": {
