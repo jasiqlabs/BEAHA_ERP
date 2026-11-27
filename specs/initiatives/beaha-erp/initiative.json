@@ -6,26 +6,30 @@
   "authorized_branch": "feature/beaha-greenfield-planning-20261126",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
-    "approved_pin_sha": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
-    "prior_observed_main_sha": "50c988d7a04aac84943336257d872c17a4476d15",
-    "status": "DESIGN_ONLY",
-    "adoption_authority": "OWNER_DELEGATED_DESIGN",
-    "owner_direction": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval.",
+    "observed_main_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "approved_pin_sha": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "prior_observed_main_sha": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
+    "status": "NONPRODUCTION_ENGINEERING",
+    "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
+    "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Verified exact updated root, Planning, DLD and DB standard; no change in approved business/architecture or independent source/runtime/visual/release gates. Critical design self-review explicitly allowed and later draft planning continues despite affected blockers.",
+    "compatibility_review": "Exact central current main read back; revised root/Dev/reviewer/QA/DB/manual standards permit scoped nonproduction predecessor acceptance after actual complete approved source, delegated review and tests. Planning/UIUX contracts unchanged; approved PRD/HLD and NFR-23 final release gates unchanged. No native, CI, product stack or business change.",
     "allowed_stages": [
       "prd",
       "hld",
       "planning",
       "dld",
-      "uiux"
+      "uiux",
+      "approved_nonproduction_dev",
+      "delegated_nonproduction_review",
+      "isolated_nonproduction_testing",
+      "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52/AGENTS.md",
-    "limitations": "Full independent Harness release review, final regression, pilots and fresh-context acceptance not completed; no source development, independent closure, QA PASS, deployment or production release.",
-    "stop_or_rollback": "Stop affected work if incompatible, authority absent or critical evidence missing. Prior compatible DESIGN_ONLY pin retained as historical rollback candidate only under explicit authorization; full adoption never inferred.",
-    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/e78941b3048cc07e9086e914d4ca41871d33005e"
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d/AGENTS.md",
+    "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
+    "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
+    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7"
   },
   "approval_policy": {
     "mode": "OWNER_DELEGATED_DESIGN",
@@ -44,7 +48,10 @@
     "note": "Explicit owner delegation for all 21 product design modules, including scoped expert design self-review. No source closure or release authority.",
     "prd_owner_statement": "Okay so we have sent these questions to clients till for now. So let's keep it open and go with some default from admin panel. It can be configured so that when later client provide it, those can be incorporated. And let's resolve what you can, resolve the questions. Don't keep them open. And let's finally finish the PRD. And approve the PRD so that we",
     "hld_owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
-    "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval."
+    "module_owner_statement": "Owner direction: 'Continue view only reviewer for everything to explicitly as part of the creation development review. You should do everything. Let's approve and continue one by one all modules not only' and 'I want you to finish one by one all module ... If required any changes in harness'. Scope: all 21 modules' Planning/DLD/UIUX design review and exact approvals; not a claim of independent source review or test/release approval.",
+    "owner_delegated_final_uiux_and_planning": true,
+    "nonproduction_review_method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+    "owner_direction_20261127": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'"
   },
   "status": "ALL_21_MODULES_REVIEWED_20_DLD_APPROVED",
   "baseline": {
@@ -180,7 +187,7 @@
     "stage": "PLANNING",
     "module": "BE-01",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "21 module dependency review commits and structural checks complete; 595 original/added QA, 67 stories, 27 deferred originals and 28 receiving assignments. Continue actual UIUX reference completion and exact Planning approvals from BE-01. Separate independent review unavailable, Finance DO sample gate persists, full engineering adoption still DESIGN_ONLY. No code, no test deployment."
+    "note": "Delegated nonproduction engineering adoption now cleared. Finish actual UIUX references and exact module planning approvals in dependency order; affected Finance DO sample facts remain unresolved. Separate reviewer unavailable is no longer a nonproduction adoption or delegated review blocker; actual evidence remains required. No development started."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -1501,6 +1508,15 @@
       "actual_application_source_paths": "ABSENT",
       "transfer_mirrors_readback": "28 origin-to-receiving assignments, original IDs retained; 27 distinct deferred IDs, all unexecuted",
       "actual_structural_check_scope": "Module and story declared dependency order, QA six-column shape, preserved IDs, declared transfer mirror readback, approved hash and FR/path references; not runtime or independent review"
+    },
+    "nonproduction_adoption": {
+      "status": "AUTHORIZED_AND_PIN_VERIFIED",
+      "pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
+      "reviewer": "ChatGPT (GPT-6.2)",
+      "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+      "applicable_design_approval_required": true,
+      "source_predecessor_acceptance": "IN_PROGRESS + NONPROD_PREDECESSOR_ACCEPTED only with actual source/test evidence",
+      "production_release": "SEPARATE_NOT_AUTHORIZED"
     }
   }
 }
