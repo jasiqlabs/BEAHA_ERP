@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
-import type {AuthMe,UserSummary,UserDetail,UserCreate,UserEdit,RoleOption} from '@beaha/contracts';
+import type {AuthMe,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
 import {identityApi,permissions as P} from './admin-api.ts';
 import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation} from './AdminShared.tsx';
 import type {Notice} from './AdminShared.tsx';
@@ -46,12 +46,12 @@ function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
  const history=useCallback((cursor:string|null)=>identityApi.userHistory(id,cursor),[id]);
  if(pending)return <main className="workspace-content"><Busy/></main>;
  if(!user)return <main className="workspace-content"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={error}/><button className="secondary-button" onClick={()=>void load()}>Refresh</button></main>;
- const editable=user.allowedActions.includes(P.userEdit);
+ const editable=user.allowedActions.includes(P.userEdit)&&may(me,P.userEdit),status=user.allowedActions.includes(P.userStatus)&&may(me,P.userStatus)&&!user.protected,mobile=editable&&(me.user.id!==user.id||user.protected);
  return <><main className="workspace-content"><Title title="User details" subtitle={user.name+' · '+(user.protected?'Protected':user.active?'Active':'Inactive')} back={()=>onNavigate(base)}/>
  <section className="workspace-card admin-form"><ReadField label="Name" value={user.name}/><ReadField label="Mobile number" value={user.mobileDisplay}/><ReadField label="Role" value={user.role.name}/><ReadField label="Status" value={user.active?'Active':'Inactive'}/>{!user.roleActive&&<p className="workspace-note">The assigned role is inactive. Sign-in is unavailable.</p>}</section>
  {user.protected&&<p className="workspace-note">Protected administrator cannot be deactivated or reassigned.</p>}
  {user.allowedActions.includes(P.userHistory)&&<History load={history} onUnauthorized={onUnauthorized}/>}
- </main>{editable&&<Footer><button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button></Footer>}</>;
+ </main>{(editable||status)&&<Footer>{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
 }
 function RolePicker({value,onChange,disabled,initial}:{value:string;onChange:(v:string)=>void;disabled:boolean;initial?:RoleOption}){
  const [items,setItems]=useState<RoleOption[]>([]),[search,setSearch]=useState(''),[applied,setApplied]=useState(''),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
@@ -111,6 +111,22 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  <UnknownActions mutation={mutation}/>
  </main><Footer><button className="primary-button" type="submit" form="user-form" disabled={mutation.locked}>{mutation.state==='pending'?'Saving…':editing?'Save changes':'Save user'}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(editing?base+'/'+id:base)}>Cancel</button></Footer></>;
 }
+function Lifecycle({me,id,onNavigate,onUnauthorized,mobileChange}:Props&{id:string;mobileChange:boolean}){
+ const {user,pending,error,load}=useUser(id,onUnauthorized);
+ const [mobile,setMobile]=useState(''),[confirmed,setConfirmed]=useState(false),[localError,setLocalError]=useState<Notice|null>(null);
+ const mutation=useLogicalMutation<Omit<UserEdit,'requestKey'>|Omit<UserStatus,'requestKey'>>(mobileChange?P.userEdit:P.userStatus,async payload=>{
+  const saved=mobileChange?await identityApi.editUser(id,payload as UserEdit,me.csrfToken):await identityApi.userStatus(id,payload as UserStatus,me.csrfToken);return {resultRef:saved.id};
+ },ref=>onNavigate(base+'/'+ref),onUnauthorized);
+ if(pending)return <main className="workspace-content"><Busy/></main>;
+ const allowed=user&&(mobileChange?may(me,P.userEdit)&&user.allowedActions.includes(P.userEdit)&&(me.user.id!==id||user.protected):may(me,P.userStatus)&&user.allowedActions.includes(P.userStatus)&&!user.protected);
+ if(!user||!allowed)return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(base+'/'+id)}/><Alert value={error??{message:'You do not have permission to perform this action.'}}/></main>;
+ const title=mobileChange?'Change mobile number':user.active?'Deactivate user':'Activate user';
+ function submit(e:FormEvent){e.preventDefault();if(!user||!confirmed||mutation.locked)return;setLocalError(null);
+  if(mobileChange){const compact=mobile.replace(/[ ()-]/g,'').replace(/^\+91/,'');if(!/^[6-9][0-9]{9}$/.test(compact)){setLocalError({field:'mobile',message:'Enter a valid 10-digit mobile number.'});return;}mutation.submit({mobile:'+91'+compact,identityChecked:true,expectedVersion:user.version});}
+  else mutation.submit({active:!user.active,expectedVersion:user.version});
+ }
+ return <><main className="workspace-content"><Title title={title} subtitle={user.name} back={()=>onNavigate(base+'/'+id)}/><form id="lifecycle-form" className="workspace-card admin-form" onSubmit={submit}><fieldset disabled={mutation.locked}><ReadField label="Current mobile number" value={user.mobileDisplay}/><ReadField label="Account status" value={user.active?'Active':'Inactive'}/>{mobileChange?<Field id="mobile" label="New mobile number" error={localError??mutation.error}><input className="admin-input" id="mobile" type="tel" value={mobile} maxLength={40} onChange={e=>{setMobile(e.target.value);setConfirmed(false);}}/></Field>:null}<p>{mobileChange?'Changing the registered mobile number revokes existing sessions. Verify the user’s identity before continuing.':user.active?'Deactivation prevents sign-in and revokes existing sessions.':'Activation permits a new sign-in only if the assigned role is active. Old sessions remain revoked.'}</p><label className="admin-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>{mobileChange?'I have verified the user’s identity.':'I confirm this account status change.'}</label></fieldset></form><Alert value={localError??mutation.error}/>{mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" onClick={()=>{setConfirmed(false);void load();mutation.clearError();}}>Refresh latest details</button>}<UnknownActions mutation={mutation}/></main><Footer><button className="primary-button" type="submit" form="lifecycle-form" disabled={!confirmed||mutation.locked}>{mutation.state==='pending'?'Saving…':title}</button><button className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(base+'/'+id)}>Cancel</button></Footer></>;
+}
 export function UserManagement(props:Props){
  if(!may(props.me,P.userView))return <main className="workspace-content"><Title title="Users"/><Alert value={{message:'You do not have permission to view users.'}}/></main>;
  if(props.path===base)return <Directory {...props}/>;
@@ -118,6 +134,7 @@ export function UserManagement(props:Props){
  const rest=props.path.slice(base.length+1).split('/'),id=rest[0];
  if(!/^[0-9a-f-]{36}$/i.test(id))return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate(base)}/></main>;
  if(rest.length===2&&rest[1]==='edit')return <UserEditor {...props} id={id}/>;
+ if(rest.length===2&&(rest[1]==='mobile'||rest[1]==='status'))return <Lifecycle {...props} id={id} mobileChange={rest[1]==='mobile'}/>;
  if(rest.length===1)return <UserDetails {...props} id={id}/>;
  return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate(base)}/></main>;
 }

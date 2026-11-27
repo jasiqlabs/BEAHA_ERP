@@ -450,11 +450,21 @@
         },
         "current_story_candidate": {
           "story": "US-005",
-          "stage": "BACKEND_PENDING",
+          "stage": "IMPLEMENTED_CANDIDATE",
           "reviewed_base": "ae9d4471d4e45f37215c97e1af71c0a793295ee4",
           "risk": "HIGH/CRITICAL account lifecycle and revocation",
           "qa_ids": "US-005-QA01–07",
-          "next": "Implement explicit lifecycle status, review verified mobile/role change and revoke behavior; actual PG and component tests."
+          "next": "Review exact lifecycle source, SQL and unit tests; inspect UI and trace QA.",
+          "paths": [
+            "apps/api/src/modules/identity/identity-admin-policy.ts",
+            "apps/api/src/modules/identity/identity-admin-service.ts",
+            "apps/api/src/modules/identity/identity-admin.controller.ts",
+            "apps/api/src/platform/http-schema.ts",
+            "apps/web/src/modules/identity/admin-api.ts",
+            "apps/web/src/modules/identity/UserManagement.tsx",
+            "database/migrations/004_identity_lifecycle.mjs",
+            "database/privileges/004_identity_lifecycle.sql"
+          ]
         },
         "story_candidates": {
           "US-002": {

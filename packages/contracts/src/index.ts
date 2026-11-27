@@ -22,3 +22,4 @@ export type UserPage = { items: Array<UserSummary>; nextCursor: string | null; }
 export type RoleOptionPage = { items: Array<RoleOption>; nextCursor: string | null; };
 export type AuditPage = { items: Array<AuditSummary>; nextCursor: string | null; };
 export type OperationResult = { state: "CONFIRMED"; resultRef: string; resultVersion: string; };
+export type UserStatus = { active: boolean; expectedVersion: string; requestKey: string; };

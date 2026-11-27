@@ -1,4 +1,4 @@
-import type {UserSummary,UserDetail,UserPage,RoleOption,RoleOptionPage,AuditPage,AuditSummary,UserCreate,UserEdit,OperationResult} from '@beaha/contracts';
+import type {UserSummary,UserDetail,UserPage,RoleOption,RoleOptionPage,AuditPage,AuditSummary,UserCreate,UserEdit,UserStatus,OperationResult} from '@beaha/contracts';
 import {requestJson,RequestFault} from '../../shared/api.ts';
 
 export const permissions={
@@ -26,6 +26,7 @@ export const identityApi={
  async options(q:Record<string,string|number|boolean|undefined|null>):Promise<RoleOptionPage>{return page(await read('/identity/role-options'+params(q)),roleOption);},
  async createUser(body:UserCreate,csrf:string){return userDetail(await write('/identity/users','POST',body,csrf));},
  async editUser(id:string,body:UserEdit,csrf:string){return userDetail(await write('/identity/users/'+segment(id),'PATCH',body,csrf));},
+ async userStatus(id:string,body:UserStatus,csrf:string){return userDetail(await write('/identity/users/'+segment(id)+'/status','POST',body,csrf));},
  async userHistory(id:string,cursor:string|null):Promise<AuditPage>{return page(await read('/identity/users/'+segment(id)+'/history'+params({cursor})),auditSummary);},
  async operation(key:string,action:string):Promise<OperationResult>{const x=record(await read('/identity/operations/'+segment(key)+params({action})));if(x.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:string(x.resultRef),resultVersion:string(x.resultVersion)};},
 };

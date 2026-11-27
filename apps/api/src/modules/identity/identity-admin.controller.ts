@@ -19,6 +19,8 @@ export class IdentityAdminController{
   create(@Req() req:Request,@Body() body:unknown){return this.admin.createUser(this.write(req),body);}
   @Patch('users/:id') @HttpCode(200) @Header('Cache-Control','no-store')
   edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.admin.editUser(this.write(req),id,body);}
+  @Post('users/:id/status') @HttpCode(200) @Header('Cache-Control','no-store')
+  status(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.admin.userStatus(this.write(req),id,body);}
   @Get('users/:id/history') @Header('Cache-Control','no-store')
   history(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.admin.userHistory(this.read(req),id,q);}
   @Get('operations/:key') @Header('Cache-Control','no-store')

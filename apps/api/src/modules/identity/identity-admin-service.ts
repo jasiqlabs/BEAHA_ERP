@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
-import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale} from './identity-admin-policy.ts';
+import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus} from './identity-admin-policy.ts';
 import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser} from './identity-admin-common.ts';
 import type {AdminRole,AdminUser,Tx} from './identity-admin-common.ts';
 
@@ -92,6 +92,23 @@ export class IdentityAdminService{
       await completeOperation(tx,actor,A.userEdit,x.requestKey,hash,'user',target,String(updated.version));
       return detail(updated,selected,actor);
     });}catch(e){mapWriteError(e);}
+  }
+  async userStatus(req:IdentityRequest,value:unknown,body:unknown){
+    const target=id(value),x=userStatusInput(body),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,A.userStatus,target,x);
+    return this.auth.authorize(req.token,{mutation:true,exclusive:true,csrf:req.csrf,actions:[A.userStatus]},async(tx,actor)=>{
+      const previous=await operationLookup(tx,actor,A.userStatus,x.requestKey,hash);
+      const {user,role}=await visibleUser(tx,actor,target);
+      if(previous)return detail(user,role,actor);
+      assertUserStatus({protected:role.protected,active:user.active,roleActive:role.active,version:String(user.version)},x);
+      const [updated]=await tx<AdminUser>('identity_users').where({id:target,version:user.version}).update({active:x.active,version:nextVersion(String(user.version)),security_version:nextVersion(String(user.security_version)),updated_at:tx.fn.now()}).returning('*');
+      if(!updated)throw stale();
+      await tx('identity_roles').where({id:role.id}).update({assignment_revision:tx.raw('assignment_revision + 1'),updated_at:tx.fn.now()});
+      await tx('identity_sessions').where({user_id:target}).whereNull('revoked_at').update({revoked_at:tx.fn.now()});
+      const policy=await bumpPolicy(tx);
+      await audit(tx,actor,A.userStatus,'user',target,{active:{before:user.active,after:x.active}},policy,x.requestKey,keys.operation);
+      await completeOperation(tx,actor,A.userStatus,x.requestKey,hash,'user',target,String(updated.version));
+      return detail(updated,role,actor);
+    });
   }
   async userHistory(req:IdentityRequest,value:unknown,input:unknown){
     const target=id(value),{limit,cursor}=pageInput(input),keys=requireAdminKeys(this.env);

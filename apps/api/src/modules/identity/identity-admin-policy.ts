@@ -109,3 +109,6 @@ export function payloadDigest(key:Buffer,action:string,target:string|null,payloa
   return digest(key,'identity-operation-v1',action,target??'',JSON.stringify(payload));
 }
 export function assertSamePayload(a:Buffer,b:Buffer){if(!equal(a,b))throw conflict();}
+
+export function userStatusInput(body:unknown){const x=objectFields(body,['active','expectedVersion','requestKey']);return {active:bool(x.active),expectedVersion:version(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};}
+export function assertUserStatus(target:{protected:boolean;active:boolean;roleActive:boolean;version:string},requested:{active:boolean;expectedVersion:string}){if(target.protected)throw protectedAccount();if(target.version!==requested.expectedVersion)throw stale();if(target.active===requested.active)throw invalid('active','The account already has this status.');if(requested.active&&!target.roleActive)throw inactiveRole();}
