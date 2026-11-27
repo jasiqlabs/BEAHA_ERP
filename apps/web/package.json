@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build"
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "dev:qa": "node --env-file=.env.qa ../../node_modules/vite/bin/vite.js --config test/qa-vite.config.mjs"
   },
   "dependencies": {
     "@beaha/contracts": "0.0.0",

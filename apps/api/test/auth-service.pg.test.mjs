@@ -34,7 +34,7 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     const existing=await owner.raw("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') AND schemaname NOT LIKE 'pg_%'");
     assert.equal(existing.rows[0].n,0);
     await owner.migrate.latest({directory:fileURLToPath(new URL('../../../database/migrations/',import.meta.url)),loadExtensions:['.mjs']});
-    for(const name of ['001_identity_foundation.sql','002_identity_auth.sql'])await owner.raw(readFileSync(new URL('../../../database/privileges/'+name,import.meta.url),'utf8'));
+    for(const name of ['001_identity_foundation.sql','002_identity_auth.sql','003_identity_users.sql','004_identity_lifecycle.sql','005_identity_roles.sql','006_identity_role_status.sql'])await owner.raw(readFileSync(new URL('../../../database/privileges/'+name,import.meta.url),'utf8'));
     assert.equal(await provisionProtectedAdministrator(op,'Synthetic operator',mobile),'INITIALIZED');
     const svc=new IdentityAuthService(db,env);
     await assert.rejects(svc.request('123','127.0.0.1'),e=>e.status===422);

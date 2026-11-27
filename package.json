@@ -23,6 +23,8 @@
     "contracts:generate": "node scripts/generate-contracts.mjs",
     "contracts:check": "node scripts/generate-contracts.mjs --check",
     "build": "npm run contracts:check && npm run build:backend && npm run build:web",
-    "test:backend:pg:auth": "npm run test:pg:auth --workspace @beaha/api"
+    "test:backend:pg:auth": "npm run test:pg:auth --workspace @beaha/api",
+    "dev:qa:api": "npm run dev:qa --workspace @beaha/api",
+    "dev:qa:web": "npm run dev:qa --workspace @beaha/web"
   }
 }
