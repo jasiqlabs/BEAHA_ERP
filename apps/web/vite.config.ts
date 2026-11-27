@@ -1,2 +1,2 @@
 import { defineConfig } from 'vite';
-export default defineConfig({server:{host:'127.0.0.1',strictPort:true,proxy:{'/api':{target:'http://127.0.0.1:3000',changeOrigin:false}}}});
+export default defineConfig({plugins:[{name:'beaha-production-csp',apply:'build',transformIndexHtml(){return [{tag:'meta',attrs:{'http-equiv':'Content-Security-Policy',content:"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"},injectTo:'head-prepend'}];}}],server:{host:'127.0.0.1',strictPort:true,proxy:{'/api':{target:'http://127.0.0.1:3000',changeOrigin:false}}}});

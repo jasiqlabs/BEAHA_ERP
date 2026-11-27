@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import knex from 'knex';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { IdentityAdminService } from '../src/modules/identity/identity-admin-service.ts';
 import { IdentityAuthService } from '../src/modules/identity/auth-service.ts';
 import { provisionProtectedAdministrator } from '../src/modules/identity/provision-admin.ts';
 
@@ -18,7 +20,7 @@ function urlFor(key,role){
   assert.match(u.pathname,/^\/beaha_test_auth_[a-z0-9_]+$/);
   assert.equal(u.username,role);return u;
 }
-test('US-002 real service on disposable PostgreSQL with synthetic provider transport', {skip:!enabled,timeout:180000},async()=>{
+test('US-002 real service on disposable PostgreSQL with synthetic provider transport', {skip:!enabled,timeout:240000},async()=>{
   const migration=urlFor('BEAHA_TEST_MIGRATION_DATABASE_URL','beaha_migrator'),application=urlFor('BEAHA_TEST_APP_DATABASE_URL','beaha_app'),operator=urlFor('BEAHA_TEST_OPERATOR_DATABASE_URL','beaha_operator');
   for(const u of [application,operator])assert.equal(u.host+u.pathname,migration.host+migration.pathname);
   const open=u=>knex({client:'pg',connection:u.toString(),searchPath:['public'],pool:{min:0,max:4},acquireConnectionTimeout:5000});
@@ -50,6 +52,66 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     const disabled=new IdentityAuthService(db,{...env,OTP_PROVIDER_ACTIVATED:'false'});
     assert.equal((await disabled.me(login.token)).user.id,login.user.id);
     await assert.rejects(disabled.request(mobile,'127.0.0.1'),e=>e.status===503);
+    // US-004/005/006/007: actual service commands under the existing isolated root session.
+    const admin=new IdentityAdminService(svc,{...env,IDENTITY_CURSOR_HMAC_KEY:'7'.repeat(64),IDENTITY_OPERATION_HMAC_KEY:'8'.repeat(64)});
+    const req={token:login.token,csrf:login.csrfToken},key=()=>randomUUID();
+    const roles=await admin.roles(req,{});assert.equal(roles.items.length,12);
+    const protectedRole=roles.items.find(r=>r.protected);assert.ok(protectedRole);
+    const createRole={name:'Synthetic QA role',description:'Fixture',actionKeys:['identity.users.view'],requestKey:key()};
+    const ordinary=await admin.createRole(req,createRole);
+    assert.deepEqual(ordinary.actionKeys,['identity.users.view']);
+    assert.equal((await admin.createRole(req,createRole)).id,ordinary.id);
+    await assert.rejects(admin.createRole(req,{...createRole,name:'synthetic qa role',requestKey:key()}),e=>e.safe?.code==='DUPLICATE_ROLE');
+    await assert.rejects(admin.createRole(req,{...createRole,name:'Future grants',actionKeys:['future.module.view'],requestKey:key()}),e=>e.status===422);
+    await assert.rejects(admin.editRole(req,protectedRole.id,{name:'Protected attempt',expectedVersion:protectedRole.version,requestKey:key()}),e=>e.safe?.code==='PROTECTED_ACCOUNT');
+    const copy=await admin.createRole(req,{name:'Synthetic role copy',description:'Fixture',copyFromRoleId:ordinary.id,actionKeys:[],requestKey:key()});
+    assert.deepEqual(copy.actionKeys,[]);assert.deepEqual((await admin.role(req,ordinary.id)).actionKeys,['identity.users.view']);
+    const userBody={name:'Synthetic QA staff',mobile:'+919876543212',roleId:ordinary.id,active:true,requestKey:key()};
+    const staff=await admin.createUser(req,userBody);
+    assert.equal((await admin.createUser(req,userBody)).id,staff.id);
+    await assert.rejects(admin.createUser(req,{...userBody,mobile:'98765 43212',requestKey:key()}),e=>e.safe?.code==='DUPLICATE_MOBILE');
+    await assert.rejects(admin.createUser(req,{...userBody,mobile:'+919876543213',roleId:protectedRole.id,requestKey:key()}),e=>e.status===403);
+    assert.ok((await admin.users(req,{search:'Synthetic QA staff'})).items.some(u=>u.id===staff.id));
+    const edit={name:'Synthetic QA renamed',expectedVersion:staff.version,requestKey:key()};
+    const edited=await admin.editUser(req,staff.id,edit);
+    assert.equal((await admin.operation(req,edit.requestKey,{action:'identity.users.edit'})).resultRef,staff.id);
+    assert.equal((await admin.editUser(req,staff.id,edit)).version,edited.version);
+    await assert.rejects(admin.editUser(req,staff.id,{name:'Stale edit',expectedVersion:staff.version,requestKey:key()}),e=>e.safe?.code==='STALE_RECORD');
+    await assert.rejects(admin.editUser(req,staff.id,{mobile:'+919876543214',expectedVersion:edited.version,requestKey:key()}),e=>e.status===422);
+    const changed=await admin.editUser(req,staff.id,{mobile:'+919876543214',identityChecked:true,expectedVersion:edited.version,requestKey:key()});
+    assert.equal(changed.mobileDisplay,'+919876543214');
+    const history=await admin.userHistory(req,staff.id,{});assert.ok(history.items.length>=3);
+    const oldRole=await admin.role(req,ordinary.id);
+    const off={active:false,expectedVersion:changed.version,requestKey:key()};
+    const inactive=await admin.userStatus(req,staff.id,off);assert.equal(inactive.active,false);
+    assert.equal((await admin.operation(req,off.requestKey,{action:'identity.users.change_status'})).resultRef,staff.id);
+    await assert.rejects(admin.roleStatus(req,ordinary.id,{active:false,expectedVersion:oldRole.version,expectedAssignmentRevision:oldRole.assignmentRevision,expectedAffectedCount:oldRole.assignedCount,requestKey:key()}),e=>e.safe?.code==='STALE_MEMBERSHIP');
+    const active=await admin.userStatus(req,staff.id,{active:true,expectedVersion:inactive.version,requestKey:key()});assert.equal(active.active,true);
+    const reviewed=await admin.role(req,ordinary.id);
+    const grantEdit={actionKeys:[],expectedVersion:reviewed.version,expectedAssignmentRevision:reviewed.assignmentRevision,requestKey:key()};
+    const granted=await admin.editRole(req,ordinary.id,grantEdit);assert.deepEqual(granted.actionKeys,[]);
+    assert.equal((await admin.operation(req,grantEdit.requestKey,{action:'identity.roles.edit'})).resultRef,ordinary.id);
+    await assert.rejects(admin.editRole(req,ordinary.id,{name:'Stale role',expectedVersion:reviewed.version,requestKey:key()}),e=>e.safe?.code==='STALE_RECORD');
+    assert.ok((await admin.roleUsers(req,ordinary.id,{})).items.some(u=>u.id===staff.id));
+    assert.ok((await admin.roleHistory(req,ordinary.id,{})).items.length>=2);
+    const disabledRole=await admin.roleStatus(req,ordinary.id,{active:false,expectedVersion:granted.version,expectedAssignmentRevision:granted.assignmentRevision,expectedAffectedCount:granted.assignedCount,requestKey:key()});
+    assert.equal(disabledRole.active,false);
+    await assert.rejects(admin.createUser(req,{...userBody,mobile:'+919876543215',requestKey:key()}),e=>e.safe?.code==='ROLE_INACTIVE');
+    const restored=await admin.roleStatus(req,ordinary.id,{active:true,expectedVersion:disabledRole.version,expectedAssignmentRevision:disabledRole.assignmentRevision,expectedAffectedCount:disabledRole.assignedCount,requestKey:key()});
+    assert.equal(restored.active,true);
+    await assert.rejects(admin.userStatus(req,login.user.id,{active:false,expectedVersion:(await admin.user(req,login.user.id)).version,requestKey:key()}),e=>e.safe?.code==='PROTECTED_ACCOUNT');
+    // US-004-QA10: deliberate audit failure in this fresh synthetic database only.
+    await owner.raw("CREATE FUNCTION beaha_test_identity_audit_fault() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'synthetic QA audit fault'; END; $");
+    await owner.raw("CREATE TRIGGER beaha_test_identity_audit_fault BEFORE INSERT ON identity_audit FOR EACH ROW EXECUTE FUNCTION beaha_test_identity_audit_fault()");
+    try {
+      const prior=await admin.user(req,staff.id);
+      await assert.rejects(admin.editUser(req,staff.id,{name:'Must roll back',expectedVersion:prior.version,requestKey:key()}));
+      assert.equal((await admin.user(req,staff.id)).name,prior.name);
+      assert.equal((await admin.user(req,staff.id)).version,prior.version);
+    }finally{
+      await owner.raw('DROP TRIGGER beaha_test_identity_audit_fault ON identity_audit');
+      await owner.raw('DROP FUNCTION beaha_test_identity_audit_fault()');
+    }
     await assert.rejects(svc.logout(login.token,'invalid'),e=>e.status===403);
     await svc.logout(login.token,login.csrfToken);await assert.rejects(svc.me(login.token),e=>e.status===401);
     const row=await owner('identity_otp_challenges').where({id:f.flowRef}).first();

@@ -10,8 +10,8 @@ test('US-006-QA09 / US-007-QA02: stale role review keeps new server grants unles
   assert.deepEqual(rebaseGrants(['a'],['a'],['b']),['b']);
 });
 test('US-003-QA05 / US-004-QA05 / US-007-QA05: remove denied private forms, not correctable conflicts',()=>{
-  for(const code of ['ACCESS_DENIED','NOT_FOUND','GRANT_EXCEEDS_ACCESS'])assert.equal(accessUnavailable({code}),true);
-  for(const code of ['STALE_RECORD','STALE_MEMBERSHIP','CSRF_DENIED','INVALID_FIELD','DUPLICATE_MOBILE'])assert.equal(accessUnavailable({code}),false);
+  for(const code of ['ACCESS_DENIED','NOT_FOUND'])assert.equal(accessUnavailable({code}),true);
+  for(const code of ['STALE_RECORD','STALE_MEMBERSHIP','CSRF_DENIED','GRANT_EXCEEDS_ACCESS','INVALID_FIELD','DUPLICATE_MOBILE'])assert.equal(accessUnavailable({code}),false);
   assert.equal(accessUnavailable(null),false);
 });
 test('US-002-QA11/12: transport and 5xx cannot establish a code was not sent',()=>{

@@ -35,6 +35,12 @@ async function main() {
     app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
     const server = app.getHttpAdapter().getInstance();
     server.disable('x-powered-by');
+    app.use((_request:unknown,response:{setHeader(name:string,value:string):void},next:()=>void)=>{
+      response.setHeader('X-Content-Type-Options','nosniff');
+      response.setHeader('X-Frame-Options','DENY');
+      response.setHeader('Referrer-Policy','no-referrer');
+      next();
+    });
     // No client-supplied forwarded IP trusted by default. Explicit exact proxy IPs only.
     const proxies = (process.env.BEAHA_TRUSTED_PROXY_IPS ?? '').split(',').map(x=>x.trim()).filter(Boolean);
     if (proxies.some(x=>!isIP(x))) throw new ConfigError('Configure exact trusted proxy IP addresses.');

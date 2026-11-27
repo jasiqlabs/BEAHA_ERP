@@ -9,7 +9,7 @@ export function rebaseGrants(original:readonly string[],draft:readonly string[],
   return [...result].sort();
 }
 export function accessUnavailable(error:{code?:string;status?:number}|null):boolean {
-  return !!error&&['ACCESS_DENIED','NOT_FOUND','GRANT_EXCEEDS_ACCESS'].includes(error.code??'');
+  return !!error&&['ACCESS_DENIED','NOT_FOUND'].includes(error.code??'');
 }
 export function uncertainOtpRequest(status:number|undefined):boolean {
   return status===undefined||status===0||status>=500;
