@@ -187,7 +187,7 @@
     "stage": "PLANNING",
     "module": "BE-05",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "BE-01–04 exact UIUX/Planning accepted; BE-01 US-001 READY; later modules require delivered prerequisites. Finance DO sample gate retained."
+    "note": "BE-01–04 exact UIUX/Planning accepted; BE-05 27 draft QA and 25 target brief prepared; render, inspect and bind actual references before approval. BE-01 US-001 READY; later modules require delivered prerequisites. Finance DO sample gate retained."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -259,8 +259,8 @@
     }
   },
   "module_planning_batch": {
-    "status": "20_DLD_APPROVED_BE14_REQUIRED_FACTS_UIUX_PLANNING_PENDING",
-    "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
+    "status": "20_DLD_4_UIUX_4_PLANNING_APPROVED_BE05_REFERENCE_REVIEW_PENDING",
+    "pin": "59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d",
     "modules": [
       {
         "module": "BE-01",
@@ -1462,14 +1462,14 @@
         }
       }
     ],
-    "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 597,
+    "note": "All 21 owner designs drafted. Exact approvals.json is authoritative; 20 DLD, 4 UIUX, 4 Planning approved. BE-14 actual lender facts gate sample-dependent design. BE-05 next; no source/runtime proof. Current scoped NONPRODUCTION_ENGINEERING adoption permits only approved dependency-ready tasks.",
+    "qa_total": 600,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
       "viewport_panels": 390
     },
-    "visual_reference_status": "ALL_21_HAVE_DRAFT_ASSETS_ACTUAL_RENDER_AND_ACCEPTANCE_PENDING",
+    "visual_reference_status": "BE01_BE04_ACCEPTED_BE05_BE21_PENDING",
     "dependency_review_checkpoint": {
       "reviewed_head": "2d981bf529c584c46c48696c02bf58adfca206db",
       "pin": "de1b8d55f8c1d6b2a53333290df64a1f8ca1ea52",
@@ -1486,12 +1486,12 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 597,
+      "original_qa": 600,
       "source": "NOT_RUN",
-      "uiux": "FULL_ACCEPTANCE_PENDING",
+      "uiux": "BE01_BE04_ACCEPTED_OTHERS_PENDING",
       "dld_approved": 20,
-      "uiux_approved": 0,
-      "planning_approved": 0
+      "uiux_approved": 4,
+      "planning_approved": 4
     },
     "uiux_review_checkpoint": {
       "status": "ALL_21_REFERENCE_SOURCE_REVIEW_PARTIAL_VISUAL_ACCEPTANCE_PENDING",
@@ -1523,7 +1523,7 @@
       "prior_be01_partial_visual_retained": true,
       "uiux_approved": 4,
       "planning_approved": 4,
-      "original_qa": 575,
+      "original_qa": 600,
       "finance_do": {
         "owner_visual_samples_authorized": true,
         "original_visual_retrieval": "NOT_RECOVERED",
@@ -1579,6 +1579,24 @@
         "states": 26,
         "panels": 156,
         "mappings": 81,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "STATIC_DESIGN_ONLY"
+      },
+      "employees_final": {
+        "status": "DELEGATED_APPROVED",
+        "reviewed_head": "75c764322ef9fa9fb8cd53f5fd96d86b73834246",
+        "states": 18,
+        "panels": 108,
+        "mappings": 63,
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "STATIC_DESIGN_ONLY"
+      },
+      "attendance_final": {
+        "status": "DELEGATED_APPROVED",
+        "reviewed_head": "213adc73d3f7128705c7728774892fec8fea6c26",
+        "states": 26,
+        "panels": 156,
+        "mappings": 72,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "scope": "STATIC_DESIGN_ONLY"
       }
@@ -1640,6 +1658,22 @@
       "applicable_design_approval_required": true,
       "source_predecessor_acceptance": "IN_PROGRESS + NONPROD_PREDECESSOR_ACCEPTED only with actual source/test evidence",
       "production_release": "SEPARATE_NOT_AUTHORIZED"
+    },
+    "be05_review": {
+      "status": "DRAFT_REFERENCE_EXPANSION_REQUIRED",
+      "reviewed_head": "a99074b9a82fa35c960230cd2be360e723b79dfa",
+      "qa": 27,
+      "prior_qa": 24,
+      "added_qa": [
+        "US-001-QA10",
+        "US-001-QA11",
+        "US-001-QA12"
+      ],
+      "prepared_targets": 25,
+      "review_method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "reference_render": "NOT_RUN_NEW_TARGETS_NOT_YET_AUTHORED",
+      "dld": "PRIOR_APPROVAL_RETAINED",
+      "source": "NOT_RUN"
     }
   }
 }
