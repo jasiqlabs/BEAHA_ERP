@@ -283,3 +283,7 @@ Next BE-15.
 
 ### BE-15 final acceptance
 https://github.com/jasiqlabs/BEAHA_ERP/commit/778baed542cbb1ef1f4bb601897c947048d11363; 10 states, 60 static rendered panels, 22 original plus four added QA, 75 responsive pairs. No estimate stock/payment effects; conversion uses BE-13 current review. Runtime/DB/print NOT_RUN. 14/21 Planning, 656 QA; BE-14 remains fact-blocked. Next BE-16.
+
+
+### BE-16 final acceptance
+https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e; 12 states, 72 static panels, 29 QA, 81 pairs. Runtime/DB/independent QA NOT_RUN.
