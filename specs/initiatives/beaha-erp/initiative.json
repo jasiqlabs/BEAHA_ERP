@@ -180,7 +180,7 @@
     "stage": "PLANNING",
     "module": "BE-01",
     "status": "REVIEW_AND_FINALIZE_DESIGNS",
-    "note": "20/21 DLD approved. All 21 reference source inventories reviewed, shared fixes BE-02–21; actual selected BE-01/02/18/19 static panels inspected. Complete full BE-01 reference/state/theme acceptance and original QA binding, then eligible modules sequentially. BE-14 sample-dependent DLD remains blocked; screenshot/video permitted if recovered. Full engineering adoption remains separate gate."
+    "note": "21 module dependency review commits and structural checks complete; 595 original/added QA, 67 stories, 27 deferred originals and 28 receiving assignments. Continue actual UIUX reference completion and exact Planning approvals from BE-01. Separate independent review unavailable, Finance DO sample gate persists, full engineering adoption still DESIGN_ONLY. No code, no test deployment."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -265,13 +265,23 @@
           "status": "PRIOR_PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "b29c39bc45011405e4ac2f8d2751753528f1bd1c",
+          "hard_prerequisites": [],
+          "prefix_qa": "US-001-QA03",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-02",
         "slug": "locations",
         "stories": 3,
-        "qa": 25,
+        "qa": 26,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -293,13 +303,25 @@
           "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "5eb912301c278013b0a34da008e961bc5c6a9058",
+          "hard_prerequisites": [
+            "BE-01"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-03",
         "slug": "employees",
         "stories": 3,
-        "qa": 21,
+        "qa": 22,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -328,13 +350,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "793a677c0da313854f13ccf42fb8d438d8c31d6a",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-04",
         "slug": "attendance",
         "stories": 3,
-        "qa": 24,
+        "qa": 25,
         "risk": "SCHEMA",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -363,13 +398,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "f8b92cc721e793b3de90d9dc7b67764e3a8d297c",
+          "hard_prerequisites": [
+            "BE-03",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-05",
         "slug": "products",
         "stories": 3,
-        "qa": 23,
+        "qa": 24,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -405,13 +453,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "d86fa088acc4b69cfe98e8eb37a319ab7c2a1c2c",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-06",
         "slug": "customers",
         "stories": 3,
-        "qa": 20,
+        "qa": 21,
         "risk": "SCHEMA",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -433,13 +494,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "65854b92bd787cf6e23d61252ec1cbb2c1784fe5",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-07",
         "slug": "inventory",
         "stories": 3,
-        "qa": 25,
+        "qa": 26,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -468,13 +542,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "d671db9b3a5e2d236f4e11622e16628a0ca88cd4",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-08",
         "slug": "purchases",
         "stories": 3,
-        "qa": 22,
+        "qa": 23,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -503,13 +590,27 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "fd25e9eb6a2cf00cf765ab6f8c9c81cb91cc7db3",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05",
+            "BE-07"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-09",
         "slug": "stock-transfers",
         "stories": 3,
-        "qa": 24,
+        "qa": 25,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -538,13 +639,27 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "97c65d8f9a7d2c1479b6134dd7a645c67a62bf71",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05",
+            "BE-07"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-10",
         "slug": "discounts",
         "stories": 3,
-        "qa": 27,
+        "qa": 28,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -573,13 +688,27 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "4e05c59f4c060a3f5a4bcd42faca848cfed7bad1",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02",
+            "BE-05"
+          ],
+          "prefix_qa": "US-001-QA07",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-11",
         "slug": "wallet",
         "stories": 3,
-        "qa": 24,
+        "qa": 25,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -601,13 +730,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "e980a2d04ae964198a0b227fe0c7a972d5a23de8",
+          "hard_prerequisites": [
+            "BE-06",
+            "BE-02"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-12",
         "slug": "delivery",
         "stories": 3,
-        "qa": 25,
+        "qa": 26,
         "risk": "SCHEMA",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -629,13 +771,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "62ab9360020f66bd69e2a3f5491205768f5f5e96",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-06"
+          ],
+          "prefix_qa": "US-001-QA11",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-13",
         "slug": "sales",
         "stories": 3,
-        "qa": 33,
+        "qa": 34,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -664,13 +819,31 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "a50a16871409a43fd5043d66a2d8b4dc67629ebe",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-05",
+            "BE-06",
+            "BE-07",
+            "BE-10",
+            "BE-11",
+            "BE-12"
+          ],
+          "prefix_qa": "US-001-QA10",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-14",
         "slug": "finance-do",
         "stories": 3,
-        "qa": 34,
+        "qa": 35,
         "risk": "CRITICAL",
         "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
         "visual_draft": {
@@ -697,13 +870,25 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "b0e956abd8a824296e995b60aa15681bf5e0e99f",
+          "hard_prerequisites": [
+            "BE-13"
+          ],
+          "prefix_qa": "US-001-QA15",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-15",
         "slug": "estimates",
         "stories": 3,
-        "qa": 21,
+        "qa": 22,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -732,13 +917,27 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "2f6fa29afaacd490724fe3eae0335f5c827f10b0",
+          "hard_prerequisites": [
+            "BE-05",
+            "BE-06",
+            "BE-13"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-16",
         "slug": "sales-returns",
         "stories": 3,
-        "qa": 24,
+        "qa": 25,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -767,13 +966,27 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "0da29f2dff7cbdad85ce6ae7bdfc790427b331e1",
+          "hard_prerequisites": [
+            "BE-13",
+            "BE-07",
+            "BE-11"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-17",
         "slug": "purchase-returns",
         "stories": 3,
-        "qa": 24,
+        "qa": 25,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -802,13 +1015,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "d50a335bc7783af146a56d7caefad8d02b0cde0c",
+          "hard_prerequisites": [
+            "BE-08",
+            "BE-07"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-18",
         "slug": "leads",
         "stories": 3,
-        "qa": 24,
+        "qa": 25,
         "risk": "SCHEMA",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -837,13 +1063,27 @@
           "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "5cc7efbba231393e94c0a4dc87d98b040b913fa1",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-03",
+            "BE-05"
+          ],
+          "prefix_qa": "US-001-QA08",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-19",
         "slug": "complaints",
         "stories": 3,
-        "qa": 24,
+        "qa": 25,
         "risk": "SCHEMA",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -872,13 +1112,29 @@
           "status": "PARTIAL_ACTUAL_RENDER_REVIEW_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "4becf7672ee5325e5976d15125bd9b7f64c830f2",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-06",
+            "BE-05",
+            "BE-07",
+            "BE-13"
+          ],
+          "prefix_qa": "US-001-QA10",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-20",
         "slug": "journals",
         "stories": 3,
-        "qa": 27,
+        "qa": 28,
         "risk": "CRITICAL",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -900,13 +1156,26 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "c4b98b6426e4a33f2e8b66cd856b3ca7fd7f7266",
+          "hard_prerequisites": [
+            "BE-02",
+            "BE-01"
+          ],
+          "prefix_qa": "US-001-QA09",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       },
       {
         "module": "BE-21",
         "slug": "reporting",
         "stories": 3,
-        "qa": 43,
+        "qa": 44,
         "risk": "QUERY",
         "status": "DLD_APPROVED_UIUX_PENDING",
         "visual_draft": {
@@ -935,11 +1204,42 @@
           "status": "SOURCE_REVIEW_AND_CORRECTION_NOT_ACCEPTED",
           "reviewed_head": "bb0775fb0076e51de2e41c815b0d6b796b34af25",
           "remaining": "Complete distinct state/interaction/theme and all responsive reference inspection, exact QA binding and delegated acceptance; no source readiness."
+        },
+        "dependency_re_review": {
+          "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
+          "method": "SAME_AGENT_SECOND_PASS_NOT_INDEPENDENT",
+          "review_commit": "8a68ace1e32db453b93ca8138e5e651902e0aac5",
+          "hard_prerequisites": [
+            "BE-01",
+            "BE-02",
+            "BE-03",
+            "BE-04",
+            "BE-05",
+            "BE-06",
+            "BE-07",
+            "BE-08",
+            "BE-09",
+            "BE-10",
+            "BE-11",
+            "BE-12",
+            "BE-13",
+            "BE-14",
+            "BE-15",
+            "BE-16",
+            "BE-17",
+            "BE-18",
+            "BE-19",
+            "BE-20"
+          ],
+          "prefix_qa": "US-001-QA10",
+          "prefix_execution": "NOT_RUN_NO_SOURCE",
+          "independent_review": "UNAVAILABLE",
+          "staging": "NOT_DEPLOYED_NO_SOURCE_AND_DESIGN_ONLY"
         }
       }
     ],
     "note": "All 21 product-owned module/DLD/UIUX/tasks drafts and specialist corrections recorded. BE01 exact DLD approved. All 21 have static visual draft assets; actual visual inspection, exhaustive state coverage, exact design approval and immutable QA-reference bindings remain pending. No delivered source or runtime proof. Independent source closure retained.",
-    "qa_total": 575,
+    "qa_total": 595,
     "visual_draft_additions": {
       "modules": 20,
       "layout_targets": 130,
@@ -962,7 +1262,7 @@
       "base_revision": "d1824b4e56db09acf8b3dd9e73adb450be739437",
       "method": "SAME_AGENT_GROUPED_DESIGN_REVIEW",
       "modules": "BE-01 existing DLD approval retained; BE-02–21 actual DLD read/refinements; exact approvals separate",
-      "original_qa": 575,
+      "original_qa": 595,
       "source": "NOT_RUN",
       "uiux": "FULL_ACCEPTANCE_PENDING",
       "dld_approved": 20,
@@ -1009,6 +1309,36 @@
       },
       "full_engineering_adoption": "PENDING_DESIGN_ONLY_PIN",
       "limitations": "Actual selected static render only; no full responsive/theme/state acceptance, exact QA bindings, resolver, independent review or runtime QA. Source work not authorized."
+    },
+    "dependency_re_review": {
+      "reviewed_head": "8a68ace1e32db453b93ca8138e5e651902e0aac5",
+      "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_AND_EXECUTED_STRUCTURAL_CHECKS_NOT_INDEPENDENT",
+      "modules": 21,
+      "stories": 67,
+      "original_qa_preserved": 575,
+      "added_prefix_qa": 20,
+      "qa_total": 595,
+      "declared_hard_edges": 70,
+      "forward_edges": 0,
+      "story_forward_edges": 0,
+      "all_qa_six_columns": true,
+      "unique_qa_ids_per_module": true,
+      "prior_cross_module_deferred_qa": 22,
+      "prior_cross_module_receiving_assignments": 23,
+      "same_module_sales_deferred_qa": 5,
+      "total_deferred_qa": 27,
+      "total_receiving_assignments": 28,
+      "approved_baseline_hash_check": {
+        "brd": true,
+        "prd": true,
+        "hld": true
+      },
+      "independent_review": "UNAVAILABLE_NO_SEPARATE_REVIEWER",
+      "source_checks": "NOT_RUN_NO_APPLICATION_SOURCE",
+      "visual_approval": "0/21",
+      "planning_approval": "0/21",
+      "test_deployment": "NOT_DEPLOYED",
+      "user_instruction": "Finish remaining planning, review each module independently, commit module fixes separately, enforce earlier-only dependencies, then test and deploy in a testing environment only before starting subsequent work."
     }
   }
 }
