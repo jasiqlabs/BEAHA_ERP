@@ -1,4 +1,6 @@
 import {randomUUID} from 'node:crypto';
+import {scopeTarget} from '../identity/public.ts';
+import {grantReview,applyGrants,parseGrants,contextOptions} from './location-grants.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,bumpPolicy,id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -21,6 +23,7 @@ async function receiptAccess(tx:Tx,actor:AuthorizedIdentity,action:string,op:Rec
  if(!actor.role.protected&&op.context_refs.length){const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',op.context_refs).pluck('location_id') as string[];if(granted.length!==op.context_refs.length)throw denied();}
  if(op.result_kind==='LOCATION'&&action!==L.create)requireActions(actor,L.view,L.edit);
  if(op.result_kind==='LOCATION')return locationView(await scopedLocation(tx,actor,op.result_ref),actor);
+ if(op.result_kind==='GRANTS'){await scopeTarget(tx,actor,op.result_ref);return {userId:op.result_ref,revision:String(op.result_version)};}
  if(op.result_kind==='REGISTRATION'){if(action===L.registrationManage)await registrationManageContext(tx,actor,op.result_ref);return registrationView(await visibleRegistration(tx,actor,op.result_ref));}
  throw absent();
 }
@@ -116,9 +119,26 @@ export class LocationService{
    await finish(tx,actor,L.registrationManage,x.requestKey,hash,'LOCATION',target,String(updated.version),[target],{event:x.registrationId?'registration_linked':'registration_unlinked'});return locationView(updated,actor);
   });
  }
+ async grants(req:Request,value:unknown){
+  const target=id(value);return this.auth.authorize(req.token,{actions:['identity.users.view',L.assign],interactive:true},async(tx,actor)=>(await grantReview(tx,actor,target,this.env)).view);
+ }
+ async saveGrants(req:Request,value:unknown,body:unknown){
+  const target=id(value),x=parseGrants(body),hash=changeDigest(requireAdminKeys(this.env).operation,L.assign,target,x);
+  return this.auth.authorize(req.token,{actions:['identity.users.view',L.assign],mutation:true,exclusive:true,csrf:req.csrf},async(tx,actor)=>{
+   const old=await previous(tx,actor,L.assign,x.requestKey,hash);if(old){await receiptAccess(tx,actor,L.assign,old);return {userId:target,revision:String(old.result_version)};}
+   const changed=await applyGrants(tx,actor,target,x,this.env);
+   await finish(tx,actor,L.assign,x.requestKey,hash,'GRANTS',target,changed.revision,changed.context,changed.changes);
+   return {userId:target,revision:changed.revision};
+  });
+ }
+ async context(req:Request,input:unknown,reports=false){
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>reports||k!=='locationId'))throw invalid('request','Choose a permitted location.');
+  const q=input as {locationId?:unknown},selection=q.locationId===undefined?undefined:id(q.locationId,'locationId');
+  return this.auth.authorize(req.token,{actions:[L.context],interactive:true},(tx,actor)=>contextOptions(tx,actor,selection,reports));
+ }
  async operation(req:Request,keyValue:unknown,query:unknown){
   const key=id(keyValue,'requestKey'),q=validated(()=>{if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'action'))throw invalid('action','Choose the original operation.');return query as {action:unknown};});
-  if(typeof q.action!=='string'||![L.create,L.edit,L.registrationManage].includes(q.action as typeof L.create))throw absent();
+  if(typeof q.action!=='string'||!([L.create,L.edit,L.registrationManage,L.assign] as readonly string[]).includes(q.action))throw absent();
   const action=q.action;
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,actor)=>{
    const op=await tx<Receipt>('locations_operation').where({actor_id:actor.user.id,action_key:action,request_key:key}).first();if(!op)throw absent();

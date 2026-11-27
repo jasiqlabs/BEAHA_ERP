@@ -28,3 +28,18 @@ export class LocationController{
  @Put(':id/registration') @HttpCode(200) @Header('Cache-Control','no-store')
  link(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.link(this.write(req),id,body);}
 }
+
+@Controller()
+export class LocationScopeController{
+ constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(LocationService) private readonly service:LocationService){}
+ private read(req:Request){return {token:browserCookie(req.headers)};}
+ private write(req:Request){requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);return {...this.read(req),csrf:req.headers['x-csrf-token']};}
+ @Get('users/:id/locations') @Header('Cache-Control','no-store')
+ grants(@Req() req:Request,@Param('id') id:string){return this.service.grants(this.read(req),id);}
+ @Put('users/:id/locations') @HttpCode(200) @Header('Cache-Control','no-store')
+ save(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.saveGrants(this.write(req),id,body);}
+ @Get('context/options') @Header('Cache-Control','no-store')
+ context(@Req() req:Request,@Query() q:unknown){return this.service.context(this.read(req),q);}
+ @Get('context/authorized-report-locations') @Header('Cache-Control','no-store')
+ reports(@Req() req:Request,@Query() q:unknown){return this.service.context(this.read(req),q,true);}
+}
