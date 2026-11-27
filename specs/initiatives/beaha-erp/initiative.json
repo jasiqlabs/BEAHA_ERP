@@ -157,7 +157,28 @@
       "approval_checks": "Exact current PRD/HLD/employee DLD/UIUX/module blob matched historical approved revision; immutable task definition text matched approved revision; employee accepted SVG blob dccec6fe1fcd20f8a26864b16ada732c4bc3a7b2. Full resolver/SHA256 guard NOT_RUN.",
       "alignment": "After recorded actual predecessor verification/merge, compare frozen base to remote main, preserve all developer fixes, align without force push, re-review affected real contracts and rerun checks before integration.",
       "strict_gate": "All original source outcomes and actual applicable UI before next story; no acceptance or further module",
-      "status": "IN_PROGRESS_CANDIDATE_ONLY"
+      "status": "IN_PROGRESS_CANDIDATE_ONLY",
+      "actual_checks": {
+        "predecessor_location_grant_plan": {
+          "pass": 4,
+          "fail": 0,
+          "node": "22.16.0",
+          "source_blob": "744f44c99c615d7b660db984a6a39a0e1a154c69",
+          "test_blob": "e259aa9c76cf1e4644b6a6f357830cc8160b9b3a"
+        },
+        "migration_wrapper": {
+          "source_blob": "4dbc6b15b54561277af58a60ded083eb46d17671",
+          "node_check": "PASS",
+          "single_raw_transaction_and_down_refusal": "PASS_NO_SQL_EXECUTION"
+        },
+        "privileges_blob": "a3badef51d8b79a76f05536af92e5abaf43a4544",
+        "actual_neon": "NOT_RUN",
+        "db_guard": "NOT_CHECKED",
+        "full_build": "NOT_RUN",
+        "independent_review": "UNAVAILABLE"
+      },
+      "latest_source_revision": "c2766c0b856bbdf6e261b6eb6d5f7259e54d7acc",
+      "next": "US001 complete owner-public identity projection and target branch eligibility, scoped transactional directory/create/reassign with audit/replay, action/route/readiness/architecture and unit/Neon test code, then ordered review and real approved UI/original QA gates. No merge dependency for source authoring."
     }
   },
   "approval_policy": {
