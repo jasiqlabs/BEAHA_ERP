@@ -450,12 +450,12 @@
         },
         "current_story_candidate": {
           "story": "US-002",
-          "stage": "BACKEND_SCHEMA_SQL_VERIFIED",
-          "reviewed_base": "771e64600b4f51a01ee6da87fd134164d8769567",
+          "stage": "BACKEND_POLICY_PROVIDER_CANDIDATE",
+          "reviewed_base": "c7e86f0e5bf7631977419d78cda6db1ab7f382c3",
           "dependencies": "US-001 concrete candidate, not accepted; same-module exception only",
           "risk": "HIGH/CRITICAL auth and database",
           "qa_ids": "US-002-QA01–14",
-          "next": "Implement and review authoritative OTP/challenge/rate/session service, approved provider adapters and HTTP contracts; no real delivery without authorized configuration. Then approved responsive UI and feasible visual tests.",
+          "next": "Review and run policy tests; implement transactional OTP admission/issue/verify/session service and controllers before UI. Actual AiSensy account button field and acknowledgement, MSG91 authorized widget/SMS plan/configuration and provider live verification pending.",
           "neon": {
             "project": "fragrant-block-39656800",
             "branch": "br-shy-union-bibxgwiy",
@@ -484,7 +484,19 @@
             ],
             "result": "PASS",
             "limitations": "Service-level challenge transitions, anti-enumeration, admission races, OTP verification, session issuance, provider I/O, actual Node/Knex build, UI and all 14 original integrated acceptance cases NOT_RUN."
-          }
+          },
+          "paths": [
+            "apps/api/src/modules/identity/otp-policy.ts",
+            "apps/api/src/modules/identity/otp-provider.ts",
+            "apps/api/test/otp-policy.test.mjs"
+          ],
+          "provider_docs": [
+            "https://wiki.aisensy.com/en/articles/11501833-how-to-create-and-automate-the-authentication-whatsapp-template-messages",
+            "https://wiki.aisensy.com/en/articles/11501889-api-reference-docs",
+            "https://docs.msg91.com/en/otp-widget/send-otp-1",
+            "https://docs.msg91.com/en/otp-widget/verify-otp",
+            "https://docs.msg91.com/en/otp-widget/verify-access-token"
+          ]
         }
       },
       {
