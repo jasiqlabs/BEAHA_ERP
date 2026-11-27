@@ -287,10 +287,10 @@
       "owner_authorization": "Owner 27 November 2026 directs verify BE-03 merge, create a new feature branch from main and continue the next module step by step as before. BE-04 only on feature/beaha-be04-attendance-20261127, exact base/main d5a83bcd0184b29e4283c8fdce75c22832d6303b (BE-03 merge parents 908a07d1774c6398ad0956dfe5b0290f1078b833 and f84d0bafd9f8d2cedc4ed55288b3d8b45c42765f). Reuse reviewed pin e5d98db5d263baa1e13800b051bc642308c341a7 unchanged; central root merged-predecessor candidate rule and Dev/DB skill read. Developer tracker records Node24.21/npm11.19 clean install, contract check, backend/Web build and 128+22 units PASS on predecessor, not rerun here or independent/live acceptance. Current PRD/HLD/DLD/UIUX/module blobs equal exact approval commits, immutable task-definition prefix equal approved revision, attendance reference blob e062984c4e31c9029879bf7804e9b4fce64cfb4f matches accepted reference. Full resolver and SHA256 recomputation NOT_RUN. US-001 first, QA01–07, HIGH privacy/security/DB risk. Independent expert unavailable; owner-delegated same-agent review only. Actual location public resolveScope and employee resolveEmployee/portal contracts inspected; attendance-specific purpose-bounded branch and employee profile projections/locks must be delivered/reviewed before integration (no private foreign persistence). Begin independent settings/roster DTO and tests; continue only approved owner wiring, actual Neon isolated verification and strict dual source+offline responsive UI checkpoint before advancing. No main writes, merge/deploy, real selfie/GPS collection before privacy approval, CI or future module. Prior terminal OTP production-safety finding remains a release blocker; use safe isolated test mode, no production activation. Full integrated/independent acceptance pending; no SOURCE_COMPLETE or TESTED.",
       "story": "US-003",
       "actual_predecessor_acceptance": "LOCAL_BUILD_UNIT_VERIFIED_MERGED_NOT_INDEPENDENT_OR_INTEGRATED",
-      "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
+      "status": "CANDIDATE_REVIEWED_LOCAL_VERIFICATION_PENDING",
       "original_cases": 25,
       "independent_review": "UNAVAILABLE",
-      "next": "Final remote readback: main advanced independently from verified BE03 base d5a83bc to 9ca65929c25d5e268b0c31c676ad296d90e4429b (8 commits, premium responsive authentication/shared loading and owner-approved refinement). Overlap includes App.tsx, AdminShared.tsx, AGENTS.md and initiative.json. No main write or merge performed here. Align/reconcile on the authorized BE04 branch before merge eligibility, preserving both auth visual improvements and attendance routes/receipts, exact approvals/pin and canonical evidence; rerun locked full checks after alignment. No claim conflict-free without actual reconciliation. Local developer verify exact candidate on Node24, locked build/units, isolated Neon migrations/privileges and 25 original integrated cases; actual responsive/device checks and independent acceptance remain pending. Fix/re-review any findings before separately authorized merge.",
+      "next": "All 3 BE04 stories and 25/25 original QA source walkthroughs re-reviewed, actual findings fixed; aligned current main 9ca65929c25d5e268b0c31c676ad296d90e4429b. Actual exact-component offline fixture checks at six viewport widths light/dark (365 state executions plus 76 affected tablet rechecks); 37 unchanged DTO/policy test evidence and 4 current private-image regression tests PASS; corrected isolated PG17 roster snapshot/privilege SQL regression PASS. No full live HTTP or independent QA acceptance. Ready for local developer locked build/test/fix and deferred verification; complete Node24/architecture, 016 safety-blocked, 017–019 actual application migrations/privilege/service concurrency/report, real device and full accessibility/zoom remain pending. D06 privacy/storage readiness and inherited OTP safety gate release. No merge/deploy or next module authorized by this review.",
       "actual_checks": {
         "input": {
           "pass": 12,
@@ -335,10 +335,30 @@
           "attendance_path_templates": 11
         },
         "component_local": {
-          "status": "NOT_RUN",
-          "runtime": "Verified archive restored; React19.3.0/esbuild0.25.12; actual source render pending",
-          "source_blob": "653c44a2e78eea3e5dc8408203b45a4f3c9c809e",
-          "reason": "Full exact authenticated source/transitive checkout unavailable; retried git ls-remote DNS failure. Offline runtime available, no actual component render claimed."
+          "status": "PASS_EXECUTED_STATES_ONLY",
+          "runtime": "React19.3.0/esbuild0.25.12/Chromium/Node22.16 restored offline",
+          "widths": [
+            320,
+            360,
+            390,
+            768,
+            1024,
+            1440
+          ],
+          "themes": [
+            "light",
+            "dark",
+            "system-dark subset"
+          ],
+          "executions": 365,
+          "tablet_rechecks": 76,
+          "source_hashes": {
+            "setup": "208cf56b3a4c8551e76f31aad0b4ad69353cd90d",
+            "mark": "12d867cfeb2c9ee2e0d045df004136d6379d4d5e",
+            "history": "c0beba6258a48eeefeec9632f044b93d0ed23a13",
+            "css": "9182af60348a8f962ced2f3711c7c96683526d41"
+          },
+          "boundary": "Actual exact attendance components/adapters and shared shell/controls; shared request/session/navigation fixture, synthetic server responses, synthetic canvas media and emulated GPS; no live API/device/person, no full visual/accessibility/zoom acceptance."
         },
         "mark_policy": {
           "pass": 10,
@@ -400,9 +420,25 @@
         "original_cases": {
           "source_walkthrough": 25,
           "integrated_accepted": 0
+        },
+        "roster_snapshot_regression": {
+          "status": "PASS_ROLLBACK_PROTECTED_FOCUSED_SQL",
+          "version": "17.12",
+          "migration_blob": "ffafe2c1a4f67f46a40e11812b34af146b85012f",
+          "privilege_blob": "3f218d02f70ce4bcdbff3673517d4c8482f75af0",
+          "assertions": "Allowed schedule update; application privilege denies branch mutation; migration owner trigger denies branch mutation; rollback preserves fixture."
+        },
+        "private_image_current": {
+          "pass": 4,
+          "fail": 0,
+          "node": "22.16.0",
+          "sharp": "0.35.5",
+          "source_blob": "c40ae16e19e4a6c0064d7319678c3086db0c9a13",
+          "test_blob": "511860a64ea04fa71a9a29dbb23ee858ad4da110",
+          "service_race": "NOT_RUN"
         }
       },
-      "source_head": "553bf8b094668c915171305b43933cdc0cecc400",
+      "source_head": "76581e375f548b2e80e73cdc76a7ea9cdf7b9556",
       "owner_runtime_deferral": {
         "scope": "BE04_ONLY_GENUINELY_UNAVAILABLE_VERIFICATION",
         "instruction": "Owner follow-up 27 November 2026: 'if something can't be verified from your local context, it can be deferred to later and continue development. But need tobtry best to fix all the issues'. Explicitly relax prior product strict dual-story stop solely for genuinely unavailable local/runtime/visual verification, for BE-04 candidate on the authorized feature branch; use pinned MODULE_CANDIDATE_ASSEMBLY / merged-predecessor nonproduction continuation. No waiver of approved source requirements, original QA source walkthrough, review/fix/re-review, all feasible tests, or actual independent/release acceptance. Attempt applicable offline UI; unavailable evidence remains NOT_RUN with reason and developer follow-up, never PASS. No known actionable source defect may be transferred or ignored. No automatic future-module authority, pin change, main write, merge, deployment, production data, CI or bypass of tool safety. Full locked build, unit, integration and deferred actual visual/provider verification remain required before applicable clearance. Same-agent review only.",
@@ -411,7 +447,7 @@
         "runtime_gates": "DEFER_NOT_RUN_IF_GENUINELY_UNAVAILABLE"
       },
       "main_alignment": {
-        "status": "ALIGNED_TREE_RECONCILED_VERIFICATION_PENDING",
+        "status": "ALIGNED_RECONCILED_AND_COMPONENT_RECHECKED",
         "verified_base": "d5a83bcd0184b29e4283c8fdce75c22832d6303b",
         "latest_main": "9ca65929c25d5e268b0c31c676ad296d90e4429b",
         "overlap": [
@@ -420,7 +456,9 @@
           "apps/web/src/modules/identity/AdminShared.tsx",
           "specs/initiatives/beaha-erp/initiative.json"
         ],
-        "note": "Preserved main authentication/loading changes and prior module evidence; attendance routes and receipt permissions retained, no new UI redesign. Full current revision checks pending."
+        "note": "Verified main ancestor; preserves premium loading/auth and attendance routes/receipts. Locked full build and integrated tests still pending.",
+        "merge_commit": "490ac0890633334a1aff60baabf5247a09e7ccf2",
+        "behind": 0
       }
     }
   },
@@ -916,8 +954,8 @@
     "stage": "DEVELOPMENT",
     "module": "BE-04",
     "story": "US-003",
-    "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
-    "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production. Final remote readback: main advanced independently from verified BE03 base d5a83bc to 9ca65929c25d5e268b0c31c676ad296d90e4429b (8 commits, premium responsive authentication/shared loading and owner-approved refinement). Overlap includes App.tsx, AdminShared.tsx, AGENTS.md and initiative.json. No main write or merge performed here. Align/reconcile on the authorized BE04 branch before merge eligibility, preserving both auth visual improvements and attendance routes/receipts, exact approvals/pin and canonical evidence; rerun locked full checks after alignment. No claim conflict-free without actual reconciliation."
+    "status": "CANDIDATE_REVIEWED_LOCAL_VERIFICATION_PENDING",
+    "note": "All 3 BE04 stories and 25/25 original QA source walkthroughs re-reviewed, actual findings fixed; aligned current main 9ca65929c25d5e268b0c31c676ad296d90e4429b. Actual exact-component offline fixture checks at six viewport widths light/dark (365 state executions plus 76 affected tablet rechecks); 37 unchanged DTO/policy test evidence and 4 current private-image regression tests PASS; corrected isolated PG17 roster snapshot/privilege SQL regression PASS. No full live HTTP or independent QA acceptance. Ready for local developer locked build/test/fix and deferred verification; complete Node24/architecture, 016 safety-blocked, 017–019 actual application migrations/privilege/service concurrency/report, real device and full accessibility/zoom remain pending. D06 privacy/storage readiness and inherited OTP safety gate release. No merge/deploy or next module authorized by this review."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2039,11 +2077,11 @@
           "execution": "NOT_STARTED"
         },
         "execution_checkpoint": {
-          "status": "CANDIDATE_ASSEMBLED_VERIFICATION_PENDING",
+          "status": "CANDIDATE_REVIEWED_LOCAL_VERIFICATION_PENDING",
           "branch": "feature/beaha-be04-attendance-20261127",
           "story": "US-003",
-          "note": "All three BE04 stories implemented in candidate source and 25 original QA source walkthroughs recorded, same-agent review/fix/re-review. 41 targeted tests PASS (37 DTO/policy +4 image), 7 architecture fixtures + partial mirror scan PASS, deterministic OpenAPI/types readback exact, Neon six-case actual status SQL PASS; earlier 015 rollback verification retained. Full Node24 install/build/unit, complete repo prefix, 016 safety-blocked and 017–019 migration/privilege/service concurrency, real responsive UI/device and independent integrated QA remain pending. Owner runtime deferral retained, no formal story acceptance, no merge/deploy or next module. Developer verification next; privacy D06 and inherited OTP safety still gate production. Final remote readback: main advanced independently from verified BE03 base d5a83bc to 9ca65929c25d5e268b0c31c676ad296d90e4429b (8 commits, premium responsive authentication/shared loading and owner-approved refinement). Overlap includes App.tsx, AdminShared.tsx, AGENTS.md and initiative.json. No main write or merge performed here. Align/reconcile on the authorized BE04 branch before merge eligibility, preserving both auth visual improvements and attendance routes/receipts, exact approvals/pin and canonical evidence; rerun locked full checks after alignment. No claim conflict-free without actual reconciliation.",
-          "source_head": "553bf8b094668c915171305b43933cdc0cecc400"
+          "note": "All 3 BE04 stories and 25/25 original QA source walkthroughs re-reviewed, actual findings fixed; aligned current main 9ca65929c25d5e268b0c31c676ad296d90e4429b. Actual exact-component offline fixture checks at six viewport widths light/dark (365 state executions plus 76 affected tablet rechecks); 37 unchanged DTO/policy test evidence and 4 current private-image regression tests PASS; corrected isolated PG17 roster snapshot/privilege SQL regression PASS. No full live HTTP or independent QA acceptance. Ready for local developer locked build/test/fix and deferred verification; complete Node24/architecture, 016 safety-blocked, 017–019 actual application migrations/privilege/service concurrency/report, real device and full accessibility/zoom remain pending. D06 privacy/storage readiness and inherited OTP safety gate release. No merge/deploy or next module authorized by this review.",
+          "source_head": "76581e375f548b2e80e73cdc76a7ea9cdf7b9556"
         }
       },
       {
