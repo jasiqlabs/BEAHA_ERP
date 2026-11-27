@@ -56,3 +56,15 @@ export async function lockEmployeeBindingAccount(tx:Tx,actor:AuthorizedIdentity,
 
 export {PORTAL} from './employee-portal-contract.ts';
 export type {PortalBinding,PortalTarget,PortalReview,PortalReviewUser,PortalHook} from './employee-portal-contract.ts';
+
+/** Minimal active-account projection for the employee owner's scoped attendance roster.
+ * The supplied subquery is constructed by the employee owner from permitted active
+ * branch profiles and explicit current grants. No mobile, role name or permission rows exposed.
+ */
+export function attendanceEligibleAccounts(tx:Tx,actor:AuthorizedIdentity,action:'attendance.roster.view'|'attendance.roster.manage',allowedUsers:Knex.QueryBuilder){
+ if(action!=='attendance.roster.view'&&action!=='attendance.roster.manage')throw denied();
+ requireActions(actor,action);
+ return tx('identity_users as u').join('identity_roles as r','r.id','u.role_id')
+ .whereIn('u.id',allowedUsers).where({'u.active':true,'r.active':true,'r.protected':false})
+ .select('u.id as user_id','u.display_name as name');
+}

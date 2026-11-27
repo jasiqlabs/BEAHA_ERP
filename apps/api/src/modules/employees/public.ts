@@ -20,3 +20,34 @@ export async function resolveEmployee(actor:AuthorizedIdentity,userId:string,bra
  const account=await employeeIdentityProjection(tx,actor,purpose,users,'',true).first('u.id');
  return account?{profileId:profile.id as string,branchId,active:true,eligible:true}:null;
 }
+
+import {attendanceEligibleAccounts,absent} from '../identity/public.ts';
+import {attendanceBranches,attendanceBranch,attendanceBranchUsers} from '../locations/public.ts';
+type RosterPurpose='attendance.roster.view'|'attendance.roster.manage';
+/** The owner exposes only eligible profile identifiers and names, not private account records. */
+export function attendanceRosterProfiles(tx:Tx,actor:AuthorizedIdentity,action:RosterPurpose,branchId:string){
+ requireActions(actor,action);
+ const permitted=attendanceBranchUsers(tx,actor,action,branchId);
+ const eligible=attendanceEligibleAccounts(tx,actor,action,permitted);
+ return tx('employees_profile as p').join(eligible.as('u'),'u.user_id','p.user_id')
+ .where({'p.branch_id':branchId,'p.active':true})
+ .whereIn('p.branch_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id'))
+ .select('p.id','p.branch_id as branchId','u.name');
+}
+/** Find a current eligible profile without trusting a client-supplied branch.
+ * Policy guard protects profile/grant eligibility while acquiring the branch first.
+ */
+export async function attendanceRosterTarget(tx:Tx,actor:AuthorizedIdentity,action:RosterPurpose,profileId:string,lock=false){
+ requireActions(actor,action);
+ const hint=await tx('employees_profile').where({id:profileId,active:true})
+ .whereIn('branch_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id')).first('branch_id');
+ if(!hint)throw absent();
+ const branch=await attendanceBranch(tx,actor,action,hint.branch_id,lock);
+ const profile=await attendanceRosterProfiles(tx,actor,action,branch.id).where('p.id',profileId).first() as {id:string;branchId:string;name:string}|undefined;
+ if(!profile)throw absent();
+ if(lock){
+  const locked=await tx('employees_profile').where({id:profileId,branch_id:branch.id,active:true}).forShare().first('id');
+  if(!locked)throw absent();
+ }
+ return {...profile,branchName:branch.name};
+}

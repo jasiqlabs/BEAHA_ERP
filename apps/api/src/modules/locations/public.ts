@@ -101,3 +101,27 @@ export async function portalAuthorizedBranches(tx:Tx,actor:AuthorizedIdentity,id
  const rows=await limitLocations(tx('locations_location as l').where('l.type','BRANCH').whereIn('l.id',sorted).select('l.id','l.name'),tx,actor) as {id:string;name:string}[];
  if(rows.length!==sorted.length)throw denied();return new Map(rows.map(r=>[r.id,r]));
 }
+
+/** BE-04 receiving contract: current scoped active retail branches, never warehouses.
+ * Caller holds the shared identity policy guard. Exclusive branch row lock serializes
+ * settings creation (including absent rows), roster changes and future mark validation.
+ */
+export type AttendanceSetupAction='attendance.settings.view'|'attendance.settings.manage'|'attendance.roster.view'|'attendance.roster.manage';
+function attendanceSetupAction(actor:AuthorizedIdentity,action:AttendanceSetupAction){
+ if(!['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage'].includes(action))throw denied();
+ requireActions(actor,action);
+}
+export function attendanceBranches(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction){
+ attendanceSetupAction(actor,action);
+ return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name'),tx,actor);
+}
+export async function attendanceBranch(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction,branchId:string,lock=false){
+ const q=attendanceBranches(tx,actor,action).where('l.id',branchId);
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string}|undefined;
+ if(!row)throw denied();
+ return row;
+}
+export function attendanceBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:'attendance.roster.view'|'attendance.roster.manage',branchId:string){
+ return tx('locations_user_grant as g').where('g.location_id',branchId)
+ .whereIn('g.location_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id')).select('g.user_id');
+}
