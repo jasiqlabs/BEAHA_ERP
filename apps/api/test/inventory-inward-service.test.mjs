@@ -75,7 +75,7 @@ test('QA05/07/11: serial and IMEI DB conflicts are safe and never reach success 
   assert.ok(!f.calls.some(c=>c.table==='inventory_movement'||c.table==='inventory_operation'&&c.method==='insert'));f.done();
  }
 });
-test('receiving products/US001-QA07: installed checker finds actual movement by family SKU selector',async()=>{
+test('receiving products/US001-QA07: candidate checker finds actual movement by family SKU selector',async()=>{
  for(const row of [undefined,{id:entry}]){
   const f=fixture([['inventory_movement','first',row]]);
   assert.equal(await inventoryIdentityChangeChecker(family,['baseUnitId'],f.tx),row?'BLOCKED':'CLEAR');
@@ -87,4 +87,23 @@ test('sorted predecessor product locks and exact conversion result retain caller
  const rows=await prepareInventoryInward(actor,body.lines,f.tx);
  assert.deepEqual(rows.map(r=>r.baseQty),['24','1']);
  assert.deepEqual(f.calls.filter(c=>c.method==='forShare').map(c=>c.table),['products_family','products_sku','products_unit']);f.done();
+});
+
+test('QA11: staged photo actor, scope, stored state and expiry checked before any stock write',async()=>{
+ const stageId=ref(12),now=new Date('2026-11-28T00:00:00Z'),stage={id:stageId,actor_id:uid,location_id:a,unit_id:null,stored_at:now,bound_at:null,expires_at:new Date('2026-11-28T00:30:00Z'),delete_claimed_at:null,deleted_at:null};
+ const input=structuredClone(body);input.lines[1].newUnits[0].photoStageId=stageId;
+ for(const invalid of [{location_id:b},{actor_id:b},{stored_at:null},{expires_at:now},{delete_claimed_at:now},{unit_id:entry}]){
+  const f=fixture([...preparedPrefix,['inventory_photo','rows',[{...stage,...invalid}]],['clock','raw',{rows:[{now}]}]]);
+  await assert.rejects(f.svc.inward(req,input),fail(409,'INVENTORY_PHOTO_STAGE_UNAVAILABLE'));f.noWrites();f.done();
+ }
+ const denied=fixture(preparedPrefix,{...actor,actions:[INWARD]});await assert.rejects(denied.svc.inward(req,input),fail(403,'ACCESS_DENIED'));denied.noWrites();denied.done();
+ const g=fixture([...preparedPrefix,['inventory_photo','rows',[stage]],['clock','raw',{rows:[{now}]}],['inventory_balance','ignored',[]],balances,inserts('inventory_unit'),inserts('inventory_imei'),['clock','raw',{rows:[{now}]}],['photo-update','raw',{rowCount:0}]]);
+ await assert.rejects(g.svc.inward(req,input),fail(409,'INVENTORY_PHOTO_STAGE_UNAVAILABLE'));assert.ok(!g.calls.some(c=>c.table==='inventory_movement'||c.table==='balance-update'));g.done();
+});
+test('QA04/11: stale batch write and known rollback errors never reach success audit/receipt',async()=>{
+ for(const result of [{rowCount:1},Object.assign(new Error('synthetic transaction conflict'),{code:'40P01'})]){
+  const f=fixture([...preparedPrefix,['inventory_balance','ignored',[]],balances,inserts('inventory_unit'),inserts('inventory_imei'),['balance-update','raw',result]]);
+  await assert.rejects(f.svc.inward(req,body),fail(409,result instanceof Error?'STOCK_RETRY':'STALE_RECORD'));
+  assert.ok(!f.calls.some(c=>c.table==='inventory_entry'||c.table==='inventory_audit'||c.table==='inventory_operation'&&c.method==='insert'));f.done();
+ }
 });
