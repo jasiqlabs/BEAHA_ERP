@@ -28,3 +28,7 @@ test('customer detail never returns undelivered owner history or wallet data',as
  const current={...minimal,version:'3',mobile:'+919000000001',address:null,allowedActions:[C.view]};
  await mock({...current,invoices:[{number:'SYNTHETIC'}],walletBalance:'0',serials:['SYNTHETIC']},200,async()=>assert.deepEqual(await customerApi.detail(id,id),current));
 });
+
+test('literal name prefix punctuation is transported as query data',async()=>{
+ await mock({items:[minimal],nextCursor:null},200,async call=>{await customerApi.list(id,'A..B & Co',null);const url=new URL(call().url,'https://example.test');assert.equal(url.pathname,'/api/v1/customers');assert.equal(url.searchParams.get('search'),'A..B & Co');});
+});
