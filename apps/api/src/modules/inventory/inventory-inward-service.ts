@@ -6,12 +6,15 @@ import {inventoryInwardLocation,resolveScope} from '../locations/public.ts';
 import {prepareInventoryInward,skuRefsForStockIdentityGuard} from '../products/public.ts';
 import {InventoryInputError,parseInwardEntry,quantityScaled,quantityText,validateInwardLine} from './inventory-input.ts';
 
+import {usableInventoryStage,verifyInventoryStageBytes} from './inventory-photo-preflight.ts';
+import type {InventoryPhotoStage,StageByteReader} from './inventory-photo-preflight.ts';
+
 export const INWARD='inventory.inward';
 const PHOTO_UPLOAD='inventory.serial.photo_upload';
 type Request={token:unknown;csrf?:unknown};
 type Receipt={actor_id:string;action_key:string;request_key:string;location_id:string;payload_digest:Buffer;result_ref:string;result_version:string};
 type Balance={location_id:string;sku_id:string;available_qty:string;version:string};
-type Stage={id:string;actor_id:string;location_id:string;unit_id:string|null;stored_at:Date|null;bound_at:Date|null;expires_at:Date;delete_claimed_at:Date|null;deleted_at:Date|null};
+type Stage=InventoryPhotoStage;
 type Entry={id:string;number:string;location_id:string;kind:'INWARD'|'OUTWARD';occurred_at:Date};
 type EntryLine={id:string;entry_id:string;sku_name:string;base_qty:string};
 const zero=/^0(?:\.0{1,6})?$/;
@@ -54,10 +57,31 @@ async function clock(tx:Tx):Promise<Date>{const result=await tx.raw('SELECT cloc
 export class InventoryInwardService{
  private readonly auth:IdentityAuthService;
  private readonly env:Readonly<Record<string,string|undefined>>;
- constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){this.auth=auth;this.env=env;}
+ private readonly photoReader:StageByteReader|undefined;
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,photoReader?:StageByteReader){this.auth=auth;this.env=env;this.photoReader=photoReader;}
  async inward(req:Request,body:unknown){
   const x=parse(()=>parseInwardEntry(body)),keys=requireAdminKeys(this.env),digest=changeDigest(keys.operation,INWARD,null,x);
-  try{return await this.auth.authorize(req.token,{actions:[INWARD],mutation:true,csrf:req.csrf},async(tx,a)=>{
+  const opts={actions:[INWARD],mutation:true,csrf:req.csrf};
+  const stageIds=x.lines.flatMap(l=>l.newUnits.flatMap(u=>u.photoStageId?[u.photoStageId]:[])).sort();
+  try{
+   if(stageIds.length){
+    // Check replay under the same scope and operation lock before looking at now-bound stages.
+    // Filesystem I/O deliberately happens after the read transaction and before the write UoW.
+    const pre=await this.auth.authorize(req.token,opts,async(tx,a)=>{
+     const location=await inventoryInwardLocation(tx,a,x.locationId);
+     await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['inventory|'+a.user.id+'|'+INWARD+'|'+x.requestKey]);
+     const previous=await receipt(tx,a,x.requestKey);
+     if(previous){await originalScope(tx,a,previous.location_id);if(previous.location_id!==location.id)throw denied();assertSamePayload(previous.payload_digest,digest);return {result:await entryResult(tx,previous.result_ref,previous.location_id)};}
+     requireActions(a,PHOTO_UPLOAD);
+     const rows=await tx<Stage>('inventory_photo').whereIn('id',stageIds).where({actor_id:a.user.id,location_id:location.id}).orderBy('id').select('*');
+     const now=await clock(tx);
+     if(rows.length!==stageIds.length||rows.some(r=>!usableInventoryStage(r,a.user.id,location.id,now)))throw stageFault();
+     return {rows};
+    });
+    if(pre.result)return pre.result;
+    if(!await verifyInventoryStageBytes(pre.rows!,this.photoReader))throw stageFault();
+   }
+   return await this.auth.authorize(req.token,opts,async(tx,a)=>{
    const location=await inventoryInwardLocation(tx,a,x.locationId);
    await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['inventory|'+a.user.id+'|'+INWARD+'|'+x.requestKey]);
    const previous=await receipt(tx,a,x.requestKey);
@@ -66,12 +90,12 @@ export class InventoryInwardService{
    const prepared=await prepareInventoryInward(a,x.lines,tx);
    const lines=x.lines.map((line,i)=>({line,product:prepared[i],...parse(()=>validateInwardLine(line,prepared[i],prepared[i].baseQty)),lineRef:randomUUID()}));
    const newUnits=lines.flatMap(l=>l.line.newUnits.map(unit=>({unit,product:l.product,lineRef:l.lineRef,id:randomUUID()})));
-   const stages=newUnits.flatMap(u=>u.unit.photoStageId?[u.unit.photoStageId]:[]).sort();
+   const stages=stageIds;
    if(stages.length){
     requireActions(a,PHOTO_UPLOAD);
     const rows=await tx<Stage>('inventory_photo').whereIn('id',stages).orderBy('id').forUpdate().select('*');
     const now=await clock(tx);
-    if(rows.length!==stages.length||rows.some(r=>r.actor_id!==a.user.id||r.location_id!==location.id||r.unit_id!==null||r.stored_at===null||r.bound_at!==null||r.delete_claimed_at!==null||r.deleted_at!==null||r.expires_at<=now))throw stageFault();
+    if(rows.length!==stages.length||rows.some(r=>!usableInventoryStage(r,a.user.id,location.id,now)))throw stageFault();
    }
    // Aggregate repeated lines exactly; no float arithmetic or per-line balance lock inversions.
    const deltas=new Map<string,bigint>();
@@ -92,7 +116,8 @@ export class InventoryInwardService{
    });
    if(sorted.length)await tx('inventory_unit').insert(sorted.map(u=>({id:u.id,sku_id:u.product.skuId,base_product_id:u.product.familyId,serial_display:u.unit.serial,state:'AVAILABLE',location_id:location.id})));
    const imeis=sorted.flatMap(u=>u.unit.imeis.map(imei=>({imei,unit_id:u.id}))).sort((a,b)=>a.imei<b.imei?-1:a.imei>b.imei?1:0);
-   if(imeis.length)await tx('inventory_imei').insert(imeis);
+   // Bound each statement below PostgreSQL's parameter limit while retaining one transaction and sorted lock order.
+   for(let start=0;start<imeis.length;start+=1000)await tx('inventory_imei').insert(imeis.slice(start,start+1000));
    const bindings=sorted.flatMap(u=>u.unit.photoStageId?[{stage:u.unit.photoStageId,unit:u.id}]:[]);
    if(bindings.length){
     const bound=await clock(tx),values=bindings.map(()=> '(?::uuid,?::uuid)').join(',');
