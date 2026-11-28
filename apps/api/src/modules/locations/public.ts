@@ -178,3 +178,10 @@ export function inventoryReadLocations(tx:Tx,actor:AuthorizedIdentity,action:'in
  if(action==='inventory.stock.view')q.where('l.active',true);
  return q;
 }
+
+/** Purchase owner uses this query only to scope its own document list. Historical
+ * inactive locations remain visible to the currently authorized actor. */
+export function purchaseReadLocations(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'purchases.view');
+ return limitLocations(tx('locations_location as l').select('l.id','l.name','l.active'),tx,actor);
+}

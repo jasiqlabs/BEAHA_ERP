@@ -15,7 +15,7 @@ type SupplierInput=ReturnType<typeof parseSupplierBasics>|ReturnType<typeof pars
 type Document={id:string;location_id:string;state:string;version:string};
 const mutationActions:readonly string[]=['suppliers.create','suppliers.edit','suppliers.status','purchases.create','purchases.edit'];
 function parse<T>(work:()=>T):T{try{return work();}catch(e){if(e instanceof PurchaseInputError)throw invalid(e.field,e.message);throw e;}}
-function confirmed(ref:string,version:string){return {state:'CONFIRMED' as const,ref,version};}
+function confirmed(ref:string,version:string){return {state:'CONFIRMED' as const,resultRef:ref,resultVersion:version};}
 async function supplierScope(tx:Tx,a:AuthorizedIdentity,action:SupplierAction,location:string|null){
  requireActions(a,action);
  // Protected Master Admin is the existing explicit organization-wide authority.
@@ -124,18 +124,20 @@ export class PurchaseDraftService{
    if(prior){
     if(!prior.location_id)throw denied();await draftScope(tx,a,action,prior.location_id);
     if(prior.location_id!==location||prior.result_ref!==target)throw denied();
-    assertSamePayload(prior.payload_digest,hash);
-    if(x.proposedPayments.length)requireActions(a,'purchases.payment_record');
+    // Recheck the original mutation permission, not just the current body.
     // Removal/edit of previous proposed amounts is also a protected mutation.
     const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey,target_ref:target}).first('safe_changes');
     if(!audit)throw absent();
     if(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments'))requireActions(a,'purchases.payment_record');
+    assertSamePayload(prior.payload_digest,hash);
     return confirmed(prior.result_ref,String(prior.result_version));
    }
    const row=await tx<Document>('purchases_document').where({id:target,location_id:location}).forUpdate().first();if(!row)throw absent();
    if(row.state!=='DRAFT')throw invalid('purchase','Completed purchases cannot be edited. Use the authorized correction workflow.');
    if(String(row.version)!==x.expectedVersion)throw stale();
    const previous=await tx('purchases_payment_draft').where({document_id:target}).orderBy('ordinal').select('amount_minor','mode_label','reference');
+   // A blind write-only cost editor must not probe a protected existing payment amount by equality.
+   if((previous.length||x.proposedPayments.length)&&!a.actions.includes('purchases.cost_view'))requireActions(a,'purchases.payment_record');
    const changed=!sameProposals(previous,x.proposedPayments);
    if(changed)requireActions(a,'purchases.payment_record');
    await lockSupplier(tx,x.supplierId);const prepared=await prepareLines(tx,a,action,x);

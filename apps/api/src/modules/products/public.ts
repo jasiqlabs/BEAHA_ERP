@@ -112,6 +112,9 @@ export function inventoryInwardProducts(actor:AuthorizedIdentity,tx:Tx,action:'i
 }
 export async function inventoryInwardUnits(actor:AuthorizedIdentity,tx:Tx,familyIds:readonly string[],action:'inventory.inward'|'inventory.outward'='inventory.inward'){
  if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
+ return operationalUnits(tx,familyIds);
+}
+async function operationalUnits(tx:Tx,familyIds:readonly string[]){
  if(familyIds.length>50)throw invalid('product','Choose fewer products.');
  if(!familyIds.length)return [];
  const rows=await tx('products_family_unit as m').join('products_unit as u','u.id','m.unit_id')
@@ -126,4 +129,30 @@ export function inventorySerialProducts(actor:AuthorizedIdentity,tx:Tx){
  requireActions(actor,'inventory.serial.view');
  return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
  .select('s.id as sku_id','s.item_code','s.barcode_key','f.name as product_name');
+}
+
+/** Purchase-specific selection: no product price or stock projection, both goods and services.
+ * Caller has already checked the operational purchase location under the identity guard. */
+export function purchaseDraftProducts(actor:AuthorizedIdentity,tx:Tx,action:'purchases.create'|'purchases.edit'){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+  .where({'s.active':true,'f.active':true})
+  .select('s.id as sku_id','s.family_id','s.item_code','s.item_code_key','f.name as product_name','f.serialized','f.kind');
+}
+export async function purchaseDraftUnits(actor:AuthorizedIdentity,tx:Tx,familyIds:readonly string[],action:'purchases.create'|'purchases.edit'){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return operationalUnits(tx,familyIds);
+}
+/** Only for already scoped purchase line references, including inactive historic labels.
+ * No catalog directory, costs or stock authority is returned. */
+export async function purchaseDraftLabels(actor:AuthorizedIdentity,tx:Tx,lines:readonly {skuId:string;unitId:string}[]){
+ requireActions(actor,'purchases.view');
+ if(lines.length>100)throw invalid('lines','Review the purchase lines.');
+ const skuIds=[...new Set(lines.map(l=>id(l.skuId,'skuId')))],unitIds=[...new Set(lines.map(l=>id(l.unitId,'unitId')))];
+ const products=await tx('products_sku as s').join('products_family as f','f.id','s.family_id').whereIn('s.id',skuIds)
+  .select('s.id as skuId','f.name as productName','s.item_code as itemCode','f.kind','f.serialized','s.active as skuActive','f.active as familyActive') as {skuId:string;productName:string;itemCode:string;kind:'GOODS'|'SERVICE';serialized:boolean;skuActive:boolean;familyActive:boolean}[];
+ const units=await tx('products_unit').whereIn('id',unitIds).select('id','name','active') as {id:string;name:string;active:boolean}[];
+ return {products:new Map(products.map(p=>[p.skuId,p])),units:new Map(units.map(u=>[u.id,u]))};
 }
