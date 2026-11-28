@@ -50,22 +50,22 @@ CREATE TRIGGER products_verified_tax_policy_protect BEFORE INSERT ON products_ta
 -- Retired evidence is retained; new verified revisions may replace an open
 -- ended prior period after retirement in the same protected transaction.
 DROP TRIGGER products_tax_policy_guard ON products_tax_policy;
-CREATE FUNCTION products_verified_tax_policy_history() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+CREATE FUNCTION products_verified_tax_policy_history() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Tax policy history cannot be deleted' USING ERRCODE='23514'; END IF;
  IF current_user<>'beaha_migrator' OR NOT OLD.active OR NEW.active
  OR to_jsonb(NEW)-'active' IS DISTINCT FROM to_jsonb(OLD)-'active'
  THEN RAISE EXCEPTION 'Tax policy revisions are immutable; only protected retirement is permitted' USING ERRCODE='23514'; END IF;
  RETURN NEW;
-END $;
+END $$;
 CREATE TRIGGER products_tax_policy_guard BEFORE UPDATE OR DELETE ON products_tax_policy FOR EACH ROW EXECUTE FUNCTION products_verified_tax_policy_history();
-CREATE FUNCTION products_tax_retirement_reconcile() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+CREATE FUNCTION products_tax_retirement_reconcile() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
  IF EXISTS(SELECT FROM products_tax_class c JOIN products_tax_policy p ON p.id=c.current_policy_id AND p.class_id=c.id
  WHERE c.id=NEW.class_id AND c.active AND (NOT p.active OR p.classification<>c.classification))
  THEN RAISE EXCEPTION 'Retired tax revision requires a replacement or inactive class' USING ERRCODE='23514'; END IF;
  RETURN NULL;
-END $;
+END $$;
 CREATE CONSTRAINT TRIGGER products_tax_retirement_reconciled AFTER UPDATE ON products_tax_policy DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION products_tax_retirement_reconcile();
 -- Existing protected numbering policy owns the document variant; a numbering
 -- only policy remains valid for setup, but cannot authorize an actual quote.
