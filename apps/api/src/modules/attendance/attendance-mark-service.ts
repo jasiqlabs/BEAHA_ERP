@@ -111,8 +111,8 @@ export class AttendanceMarkService{
    const emp=await attendanceOwnEmployee(tx,a,true);
    if(a.user.id!==expected.actorId||emp.id!==expected.id||emp.branchId!==expected.branchId)throw denied();
    const row=await tx<FileRow>('attendance_file').where({id:stageId,actor_id:a.user.id,employee_id:emp.id,branch_id:emp.branchId}).forUpdate().first();
-   const now=await clock(tx);
-   if(!row||row.intent!==intent||row.stored_at||!stageUsable({actorId:row.actor_id,employeeId:row.employee_id,branchId:row.branch_id,expiresAt:row.expires_at,boundAt:row.bound_at,deleteClaimedAt:row.delete_claimed_at},{actorId:a.user.id,employeeId:emp.id,branchId:emp.branchId},now))throw fileUnavailable();
+   const now=await clock(tx),target=await eventTarget(tx,a,emp,localBusinessDate(now),intent);
+   if(!row||!eventStageMatches(row,intent,target?.id??null)||row.stored_at||!stageUsable({actorId:row.actor_id,employeeId:row.employee_id,branchId:row.branch_id,expiresAt:row.expires_at,boundAt:row.bound_at,deleteClaimedAt:row.delete_claimed_at},{actorId:a.user.id,employeeId:emp.id,branchId:emp.branchId},now))throw fileUnavailable();
    const n=await tx('attendance_file').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now});if(n!==1)throw fileUnavailable();
   });}catch(e){
    try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'ATTENDANCE_UNEXPOSED_STAGE_CLEANUP_UNAVAILABLE'}));}
@@ -145,10 +145,10 @@ export class AttendanceMarkService{
    const policy=await settings(tx,emp.branchId,true);
    if((policy?String(policy.version):'0')!==x.settingsVersion)throw stale();
    const schedule=await roster(tx,emp,x.expectedBusinessDate,true);
+   const target=await eventTarget(tx,a,emp,x.expectedBusinessDate,intent);
    const stage=await tx<FileRow>('attendance_file').where({id:x.stageId,actor_id:a.user.id,employee_id:emp.id,branch_id:emp.branchId}).forUpdate().first();
    const now=await clock(tx),date=localBusinessDate(now);
    if(date!==x.expectedBusinessDate)throw dayChanged();
-   const target=await eventTarget(tx,a,emp,date,intent);
    if(!stage||!eventStageMatches(stage,intent,target?.id??null)||!stage.stored_at||!stageUsable({actorId:stage.actor_id,employeeId:stage.employee_id,branchId:stage.branch_id,expiresAt:stage.expires_at,boundAt:stage.bound_at,deleteClaimedAt:stage.delete_claimed_at},{actorId:a.user.id,employeeId:emp.id,branchId:emp.branchId},now))throw fileUnavailable();
    const result=evaluateGeofence(policy?.geofence_enabled??false,policy?{latitude:asNumber(policy.latitude),longitude:asNumber(policy.longitude),radiusM:asNumber(policy.radius_m)}:null,x.geo);
    if(result==='INVALID_CONFIGURATION')throw unavailable();

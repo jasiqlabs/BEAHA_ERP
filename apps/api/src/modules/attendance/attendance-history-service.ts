@@ -17,6 +17,7 @@ async function today(tx:Tx){const r=await tx.raw('SELECT clock_timestamp() AS in
 function view(row:Fact,day:string,branchName:string|null,employeeName:string,allowPhoto:boolean){
  const status=attendanceStatus(row.mark_id!==null,row.scheduled,row.business_date,day);
  if(status!==row.status)throw new Error('Attendance report status mismatch');
+ if((row.clocked_out_at!==null)!==(row.clock_out_geofence_result!==null)||(row.clocked_out_at!==null&&(!row.marked_at||new Date(row.clocked_out_at).getTime()<new Date(row.marked_at).getTime())))throw new Error('Attendance event history mismatch');
  return {markId:row.mark_id,employeeName,branchName,businessDate:row.business_date,status,
   scheduled:row.scheduled,workStart:row.work_start,markedAt:row.marked_at?new Date(row.marked_at).toISOString():null,
   geofenceResult:row.geofence_result,photoAvailable:allowPhoto&&row.mark_id!==null,clockedOutAt:row.clocked_out_at?new Date(row.clocked_out_at).toISOString():null,clockOutGeofenceResult:row.clock_out_geofence_result,clockOutPhotoAvailable:allowPhoto&&row.clocked_out_at!==null};
@@ -116,7 +117,7 @@ export class AttendanceHistoryService{
   const q=tx('attendance_mark as m');
   if(clockOut)q.join('attendance_clock_out as o','o.mark_id','m.id').join('attendance_file as f','f.id','o.photo_id');else q.join('attendance_file as f','f.id','m.photo_id');
   const row=await q
-   .where('m.id',markId).whereIn('m.branch_id',attendanceReportBranches(tx,a,PHOTO).clearSelect().select('l.id')).whereRaw(clockOut?'f.bound_at = o.captured_at':'f.bound_at = m.captured_at').whereNull('f.delete_claimed_at').whereNull('f.deleted_at')
+   .where('m.id',markId).whereIn('m.branch_id',attendanceReportBranches(tx,a,PHOTO).clearSelect().select('l.id')).where('f.intent',clockOut?'CLOCK_OUT':'CLOCK_IN').whereRaw(clockOut?'f.bound_at = o.captured_at AND f.clock_out_mark_id=m.id':'f.bound_at = m.captured_at').whereNull('f.delete_claimed_at').whereNull('f.deleted_at')
    .select('m.id','m.employee_id','m.branch_id','f.storage_ref','f.sha256','f.byte_size','f.content_type').first() as Photo|undefined;
   if(!row)throw photoUnavailable();
   try{await attendanceReportBranch(tx,a,row.branch_id,PHOTO);}catch(e){if(e instanceof ApiFault&&[403,404].includes(e.status))throw photoUnavailable();throw e;}
