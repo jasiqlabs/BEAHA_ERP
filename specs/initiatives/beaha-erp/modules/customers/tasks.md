@@ -51,8 +51,8 @@ Dependencies: US-002.
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Candidate source and responsive offline checkpoints satisfied; 27 backend/6 Web isolated units, 12 viewport/theme groups; actual rollback-protected Neon schema/rate/action checks. Locked build, integrated QA and independent acceptance remain NOT_RUN. |
-| US-002 | IN_PROGRESS | US001 candidate dual checkpoint recorded; implement specific detail, versioned edit, distinct mobile correction and original-context receipt security. |
-| US-003 | BLOCKED | Planning approved; actual delivered BE-01/BE-02 prerequisites and preceding local stories required; all QA NOT_RUN. |
+| US-002 | IN_PROGRESS | Candidate backend/source and responsive checkpoints satisfied; 29 backend/8 Web isolated units, 12 viewport/theme groups, rollback-protected Neon version/duplicate/privilege and action checks. Integrated QA and independent acceptance NOT_RUN. |
+| US-003 | IN_PROGRESS | US002 candidate dual checkpoint recorded; implement guarded purpose-bound public projection and verify no undelivered history. Receiving cases remain DEFERRED_TO_OWNER. |
 
 ### Deferred integration disposition (not executed)
 - US-003-QA05 → sales/US-003: BE-13 owns invoice history projection and cross-branch invoice denial. Status DEFERRED_TO_OWNER; not PASS.
@@ -119,3 +119,21 @@ Current candidate source at 08d3dd2fc655daad193c15afe7a88d19348cafb2, frozen bas
 | US-001-QA07 | owner files use identity/locations public only; bootstrap registration, migration prefix/readiness and actual SQL constraints; authored architecture guard positive/negative. Backend-only UI N/A. | NOT_RUN complete prefix boot/architecture guard |
 
 Candidate dual source/visual checkpoints satisfied; formal SOURCE_COMPLETE/TESTED, locked build/full integration, independent review and D07 remain pending. Proceed US002 only; no release, no main or predecessor writes.
+
+
+### US002 candidate dual checkpoint — 28 November 2026
+Reviewed revision 0a7dffe995e52844cd1bbd16d053c514ee09efdf. Strict edit/correction DTOs and positive int64 revisions; specific-record projection excludes unrelated fields and directory rights. Service uses actual identity transaction, current branch scope, actor/action/key advisory lock, original-scope receipt recheck before digest, row FOR UPDATE, stale version guard, affected-row=1 assertion, atomic audit/receipt. Correction audit masks old/new mobile. No arbitrary update, merge, deletion, history, or future persistence. Same-agent review fixed missing affected-row assertion. Sensitive correction action distinct, no default ordinary-role grant. 029 actual action migration tested with 028 in synthetic Neon PG17: five location actions, cashier only lookup/create; Sales Executive lookup/create/edit; zero correction grants. Rollback clean. Exact 007/026 + 026/029 privileges (38 statements) and sequential edit/correction SQL component assertions: same stable ID/origin, version 1→2→3; duplicate rejected without mutation, stale revision unavailable, origin/unversioned update rejected, masked audit/receipt original branch and version; app mutable columns only, no origin/audit/receipt update; rollback clean. Initial synthetic fixture UUID union cast corrected; not app HTTP/concurrent race.
+Actual exact pure/input/policy/readiness source/test blobs rerun Node22.16: 29/29 PASS, pure strict TS5.8.3 noEmit PASS; Web transport exact source/test 8/8 PASS. API contracts generator-equivalent synchronized, locked generator CLI/build not run. Web current CustomerDetail b701860bee32fc81fee38a197ff04bb3d01455ff; CustomerManagement 312fda840ed52ac7ff9f077fd786aaa87becd6df; customer-api 75fd35a8e0264b1a701944edb586c29e62490331; css 7e252882b376f990d24892a4ee7f7054a4eabdf9. Actual offline Chromium same fixture constraints as US001, C8–C14/C19 pattern, 1440/1024/768/390/360/320 Light/Dark 12/12 groups, 204 captures, no overflow/browser errors; correction mobile screenshot inspected. Actual view/edit/invalid/pending/confirmed/stale/duplicate/correction/lost response/receipt denial/edit-only/read-only/lookup-denied/warehouse/wrong-scope. No independent runtime assertion.
+
+| Original QA | Candidate trace/evidence | Integrated disposition |
+|---|---|---|
+| US-002-QA01 | CustomerRecord/Editor → typed PATCH name/address or separate POST correction → action + current BRANCH → row lock and expected version → update/audit/receipt and fresh detail; masked correction audit; actual browser and SQL component checks. | NOT_RUN live HTTP |
+| US-002-QA02 | DTO forbids mobile in PATCH, separate correction, 409 duplicate/stale, stale requires refresh, duplicate retains entered data; actual UI and SQL negative. | NOT_RUN live HTTP |
+| US-002-QA03 | view-only no write buttons, endpoint authorize exact action/scope, warehouse or denied branch rejects; actual offline negative screens and DB rights. | NOT_RUN live scope |
+| US-002-QA04 | useLogicalMutation preserves key/payload, pending/unknown/check/retry; original action + receipt scope, digest check, row lock and version, atomic audit. Actual offline lost/replay flows. | NOT_RUN concurrent HTTP |
+| US-002-QA05 | unique normalized mobile prevents correction onto another customer, safe error, no unrelated details; exact schema SQL rejection; offline duplicate input preserved. | NOT_RUN live HTTP |
+| US-002-QA06 | locked current revision and affected-row guard; second same revision stale, current details refreshed; sequential SQL and offline simulated stale. | NOT_RUN real two-session race |
+| US-002-QA07 | Sales Executive lookup/create/edit but no view grant, lookup selection opens only specific record, edit projection address only and masked mobile; directory view action distinct; actual SQL grants and offline sales flow. | NOT_RUN live role HTTP |
+| US-002-QA08 | receipt status/replay original actor/action/location reauthorize, wrong branch denies before digest/result; UI denial clears sensitive editor, actual synthetic revoked receipt and original-context persistence. | NOT_RUN actual revoke/replay from B |
+
+US002 candidate source/visual checkpoint satisfied, no formal SOURCE_COMPLETE/TESTED. Begin US003 only. No main or predecessor writes, release or deployment.
