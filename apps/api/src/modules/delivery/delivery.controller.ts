@@ -25,7 +25,7 @@ export class DeliveryController{
  @Post('bookings') @HttpCode(200) @Header('Cache-Control','private, no-store') create(@Req() req:Request,@Body() body:unknown){return this.service.create(this.write(req),body);}
  @Patch('bookings/:id') @Header('Cache-Control','private, no-store') edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.edit(this.write(req),id,body);}
  @Get('bookings/:id/history') @Header('Cache-Control','private, no-store') history(@Req() req:Request,@Param('id') id:string){return this.reads.history(this.read(req),id);}
- @Get('bookings/:id/photo') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff') async photo(@Req() req:Request,@Param('id') id:string){const photo=await this.photos.current(this.read(req),id);return new StreamableFile(photo.bytes,{type:photo.contentType});}
+ @Get('bookings/:id/photo') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff') async photo(@Req() req:Request,@Param('id') id:string){const photo=await this.photos.current(this.read(req),id);return new StreamableFile(photo.bytes,{type:photo.contentType,length:photo.bytes.length});}
  @Post('photos') @HttpCode(201) @Header('Cache-Control','private, no-store')
  @UseInterceptors(FileInterceptor('image',{limits:{fileSize:5*1024*1024,files:1,fields:1,fieldSize:64,parts:3}}))
  stage(@Req() req:Request,@Body() body:unknown,@UploadedFile() file:{buffer:Buffer;mimetype:string}|undefined){
