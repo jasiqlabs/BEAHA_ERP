@@ -4,21 +4,23 @@ import type {ResolveVerifiedSalePolicy,VerifiedSalePolicy} from './sales-checkou
 import {currentSaleSeries} from './sales-billing-policy.ts';
 import {calculateInclusiveRetail} from './sales-inclusive-calculation.ts';
 import type {InclusiveRetailPolicy,InclusiveTaxInput} from './sales-inclusive-calculation.ts';
+import {SalePlaceRequired} from './sales-place-choice.ts';
 import {saleMinor} from './sales-quote-input.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 type Configured=Extract<Awaited<ReturnType<typeof getTaxPolicy>>,{state:'CONFIGURED'}>;
-type CheckoutRule={invoiceFormat:'PREFIX_COUNTER';counterWidth:number;receiptFormat:'INVOICE_ORDINAL';receiptPrefix:string;receiptSeparator:'-'|'/';receiptTemplateRevision:string;allowUnpaid:boolean;placeModes:Record<string,'INTRA_STATE'|'INTER_STATE'|'LAWFUL_NON_GST'>;defaultPlaceCode?:string};
+type CheckoutRule={invoiceFormat:'PREFIX_COUNTER';counterWidth:number;receiptFormat:'INVOICE_ORDINAL';receiptPrefix:string;receiptSeparator:'-'|'/';receiptTemplateRevision:string;allowUnpaid:boolean;placeModes:Record<string,'INTRA_STATE'|'INTER_STATE'|'LAWFUL_NON_GST'>;placeLabels:Record<string,string>;defaultPlaceCode?:string};
 const config=()=>new ApiFault(409,{code:'CONFIG_REQUIRED',message:'Complete the verified tax and billing document setup before final billing.'});
 function record(v:unknown):v is Record<string,unknown>{return !!v&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v));}
 function label(v:unknown,max:number):v is string{return typeof v==='string'&&v.trim()===v&&v.length>0&&[...v].length<=max&&!/[\u0000-\u001f\u007f]/.test(v);}
 function stateCode(v:unknown):v is string{return typeof v==='string'&&/^[0-9]{2}$/.test(v);}
 export function parseVerifiedCheckoutRule(value:unknown):CheckoutRule|null{
- if(!record(value)||Object.keys(value).some(k=>!['invoiceFormat','counterWidth','receiptFormat','receiptPrefix','receiptSeparator','receiptTemplateRevision','allowUnpaid','placeModes','defaultPlaceCode'].includes(k)))return null;
- if(value.invoiceFormat!=='PREFIX_COUNTER'||typeof value.counterWidth!=='number'||!Number.isInteger(value.counterWidth)||value.counterWidth<0||value.counterWidth>16||value.receiptFormat!=='INVOICE_ORDINAL'||!label(value.receiptPrefix,40)||!['-','/'].some(s=>s===value.receiptSeparator)||!label(value.receiptTemplateRevision,160)||typeof value.allowUnpaid!=='boolean'||!record(value.placeModes))return null;
- const places=Object.entries(value.placeModes);
+ if(!record(value)||Object.keys(value).some(k=>!['invoiceFormat','counterWidth','receiptFormat','receiptPrefix','receiptSeparator','receiptTemplateRevision','allowUnpaid','placeModes','placeLabels','defaultPlaceCode'].includes(k)))return null;
+ if(value.invoiceFormat!=='PREFIX_COUNTER'||typeof value.counterWidth!=='number'||!Number.isInteger(value.counterWidth)||value.counterWidth<0||value.counterWidth>16||value.receiptFormat!=='INVOICE_ORDINAL'||!label(value.receiptPrefix,40)||!['-','/'].some(s=>s===value.receiptSeparator)||!label(value.receiptTemplateRevision,160)||typeof value.allowUnpaid!=='boolean'||!record(value.placeModes)||!record(value.placeLabels))return null;
+ const places=Object.entries(value.placeModes),labels=value.placeLabels;
+ if(Object.keys(labels).length!==places.length||places.some(([k])=>!Object.hasOwn(labels,k)||!label(labels[k],120)))return null;
  if(!places.length||places.length>40||places.some(([k,v])=>!stateCode(k)||!['INTRA_STATE','INTER_STATE','LAWFUL_NON_GST'].some(s=>s===v)))return null;
  if(value.defaultPlaceCode!==undefined&&(!stateCode(value.defaultPlaceCode)||!Object.hasOwn(value.placeModes,value.defaultPlaceCode)))return null;
- return {invoiceFormat:'PREFIX_COUNTER',counterWidth:value.counterWidth,receiptFormat:'INVOICE_ORDINAL',receiptPrefix:value.receiptPrefix,receiptSeparator:value.receiptSeparator as '-'|'/',receiptTemplateRevision:value.receiptTemplateRevision,allowUnpaid:value.allowUnpaid,placeModes:Object.fromEntries(places) as CheckoutRule['placeModes'],...(value.defaultPlaceCode===undefined?{}:{defaultPlaceCode:value.defaultPlaceCode})};
+ return {invoiceFormat:'PREFIX_COUNTER',counterWidth:value.counterWidth,receiptFormat:'INVOICE_ORDINAL',receiptPrefix:value.receiptPrefix,receiptSeparator:value.receiptSeparator as '-'|'/',receiptTemplateRevision:value.receiptTemplateRevision,allowUnpaid:value.allowUnpaid,placeModes:Object.fromEntries(places) as CheckoutRule['placeModes'],placeLabels:labels as Record<string,string>,...(value.defaultPlaceCode===undefined?{}:{defaultPlaceCode:value.defaultPlaceCode})};
 }
 /** Each supported variant is explicit in the BE05 protected revision. No
  * fallback is chosen from a missing or unknown strategy key. */
@@ -56,8 +58,9 @@ export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,a,sell
  if(!rule)return null;
  const series=await currentSaleSeries(tx,{branchId:seller.id,registrationId:reg.id,registrationVersion:reg.version,financialYearKey:String(row.financial_year_key),classification});
  if(!series||series.documentPolicyRef!==row.policy_ref)return null;
+ const placeOptions=Object.entries(rule.placeLabels).sort(([a],[b])=>a.localeCompare(b)).map(([code,label])=>({code,label}));
  const place=input.placeOfSupplyCode??rule.defaultPlaceCode;
- if(!place||!Object.hasOwn(rule.placeModes,place))throw new ApiFault(422,{code:'PLACE_OF_SUPPLY_REQUIRED',field:'placeOfSupplyCode',message:'Choose an applicable verified place of supply.'});
+ if(!place||!Object.hasOwn(rule.placeModes,place))throw new SalePlaceRequired(placeOptions);
  const mode=rule.placeModes[place]!;
  if(classification==='GST'){
   if(!stateCode(reg.stateCode)||typeof reg.gstin!=='string'||!reg.gstin.startsWith(reg.stateCode)||!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(reg.gstin))return null;
@@ -66,7 +69,7 @@ export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,a,sell
  const policy=policyFor(strategyKey);
  const factsDigest=createHash('sha256').update(JSON.stringify(['BE13_LEGAL_V1',series,rule,place,mode,snapshots])).digest('hex');
  const taxes:InclusiveTaxInput[]=snapshots.map(p=>p.classification==='LAWFUL_NON_GST'?{classification:'LAWFUL_NON_GST'}:mode==='INTRA_STATE'?{classification:'GST',supply:'INTRA_STATE',totalBps:p.rateBps,cgstBps:p.cgstBps,sgstBps:p.sgstBps,igstBps:0}:{classification:'GST',supply:'INTER_STATE',totalBps:p.rateBps,cgstBps:0,sgstBps:0,igstBps:p.igstBps});
- const result:VerifiedSalePolicy={series,factsDigest,allowUnpaid:rule.allowUnpaid,
+ const result:VerifiedSalePolicy={series,factsDigest,allowUnpaid:rule.allowUnpaid,placeOfSupplyCode:place,placeOptions,
   calculate(_priced,discount){
    const amounts=calculateInclusiveRetail(input.lines.map((l,i)=>{const d=discount.lines.find(v=>v.lineKey===l.lineKey);if(!d)throw config();return {lineKey:l.lineKey,grossMinor:d.grossMinor,itemDiscountMinor:d.itemDiscountMinor,billDiscountMinor:d.billDiscountMinor,tax:taxes[i]!};}),policy);
    return {...amounts,lineTaxSnapshots:snapshots.map((p,i)=>({...p,applied:taxes[i],placeOfSupplyCode:place})),policySnapshot:{strategyKey,policy,placeOfSupplyCode:place,documentPolicyRef:series.documentPolicyRef,templateRevision:series.templateRevision,allowUnpaid:rule.allowUnpaid}};
