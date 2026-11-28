@@ -40,3 +40,9 @@ export type DeliveryStage={actor_id:string;branch_id:string;stored_at:Date|null;
 export function usableDeliveryStage(row:DeliveryStage|undefined,actor:string,branch:string,now:Date):boolean{
  return !!row&&row.actor_id===actor&&row.branch_id===branch&&row.stored_at!==null&&row.bound_at===null&&row.bound_booking_id===null&&row.deletion_claimed_at===null&&row.deleted_at===null&&row.expires_at>now;
 }
+
+export function transitionInput(value:unknown){const x=fields(value,['expectedVersion','requestKey']);return {expectedVersion:deliveryVersion(x.expectedVersion),requestKey:deliveryRef(x.requestKey,'requestKey')};}
+export function transitionState(state:BookingState,target:'DISPATCHED'|'DELIVERED'):BookingState{
+ if(target==='DISPATCHED'&&state==='PENDING'||target==='DELIVERED'&&state==='DISPATCHED')return target;
+ return invalid('state',target==='DELIVERED'&&state==='PENDING'?'Dispatch this booking first.':'This booking has already passed the requested state. Refresh the record.');
+}
