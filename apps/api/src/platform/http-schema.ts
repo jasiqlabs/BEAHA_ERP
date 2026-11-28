@@ -19423,6 +19423,16 @@ export const openApi = {
           },
           "roleActive": {
             "type": "boolean"
+          },
+          "salarySettings": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeSalarySettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -19478,6 +19488,9 @@ export const openApi = {
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "salarySettings": {
+            "$ref": "#/components/schemas/EmployeeSalarySettings"
           }
         },
         "required": [
@@ -19501,6 +19514,9 @@ export const openApi = {
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "salarySettings": {
+            "$ref": "#/components/schemas/EmployeeSalarySettings"
           }
         },
         "required": [
@@ -24518,6 +24534,36 @@ export const openApi = {
         "required": [
           "items",
           "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "EmployeeSalarySettings": {
+        "type": "object",
+        "properties": {
+          "baseMonthlyMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "deductionBasisPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "workingStart": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "allowedAbsenceDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          }
+        },
+        "required": [
+          "baseMonthlyMinor",
+          "deductionBasisPoints",
+          "workingStart",
+          "allowedAbsenceDays"
         ],
         "additionalProperties": false
       }
