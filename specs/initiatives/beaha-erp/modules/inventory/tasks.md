@@ -61,7 +61,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Exact Planning approved; delivered BE-02/BE-05 (and transitive BE-01) plus local preceding stories required; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Owner-approved same-branch batch; real merged BE02/05 predecessor checks and exact approved design reviewed. Begin strict inward validation and schema; all integrated QA NOT_RUN. |
 | US-002 | BLOCKED | Exact Planning approved; delivered BE-02/BE-05 (and transitive BE-01) plus local preceding stories required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Exact Planning approved; delivered BE-02/BE-05 (and transitive BE-01) plus local preceding stories required; all QA NOT_RUN. |
 
