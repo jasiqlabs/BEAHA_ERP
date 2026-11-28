@@ -2,6 +2,7 @@ import {absent,denied,id,invalid,pageInput,searchText,prefixPattern,cursorBindin
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {inventoryReadLocations,inventoryInwardLocation} from '../locations/public.ts';
 import {inventoryStockProducts,inventoryInwardProducts,inventoryInwardUnits} from '../products/public.ts';
+import {permittedSerialUnit} from './inventory-serial-service.ts';
 import {quantityText,quantityScaled} from './inventory-input.ts';
 const STOCK='inventory.stock.view',MOVEMENT='inventory.movement.view',INWARD='inventory.inward',OUTWARD='inventory.outward';
 type Req={token:unknown};
@@ -107,19 +108,22 @@ export class InventoryReadService{
   });
  }
  async movements(req:Req,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['locationIds','skuId','from','to']),refs=locations(q.locationIds),skuId=q.skuId===undefined?undefined:id(q.skuId,'skuId');
+  const {q,limit,cursor}=pageInput(input,['locationIds','skuId','from','to','unitRef']),refs=locations(q.locationIds),skuId=q.skuId===undefined?undefined:id(q.skuId,'skuId');
+  const unitRef=q.unitRef===undefined?undefined:id(q.unitRef,'unitRef');
   const from=dateOnly(q.from,'from'),to=dateOnly(q.to,'to');
   if(from&&to&&from>to)throw invalid('to','Choose an end date on or after the start date.');
   const keys=requireAdminKeys(this.env);
-  return this.auth.authorize(req.token,{actions:[MOVEMENT],interactive:true},async(tx,a)=>{
+  return this.auth.authorize(req.token,{actions:[MOVEMENT,...(unitRef?['inventory.serial.view']:[])],interactive:true},async(tx,a)=>{
    const {scope}=await permitted(tx,a,MOVEMENT,refs);
-   const binding=cursorBinding(keys.cursor,a,'inventory-movements',{refs:refs??null,skuId:skuId??null,from:from??null,to:to??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   if(unitRef){const unit=await permittedSerialUnit(tx,a,unitRef,refs);if(skuId&&unit.sku_id!==skuId)throw absent();}
+   const binding=cursorBinding(keys.cursor,a,'inventory-movements',{refs:refs??null,unitRef:unitRef??null,skuId:skuId??null,from:from??null,to:to??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const query=tx('inventory_movement as m').join(scope.as('l'),'l.id','m.location_id')
     .join('inventory_entry as e','e.id','m.source_ref').join('inventory_entry_line as n',function(){this.on('n.id','=','m.line_ref').andOn('n.entry_id','=','e.id');})
     .whereIn('m.source_kind',['MANUAL_INWARD','MANUAL_OUTWARD']).whereRaw("m.source_kind = 'MANUAL_' || e.kind")
     .select('m.id','n.sku_name','l.name as location_name','e.number as entry_number','e.kind','m.actor_id','m.base_qty','m.available_delta','m.reason','m.to_state','m.occurred_at')
     .select(tx.raw(`to_char(m.occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS anchor_time`));
    if(skuId)query.where('m.sku_id',skuId);
+   if(unitRef)query.where('m.unit_id',unitRef);
    if(from)query.whereRaw("m.occurred_at >= (?::date::timestamp AT TIME ZONE 'Asia/Kolkata')",[from]);
    if(to)query.whereRaw("m.occurred_at < ((?::date+1)::timestamp AT TIME ZONE 'Asia/Kolkata')",[to]);
    if(anchor)query.whereRaw('(m.occurred_at < ?::timestamptz OR (m.occurred_at = ?::timestamptz AND m.id > ?::uuid))',[anchor[0],anchor[0],anchor[1]]);
