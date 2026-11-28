@@ -232,3 +232,7 @@ export type DiscountCouponPage = { items: Array<DiscountCouponView>; nextCursor:
 export type DiscountUsageSummary = { usageLimit: string | null; count: string; countCapped: boolean; };
 export type DiscountUsageView = { branchName: string; discountMinor: string; at: string; ruleRevision: string; };
 export type DiscountUsagePage = { code: string | null; scopeCount: string; scopeCountCapped: boolean; globalSummary: DiscountUsageSummary | null; items: Array<DiscountUsageView>; nextCursor: string | null; };
+export type WalletCurrentBalance = { balanceMinor: string; version: string; };
+export type WalletBalance = { customerId: string; balanceMinor: string; version: string; };
+export type WalletCreditInput = { locationId: string; amountMinor: string; requestKey: string; };
+export type WalletCreditReceipt = { confirmed: true; entryRef: string; amountMinor: string; currentBalance?: WalletCurrentBalance; };
