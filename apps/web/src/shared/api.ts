@@ -26,7 +26,7 @@ export async function requestJson(path: string, init: RequestInit = {}): Promise
   }
   const headers = new Headers(init.headers);
   headers.set('Accept','application/json');
-  if (init.body != null) headers.set('Content-Type','application/json');
+  if (init.body != null && !(init.body instanceof FormData)) headers.set('Content-Type','application/json');
   let result: Response;
   try {
     result = await fetch('/api/v1'+path,{...init,headers,credentials:'same-origin',cache:'no-store',redirect:'error'});
