@@ -101,3 +101,10 @@ export async function attendanceReportNames(tx:Tx,actor:AuthorizedIdentity,refs:
 }
 
 export {employeePayrollPage} from './payroll-projection.ts';
+
+/** Current portal eligibility, own historical slips only; no caller-supplied employee reference. */
+export async function employeePayrollSelf(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'employees.portal.access','attendance.own.payslips');
+ if(actor.role.protected)throw denied();
+ const profile=await employeePortalSelf(tx,actor.user.id);if(!profile)throw denied();return {employeeId:profile.profileId};
+}

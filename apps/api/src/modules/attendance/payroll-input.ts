@@ -24,3 +24,11 @@ export function payrollReviewInput(v:unknown){
  if(typeof x.year!=='number'||typeof x.month!=='number'||!payrollMonth(x.year,x.month))throw invalid('period','Select a valid payroll month and year.');
  return {branchId:id(x.branchId,'branchId'),employeeId:id(x.employeeId,'employeeId'),year:x.year,month:x.month};
 }
+
+export function payslipIssueInput(v:unknown){
+ const x=exact(v,['branchId','employeeId','year','month','reviewFingerprint','confirmedEligibility','requestKey']);
+ const p=payrollReviewInput({branchId:x.branchId,employeeId:x.employeeId,year:x.year,month:x.month});
+ if(x.confirmedEligibility!==true)throw invalid('confirmedEligibility','Confirm the employee’s eligible payroll period.');
+ if(typeof x.reviewFingerprint!=='string'||!/^[0-9a-f]{64}$/.test(x.reviewFingerprint))throw invalid('reviewFingerprint','Refresh the payroll review before generating a payslip.');
+ return {...p,reviewFingerprint:x.reviewFingerprint,confirmedEligibility:true as const,requestKey:id(x.requestKey,'requestKey')};
+}

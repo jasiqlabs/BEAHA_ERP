@@ -12,8 +12,9 @@ const actions=[PAY_POLICY_VIEW,PAY_POLICY_MANAGE];
 function code(e:unknown){return e&&typeof e==='object'&&'code'in e?String(e.code):'';}
 function constraint(e:unknown){return e&&typeof e==='object'&&'constraint'in e?String(e.constraint):'';}
 /** Read the current immutable revision; caller already holds current authorized branch scope. */
-export async function currentPayrollPolicy(tx:Tx,branchId:string,year:number,month:number,periodStart:string){
- const row=await tx('attendance_payroll_policy').where({branch_id:branchId,period_start:periodStart}).orderBy('version','desc').select('version','deduction_base','late_deduction','grace_minutes','missing_clock_out','partial_month','salary_revision',tx.raw('to_json(weekly_off_days) AS weekly_off_days'),tx.raw('to_json(holidays) AS holidays')).first();
+export async function currentPayrollPolicy(tx:Tx,branchId:string,year:number,month:number,periodStart:string,version?:string){
+ const q=tx('attendance_payroll_policy').where({branch_id:branchId,period_start:periodStart});if(version!==undefined)q.where('version',version);
+ const row=await q.orderBy('version','desc').select('version','deduction_base','late_deduction','grace_minutes','missing_clock_out','partial_month','salary_revision',tx.raw('to_json(weekly_off_days) AS weekly_off_days'),tx.raw('to_json(holidays) AS holidays')).first();
  if(!row)return {version:'0',policy:null};
  const policy=parsePayrollPolicy({deductionBase:row.deduction_base,weeklyOffDays:row.weekly_off_days,holidays:row.holidays,lateDeduction:row.late_deduction,graceMinutes:row.grace_minutes,missingClockOut:row.missing_clock_out,partialMonth:row.partial_month,salaryRevision:row.salary_revision},year,month);
  if(!policy)throw new Error('Invalid stored payroll policy');

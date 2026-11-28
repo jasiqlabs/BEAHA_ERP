@@ -226,3 +226,11 @@ export async function payrollCompanyLabel(tx:Tx,a:AuthorizedIdentity,branchId:st
  const row=await tx('locations_location as l').join('locations_registration as r','r.id','l.registration_id').where({'l.id':branchId,'l.type':'BRANCH','r.active':true}).select('r.id','r.legal_name','r.version').forShare().first() as {id:string;legal_name:string;version:string}|undefined;
  return row&&row.legal_name.trim()?{name:row.legal_name,registrationId:row.id,version:String(row.version)}:null;
 }
+
+/** Issue retains historical branch scope and serializes with attendance/policy changes. */
+export async function payrollIssueBranch(tx:Tx,a:AuthorizedIdentity,branchId:string,lock=false){
+ requireActions(a,'attendance.payroll.issue');
+ const q=payrollReviewBranches(tx,a,'attendance.payroll.review').where('l.id',branchId);
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}

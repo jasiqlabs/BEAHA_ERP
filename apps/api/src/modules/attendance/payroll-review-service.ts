@@ -6,6 +6,7 @@ import {calculatePayroll,payrollMonth} from './payroll-policy.ts';
 import type {PayrollDay,PayrollBlock,PayrollPolicy} from './payroll-policy.ts';
 import {payrollPeriodQuery,payrollReviewInput} from './payroll-input.ts';
 import {currentPayrollPolicy} from './payroll-policy-service.ts';
+import {issuedCalculation,issuedForEmployee,payslipRows,payslipView} from './payroll-issued-read.ts';
 export const PAY_VIEW='attendance.payroll.view',PAY_REVIEW='attendance.payroll.review';
 type Request={token:unknown;csrf?:unknown};
 type Period=NonNullable<ReturnType<typeof payrollMonth>>;
@@ -38,7 +39,7 @@ async function evaluatePage(tx:Tx,employees:Employee[],branchId:string,year:numb
 }
 function rowView(v:Evaluated){return {employeeId:v.employee.employeeId,employeeName:v.employee.employeeName,eligibleFrom:v.employee.employment?.eligibleFrom??null,eligibleTo:v.employee.employment?.eligibleTo??null,calculation:v.calculation};}
 /** Reusable authoritative review under already authorized transaction. Issue must recompute this exact snapshot. */
-export async function payrollReviewSnapshot(tx:Tx,a:AuthorizedIdentity,branchId:string,employeeId:string,year:number,month:number,key:Buffer){
+export async function payrollReviewFacts(tx:Tx,a:AuthorizedIdentity,branchId:string,employeeId:string,year:number,month:number,key:Buffer){
  const period=payrollMonth(year,month);if(!period)throw absent();
  const branch=await payrollReviewBranch(tx,a,PAY_REVIEW,branchId,true),date=await today(tx),current=await currentPayrollPolicy(tx,branchId,year,month,period.first);
  const page=await employeePayrollPage(tx,a,{branchId,dates:period.dates,mode:date>period.last?current.policy?.salaryRevision??null:null,employeeId,limit:1});
@@ -46,7 +47,7 @@ export async function payrollReviewSnapshot(tx:Tx,a:AuthorizedIdentity,branchId:
  const v=(await evaluatePage(tx,page.items,branchId,year,month,period,date,current.policy))[0];if(!v)throw absent();
  const company=await payrollCompanyLabel(tx,a,branchId);
  const reviewFingerprint=v.calculation.state==='READY'?changeDigest(key,PAY_REVIEW,employeeId,{actorId:a.user.id,authorizationVersion:a.policyVersion,branchId,branchName:branch.name,periodStart:period.first,employee:v.employee,policyVersion:current.version,policy:current.policy,days:v.days,calculation:v.calculation,company}).toString('hex'):null;
- return {branchId,branchName:branch.name,year,month,...rowView(v),policy:current.policy,policyVersion:current.version,companyName:company?.name??null,reviewFingerprint};
+ return {view:{branchId,branchName:branch.name,year,month,...rowView(v),policy:current.policy,policyVersion:current.version,companyName:company?.name??null,reviewFingerprint},salaryProfileVersion:v.employee.salary?.profileVersion??null};
 }
 export class PayrollReviewService{
  constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
@@ -68,11 +69,20 @@ export class PayrollReviewService{
    const binding=cursorBinding(keys.cursor,a,'payroll-list',{branchId,year,month,search,employeeId:employeeId??null,policyVersion:current.version,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const page=await employeePayrollPage(tx,a,{branchId,dates:period.dates,mode:date>period.last?current.policy?.salaryRevision??null:null,search,employeeId,anchor,limit});
    const values=await evaluatePage(tx,page.items,branchId,year,month,period,date,current.policy);
-   return {branchId,branchName:branch.name,year,month,items:values.map(rowView),nextCursor:page.nextAnchor?encodeCursor(keys.cursor,binding,page.nextAnchor):null,allowedActions:a.actions.includes(PAY_REVIEW)?[PAY_VIEW,PAY_REVIEW]:[PAY_VIEW]};
+   const ids=page.items.map(x=>x.employeeId),issued=ids.length?await payslipRows(tx).where({branch_id:branchId,period_start:period.first}).whereIn('employee_id',ids):[];
+   const byEmployee=new Map(issued.map(r=>[r.employee_id,r]));
+   const items=values.map(v=>{const slip=byEmployee.get(v.employee.employeeId);return slip?{employeeId:slip.employee_id,employeeName:slip.employee_name,eligibleFrom:slip.eligible_from_key,eligibleTo:slip.eligible_to_key,calculation:issuedCalculation(slip),issuedPayslipId:slip.id}:rowView(v);});
+   return {branchId,branchName:branch.name,year,month,items,nextCursor:page.nextAnchor?encodeCursor(keys.cursor,binding,page.nextAnchor):null,allowedActions:[PAY_VIEW,...(a.actions.includes(PAY_REVIEW)?[PAY_REVIEW,...(a.actions.includes('attendance.payroll.issue')?['attendance.payroll.issue']:[])]:[])]};
   });
  }
  async review(req:Request,body:unknown){
   const x=payrollReviewInput(body),keys=requireAdminKeys(this.env);
-  return this.auth.authorize(req.token,{actions:[PAY_VIEW,PAY_REVIEW],mutation:true,csrf:req.csrf},(tx,a)=>payrollReviewSnapshot(tx,a,x.branchId,x.employeeId,x.year,x.month,keys.operation));
+  return this.auth.authorize(req.token,{actions:[PAY_VIEW,PAY_REVIEW],mutation:true,csrf:req.csrf},async(tx,a)=>{
+   await payrollReviewBranch(tx,a,PAY_REVIEW,x.branchId,true);
+   const period=payrollMonth(x.year,x.month)!;
+   const issued=await issuedForEmployee(tx,x.branchId,x.employeeId,period.first);
+   if(issued){const slip=payslipView(issued),stored=await currentPayrollPolicy(tx,x.branchId,x.year,x.month,period.first,String(issued.policy_version));if(!stored.policy)throw new Error('Issued payroll policy unavailable');return {branchId:x.branchId,branchName:slip.branchName,year:x.year,month:x.month,employeeId:x.employeeId,employeeName:slip.employeeName,eligibleFrom:slip.eligibleFrom,eligibleTo:slip.eligibleTo,calculation:slip.calculation,companyName:slip.companyName,policy:stored.policy,policyVersion:stored.version,reviewFingerprint:null,issuedPayslipId:slip.id};}
+   return (await payrollReviewFacts(tx,a,x.branchId,x.employeeId,x.year,x.month,keys.operation)).view;
+  });
  }
 }
