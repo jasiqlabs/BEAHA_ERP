@@ -29,7 +29,7 @@ export function matchTransferReceipt(expected:readonly TransferStockLine[],submi
   return {lineId:l.lineRef,receivedBaseQty:quantityText(n),unitRefs:refs};
  }).sort((a,b)=>a.lineId.localeCompare(b.lineId));
 }
-export type DispatchJournal={id:string;line_ref:string;sku_id:string;location_id:string;unit_id:string|null;base_qty:string;available_delta:string;from_state:string|null;to_state:string|null;payload_digest:Buffer};
+export type DispatchJournal={id:string;source_ref?:string;source_kind?:string;line_ref:string;sku_id:string;location_id:string;unit_id:string|null;base_qty:string;available_delta:string;from_state:string|null;to_state:string|null;payload_digest:Buffer};
 export function verifyTransferDispatch(expected:readonly TransferStockLine[],sourceId:string,rows:readonly DispatchJournal[]){
  const byLine=new Map<string,DispatchJournal[]>();
  for(const row of rows){const list=byLine.get(row.line_ref)??[];list.push(row);byLine.set(row.line_ref,list);}
