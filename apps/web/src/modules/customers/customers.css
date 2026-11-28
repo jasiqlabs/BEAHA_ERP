@@ -18,4 +18,4 @@
 .customer-inline-error button{justify-self:start}
 @media(max-width:767px){.customer-card{padding:16px}.customer-tabs button{flex:1 1 auto}.customer-search .primary-button{flex:1 1 auto}.customer-inline-error button{justify-self:stretch}}
 
-.customer-confirm{display:flex;align-items:flex-start;gap:10px;padding:10px 0;line-height:1.5;cursor:pointer}.customer-confirm input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--primary)}
+.customer-confirm{display:flex;align-items:flex-start;gap:10px;padding:10px 0;line-height:1.5;cursor:pointer}.customer-confirm input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--action)}
