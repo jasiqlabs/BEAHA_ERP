@@ -31,6 +31,13 @@ export function parseMasterPatch(kind:MasterKind,body:unknown){
 export function parseProductStatus(body:unknown){const x=fields(body,['active','expectedVersion','requestKey']);return {active:bool(x.active,'active'),expectedVersion:version(x.expectedVersion),requestKey:ref(x.requestKey,'requestKey')};}
 function nullableRef(value:unknown,field:string){return value===undefined||value===null?null:ref(value,field);}
 function nullableText(value:unknown,field:string,max:number){return value===undefined||value===null?null:text(value,field,max);}
+function descriptionText(value:unknown){
+ if(value===undefined||value===null)return null;
+ if(typeof value!=='string')return fail('description','Enter a valid description.');
+ const s=value.replace(/\r\n?/g,'\n').trim();
+ if(!s||[...s].length>10000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s))return fail('description','Enter a valid description within the allowed length.');
+ return s;
+}
 function tags(value:unknown){if(!Array.isArray(value))return fail('tagIds','Choose valid tags.');const refs=value.map(v=>ref(v,'tagIds'));if(new Set(refs).size!==refs.length)return fail('tagIds','Select each tag only once.');return refs.sort();}
 export function unitMappings(value:unknown,baseUnitId:string){
  if(!Array.isArray(value))return fail('unitMappings','Review the unit conversions.');
@@ -39,7 +46,7 @@ export function unitMappings(value:unknown,baseUnitId:string){
 }
 export function parseFamilyCreate(body:unknown){
  const x=fields(body,['name','kind','baseUnitId','serialized','tagIds','unitMappings','skus','requestKey'],['brandId','groupId','categoryId','hsn','description']);
- const baseUnitId=ref(x.baseUnitId,'baseUnitId');return {name:text(x.name,'name',160),...familyClassification(x.kind,x.serialized),brandId:nullableRef(x.brandId,'brandId'),groupId:nullableRef(x.groupId,'groupId'),categoryId:nullableRef(x.categoryId,'categoryId'),baseUnitId,hsn:nullableText(x.hsn,'hsn',16),description:nullableText(x.description,'description',10000),tagIds:tags(x.tagIds),unitMappings:unitMappings(x.unitMappings,baseUnitId),skus:draftSkus(x.skus),requestKey:ref(x.requestKey,'requestKey')};
+ const baseUnitId=ref(x.baseUnitId,'baseUnitId');return {name:text(x.name,'name',160),...familyClassification(x.kind,x.serialized),brandId:nullableRef(x.brandId,'brandId'),groupId:nullableRef(x.groupId,'groupId'),categoryId:nullableRef(x.categoryId,'categoryId'),baseUnitId,hsn:nullableText(x.hsn,'hsn',16),description:descriptionText(x.description),tagIds:tags(x.tagIds),unitMappings:unitMappings(x.unitMappings,baseUnitId),skus:draftSkus(x.skus),requestKey:ref(x.requestKey,'requestKey')};
 }
 export function parseSkuCreate(body:unknown){const x=fields(body,['attributes','itemCode','active','requestKey'],['barcode']);const {requestKey,...sku}=x;return {...draftSkus([sku])[0]!,requestKey:ref(requestKey,'requestKey')};}
 export function parseFamilyPatch(body:unknown,current:{kind:'GOODS'|'SERVICE';serialized:boolean;baseUnitId:string}){
@@ -50,7 +57,7 @@ export function parseFamilyPatch(body:unknown,current:{kind:'GOODS'|'SERVICE';se
  if(baseUnitId!==current.baseUnitId&&!Object.hasOwn(x,'unitMappings'))return fail('unitMappings','Review all unit conversions when changing the base unit.');
  return {name:Object.hasOwn(x,'name')?text(x.name,'name',160):undefined,...classification,baseUnitId,
   brandId:Object.hasOwn(x,'brandId')?nullableRef(x.brandId,'brandId'):undefined,groupId:Object.hasOwn(x,'groupId')?nullableRef(x.groupId,'groupId'):undefined,categoryId:Object.hasOwn(x,'categoryId')?nullableRef(x.categoryId,'categoryId'):undefined,
-  hsn:Object.hasOwn(x,'hsn')?nullableText(x.hsn,'hsn',16):undefined,description:Object.hasOwn(x,'description')?nullableText(x.description,'description',10000):undefined,
+  hsn:Object.hasOwn(x,'hsn')?nullableText(x.hsn,'hsn',16):undefined,description:Object.hasOwn(x,'description')?descriptionText(x.description):undefined,
   tagIds:Object.hasOwn(x,'tagIds')?tags(x.tagIds):undefined,unitMappings:Object.hasOwn(x,'unitMappings')?unitMappings(x.unitMappings,baseUnitId):undefined,expectedVersion:version(x.expectedVersion),requestKey:ref(x.requestKey,'requestKey')};
 }
 export function parseSkuPatch(body:unknown,current:{attributes:Record<string,string>;itemCode:string;barcode:string|null;active:boolean}){
