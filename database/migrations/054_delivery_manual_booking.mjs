@@ -128,7 +128,7 @@ BEGIN
  RETURN NEW;
 END; $$;
 CREATE TRIGGER delivery_photo_protect BEFORE UPDATE OR DELETE ON delivery_photo FOR EACH ROW EXECUTE FUNCTION delivery_photo_guard();
-CREATE FUNCTION delivery_type_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+CREATE FUNCTION delivery_type_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Delivery type must be retained' USING ERRCODE='23514'; END IF;
  IF TG_OP='INSERT' THEN
@@ -137,9 +137,9 @@ BEGIN
   IF NEW.id<>OLD.id OR NEW.version<>OLD.version+1 THEN RAISE EXCEPTION 'Invalid delivery type revision' USING ERRCODE='23514'; END IF;
  END IF;
  RETURN NEW;
-END; $;
+END; $$;
 CREATE TRIGGER delivery_type_protect BEFORE INSERT OR UPDATE OR DELETE ON delivery_type FOR EACH ROW EXECUTE FUNCTION delivery_type_guard();
-CREATE FUNCTION delivery_status_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+CREATE FUNCTION delivery_status_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 DECLARE b delivery_booking;
 BEGIN
  SELECT * INTO b FROM delivery_booking WHERE id=NEW.booking_id FOR UPDATE;
@@ -147,29 +147,29 @@ BEGIN
  THEN RAISE EXCEPTION 'Delivery history does not match booking' USING ERRCODE='23514'; END IF;
  NEW.at:=clock_timestamp();
  RETURN NEW;
-END; $;
+END; $$;
 CREATE TRIGGER delivery_status_protect BEFORE INSERT ON delivery_status_history FOR EACH ROW EXECUTE FUNCTION delivery_status_guard();
-CREATE FUNCTION delivery_photo_insert_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+CREATE FUNCTION delivery_photo_insert_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
  IF NEW.bound_at IS NOT NULL OR NEW.bound_booking_id IS NOT NULL OR NEW.stored_at IS NOT NULL OR NEW.deletion_claimed_at IS NOT NULL OR NEW.deleted_at IS NOT NULL OR NEW.cleanup_lease_until IS NOT NULL OR NEW.cleanup_lease_key IS NOT NULL
  THEN RAISE EXCEPTION 'Photo must start as unbound stage' USING ERRCODE='23514'; END IF;
  RETURN NEW;
-END; $;
+END; $$;
 CREATE TRIGGER delivery_photo_initial BEFORE INSERT ON delivery_photo FOR EACH ROW EXECUTE FUNCTION delivery_photo_insert_guard();
-CREATE FUNCTION delivery_photo_binding() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+CREATE FUNCTION delivery_photo_binding() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
  IF OLD.bound_at IS NULL AND NEW.bound_at IS NOT NULL AND NOT EXISTS(SELECT FROM delivery_booking WHERE id=NEW.bound_booking_id AND branch_id=NEW.branch_id AND photo_id=NEW.id AND state='PENDING')
  THEN RAISE EXCEPTION 'Delivery photo lacks current booking binding' USING ERRCODE='23514'; END IF;
  RETURN NULL;
-END; $;
+END; $$;
 CREATE CONSTRAINT TRIGGER delivery_photo_binding_reconciled AFTER UPDATE ON delivery_photo DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION delivery_photo_binding();
-CREATE FUNCTION delivery_type_reconcile() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+CREATE FUNCTION delivery_type_reconcile() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
  IF NOT EXISTS(SELECT FROM delivery_operation o JOIN delivery_audit a USING(actor_id,action_key,request_key)
  WHERE o.type_id=NEW.id AND o.result_version=NEW.version AND a.target_kind='TYPE' AND a.target_ref=NEW.id)
  THEN RAISE EXCEPTION 'Delivery type lacks operation evidence' USING ERRCODE='23514'; END IF;
  RETURN NULL;
-END; $;
+END; $$;
 CREATE CONSTRAINT TRIGGER delivery_type_reconciled AFTER INSERT OR UPDATE ON delivery_type DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION delivery_type_reconcile();
 CREATE FUNCTION delivery_booking_reconcile() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 DECLARE b delivery_booking; h delivery_status_history;
