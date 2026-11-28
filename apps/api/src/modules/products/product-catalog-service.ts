@@ -35,7 +35,7 @@ export class ProductCatalogService{
    // Exact scanner candidates use unique normalized identifiers, preserve leading zeros,
    // and are scoped and filtered independently from the current page.
    const matches=search?await base(tx,filters).where(function(){this.whereRaw('s.item_code_key=lower(?)',[search]).orWhere('s.barcode_key',search);})
-    .select(tx.raw('s.item_code_key=lower(?) AS code_match',[search]),tx.raw('coalesce(s.barcode_key=?,false) AS barcode_match',[search])).limit(2) as (CatalogRow&{code_match:boolean;barcode_match:boolean})[]:[];
+    .select(tx.raw('s.item_code_key=lower(?) AS code_match',[search]),tx.raw('coalesce(s.barcode_key=?,false) AS barcode_match',[search])).orderBy('s.item_code_key').orderBy('s.id').limit(2) as (CatalogRow&{code_match:boolean;barcode_match:boolean})[]:[];
    const identifierMatches=matches.map(row=>({...catalogProjection(row,a.actions),matchReason:row.code_match&&row.barcode_match?'BOTH' as const:row.code_match?'ITEM_CODE' as const:'BARCODE' as const}));
    return {...context,items:rows.slice(0,limit).map(row=>catalogProjection(row,a.actions)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.item_code_key,last.sku_id]):null,identifierMatches};
   });
