@@ -54,8 +54,8 @@ export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:read
  return prepareOperationalLines(lines,tx,false);
 }
 /** BE08 draft validation: no stock or price authority; both goods and services use exact owner conversion. */
-export async function preparePurchaseDraftLines(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'purchases.create'|'purchases.edit'){
- if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+export async function preparePurchaseDraftLines(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'purchases.create'|'purchases.edit'|'purchases.complete'){
+ if(action!=='purchases.create'&&action!=='purchases.edit'&&action!=='purchases.complete')throw denied();
  requireActions(actor,action,'purchases.cost_enter');
  return prepareOperationalLines(lines,tx,true);
 }
@@ -155,4 +155,15 @@ export async function purchaseDraftLabels(actor:AuthorizedIdentity,tx:Tx,lines:r
   .select('s.id as skuId','f.name as productName','s.item_code as itemCode','f.kind','f.serialized','s.active as skuActive','f.active as familyActive') as {skuId:string;productName:string;itemCode:string;kind:'GOODS'|'SERVICE';serialized:boolean;skuActive:boolean;familyActive:boolean}[];
  const units=await tx('products_unit').whereIn('id',unitIds).select('id','name','active') as {id:string;name:string;active:boolean}[];
  return {products:new Map(products.map(p=>[p.skuId,p])),units:new Map(units.map(u=>[u.id,u]))};
+}
+
+/** Purchase quote owner facts, no master cost exposure or price mutation. Existing D04 activation gate remains authoritative. */
+export async function purchaseTaxPolicies(actor:AuthorizedIdentity,skuIds:readonly string[],businessDate:string,tx:Tx){
+ requireActions(actor,'purchases.complete','purchases.cost_view','purchases.cost_enter');
+ const ids=[...new Set(skuIds.map(s=>id(s,'skuId')))].sort();if(!ids.length||ids.length>100)throw invalid('lines','Review purchase lines.');
+ const rates=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare().select('sku_id','tax_class_id') as {sku_id:string;tax_class_id:string|null}[];
+ const classes=[...new Set(rates.map(r=>r.tax_class_id).filter((v):v is string=>v!==null))].sort();
+ for(const c of classes)await getTaxPolicy(c,businessDate,tx);
+ // No verified strategy exists in BE05. No configuration or synthetic fallback is read from request or env.
+ return {state:'CONFIG_REQUIRED' as const,message:'Verified purchase tax and registration setup is required before completion.'};
 }

@@ -185,3 +185,14 @@ export function purchaseReadLocations(tx:Tx,actor:AuthorizedIdentity){
  requireActions(actor,'purchases.view');
  return limitLocations(tx('locations_location as l').select('l.id','l.name','l.active'),tx,actor);
 }
+
+/** Current authorized purchase location lock before draft/product/stock work. */
+export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string){
+ requireActions(actor,'purchases.complete');
+ await inventoryInwardLocation(tx,actor,locationId,'purchases.complete');
+ return resolveScopeForPurchase(actor,locationId,tx);
+}
+import {resolveScope as resolveScopeForPurchaseOwner} from './location-policy.ts';
+async function resolveScopeForPurchase(actor:AuthorizedIdentity,locationId:string,tx:Tx){
+ return resolveScopeForPurchaseOwner(actor,'purchases.complete',locationId,'ACTIVE_WRITE',tx);
+}
