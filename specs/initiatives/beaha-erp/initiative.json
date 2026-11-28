@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "fc931b2c4ba14e95f73a20e3010fbe86324fde2a",
-    "tracker_checkpoint": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
+    "source_checkpoint": "955c3123cf90950a22cf556195004b7425061833",
+    "tracker_checkpoint": "955c3123cf90950a22cf556195004b7425061833",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "Continue BE13 US001 actual backend wiring, legal series/binding and estimate price contract, approved POS Web, individual QA and feasible offline/isolated DB checks. Greenfield, no release-only compatibility gate; verified statutory facts remain required for activation.",
+    "next": "US001 preview route/permissions/readiness composition; continue generated HTTP contracts, actual POS Web and estimate price contract, billing series setup, individual QA. No statutory activation or completion yet.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",

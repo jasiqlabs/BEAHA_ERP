@@ -280,7 +280,7 @@ function saleOptionsQuery(tx:Tx,categoryId?:string){
  if(categoryId)q.where('f.category_id',id(categoryId,'categoryId'));return q;
 }
 async function projectSaleOptions(tx:Tx,rows:SaleOptionRow[]){
- const options=await operationalUnits(tx,rows.map(x=>x.family_id));
+ const options=await operationalUnits(tx,[...new Set(rows.map(x=>x.family_id))]);
  const byFamily=new Map<string,{unitId:string;name:string;numerator:string;denominator:string}[]>();
  for(const u of options){const list=byFamily.get(u.family_id)??[];list.push({unitId:u.unit_id,name:u.name,numerator:String(u.numerator),denominator:String(u.denominator)});byFamily.set(u.family_id,list);}
  return rows.map(x=>({skuId:x.sku_id,productName:x.product_name+' · '+x.item_code,itemCode:x.item_code,barcode:x.barcode,categoryName:x.category_name,kind:x.kind,serialized:x.serialized,baseUnitId:x.base_unit_id,units:byFamily.get(x.family_id)??[],sellingPriceMinor:x.sale_minor!==null&&BigInt(x.sale_minor)>0n?String(x.sale_minor):null}));
@@ -290,7 +290,7 @@ export async function saleProductOptions(tx:Tx,a:AuthorizedIdentity,branchId:str
  await saleOptionsScope(tx,a,branchId);
  if(!Number.isInteger(limit)||limit<1||limit>50)throw invalid('limit','Choose up to 50 products.');
  const q=saleOptionsQuery(tx,categoryId);
- if(search){const pattern=prefixPattern(search);q.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhere('s.barcode_key',search);});}
+ if(search){const pattern=prefixPattern(search);q.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("s.barcode_key LIKE ? ESCAPE '!'",[pattern]);});}
  if(anchor)q.whereRaw('(s.item_code_key,s.id) > (?,?::uuid)',anchor);
  const rows=await q.orderBy('s.item_code_key').orderBy('s.id').limit(limit+1) as SaleOptionRow[];
  const exact=search?await saleOptionsQuery(tx,categoryId).where(function(){this.whereRaw('s.item_code_key=lower(?)',[search]).orWhere('s.barcode_key',search);}).orderBy('s.item_code_key').orderBy('s.id').limit(51) as SaleOptionRow[]:[];
