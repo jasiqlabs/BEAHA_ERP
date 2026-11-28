@@ -10,8 +10,8 @@ export const VIEW='stock_transfers.view',CREATE='stock_transfers.create',EDIT='s
 type Action=typeof CREATE|typeof EDIT|typeof DISPATCH;
 type Req={token:unknown;csrf?:unknown};
 export type Document={id:string;number:string;source_id:string;destination_id:string;source_type:string;destination_type:string;state:'DRAFT'|'IN_TRANSIT'|'RECEIVED';version:string;created_at:Date;updated_at:Date;dispatch_at:Date|null;receive_at:Date|null};
-type Receipt={result_ref:string;result_version:string;authorized_leg_location_id:string;digest:Buffer;completed_at:Date};
-type Line={id:string;sku_id:string;unit_id:string;entered_qty:string;base_qty:string;numerator:string;denominator:string};
+type Receipt={actor_id:string;action_key:Action;request_key:string;result_ref:string;result_version:string;authorized_leg_location_id:string;digest:Buffer;completed_at:Date};
+type Line={id:string;stn_id:string;ordinal:number;sku_id:string;unit_id:string;entered_qty:string;base_qty:string;numerator:string;denominator:string};
 export function visibleTransfers(tx:Tx,a:AuthorizedIdentity){
  const allowed=transferReadLocations(tx,a,VIEW).clearSelect().select('l.id');
  return tx<Document>('stock_transfers_document').where(function(){this.whereIn('source_id',allowed.clone()).orWhere(function(){this.whereNot('state','DRAFT').whereIn('destination_id',allowed.clone());});});
