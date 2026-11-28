@@ -148,3 +148,46 @@ Source checkpoint 813d8059c81d106e89c623aed9728b795a1a7bf1: migration 047, scope
 | US-003-QA08 | Scoped list/detail/history, cursor binding to actor/filter, endpoint labels restricted to visible records; history events immutable and read-only, return to detail. | History component PASS; live scope/pagination deferred |
 | US-003-QA09 | Location status and receipt use exclusive authorization guard; outstanding transfers block status changes until received; normal BE02 conditions still apply. | Source; live deactivation/receipt race deferred |
 All three BE09 story source candidates authored, reviewed by same agent, with recorded targeted checks and source QA traces. Formal status remains IN_PROGRESS pending independent review and exact locked build, live migration/HTTP/transaction/security/QA. Under owner batch deferral, advance BE10 source authoring; no merge, production or acceptance claim.
+
+### 28 November 2026 — Batch 1 pre-handoff event, register and original-case re-review
+- Same-agent expert source re-review; not independent acceptance. Exact approved module/DLD/UIUX/task-definition prefix and visual SVG blob verified against each module's own approved revision. No requirement changes.
+- Event/register re-review: create/edit DRAFT, dispatch IN_TRANSIT, exact receipt RECEIVED. inventory-transfer-stock/receipt write owner movement journal (STN_DISPATCH/STN_RECEIPT) and physical lineage in same transfer UoW; inventory-read-service movement register and serial portal project authorized rows, no duplicate transfer stock ledger. transfer-read history uses VIEW+HISTORY, permitted scope, finite event label and cursor. New strict history response validation and bounded cursor regression: 9/9 Web tests, exact adapter 0c960f17d30b31c04c5732e459eb504e8c6312dc/test d594f26e2fae1204d61a608394b0896ecbc371be. Receiving locations/US-003-QA06: registered transferLocationObligation checks either endpoint; actual live deactivation race pending. Prior individual QA traces retained.
+- Current combined 39/39 targeted tests on Node22.16.0 isolated mirror with exact affected source/test blobs, scripted identity/location/query boundaries and Web HTTP fixture; no real PostgreSQL or integrated browser assertion. Earlier recorded component and SQL evidence retained, not rerun or promoted. Current source checkpoint c4df27f91a3f12a4618c7fa9964ad839450a61cb. Current-owner rows below are source-reviewed, with prior evidence in preceding original-case walkthroughs; live case execution remains NOT_RUN unless explicitly recorded earlier. Later-owner dispositions not PASS.
+
+| Original QA ID | Re-reviewed path / disposition |
+|---|---|
+| US-001-QA01 | TransferService.create/dispatch; inventoryTransferStock source deduction and transit |
+| US-001-QA02 | Invalid direction/location/quantity; transferEndpoints + stock policy |
+| US-001-QA03 | Current view/dispatch/receive guards and scoped transfer reads |
+| US-001-QA04 | Operation receipt + version + request digest, UI recovery |
+| US-001-QA05 | transferEndpoints rejects warehouse→warehouse |
+| US-001-QA06 | transferEndpoints rejects identical endpoints |
+| US-001-QA07 | Source dispatch grant required before owner stock call |
+| US-001-QA08 | transferLocationObligation checks both IN_TRANSIT endpoints |
+| US-001-QA09 | 044–045 migrations/bootstrap/readiness/public imports; full prefix boot pending |
+| US-001-QA10 | Create/edit require both endpoint grants; replay rechecks scope |
+| US-001-QA11 | Stock policy unique physical set and available quantity; atomic UoW |
+| US-001-QA12 | Dispatch version/digest/immutable receipt, no second source effect |
+| US-002-QA01 | TransferService.receive; canonical receipt exact set then stock receive |
+| US-002-QA02 | Receipt policy rejects partial/extra/wrong units and destination |
+| US-002-QA03 | Current receive grant and scoped record visibility |
+| US-002-QA04 | Receive idempotency digest and operation status |
+| US-002-QA05 | Canonical physical identity collapses dual IMEIs |
+| US-002-QA06 | Exact aggregate quantity match before mutation |
+| US-002-QA07 | Unexpected serial fails entire receipt |
+| US-002-QA08 | Destination receive does not grant source inventory view |
+| US-002-QA09 | Aggregate dispatch −5/receive +5 once; unique movement source |
+| US-002-QA10 | Original dispatch lineage and conversion survive retired SKU |
+| US-002-QA11 | Mixed exact set checked before any receipt movement |
+| US-002-QA12 | Changed scan set/quantity digest conflict; scoped status |
+| US-003-QA01 | Scoped source/destination detail/history; replay only original receipt |
+| US-003-QA02 | Exclusive guard/document lock + destination permission |
+| US-003-QA03 | VIEW/HISTORY and current receive grant independent |
+| US-003-QA04 | Operation receipt/version/digest; UI same-key recovery |
+| US-003-QA05 | Receive locks and journal source uniqueness; true simultaneous test pending |
+| US-003-QA06 | visibleTransfers denies unrelated branch before detail |
+| US-003-QA07 | Obligation checker blocks either endpoint |
+| US-003-QA08 | Scoped register before pagination; finite event names and opaque cursor; new adapter regression PASS |
+| US-003-QA09 | Exclusive identity guard serializes receipt and location status; live race pending |
+
+- Formal IN_PROGRESS. Before acceptance: locked Node24 build/full unit suites, migration/privileges, application-role HTTP, real multi-session replay/rollback/races, scoped ledger/register reconciliation, changed-adapter integrated browser checks at desktop/tablet/mobile and independent review. No merge/deploy or next module. No new report scope beyond approved module registers; consolidated developer verification candidate only.
