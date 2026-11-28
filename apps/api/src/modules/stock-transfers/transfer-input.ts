@@ -12,3 +12,23 @@ export function transferLines(v:unknown){
 export function createTransfer(v:unknown){const x=exact(v,['sourceId','destinationId','lines','requestKey']);const sourceId=id(x.sourceId,'sourceId'),destinationId=id(x.destinationId,'destinationId');if(sourceId===destinationId)throw invalid('destinationId','Choose a different destination.');return {sourceId,destinationId,lines:transferLines(x.lines),requestKey:id(x.requestKey,'requestKey')};}
 export function editTransfer(v:unknown){const x=exact(v,['lines','expectedVersion','requestKey']);return {lines:transferLines(x.lines),expectedVersion:revision(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};}
 export function dispatchTransfer(v:unknown){const x=exact(v,['expectedVersion','requestKey']);return {expectedVersion:revision(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};}
+
+export function receiveTransfer(v:unknown){
+ const x=exact(v,['expectedVersion','requestKey','lines']);
+ if(!Array.isArray(x.lines)||!x.lines.length||x.lines.length>100)throw invalid('lines','Review all transfer lines.');
+ const seen=new Set<string>();let count=0;
+ const lines=x.lines.map(raw=>{
+  const l=exact(raw,['lineId','receivedBaseQty'],['scannedIdentifiers']),lineId=id(l.lineId,'lineId');
+  if(seen.has(lineId))throw invalid('lines','Include every transfer line exactly once.');seen.add(lineId);
+  if(typeof l.receivedBaseQty!=='string'||!/^(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(l.receivedBaseQty)||!/[1-9]/.test(l.receivedBaseQty))throw invalid('receivedBaseQty','Enter the full received quantity.');
+  const receivedBaseQty=l.receivedBaseQty.includes('.')?l.receivedBaseQty.replace(/0+$/,'').replace(/\.$/,''):l.receivedBaseQty;
+  const rawIds=l.scannedIdentifiers===undefined?[]:l.scannedIdentifiers;
+  if(!Array.isArray(rawIds)||(count+=rawIds.length)>2000)throw invalid('scannedIdentifiers','Review the scanned physical units.');
+  const scannedIdentifiers=[...new Set(rawIds.map(v=>{
+   if(typeof v!=='string'||!v.trim()||[...v.trim()].length>120||/[\u0000-\u001f\u007f]/u.test(v))throw invalid('scannedIdentifiers','Enter a valid serial or IMEI.');
+   return v.trim().toLowerCase();
+  }))].sort();
+  return {lineId,receivedBaseQty,scannedIdentifiers};
+ }).sort((a,b)=>a.lineId.localeCompare(b.lineId));
+ return {expectedVersion:revision(x.expectedVersion),requestKey:id(x.requestKey,'requestKey'),lines};
+}
