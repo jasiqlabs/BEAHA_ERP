@@ -1444,11 +1444,11 @@
       "branch": "feature/beaha-be06-customers-20261128",
       "entry_head": "3b06f2b3bae5e9191df7b4838ee3a3de140e5792",
       "main": "4170c4401273951ac8c88b50372493f4d867192e",
-      "source_checkpoint": "9e9adbf67e050ac2068743c91a5bfd6614b9f62c",
-      "tracker_checkpoint": "5801f0b9e9d82f80129d1d39647f636b62181a07",
+      "source_checkpoint": "d8f95b5061b0e92694dd605b59cccc1e3102af1c",
+      "tracker_checkpoint": "287bd6b66438bb06d23847592f9cf4499dc1c1f2",
       "exact_planning": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
       "allowed_paths": "apps/api/preparation/purchases/ only; no delivered prefix or integration",
-      "evidence": "10/10 actual isolated Node22.16 draft tests rerun PASS. BE07 purchase stock command candidate implemented and 6/6 targeted source tests plus rollback-protected SQL subset PASS. Original 29 QA retained; no BE08 integrated QA or UI passes.",
+      "evidence": "15/15 actual isolated Node22.16 draft/supplier input tests PASS; BE07 purchase stock owner 6/6 isolated regression PASS. Exact GitHub source blobs match tested files. Earlier rollback-protected PG17.12 evidence retained; no BE08 integrated QA or UI passes. Original 29 QA retained.",
       "handoff": "NOT_READY; no intermediate merge or handoff."
     }
   },
