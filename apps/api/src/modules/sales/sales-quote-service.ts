@@ -7,7 +7,9 @@ import {resolveVerifiedSalePolicy} from './sales-verified-policy.ts';
 /** Authenticated quote, never a reservation or a posted invoice. The same
  * canonical preparation is used by the transaction core. */
 export class SalesQuoteService{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>=process.env){}
+ private readonly auth:IdentityAuthService;
+ private readonly env:Readonly<Record<string,string|undefined>>;
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>=process.env){this.auth=auth;this.env=env;}
  async quote(req:{token:unknown;csrf?:unknown},body:unknown){
   try{
    const x=parseSaleQuote(body);
