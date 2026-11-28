@@ -926,9 +926,17 @@
       "stories": 9,
       "qa": 84,
       "authority": "Owner 28 November 2026: same branch, consolidated developer handoff after three modules; no intermediate merge",
-      "be07": "MERGED_DIRECT_PREDECESSOR_CANDIDATE_AUTHORING",
+      "be07": "US001_PARTIAL_BACKEND_CANDIDATE",
       "be08": "AUTHORIZED_BATCH_SCOPE_DEPENDENCY_GATE_PENDING",
-      "remaining": "Preserve strict dual story, actual feasible checks, full locked and independent acceptance; no merge/deploy."
+      "remaining": "Preserve strict dual story, actual feasible checks, full locked and independent acceptance; no merge/deploy.",
+      "be07_checkpoint": {
+        "source": "2e13cd2dab23bc756b45e278407e36a4db9fc232",
+        "unit_registration": "1d07f8dd568bf157f391e4a4110b6ab44c660d12",
+        "tracker": "50411c307e54fc004e15044e72cf53425780adb5",
+        "targeted_tests": "16/16 PASS isolated Node22.16",
+        "database": "PG17.12 rollback-protected synthetic schema/constraint/privilege checks PASS",
+        "remaining": "Scoped stock/history reads, real private upload/cleanup and bytes-integrity check, product identity checker registration, API/auth/actions/contracts/readiness, actual approved Web and responsive visual inspection, integrated QA, full locked build and independent review; US002/003 not started."
+      }
     }
   },
   "approval_policy": {
@@ -1423,7 +1431,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-07",
     "story": "US-001",
-    "status": "IN_PROGRESS_MERGED_DIRECT_PREDECESSOR_CANDIDATE"
+    "status": "IN_PROGRESS_PARTIAL_BACKEND_CANDIDATE"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2875,6 +2883,14 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "execution_checkpoint": {
+          "status": "IN_PROGRESS_PARTIAL_BACKEND_CANDIDATE",
+          "tracker": "50411c307e54fc004e15044e72cf53425780adb5",
+          "source": "2e13cd2dab23bc756b45e278407e36a4db9fc232",
+          "qa": "12 original cases retained; partial source/DB/test evidence only; all integrated NOT_RUN",
+          "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+          "next": "Scoped stock/history reads, real private upload/cleanup and bytes-integrity check, product identity checker registration, API/auth/actions/contracts/readiness, actual approved Web and responsive visual inspection, integrated QA, full locked build and independent review; US002/003 not started."
         }
       },
       {
