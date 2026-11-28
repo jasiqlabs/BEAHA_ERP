@@ -12,12 +12,12 @@ function signature(c:QuoteReviewContext,expires:number,key:Buffer){
  return createHmac('sha256',key).update(JSON.stringify(['BE13_REVIEW_V1',c.actorId,c.roleId,c.branchId,parseSaleQuote(c.input),c.factsDigest,expires])).digest();
 }
 export function issueQuoteReview(c:QuoteReviewContext,now:number,key:Buffer){
- if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-TTL)throw new SalesInputError('quote','Review the current bill again.');
+ if(!Number.isSafeInteger(now)||now<0||now>8_640_000_000_000_000-TTL)throw new SalesInputError('quote','Review the current bill again.');
  const expires=now+TTL;return {fingerprint:`v1.${expires}.${signature(c,expires,key).toString('hex')}`,expiresAt:new Date(expires).toISOString()};
 }
 export function matchesQuoteReview(token:unknown,c:QuoteReviewContext,now:number,key:Buffer):boolean{
  if(typeof token!=='string'||!Number.isSafeInteger(now)||now<0)return false;
- const m=/^v1\.([0-9]{1,16})\.([0-9a-f]{64})$/.exec(token);if(!m)return false;
+ const m=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(token);if(!m)return false;
  const expires=Number(m[1]);if(!Number.isSafeInteger(expires)||expires<=now||expires-now>TTL)return false;
  try{return timingSafeEqual(Buffer.from(m[2]!, 'hex'),signature(c,expires,key));}catch{return false;}
 }
