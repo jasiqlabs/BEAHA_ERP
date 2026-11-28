@@ -81,7 +81,8 @@ BEGIN
 END; $$;
 CREATE CONSTRAINT TRIGGER wallet_entry_evidence AFTER INSERT ON wallet_entry DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION wallet_entry_evidence();
 INSERT INTO identity_actions(action_key,label,module_key,feature_label,kind,delivered,scope_kind,sensitive) VALUES
-('wallet.credit','Add store credit','wallet','Store credit','action',true,'location',true);
+('wallet.credit','Add store credit','wallet','Store credit','action',true,'location',true),
+('wallet.balance_view','View available store credit','wallet','Store credit','view',true,'location',false);
 UPDATE identity_security_guard SET policy_version=policy_version+1 WHERE id=1;
 `);}
 export async function down(){throw new Error('Wallet rollback requires approved recovery.');}
