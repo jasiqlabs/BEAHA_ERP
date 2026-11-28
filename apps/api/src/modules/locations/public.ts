@@ -322,3 +322,14 @@ export function saleReadBranches(tx:Tx,a:AuthorizedIdentity,action:'sales.histor
  requireActions(a,action);
  return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,a);
 }
+
+/** BE13 current seller facts under the existing identity policy guard.
+ * Read the branch and registration in canonical order before customer/product
+ * locks. No cashier billing-configuration permission is inferred. */
+export async function saleCompletionLocation(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ requireActions(a,'sales.pos.complete');
+ const branch=await limitLocations(tx('locations_location as l').where({'l.id':branchId,'l.type':'BRANCH','l.active':true}).select('l.id','l.name','l.registration_id'),tx,a).forShare().first() as {id:string;name:string;registration_id:string|null}|undefined;
+ if(!branch)throw denied();
+ const r=branch.registration_id?await tx('locations_registration').where({id:branch.registration_id,active:true}).forShare().first('id','version','gstin','legal_name','registered_address','state_code'):undefined;
+ return {id:branch.id,name:branch.name,registration:r?{id:String(r.id),version:String(r.version),gstin:r.gstin as string|null,legalName:String(r.legal_name),registeredAddress:String(r.registered_address),stateCode:String(r.state_code)}:null};
+}
