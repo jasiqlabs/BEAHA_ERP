@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "aae50c42e6d68268861601b95547a214aeb7f554",
-    "tracker_checkpoint": "aae50c42e6d68268861601b95547a214aeb7f554",
+    "source_checkpoint": "a67bedbcd045063bb05e834fe99eea97dd7b0959",
+    "tracker_checkpoint": "a67bedbcd045063bb05e834fe99eea97dd7b0959",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "US001 inline customer creation reuses owner form; verify actual changed component and recovery. Finish eligible discounts, billing series and legal policy contract, original cases.",
+    "next": "BE13 US001: verified series policy guards tested; implement registry and scoped setup, re-review latest POS UI, finish original QA. No legal policy invention.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
