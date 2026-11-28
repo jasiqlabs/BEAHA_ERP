@@ -50,6 +50,22 @@ CREATE TRIGGER discounts_sku_immutable BEFORE UPDATE OR DELETE ON discounts_rule
 CREATE TRIGGER discounts_role_immutable BEFORE UPDATE OR DELETE ON discounts_rule_role FOR EACH ROW EXECUTE FUNCTION discounts_immutable();
 CREATE TRIGGER discounts_operation_immutable BEFORE UPDATE OR DELETE ON discounts_operation FOR EACH ROW EXECUTE FUNCTION discounts_immutable();
 CREATE TRIGGER discounts_audit_immutable BEFORE UPDATE OR DELETE ON discounts_audit FOR EACH ROW EXECUTE FUNCTION discounts_immutable();
+CREATE FUNCTION discounts_current_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+BEGIN
+ IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Discount records must be retained' USING ERRCODE='23514'; END IF;
+ IF NEW.id<>OLD.id OR NEW.created_at<>OLD.created_at OR NEW.current_revision<>OLD.current_revision+1 OR NEW.updated_at<OLD.updated_at THEN RAISE EXCEPTION 'Discount revision must advance' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END; $;
+CREATE TRIGGER discounts_rule_guard BEFORE UPDATE OR DELETE ON discounts_rule FOR EACH ROW EXECUTE FUNCTION discounts_current_guard();
+CREATE FUNCTION discounts_set_insert_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+BEGIN
+ IF NOT EXISTS(SELECT 1 FROM discounts_rule WHERE id=NEW.rule_id AND current_revision=NEW.revision FOR SHARE)
+ OR EXISTS(SELECT 1 FROM discounts_audit WHERE target_id=NEW.rule_id AND version=NEW.revision)
+ THEN RAISE EXCEPTION 'Historical discount eligibility is protected' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END; $;
+CREATE TRIGGER discounts_sku_insert_guard BEFORE INSERT ON discounts_rule_sku FOR EACH ROW EXECUTE FUNCTION discounts_set_insert_guard();
+CREATE TRIGGER discounts_role_insert_guard BEFORE INSERT ON discounts_rule_role FOR EACH ROW EXECUTE FUNCTION discounts_set_insert_guard();
 CREATE FUNCTION discounts_revision_scope() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 DECLARE r discounts_rule_revision;
 BEGIN
