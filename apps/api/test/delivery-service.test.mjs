@@ -63,3 +63,15 @@ test('type management is protected; duplicate normalized label, stale revision a
  await f.service.saveType(req,r.resultRef,{name:'Pickup',active:false,expectedVersion:'1',requestKey:ref(12)});await assert.rejects(f.service.saveType(req,r.resultRef,{name:'Pickup',active:true,expectedVersion:'1',requestKey:ref(13)}),e=>e.status===409);
  f.actor.role.protected=false;await f.service.create(req,body);f.actor.branches=[B];f.data.locations_user_grant=[{location_id:B,user_id:user}];await assert.rejects(f.service.operation(req,key,D.create),e=>e.status===403||e.status===404);
 });
+
+test('state transitions are legal, versioned, recorded once and resolve original retry',async()=>{
+ const f=fixture(),r=await f.service.create(req,body);f.actor.actions.push(D.dispatch,D.deliver);
+ const x={expectedVersion:'1',requestKey:ref(20)};await assert.rejects(f.service.transition(req,r.resultRef,x,'DELIVERED'),e=>e.status===422);
+ const d=await f.service.transition(req,r.resultRef,x,'DISPATCHED');assert.equal(d.resultVersion,'2');assert.deepEqual(await f.service.transition(req,r.resultRef,x,'DISPATCHED'),d);assert.deepEqual(await f.service.operation(req,x.requestKey,D.dispatch),d);
+ await assert.rejects(f.service.transition(req,r.resultRef,{expectedVersion:'1',requestKey:ref(21)},'DISPATCHED'),e=>e.status===409);
+ const end=await f.service.transition(req,r.resultRef,{expectedVersion:'2',requestKey:ref(22)},'DELIVERED');assert.equal(end.resultVersion,'3');assert.deepEqual(f.data.delivery_status_history.map(x=>[x.from_state,x.to_state]),[[null,'PENDING'],['PENDING','DISPATCHED'],['DISPATCHED','DELIVERED']]);assert.equal(f.data.delivery_audit.length,3);assert.equal(f.data.delivery_operation.length,3);assert.equal(await deliveryLocationObligation(A,f.tx),'CLEAR');
+});
+test('state action and branch authority are rechecked, late audit failure rolls state and history back',async()=>{
+ const f=fixture(),r=await f.service.create(req,body),x={expectedVersion:'1',requestKey:ref(20)};
+ await assert.rejects(f.service.transition(req,r.resultRef,x,'DISPATCHED'),e=>e.status===403);f.actor.actions.push(D.dispatch);f.actor.branches=[B];await assert.rejects(f.service.transition(req,r.resultRef,x,'DISPATCHED'),e=>e.status===403||e.status===404);f.actor.branches=[A];f.failAudit();await assert.rejects(f.service.transition(req,r.resultRef,x,'DISPATCHED'),/synthetic audit failure/);assert.equal(f.data.delivery_booking[0].state,'PENDING');assert.equal(f.data.delivery_booking[0].version,'1');assert.equal(f.data.delivery_status_history.length,1);assert.equal(f.data.delivery_operation.length,1);
+});
