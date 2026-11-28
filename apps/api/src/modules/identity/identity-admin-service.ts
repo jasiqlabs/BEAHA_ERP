@@ -239,7 +239,7 @@ export class IdentityAdminService{
       if(!actor.actions.includes(A.roleView)&&!actor.actions.includes(A.roleGrants))throw denied();
       const catalog=await allActions(tx),groups=new Map<string,Map<string,{key:string;label:string;kind:string;assignable:boolean}[]>>();
       for(const a of catalog){
-        const label=a.module_key==='identity'?'Identity and access':a.module_key==='locations'?'Branch and warehouse access':a.module_key==='employees'?'Employees':a.module_key==='attendance'?'Attendance':a.module_key==='products'?'Products':a.module_key==='inventory'?'Inventory':a.module_key;
+        const label=a.module_key==='identity'?'Identity and access':a.module_key==='locations'?'Branch and warehouse access':a.module_key==='employees'?'Employees':a.module_key==='attendance'?'Attendance':a.module_key==='products'?'Products':a.module_key==='inventory'?'Inventory':a.module_key==='purchases'?'Purchases and suppliers':a.module_key;
         if(!groups.has(label))groups.set(label,new Map());const features=groups.get(label)!;
         if(!features.has(a.feature_label))features.set(a.feature_label,[]);
         features.get(a.feature_label)!.push({key:a.action_key,label:a.label,kind:a.kind,assignable:actor.actions.includes(A.roleGrants)&&(actor.role.protected||(actor.actions.includes(a.action_key)&&!a.sensitive))});
