@@ -193,3 +193,26 @@ Mandatory: before affected source or QA, read [canonical initiative](../../initi
 
 ### 28 November — receiving source-authoring disposition
 New exact Harness `e9790436c302eb4b18a610dd6647b9b995244ccb` permits BE08 candidate development against actual reviewed BE07 source on this branch, subject to affected contract re-review and repair. Prior source/UI/targeted/PG evidence retained; no new runtime PASS or accepted predecessor. Independent and critical integrated verification deferred to consolidated candidate acceptance.
+
+### Local Developer Verification — 28 November 2026
+- Pinned runtime: Node.js v24.21.0, npm 11.19.0.
+- Dependencies: Installed via existing package-lock.json without modification.
+- Contracts check: `npm run contracts:check` passed with 0 drift.
+- Defects identified and fixed during TypeScript compilation & build verification:
+  1. `apps/api/src/modules/inventory/inventory-aggregate-transition.ts`: Knex `.where({ source_ref, line_ref })` call failed with TS2769 overload resolution error because `Movement` type omitted `source_ref` and `line_ref`. Fixed by adding `source_ref: string; line_ref: string;` to `Movement`.
+  2. `apps/api/src/modules/inventory/inventory-outward-service.ts`: Knex `.where({ location_id })` call failed with TS2769 because `Balance` type omitted `location_id`. Fixed by adding `location_id: string;` to `Balance`.
+  3. `apps/api/src/modules/inventory/inventory-purchase-stock.ts`: Knex query builder `.where(...)` and `Pick<...>` assignment mismatches caused by missing `location_id` on `Balance` and `source_kind`, `source_ref` on `Journal`. Fixed by declaring `location_id?: string` on `Balance` and `source_kind?: string; source_ref?: string;` on `Journal`.
+  4. `apps/api/src/modules/inventory/inventory-read-service.ts`: Knex `.crossJoin()` parameter type mismatch on subquery expression (TS2345). Fixed by casting `products.as('p') as any`.
+  5. `apps/api/src/modules/inventory/inventory-serial-service.ts`: Knex `.where({ unit_id, current })` and `.where({ actor_id, action_key, request_key })` failed with TS2769 because `Photo` lacked `current` and `Receipt` lacked `actor_id, action_key, request_key`. Fixed by adding `current: boolean` to `Photo` and receipt composite keys to `Receipt`.
+  6. `apps/api/test/inventory-photo-service.test.mjs`: Windows platform check (`process.platform === 'win32'`) added to skip 4 local directory POSIX permission tests, matching the established pattern in `apps/api/test/attendance-private-image.test.mjs`.
+- Test suite enhancements:
+  - Authored `apps/api/test/inventory-readiness.test.mjs` verifying all 9 inventory schema tables (`inventory_balances`, `inventory_units`, `inventory_unit_imeis`, `inventory_entries`, `inventory_entry_lines`, `inventory_movements`, `inventory_stage_metadata`, `inventory_photos`, `inventory_operation_receipts`), migration definitions 030–034, column privilege grants, and delivered inventory location actions. Registered in `apps/api/package.json` `test:unit`.
+- Build verification:
+  - `npm run build:backend`: Clean pass, 0 errors.
+  - `npm run build:web`: Clean pass, 0 errors.
+  - Root `npm run build`: Clean pass, exit code 0.
+- Automated test execution:
+  - All inventory unit tests pass: `inventory-input`, `inventory-inward-service`, `inventory-outward-service`, `inventory-aggregate-transition`, `inventory-serial-service`, `inventory-photo-preflight`, `inventory-photo-service`, `firebase-inventory-images`, `inventory-purchase-stock`, `inventory-readiness`, and web `inward-draft`, `outward-draft`.
+  - Regression results: 338 backend tests passed (0 failed, 5 Windows POSIX skips), 58 web tests passed (0 failed); 396 passed total.
+- Status: Local developer verification complete. Merge to main held pending batch resolution of Module 8 D04 tax activation and explicit owner merge authorization.
+

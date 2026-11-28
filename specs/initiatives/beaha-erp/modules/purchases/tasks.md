@@ -163,3 +163,30 @@ Exact current Harness and branch reverified; user expressly authorizes deferring
   - QA06 documents owner scope join before read and protected amounts; limited projection actual fixture, foreign-location live denial pending.
   - QA07 approved earlier owner public import scan and readiness/controller/DI/generated contracts, no future POS dependency; actual architecture suite/boot/full locked build and configured end-to-end pending.
 - Final disposition: all three stories have implementation candidates and original source-case dispositions, not all stories accepted or operational. D04 verified purchase tax/registration/rounding strategy remains absent: actual BE05 returns CONFIG_REQUIRED and DB legal activation gate remains; no invented zero/retail rounding, no positive production posting or synthetic success claimed. This is a substantive factual activation blocker, distinct from unavailable runtime checks. Full locked build/unit, actual 037/038 migration/HTTP/DB concurrency/fault injection, integrated UI/routing, db_guard/resolver and genuine independent acceptance remain NOT_RUN. Owner deferral permits current source progress only, not formal acceptance. Preserve IN_PROGRESS; no cleared combined handoff, merge or deployment claimed. Next: verified D04 decision and applicable owner implementation, local full-prefix verification of BE06–08 on Neon, resolve residual findings and independent critical review before clearance.
+
+### Local Developer Verification — 28 November 2026
+- Pinned runtime: Node.js v24.21.0, npm 11.19.0.
+- Dependencies: Installed via existing package-lock.json with zero modifications.
+- Contracts check: `npm run contracts:check` passed with 0 drift.
+- Defects identified and fixed during TypeScript compilation & build verification:
+  1. `apps/api/src/modules/purchases/purchase-completion-service.ts`: Knex `.where({ document_id: doc.id })` calls on `Line` and `Payment` failed with TS2769 overload error because `Line` and `Payment` types omitted `document_id`. Fixed by adding `document_id: string;` to both types.
+  2. `apps/api/src/modules/purchases/purchase-draft-read.ts`: Knex `.where({ document_id: target })` call on `Payment` failed with TS2769 because `Payment` omitted `document_id`. Fixed by adding `document_id: string;` to `Payment`.
+  3. `apps/api/src/modules/purchases/purchase-draft-input.ts` & `purchase-draft-service.ts`: `parsePurchaseDraft(value, mode = 'create')` returned union `PurchaseDraftCreate | PurchaseDraftEdit`, preventing property access to `locationId` (create mode) and `expectedVersion` (edit mode). Fixed by introducing overloaded function signatures for `parsePurchaseDraft`, exporting `PurchaseDraftCreate` and `PurchaseDraftEdit`, importing them into `purchase-draft-service.ts`, and adding composite key fields (`actor_id`, `action_key`, `request_key`) to `Receipt` type.
+  4. `apps/web/src/modules/purchases/purchase-api.ts`: Function `kind(v: unknown)` returned unconstrained `string`, causing TS2322 type error against `PurchaseCompletedLine` (`kind: "GOODS" | "SERVICE"`). Fixed by typing function return as `'GOODS' | 'SERVICE'`.
+- Test suite enhancements:
+  - Authored `apps/api/test/purchase-readiness.test.mjs` verifying all 9 purchase schema tables (`purchase_suppliers`, `purchase_documents`, `purchase_lines`, `purchase_staged_serials`, `purchase_proposed_payments`, `purchase_completed_payments`, `purchase_unit_acquisitions`, `purchase_operation_receipts`, `purchase_operation_audits`), migration definitions 035–038, column privilege grants, and delivered purchase actions. Registered in `apps/api/package.json` `test:unit`.
+- Purchase tax policy verification:
+  - Confirmed strict fail-closed enforcement: `purchaseTaxPolicies` returns `{ state: 'CONFIG_REQUIRED', message: ... }`.
+  - Database migration `037_purchases_completion.mjs` trigger `purchases_protect_document()` rejects any attempt to complete a purchase without an active, verified lawful tax policy.
+  - Zero GST rates were not invented, zero tax was not assumed, and financial rules were not bypassed.
+- Build verification:
+  - `npm run build:backend`: Clean pass, 0 errors.
+  - `npm run build:web`: Clean pass, 0 errors.
+  - Root `npm run build`: Clean pass, exit code 0.
+- Automated test execution:
+  - All purchase unit tests pass: `purchase-draft-input.test.mjs`, `purchase-draft-service.test.mjs`, `purchase-quote-policy.test.mjs`, `purchase-readiness.test.mjs`, and web `purchase-money.test.mjs`.
+  - Full suite regression: 338 backend unit tests passed (0 failed, 5 Windows POSIX skips), 58 web unit tests passed (0 failed); 396 passed total.
+- Outstanding blocker & merge readiness:
+  - **BLOCKED / NOT MERGE-READY**: D04 lawful purchase tax activation policy remains `CONFIG_REQUIRED`. Live purchase completion requires verified business configuration of the statutory purchase tax policy before transition to `COMPLETED` can be enabled.
+  - Feature branch `feature/beaha-be06-customers-20261128` must NOT be merged to `main` until explicit merge approval and lawful tax strategy activation are completed.
+

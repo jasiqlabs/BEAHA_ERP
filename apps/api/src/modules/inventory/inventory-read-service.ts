@@ -84,7 +84,7 @@ export class InventoryReadService{
    if(search){const pattern=prefixPattern(search);products.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhere('s.barcode_key',search);});}
    // Active goods without a movement are real known SKU/location pairs with zero
    // stock, not mock balances. Retain historical inactive goods with existing stock.
-   const query=tx.from(scope.as('l')).crossJoin(products.as('p')).leftJoin('inventory_balance as b',function(){
+   const query=tx.from(scope.as('l')).crossJoin(products.as('p') as any).leftJoin('inventory_balance as b',function(){
     this.on('b.location_id','=','l.id').andOn('b.sku_id','=','p.sku_id');
    }).where(function(){this.where({'p.family_active':true,'p.sku_active':true}).orWhereNotNull('b.sku_id');})
     .select('p.sku_id','l.id as location_id','l.name as location_name','p.product_name','p.item_code','p.unit_label','p.serialized','p.family_active','p.sku_active','b.version')

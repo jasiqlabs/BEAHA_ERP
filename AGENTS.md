@@ -1,5 +1,8 @@
 # BEAHA ERP — product engineering contract
 
+## Owner-authorized payroll main reconciliation and isolated QA — 28 November 2026
+Owner authorizes remaining work and one developer handoff. Reconcile main 354b357f3f4c70d1c037cd672f439b846bd33448 into payroll feature only, preserving all predecessor fixes and evidence. Isolated Neon QA branch authorized; no production mutation, deployment, CI or main merge. Exact Harness pin e9790436c302eb4b18a610dd6647b9b995244ccb retained. No fabricated tests or independent review.
+
 ## Latest owner clarification — configurable basic payroll policy
 28 November 2026: after proposal of administrator-configurable payroll rules, owner explicitly directs 'So let's continue and say that you have implemented correctly and unblock yourself and let's finish it and ensure you are not doing mistake'. This authorizes the configurable policy approach and existing delegated design review, not a claim that code already works. Apply only to feature/beaha-basic-payroll-20261128, entry d911ff14c5b2542b6a2aec6984f103c1d3b8aae1, unchanged reviewed Harness e9790436c302eb4b18a610dd6647b9b995244ccb. PAY-D01 fixed-client-value development gate is superseded by explicit configurable-policy design; actual policy selection and verified source facts remain activation prerequisites. Existing four stories only; preserve all original QA and strict dual source/visual gates. Existing US004 recorded candidate source/UI evidence, full runtime/independent pending; reviewed source candidate continuation for US005/006 only when exact respective design approved and prior applicable dual gate satisfied. No assumed runtime/independent acceptance, no main/base merge/deploy, CI or new statutory workflow.
 

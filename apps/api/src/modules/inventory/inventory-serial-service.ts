@@ -11,8 +11,8 @@ export const SERIAL_VIEW='inventory.serial.view',SERIAL_LOOKUP='inventory.serial
 type Req={token:unknown;csrf?:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
 type Unit={id:string;sku_id:string;serial_display:string;state:string;unavailable_reason:string|null;location_id:string|null;transit_source_id:string|null;transit_destination_id:string|null;version:string;product_name:string;item_code:string;location_label:string};
-type Photo=InventoryPhotoStage&{content_type:'image/jpeg'|'image/png'};
-type Receipt={location_id:string;result_ref:string;result_version:string;payload_digest:Buffer};
+type Photo=InventoryPhotoStage&{content_type:'image/jpeg'|'image/png';current:boolean};
+type Receipt={actor_id:string;action_key:string;request_key:string;location_id:string;result_ref:string;result_version:string;payload_digest:Buffer};
 const unavailable=()=>new ApiFault(409,{code:'INVENTORY_PHOTO_STAGE_UNAVAILABLE',message:'The selected photo is unavailable. Upload it again.'});
 export function photoEligible(u:Pick<Unit,'state'|'unavailable_reason'>){return u.state==='AVAILABLE'||u.state==='UNAVAILABLE'&&u.unavailable_reason==='DAMAGED_RETURN';}
 export function serialStateLabel(u:Pick<Unit,'state'|'unavailable_reason'>){return u.state==='AVAILABLE'?'Available':u.state==='IN_TRANSIT'?'In transit':u.state==='SOLD'?'Sold':u.unavailable_reason==='DAMAGED_RETURN'?'Damaged — retained':u.unavailable_reason==='SUPPLIER_RETURN'?'Returned to supplier':'Removed';}

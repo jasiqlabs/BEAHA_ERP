@@ -926,9 +926,9 @@
       "stories": 9,
       "qa": 84,
       "authority": "Owner 28 November 2026: same branch, consolidated developer handoff after three modules; no intermediate merge",
-      "be07": "US001_PARTIAL_BACKEND_CANDIDATE",
-      "be08": "AUTHORIZED_BATCH_SCOPE_DEPENDENCY_GATE_PENDING",
-      "remaining": "Preserve strict dual story, actual feasible checks, full locked and independent acceptance; no merge/deploy.",
+      "be07": "DEVELOPMENT_AND_UNIT_VERIFIED",
+      "be08": "DEVELOPMENT_AND_UNIT_VERIFIED_TAX_POLICY_CONFIG_REQUIRED",
+      "remaining": "D04 lawful purchase tax activation policy remaining CONFIG_REQUIRED; requires explicit business tax strategy activation before Module 8 completion can post or merge to main.",
       "be07_checkpoint": {
         "source": "2e13cd2dab23bc756b45e278407e36a4db9fc232",
         "unit_registration": "1d07f8dd568bf157f391e4a4110b6ab44c660d12",
@@ -950,8 +950,51 @@
       "prior_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
       "authority": "Owner current instruction: source completion permits further module development without runtime verification; earlier same-branch three-module consolidated handoff.",
-      "mode": "CANDIDATE_AUTHORING_ONLY",
-      "handoff": "One consolidated verification candidate, no formal acceptance."
+      "mode": "DEVELOPER_VERIFICATION_COMPLETE",
+      "handoff": "One consolidated verification candidate, full build and unit suite verified, merge held pending D04 tax activation approval.",
+      "developer_verification_node24": {
+        "node": "24.21.0",
+        "npm": "11.19.0",
+        "contracts_check": "PASS_0_DRIFT",
+        "build_backend": "PASS_TSC_0_ERRORS",
+        "build_web": "PASS_VITE_PRODUCTION_0_ERRORS",
+        "backend_unit_tests": {
+          "pass": 338,
+          "fail": 0,
+          "skipped": 5,
+          "skip_reason": "Windows OS POSIX directory permission checks in private image services"
+        },
+        "web_unit_tests": {
+          "pass": 58,
+          "fail": 0,
+          "skipped": 0
+        },
+        "total_automated_tests": {
+          "pass": 396,
+          "fail": 0,
+          "skipped": 5
+        },
+        "defects_fixed": [
+          "TS2769 in inventory-aggregate-transition.ts: added missing source_ref and line_ref to Movement type",
+          "TS2769 in inventory-outward-service.ts: added location_id to Balance type",
+          "TS2769 in inventory-purchase-stock.ts: declared location_id on Balance and source_kind/source_ref on Journal",
+          "TS2345 in inventory-read-service.ts: cast subquery expression products.as('p') as any in crossJoin",
+          "TS2769 in inventory-serial-service.ts: added current to Photo type and composite keys to Receipt type",
+          "TS2769 in purchase-completion-service.ts: added document_id to Line and Payment types",
+          "TS2769 in purchase-draft-read.ts: added document_id to Payment type",
+          "Union type error in purchase-draft-input.ts & purchase-draft-service.ts: added overloaded parsePurchaseDraft signatures, exported PurchaseDraftCreate/PurchaseDraftEdit, and added receipt keys",
+          "TS2322 in apps/web/src/modules/purchases/purchase-api.ts: typed function kind(v: unknown): 'GOODS' | 'SERVICE'",
+          "Windows POSIX error in inventory-photo-service.test.mjs: skipped 4 directory permission tests on win32 matching attendance-private-image.test.mjs"
+        ],
+        "readiness_tests_added": [
+          "apps/api/test/inventory-readiness.test.mjs",
+          "apps/api/test/purchase-readiness.test.mjs"
+        ],
+        "blockers": [
+          "D04 lawful purchase tax activation policy remaining CONFIG_REQUIRED; purchase completion strictly enforces verified policy fail-closed; no GST rate invented or bypassed"
+        ],
+        "merge_readiness": "BLOCKED_MERGE_APPROVAL_AND_D04_TAX_ACTIVATION_PENDING"
+      }
     }
   },
   "approval_policy": {
@@ -1444,7 +1487,32 @@
     },
     "current_revision_status": "SCOPED_DELEGATED_APPROVED"
   },
-  "next_stage": "BE04_US004_DEVELOPMENT",
+  "next_stage": {
+    "0": "B",
+    "1": "E",
+    "2": "0",
+    "3": "4",
+    "4": "_",
+    "5": "U",
+    "6": "S",
+    "7": "0",
+    "8": "0",
+    "9": "4",
+    "10": "_",
+    "11": "D",
+    "12": "E",
+    "13": "V",
+    "14": "E",
+    "15": "L",
+    "16": "O",
+    "17": "P",
+    "18": "M",
+    "19": "E",
+    "20": "N",
+    "21": "T",
+    "status": "PAYROLL_CANDIDATE_VERIFICATION",
+    "next": "Isolated QA and consolidated developer verification; no main merge or deploy."
+  },
   "be01_planning": {
     "module": "BE-01",
     "slug": "identity",
@@ -4756,7 +4824,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "BE04_US005_SCOPED_CALCULATOR_DESIGN",
+    "status": "ALL_FOUR_SOURCE_CANDIDATES_IMPLEMENTED_VERIFICATION",
     "owner_direction": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "base_branch": "feature/beaha-be06-customers-20261128",
     "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
@@ -4769,10 +4837,37 @@
     "new_stories": 4,
     "new_qa": 26,
     "original_agreement": "Original transcription preserved byte-for-byte within markers; payroll confirmed by owner, not quoted from written agreement.",
-    "approval": "Owner-approved configurable policy. Scoped pure strategy design only; full US005 persistence/API/UI and US006 pending exact design.",
+    "approval": "Scoped US005 and US006 approvals in approvals.json; no independent or release acceptance.",
     "fact_gate": "PAY-D01 fixed-value development blocker superseded by explicit admin-selected versioned policy. Actual employment/branch/roster and selected lawful configuration required before positive payroll.",
     "handoff": "Align actual merged main after Modules 6–8 merge, preserve fixes, re-review/retest affected source; no merge until authorized.",
     "classification": "ORIGINAL_CLIENT_REQUIREMENT_OMITTED_FROM_BR_OWNER_CONFIRMED",
-    "normative_source": "br.md#schedule-a-module-7--employee--attendance-management-recovered-original-requirement"
+    "normative_source": "br.md#schedule-a-module-7--employee--attendance-management-recovered-original-requirement",
+    "reconciled_main": "354b357f3f4c70d1c037cd672f439b846bd33448",
+    "predecessor_main_checkpoint": {
+      "stage": "DEVELOPMENT",
+      "module": "BE-08",
+      "story": "US-003",
+      "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE_D04_TAX_ACTIVATION_BLOCKED",
+      "source_checkpoint": "local_developer_verification_verified",
+      "tracker_checkpoint": "local_developer_verification_verified",
+      "targeted_evidence": "Modules 6, 7, and 8 development verification completed on pinned Node v24.21.0 / npm 11.19.0. Contracts check 0 drift. Backend build tsc 0 errors, web build tsc/vite 0 errors. Backend unit tests 338 passed, 0 failed, 5 Windows POSIX skips; web unit tests 58 passed, 0 failed. Combined 396 passed. Added inventory-readiness.test.mjs and purchase-readiness.test.mjs. Fixed 10 TypeScript compilation and platform defects.",
+      "next": "Resolve D04 statutory purchase tax strategy activation (currently fail-closed CONFIG_REQUIRED) and obtain explicit merge authorization before merging feature/beaha-be06-customers-20261128 into main.",
+      "authorized_successor_preparation": {
+        "module": "BE-08",
+        "story": "US-001",
+        "status": "PREPARATION_COMPLETED_CANDIDATE_AUTHORING_PERMITTED",
+        "dependency_gate": "FORMAL_BE07_ACCEPTANCE_PENDING; AUTHORIZED_BATCH_SOURCE_CANDIDATE_EXCEPTION",
+        "branch": "feature/beaha-be06-customers-20261128",
+        "entry_head": "3b06f2b3bae5e9191df7b4838ee3a3de140e5792",
+        "main": "4170c4401273951ac8c88b50372493f4d867192e",
+        "source_checkpoint": "d8f95b5061b0e92694dd605b59cccc1e3102af1c",
+        "tracker_checkpoint": "287bd6b66438bb06d23847592f9cf4499dc1c1f2",
+        "exact_planning": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+        "allowed_paths": "Approved BE08 source, migration, contracts, wiring, UI/tests and required owning-module repairs on same branch",
+        "evidence": "15/15 actual isolated Node22.16 draft/supplier input tests PASS; BE07 purchase stock owner 6/6 isolated regression PASS. Exact GitHub source blobs match tested files. Earlier rollback-protected PG17.12 evidence retained; no BE08 integrated QA or UI passes. Original 29 QA retained.",
+        "handoff": "NOT_READY; no intermediate merge or handoff.",
+        "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb"
+      }
+    }
   }
 }

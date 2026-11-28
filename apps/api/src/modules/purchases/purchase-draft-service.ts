@@ -3,14 +3,14 @@ import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {preparePurchaseDraftLines} from '../products/public.ts';
-import {PurchaseInputError,parseSupplierBasics,parseSupplierStatus,parsePurchaseDraft,reviewDraftPhysicalCount} from './purchase-draft-input.ts';
+import {PurchaseInputError,parseSupplierBasics,parseSupplierStatus,parsePurchaseDraft,reviewDraftPhysicalCount,type PurchaseDraftCreate,type PurchaseDraftEdit} from './purchase-draft-input.ts';
 
 type Request={token:unknown;csrf?:unknown};
 type SupplierAction='suppliers.create'|'suppliers.edit'|'suppliers.status';
 type DraftAction='purchases.create'|'purchases.edit';
 type MutationAction=SupplierAction|DraftAction|'purchases.complete';
-type Receipt={location_id:string|null;payload_digest:Buffer;result_ref:string;result_version:string};
-type Draft=ReturnType<typeof parsePurchaseDraft>;
+type Receipt={actor_id:string;action_key:MutationAction;request_key:string;location_id:string|null;payload_digest:Buffer;result_ref:string;result_version:string};
+type Draft=PurchaseDraftCreate|PurchaseDraftEdit;
 type SupplierInput=ReturnType<typeof parseSupplierBasics>|ReturnType<typeof parseSupplierStatus>;
 type Document={id:string;location_id:string;state:string;version:string};
 const mutationActions:readonly string[]=['suppliers.create','suppliers.edit','suppliers.status','purchases.create','purchases.edit','purchases.complete'];

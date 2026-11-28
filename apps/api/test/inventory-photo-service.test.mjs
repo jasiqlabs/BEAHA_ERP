@@ -35,7 +35,7 @@ function fixture(dir,options={}){
  const svc=new InventoryPhotoService(auth,{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local'});
  return {svc,calls,record:()=>reservation,audit:()=>audit};
 }
-test('QA11 real private file staging: decoded bytes match persisted digest and are not a public URL',async()=>withDir(async dir=>{
+test('QA11 real private file staging: decoded bytes match persisted digest and are not a public URL',{skip:process.platform==='win32'&&'POSIX directory permissions require Linux/macOS'},async()=>withDir(async dir=>{
  const f=fixture(dir),result=await f.svc.stage(req,location,png,'image/png'),row=f.record();
  assert.equal(result.stageId,row.id);assert.equal(result.expiresAt,'2026-11-28T00:30:00.000Z');assert.deepEqual(Object.keys(result).sort(),['expiresAt','stageId']);
  assert.equal(row.location_id,location);assert.equal(row.actor_id,actorId);assert.equal(row.content_type,'image/jpeg');assert.equal(row.stored_at,now);
@@ -45,20 +45,20 @@ test('QA11 real private file staging: decoded bytes match persisted digest and a
  assert.equal(f.audit().source_ref,row.id);assert.equal(f.audit().action_key,'inventory.serial.photo_upload');
  await writeFile(join(dir,row.storage_ref),Buffer.alloc(row.byte_size));assert.equal(await verifyInventoryStageBytes([row],f.svc.images),false);
 }));
-test('QA02/03: wrong scope, missing action, invalid image and stage cap do not reserve a file',async()=>withDir(async dir=>{
+test('QA02/03: wrong scope, missing action, invalid image and stage cap do not reserve a file',{skip:process.platform==='win32'&&'POSIX directory permissions require Linux/macOS'},async()=>withDir(async dir=>{
  for(const [options,where,bytes,type,status,code] of [[{},other,png,'image/png',403,'ACCESS_DENIED'],[{actions:['inventory.inward']},location,png,'image/png',403,'ACCESS_DENIED'],[{},location,Buffer.from('bad'),'image/png',422,'VALIDATION'],[{count:500},location,png,'image/png',429,'INVENTORY_PHOTO_STAGE_LIMIT']]){
   const f=fixture(dir,options);await assert.rejects(f.svc.stage(req,where,bytes,type),fail(status,code));assert.equal(f.record(),undefined);assert.equal(f.audit(),undefined);
  }
  assert.deepEqual(await readdir(dir),[]);
 }));
-test('QA11: revoke access after bytes are written; no successful stage confirmation or audit',async()=>withDir(async dir=>{
+test('QA11: revoke access after bytes are written; no successful stage confirmation or audit',{skip:process.platform==='win32'&&'POSIX directory permissions require Linux/macOS'},async()=>withDir(async dir=>{
  const f=fixture(dir,{revokeAt:3});await assert.rejects(f.svc.stage(req,location,png,'image/png'),fail(403,'ACCESS_DENIED'));
  assert.equal(f.record().stored_at,null);assert.equal(f.audit(),undefined);assert.deepEqual(await readdir(dir),[]);
 }));
 test('private storage disabled or shared/nested path is rejected',async()=>withDir(async dir=>{
  for(const env of [{BEAHA_INVENTORY_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local',BEAHA_PRODUCT_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local',BEAHA_ATTENDANCE_PRIVATE_DIR:join(dir,'attendance')}])await assert.rejects(inventoryPhotoStorage(env).ready(),e=>e.kind==='UNAVAILABLE');
 }));
-test('QA11: cleanup only claims expired unbound stages; deletes bytes outside transaction',async()=>withDir(async dir=>{
+test('QA11: cleanup only claims expired unbound stages; deletes bytes outside transaction',{skip:process.platform==='win32'&&'POSIX directory permissions require Linux/macOS'},async()=>withDir(async dir=>{
  const images=inventoryPhotoStorage({BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local'}),storage=images.newRef();await images.write(storage,Buffer.from('test'));
  const calls=[];let inTx=false,claimed=false,marked=false;const row={id:ref(4),storage_ref:storage,delete_claimed_at:null};
  function q(table){assert.equal(table,'inventory_photo');const o={};for(const method of ['whereNull','whereNotNull','where','whereIn','orderBy','limit','forUpdate','skipLocked'])o[method]=(...args)=>{calls.push([method,...args]);return o;};o.select=async()=>{assert.equal(inTx,true);return [row];};o.update=async patch=>{if(patch.delete_claimed_at){assert.equal(inTx,true);claimed=true;}else{assert.equal(inTx,false);assert.equal(claimed,true);marked=true;}return 1;};return o;}
