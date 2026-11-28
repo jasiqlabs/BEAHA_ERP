@@ -4,9 +4,10 @@ export const W={credit:'wallet.credit',balance:'wallet.balance_view',history:'wa
 const MAX=9223372036854775807n;
 function ref(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s;}
 function minor(v:unknown,positive=false){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>MAX||positive&&s==='0')return bad();return s;}
-function balance(v:unknown):WalletCurrentBalance{const x=record(v),balanceMinor=minor(x.balanceMinor),version=minor(x.version);if(version==='0'&&balanceMinor!=='0')return bad();return {balanceMinor,version};}
+function exactFields(x:Record<string,unknown>,required:readonly string[],optional:readonly string[]=[]){if(required.some(k=>!Object.hasOwn(x,k))||Object.keys(x).some(k=>!required.includes(k)&&!optional.includes(k)))return bad();}
+function balance(v:unknown):WalletCurrentBalance{const x=record(v);exactFields(x,['balanceMinor','version']);const balanceMinor=minor(x.balanceMinor),version=minor(x.version);if(version==='0'&&balanceMinor!=='0')return bad();return {balanceMinor,version};}
 export function creditReceipt(v:unknown,allowBalance:boolean,expected?:string):WalletCreditReceipt{
- const x=record(v),amountMinor=minor(x.amountMinor,true);if(x.confirmed!==true||expected!==undefined&&expected!==amountMinor||!allowBalance&&Object.hasOwn(x,'currentBalance'))return bad();
+ const x=record(v);exactFields(x,['confirmed','entryRef','amountMinor'],allowBalance?['currentBalance']:[]);const amountMinor=minor(x.amountMinor,true);if(x.confirmed!==true||expected!==undefined&&expected!==amountMinor||!allowBalance&&Object.hasOwn(x,'currentBalance'))return bad();
  return {confirmed:true,entryRef:ref(x.entryRef),amountMinor,...(Object.hasOwn(x,'currentBalance')?{currentBalance:balance(x.currentBalance)}:{})};
 }
 export function inrMinor(v:string):string|null{
@@ -26,7 +27,7 @@ export function historyPage(v:unknown):WalletHistoryPage{
  return {...p,netMinor};
 }
 export const walletApi={
- async balance(id:string,locationId:string):Promise<WalletBalance>{const x=record(await read('/wallet/customers/'+segment(id)+'/balance'+params({locationId})));if(ref(x.customerId)!==id)return bad();return {customerId:id,...balance(x)};},
+ async balance(id:string,locationId:string):Promise<WalletBalance>{const x=record(await read('/wallet/customers/'+segment(id)+'/balance'+params({locationId})));exactFields(x,['customerId','balanceMinor','version']);if(ref(x.customerId)!==id)return bad();return {customerId:id,...balance({balanceMinor:x.balanceMinor,version:x.version})};},
  async history(id:string,filters:{locationIds?:string;from?:string;to?:string},cursor:string|null){return historyPage(await read('/wallet/customers/'+segment(id)+'/entries'+params({...filters,cursor,limit:25})));},
  async historyBranches(search:string,cursor:string|null){const p=page(await read('/wallet/history-branches'+params({search,cursor,limit:25})),v=>{const x=record(v);return {id:ref(x.id),name:string(x.name)};});if(p.items.length>25||new Set(p.items.map(e=>e.id)).size!==p.items.length)return bad();return p;},
  async credit(id:string,input:WalletCreditInput,csrf:string,allowBalance:boolean){return creditReceipt(await write('/wallet/customers/'+segment(id)+'/credit','POST',input,csrf),allowBalance,input.amountMinor);},
