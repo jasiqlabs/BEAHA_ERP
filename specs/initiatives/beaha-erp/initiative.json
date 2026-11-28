@@ -1510,10 +1510,10 @@
     "module": "BE-09",
     "story": "US-001",
     "status": "IN_PROGRESS_FRONTEND_COMPONENT_AND_SOURCE_QA_VERIFIED_PARTIAL",
-    "source_checkpoint": "5c9aae9e32d941252c56b44adf99b75e1dcf6d9e",
-    "tracker_checkpoint": "2556d13096302187d3dbd2f7b7bced30ff2a3299",
-    "next": "Complete remaining strict visual comparison and receiving BE02 location blocker checks; fix/retest before US002. Exact Node24 locked full build/contract CLI/architecture/units, live app-role stock transaction/concurrency/rollback and independent QA pending. US002/003 and BE10/11 not started.",
-    "targeted_evidence": "12/12 current targeted tests PASS; 8/8 Chromium component scenario groups, 72 successful captures; 15/15 rollback-only Neon activation/privilege assertions. Original 12 case source walkthrough plus receiving location linkage recorded in stock-transfers/tasks.md. Not full visual, live service, build or independent acceptance."
+    "source_checkpoint": "817aec8d1e2cc196030d36b84c342f740ad9564d",
+    "tracker_checkpoint": "924a4afe3dbd30edc6de5a30d567bc2740559a32",
+    "next": "Complete remaining exact accepted atlas comparisons and loading/pending/expiry/zoom/focus visual variants; resolve full build/contract CLI and actual integrated stock dispatch, location obligation, concurrency/rollback and independent QA gates as applicable. No story advancement until strict visual/source gate is satisfied.",
+    "targeted_evidence": "Node 24.11.1: 12/12 focused tests; targeted strict Web typecheck and component bundle passed; final source 24/24 transfer scenario groups at six widths and two themes, four extra browser groups, 24/24 both-endpoint deactivation component checks. Prior 15 rollback-only SQL assertions retained. Full locked build and integrated/independent QA not verified."
   },
   "be01_planning": {
     "module": "BE-01",
