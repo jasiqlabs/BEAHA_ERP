@@ -4,7 +4,7 @@ import {absent,denied,invalid,id,requireAdminKeys,changeDigest,assertSamePayload
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {CustomerInputError,parseCustomerCreate,parseCustomerDirectory,parseCustomerLookup} from './customer-input.ts';
-import {CUSTOMER_ACTION as A,createdCustomer,minimalCustomer,operationConfirmation} from './customer-policy.ts';
+import {CUSTOMER_ACTION as A,customerCreateConfirmation,minimalCustomer,operationConfirmation} from './customer-policy.ts';
 import type {CustomerRow} from './customer-policy.ts';
 import {customerSourceBucket,sourceLimit,lookupWait} from './customer-lookup-policy.ts';
 import {admitCustomerLookup} from './customer-lookup-rate.ts';
@@ -88,14 +88,14 @@ export class CustomerService{
         await branch(tx,a,A.create,previous.location_id);
         if(previous.location_id!==scope.id)throw denied();
         assertSamePayload(previous.payload_digest,hash);
-        return {...operationConfirmation(previous),customer:createdCustomer(await readRecord(tx,previous.result_ref),a.actions)};
+        return customerCreateConfirmation(previous,await readRecord(tx,previous.result_ref),a.actions);
       }
       const target=randomUUID();
       await tx('customers_customer').insert({id:target,name:x.name,mobile_e164:x.mobile,address:x.address,created_by:a.user.id,created_location_id:scope.id});
       // Audit contains field names, revision and policy version, not raw customer PII.
       await tx('customers_audit').insert({id:randomUUID(),actor_id:a.user.id,customer_id:target,context_location_id:scope.id,event_key:A.create,changed_fields:JSON.stringify({fields:x.address===null?['name','mobile']:['name','mobile','address'],version:'1',policyVersion:a.policyVersion}),request_key:x.requestKey});
       await tx('customers_operation').insert({actor_id:a.user.id,action_key:A.create,request_key:x.requestKey,payload_digest:hash,result_ref:target,result_version:'1',location_id:scope.id});
-      return {...operationConfirmation({result_ref:target,result_version:'1'}),customer:createdCustomer(await readRecord(tx,target),a.actions)};
+      return customerCreateConfirmation({result_ref:target,result_version:'1'},await readRecord(tx,target),a.actions);
     });}catch(e){return duplicate(e);}
   }
   async operationStatus(req:Request,keyValue:unknown,query:unknown){
