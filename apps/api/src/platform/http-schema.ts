@@ -27298,7 +27298,7 @@ export const openApi ={
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PosCommercialPreview"
+                  "$ref": "#/components/schemas/PosQuoteResult"
                 }
               }
             }
@@ -38825,6 +38825,322 @@ export const openApi ={
           "seriesId",
           "requestKey",
           "expectedVersion"
+        ]
+      },
+      "PosPlaceOption": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ]
+      },
+      "PosPlaceRequired": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLACE_REQUIRED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PosCommercialLine"
+            },
+            "maxItems": 100
+          },
+          "grossMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "discountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "netInclusiveMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 0
+          },
+          "placeOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PosPlaceOption"
+            },
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "lines",
+          "grossMinor",
+          "discountMinor",
+          "netInclusiveMinor",
+          "allowedActions",
+          "placeOptions"
+        ]
+      },
+      "PosReviewedLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lineKey": {
+            "type": "string"
+          },
+          "productLabel": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
+          },
+          "unitLabel": {
+            "type": "string"
+          },
+          "baseQty": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
+          },
+          "unitPriceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "grossMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "itemDiscountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "billDiscountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "INCLUSIVE",
+              "EXCLUSIVE"
+            ]
+          },
+          "postTaxDiscountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "taxableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "cgstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "sgstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "igstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "taxMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "lineTotalMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "serials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PosCommercialSerial"
+            },
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "lineKey",
+          "productLabel",
+          "qty",
+          "unitLabel",
+          "baseQty",
+          "unitPriceMinor",
+          "grossMinor",
+          "itemDiscountMinor",
+          "billDiscountMinor",
+          "basis",
+          "postTaxDiscountMinor",
+          "taxableMinor",
+          "cgstMinor",
+          "sgstMinor",
+          "igstMinor",
+          "taxMinor",
+          "lineTotalMinor",
+          "serials"
+        ]
+      },
+      "PosReviewedQuote": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "REVIEWED"
+            ]
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "GST",
+              "LAWFUL_NON_GST"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PosReviewedLine"
+            },
+            "maxItems": 100
+          },
+          "grossMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "discountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "taxableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "cgstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "sgstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "igstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "taxMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "roundingMinor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]?)$"
+          },
+          "payableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "paidMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "outstandingMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^v1\\.[1-9][0-9]{0,15}\\.[0-9a-f]{64}$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 0
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 0
+          },
+          "placeOfSupplyCode": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "placeOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PosPlaceOption"
+            },
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "status",
+          "classification",
+          "lines",
+          "grossMinor",
+          "discountMinor",
+          "taxableMinor",
+          "cgstMinor",
+          "sgstMinor",
+          "igstMinor",
+          "taxMinor",
+          "roundingMinor",
+          "payableMinor",
+          "paidMinor",
+          "outstandingMinor",
+          "fingerprint",
+          "expiresAt",
+          "issues",
+          "allowedActions",
+          "placeOfSupplyCode",
+          "placeOptions"
+        ]
+      },
+      "PosQuoteResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PosCommercialPreview"
+          },
+          {
+            "$ref": "#/components/schemas/PosPlaceRequired"
+          },
+          {
+            "$ref": "#/components/schemas/PosReviewedQuote"
+          }
         ]
       }
     },
