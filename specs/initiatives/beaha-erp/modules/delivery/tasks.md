@@ -61,10 +61,16 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Exact Planning approved; delivered BE-02/06 and transitive identity plus local preceding story required; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Batch 2 stacked successor entry; pure booking field validation and 5/5 isolated tests verified. Integrated owner wiring, actual UI, original full QA and formal acceptance pending. |
 | US-002 | BLOCKED | Exact Planning approved; delivered BE-02/06 and transitive identity plus local preceding story required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Exact Planning approved; delivered BE-02/06 and transitive identity plus local preceding story required; all QA NOT_RUN. |
 
 ### Deferred integration disposition (not executed)
 - US-003-QA06 → sales/US-003: BE-13 owns completed non-delivery sale. Status DEFERRED_TO_OWNER; not PASS.
 - US-003-QA07 → sales/US-003: BE-13 owns sale-linked exactly-one booking. Status DEFERRED_TO_OWNER; not PASS.
+
+### 28 November 2026 — Batch 2 entry and US-001 initial validation
+- Owner-authorized stacked successor `feature/beaha-batch-2-be12-be15-20261128` frozen from Batch 1 handoff `879e6371c969f20c4c2303e9e1841c69fa00d379`; observed main `16c5667780d3d4e5746ae3ebf55d4cc9c9c45622` ancestor. Central exact pin `e9790436c302eb4b18a610dd6647b9b995244ccb` verified against main; Dev/root read. No predecessor acceptance inferred. BE-02/06 merged direct predecessors with recorded developer build/unit evidence; inherited location/identity policy exact blobs match main, customer snapshot retained with additive wallet facade. Exact module/DLD/UIUX/task prefix and atlas blob match approved `2c1a86ed363a56b542a48d6a4ceb66b94186432d`.
+- Initial pure source `apps/api/preparation/delivery/delivery-input.ts`, blob `a8c1caceb2f69db8c32e3b9c2979ad301b40c813`; tests adjacent, blob `79bbd41e7d5f34fb4d9e19dd0316e1047fab0d91`; source checkpoint `165ddedbb9349c84f917a277c9db7c572241da3a`. Authenticated readback exact matches local git hash-object for both. Actual Node22.16.0 `node --experimental-strip-types --test delivery-input.test.mjs` 5/5 PASS; strict targeted TypeScript noEmit exit 0. No full locked Node24 build, live DB, route or UI run. Same-agent source review only, not independent.
+- US-001-QA01/02/06: only pure required field, calendar-date, normalized bounded name/address/type/instruction positive and negative slices verified. No imposed past-date rule. Other original outcome assertions, all 13 complete case traces, scope/type concurrency, authorized customer and file binding, mutation/replay and responsive actual UI remain NOT_RUN. No business data, source route/action/migration registration or test suite change. Initial preparation outside delivered prefix; promote same reviewed source when actual owner wiring is implemented. Reuse actual BE-06 purpose-bound snapshot and mobile normalization; no speculative foreign reads or writes.
+- Next: actual owner DTO/service, branch and customer public boundaries, private image staging/retention, transactional types/bookings/history/operation/audit, migration source and least privilege; expert review/fix/re-review, real applicable UI, all original QA, tests and evidence before US-002. BE-13 dependent authoring must reconcile Batch 1 changes and prerequisites. BE-14 blocked; BE-15 only after BE-13 and applicable gates. No automatic adoption of earlier runtime deferral, no main/predecessor writes, merge/deploy/CI or production mutation.
