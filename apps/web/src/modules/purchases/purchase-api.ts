@@ -1,6 +1,6 @@
-import type {SupplierCreate,SupplierEdit,SupplierStatus,SupplierView,SupplierOption,PurchaseProductOption,PurchaseDraftCreate,PurchaseDraftEdit,PurchaseDraftSummary,PurchaseDraftDetail,PurchaseDraftLineView,PurchaseProposedPayment,OperationResult} from '@beaha/contracts';
+import type {SupplierCreate,SupplierEdit,SupplierStatus,SupplierView,SupplierOption,PurchaseProductOption,PurchaseDraftCreate,PurchaseDraftEdit,PurchaseDraftSummary,PurchaseDraftDetail,PurchaseDraftLineView,PurchaseProposedPayment,OperationResult,PurchaseQuoteResult,PurchaseCompletionRequest,PurchaseQuoteLine} from '@beaha/contracts';
 import {record,string,boolean,array,params,segment,read,write,bad,page} from '../identity/admin-api.ts';
-export const P={view:'purchases.view',create:'purchases.create',edit:'purchases.edit',cost:'purchases.cost_view',enter:'purchases.cost_enter',payment:'purchases.payment_record',suppliers:'suppliers.view',lookup:'suppliers.lookup',addSupplier:'suppliers.create',editSupplier:'suppliers.edit',status:'suppliers.status'} as const;
+export const P={view:'purchases.view',create:'purchases.create',edit:'purchases.edit',cost:'purchases.cost_view',enter:'purchases.cost_enter',payment:'purchases.payment_record',complete:'purchases.complete',suppliers:'suppliers.view',lookup:'suppliers.lookup',addSupplier:'suppliers.create',editSupplier:'suppliers.edit',status:'suppliers.status'} as const;
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s;}
 function minor(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
 function revision(v:unknown){const s=minor(v);if(s==='0')return bad();return s;}
@@ -15,6 +15,14 @@ function line(v:unknown):PurchaseDraftLineView{const x=record(v);return {skuId:u
 function proposal(v:unknown):PurchaseProposedPayment{const x=record(v);return {amountMinor:minor(x.amountMinor),modeLabel:string(x.modeLabel),reference:nullable(x.reference)};}
 function receipt(v:unknown):OperationResult{const x=record(v);if(x.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:uuid(x.resultRef),resultVersion:revision(x.resultVersion)};}
 function bounded<T>(v:unknown,parse:(v:unknown)=>T){const x=page(v,parse);if(x.items.length>25)return bad();return x;}
+function quoteLine(v:unknown):PurchaseQuoteLine{const x=record(v);return {productName:string(x.productName),qty:qty(x.qty),unitLabel:string(x.unitLabel),unitCostMinor:minor(x.unitCostMinor),discountMinor:minor(x.discountMinor),taxableMinor:minor(x.taxableMinor),taxMinor:minor(x.taxMinor),payableMinor:minor(x.payableMinor),components:array(x.components,v=>{const y=record(v);return {label:string(y.label),amountMinor:minor(y.amountMinor)};})};}
+function quoteResult(v:unknown,expectedVersion:string):PurchaseQuoteResult{
+ const x=record(v);if(x.state==='CONFIG_REQUIRED')return {state:'CONFIG_REQUIRED',message:string(x.message)};if(x.state!=='REVIEWED'||revision(x.expectedVersion)!==expectedVersion)return bad();
+ const reviewedPolicyFingerprint=string(x.reviewedPolicyFingerprint);if(!/^[0-9a-f]{64}$/.test(reviewedPolicyFingerprint))return bad();
+ const lines=array(x.lines,quoteLine),payableMinor=minor(x.payableMinor),paidMinor=minor(x.paidMinor),outstandingMinor=minor(x.outstandingMinor),taxMinor=minor(x.taxMinor);
+ if(!lines.length||lines.length>100||BigInt(paidMinor)+BigInt(outstandingMinor)!==BigInt(payableMinor)||lines.reduce((n,l)=>n+BigInt(l.payableMinor),0n)!==BigInt(payableMinor)||lines.reduce((n,l)=>n+BigInt(l.taxMinor),0n)!==BigInt(taxMinor)||lines.some(l=>BigInt(l.taxableMinor)+BigInt(l.taxMinor)!==BigInt(l.payableMinor)||l.components.reduce((n,c)=>n+BigInt(c.amountMinor),0n)!==BigInt(l.taxMinor)))return bad();
+ return {state:'REVIEWED',expectedVersion,reviewedPolicyFingerprint,lines,payableMinor,paidMinor,outstandingMinor,taxMinor};
+}
 export const purchaseApi={
  async suppliers(locationId:string|undefined,search:string,cursor:string|null){return bounded(await read('/suppliers'+params({locationId,search,cursor,limit:25})),supplier);},
  async supplier(locationId:string|undefined,id:string){const x=supplier(await read('/suppliers/'+segment(id)+params({locationId})));if(x.id!==id)return bad();return x;},
@@ -27,5 +35,7 @@ export const purchaseApi={
  async statusSupplier(id:string,body:SupplierStatus,csrf:string){const r=receipt(await write('/suppliers/'+segment(id)+'/status','POST',body,csrf));if(r.resultRef!==id)return bad();return r;},
  async create(body:PurchaseDraftCreate,csrf:string){return receipt(await write('/purchases','POST',body,csrf));},
  async edit(id:string,body:PurchaseDraftEdit,csrf:string){const r=receipt(await write('/purchases/'+segment(id),'PATCH',body,csrf));if(r.resultRef!==id)return bad();return r;},
+ async quote(id:string,expectedVersion:string,csrf:string){return quoteResult(await write('/purchases/'+segment(id)+'/quote','POST',{expectedVersion},csrf),expectedVersion);},
+ async complete(id:string,body:PurchaseCompletionRequest,csrf:string){const r=receipt(await write('/purchases/'+segment(id)+'/complete','POST',body,csrf));if(r.resultRef!==id)return bad();return r;},
  async operation(key:string,action:string){return receipt(await read('/purchases/operations/'+segment(key)+params({action})));},
 };
