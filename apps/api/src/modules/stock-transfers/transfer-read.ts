@@ -1,9 +1,9 @@
-import {absent,denied,id,invalid,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys} from '../identity/public.ts';
+import {absent,denied,id,invalid,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys,actorLabels} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {transferReadLocations,transferEndpointLabels,resolveScope} from '../locations/public.ts';
 import {transferLineLabels} from '../products/public.ts';
 import {transferDocumentUnits,transferStockOptions,transferUnitOptions} from '../inventory/public.ts';
-import {VIEW,CREATE,EDIT,DISPATCH,RECEIVE,visibleTransfers,storedTransferLines} from './transfer-service.ts';
+import {VIEW,CREATE,EDIT,DISPATCH,RECEIVE,HISTORY,visibleTransfers,storedTransferLines} from './transfer-service.ts';
 import type {Document} from './transfer-service.ts';
 type Req={token:unknown};type Env=Readonly<Record<string,string|undefined>>;
 function dateOnly(v:unknown,field:string){if(v===undefined)return undefined;if(typeof v!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v)||v<'1900-01-01'||v>'9998-12-31')throw invalid(field,'Choose a valid date.');const d=new Date(v+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==v)throw invalid(field,'Choose a valid date.');return v;}
@@ -14,7 +14,7 @@ async function summaries(tx:Tx,a:AuthorizedIdentity,rows:Document[]){
  const refs=[...new Set(rows.flatMap(d=>[d.source_id,d.destination_id]))],labels=await transferEndpointLabels(tx,a,refs);
  const permitted=refs.length?await transferReadLocations(tx,a,VIEW).whereIn('l.id',refs).clearSelect().select('l.id') as {id:string}[]:[],allowed=new Set(permitted.map(r=>r.id));
  return rows.map(d=>{const s=labels.get(d.source_id),t=labels.get(d.destination_id);if(!s||!t)throw absent();const draft=d.state==='DRAFT',source=allowed.has(d.source_id),destination=allowed.has(d.destination_id),active=s.active&&t.active;
- const allowedActions=[VIEW,...(draft&&active&&source&&destination&&a.actions.includes(EDIT)?[EDIT]:[]),...(draft&&active&&source&&a.actions.includes(DISPATCH)?[DISPATCH]:[]),...(d.state==='IN_TRANSIT'&&active&&destination&&a.actions.includes(RECEIVE)?[RECEIVE]:[])];
+ const allowedActions=[VIEW,...(draft&&active&&source&&destination&&a.actions.includes(EDIT)?[EDIT]:[]),...(draft&&active&&source&&a.actions.includes(DISPATCH)?[DISPATCH]:[]),...(d.state==='IN_TRANSIT'&&active&&destination&&a.actions.includes(RECEIVE)?[RECEIVE]:[]),...(a.actions.includes(HISTORY)?[HISTORY]:[])];
  return {id:d.id,numberDisplay:'STN-'+String(d.number),sourceId:s.id,sourceName:s.name,sourceType:s.type,destinationId:t.id,destinationName:t.name,destinationType:t.type,state:d.state,version:String(d.version),createdAt:d.created_at.toISOString(),dispatchAt:d.dispatch_at?.toISOString()??null,receiveAt:d.receive_at?.toISOString()??null,allowedActions};});
 }
 export class TransferRead{
@@ -46,6 +46,25 @@ export class TransferRead{
    const row=await visibleTransfers(tx,a).where('id',target).forShare().first();if(!row)throw absent();
    const summary=(await summaries(tx,a,[row]))[0]!,lines=await storedTransferLines(tx,target),labels=await transferLineLabels(a,tx,lines),units=await transferDocumentUnits(tx,a,lines.flatMap(l=>[...(l.unitRefs??[])]));
    return {...summary,lines:lines.map(l=>{const product=labels.products.get(l.skuId),unit=labels.units.get(l.unitId);if(!product||!unit)throw absent();return {lineId:l.lineRef,skuId:l.skuId,unitId:l.unitId,productName:product.productName+' · '+product.itemCode,unitLabel:unit,qty:qty(l.qty),baseQty:qty(l.baseQty),numerator:l.numerator,denominator:l.denominator,serialized:product.serialized,units:(l.unitRefs??[]).map(ref=>{const u=units.get(ref);if(!u)throw absent();return u;})};})};
+  });
+ }
+ history(req:Req,value:unknown,input:unknown){
+  const target=id(value,'transferId'),{limit,cursor}=pageInput(input),key=requireAdminKeys(this.env).cursor;
+  return this.auth.authorize(req.token,{actions:[VIEW,HISTORY],interactive:true},async(tx,a)=>{
+   const d=await visibleTransfers(tx,a).where('id',target).forShare().first();if(!d)throw absent();
+   const binding=cursorBinding(key,a,'transfer-history',{target,limit}),anchor=decodeCursor(key,binding,cursor);
+   const q=tx('stock_transfers_history').where({stn_id:target}).select('id','actor_id','authorized_leg_location_id','action','at','version');
+   if(anchor){if(!/^[1-9][0-9]{0,18}$/.test(anchor[0])||BigInt(anchor[0])>9223372036854775807n)throw invalid('cursor','Refresh history.');q.whereRaw('(version,id) < (?::bigint,?::uuid)',anchor);}
+   const rows=await q.orderBy('version','desc').orderBy('id','desc').limit(limit+1) as {id:string;actor_id:string;authorized_leg_location_id:string;action:'CREATE'|'EDIT'|'DISPATCH'|'RECEIVE';at:Date;version:string}[],page=rows.slice(0,limit),last=page.at(-1);
+   const actors=await actorLabels(tx,page.map(r=>r.actor_id)),labels=await transferEndpointLabels(tx,a,[d.source_id,d.destination_id]);
+   const items=page.map(r=>{
+    const location=labels.get(r.authorized_leg_location_id),expected=r.action==='RECEIVE'?d.destination_id:d.source_id;
+    if(!location||r.authorized_leg_location_id!==expected)throw absent();
+    const actionLabel=r.action==='CREATE'?'Draft created':r.action==='EDIT'?'Draft edited':r.action==='DISPATCH'?'Dispatched':'Received';
+    const summary=r.action==='CREATE'?'Draft created at '+location.name:r.action==='EDIT'?'Draft lines reviewed at '+location.name:r.action==='DISPATCH'?'Stock dispatched from '+location.name:'Full matching stock received at '+location.name;
+    return {at:r.at.toISOString(),actorDisplay:actors.get(r.actor_id)??'Authorized operator',actionLabel,summary};
+   });
+   return {items,nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[String(last.version),last.id]):null};
   });
  }
  options(req:Req,input:unknown){
