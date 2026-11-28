@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planPortalBindings} from '../src/modules/employees/portal-plan.ts';
+import {planPortalBindings,portalBranchChoices} from '../src/modules/employees/portal-plan.ts';
 const a='a0000000-0000-4000-8000-000000000001',b='a0000000-0000-4000-8000-000000000002',x='a0000000-0000-4000-8000-000000000003',y='a0000000-0000-4000-8000-000000000004';
 const u=(id=x)=>({id,name:'Synthetic account',scopeRevision:'1',profileVersion:null,profileState:'NEW',currentBranchId:null,branches:[{id:a,name:'Branch A'},{id:b,name:'Branch B'}]});
 const bind=(userId=x,branchId=a)=>({userId,branchId,expectedScopeRevision:'1'});
@@ -11,3 +11,5 @@ test('QA05: missing branch does not silently select a default or create a grant'
 test('QA07: two affected users and one missing eligible branch rejects every item',()=>{const valid=u(),invalid={...u(y),branches:[]};assert.deepEqual(planPortalBindings([valid,invalid],[bind(),bind(y,b)],true),{ok:false,reason:'MISSING_BRANCH'});});
 test('inactive employee profile never silently reactivates during grant',()=>{assert.deepEqual(planPortalBindings([{...u(),profileState:'INACTIVE',profileVersion:'2',currentBranchId:a}],[{...bind(),expectedProfileVersion:'2'}],true),{ok:false,reason:'INACTIVE'});});
 test('role with no active assigned users can be granted; sorted multiuser plan is deterministic',()=>{assert.deepEqual(planPortalBindings([],[],true),{ok:true,items:[]});const v=planPortalBindings([u(y),u(x)],[bind(y,b),bind(x,a)],true);assert.equal(v.ok,true);assert.deepEqual(v.items.map(x=>x.user.id),[x,y]);});
+
+test('portal review choices never offer reassignment without employee.edit',()=>{const branches=u().branches;assert.deepEqual(portalBranchChoices(branches,null,false),branches);assert.deepEqual(portalBranchChoices(branches,a,false),[branches[0]]);assert.deepEqual(portalBranchChoices([branches[1]],a,false),[]);assert.deepEqual(portalBranchChoices(branches,a,true),branches);assert.equal(planPortalBindings([{...u(),profileState:'ACTIVE',profileVersion:'1',currentBranchId:a,branches:portalBranchChoices(branches,a,false)}],[{...bind(x,b),expectedProfileVersion:'1'}],false).ok,false);});

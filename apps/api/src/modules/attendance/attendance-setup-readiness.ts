@@ -1,0 +1,38 @@
+import type {Knex} from 'knex';
+const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark'];
+const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs'];
+const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage','attendance.own.mark','attendance.own.history','attendance.records.view','attendance.records.selfie_view'];
+export async function attendanceSetupReady(db:Knex):Promise<boolean>{
+ const result=await db.raw(`SELECT count(*)::int AS present,
+ coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT')),false) AS restricted
+ FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])`,[tables]);
+ const row=result.rows?.[0];if(row?.present!==tables.length||row.restricted!==true)return false;
+ const rights=await db.raw(`SELECT NOT has_table_privilege('public.attendance_settings','DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.attendance_roster','DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.attendance_audit','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.attendance_operation','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.attendance_mark','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_table_privilege('public.attendance_file','DELETE,TRUNCATE')
+ AND NOT has_column_privilege('public.attendance_file','storage_ref','UPDATE')
+ AND has_column_privilege('public.attendance_file','stored_at','UPDATE')
+ AND has_column_privilege('public.attendance_file','bound_at','UPDATE')
+ AND has_column_privilege('public.attendance_file','delete_claimed_at','UPDATE')
+ AND has_column_privilege('public.attendance_file','deleted_at','UPDATE')
+ AND has_column_privilege('public.attendance_mark','id','INSERT')
+ AND has_column_privilege('public.attendance_file','id','INSERT')
+ AND NOT has_column_privilege('public.attendance_settings','branch_id','UPDATE')
+ AND NOT has_column_privilege('public.attendance_roster','employee_id','UPDATE')
+ AND NOT has_column_privilege('public.attendance_roster','branch_id','UPDATE')
+ AND NOT has_column_privilege('public.attendance_roster','business_date','UPDATE')
+ AND has_column_privilege('public.attendance_settings','version','UPDATE')
+ AND has_column_privilege('public.attendance_roster','version','UPDATE')
+ AND has_column_privilege('public.attendance_settings','branch_id','INSERT')
+ AND has_column_privilege('public.attendance_roster','employee_id','INSERT')
+ AND has_column_privilege('public.attendance_audit','id','INSERT')
+ AND has_column_privilege('public.attendance_operation','request_key','INSERT') AS ready`);
+ if(rights.rows?.[0]?.ready!==true)return false;
+ const installed=await db('knex_migrations').whereIn('name',migrations).select('name');
+ if(!migrations.every(name=>installed.some(row=>row.name===name)))return false;
+ const delivered=await db('identity_actions').where({delivered:true}).whereIn('action_key',actions).pluck('action_key');
+ return delivered.length===actions.length;
+}

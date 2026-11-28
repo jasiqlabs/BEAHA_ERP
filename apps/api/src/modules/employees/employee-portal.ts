@@ -3,7 +3,7 @@ import {ApiFault} from '../../platform/http-fault.ts';
 import {denied,invalid,stale,nextVersion,PORTAL} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx,PortalHook,PortalBinding,PortalTarget,PortalReview,PortalReviewUser} from '../identity/public.ts';
 import {portalBranchReview,portalAuthorizedBranches,lockPortalBranches,currentPortalBranch,assignInitialPortalBranch} from '../locations/public.ts';
-import {planPortalBindings} from './portal-plan.ts';
+import {planPortalBindings,portalBranchChoices} from './portal-plan.ts';
 type Profile={id:string;user_id:string;branch_id:string;active:boolean;version:string};
 const noBranch=()=>invalid('employeePortalBindings','Choose an assigned active branch for every affected employee before granting portal access.');
 const inactive=()=>new ApiFault(409,{code:'PROFILE_INACTIVE',message:'An employee profile is inactive. An authorized administrator must activate it before granting access.'});
@@ -32,7 +32,7 @@ export class EmployeePortalHook implements PortalHook{
    const p=byUser.get(target.id),branches=scopes.choices.get(target.id)??[];
    // A delegated actor must not learn names or branch details outside their authority.
    if(!a.role.protected&&!branches.length)throw denied();
-   users.push({id:target.id,name:target.name,scopeRevision:scopes.revisions.get(target.id)??'0',profileVersion:p?String(p.version):null,profileState:p?p.active?'ACTIVE':'INACTIVE':'NEW',currentBranchId:p?.branch_id??null,branches});
+   users.push({id:target.id,name:target.name,scopeRevision:scopes.revisions.get(target.id)??'0',profileVersion:p?String(p.version):null,profileState:p?p.active?'ACTIVE':'INACTIVE':'NEW',currentBranchId:p?.branch_id??null,branches:portalBranchChoices(branches,p?.branch_id??null,a.actions.includes('employees.edit'))});
   }
   return {required:true,initialBranches:[],users};
  }

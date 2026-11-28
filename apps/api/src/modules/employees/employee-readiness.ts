@@ -7,13 +7,20 @@ export async function employeeReady(db:Knex):Promise<boolean>{
   FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])`,[tables]);
  const row=result.rows?.[0];if(row?.present!==tables.length||row.restricted!==true)return false;
  const rights=await db.raw(`SELECT NOT has_table_privilege('public.employees_profile','DELETE,TRUNCATE')
+ AND NOT has_column_privilege('public.employees_profile','id','UPDATE')
  AND NOT has_column_privilege('public.employees_profile','user_id','UPDATE')
+ AND NOT has_column_privilege('public.employees_profile','branch_type','UPDATE')
+ AND NOT has_column_privilege('public.employees_profile','created_at','UPDATE')
+ AND NOT has_column_privilege('public.employees_profile','created_by','UPDATE')
  AND has_column_privilege('public.employees_profile','active','UPDATE')
  AND NOT has_table_privilege('public.employees_audit','UPDATE,DELETE,TRUNCATE')
  AND NOT has_table_privilege('public.employees_operation','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_any_column_privilege('public.employees_audit','UPDATE')
+ AND NOT has_any_column_privilege('public.employees_operation','UPDATE')
  AND has_column_privilege('public.employees_profile','id','INSERT')
  AND has_column_privilege('public.employees_profile','branch_id','UPDATE')
  AND has_column_privilege('public.employees_profile','version','UPDATE')
+ AND has_column_privilege('public.employees_profile','updated_at','UPDATE')
  AND has_column_privilege('public.employees_operation','request_key','INSERT')
  AND has_column_privilege('public.employees_audit','id','INSERT') AS ready`);
  if(rights.rows?.[0]?.ready!==true)return false;

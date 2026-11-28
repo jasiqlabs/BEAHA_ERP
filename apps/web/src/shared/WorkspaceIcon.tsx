@@ -17,6 +17,9 @@ const metadata:Record<string,{icon:IconName;description:string}>={
  '/administration/roles':{icon:'shield',description:'Manage delivered permissions'},
  '/administration/locations':{icon:'building',description:'Manage branches and warehouses'},
  '/employees':{icon:'employee',description:'Manage authorized employee profiles'},
+ '/products':{icon:'grid',description:'Manage products and sellable items'},
+ '/catalog':{icon:'grid',description:'Search products in your working branch'},
+ '/tax-policies':{icon:'shield',description:'Manage tax classification drafts'},
  '/working-location':{icon:'location',description:'Choose your working location'},
  '/employee-portal':{icon:'user',description:'View your employee profile'}
 };

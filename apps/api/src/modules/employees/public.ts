@@ -20,3 +20,81 @@ export async function resolveEmployee(actor:AuthorizedIdentity,userId:string,bra
  const account=await employeeIdentityProjection(tx,actor,purpose,users,'',true).first('u.id');
  return account?{profileId:profile.id as string,branchId,active:true,eligible:true}:null;
 }
+
+import {attendanceEligibleAccounts,absent} from '../identity/public.ts';
+import {attendanceBranches,attendanceBranch,attendanceBranchUsers} from '../locations/public.ts';
+type RosterPurpose='attendance.roster.view'|'attendance.roster.manage';
+/** The owner exposes only eligible profile identifiers and names, not private account records. */
+export function attendanceRosterProfiles(tx:Tx,actor:AuthorizedIdentity,action:RosterPurpose,branchId:string){
+ requireActions(actor,action);
+ const permitted=attendanceBranchUsers(tx,actor,action,branchId);
+ const eligible=attendanceEligibleAccounts(tx,actor,action,permitted);
+ return tx('employees_profile as p').join(eligible.as('u'),'u.user_id','p.user_id')
+ .where({'p.branch_id':branchId,'p.active':true})
+ .whereIn('p.branch_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id'))
+ .select('p.id','p.branch_id as branchId','u.name');
+}
+/** Find a current eligible profile without trusting a client-supplied branch.
+ * Policy guard protects profile/grant eligibility while acquiring the branch first.
+ */
+export async function attendanceRosterTarget(tx:Tx,actor:AuthorizedIdentity,action:RosterPurpose,profileId:string,lock=false){
+ requireActions(actor,action);
+ const hint=await tx('employees_profile').where({id:profileId,active:true})
+ .whereIn('branch_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id')).first('branch_id');
+ if(!hint)throw absent();
+ const branch=await attendanceBranch(tx,actor,action,hint.branch_id,lock);
+ const profile=await attendanceRosterProfiles(tx,actor,action,branch.id).where('p.id',profileId).first() as {id:string;branchId:string;name:string}|undefined;
+ if(!profile)throw absent();
+ if(lock){
+  const locked=await tx('employees_profile').where({id:profileId,branch_id:branch.id,active:true}).forShare().first('id');
+  if(!locked)throw absent();
+ }
+ return {...profile,branchName:branch.name};
+}
+
+import {attendanceOwnBranch} from '../locations/public.ts';
+/** Session-derived active employee only; shared identity policy guard held by caller.
+ * Branch row is locked first so even creation of missing settings serializes with marks.
+ */
+export async function attendanceOwnEmployee(tx:Tx,actor:AuthorizedIdentity,lock=false){
+ requireActions(actor,'employees.portal.access','attendance.own.mark');
+ if(actor.role.protected)throw denied();
+ const hint=await tx('employees_profile').where({user_id:actor.user.id,active:true}).first('id','branch_id');
+ if(!hint)throw denied();
+ const branch=await attendanceOwnBranch(tx,actor,hint.branch_id,lock);
+ const q=tx('employees_profile').where({id:hint.id,user_id:actor.user.id,branch_id:branch.id,active:true}).select('id');
+ const profile=await (lock?q.forShare():q).first();
+ if(!profile)throw denied();
+ return {id:profile.id as string,branchId:branch.id,branchName:branch.name,employeeName:actor.user.display_name};
+}
+
+import {attendanceReportAccounts} from '../identity/public.ts';
+import {attendanceReportGrants,ownAttendanceBranchLabels} from '../locations/public.ts';
+/** History remains session-self-only across reassignments if current portal is eligible. */
+export async function attendanceOwnHistoryEmployee(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'employees.portal.access','attendance.own.history');
+ if(actor.role.protected)throw denied();
+ const p=await employeePortalSelf(tx,actor.user.id);if(!p)throw denied();
+ return {id:p.profileId,employeeName:actor.user.display_name,branchName:p.branchName};
+}
+export async function attendanceOwnHistoryLabels(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
+ await attendanceOwnHistoryEmployee(tx,actor);return ownAttendanceBranchLabels(tx,actor,refs);
+}
+/** Current roster candidates have active account/profile and explicit branch grant. */
+export function attendanceCurrentReportProfiles(tx:Tx,actor:AuthorizedIdentity,branches:readonly string[]|undefined){
+ requireActions(actor,'attendance.records.view');
+ const grants=attendanceReportGrants(tx,actor,branches);
+ const accounts=attendanceReportAccounts(tx,actor,grants.clone().clearSelect().select('g.user_id'),true);
+ return tx('employees_profile as p').join(grants.as('g'),'g.user_id','p.user_id').join(accounts.as('u'),'u.user_id','p.user_id')
+  .where('p.active',true).whereRaw('p.branch_id = g.location_id').select('p.id','p.branch_id');
+}
+/** Only already scope-filtered record page profile references; historical disabled employees retain names. */
+export async function attendanceReportNames(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
+ requireActions(actor,'attendance.records.view');
+ if(refs.length>50)throw denied();
+ const ids=[...new Set(refs)];if(!ids.length)return new Map<string,string>();
+ const profiles=tx('employees_profile').whereIn('id',ids);
+ const accounts=attendanceReportAccounts(tx,actor,profiles.clone().select('user_id'));
+ const rows=await tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids).select('p.id','u.name') as {id:string;name:string}[];
+ return new Map(rows.map(r=>[r.id,r.name]));
+}

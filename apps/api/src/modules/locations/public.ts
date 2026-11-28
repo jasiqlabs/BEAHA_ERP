@@ -64,7 +64,7 @@ export async function portalBranchReview(tx:Tx,actor:AuthorizedIdentity,users:re
  if(!users.length)return {initialBranches:[],choices,revisions};
  const rows=await tx('locations_user_grant as g').join(manageable.as('b'),'b.id','g.location_id').whereIn('g.user_id',[...users]).select('g.user_id','b.id','b.name').orderBy('g.user_id').orderBy('b.name').orderBy('b.id').limit(10001) as {user_id:string;id:string;name:string}[];
  if(rows.length>10000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branch assignments to review safely. Contact your administrator.'});
- for(const row of rows){const items=choices.get(row.user_id)??[];items.push({id:row.id,name:row.name});choices.set(row.user_id,items);}
+ for(const row of rows){const items=choices.get(row.user_id)??[];if(items.length>=1000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branch assignments for an employee to review safely. Contact your administrator.'});items.push({id:row.id,name:row.name});choices.set(row.user_id,items);}
  const revs=await tx('locations_scope_revision').whereIn('user_id',[...users]).select('user_id','version') as {user_id:string;version:string}[];
  for(const row of revs)revisions.set(row.user_id,String(row.version));
  return {initialBranches:[],choices,revisions};
@@ -100,4 +100,62 @@ export async function portalAuthorizedBranches(tx:Tx,actor:AuthorizedIdentity,id
  const sorted=[...new Set(ids)].sort();if(!sorted.length)return new Map<string,{id:string;name:string}>();
  const rows=await limitLocations(tx('locations_location as l').where('l.type','BRANCH').whereIn('l.id',sorted).select('l.id','l.name'),tx,actor) as {id:string;name:string}[];
  if(rows.length!==sorted.length)throw denied();return new Map(rows.map(r=>[r.id,r]));
+}
+
+/** BE-04 receiving contract: current scoped active retail branches, never warehouses.
+ * Caller holds the shared identity policy guard. Exclusive branch row lock serializes
+ * settings creation (including absent rows), roster changes and future mark validation.
+ */
+export type AttendanceSetupAction='attendance.settings.view'|'attendance.settings.manage'|'attendance.roster.view'|'attendance.roster.manage';
+function attendanceSetupAction(actor:AuthorizedIdentity,action:AttendanceSetupAction){
+ if(!['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage'].includes(action))throw denied();
+ requireActions(actor,action);
+}
+export function attendanceBranches(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction){
+ attendanceSetupAction(actor,action);
+ return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name'),tx,actor);
+}
+export async function attendanceBranch(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction,branchId:string,lock=false){
+ const q=attendanceBranches(tx,actor,action).where('l.id',branchId);
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string}|undefined;
+ if(!row)throw denied();
+ return row;
+}
+export function attendanceBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:'attendance.roster.view'|'attendance.roster.manage',branchId:string){
+ return tx('locations_user_grant as g').where('g.location_id',branchId)
+ .whereIn('g.location_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id')).select('g.user_id');
+}
+
+/** Self attendance is only the current session's explicitly assigned active retail branch. */
+export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,lock=false){
+ requireActions(actor,'employees.portal.access','attendance.own.mark');
+ if(actor.role.protected)throw denied();
+ const q=tx('locations_location as l').where({'l.id':branchId,'l.type':'BRANCH','l.active':true})
+  .whereIn('l.id',tx('locations_user_grant').where({user_id:actor.user.id}).select('location_id')).select('l.id','l.name');
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string}|undefined;
+ if(!row)throw denied();return row;
+}
+
+/** Historical attendance records use the actual recorded retail branch, including inactive history. */
+export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'){
+ if(action!=='attendance.records.view'&&action!=='attendance.records.selfie_view')throw denied();
+ requireActions(actor,'attendance.records.view',action);
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,actor);
+}
+export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,action:'attendance.records.view'|'attendance.records.selfie_view'){
+ const row=await attendanceReportBranches(tx,actor,action).where('l.id',branchId).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
+/** Current eligible branch memberships only; caller supplies the permitted branch subquery. */
+export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined){
+ const q=attendanceReportBranches(tx,actor,'attendance.records.view').where('l.active',true);
+ if(allowedBranches)q.whereIn('l.id',[...allowedBranches]);
+ return tx('locations_user_grant as g').join(q.as('b'),'b.id','g.location_id').select('g.user_id','g.location_id');
+}
+/** Historical labels for actual session-owned mark/roster facts; never a client branch lookup. */
+export async function ownAttendanceBranchLabels(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
+ requireActions(actor,'employees.portal.access','attendance.own.history');
+ if(actor.role.protected||refs.length>50)throw denied();
+ const rows=refs.length?await tx('locations_location').where({type:'BRANCH'}).whereIn('id',[...new Set(refs)]).select('id','name') as {id:string;name:string}[]:[];
+ return new Map(rows.map(r=>[r.id,r.name]));
 }

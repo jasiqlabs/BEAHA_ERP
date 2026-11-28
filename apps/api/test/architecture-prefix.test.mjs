@@ -8,8 +8,10 @@ import ts from 'typescript';
 // BE-01 prefix verification. Extend the delivered-owner graph when the next owner is accepted;
 // do not silently add a future owner or alias. This is a source check, not a runtime boot test.
 // Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
-const delivered = new Set(['identity','locations','employees']);
-const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts']);
+// Attendance is the explicitly authorized merged-predecessor candidate, not an accepted runtime owner.
+// BE-05 is an authorized source candidate; no permission/route registration yet.
+const delivered = new Set(['identity','locations','employees','attendance','products']);
+const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
 
@@ -39,12 +41,14 @@ function verify(files) {
       }
       const name = specifier.text;
       if (name.startsWith('node:') || external.has(name)) return;
+      // Shared private image decoding is narrowly approved for BE-04/05, not a global package exemption.
+      if (name === 'sharp' && file === 'platform/private-image.ts') return;
       if (!name.startsWith('.')) { findings.push(file + ': unapproved module alias/package ' + name); return; }
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -95,5 +99,23 @@ test('missing target and unknown aliases fail closed', () => {
 test('employee candidate consumes only predecessor public facades; no reverse dependency',()=>{
  assert.deepEqual(verify([['modules/employees/service.ts',"import '../identity/public.ts'; import '../locations/public.ts';"],['modules/identity/public.ts',"export const x=1;"],['modules/locations/public.ts',"export const y=1;"]]),[]);
  const findings=verify([['modules/employees/service.ts',"import '../locations/private.ts';"],['modules/locations/private.ts',"import '../employees/service.ts';"]]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
+});
+
+test('attendance candidate accepts earlier public facades only, not reverse or private/future dependencies',()=>{
+ assert.deepEqual(verify([['modules/attendance/service.ts',"import '../identity/public.ts'; import '../locations/public.ts'; import '../employees/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;'],['modules/employees/public.ts','export const z=1;']]),[]);
+ const findings=verify([['modules/attendance/service.ts',"import '../employees/private.ts'; import '../products/public.ts';"],['modules/employees/private.ts',"import '../attendance/service.ts';"],['modules/products/public.ts','export const x=1;']]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,3);
+ assert.ok(!findings.some(x=>x.includes('undelivered source owner')));
+});
+
+test('Sharp is restricted to the shared private image decoder',()=>{
+ assert.deepEqual(verify([['platform/private-image.ts',"import sharp from 'sharp';"]]),[]);
+ for(const file of ['modules/attendance/service.ts','modules/identity/owner.ts','modules/products/product-image-service.ts','platform/config.ts'])assert.ok(verify([[file,"import sharp from 'sharp';"]]).some(x=>x.includes('unapproved module alias/package sharp')));
+});
+
+test('product candidate can use only identity and location public facades',()=>{
+ assert.deepEqual(verify([['modules/products/service.ts',"import '../identity/public.ts'; import '../locations/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;']]),[]);
+ const findings=verify([['modules/products/service.ts',"import '../locations/private.ts'; import '../attendance/public.ts';"],['modules/locations/private.ts','export const x=1;'],['modules/attendance/public.ts','export const y=1;']]);
  assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
 });

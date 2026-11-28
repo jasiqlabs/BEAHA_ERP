@@ -3,6 +3,7 @@ import { isIP } from 'node:net';
 import { Inject, Injectable, Module } from '@nestjs/common';
 import type { INestApplication, OnApplicationShutdown } from '@nestjs/common';
 import { NestFactory, HttpAdapterHost } from '@nestjs/core';
+import type {NestExpressApplication} from '@nestjs/platform-express';
 import type { Knex } from 'knex';
 import { loadApiConfig, requireNode24, ConfigError } from '../platform/config.ts';
 import { createDatabase, DATABASE } from '../platform/database.ts';
@@ -17,6 +18,20 @@ import { LocationService } from '../modules/locations/location-service.ts';
 import { EmployeeController } from '../modules/employees/employee.controller.ts';
 import { EmployeeService } from '../modules/employees/employee-service.ts';
 import { EmployeePortalHook,employeePortalSelf } from '../modules/employees/employee-portal.ts';
+import { AttendanceSetupService } from '../modules/attendance/attendance-setup-service.ts';
+import { AttendanceSetupController } from '../modules/attendance/attendance-setup.controller.ts';
+import { AttendanceMarkService } from '../modules/attendance/attendance-mark-service.ts';
+import { AttendanceMarkController } from '../modules/attendance/attendance-mark.controller.ts';
+import { AttendanceStageCleanup } from '../modules/attendance/attendance-stage-cleanup.ts';
+import { AttendanceHistoryService } from '../modules/attendance/attendance-history-service.ts';
+import { AttendanceHistoryController } from '../modules/attendance/attendance-history.controller.ts';
+
+import {ProductCatalogService} from '../modules/products/product-catalog-service.ts';
+import {ProductPricingService} from '../modules/products/product-pricing-service.ts';
+import {ProductMasterService} from '../modules/products/product-master-service.ts';
+import {ProductImageService} from '../modules/products/product-image-service.ts';
+import {ProductImageCleanup} from '../modules/products/product-image-cleanup.ts';
+import {ProductsController,ProductMastersController,ProductTaxController,ProductCatalogController} from '../modules/products/products.controller.ts';
 
 @Injectable()
 class DatabaseShutdown implements OnApplicationShutdown {
@@ -29,13 +44,14 @@ async function main() {
   const config = loadApiConfig(process.env);
   const db = createDatabase(config.databaseUrl);
   @Module({
-    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController, EmployeeController],
-    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, DatabaseShutdown],
+    controllers: [HealthController, AuthController, IdentityAdminController, LocationController, LocationScopeController, EmployeeController, AttendanceSetupController, AttendanceMarkController, AttendanceHistoryController, ProductsController, ProductMastersController, ProductTaxController, ProductCatalogController],
+    providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, {provide:AttendanceSetupService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceSetupService(auth,process.env)}, {provide:AttendanceMarkService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceMarkService(auth,process.env)}, {provide:AttendanceStageCleanup,inject:[AttendanceMarkService],useFactory:(mark:AttendanceMarkService)=>new AttendanceStageCleanup(db,mark.images)}, {provide:AttendanceHistoryService,inject:[IdentityAuthService,AttendanceMarkService],useFactory:(auth:IdentityAuthService,mark:AttendanceMarkService)=>new AttendanceHistoryService(auth,process.env,mark.images)}, {provide:ProductCatalogService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductCatalogService(auth,process.env)}, {provide:ProductPricingService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductPricingService(auth,process.env)}, {provide:ProductMasterService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductMasterService(auth,process.env)}, {provide:ProductImageService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductImageService(auth,process.env)}, {provide:ProductImageCleanup,inject:[ProductImageService],useFactory:(images:ProductImageService)=>new ProductImageCleanup(db,images.images)}, DatabaseShutdown],
   })
   class ApplicationModule {}
   let app: INestApplication | undefined;
   try {
-    app = await NestFactory.create(ApplicationModule, { logger: false, abortOnError: false });
+    app = await NestFactory.create<NestExpressApplication>(ApplicationModule, { logger: false, abortOnError: false });
+    (app as NestExpressApplication).useBodyParser('raw',{type:['image/jpeg','image/png'],limit:'5mb',inflate:false});
     const server = app.getHttpAdapter().getInstance();
     server.disable('x-powered-by');
     app.use((_request:unknown,response:{setHeader(name:string,value:string):void},next:()=>void)=>{
