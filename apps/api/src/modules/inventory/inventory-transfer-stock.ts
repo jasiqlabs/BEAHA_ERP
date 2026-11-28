@@ -49,10 +49,14 @@ export async function dispatchTransferStock(tx:Tx,a:AuthorizedIdentity,input:{so
  const existing=await tx('inventory_movement').where({source_ref:sourceRef,source_kind:'STN_DISPATCH'}).first('id');
  if(existing)throw new ApiFault(409,{code:'TRANSFER_ALREADY_DISPATCHED',message:'This transfer was already dispatched. Refresh its current status.'});
  const sourceId=x.endpoints.source.id,destinationId=x.endpoints.destination.id;
- for(const u of x.units){const lineRef=refs[x.demand.units.get(u.id)!.lineIndex]!;
-  if(await tx('inventory_unit').where({id:u.id,sku_id:u.sku_id,location_id:sourceId,state:'AVAILABLE',version:u.version}).update({state:'IN_TRANSIT',location_id:null,transit_ref:sourceRef,transit_line_ref:lineRef,transit_source_id:sourceId,transit_destination_id:destinationId,version:nextVersion(String(u.version)),updated_at:tx.fn.now()})!==1)throw unavailable();
+ if(x.units.length){
+  const values=x.units.map(()=> '(?::uuid,?::uuid,?::uuid,?::bigint,?::bigint)').join(',');
+  const changed=await tx.raw("UPDATE inventory_unit u SET state='IN_TRANSIT',location_id=NULL,transit_ref=?::uuid,transit_line_ref=v.line_ref,transit_source_id=?::uuid,transit_destination_id=?::uuid,version=v.new_version,updated_at=clock_timestamp() FROM (VALUES "+values+") AS v(id,sku_id,line_ref,old_version,new_version) WHERE u.id=v.id AND u.sku_id=v.sku_id AND u.location_id=?::uuid AND u.state='AVAILABLE' AND u.version=v.old_version",[sourceRef,sourceId,destinationId,...x.units.flatMap(u=>[u.id,u.sku_id,refs[x.demand.units.get(u.id)!.lineIndex]!,u.version,nextVersion(String(u.version))]),sourceId]);
+  if(changed.rowCount!==x.units.length)throw unavailable();
  }
- for(const v of x.revisions){if(await tx('inventory_balance').where({location_id:sourceId,sku_id:v.b.sku_id,version:v.b.version}).update({available_qty:v.qty,version:v.version})!==1)throw stale();}
+ const values=x.revisions.map(()=> '(?::uuid,?::numeric,?::bigint,?::bigint)').join(',');
+ const changed=await tx.raw('UPDATE inventory_balance b SET available_qty=v.qty,version=v.new_version FROM (VALUES '+values+') AS v(sku_id,qty,old_version,new_version) WHERE b.location_id=?::uuid AND b.sku_id=v.sku_id AND b.version=v.old_version',[...x.revisions.flatMap(v=>[v.b.sku_id,v.qty,v.b.version,v.version]),sourceId]);
+ if(changed.rowCount!==x.revisions.length)throw stale();
  const movements=x.lines.flatMap((l,index)=>(l.serialized?l.unitRefs:[null]).map(unit=>{const lineRef=refs[index]!,qty=unit?'1':l.baseQty;return {id:randomUUID(),logical_key:createHash('sha256').update(JSON.stringify(['STN_DISPATCH',sourceRef,lineRef,unit??'AGGREGATE'])).digest(),source_kind:'STN_DISPATCH',source_ref:sourceRef,line_ref:lineRef,unit_id:unit,sku_id:l.skuId,location_id:sourceId,base_qty:qty,available_delta:'-'+qty,from_state:unit?'AVAILABLE':null,to_state:unit?'IN_TRANSIT':null,reason:'Stock transfer dispatch',actor_id:a.user.id,payload_digest:changeDigest(key,action,sourceRef,{lineRef,unit,skuId:l.skuId,sourceId,destinationId,qty})};}));
  await tx('inventory_movement').insert(movements);
  return {lines:x.lines.map((l,i)=>({lineRef:refs[i]!,movementRefs:movements.filter(m=>m.line_ref===refs[i]).map(m=>m.id)}))};
