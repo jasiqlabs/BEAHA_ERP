@@ -67,6 +67,8 @@ CREATE TABLE inventory_entry_line (
  entry_id uuid NOT NULL REFERENCES inventory_entry(id) ON DELETE RESTRICT,
  sku_id uuid NOT NULL REFERENCES products_sku(id) ON DELETE RESTRICT,
  unit_id uuid NOT NULL REFERENCES products_unit(id) ON DELETE RESTRICT,
+ sku_name varchar(300) NOT NULL CHECK(sku_name<>''),
+ unit_label varchar(80) NOT NULL CHECK(unit_label<>''),
  entered_qty numeric(18,6) NOT NULL CHECK(entered_qty>0),
  base_qty numeric(18,6) NOT NULL CHECK(base_qty>0),
  numerator bigint NOT NULL CHECK(numerator>0),
