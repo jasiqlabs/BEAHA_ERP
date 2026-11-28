@@ -62,7 +62,7 @@ Dependencies: US-002.
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Candidate backend/Web/DB/API composition and 13 source traces authored; 16/16 targeted tests; actual integrated/visual/independent acceptance NOT_RUN. |
-| US-002 | BLOCKED | Exact Planning approved; delivered BE-02/06 and transitive identity plus local preceding story required; all QA NOT_RUN. |
+| US-002 | IN_PROGRESS | State backend, DB privilege/migration, contract and UI candidate authored; 18/18 cumulative targeted tests, 9 source traces. Integrated/visual/independent NOT_RUN. |
 | US-003 | BLOCKED | Exact Planning approved; delivered BE-02/06 and transitive identity plus local preceding story required; all QA NOT_RUN. |
 
 ### Deferred integration disposition (not executed)
@@ -94,3 +94,19 @@ Dependencies: US-002.
 | US-001-QA12 | Existing BE06 purpose snapshot, exact matching name/mobile, manual explicitly unlink, no master insert/update | Service fixture; actual BE06 and HTTP/UI NOT_RUN |
 | US-001-QA13 | Separate photo-upload grant on removal/replacement, current photo route scope before/after provider I/O, old stage remains bound | Service fixture removal/immutability; provider/HTTP/UI NOT_RUN |
 - US001 candidate source only; formal acceptance pending. No merge/deploy/migration run. Owner runtime deferral permits next same-module candidate work; preserve explicit outstanding actual runtime checks and re-review any actionable source finding before consolidated handoff.
+
+### 28 November 2026 — US-002 state candidate
+- Source fc5bb44f9ce565a91d2c101ac973e9fb69a10611. Transactional dispatch/deliver, operation key, immutable status history, audit and version guards, 055 state migration/privilege/readiness, API-owned contract, explicit Web confirm/cancel and same-key recovery. Same-agent backend/database/Web review and fix: capture original state before update; history from/to asserted; DB deferred trigger requires matching action/actor and audit. No independent approval.
+- Actual Node22 isolated mirror re-run 18/18 targeted tests (11 pure, 7 service). Updated exact command 10003aa5e31f3bbd50b834e3e7b8c6c1770e13d1, service d2572b70c19e86841f3bc7d9efabb9d0f1818e07, service tests fd3a34e99d092be64bc8fcc6bc829c9f7a63561d. Scripted transaction/identity/DB boundaries, not actual concurrent SQL or HTTP. Web runtime/locked build remain NOT_RUN.
+| Original case | Actual source trace and available evidence |
+| --- | --- |
+| US-002-QA01 | BookingDetail → StateAction → POST dispatch/deliver → authorize→locked branch/booking→conditional update and exact from/to history/evidence; history read; scripted service pass. |
+| US-002-QA02 | Server separate action, transitionState, expected version; Web only permitted state buttons and safe errors; scripted denial/stale/skip pass. |
+| US-002-QA03 | Current action and scoped visibleBranch before mutation, UI intersected grants; scripted wrong branch/permission denial. |
+| US-002-QA04 | Same actor/action/key/digest and version; Recovery check original and retry; scripted replay/status pass. |
+| US-002-QA05 | PENDING → DELIVERED rejected before write; scripted skip pass. |
+| US-002-QA06 | FOR UPDATE, expected version, conditional state update, unique history and evidence; scripted stale contender pass, actual simultaneous transactions NOT_RUN. |
+| US-002-QA07 | Same key original receipt before current state check, no duplicate event; scripted pass. |
+| US-002-QA08 | Pending-only edit, UI hides edit when not pending, database immutable facts guard; scripted edit denial. |
+| US-002-QA09 | All status/version/history/audit/receipt inside identity authorized transaction; scripted late audit rollback; actual DB NOT_RUN. |
+- Every case above is source-traced only, not formal QA acceptance. Actual responsive browser, real PostgreSQL, HTTP, architecture suite, full lockfile build and independent review deferred as previously recorded. US003 next source candidate.
