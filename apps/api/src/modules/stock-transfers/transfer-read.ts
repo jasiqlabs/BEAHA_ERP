@@ -49,8 +49,9 @@ export class TransferRead{
   });
  }
  options(req:Req,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['action','sourceId','search']),action=actionOf(q.action),sourceId=q.sourceId===undefined?null:id(q.sourceId,'sourceId'),search=searchText(q.search),key=requireAdminKeys(this.env).cursor;
-  return this.auth.authorize(req.token,{actions:[VIEW,action],interactive:true},async(tx,a)=>{
+  const {q,limit,cursor}=pageInput(input,['action','sourceId','search']),action=q.action===VIEW?VIEW:actionOf(q.action),sourceId=q.sourceId===undefined?null:id(q.sourceId,'sourceId'),search=searchText(q.search),key=requireAdminKeys(this.env).cursor;
+  if(action===VIEW&&sourceId)throw invalid('sourceId','Choose a location filter without a transfer source.');
+  return this.auth.authorize(req.token,{actions:action===VIEW?[VIEW]:[VIEW,action],interactive:true},async(tx,a)=>{
    const b=transferReadLocations(tx,a,action);
    if(sourceId){const s=await resolveScope(a,action,sourceId,'CURRENT_READ',tx);b.whereNot('l.id',sourceId);if(s.type==='WAREHOUSE')b.where('l.type','BRANCH');}
    const binding=cursorBinding(key,a,'transfer-endpoints',{action,sourceId,search,limit}),anchor=decodeCursor(key,binding,cursor);
