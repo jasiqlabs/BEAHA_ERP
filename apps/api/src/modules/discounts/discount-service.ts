@@ -4,7 +4,7 @@ import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {discountSkuOptions} from '../products/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {RULE_VIEW,RULE_MANAGE,COUPON_VIEW,COUPON_MANAGE,ruleInput,couponInput,fields} from './discount-input.ts';
+import {RULE_VIEW,RULE_MANAGE,COUPON_VIEW,COUPON_MANAGE,USAGE_VIEW,ruleInput,couponInput,fields} from './discount-input.ts';
 type Req={token:unknown;csrf?:unknown};
 type Kind='rule'|'coupon';
 type Opt={id:string;name:string};
@@ -27,7 +27,7 @@ async function ruleViews(tx:Tx,a:AuthorizedIdentity,roots:Root[]){
 async function couponViews(tx:Tx,a:AuthorizedIdentity,rows:Coupon[]){
  if(!rows.length)return [];
  const names=await tx<Root>('discounts_rule').whereIn('id',[...new Set(rows.map(x=>x.rule_id))]).select('id','name'),labels=new Map(names.map(x=>[x.id,x.name]));
- return rows.map(x=>({id:x.id,code:x.code,ruleId:x.rule_id,ruleName:labels.get(x.rule_id)??'Unavailable rule',active:x.active,validFrom:x.valid_from.toISOString(),validTo:x.valid_to?.toISOString()??null,usageLimit:x.usage_limit===null?null:String(x.usage_limit),version:String(x.version),allowedActions:[COUPON_VIEW,...(a.actions.includes(COUPON_MANAGE)?[COUPON_MANAGE]:[])]}));
+ return rows.map(x=>({id:x.id,code:x.code,ruleId:x.rule_id,ruleName:labels.get(x.rule_id)??'Unavailable rule',active:x.active,validFrom:x.valid_from.toISOString(),validTo:x.valid_to?.toISOString()??null,usageLimit:x.usage_limit===null?null:String(x.usage_limit),version:String(x.version),allowedActions:[COUPON_VIEW,...(a.actions.includes(COUPON_MANAGE)?[COUPON_MANAGE]:[]),...(a.actions.includes(USAGE_VIEW)?[USAGE_VIEW]:[])]}));
 }
 async function previous(tx:Tx,a:AuthorizedIdentity,action:string,key:string){return tx<Receipt>('discounts_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();}
 function result(p:Receipt){return {state:'CONFIRMED' as const,resultRef:p.result_ref,resultVersion:String(p.result_version)};}
