@@ -834,7 +834,21 @@
       },
       "status": "US001_BACKEND_CANDIDATE_IN_PROGRESS",
       "limitations": "No formal acceptance; full BE04/05 predecessor checks remain pending and must be reconciled on actual main alignment. Strict dual story gate applies. No later module, main/old branch writes, deploy or CI.",
-      "alignment": "Verify actual predecessor merge, compare exact diff, preserve developer fixes, safely align and retest before handoff."
+      "alignment": "Verify actual predecessor merge, compare exact diff, preserve developer fixes, safely align and retest before handoff.",
+      "backend": {
+        "revision": "8682fb6379c75fcd2fad0e8fdf03f4b4390109a7",
+        "status": "US001_SCHEMA_VERIFIED_CREATE_DIRECTORY_RECEIPT_AUTHORED",
+        "pureTests": "18/18 PASS isolated Node22.16; TS5.8.3 strict noEmit pure files",
+        "sourceBlobs": {
+          "input": "6e0bbd71e7de0d0073c68b6e695b0f2210a2cc48",
+          "policy": "62f0f930e6ad78e352da7ca29867d91c2e66f26d",
+          "service": "9b9a583f710278d28f4e3492ab4abb6d7a22d520",
+          "migration": "dd76d70f7ce58f49439b33532d6515e2603deaf2",
+          "privileges": "4e10512420156eaf7ebd887f2b46b03bf0a2c7ea"
+        },
+        "database": "PASS actual rollback-protected PostgreSQL17.12 exact 007/026 + privileges, 36 statements and assertions; no permanent tables, app-role HTTP/concurrency not run",
+        "next": "Complete exact lookup rate gate before registration, actual service tests and source review; then approved responsive UI and all original US001 QA. Full locked build and independent acceptance pending."
+      }
     }
   },
   "approval_policy": {
