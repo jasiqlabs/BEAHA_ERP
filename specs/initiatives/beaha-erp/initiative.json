@@ -3768,14 +3768,15 @@
         "execution_checkpoint": {
           "story": "US-001",
           "stage": "IN_PROGRESS_VERIFIED_TAX_POLICY_REQUIRED",
-          "candidate_checkpoint": "bba8aded5be5e73621090ca313adca159433dbe8",
+          "candidate_checkpoint": "1deef0ed918bbf9a6750b907a3c3ff8bc609a3f4",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
           "actual_targeted_new_unit_tests": "2/2 PASS",
           "actual_current_component_browser": "12/12 viewport/theme groups; 48/48 focused scenario groups PASS; synthetic boundaries; React19.3.0 not exact product lock",
-          "remaining": "Verified D04 discount tax treatment, component allocation and tie policy; actual configured owner quote integration, US002/003 and BE15 remaining, full locked build, HTTP/DB and independent QA NOT_RUN.",
-          "actual_new_backend_tests": "12/12 PASS (isolated exact-money, verified series read adapter, signed quote assembly; not real DB/HTTP)",
-          "source_progress": "Internal verified calculation reconciliation, current numbering binding read and signed quote assembly implemented; no route activation or posting; prior POS visual evidence retained"
+          "remaining": "D04 verified statutory discount/component/tie treatment, registration/place of supply, document/receipt numbering/templates and unpaid policy; actual tax strategy, quote/checkout endpoints/UI, PDF, history tests, full locked build, HTTP/DB E2E and independent QA remain open; US002/003 and BE15 not closed.",
+          "actual_new_backend_tests": "18/18 PASS latest checkout foundations (stock 5, input 3, recovery 3, writer 4, core 3); previous 12/12 retained; synthetic boundaries, not live HTTP/DB",
+          "source_progress": "Policy-independent internal transaction core, immutable sales persistence, stock/coupon/wallet/delivery owner composition, recovery and history/receipt read store; no verified policy activation or public posting route",
+          "actual_isolated_database": "Migration 061: 22 SQL statements; positive synthetic invoice and 7 rejected negative operations, all fixtures rolled back, Neon scratch PG18.7 not product PG17"
         }
       },
       {
