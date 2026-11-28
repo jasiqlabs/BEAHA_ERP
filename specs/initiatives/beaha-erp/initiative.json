@@ -834,7 +834,7 @@
       },
       "status": "ALL_THREE_STORIES_CANDIDATE_SOURCE_AND_OFFLINE_CHECKPOINTS_RECORDED",
       "limitations": "No formal acceptance; full BE04/05 predecessor checks remain pending and must be reconciled on actual main alignment. Strict dual story gate applies. No later module, main/old branch writes, deploy or CI.",
-      "alignment": "Verify actual predecessor merge, compare exact diff, preserve developer fixes, safely align and retest before handoff.",
+      "alignment": "Completed: main 4170c4401273951ac8c88b50372493f4d867192e merged INTO feature via PR #2, merge 6743cbf75177a942583ee2e07c0b43e3e61ef61a; zero overlapping changes, zero behind; 31 backend and 9 web isolated regression PASS.",
       "backend": {
         "revision": "8682fb6379c75fcd2fad0e8fdf03f4b4390109a7",
         "status": "US001_SCHEMA_VERIFIED_CREATE_DIRECTORY_RECEIPT_AUTHORED",
@@ -878,7 +878,16 @@
           "US-003-QA05 -> BE-13 sales/US-003",
           "US-003-QA06 -> BE-11 wallet/US-002"
         ],
-        "remaining": "After actual predecessor merge safely align and revalidate; locked Node24 full build/tests/architecture/contract CLI, live HTTP/DB scoped negative and concurrent cases, D07, independent QA and operational retention gate pending."
+        "remaining": "Combined locked Node24 full build/tests/architecture/contract CLI, live HTTP/DB scoped negative and concurrent cases, D07, independent QA and operational retention gate pending. Main alignment completed; isolated 31+9 regression PASS.",
+        "alignment": {
+          "main": "4170c4401273951ac8c88b50372493f4d867192e",
+          "merge": "6743cbf75177a942583ee2e07c0b43e3e61ef61a",
+          "pr": 2,
+          "behind": 0,
+          "changedIncoming": 10,
+          "overlap": 0,
+          "trackerRevision": "282f028696fddb81bd06ec0e4822e9ece805b42e"
+        }
       }
     }
   },
@@ -1374,7 +1383,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-06",
     "story": "US-003",
-    "status": "ALL_THREE_CANDIDATE_STORIES_IMPLEMENTED_HANDOFF_VALIDATION_PENDING"
+    "status": "ALL_THREE_CANDIDATE_STORIES_IMPLEMENTED_MAIN_ALIGNED_COMBINED_VALIDATION_PENDING"
   },
   "be01_planning": {
     "module": "BE-01",
