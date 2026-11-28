@@ -778,7 +778,7 @@
       "base": "ada39ab8f78955407cf3ccf448f133d7855aabe8",
       "observed_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
       "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
-      "status": "US001_IN_PROGRESS_DEPENDENCY_INDEPENDENT_PREPARATION",
+      "status": "US001_PREPARATION_COMPLETE_TRANSITION_TO_MERGED_DIRECT_PREDECESSOR_CANDIDATE",
       "owner_authorization": "28 November 2026 owner explicitly authorizes new immediate successor from current handoff branch and later main alignment after developer merge.",
       "direct_prerequisites": [
         "BE-01",
@@ -812,6 +812,29 @@
         "status": "UNCHANGED_NOT_MERGED; REVIEWED_STACKED_CANDIDATE_GATE_NOT_ESTABLISHED",
         "owner_direction": "Continue all three stories sequentially; preserve strict gate."
       }
+    },
+    "be06_merged_direct_predecessor_candidate": {
+      "branch": "feature/beaha-be06-customers-20261128",
+      "base": "ada39ab8f78955407cf3ccf448f133d7855aabe8",
+      "main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "owner_authority": "28 November 2026: treat current predecessor feature branch as main for development now, align after actual merge; finish all three stories sequentially.",
+      "scope": "NONPRODUCTION_CANDIDATE_AUTHORING_ONLY",
+      "prerequisites": [
+        "BE-01",
+        "BE-02"
+      ],
+      "verification": "Current main ancestor, behind=0; merged direct predecessor developer evidence 111 backend +22 Web units and locked build PASS (main tasks identity/locations); no current combined acceptance.",
+      "contract_review": {
+        "location_policy": "7a0ebd8d134a74b9863a46177330cf33faab88d5",
+        "identity_policy": "f7da3a94c1348e514392f07dd7c5cb9947bf9f47",
+        "identity_common": "795ed254288cc2cf4cb95238830153e54957bb32",
+        "auth": "8cc106a799a87cd9c2248db11a20a902ac287812",
+        "scope": "resolveScope unchanged; auth authorize unchanged; added unrelated portal navigation and action filtering; public facades retain required functions. Same-agent review; targeted runtime still required before exposure."
+      },
+      "status": "US001_BACKEND_CANDIDATE_IN_PROGRESS",
+      "limitations": "No formal acceptance; full BE04/05 predecessor checks remain pending and must be reconciled on actual main alignment. Strict dual story gate applies. No later module, main/old branch writes, deploy or CI.",
+      "alignment": "Verify actual predecessor merge, compare exact diff, preserve developer fixes, safely align and retest before handoff."
     }
   },
   "approval_policy": {
@@ -1306,7 +1329,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-06",
     "story": "US-001",
-    "status": "IN_PROGRESS_STACKED_PREPARATION_INTEGRATION_BLOCKED"
+    "status": "IN_PROGRESS_MERGED_DIRECT_PREDECESSOR_BACKEND_CANDIDATE"
   },
   "be01_planning": {
     "module": "BE-01",
