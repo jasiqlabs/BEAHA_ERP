@@ -83,3 +83,12 @@ export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:read
 export function skuRefsForStockIdentityGuard(familyId:string,tx:Tx){
  return tx('products_sku').where({family_id:id(familyId,'productId')}).select('id');
 }
+
+/** Stock projection only: no cost, customer, pricing or other private product data.
+ * Inventory owns location scope and balances; this facade owns SKU metadata. */
+export function inventoryStockProducts(actor:AuthorizedIdentity,tx:Tx){
+ requireActions(actor,'inventory.stock.view');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+  .join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS')
+  .select('s.id as sku_id','s.item_code','s.item_code_key','s.barcode_key','f.name as product_name','u.name as unit_label','f.serialized','f.active as family_active','s.active as sku_active');
+}
