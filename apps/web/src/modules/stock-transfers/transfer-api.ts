@@ -1,6 +1,6 @@
-import type {TransferLocationOption,TransferSummary,TransferDetail,TransferLineView,TransferReceipt,TransferCreateInput,TransferEditInput,TransferDispatchInput,InventoryEligibleUnit,InventoryOutwardOption} from '@beaha/contracts';
+import type {TransferLocationOption,TransferSummary,TransferDetail,TransferLineView,TransferReceipt,TransferCreateInput,TransferEditInput,TransferDispatchInput,TransferReceiveInput,InventoryEligibleUnit,InventoryOutwardOption} from '@beaha/contracts';
 import {record,string,boolean,array,bad,page,params,segment,read,write} from '../identity/admin-api.ts';
-export const T={view:'stock_transfers.view',create:'stock_transfers.create',edit:'stock_transfers.edit',dispatch:'stock_transfers.dispatch'} as const;
+export const T={view:'stock_transfers.view',create:'stock_transfers.create',edit:'stock_transfers.edit',dispatch:'stock_transfers.dispatch',receive:'stock_transfers.receive'} as const;
 type SelectAction=typeof T.create|typeof T.edit;
 type LocationAction=SelectAction|typeof T.view;
 const root='/stock-transfers';
@@ -20,7 +20,7 @@ export function transferSummary(v:unknown):TransferSummary{
  if(sourceId===destinationId||sourceType==='WAREHOUSE'&&destinationType==='WAREHOUSE'||(s==='DRAFT'&&(dispatchAt||receiveAt))||(s==='IN_TRANSIT'&&(!dispatchAt||receiveAt))||(s==='RECEIVED'&&(!dispatchAt||!receiveAt))||(dispatchAt&&Date.parse(dispatchAt)<Date.parse(createdAt))||(receiveAt&&dispatchAt&&Date.parse(receiveAt)<Date.parse(dispatchAt)))return bad();
  const actions=array(x.allowedActions,string);
  if(!actions.includes(T.view))return bad();
- return {id:ref(x.id),numberDisplay:numberDisplay(x.numberDisplay),sourceId,sourceName:string(x.sourceName),sourceType,destinationId,destinationName:string(x.destinationName),destinationType,state:s,version:rev(x.version),createdAt,dispatchAt,receiveAt,allowedActions:actions.filter(a=>a===T.view||(s==='DRAFT'&&(a===T.edit||a===T.dispatch)))};
+ return {id:ref(x.id),numberDisplay:numberDisplay(x.numberDisplay),sourceId,sourceName:string(x.sourceName),sourceType,destinationId,destinationName:string(x.destinationName),destinationType,state:s,version:rev(x.version),createdAt,dispatchAt,receiveAt,allowedActions:actions.filter(a=>a===T.view||(s==='DRAFT'&&(a===T.edit||a===T.dispatch))||(s==='IN_TRANSIT'&&a===T.receive))};
 }
 function physical(v:unknown):InventoryEligibleUnit{const x=record(v),imeis=array(x.imeis,string);if(imeis.some(i=>!/^\d{15}$/.test(i))||new Set(imeis).size!==imeis.length)return bad();return {unitRef:ref(x.unitRef),serialDisplay:string(x.serialDisplay),imeis};}
 export function scaled(v:string):bigint{const q=qty(v),[w,f='']=q.split('.');return BigInt(w)*1000000n+BigInt(f.padEnd(6,'0'));}
@@ -35,8 +35,9 @@ export function transferDetail(v:unknown):TransferDetail{const x=record(v),s=tra
 function product(v:unknown):InventoryOutwardOption{const x=record(v),units=unique(array(x.units,v=>{const u=record(v);return {unitId:ref(u.unitId),name:string(u.name),numerator:rev(u.numerator),denominator:rev(u.denominator)};}),u=>u.unitId,5000);return {skuId:ref(x.skuId),productName:string(x.productName),serialized:boolean(x.serialized),availableQty:qty(x.availableQty),units};}
 export function transferReceipt(v:unknown,action:string,target?:string):TransferReceipt{
  const x=record(v),resultRef=ref(x.resultRef),resultVersion=rev(x.resultVersion),currentVersion=rev(x.currentVersion),currentState=state(x.currentState),originalState=x.originalState;
- if(![T.create,T.edit,T.dispatch].some(a=>a===action)||x.state!=='CONFIRMED'||(target&&resultRef!==target)||(action===T.dispatch?originalState!=='IN_TRANSIT':originalState!=='DRAFT')||(originalState!=='DRAFT'&&originalState!=='IN_TRANSIT')||BigInt(currentVersion)<BigInt(resultVersion)||(originalState==='IN_TRANSIT'&&currentState==='DRAFT'))return bad();
- return {state:'CONFIRMED',resultRef,resultVersion,numberDisplay:numberDisplay(x.numberDisplay),originalState,confirmedAt:date(x.confirmedAt),currentState,currentVersion};
+ const expected=action===T.receive?'RECEIVED':action===T.dispatch?'IN_TRANSIT':action===T.create||action===T.edit?'DRAFT':null;
+ if(!expected||x.state!=='CONFIRMED'||(target&&resultRef!==target)||originalState!==expected||BigInt(currentVersion)<BigInt(resultVersion)||(expected==='IN_TRANSIT'&&currentState==='DRAFT')||(expected==='RECEIVED'&&currentState!=='RECEIVED'))return bad();
+ return {state:'CONFIRMED',resultRef,resultVersion,numberDisplay:numberDisplay(x.numberDisplay),originalState:expected,confirmedAt:date(x.confirmedAt),currentState,currentVersion};
 }
 export const transferApi={
  async list(filters:{locationIds?:string;state?:string;from?:string;to?:string;numberSearch?:string},cursor:string|null){return bounded(await read(root+params({...filters,cursor,limit:25})),transferSummary,v=>v.id);},
@@ -47,5 +48,12 @@ export const transferApi={
  async create(body:TransferCreateInput,csrf:string){return transferReceipt(await write(root,'POST',body,csrf),T.create);},
  async edit(id:string,body:TransferEditInput,csrf:string){return transferReceipt(await write(root+'/'+segment(id),'PATCH',body,csrf),T.edit,id);},
  async dispatch(id:string,body:TransferDispatchInput,csrf:string){return transferReceipt(await write(root+'/'+segment(id)+'/dispatch','POST',body,csrf),T.dispatch,id);},
+ async receive(id:string,body:TransferReceiveInput,csrf:string){return transferReceipt(await write(root+'/'+segment(id)+'/receive','POST',body,csrf),T.receive,id);},
  async operation(key:string,action:string,target?:string){return transferReceipt(await read(root+'/operations/'+segment(key)+params({action})),action,target);},
 };
+
+/** Only resolve against this already-authorized line, never search unrelated inventory. */
+export function receiptScan(units:readonly InventoryEligibleUnit[],input:string){
+ const q=input.trim().toLowerCase();if(!q||[...q].length>120||/[\u0000-\u001f\u007f]/u.test(q))return null;
+ const matches=units.filter(u=>[u.serialDisplay,...u.imeis].some(s=>s.trim().toLowerCase()===q));return matches.length===1?{unit:matches[0]!,identifier:q}:null;
+}
