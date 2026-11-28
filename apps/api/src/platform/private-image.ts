@@ -31,7 +31,12 @@ export async function decodePrivateImage(input:Buffer,claimed:unknown):Promise<P
  finally{decoding--;}
 }
 export class PrivateImages {
- constructor(private readonly configuredDir:string|undefined,private readonly enabled:boolean){}
+ private readonly configuredDir:string|undefined;
+ private readonly enabled:boolean;
+ constructor(configuredDir:string|undefined,enabled:boolean){
+  this.configuredDir=configuredDir;
+  this.enabled=enabled;
+ }
  async directory():Promise<string>{
   const dir=this.configuredDir;
   if(!this.enabled||!dir||!isAbsolute(dir))throw new ImageFault('UNAVAILABLE');

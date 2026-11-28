@@ -22,7 +22,8 @@ export class ProductCatalogService{
  constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
  async list(req:Req,input:unknown){
   const {q,limit,cursor}=pageInput(input,['locationId','search','kind','brandId','categoryId','groupId','active']),locationId=id(q.locationId,'locationId'),search=searchText(q.search),requested=queryActive(q.active),keys=requireAdminKeys(this.env);
-  const kind=q.kind===undefined?undefined:q.kind==='GOODS'||q.kind==='SERVICE'?q.kind:null;if(kind===null)throw invalid('kind','Choose goods or services.');
+    if(q.kind!==undefined&&q.kind!=='GOODS'&&q.kind!=='SERVICE')throw invalid('kind','Choose goods or services.');
+   const kind=q.kind as 'GOODS'|'SERVICE'|undefined;
   const brandId=optionalId(q.brandId,'brandId'),categoryId=optionalId(q.categoryId,'categoryId'),groupId=optionalId(q.groupId,'groupId');
   return this.auth.authorize(req.token,{interactive:true},async(tx,a)=>{
    const action=catalogAction(a.actions,search);if(!action)throw denied();const context=await scope(tx,a,action,locationId);

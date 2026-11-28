@@ -6,7 +6,10 @@ import { ApiFault, safeHttpError } from './http-fault.ts';
 
 @Catch()
 export class SafeHttpErrorFilter implements ExceptionFilter {
-  constructor(private readonly adapterHost: HttpAdapterHost) {}
+  private readonly adapterHost: HttpAdapterHost;
+  constructor(adapterHost: HttpAdapterHost) {
+    this.adapterHost = adapterHost;
+  }
   catch(exception: unknown, host: ArgumentsHost): void {
     const adapter = this.adapterHost.httpAdapter;
     const mapped = safeHttpError(exception instanceof HttpException ? exception.getStatus() :

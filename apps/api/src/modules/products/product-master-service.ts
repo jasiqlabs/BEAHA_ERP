@@ -15,7 +15,7 @@ type Family={id:string;name:string;kind:'GOODS'|'SERVICE';brand_id:string|null;g
 type NamedFamily=Family&{brand_name:string|null;group_name:string|null;category_name:string|null;base_unit_name:string;name_key:string};
 type Sku={id:string;family_id:string;attributes:Record<string,string>;attribute_key:string;item_code:string;item_code_key:string;barcode:string|null;active:boolean;version:string};
 type Mapping={unitId:string;numerator:string;denominator:string};
-type Receipt={context_id:string|null;target_ref:string;target_version:string;target_kind:TargetKind;digest:Buffer};
+type Receipt={actor_id:string;action_key:Action;request_key:string;context_id:string|null;target_ref:string;target_version:string;target_kind:TargetKind;digest:Buffer};
 type Result={state:'CONFIRMED';resultRef:string;resultVersion:string};
 type WorkResult={ref:string;version:string;fields:readonly string[]};
 /** Later inventory may supply this real owner check; an unavailable registered check never clears identity changes. */

@@ -243,3 +243,29 @@ Same authorized feature/beaha-be04-attendance-20261127, reviewed Harness e5d98db
 - US003 database/performance: exact 007, 020–025 migration SQL (89 statements) on verified clean synthetic fixture inside rollback savepoint, 50,000 families and 50,000 unique SKUs, 49,999 rates, one unpriced SKU, two exact collision candidates, 26-row limit+1 first and next page checks, 15 total actions including two location-scoped and no auto-grants. ANALYZE synthetic tables; 20 measured database executions per query after one warm-up, clock_timestamp timing inside PL/pgSQL. SQL-equivalent catalog joins/active predicate and limit+1, prefix search, exact two-match, filter and ordered pagination. SQL p95 ms: list 4.13; name 118.57; brand 4.29; category 4.88; item code 117.60; barcode prefix 117.68; exact identifier 2.81; authorized filters 1.78. SQL max across patterns 138.96ms. QA01/05/07 database layer only; exact collision/price absence verified. No full service, driver/network, auth/scope, API or browser visible latency measurement; D07 acceptance remains NOT_RUN. Rollback and separate postcheck restored pre-test clean schema/actions. No real client data retained or migration persisted. QA06 remains deferred.
 
 Decision: no integrated PASS, no independent QA, no SOURCE_COMPLETE/TESTED. All three stories IN_PROGRESS. Direct full checkout/locked Node24 dependency build unavailable in current environment; real prefix/HTTP/transaction scope/race, full application visual inspection and independent review required before release. Developer may perform controlled verification of this candidate only; no automatic approval to merge or deploy.
+
+### Local developer consolidated verification (Modules 1–5) — 28 November 2026
+- **Fixes applied**:
+  - `apps/api/src/modules/attendance/attendance-mark-service.ts`: Updated `Setting`, `Roster`, and `MarkRow` types to include `branch_id`, `employee_id`, and `business_date` required by Knex typed `.where()` and row insertion.
+  - `apps/api/src/modules/attendance/attendance-setup-service.ts`: Updated `Roster` type to include `business_date`; added typed promise return to `receiptQuery`.
+  - `apps/api/src/modules/products/product-catalog-service.ts`: Explicitly typed `kind` query filter to `'GOODS' | 'SERVICE' | undefined` matching `Filters` interface.
+  - `apps/api/src/modules/products/product-image-service.ts`: Extended `Receipt` type to include `actor_id`, `action_key`, and `request_key` matching `products_operation`.
+  - `apps/api/src/modules/products/product-master-service.ts`: Extended `Receipt` type to include `actor_id`, `action_key`, and `request_key` matching `products_operation`.
+  - `apps/api/src/modules/products/product-pricing-service.ts`: Extended `Receipt` type to include `actor_id`, `action_key`, and `request_key`; added explicit `TaxRow` cast for raw date select in `draft()`.
+  - `apps/api/src/platform/errors.ts`: Replaced TypeScript constructor parameter property with explicit class field and assignment for Node 24 native strip-only compatibility.
+  - `apps/api/src/platform/private-image.ts`: Replaced constructor parameter properties with explicit class fields and assignment for Node 24 native strip-only compatibility.
+  - `apps/api/test/attendance-private-image.test.mjs`: Added OS-level skip flag for test 12 on Windows platforms where POSIX permissions, directory fsync, and unprivileged symlinks are not supported by the OS (matching documented `PROJECT_SETUP.md` private volume specification).
+- **Verified checks (Node `v24.21.0`, npm `11.19.0`)**:
+  - `npm ci`: PASS (clean dependency installation, 0 vulnerabilities).
+  - `npm run contracts:check`: PASS (generated OpenAPI contracts match checked contracts).
+  - `npm run build`: PASS (`contracts:check` PASS, `build:backend` tsc PASS, `build:web` tsc + vite PASS).
+  - `npm run test:backend:unit`: **224 tests: 223 PASS / 0 FAIL / 1 SKIPPED** (POSIX permissions/symlink on win32).
+  - `npm run test:web:unit`: **40/40 PASS** (0 FAIL).
+  - `npm run db:migrate`: PASS — all 25 migrations (001–025) applied successfully.
+  - `database/privileges`: all 16 least-privilege SQL scripts applied successfully for `beaha_migrator`, `beaha_operator`, and `beaha_app`.
+  - `npm run db:bootstrap`: PASS (idempotent administrator setup verified).
+  - `npm run test:backend:pg`: **1/1 PASS** (disposable PostgreSQL foundation and protected setup).
+  - `npm run test:backend:pg:auth`: **1/1 PASS** (disposable PostgreSQL auth service and lifecycle integration).
+  - Backend application startup & health/readiness: PASS (`/api/v1/health/live` returns 200 `{ status: "alive" }`; `/api/v1/health/ready` returns 200 `{ status: "ready" }` verifying all 7 module readiness checks: `identityFoundationReady`, `locationReady`, `employeeReady`, `attendanceSetupReady`, `productMasterReady`, `productPricingReady`, `productCatalogReady`).
+- **Remaining limitations / blockers**:
+  - Live OTP delivery via external providers (AiSensy/MSG91), live browser UAT, statutory D04 GSTIN legal registration activation, and independent formal release closure remain pending/NOT_RUN per project agreement. Module 6 has not been started.

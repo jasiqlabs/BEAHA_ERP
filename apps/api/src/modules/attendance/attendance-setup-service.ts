@@ -11,7 +11,7 @@ export const ATT=Object.freeze({settingsView:'attendance.settings.view',settings
 type Action=typeof ATT.settingsManage|typeof ATT.rosterManage;
 type Request={token:unknown;csrf?:unknown};
 type Settings={branch_id:string;geofence_enabled:boolean;latitude:string|null;longitude:string|null;radius_m:string|null;work_start:string|null;version:string};
-type Roster={employee_id:string;branch_id:string;scheduled:boolean;start_time:string|null;version:string};
+type Roster={employee_id:string;branch_id:string;business_date:string;scheduled:boolean;start_time:string|null;version:string};
 type Receipt={actor_id:string;action_key:Action;request_key:string;branch_id:string;digest:Buffer;result_kind:'SETTINGS'|'ROSTER';result_ref:string;result_date:string|null;result_version:string};
 function parsed<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof AttendanceInputError)throw invalid(e.field,e.message);throw e;}}
 function elapsed(){return new ApiFault(409,{code:'ROSTER_ELAPSED',message:'This working day has already elapsed. Choose a current or future date.'});}
@@ -28,7 +28,7 @@ function settingsView(branch:{id:string;name:string},row:Settings|undefined,acto
 }
 function required(action:Action){return action===ATT.settingsManage?[ATT.settingsView,action]:[ATT.rosterView,action];}
 function receiptQuery(tx:Tx,a:AuthorizedIdentity,action:Action,key:string){
- return tx<Receipt>('attendance_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).select('actor_id','action_key','request_key','branch_id','digest','result_kind','result_ref','result_version',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first();
+ return tx<Receipt>('attendance_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).select('actor_id','action_key','request_key','branch_id','digest','result_kind','result_ref','result_version',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first() as Promise<Receipt|undefined>;
 }
 async function receiptAccess(tx:Tx,a:AuthorizedIdentity,action:Action,row:Receipt){
  try{
