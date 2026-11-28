@@ -11,3 +11,5 @@ export type {TransferSelection,TransferStockLine,TransferPrepared} from './inven
 export {transferDocumentUnits} from './inventory-transfer-stock.ts';
 
 export {transferStockOptions,transferUnitOptions} from './inventory-transfer-stock.ts';
+
+export {canonicalTransferReceipt,receiveTransferStock} from './inventory-transfer-receipt.ts';
