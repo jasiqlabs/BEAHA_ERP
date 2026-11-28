@@ -67,8 +67,8 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
-| US-002 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Source candidate authored, reviewed/fixed, feasible local/SQL verification and original source QA traced; full integration deferred. |
+| US-002 | IN_PROGRESS | Owner-authorized candidate continuation after US-001 source and applicable visual checks; evaluator next. |
 | US-003 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 
 ### Deferred integration disposition (not executed)
@@ -83,3 +83,19 @@ Dependencies: US-002.
 
 ### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
 Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Reconcile discount ordering/allocations/minimum without new engine. Original cases: US-002-QA06, US-002-QA08, US-002-QA09. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
+
+
+### 28 November 2026 — US-001 source candidate and feasible verification
+- Authorized Batch 1 branch, reviewed Harness e9790436c302eb4b18a610dd6647b9b995244ccb. Source/test checkpoint de6019f60c9156641de612c6ceb7cb3e2ff57a55. Backend, delegated same-agent security/architecture/data review, fixes and re-review before Web. No independent reviewer claim.
+- Backend migration 048 exact blob baaf04593b92d32e3ef29a563dca31e7e2b484cf, restricted privileges a976a1b7a3f676ee86746197dbe325957019ae09. Real isolated synthetic Neon PG18.7 rollback-only assertions verified normalized duplicate code, immutable revision, late eligibility insert rejection, invalid percentage/interval/empty finite set, revision continuity and restricted action grants. Before/after empty user and discount tables/actions confirmed; no persistent synthetic data. Not a full Knex boot or real HTTP execution.
+- Node 24.11.1 isolated exact blob discount-input.ts b77c283444da13c27e4dd2e44ed3d6ab4cc96c8d: 5/5 backend input tests. Web adapter 79baee210ef3baf92f05869f1a64c3c10aa11f10: 4/4 money/date/strict response tests; strict partial TypeScript 5.8.3 and esbuild component bundle exit 0. Actual DiscountManagement.tsx 0cbc32f65b4fdf754753fed9b2f2a51dd9564b73 and CSS 12c408562200a28ee8efcb8e704af7be4765d123, real shared shell and mutation helper, synthetic API fixtures. Chromium 4/4 scenario runs (1440 light, 768 dark, 390 light/dark), 32 screenshots per run set, no page errors or horizontal overflow. Inspected desktop directory and mobile review against approved atlas layouts. Final fractional datetime-local parsing fix and rerun all four passed. Not complete application runtime or all atlas states.
+- Individual original QA trace (source/targeted evidence only; no integrated PASS):
+  - QA01: rule/coupon form→strict API→explicit manage guards→versioned policy + audit/receipt; fixture rule creation and coupon success; SQL revision/finite set assertions.
+  - QA02: invalid percentage and empty eligibility rejected in UI; duplicate code displayed with retained input; backend input and SQL rejection evidence; real unauthorized HTTP pending.
+  - QA03: direct create route denied for view-only actor in actual component; owner view/manage guard and minimal public lookup projections reviewed; real negative scope HTTP pending.
+  - QA04: actual component stale reload and unknown check-before-same-key retry, exact body replay; backend receipt lookup, digest, revision and transactional audit source reviewed; concurrent runtime pending.
+  - QA05: normalized ABC duplicate rejected in rollback-only SQL and duplicate UI fixture; backend canonical input test.
+  - QA06: invalid percentage/date and positive exact amount tests, SQL check constraints; component invalid percentage rejection.
+  - QA07: migration, owner registration, public imports, readiness and graph rule reviewed; isolated SQL verified; exact whole-prefix boot/AST NOT_RUN because locked dependencies unavailable.
+  - QA08: finite product/role selection in browser and source, invalid both/empty sets rejected, stale edit reload; SQL revision increment/retention and immutable set guards; actual edit HTTP/role mutation tests pending.
+- Known unavailable gates deferred to batch developer handoff per owner: exact locked Node24 repository build/full unit suite, real PG17 application-role boot, HTTP + DB integrated QA, independent review. No formal acceptance. US-002 dependency candidate source may proceed; actual cashier UI and POS interaction are receiving BE-13, not fabricated here.
