@@ -17,8 +17,8 @@ export function inrMinor(v:string):string|null{
 export function inrText(v:string){const raw=BigInt(v),n=raw<0n?-raw:raw;return (raw<0n?'−':'')+'₹'+(n/100n).toLocaleString('en-IN')+'.'+(n%100n).toString().padStart(2,'0');}
 export function illustrativeBalance(current:string,amount:string){const n=BigInt(current)+BigInt(amount);return n<=MAX?n.toString():null;}
 export function historyPage(v:unknown):WalletHistoryPage{
- const x=record(v),netMinor=string(x.netMinor);if(!/^(0|-?[1-9][0-9]{0,39})$/.test(netMinor)||Object.hasOwn(x,'balanceMinor')||Object.hasOwn(x,'currentBalance'))return bad();
- const p=page(v,raw=>{const e=record(raw),direction=e.direction,sourceLabel=string(e.sourceLabel),at=string(e.at),d=new Date(at);
+ const x=record(v);exactFields(x,['netMinor','items','nextCursor']);const netMinor=string(x.netMinor);if(!/^(0|-?[1-9][0-9]{0,39})$/.test(netMinor)||Object.hasOwn(x,'balanceMinor')||Object.hasOwn(x,'currentBalance'))return bad();
+ const p=page(v,raw=>{const e=record(raw);exactFields(e,['entryRef','direction','amountMinor','locationName','sourceLabel','referenceDisplay','at']);const direction=e.direction,sourceLabel=string(e.sourceLabel),at=string(e.at),d=new Date(at);
   if(direction!=='CREDIT'&&direction!=='DEBIT'||!Number.isFinite(+d)||d.toISOString()!==at||!['Manual credit','Sale debit','Return credit'].includes(sourceLabel)||((sourceLabel==='Sale debit')!==(direction==='DEBIT'))||Object.hasOwn(e,'balanceAfterMinor')||Object.hasOwn(e,'balance_after_minor'))return bad();
   const referenceDisplay=e.referenceDisplay===null?null:string(e.referenceDisplay);if(referenceDisplay!==null&&(referenceDisplay.length>120||/^[0-9a-f-]{36}$/i.test(referenceDisplay)))return bad();
   return {entryRef:ref(e.entryRef),direction,amountMinor:minor(e.amountMinor,true),locationName:string(e.locationName),sourceLabel,referenceDisplay,at} satisfies WalletHistoryEntry;
