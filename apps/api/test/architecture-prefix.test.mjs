@@ -10,7 +10,7 @@ import ts from 'typescript';
 // Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
 // Attendance is the explicitly authorized merged-predecessor candidate, not an accepted runtime owner.
 // BE-05 is an authorized source candidate; no permission/route registration yet.
-const delivered = new Set(['identity','locations','employees','attendance','products','customers','inventory','purchases','stock-transfers','discounts','wallet']);
+const delivered = new Set(['identity','locations','employees','attendance','products','customers','inventory','purchases','stock-transfers','discounts','wallet','delivery']);
 const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts','modules/products/public.ts','modules/inventory/public.ts','modules/discounts/public.ts','modules/customers/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
@@ -48,7 +48,7 @@ function verify(files) {
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination)) || (owner === 'customers' && ['identity','locations'].includes(destination)) || (owner === 'inventory' && ['identity','locations','products'].includes(destination)) || (owner === 'purchases' && ['identity','locations','products','inventory'].includes(destination)) || (owner === 'stock-transfers' && ['identity','locations','products','inventory'].includes(destination)) || (owner === 'discounts' && ['identity','locations','products'].includes(destination)) || (owner === 'wallet' && ['identity','locations','customers'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination)) || (owner === 'customers' && ['identity','locations'].includes(destination)) || (owner === 'inventory' && ['identity','locations','products'].includes(destination)) || (owner === 'purchases' && ['identity','locations','products','inventory'].includes(destination)) || (owner === 'stock-transfers' && ['identity','locations','products','inventory'].includes(destination)) || (owner === 'discounts' && ['identity','locations','products'].includes(destination)) || (owner === 'wallet' && ['identity','locations','customers'].includes(destination)) || (owner === 'delivery' && ['identity','locations','customers'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -145,4 +145,9 @@ test('purchase completion consumes inventory public only, never private stock or
  assert.deepEqual(verify([['modules/purchases/complete.ts',"import '../inventory/public.ts';"],['modules/inventory/public.ts','export const stock=1;']]),[]);
  const findings=verify([['modules/purchases/complete.ts',"import '../inventory/private.ts'; import '../sales/public.ts';"],['modules/inventory/private.ts','export const stock=1;'],['modules/sales/public.ts','export const sale=1;']]);
  assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
+});
+
+test('delivery consumes only identity, location and customer public owners; no future sale dependency',()=>{
+ assert.deepEqual(verify([['modules/delivery/service.ts',"import '../identity/public.ts'; import '../locations/public.ts'; import '../customers/public.ts';"],['modules/identity/public.ts',"export const x=1;"],['modules/locations/public.ts',"export const y=1;"],['modules/customers/public.ts',"export const z=1;"]]),[]);
+ assert.ok(verify([['modules/delivery/service.ts',"import '../customers/private.ts'; import '../sales/public.ts';"],['modules/customers/private.ts',"export const x=1;"]]).some(x=>x.includes('forbidden owner')));
 });
