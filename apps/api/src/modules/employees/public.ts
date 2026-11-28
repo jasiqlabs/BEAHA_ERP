@@ -65,7 +65,8 @@ export async function attendanceOwnEmployee(tx:Tx,actor:AuthorizedIdentity,lock=
  const q=tx('employees_profile').where({id:hint.id,user_id:actor.user.id,branch_id:branch.id,active:true}).select('id');
  const profile=await (lock?q.forShare():q).first();
  if(!profile)throw denied();
- return {id:profile.id as string,branchId:branch.id,branchName:branch.name,employeeName:actor.user.display_name};
+ const work=await tx('employees_salary_revision').where({employee_id:profile.id}).orderBy('profile_version','desc').first('working_start');
+ return {id:profile.id as string,branchId:branch.id,branchName:branch.name,employeeName:actor.user.display_name,workStart:work?String(work.working_start):null};
 }
 
 import {attendanceReportAccounts} from '../identity/public.ts';

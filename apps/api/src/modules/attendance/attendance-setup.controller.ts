@@ -19,5 +19,5 @@ export class AttendanceSetupController{
  @Put('roster') @HttpCode(200) @Header('Cache-Control','no-store')
  saveRoster(@Req() req:Request,@Query() query:unknown,@Body() body:unknown){return this.service.saveRoster(this.write(req),query,body);}
  @Get('operations/:key') @Header('Cache-Control','no-store')
- operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){if(q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).length===1&&'action' in q&&q.action==='attendance.own.mark')return this.marks.operation(this.read(req),key);return this.service.operation(this.read(req),key,q);}
+ operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){if(q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).length===1&&'action' in q&&(q.action==='attendance.own.mark'||q.action==='attendance.own.clock_out'))return this.marks.operation(this.read(req),key,q.action==='attendance.own.clock_out'?'CLOCK_OUT':'CLOCK_IN');return this.service.operation(this.read(req),key,q);}
 }

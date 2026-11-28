@@ -48,3 +48,14 @@ export function localBusinessDate(instant:Date):string{
  const get=(key:string)=>parts.find(p=>p.type===key)?.value??'';
  return attendanceDate(get('year')+'-'+get('month')+'-'+get('day'));
 }
+
+/** Pure same-day event policy; owner/branch/day are server resolved. */
+export type AttendanceIntent='CLOCK_IN'|'CLOCK_OUT';
+export function attendanceEventState(intent:AttendanceIntent,mark:{id:string;branch_id:string;actor_id:string}|undefined,actor:{branchId:string;actorId:string},clockedOut:boolean){
+ if(intent==='CLOCK_IN')return mark?'ALREADY_MARKED' as const:'READY' as const;
+ if(!mark)return 'CLOCK_IN_REQUIRED' as const;
+ if(mark.branch_id!==actor.branchId||mark.actor_id!==actor.actorId)return 'CLOCK_OUT_SCOPE_CHANGED' as const;
+ return clockedOut?'ALREADY_CLOCKED_OUT' as const:'READY' as const;
+}
+export function eventStageMatches(stage:{intent:AttendanceIntent;clock_out_mark_id:string|null},intent:AttendanceIntent,markId:string|null){return stage.intent===intent&&stage.clock_out_mark_id===markId;}
+export function resolvedWorkStart(roster:{start_time:string|null}|undefined,employeeStart:string|null,branchStart:string|null){return roster?roster.start_time:employeeStart??branchStart;}

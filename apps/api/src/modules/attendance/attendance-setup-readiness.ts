@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
-const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark'];
-const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs'];
+const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark','attendance_clock_out'];
+const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs','040_attendance_clock_out.mjs'];
 const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage','attendance.own.mark','attendance.own.history','attendance.records.view','attendance.records.selfie_view'];
 export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT count(*)::int AS present,
@@ -20,6 +20,13 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  AND has_column_privilege('public.attendance_file','deleted_at','UPDATE')
  AND has_column_privilege('public.attendance_mark','id','INSERT')
  AND has_column_privilege('public.attendance_file','id','INSERT')
+ AND has_column_privilege('public.attendance_file','intent','INSERT')
+ AND has_column_privilege('public.attendance_file','clock_out_mark_id','INSERT')
+ AND NOT has_column_privilege('public.attendance_file','intent','UPDATE')
+ AND NOT has_column_privilege('public.attendance_file','clock_out_mark_id','UPDATE')
+ AND NOT has_any_column_privilege('public.attendance_clock_out','UPDATE')
+ AND NOT has_table_privilege('public.attendance_clock_out','DELETE,TRUNCATE')
+ AND has_column_privilege('public.attendance_clock_out','mark_id','INSERT')
  AND NOT has_column_privilege('public.attendance_settings','branch_id','UPDATE')
  AND NOT has_column_privilege('public.attendance_roster','employee_id','UPDATE')
  AND NOT has_column_privilege('public.attendance_roster','branch_id','UPDATE')
