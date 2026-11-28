@@ -32,3 +32,14 @@ const entry={entryRef:ref,direction:'CREDIT',amountMinor:'9007199254740993',loca
 const history={netMinor:'9007199254740993',items:[entry],nextCursor:null};
 test('history exact amounts and projection; rejects running balance, duplicates and mismatched source',()=>{assert.deepEqual(historyPage(history),history);assert.equal(inrText('-105'),'−₹1.05');for(const x of [{...history,balanceMinor:'0'},{...history,items:[{...entry,balanceAfterMinor:'1'}]},{...history,items:[entry,entry]},{...history,items:[{...entry,sourceLabel:'Sale debit'}]},{...history,items:[{...entry,amountMinor:9007199254740993}]}])assert.throws(()=>historyPage(x));});
 test('history filter transport is scoped, bounded and read only',async()=>{const old=globalThis.fetch;try{globalThis.fetch=async(url,init)=>{assert.equal(url,'/api/v1/wallet/customers/'+ref+'/entries?locationIds='+branch+'&from=2026-11-01&to=2026-11-28&limit=25');assert.equal(init.method,undefined);return Response.json(history);};assert.equal((await walletApi.history(ref,{locationIds:branch,from:'2026-11-01',to:'2026-11-28'},null)).netMinor,history.netMinor);}finally{globalThis.fetch=old;}});
+
+test('history branch selector rejects unrelated projections, duplicate ids and malformed cursor',async()=>{
+ const old=globalThis.fetch;
+ try{
+  const opt={id:branch,name:'Branch A'},p={items:[opt],nextCursor:null};
+  globalThis.fetch=async()=>Response.json(p);assert.deepEqual(await walletApi.historyBranches('',null),p);
+  for(const bad of [{...p,globalBalance:'1'},{...p,items:[{...opt,locationType:'WAREHOUSE'}]},{...p,items:[opt,opt]},{...p,nextCursor:'not a cursor'}]){
+   globalThis.fetch=async()=>Response.json(bad);await assert.rejects(walletApi.historyBranches('',null));
+  }
+ }finally{globalThis.fetch=old;}
+});
