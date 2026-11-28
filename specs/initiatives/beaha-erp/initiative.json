@@ -1265,7 +1265,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-05",
     "story": "US-003",
-    "status": "IN_PROGRESS_NONPRODUCTION_BACKEND_CANDIDATE"
+    "status": "IN_PROGRESS_NONPRODUCTION_CATALOG_CANDIDATE_VERIFICATION_PENDING"
   },
   "be01_planning": {
     "module": "BE-01",
