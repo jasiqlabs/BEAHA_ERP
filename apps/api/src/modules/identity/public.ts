@@ -83,3 +83,11 @@ export function payrollEmployeeAccounts(tx:Tx,a:AuthorizedIdentity,allowedUsers:
  requireActions(a,'attendance.payroll.view');
  return tx('identity_users as u').whereIn('u.id',allowedUsers).select('u.id as user_id','u.display_name as name',tx.raw('lower(u.display_name) AS name_key'));
 }
+
+/** Discount configuration: minimal role labels only, no grant or user information. */
+export function discountRoleOptions(tx:Tx,a:AuthorizedIdentity,manage=false){
+ requireActions(a,'discounts.rules.view',...(manage?['discounts.rules.manage']:[]));
+ const q=tx('identity_roles as r').select('r.id','r.name','r.active');
+ if(manage)q.where('r.active',true);
+ return q;
+}
