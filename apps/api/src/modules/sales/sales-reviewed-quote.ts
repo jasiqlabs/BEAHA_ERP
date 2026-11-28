@@ -24,7 +24,7 @@ export function prepareReviewedSale(actor:{actorId:string;roleId:string;canRecor
   const c=f.commercial[i]!,m=f.money[i]!;
   if(c.lineKey!==x.lineKey||m.lineKey!==x.lineKey||saleQuantity(c.qty)!==x.qty||c.serials.length!==x.serialUnitRefs.length||c.grossMinor!==m.grossMinor||c.itemDiscountMinor!==m.itemDiscountMinor||c.billDiscountMinor!==m.billDiscountMinor)return bad();
   const tax=BigInt(m.cgstMinor)+BigInt(m.sgstMinor)+BigInt(m.igstMinor);
-  return {lineKey:x.lineKey,productLabel:c.productLabel,qty:x.qty,baseQty:c.baseQty,unitLabel:c.unitLabel,unitPriceMinor:c.unitPriceMinor,grossMinor:m.grossMinor,itemDiscountMinor:m.itemDiscountMinor,billDiscountMinor:m.billDiscountMinor,basis:m.basis,taxableMinor:m.taxableMinor,cgstMinor:m.cgstMinor,sgstMinor:m.sgstMinor,igstMinor:m.igstMinor,taxMinor:String(tax),lineTotalMinor:m.linePayableMinor,serials:c.serials.map(v=>({serialDisplay:v.serialDisplay,imeis:[...v.imeis]}))};
+  return {lineKey:x.lineKey,productLabel:c.productLabel,qty:x.qty,baseQty:c.baseQty,unitLabel:c.unitLabel,unitPriceMinor:c.unitPriceMinor,grossMinor:m.grossMinor,itemDiscountMinor:m.itemDiscountMinor,billDiscountMinor:m.billDiscountMinor,basis:m.basis,postTaxDiscountMinor:m.postTaxDiscountMinor,taxableMinor:m.taxableMinor,cgstMinor:m.cgstMinor,sgstMinor:m.sgstMinor,igstMinor:m.igstMinor,taxMinor:String(tax),lineTotalMinor:m.linePayableMinor,serials:c.serials.map(v=>({serialDisplay:v.serialDisplay,imeis:[...v.imeis]}))};
  });
  // Quote review permits no proposed allocation. Completion must separately
  // apply the verified unpaid policy and current complete/payment permissions.
