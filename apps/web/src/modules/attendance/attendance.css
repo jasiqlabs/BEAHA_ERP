@@ -18,3 +18,6 @@
 /* Long selfie/confirmation and branch-filter flows must remain reachable on narrow screens. */
 @media(max-width:767px){.workspace-main:has(.attendance-content .attendance-selfie,.attendance-content .admin-unknown,.attendance-filter-nav) .admin-footer{position:static}.attendance-tabs>button{min-width:0;overflow-wrap:anywhere}}
 
+
+/* Payroll reuses attendance form/list surfaces. */
+.payroll-content .workspace-card{min-width:0;overflow-wrap:anywhere}.payroll-calendar{min-width:0}.payroll-calendar h2{font-size:15px;margin:0 0 8px}.payroll-calendar .admin-check{margin-bottom:6px}.payroll-wide{grid-column:1/-1}.payroll-content>.admin-footer{margin-top:16px;padding-inline:0}.payroll-content .admin-list{margin-top:12px}.payroll-content .attendance-form select{width:100%}.payroll-content .admin-check{min-height:32px}.payroll-content fieldset{border:0;padding:0;margin:0}
