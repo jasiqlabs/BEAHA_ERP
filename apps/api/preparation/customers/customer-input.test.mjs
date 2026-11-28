@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CustomerInputError, normalizeCustomerMobile, parseCustomerCreate, parseCustomerLookup } from './customer-input.ts';
+import { CustomerInputError, normalizeCustomerMobile, parseCustomerCreate, parseCustomerLookup, parseCustomerDirectory } from './customer-input.ts';
 const branch = '10000000-0000-4000-8000-000000000001';
 const key = '10000000-0000-4000-8000-000000000002';
 const input = { name: ' Synthetic Customer ', mobile: '60000 00001', locationId: branch, requestKey: key };
@@ -46,4 +46,22 @@ test('lookup requires exact normalized mobile and a single branch selector', () 
 });
 test('lookup rejects directory, enumeration and unrelated request fields', () => {
   for (const query of [{mobile:'6000000001'},{mobile:'6000000001',locationId:branch,search:'Customer'},{mobile:'6000000001',locationId:branch,limit:50},{mobile:'6000000001',locationId:branch,includeHistory:true},{mobile:'6000000001',locationId:branch,role:'admin'}]) assert.throws(() => parseCustomerLookup(query),invalid('request'));
+});
+test('directory input uses bounded pages and optional search only', () => {
+  assert.deepEqual(parseCustomerDirectory({locationId:branch}), {locationId:branch,match:{kind:'all'},limit:25,cursor:undefined});
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'  Test Customer ',limit:'50',cursor:'abc_123'}),{locationId:branch,match:{kind:'namePrefix',value:'Test Customer'},limit:50,cursor:'abc_123'});
+});
+test('directory uses exact normalized mobile, never partial mobile matching', () => {
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'+91 60000-00001'}).match,{kind:'exactMobile',value:'+916000000001'});
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'60000'}).match,{kind:'namePrefix',value:'60000'});
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'A%_!'}).match,{kind:'namePrefix',value:'A%_!'});
+});
+test('directory rejects oversized or malformed input without coercion', () => {
+  for (const search of [null,[],5,'x'.repeat(121),'A\nB','\ud800']) assert.throws(()=>parseCustomerDirectory({locationId:branch,search}),invalid('search'));
+  for (const limit of [null,0,25,'0','51','01','2.5','100','1e1','-1']) assert.throws(()=>parseCustomerDirectory({locationId:branch,limit}),invalid('limit'));
+  for (const cursor of [null,[],5,'','bad=','x'.repeat(4097)]) assert.throws(()=>parseCustomerDirectory({locationId:branch,cursor}),invalid('cursor'));
+});
+test('directory rejects unsupported filters and scope arrays', () => {
+  for (const extra of [{includeHistory:true},{mobile:'6000000001'},{offset:'1'},{active:true},{warehouseId:branch}]) assert.throws(()=>parseCustomerDirectory({locationId:branch,...extra}),invalid('request'));
+  assert.throws(()=>parseCustomerDirectory({locationId:[branch]}),invalid('locationId'));
 });
