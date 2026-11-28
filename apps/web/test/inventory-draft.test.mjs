@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {converted,prepareDraft} from '../src/modules/inventory/inward-draft.ts';
+const unit={unitId:'unit',name:'Piece',numerator:'1',denominator:'1'};
+const carton={unitId:'carton',name:'Carton',numerator:'12',denominator:'1'};
+const goods={skuId:'goods',productName:'Aggregate goods',serialized:false,units:[unit,carton]};
+const serial={skuId:'serial',productName:'Serial goods',serialized:true,units:[unit]};
+const line=(product=goods,qty='1',physical=[],unitId='unit')=>({key:1,product,unitId,qty,physical});
+const physical=(serial='ABC',imeis='012345678901234 012345678901235')=>({serial,imeis});
+test('exact conversion and invalid quantities',()=>{assert.deepEqual(converted('2',carton),{value:'24',count:24n});assert.deepEqual(converted('0.125',unit),{value:'0.125',count:null});for(const q of ['0','-1','0.0000001','1000000000000','1e2'])assert.equal(converted(q,unit),null);assert.equal(converted('999999999999',carton),null);assert.equal(converted('1',{...unit,denominator:'3'}),null);});
+test('one physical unit with two IMEIs and aggregate line remain distinct',()=>{const x=prepareDraft([line(goods,'3'),line(serial,'1',[physical()])],' Receiving ');assert.equal(x.reason,'Receiving');assert.equal(x.lines.length,2);assert.equal(x.lines[0].newUnits,undefined);assert.deepEqual(x.lines[1].newUnits,[{serial:'ABC',imeis:['012345678901234','012345678901235']}]);});
+test('duplicates and invalid serialized counts do not produce payload',()=>{assert.throws(()=>prepareDraft([line(serial,'2',[physical(),physical(' abc ','012345678901236')])],'Receipt'),/serial number is already/);assert.throws(()=>prepareDraft([line(serial,'2',[physical(),physical('XYZ','012345678901234')])],'Receipt'),/IMEI is already/);assert.throws(()=>prepareDraft([line(serial,'2',[physical()])],'Receipt'),/one serial/);assert.throws(()=>prepareDraft([line(serial,'1',[physical('ABC','123')])],'Receipt'),/15-digit/);});
+test('unexpired optional photo only',()=>{const u={...physical(),photoStageId:'stage',expiresAt:new Date(Date.now()+60000).toISOString()};assert.equal(prepareDraft([line(serial,'1',[u])],'Receipt').lines[0].newUnits[0].photoStageId,'stage');assert.throws(()=>prepareDraft([line(serial,'1',[{...u,expiresAt:'2000-01-01T00:00:00Z'}])],'Receipt'),/expired/);});
+test('line and physical count boundaries',()=>{const lines=Array.from({length:100},()=>line());assert.equal(prepareDraft(lines,'Receipt').lines.length,100);assert.throws(()=>prepareDraft([...lines,line()],'Receipt'),/100 stock lines/);const units=Array.from({length:500},(_,i)=>physical('SERIAL-'+i,''));assert.equal(prepareDraft([line(serial,'500',units)],'Receipt').lines[0].newUnits.length,500);assert.throws(()=>prepareDraft([line(serial,'501',[...units,physical('LAST','')])],'Receipt'),/500 physical units/);});
