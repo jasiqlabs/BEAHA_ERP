@@ -50,7 +50,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Pure create, exact lookup and bounded directory input preparation; 14/14 isolated Node22 tests and strict typecheck PASS. Integration gate BLOCKED; predecessor main merge not yet observed. All original integrated QA NOT_RUN; no API, DB or UI registration. |
+| US-001 | IN_PROGRESS | Owner clarified frozen baseline; merged BE01/02 direct-dependency candidate path adopted. Pure inputs 14/14 isolated tests PASS; authoritative owner schema/service next. No API/UI exposure or integrated QA PASS yet. |
 | US-002 | BLOCKED | Planning approved; actual delivered BE-01/BE-02 prerequisites and preceding local stories required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Planning approved; actual delivered BE-01/BE-02 prerequisites and preceding local stories required; all QA NOT_RUN. |
 
@@ -88,3 +88,6 @@ Owner directs complete sequential backend/frontend, original QA outcome traces a
 | US-001-QA07 | Preparation source has no imports of earlier/private/future product owners; Node-only unit tests import the preparation file. | Actual prefix boot, architecture guard and migrations; UI N/A by original case. |
 
 Actual execution: local git hash-object confirmed source 002f3826e23bc7a2b265bca07edb75ba71ec853c and test 0aa13add1447a3fc0f2fe4d29820beb51557cda8 equal authenticated branch blobs. Node22.16.0 `node --experimental-strip-types --test customer-input.test.mjs`: 14 tests, 14 pass, 0 fail; TS5.8.3 `tsc --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --noEmit customer-input.ts` exit 0. No code changes needed in this isolated rerun; no locked product build, integration or browser UI. Same-agent review, not independent. US001 remains IN_PROGRESS, all original integrated QA NOT_RUN; US002/003 remain BLOCKED. No code or main/predecessor writes, no CI/automation jobs, no new story. Resume after actual predecessor gate and alignment; do not substitute mock screens or claim tests of absent source.
+
+### Owner clarification — 28 November 2026
+Frozen base remains ada39ab8f78955407cf3ccf448f133d7855aabe8; authenticated main b87da68c9d73ad2cb8552de4fec011d7e0e121d1 is ancestor (behind=0). BE01/02 direct prerequisites merged with recorded Node24.19 clean build, 111 backend/22 Web unit tests; actual inherited resolveScope, current identity guards and public projections reviewed against main. BE04/05 not BE06 direct dependencies. Owner explicitly authorizes frozen-base development; adopt pinned merged-direct-predecessor candidate path, not predecessor acceptance. Strict dual story gate and source review before route exposure remain. See AGENTS and initiative. All integrated cases remain NOT_RUN. No main/old branch change or release.
