@@ -61,16 +61,19 @@ export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:read
  if(lockedFamilies.length!==families.length||lockedSkus.length!==ids.length)throw invalid('product','Select an available product.');
  const fm=new Map(lockedFamilies.map(f=>[f.id,f])),sm=new Map(lockedSkus.map(s=>[s.id,s]));
  const pairs=lines.map(l=>[sm.get(id(l.skuId,'skuId'))!.family_id,id(l.unitId,'unitId')]);
- const ratios=await tx('products_family_unit as m').join('products_unit as u','u.id','m.unit_id').whereIn(['m.family_id','m.unit_id'],pairs).where('u.active',true).select('m.family_id','m.unit_id','m.numerator','m.denominator','u.name as unit_label') as {family_id:string;unit_id:string;numerator:string;denominator:string;unit_label:string}[];
+ const unitIds=[...new Set(pairs.map(p=>p[1]))].sort();
+ const units=await tx('products_unit').whereIn('id',unitIds).orderBy('id').forShare().select('id','name','active') as {id:string;name:string;active:boolean}[];
+ const um=new Map(units.filter(u=>u.active).map(u=>[u.id,u.name]));
+ const ratios=await tx('products_family_unit as m').whereIn(['m.family_id','m.unit_id'],pairs).select('m.family_id','m.unit_id','m.numerator','m.denominator') as {family_id:string;unit_id:string;numerator:string;denominator:string}[];
  const rm=new Map(ratios.map(r=>[r.family_id+'|'+r.unit_id,r]));
  return lines.map((line,index)=>{
-  const sku=sm.get(line.skuId),family=sku&&fm.get(sku.family_id),ratio=rm.get(pairs[index].join('|'));
+  const sku=sm.get(id(line.skuId,'skuId')),family=sku&&fm.get(sku.family_id),ratio=rm.get(pairs[index].join('|')),unitLabel=um.get(pairs[index][1]);
   if(!sku||!family||!sku.active||!family.active)throw invalid('product','Choose an active product.');
   if(family.kind!=='GOODS')throw invalid('product','Services do not require physical stock.');
-  if(!ratio)throw invalid('unitId','Choose an available unit for this product.');
+  if(!ratio||!unitLabel)throw invalid('unitId','Choose an available unit for this product.');
   const numerator=String(ratio.numerator),denominator=String(ratio.denominator);
   try{return {skuId:sku.id,familyId:family.id,kind:family.kind,active:true,serialized:family.serialized,
-   skuName:family.name+' · '+sku.item_code,unitLabel:ratio.unit_label,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
+   skuName:family.name+' · '+sku.item_code,unitLabel,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
    numerator,denominator,skuVersion:String(sku.version),familyVersion:String(family.version)};}
   catch(e){if(e instanceof ProductInputError)throw invalid(e.field,e.message);throw e;}
  });
