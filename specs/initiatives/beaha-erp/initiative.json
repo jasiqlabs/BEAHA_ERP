@@ -1432,10 +1432,10 @@
     "module": "BE-07",
     "story": "US-001",
     "status": "IN_PROGRESS_PARTIAL_BACKEND_CANDIDATE",
-    "source_checkpoint": "f5d371406d7919a2f1eac133c00e57f1fe6599c3",
-    "tracker_checkpoint": "7aec50336ae0c426ae6f1559cdb80c70b6134c27",
-    "targeted_evidence": "3/3 isolated staged-photo preflight tests PASS; earlier 16/16 and Neon checks historical; changed service tests and actual storage/DB integration NOT_RUN.",
-    "next": "Complete private stage upload/cleanup and reader wiring, scoped reads/history, product identity checker and protected routes; backend review and verification before approved responsive UI and original QA traces. BE08 dependency gate unchanged."
+    "source_checkpoint": "28f826d3bb5b3f88d9aa1040f0404fc42859dd7d",
+    "tracker_checkpoint": "3cc14aa9c44f47a8a66e5fc53429f241ad9b726d",
+    "targeted_evidence": "8/8 actual isolated private photo/preflight tests PASS; strict TS check of three exact files PASS. Prior 16/16 and Neon checks historical. Read/changed inward suite, route/DB integration, independent review, responsive UI and complete QA NOT_RUN.",
+    "next": "Verify scoped reads and changed inward service; wire protected routes, reader/cleanup, product identity checker, action registry and readiness/contracts; backend review/fix/re-review before responsive UI and all original QA traces. US002/003 and BE08 gates unchanged."
   },
   "be01_planning": {
     "module": "BE-01",
