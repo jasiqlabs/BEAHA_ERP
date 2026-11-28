@@ -912,6 +912,23 @@
         ],
         "remaining": "Locked Node24 npm ci/build/contracts/complete tests and architecture, actual authorized Neon application HTTP/role/scope/replay/rollback/concurrency, D07 end-to-end/load, independent QA and D09 retention. No merge or release approval."
       }
+    },
+    "be06_be08_consolidated_batch": {
+      "authorizedBranch": "feature/beaha-be06-customers-20261128",
+      "startingHead": "01511fdf8103925302a69ff85aef01771e8e1716",
+      "main": "4170c4401273951ac8c88b50372493f4d867192e",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "modules": [
+        "BE-06",
+        "BE-07",
+        "BE-08"
+      ],
+      "stories": 9,
+      "qa": 84,
+      "authority": "Owner 28 November 2026: same branch, consolidated developer handoff after three modules; no intermediate merge",
+      "be07": "MERGED_DIRECT_PREDECESSOR_CANDIDATE_AUTHORING",
+      "be08": "AUTHORIZED_BATCH_SCOPE_DEPENDENCY_GATE_PENDING",
+      "remaining": "Preserve strict dual story, actual feasible checks, full locked and independent acceptance; no merge/deploy."
     }
   },
   "approval_policy": {
@@ -1404,9 +1421,9 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-06",
-    "story": "US-003",
-    "status": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION"
+    "module": "BE-07",
+    "story": "US-001",
+    "status": "IN_PROGRESS_MERGED_DIRECT_PREDECESSOR_CANDIDATE"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2758,7 +2775,7 @@
         "stories": 3,
         "qa": 34,
         "risk": "CRITICAL",
-        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "status": "DEVELOPMENT_IN_PROGRESS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/inventory/uiux-assets/responsive-draft.svg",
           "sha256": "6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb",
