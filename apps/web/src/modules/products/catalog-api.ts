@@ -4,14 +4,16 @@ import {ref} from './product-api.ts';
 export const C={view:'products.catalog.view',lookup:'products.catalog.lookup',price:'products.pricing.view',master:'products.master.view'} as const;
 export type CatalogScope={locationId:string;policyVersion:string;actions:readonly string[]};
 export type CatalogQuery={search?:string;kind?:'GOODS'|'SERVICE';brandId?:string;categoryId?:string;groupId?:string;active?:boolean;cursor?:string|null;limit?:number};
-const fields=['skuId','familyId','name','variantLabel','itemCode','barcode','kind','unitLabel','serialized','brandName','groupName','categoryName','active','priceConfigured','sellingPriceMinor','availability','allowedActions'];
+const fields=['skuId','familyId','name','variantLabel','itemCode','barcode','kind','unitLabel','serialized','brandName','groupName','categoryName','active','priceConfigured','sellingPriceMinor','availability','availableQty','allowedActions'];
 const nullable=(v:unknown)=>v===null?null:string(v);
 function exact(x:Record<string,unknown>,keys:readonly string[]){if(Object.keys(x).some(k=>!keys.includes(k)))bad();}
 function amount(v:unknown){if(v===null)return null;const s=string(v);if(!/^[1-9][0-9]{0,18}$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
 function row(v:unknown,s:CatalogScope,match=false):ProductCatalogView{
  const x=record(v);exact(x,match?[...fields,'matchReason']:fields);
  const active=boolean(x.active),priceConfigured=boolean(x.priceConfigured),serialized=boolean(x.serialized);
- if(x.kind!=='GOODS'&&x.kind!=='SERVICE'||x.kind==='SERVICE'&&serialized||x.availability!=='UNAVAILABLE_UNTIL_OWNER')return bad();
+ if(x.kind!=='GOODS'&&x.kind!=='SERVICE'||x.kind==='SERVICE'&&serialized||x.availability!=='UNAVAILABLE_UNTIL_OWNER'&&x.availability!=='CURRENT')return bad();
+ const current=x.availability==='CURRENT';if(current!==Object.hasOwn(x,'availableQty')||current&&(!s.actions.includes('inventory.stock.view')||!active||x.kind!=='GOODS'))return bad();
+ const availableQty=current?string(x.availableQty):undefined;if(availableQty!==undefined&&!/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/.test(availableQty))return bad();
  const allowedActions=array(x.allowedActions,v=>{if(v!==C.view&&v!==C.lookup)return bad();if(!s.actions.includes(v)||v===C.lookup&&!active)return bad();return v;});
  const expected=[C.view,C.lookup].filter(a=>s.actions.includes(a)&&(a!==C.lookup||active));
  if(allowedActions.length!==expected.length||expected.some(a=>!allowedActions.includes(a)))return bad();
@@ -19,7 +21,7 @@ function row(v:unknown,s:CatalogScope,match=false):ProductCatalogView{
  const visible=s.actions.includes(C.price);if(visible!==Object.hasOwn(x,'sellingPriceMinor'))return bad();
  const sellingPriceMinor=visible?amount(x.sellingPriceMinor):undefined;
  if(visible&&priceConfigured!==(sellingPriceMinor!==null))return bad();
- return {skuId:ref(x.skuId),familyId:ref(x.familyId),name:string(x.name),variantLabel:string(x.variantLabel),itemCode:string(x.itemCode),barcode:nullable(x.barcode),kind:x.kind,unitLabel:string(x.unitLabel),serialized,brandName:nullable(x.brandName),groupName:nullable(x.groupName),categoryName:nullable(x.categoryName),active,priceConfigured,...(visible?{sellingPriceMinor}:{}),availability:x.availability,allowedActions};
+ return {skuId:ref(x.skuId),familyId:ref(x.familyId),name:string(x.name),variantLabel:string(x.variantLabel),itemCode:string(x.itemCode),barcode:nullable(x.barcode),kind:x.kind,unitLabel:string(x.unitLabel),serialized,brandName:nullable(x.brandName),groupName:nullable(x.groupName),categoryName:nullable(x.categoryName),active,priceConfigured,...(visible?{sellingPriceMinor}:{}),availability:x.availability,...(availableQty!==undefined?{availableQty}:{}),allowedActions};
 }
 function context(x:Record<string,unknown>,s:CatalogScope){
  const locationId=ref(x.locationId),policyVersion=string(x.policyVersion),locationName=string(x.locationName);
