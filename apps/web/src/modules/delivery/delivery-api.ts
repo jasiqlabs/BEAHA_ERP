@@ -1,7 +1,7 @@
-import type {DeliveryBookingCreate,DeliveryBookingEdit,DeliveryBookingSummary,DeliveryBookingDetail,DeliveryTypeOption,DeliveryTypeCreate,DeliveryTypeEdit,DeliveryBranchOption,DeliveryHistoryEntry,DeliveryPhotoStage,DeliveryStateInput,OperationResult} from '@beaha/contracts';
+import type {DeliveryBookingCreate,DeliveryBookingEdit,DeliveryBookingSummary,DeliveryBookingDetail,DeliveryTypeOption,DeliveryTypeCreate,DeliveryTypeEdit,DeliveryBranchOption,DeliveryHistoryEntry,DeliveryPhotoStage,DeliveryStateInput,DeliveryDashboard,OperationResult} from '@beaha/contracts';
 import {read,write,params,segment,record,string,boolean,array,page,bad} from '../identity/admin-api.ts';
 import {requestJson,RequestFault} from '../../shared/api.ts';
-export const D={view:'delivery.bookings.view',create:'delivery.bookings.create',edit:'delivery.bookings.edit',dispatch:'delivery.bookings.dispatch',deliver:'delivery.bookings.deliver',history:'delivery.bookings.history',photoView:'delivery.bookings.photo_view',photoUpload:'delivery.bookings.photo_upload',typeView:'delivery.types.view',typeManage:'delivery.types.manage'} as const;
+export const D={view:'delivery.bookings.view',create:'delivery.bookings.create',edit:'delivery.bookings.edit',dispatch:'delivery.bookings.dispatch',deliver:'delivery.bookings.deliver',history:'delivery.bookings.history',photoView:'delivery.bookings.photo_view',photoUpload:'delivery.bookings.photo_upload',dashboard:'delivery.dashboard.view',typeView:'delivery.types.view',typeManage:'delivery.types.manage'} as const;
 const states=['PENDING','DISPATCHED','DELIVERED'] as const;
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s;}
 function version(v:unknown){const s=string(v);if(!/^[1-9][0-9]{0,18}$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
@@ -17,6 +17,7 @@ function branch(v:unknown):DeliveryBranchOption{const x=record(v);return {id:uui
 function receipt(v:unknown,target?:string):OperationResult{const x=record(v),id=uuid(x.resultRef);if(x.state!=='CONFIRMED'||target&&target!==id)return bad();return {state:'CONFIRMED',resultRef:id,resultVersion:version(x.resultVersion)};}
 function history(v:unknown):DeliveryHistoryEntry[]{const x=record(v),a=array(x.items,v=>{const z=record(v);return {at:time(z.at),actorDisplay:string(z.actorDisplay),fromState:z.fromState===null?null:state(z.fromState),toState:state(z.toState)};});if(a.length<1||a.length>3||a.some((v,i)=>v.toState!==states[i]||v.fromState!==(i?states[i-1]:null)))return bad();return a;}
 export const deliveryApi={
+ async dashboard(q:Record<string,string|null|undefined>):Promise<DeliveryDashboard>{const x=record(await read('/delivery/dashboard'+params(q)));const count=(v:unknown)=>{const s=string(v);if(!/^(0|[1-9][0-9]*)$/.test(s))return bad();return s;};const a={total:count(x.total),pending:count(x.pending),dispatched:count(x.dispatched),completed:count(x.completed),scheduled:count(x.scheduled)};if(BigInt(a.total)!==BigInt(a.pending)+BigInt(a.dispatched)+BigInt(a.completed)||BigInt(a.scheduled)>BigInt(a.pending))return bad();return a;},
  list(q:Record<string,string|number|null|undefined>){return read('/delivery/bookings'+params(q)).then(x=>listPage(x,bookingSummary));},
  async detail(id:string){const x=detail(await read('/delivery/bookings/'+segment(id)));if(x.id!==id)return bad();return x;},
  types(q:Record<string,string|boolean|number|null|undefined>){return read('/delivery/types'+params(q)).then(x=>listPage(x,typeOption));},
