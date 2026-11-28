@@ -72,7 +72,7 @@ export class TransferService{
    if(d.state!=='DRAFT')throw invalid('transfer','Only a draft transfer may be edited.');if(String(d.version)!==x.expectedVersion)throw stale();
    const lines=await reviewTransferStock(tx,a,action,d.source_id,d.destination_id,x.requestKey,x.lines);
    await tx('stock_transfers_unit').where({stn_id:target}).delete();await tx('stock_transfers_line').where({stn_id:target}).delete();await insertLines(tx,target,lines);
-   const version=nextVersion(String(d.version));if(await tx('stock_transfers_document').where({id:target,version:d.version,state:'DRAFT'}).update({version,updated_at:tx.fn.now()})!==1)throw stale();
+   const version=nextVersion(String(d.version));if(await tx('stock_transfers_document').where({id:target,version:d.version,state:'DRAFT'}).update({version,updated_at:tx.raw('clock_timestamp()')})!==1)throw stale();
    return record(tx,a,action,x.requestKey,{...d,version},hash,{lines:lines.length,policyVersion:a.policyVersion});
   });
  }
@@ -84,7 +84,7 @@ export class TransferService{
    await transferEndpoints(tx,a,action,hint.source_id,hint.destination_id);const d=await current(tx,a,target,true);await keyLock(tx,a,action,x.requestKey);
    if(d.state!=='DRAFT')throw new ApiFault(409,{code:'TRANSFER_ALREADY_DISPATCHED',message:'This transfer has already been dispatched. Refresh its status.'});
    if(String(d.version)!==x.expectedVersion)throw stale();
-   const lines=await storedTransferLines(tx,target),stock=await dispatchTransferStock(tx,a,{sourceRef:target,sourceId:d.source_id,destinationId:d.destination_id,requestKey:x.requestKey,lines},keys.operation);
+   const lines=await storedTransferLines(tx,target),stock=await dispatchTransferStock(tx,a,{sourceRef:target,numberDisplay:'STN-'+String(d.number),sourceId:d.source_id,destinationId:d.destination_id,requestKey:x.requestKey,lines},keys.operation);
    const version=nextVersion(String(d.version)),now=(await tx.raw('SELECT clock_timestamp() AS now')).rows[0].now as Date;
    if(await tx('stock_transfers_document').where({id:target,version:d.version,state:'DRAFT'}).update({state:'IN_TRANSIT',version,dispatch_by:a.user.id,dispatch_at:now,updated_at:now})!==1)throw stale();
    return record(tx,a,action,x.requestKey,{...d,state:'IN_TRANSIT',version,dispatch_at:now},hash,{lines:stock.lines,policyVersion:a.policyVersion});

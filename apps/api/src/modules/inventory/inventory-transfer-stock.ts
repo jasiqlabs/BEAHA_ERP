@@ -38,8 +38,9 @@ export async function reviewTransferStock(tx:Tx,a:AuthorizedIdentity,action:'sto
  if(action!=='stock_transfers.create'&&action!=='stock_transfers.edit')throw invalid('request','Review the stock transfer action.');
  const x=await eligible(tx,a,action,sourceId,destinationId,requestKey,selection);return x.lines;
 }
-export async function dispatchTransferStock(tx:Tx,a:AuthorizedIdentity,input:{sourceRef:string;sourceId:string;destinationId:string;requestKey:string;lines:readonly TransferStockLine[]},key:Buffer){
+export async function dispatchTransferStock(tx:Tx,a:AuthorizedIdentity,input:{sourceRef:string;numberDisplay:string;sourceId:string;destinationId:string;requestKey:string;lines:readonly TransferStockLine[]},key:Buffer){
  const action='stock_transfers.dispatch';requireActions(a,action);
+ if(!/^STN-[1-9][0-9]{0,18}$/.test(input.numberDisplay))throw invalid('transfer','Review the transfer number.');
  const sourceRef=id(input.sourceRef,'transfer'),refs=input.lines.map(l=>id(l.lineRef,'lineRef'));
  if(new Set(refs).size!==refs.length)throw invalid('lines','Review the distinct transfer lines.');
  const x=await eligible(tx,a,action,input.sourceId,input.destinationId,input.requestKey,input.lines);
@@ -57,7 +58,7 @@ export async function dispatchTransferStock(tx:Tx,a:AuthorizedIdentity,input:{so
  const values=x.revisions.map(()=> '(?::uuid,?::numeric,?::bigint,?::bigint)').join(',');
  const changed=await tx.raw('UPDATE inventory_balance b SET available_qty=v.qty,version=v.new_version FROM (VALUES '+values+') AS v(sku_id,qty,old_version,new_version) WHERE b.location_id=?::uuid AND b.sku_id=v.sku_id AND b.version=v.old_version',[...x.revisions.flatMap(v=>[v.b.sku_id,v.qty,v.b.version,v.version]),sourceId]);
  if(changed.rowCount!==x.revisions.length)throw stale();
- const movements=x.lines.flatMap((l,index)=>(l.serialized?l.unitRefs:[null]).map(unit=>{const lineRef=refs[index]!,qty=unit?'1':l.baseQty;return {id:randomUUID(),logical_key:createHash('sha256').update(JSON.stringify(['STN_DISPATCH',sourceRef,lineRef,unit??'AGGREGATE'])).digest(),source_kind:'STN_DISPATCH',source_ref:sourceRef,line_ref:lineRef,unit_id:unit,sku_id:l.skuId,location_id:sourceId,base_qty:qty,available_delta:'-'+qty,from_state:unit?'AVAILABLE':null,to_state:unit?'IN_TRANSIT':null,reason:'Stock transfer dispatch',actor_id:a.user.id,payload_digest:changeDigest(key,action,sourceRef,{lineRef,unit,skuId:l.skuId,sourceId,destinationId,qty})};}));
+ const movements=x.lines.flatMap((l,index)=>(l.serialized?l.unitRefs:[null]).map(unit=>{const lineRef=refs[index]!,qty=unit?'1':l.baseQty;return {id:randomUUID(),logical_key:createHash('sha256').update(JSON.stringify(['STN_DISPATCH',sourceRef,lineRef,unit??'AGGREGATE'])).digest(),source_kind:'STN_DISPATCH',source_ref:sourceRef,line_ref:lineRef,unit_id:unit,sku_id:l.skuId,location_id:sourceId,base_qty:qty,available_delta:'-'+qty,from_state:unit?'AVAILABLE':null,to_state:unit?'IN_TRANSIT':null,reason:'Stock transfer dispatch · '+input.numberDisplay,actor_id:a.user.id,payload_digest:changeDigest(key,action,sourceRef,{lineRef,unit,skuId:l.skuId,sourceId,destinationId,qty})};}));
  await tx('inventory_movement').insert(movements);
  return {lines:x.lines.map((l,i)=>({lineRef:refs[i]!,movementRefs:movements.filter(m=>m.line_ref===refs[i]).map(m=>m.id)}))};
 }
