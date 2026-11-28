@@ -47,3 +47,9 @@ export async function walletCustomer(actor:AuthorizedIdentity,locationId:string,
   const row=await (lock?q.forShare():q).first();if(!row)throw denied();return minimalCustomer(row);
  }catch(error){if(error instanceof ApiFault&&error.status===404)throw denied();throw error;}
 }
+
+/** Current selected wallet customer, no directory, contact snapshot or creation. */
+export async function lockWalletCustomer(actor:AuthorizedIdentity,locationId:string,customerId:string,trx:Tx,purpose:'wallet.credit'){
+ if(purpose!=='wallet.credit')throw denied();
+ return minimalCustomer(await scopedCustomer(actor,locationId,customerId,trx,purpose,true));
+}
