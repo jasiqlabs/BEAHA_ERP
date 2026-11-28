@@ -7,7 +7,15 @@ export type CustomerMinimal = {id:string;name:string;mobileDisplay:string};
 export function minimalCustomer(row: Pick<CustomerRow,'id'|'name'|'mobile_e164'>):CustomerMinimal {
   return {id:row.id,name:row.name,mobileDisplay:'+91 ••••••'+row.mobile_e164.slice(-4)};
 }
-/** For US001 create responses. Specific edit/detail actions are enabled only when their own story is delivered. */
+/** Specific record projection. Directory and history are never implied by edit/correction. */
+export function customerDetail(row:CustomerRow,actions:readonly string[]){
+ const A=CUSTOMER_ACTION,allowedActions=[A.view,A.edit,A.correct].filter(a=>actions.includes(a));
+ if(!allowedActions.length)return null;
+ return {...minimalCustomer(row),version:String(row.version),allowedActions,
+  ...(actions.includes(A.view)||actions.includes(A.correct)?{mobile:row.mobile_e164}:{}),
+  ...(actions.includes(A.view)||actions.includes(A.edit)?{address:row.address}:{})};
+}
+/** Create-only replay remains minimal; detail is granted explicitly through the record endpoint. */
 export function createdCustomer(row:CustomerRow,actions:readonly string[]) {
   const minimal=minimalCustomer(row);
   return actions.includes(CUSTOMER_ACTION.view)
