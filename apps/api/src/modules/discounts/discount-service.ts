@@ -56,7 +56,11 @@ export class DiscountService{
   const target=id(value),p=policy(kind);
   return this.auth.authorize(req.token,{actions:[p.view],interactive:true},async(tx,a)=>{
    const row=await tx(p.table).where({id:target}).first();if(!row)throw absent();
-   return kind==='rule'?(await ruleViews(tx,a,[row]))[0]!:(await couponViews(tx,a,[row]))[0]!;
+   if(kind==='rule')return (await ruleViews(tx,a,[row]))[0]!;
+   const coupon=(await couponViews(tx,a,[row]))[0]!;
+   if(!a.actions.includes(COUPON_MANAGE)||!a.actions.includes(USAGE_VIEW))return coupon;
+   const n=BigInt(await cappedUses(tx,coupon.id,'10001'));
+   return {...coupon,committedUseSummary:{usageLimit:coupon.usageLimit,count:String(n>10000n?10000n:n),countCapped:n>10000n}};
   });
  }
  options(req:Req,kind:'sku'|'role'|'rule',input:unknown){
