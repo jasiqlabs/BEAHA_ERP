@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DeliveryService,D,deliveryLocationObligation} from '../src/modules/delivery/delivery-service.ts';
+import {prepareForSale,createForSale} from '../src/modules/delivery/public.ts';
 const ref=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const user=ref(1),role=ref(2),A=ref(3),B=ref(4),type=ref(5),customer=ref(6),photo=ref(7),key=ref(8);
 const env={IDENTITY_CURSOR_HMAC_KEY:'a'.repeat(64),IDENTITY_OPERATION_HMAC_KEY:'b'.repeat(64)};
@@ -33,7 +34,7 @@ function fixture(){
  }
  tx.raw=async(sql)=>{if(sql.includes('advisory')){calls.push(['operation','lock']);return {rows:[]};}return {rows:[{now}]};};
  const auth={authorize:async(_token,opts,work)=>{if(opts.actions?.some(x=>!actor.actions.includes(x)))throw Object.assign(Error('denied'),{status:403});const original=copy(data);try{return await work(tx,actor);}catch(e){data=original;throw e;}}};
- return {actor,tx,calls,service:new DeliveryService(auth,env),get data(){return data;},failAudit(){failAudit=true;}};
+ return {actor,tx,calls,transaction:work=>auth.authorize(req.token,{},work),service:new DeliveryService(auth,env),get data(){return data;},failAudit(){failAudit=true;}};
 }
 test('manual booking binds only current stored stage, writes history/receipt/audit once and safely replays',async()=>{
  const f=fixture(),x={...body,photoStageId:photo};const r=await f.service.create(req,x);assert.equal(r.resultVersion,'1');assert.equal(f.data.delivery_booking.length,1);assert.equal(f.data.delivery_booking[0].customer_id,null);assert.equal(f.data.delivery_booking[0].state,'PENDING');assert.equal(f.data.delivery_photo[0].bound_booking_id,r.resultRef);assert.equal(f.data.delivery_status_history.length,1);assert.equal(f.data.delivery_operation.length,1);assert.equal(f.data.delivery_audit.length,1);
@@ -74,4 +75,23 @@ test('state transitions are legal, versioned, recorded once and resolve original
 test('state action and branch authority are rechecked, late audit failure rolls state and history back',async()=>{
  const f=fixture(),r=await f.service.create(req,body),x={expectedVersion:'1',requestKey:ref(20)};
  await assert.rejects(f.service.transition(req,r.resultRef,x,'DISPATCHED'),e=>e.status===403);f.actor.actions.push(D.dispatch);f.actor.branches=[B];await assert.rejects(f.service.transition(req,r.resultRef,x,'DISPATCHED'),e=>e.status===403||e.status===404);f.actor.branches=[A];f.failAudit();await assert.rejects(f.service.transition(req,r.resultRef,x,'DISPATCHED'),/synthetic audit failure/);assert.equal(f.data.delivery_booking[0].state,'PENDING');assert.equal(f.data.delivery_booking[0].version,'1');assert.equal(f.data.delivery_status_history.length,1);assert.equal(f.data.delivery_operation.length,1);
+});
+
+function saleInput(f,overrides={}){return {actor:f.actor,saleRef:ref(30),branchId:A,customerSnapshot:{id:customer,name:'Example',mobile:body.mobile},address:body.address,deliveryDate:body.deliveryDate,typeId:type,photoStageId:photo,requestKey:ref(31),...overrides};}
+test('sale participant uses same prelocked transaction, creates one booking, and replays after edits',async()=>{
+ const f=fixture();f.actor.actions.push('sales.pos.complete');
+ const v=saleInput(f);
+ const receipt=await f.transaction(async tx=>{const ticket=await prepareForSale(v,tx,env);assert.equal(f.data.delivery_booking.length,0);const first=await createForSale(ticket,tx);assert.deepEqual(await createForSale(ticket,tx),first);return first;});
+ assert.equal(f.data.delivery_booking.length,1);assert.equal(f.data.delivery_booking[0].source_sale_ref,v.saleRef);assert.equal(f.data.delivery_operation[0].action_key,'sales.pos.complete');assert.equal(f.data.delivery_status_history.length,1);assert.equal(f.data.delivery_photo[0].bound_booking_id,receipt.resultRef);
+ await f.service.edit(req,receipt.resultRef,{expectedVersion:'1',requestKey:ref(32),customerId:null,customerName:'Manual contact',mobile:body.mobile});
+ assert.deepEqual(await f.transaction(async tx=>createForSale(await prepareForSale(v,tx,env),tx)),receipt);assert.equal(f.data.delivery_booking.length,1);assert.equal(f.data.delivery_status_history.length,1);
+ await assert.rejects(f.transaction(async tx=>prepareForSale({...v,address:'Changed'},tx,env)),e=>e.status===409);
+});
+test('sale participant rejects missing permission, wrong branch, forged ticket and rolls back with caller',async()=>{
+ const f=fixture(),v=saleInput(f);
+ await assert.rejects(f.transaction(tx=>prepareForSale(v,tx,env)),e=>e.status===403);f.actor.actions.push('sales.pos.complete');
+ await assert.rejects(f.transaction(tx=>prepareForSale({...v,branchId:B},tx,env)),e=>e.status===403);
+ await assert.rejects(createForSale({saleRef:v.saleRef},f.tx),e=>e.status===403);
+ await assert.rejects(f.transaction(async tx=>{const ticket=await prepareForSale(v,tx,env);await assert.rejects(createForSale(ticket,()=>{}),e=>e.status===403);await createForSale(ticket,tx);throw Error('caller rollback');}),/caller rollback/);
+ assert.equal(f.data.delivery_booking.length,0);assert.equal(f.data.delivery_photo[0].bound_at,null);assert.equal(f.data.delivery_status_history.length,0);assert.equal(f.data.delivery_operation.length,0);assert.equal(f.data.delivery_audit.length,0);
 });
