@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseSearch,parseCustomer,parsePreview,rupeesToMinor,displayMinor,positiveQty} from '../src/modules/sales/pos-response.ts';
+const id=n=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const product={skuId:id(1),productName:'Synthetic phone',itemCode:'T001',barcode:'1234',categoryId:id(3),categoryName:'Phones',kind:'GOODS',serialized:true,baseUnitId:id(2),units:[{unitId:id(2),name:'Piece',numerator:'1',denominator:'1'}],sellingPriceMinor:'10000',availableQty:'1'};
+const match={skuId:id(1),product,unitRef:id(4),serialDisplay:'TEST-SERIAL'};
+const search={items:[product],identifierMatches:[match],scanState:'MATCH',matchesTruncated:false,nextCursor:null};
+const line={lineKey:'line-1',productLabel:'Synthetic phone',qty:'1',unitLabel:'Piece',baseQty:'1',unitPriceMinor:'10000',grossMinor:'10000',itemDiscountMinor:'1000',billDiscountMinor:'500',netInclusiveMinor:'8500',serials:[{serialDisplay:'TEST-SERIAL',imeis:['000000000000001']}]};
+const preview={status:'CONFIG_REQUIRED',message:'Complete setup.',lines:[line],grossMinor:'10000',discountMinor:'1500',netInclusiveMinor:'8500',allowedActions:[]};
+test('accepts only bounded explicit candidates with canonical unit identities',()=>{assert.deepEqual(parseSearch(search),search);assert.throws(()=>parseSearch({...search,identifierMatches:[match,match],scanState:'CHOOSE'}));assert.throws(()=>parseSearch({...search,matchesTruncated:true}));assert.throws(()=>parseSearch({...search,items:[{...product,costMinor:'1'}]}));});
+test('requires the correct masked customer response',()=>{assert.equal(parseCustomer(null),null);assert.deepEqual(parseCustomer({id:id(7),name:'Synthetic',mobileDisplay:'+91 ••••••1234'}),{id:id(7),name:'Synthetic',mobileDisplay:'+91 ••••••1234'});assert.throws(()=>parseCustomer({id:id(7),name:'Synthetic',mobileDisplay:'+919876541234'}));});
+test('commercial preview is conserved and cannot authorize billing',()=>{assert.deepEqual(parsePreview(preview,['line-1']),preview);assert.throws(()=>parsePreview({...preview,allowedActions:['sales.pos.complete']},['line-1']));assert.throws(()=>parsePreview({...preview,payableMinor:'8500'},['line-1']));assert.throws(()=>parsePreview({...preview,netInclusiveMinor:'8501'},['line-1']));assert.throws(()=>parsePreview(preview,['other']));});
+test('exact rupee parsing and quantity validation without floating point',()=>{assert.equal(rupeesToMinor('123.45'),'12345');assert.equal(rupeesToMinor('1.001'),null);assert.equal(rupeesToMinor('92233720368547758.08'),null);assert.equal(displayMinor('12345678'),'₹1,23,456.78');assert.equal(positiveQty('0.000001'),true);assert.equal(positiveQty('0.000000'),false);assert.equal(positiveQty('1e2'),false);});
