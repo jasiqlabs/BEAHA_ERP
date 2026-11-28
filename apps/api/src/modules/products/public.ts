@@ -234,3 +234,33 @@ export async function prepareSaleStockLines(actor:AuthorizedIdentity,branchId:st
  if(scope.type!=='BRANCH')throw denied();
  return prepareOperationalLines(lines,tx,true);
 }
+
+import {SalePriceError,selectSalePrice} from './product-sale-price.ts';
+import {ApiFault} from '../../platform/http-fault.ts';
+/** Sale-specific rate/conversion facts. These are protected internal facts, not
+ * an HTTP projection. No cost, private product row, tax calculation or mutation. */
+export async function prepareSalePriceLines(actor:AuthorizedIdentity,branchId:string,lines:readonly {skuId:string;unitId:string;qty:string;requestedUnitPriceMinor?:string}[],tx:Tx){
+ requireActions(actor,'sales.pos.view','sales.pos.quote',RATE_ACTION.view);
+ const converted=await prepareSaleStockLines(actor,branchId,lines,tx);
+ const ids=[...new Set(converted.map(x=>x.skuId))].sort();
+ const rows=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare();
+ const bySku=new Map(rows.map(r=>[String(r.sku_id),r]));
+ const result=[];
+ for(const [i,line] of converted.entries()){
+  const row=bySku.get(line.skuId),v=rateValues(row);
+  if(!row||v.saleMinor===null||v.minimumMinor===null||v.discountApplicable===null)return null;
+  const requested=lines[i]!.requestedUnitPriceMinor;
+  try{
+   const price=selectSalePrice(v.saleMinor,v.minimumMinor,requested,actor.actions.includes('sales.pos.price_override'));
+   result.push({...line,unitPriceMinor:price,minimumPriceMinor:v.minimumMinor,discountApplicable:v.discountApplicable,priceVersion:String(row.version),taxClassId:v.taxClassId});
+  }catch(e){
+   if(e instanceof SalePriceError){
+    if(e.reason==='DENIED')throw denied();
+    if(e.reason==='BELOW_MINIMUM')throw new ApiFault(409,{code:'BELOW_MINIMUM',field:'requestedUnitPriceMinor',message:e.message});
+    throw invalid('requestedUnitPriceMinor',e.message);
+   }
+   throw e;
+  }
+ }
+ return result;
+}

@@ -4,13 +4,13 @@ import {createHash,randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {id} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
-import {prepareDiscountPriceLines} from '../products/public.ts';
+import {prepareDiscountPriceLines,prepareSalePriceLines} from '../products/public.ts';
 import {APPLY,normalizeCoupon,positive} from './discount-input.ts';
 import {evaluateDiscountQuote} from './discount-quote.ts';
 import type {QuoteInput,QuoteRule,QuoteCoupon,QuoteResult} from './discount-quote.ts';
 import {cappedUses} from './discount-usage-count.ts';
 export type {QuoteResult,QuoteAmounts} from './discount-quote.ts';
-export type DiscountSelection={lines:readonly {lineKey:string;skuId:string;unitId:string;qty:string;selectedItemRuleRef?:string}[];selectedBillRuleRef?:string;couponCode?:string;expectedFingerprint?:string};
+export type DiscountSelection={lines:readonly {lineKey:string;skuId:string;unitId:string;qty:string;selectedItemRuleRef?:string;requestedUnitPriceMinor?:string}[];selectedBillRuleRef?:string;couponCode?:string;expectedFingerprint?:string};
 type RuleRoot={id:string;active:boolean;current_revision:string};
 type Revision={rule_id:string;revision:string;application:'ITEM'|'BILL';value_kind:'FIXED_MINOR'|'PERCENT_BPS';value:string;valid_from:Date;valid_to:Date|null;all_skus:boolean;all_roles:boolean};
 type Coupon={id:string;rule_id:string;code_key:string;active:boolean;version:string;valid_from:Date;valid_to:Date|null;usage_limit:string|null};
@@ -19,17 +19,30 @@ const changed=():QuoteResult=>({status:'STALE',message:'The selected discount or
 /** Caller must hold the actual current identity authorization guard in the same UoW.
  * For completion take exclusive coupon row lock after product and sorted rule locks.
  * No usage mutation, even when invoked for completion re-evaluation. */
-export async function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx,completion=false):Promise<QuoteResult>{
- if(!actor.actions.includes(APPLY)||!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)return deniedQuote();
+export function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx,completion=false):Promise<QuoteResult>{
+ return quoteDiscountFor(actor,branchValue,selection,tx,completion,'DISCOUNT');
+}
+/** BE13 preview: ordinary no-discount quote does not require discount authority.
+ * Explicit rules/coupon require both the POS and discount owner grants. */
+export function quoteSaleDiscount(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx):Promise<QuoteResult>{
+ return quoteDiscountFor(actor,branchValue,selection,tx,false,'SALE');
+}
+async function quoteDiscountFor(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx,completion:boolean,purpose:'DISCOUNT'|'SALE'):Promise<QuoteResult>{
+ const sale=purpose==='SALE';
+ if(!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)return deniedQuote();
+ if(!Array.isArray(selection.lines)||!selection.lines.length||selection.lines.length>100)return changed();
+ const applying=selection.selectedBillRuleRef!==undefined||selection.couponCode!==undefined||selection.lines.some(l=>l.selectedItemRuleRef!==undefined);
+ if(sale){if(!actor.actions.includes('sales.pos.view')||!actor.actions.includes('sales.pos.quote')||applying&&(!actor.actions.includes(APPLY)||!actor.actions.includes('sales.pos.discount_apply')))return deniedQuote();}
+ else if(!actor.actions.includes(APPLY)||selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))return deniedQuote();
  try{
- const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,APPLY,branchId,completion?'ACTIVE_WRITE':'CURRENT_READ',tx);
+ const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,sale?'sales.pos.quote':APPLY,branchId,completion?'ACTIVE_WRITE':'CURRENT_READ',tx);
  if(scope.type!=='BRANCH')return deniedQuote();
  if(!Array.isArray(selection.lines)||!selection.lines.length||selection.lines.length>100)return changed();
- const lines=selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,selectedItemRuleRef:l.selectedItemRuleRef===undefined?undefined:id(l.selectedItemRuleRef,'discountRule')}));
+ const lines=selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,requestedUnitPriceMinor:l.requestedUnitPriceMinor,selectedItemRuleRef:l.selectedItemRuleRef===undefined?undefined:id(l.selectedItemRuleRef,'discountRule')}));
  const bill=selection.selectedBillRuleRef===undefined?undefined:id(selection.selectedBillRuleRef,'billRule');
  const code=selection.couponCode===undefined?undefined:normalizeCoupon(selection.couponCode);
  // Product owner resolves exact quantity, rate, minimum and eligibility; caller never supplies these money facts.
- const priced=await prepareDiscountPriceLines(actor,branchId,lines,tx);
+ const priced=sale?await prepareSalePriceLines(actor,branchId,lines,tx):await prepareDiscountPriceLines(actor,branchId,lines,tx);
  if(!priced)return changed();
  const hint=code?await tx<Coupon>('discounts_coupon').where({code_key:code}).first('id','rule_id'):undefined;
  if(code&&!hint)return {status:'INELIGIBLE',message:'This coupon is unavailable. Check the code.'};
@@ -48,7 +61,7 @@ export async function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,
  const now=await tx.raw('SELECT clock_timestamp() AS now'),at=new Date(now.rows[0].now).toISOString();
  const input:QuoteInput={actorId:actor.user.id,roleId:actor.role.id,branchId,authorized:true,at,lines:priced.map((p,i)=>({...p,lineKey:lines[i]!.lineKey,selectedItemRuleRef:lines[i]!.selectedItemRuleRef})),rules,selectedBillRuleRef:bill,coupon,expectedFingerprint:selection.expectedFingerprint};
  return evaluateDiscountQuote(input);
- }catch(e){if(e instanceof ApiFault){if(e.status===403||e.status===404)return deniedQuote();if(e.status===422)return changed();}throw e;}
+ }catch(e){if(e instanceof ApiFault){if(e.status===403||e.status===404)return deniedQuote();if(e.safe.code==='BELOW_MINIMUM')return {status:'BELOW_MINIMUM',message:e.safe.message};if(e.status===422)return changed();}throw e;}
 }
 
 type ConsumeInput={saleRef:string;requestKey:string;couponRef:string;ruleRevision:string;discountMinor:string;selection:DiscountSelection&{couponCode:string;expectedFingerprint:string}};
