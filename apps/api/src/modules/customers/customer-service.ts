@@ -38,6 +38,7 @@ function duplicate(error:unknown):never{
 export class CustomerService{
   private readonly auth:IdentityAuthService;
   private readonly env:Readonly<Record<string,string|undefined>>;
+  private lastLookupLimitDiagnosticAt=0;
   constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){this.auth=auth;this.env=env;}
   async list(req:Request,input:unknown){
     const x=parse(()=>parseCustomerDirectory(input)),keys=requireAdminKeys(this.env);
@@ -64,7 +65,14 @@ export class CustomerService{
       return {allowed:true as const,item:row?minimalCustomer(row):null};
     });
     // Commit the admission result before throwing, so rejected source attempts do not undo actor usage.
-    if(!result.allowed)throw lookupWait();
+    if(!result.allowed){
+      const now=Date.now();
+      if(now-this.lastLookupLimitDiagnosticAt>=60000){
+        this.lastLookupLimitDiagnosticAt=now;
+        console.warn(JSON.stringify({severity:'warn',category:'CUSTOMER_LOOKUP_RATE_LIMITED'}));
+      }
+      throw lookupWait();
+    }
     return result.item;
   }
   async create(req:Request,body:unknown){
