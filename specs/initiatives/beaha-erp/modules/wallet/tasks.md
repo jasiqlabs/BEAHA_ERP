@@ -148,3 +148,43 @@ Batch 1 source candidates authored (9/9 across BE09/10/11); formal story status 
 - Source/QA re-review: US003-QA03 unauthorized debit rejected before any query and revoked branch denied on replay; QA04 same original key returns same entry, altered amount/different key same source conflict, no duplicate; QA08 sequential ₹100→₹30 and second ₹70 debit rejected with exactly one debit, account row lock and balance predicate asserted; QA09 same-return replay no new entry, credit-only projection excludes balance, forced caller failure after debit restores fixture state and later retry succeeds; QA10 failed first credit audit rolls back fixture account/entry/operation, two distinct sequential manual credits reconcile exact signed sum, cross-actor source collision and overflow rejected. These are actual wallet code with scripted boundaries and simulated rollback, not real DB locking, race or persistence proof. QA01/02/05/06/07 remain assigned to actual sales/returns owners, not PASS. All 30 original cases retained and traced/dispositioned, plus original BE06 receiving case. 
 - Reused recorded actual UI verification from US001/002/003; current wallet component blobs 564145c3405087d178add27d9686f23e6e0e8358, b70681f8d88ced88c9731de3760632d7dd89cdc3, CSS ef7900331ef6196b7c4b3975943f8aa9cf3db62e and adapter a44fb5c789c22adc9baf000b3c9e0adc932e53e7 unchanged; no new standalone debit/return UI in BE11; no new browser-run claim. Current environment has Node22, Chromium and TypeScript but lacks React/esbuild/locked Node24 deps; direct GitHub DNS checkout unavailable. Prior isolated Neon 051/052 recorded evidence retained; 053 real SQL, two-session concurrency, DB/HTTP and full locked build/tests, D07 and independent expert verification pending. No attempt to bypass prior remote transaction execution safety denial. 
 - Batch 1 all nine candidate stories authored; current owner source review complete for this scoped checkpoint, formal story status remains IN_PROGRESS pending developer execution/independent acceptance. No Module 12 start, new requirement, main merge, deployment, CI or production mutation. Single consolidated Batch 1 developer verification candidate only.
+
+### 28 November 2026 — Batch 1 pre-handoff event, register and original-case re-review
+- Same-agent expert source re-review; not independent acceptance. Exact approved module/DLD/UIUX/task-definition prefix and visual SVG blob verified against each module's own approved revision. No requirement changes.
+- Event/ledger re-review: manual credit and future owner debit/return share locked exact paise account, immutable entry/operation/audit, unique source, original permission/digest replay, no independent debit/refund endpoint. Scoped history query net+page same snapshot, no global balance disclosure. Tightened history branch-picker response fields/duplicates/cursor. Final adapter e78408a1fb946e34d09f8bd302a3d3ac9d98a454/test fc1c5ecba2f4be96d38c29330ef617f5e8b583d8. 13/13 backend isolated policy/fixture + 7/7 Web tests PASS. Receiving customers/US-003-QA06: cashier minimal authorized balance, history independently denied; live HTTP pending. Five unique later-owner cases retained deferred, including compound QA01.
+- Current combined 39/39 targeted tests on Node22.16.0 isolated mirror with exact affected source/test blobs, scripted identity/location/query boundaries and Web HTTP fixture; no real PostgreSQL or integrated browser assertion. Earlier recorded component and SQL evidence retained, not rerun or promoted. Current source checkpoint c4df27f91a3f12a4618c7fa9964ad839450a61cb. Current-owner rows below are source-reviewed, with prior evidence in preceding original-case walkthroughs; live case execution remains NOT_RUN unless explicitly recorded earlier. Later-owner dispositions not PASS.
+
+| Original QA ID | Re-reviewed path / disposition |
+|---|---|
+| US-001-QA01 | Manual credit service + wallet-ledger account/entry/audit/receipt |
+| US-001-QA02 | Exact positive paise/current scope/digest before posting |
+| US-001-QA03 | Independent credit/balance/history permission checks |
+| US-001-QA04 | Logical operation recovery and digest |
+| US-001-QA05 | Zero/negative rejected before entry |
+| US-001-QA06 | Stable credit key returns original entry |
+| US-001-QA07 | Cashier credit grant denial |
+| US-001-QA08 | Replay rechecks original location scope |
+| US-001-QA09 | 051 migration/readiness/public imports; full prefix boot pending |
+| US-001-QA10 | Credit-only confirmation excludes balance/history |
+| US-001-QA11 | Exact integer parsing and overflow bound |
+| US-001-QA12 | Original amount vs current balance; changed context digest conflict |
+| US-002-QA01 | Balance lookup vs scoped wallet-history read |
+| US-002-QA02 | History permission and location grant before query |
+| US-002-QA03 | Independent wallet read/write/ledger actions |
+| US-002-QA04 | Read-only history and prior credit operation recovery |
+| US-002-QA05 | Minimal cashier available balance |
+| US-002-QA06 | Scope before ledger rows and net |
+| US-002-QA07 | Scoped movement net only, never global balance-after |
+| US-002-QA08 | Verified existing customer zero; forged/unknown denied; empty scoped history distinct |
+| US-003-QA01 | DEFERRED_TO_OWNER BE13 sales/US-003 + BE16 sales-returns/US-002: real sale/return |
+| US-003-QA02 | DEFERRED_TO_OWNER BE13 sales/US-003: simultaneous actual checkout/failed sale |
+| US-003-QA03 | Owner policy actor/source authority; fixture denied debit before write |
+| US-003-QA04 | Stable owner request key and source/digest conflict; fixture PASS |
+| US-003-QA05 | DEFERRED_TO_OWNER BE13 sales/US-003: real concurrent debit |
+| US-003-QA06 | DEFERRED_TO_OWNER BE13 sales/US-003: failed actual sale |
+| US-003-QA07 | DEFERRED_TO_OWNER BE16 sales-returns/US-002: actual return replay |
+| US-003-QA08 | Scripted ₹100→₹30, second ₹70 denied; actual DB concurrency pending |
+| US-003-QA09 | Scripted caller rollback and repeated return same entry; real DB pending |
+| US-003-QA10 | Scripted first-credit audit rollback, sequential credits reconcile, collision/overflow denied; real concurrent DB pending |
+
+- Formal IN_PROGRESS. Before acceptance: locked Node24 build/full unit suites, migration/privileges, application-role HTTP, real multi-session replay/rollback/races, scoped ledger/register reconciliation, changed-adapter integrated browser checks at desktop/tablet/mobile and independent review. No merge/deploy or next module. No new report scope beyond approved module registers; consolidated developer verification candidate only.
