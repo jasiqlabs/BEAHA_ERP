@@ -7,7 +7,7 @@ function dateOnly(v:unknown,f:string){if(v===undefined)return undefined;if(typeo
 function branchRefs(v:unknown){if(v===undefined)return undefined;if(typeof v!=='string'||v.length>3700)throw invalid('branchIds','Choose up to 100 assigned branches.');const ids=v.split(',').map(x=>id(x,'branchIds'));if(ids.length>100||new Set(ids).size!==ids.length)throw invalid('branchIds','Choose distinct assigned branches.');return ids.sort();}
 const CAP=10000;
 type Count={count:string;countCapped:boolean};
-function countOf(n:unknown):Count{const v=Number(n);if(!Number.isSafeInteger(v)||v<0||v>CAP+1)throw Error('Invalid usage count');return {count:String(Math.min(v,CAP)),countCapped:v>CAP};}
+function countOf(n:unknown):Count{if(typeof n!=='number'&&(typeof n!=='string'||!/^(0|[1-9]\d*)$/.test(n)))throw Error('Invalid usage count');const v=Number(n);if(!Number.isSafeInteger(v)||v<0||v>CAP+1)throw Error('Invalid usage count');return {count:String(Math.min(v,CAP)),countCapped:v>CAP};}
 type UsageRow={id:string;branch_id:string;discount_minor:string;rule_revision:string;occurred_at:Date;sort_at:string;branch_name:string};
 function globalAllowed(a:AuthorizedIdentity){return a.actions.includes(COUPON_VIEW)&&a.actions.includes(COUPON_MANAGE);}
 async function scopeCheck(tx:Tx,a:AuthorizedIdentity,refs:string[]|undefined){if(refs){const permitted=await couponUsageBranches(tx,a).whereIn('l.id',refs).clearSelect().select('l.id');if(permitted.length!==refs.length)throw denied();}}
