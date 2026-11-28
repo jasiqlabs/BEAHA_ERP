@@ -183,3 +183,18 @@ export async function createForSale(ticket:SaleDeliveryPreparation,tx:Tx){
   return await evidence(tx,a,SALE,x.requestKey,digest,{kind:'BOOKING',id:ref,branch:x.branchId,version},{event:'sale_linked',photoAttached:x.photoStageId!==null});
  }catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='23505')saleConflict();throw e;}
 }
+
+import {resolveScope} from '../locations/public.ts';
+/** POS quote preflight: no sale/operation lock, booking, binding or storage I/O. */
+export async function reviewSaleDelivery(tx:Tx,a:AuthorizedIdentity,branchId:string,details:{typeId:string;photoStageId?:string}){
+ requireActions(a,'sales.pos.view','sales.pos.quote','customers.lookup');
+ const scope=await resolveScope(a,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ const type=await activeType(tx,id(details.typeId,'typeId'));
+ if(details.photoStageId){
+  requireActions(a,D.photoUpload);
+  const row=await tx<DeliveryStage>('delivery_photo').where({id:id(details.photoStageId,'photoStageId'),actor_id:a.user.id,branch_id:scope.id}).forShare().first();
+  if(!usableDeliveryStage(row,a.user.id,scope.id,await clock(tx)))stageUnavailable();
+ }
+ return {typeName:type.name,typeVersion:String(type.version)};
+}

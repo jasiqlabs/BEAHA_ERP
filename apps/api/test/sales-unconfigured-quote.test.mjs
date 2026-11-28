@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {unconfiguredQuote} from '../src/modules/sales/sales-unconfigured-quote.ts';
+const line={lineKey:'line',productLabel:'Synthetic phone',qty:'1',unitLabel:'Piece',baseQty:'1',unitPriceMinor:'10000',grossMinor:'10000',itemDiscountMinor:'1000',billDiscountMinor:'500',netInclusiveMinor:'8500',serials:[{serialDisplay:'Synthetic serial',imeis:[],privateValue:'hidden'}],costMinor:'4000',minimumPriceMinor:'7000',skuId:'internal'};
+const totals={totalGrossMinor:'10000',totalDiscountMinor:'1500',totalNetInclusiveMinor:'8500',payableMinor:'8500',taxMinor:'0',fingerprint:'forged'};
+test('unverified billing returns commercial amounts but never statutory totals, fingerprint or completion grant',()=>{const q=unconfiguredQuote([line],totals,true);assert.equal(q.status,'CONFIG_REQUIRED');assert.equal(q.netInclusiveMinor,'8500');assert.deepEqual(q.allowedActions,[]);for(const k of ['taxMinor','payableMinor','classification','fingerprint','expiresAt','roundingMinor','paidMinor','outstandingMinor'])assert.equal(k in q,false);});
+test('explicit allowlist prevents internal costs, minimum, SKU and serial private fields from escaping',()=>{const q=unconfiguredQuote([line],totals,false);assert.match(q.message,/registration/);for(const k of ['costMinor','minimumPriceMinor','skuId'])assert.equal(k in q.lines[0],false);assert.deepEqual(q.lines[0].serials,[{serialDisplay:'Synthetic serial',imeis:[]}]);});

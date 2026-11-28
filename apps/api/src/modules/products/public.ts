@@ -304,3 +304,11 @@ export async function saleProductScanLabels(tx:Tx,a:AuthorizedIdentity,branchId:
  const rows=await saleOptionsQuery(tx,categoryId).whereIn('s.id',[...new Set(skuIds.map(x=>id(x,'skuId')))]).orderBy('s.id') as SaleOptionRow[];
  return projectSaleOptions(tx,rows);
 }
+
+/** D04 remains unconfigured. Never interpret a draft tax class as a verified policy. */
+export async function saleTaxReadiness(actor:AuthorizedIdentity,branchId:string,classIds:readonly (string|null)[],businessDate:string,tx:Tx){
+ await saleOptionsScope(tx,actor,branchId);
+ if(!classIds.length||classIds.length>100)throw invalid('lines','Review the bill items.');
+ for(const c of [...new Set(classIds.filter((v):v is string=>v!==null))].sort())await getTaxPolicy(c,businessDate,tx);
+ return {status:'CONFIG_REQUIRED' as const};
+}
