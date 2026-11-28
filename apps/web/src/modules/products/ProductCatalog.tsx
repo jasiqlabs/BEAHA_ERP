@@ -42,7 +42,7 @@ export function ProductCatalog(props:CatalogProps){
  const permitted=can(me,C.view),contextAllowed=can(me,L.context);
  const locations=useLoad(()=>permitted&&contextAllowed?locationApi.context():Promise.resolve(null),me.user.id+'|'+me.policyVersion+'|'+permitted+'|'+contextAllowed,onUnauthorized);
  if(!permitted)return <Unavailable onBack={()=>onNavigate('/home')}/>;
- const selected=locations.data?.policyVersion===me.policyVersion?locations.data.branches.find(b=>b.active&&b.id===workingLocation?.id&&workingLocation.type==='BRANCH'):undefined;
+ const selected=locations.data?.policyVersion===me.policyVersion?locations.data.branches.find(b=>b.active&&b.id===workingLocation?.id&&workingLocation?.type==='BRANCH'):undefined;
  const detail=path!=='/catalog',scope=selected?{locationId:selected.id,policyVersion:me.policyVersion,actions:me.deliveredActions}:null;
  return <main className="workspace-content"><Title title={detail?'Product detail':'Catalog'} subtitle={selected?'Working branch: '+selected.name:'Choose an authorized working branch.'} back={detail?()=>onNavigate('/catalog'):undefined}/>
  <div className="catalog-context">{contextAllowed&&<button className="secondary-button" onClick={()=>onNavigate('/working-location')}>{selected?'Change working branch':'Choose working branch'}</button>}</div>
