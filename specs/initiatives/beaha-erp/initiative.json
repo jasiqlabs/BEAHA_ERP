@@ -1046,6 +1046,42 @@
         "migration": "053 authored; actual execution NOT_RUN; prior 051/052 SQL retained",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
         "remaining": "Full Node24 locked API/Web build/unit, app-role 053 fresh/upgrade/rollback and two-session concurrency, integrated QA, D07 load, independent review and receiving BE13/16"
+      },
+      "pre_handoff_review": {
+        "date": "2026-11-28",
+        "source": "c4df27f91a3f12a4618c7fa9964ad839450a61cb",
+        "review": "SAME_AGENT_NOT_INDEPENDENT",
+        "approval_exact": "12 definition comparisons and 3 approved visual blobs MATCH",
+        "qa": {
+          "original": 96,
+          "current_owner": 83,
+          "receiving_original": 2,
+          "later_owner_deferred": 13,
+          "live_integrated_acceptance": "PENDING"
+        },
+        "trackers": {
+          "BE-09": "95113fecd2b2e0431d7edd23779fafe328c349de",
+          "BE-10": "a03549213bebef25f627285be8a953f8838ca3af",
+          "BE-11": "4c555e06261b321a8b13faa1b8497d0ca831fc1c"
+        },
+        "fixes": [
+          "BE09 transfer report finite event projection and bounded cursor",
+          "BE10 same-statement scoped coupon count/page/global summary; bigint precision and malformed count rejection; native TypeScript runner compatibility; strict response projection",
+          "BE11 wallet history branch response validation",
+          "BE11 stale planning execution metadata reconciled"
+        ],
+        "targeted": {
+          "pass": 39,
+          "fail": 0,
+          "by_module": {
+            "BE-09": 9,
+            "BE-10": 10,
+            "BE-11": 20
+          },
+          "node": "22.16.0",
+          "scope": "Exact affected blobs; isolated scripted service boundaries and Web fetch fixtures, not integrated SQL/browser"
+        },
+        "remaining": "Locked Node24 build and complete unit suites, migrations/privileges, live app-role HTTP, real concurrent transactions, reconciliation and affected integrated responsive UI, independent QA and release approval; later BE13/16 owner integration remains deferred."
       }
     }
   },
@@ -1544,8 +1580,8 @@
     "module": "BE-11",
     "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "b6d03337e8a060749147f3d5a89f328c98531399",
-    "tracker_checkpoint": "0f66cfedcd418f5b6c59977cab7392a9f02a9356",
+    "source_checkpoint": "c4df27f91a3f12a4618c7fa9964ad839450a61cb",
+    "tracker_checkpoint": "4c555e06261b321a8b13faa1b8497d0ca831fc1c",
     "batch_status": "BATCH_1_DEVELOPER_VERIFICATION_PENDING",
     "source_candidates": {
       "modules": [
@@ -1556,7 +1592,7 @@
       "stories_authored": 9,
       "stories_total": 9
     },
-    "next": "Consolidated Batch 1 developer verification only: 9/9 source candidates authored; 19/19 latest BE11 targeted isolated checks; run exact locked builds/tests, real migration/DB and integrated QA, independent review/fix/re-review. All formal story states IN_PROGRESS until accepted. No Module 12, main merge or deployment; BE13/16 receiving wallet cases remain open."
+    "next": "Consolidated Batch 1 developer verification candidate after pre-handoff review: 96 original QA cases + 2 receiving-owner cases traced/dispositioned; 39/39 current targeted isolated checks. Actual locked build/tests, migration/DB/HTTP/race and affected integrated UI/independent acceptance still pending. Formal story statuses IN_PROGRESS. No Module 12, main merge, deployment or future-owner integration."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -3389,7 +3425,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/wallet/uiux-assets/wallet-v1.svg",
