@@ -64,7 +64,7 @@ CREATE TABLE delivery_operation (
  result_version bigint NOT NULL CHECK(result_version>0),completed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(actor_id,action_key,request_key),UNIQUE(booking_id,result_version),UNIQUE(type_id,result_version),
  FOREIGN KEY(booking_id,branch_id) REFERENCES delivery_booking(id,branch_id) ON DELETE RESTRICT,
- CHECK((action_key='delivery.types.manage' AND type_id IS NOT NULL AND booking_id IS NULL AND branch_id IS NULL)
+ CONSTRAINT delivery_operation_target_check CHECK((action_key='delivery.types.manage' AND type_id IS NOT NULL AND booking_id IS NULL AND branch_id IS NULL)
  OR (action_key IN ('delivery.bookings.create','delivery.bookings.edit') AND type_id IS NULL AND booking_id IS NOT NULL AND branch_id IS NOT NULL))
 );
 CREATE TABLE delivery_audit (
