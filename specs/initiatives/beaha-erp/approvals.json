@@ -1467,5 +1467,48 @@
     ],
     "review": "BE03 settings candidate component/source checkpoints recorded. BE04 US004 same-day clock-out and historical projections design accepted; PAY-D01 and US005/006 unapproved, no financial activation.",
     "no_approval_inferred": true
+  },
+  "payroll_configurable_policy_20261128": {
+    "status": "DELEGATED_APPROVED_SCOPED_CALCULATOR_ONLY",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "authority": "Owner explicitly approves configurable policy and continuation in current conversation, prior initiative design delegation retained.",
+    "harness_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "reviewed_revision": "1bb0007982b52c511904647e1425a1ab78071094",
+    "artifacts": {
+      "br.md": {
+        "blob_sha": "967dabac774bcb90196bd55819968926267c441b",
+        "sha256": "8fd378fa765837add5aeb6332d4c36e69568f889ec185e11993c2fd6d701ec80"
+      },
+      "brd.md": {
+        "blob_sha": "85d33044b1863b104b3aa7ed77897451ec1f1dc1",
+        "sha256": "b856c3a92dbecc49b3147d73b0ebbb4a7468b7458270af8e8ca5fc0c58472109"
+      },
+      "prd.md": {
+        "blob_sha": "a1daa5d57fc395fcd09e117ca9a005a01a0bbb6a",
+        "sha256": "501673970783abe8d184aebf895b2738e0e8a313edb14f904a8e20456878c74f"
+      },
+      "hld.md": {
+        "blob_sha": "dc9574c661e36ede7212cdd019aae7af3ef9d844",
+        "sha256": "373d7c14771a28eec886b4f6f7e04b1da118376b18b619251c23f124afdbc6c6"
+      },
+      "modules/attendance/dld.md": {
+        "blob_sha": "39648420b47de63fbc6661dbdd0966e01669107d",
+        "sha256": "7815a9a646a5f911cffca65e4d1ffe1bba36df3347c33e8f3abd17b3d73de8db"
+      },
+      "modules/attendance/module.md": {
+        "blob_sha": "269513ac2f7e641a18d95649f6a99028c8a55093",
+        "sha256": "4ee94e43a652aa1415f1d969d174ec276e04077c2e33fabba4806c00b8ef4849"
+      },
+      "modules/attendance/tasks.md": {
+        "blob_sha": "7d2d976e29926c35b8f40bb476aed1ae132c35f6",
+        "sha256": "7256e0714cfd5d368674e2b270011c938f5cbc98ad8db2cb0e603818339d08d2"
+      }
+    },
+    "scope": "BR/BRD/PRD/HLD clarification and exact appended DLD pure calculation contract, bounded QA01/02/03/04/07 pure-policy implementation only. Earlier definitions, approvals and evidence retained; no full module/route/schema/UIUX/US006 acceptance.",
+    "review": "Reconciled roster uniqueness, same-day attendance, exact minor-unit rounding, explicit divisor, late and absence nonoverlap, no hidden configuration default, no historical data synthesis or mutable issued facts. Corrected synthetic example in DLD is ₹30,000 × 10% × 3 = ₹9,000 monthly; daily = ₹300. No unresolved pure-contract decision. Actual selected policy/verified employee facts required before calculation. Full design reference, runtime, resolver and independent checks not performed.",
+    "next_stage": "US005_SCOPED_PURE_CALCULATION_DEVELOPMENT",
+    "resolver": "NOT_RUN",
+    "no_release_approval": true
   }
 }
