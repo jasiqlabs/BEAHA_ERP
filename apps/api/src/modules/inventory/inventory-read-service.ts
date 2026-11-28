@@ -19,7 +19,7 @@ function locations(value:unknown):string[]|undefined{
 async function permitted(tx:Tx,a:AuthorizedIdentity,action:Action,refs:string[]|undefined){
  const q=inventoryReadLocations(tx,a,action);
  if(refs){q.whereIn('l.id',refs);const rows=await q.clone();if(rows.length!==refs.length)throw denied();}
- return q;
+ return {scope:q};
 }
 function qty(v:string):string{return /^0(?:\.0{1,6})?$/.test(v)?'0':quantityText(quantityScaled(v));}
 function signed(v:string):string{return v.startsWith('-')?'-'+qty(v.slice(1)):qty(v);}
@@ -41,7 +41,7 @@ export class InventoryReadService{
   const {q,limit,cursor}=pageInput(input,['locationIds','skuId','search']),refs=locations(q.locationIds),skuId=q.skuId===undefined?undefined:id(q.skuId,'skuId'),search=searchText(q.search);
   const keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[STOCK],interactive:true},async(tx,a)=>{
-   const scope=await permitted(tx,a,STOCK,refs);
+   const {scope}=await permitted(tx,a,STOCK,refs);
    const binding=cursorBinding(keys.cursor,a,'inventory-stock',{refs:refs??null,skuId:skuId??null,search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const products=inventoryStockProducts(a,tx);
    if(skuId)products.where('s.id',skuId);
@@ -60,7 +60,7 @@ export class InventoryReadService{
   if(q.cursor!==undefined||q.limit!==undefined)throw invalid('request','Review the stock selection.');
   const locationId=id(q.locationId,'locationId');
   return this.auth.authorize(req.token,{actions:[STOCK],interactive:true},async(tx,a)=>{
-   const scope=await permitted(tx,a,STOCK,[locationId]),loc=await scope.first() as {id:string;name:string}|undefined;
+   const {scope}=await permitted(tx,a,STOCK,[locationId]),loc=await scope.first() as {id:string;name:string}|undefined;
    if(!loc)throw denied();
    const product=await inventoryStockProducts(a,tx).where('s.id',skuId).first();
    if(!product)throw absent();
@@ -74,7 +74,7 @@ export class InventoryReadService{
   if(from&&to&&from>to)throw invalid('to','Choose an end date on or after the start date.');
   const keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[MOVEMENT],interactive:true},async(tx,a)=>{
-   const scope=await permitted(tx,a,MOVEMENT,refs);
+   const {scope}=await permitted(tx,a,MOVEMENT,refs);
    const binding=cursorBinding(keys.cursor,a,'inventory-movements',{refs:refs??null,skuId:skuId??null,from:from??null,to:to??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const query=tx('inventory_movement as m').join(scope.as('l'),'l.id','m.location_id')
     .join('inventory_entry as e','e.id','m.source_ref').join('inventory_entry_line as n',function(){this.on('n.id','=','m.line_ref').andOn('n.entry_id','=','e.id');})
