@@ -14,7 +14,7 @@ export type DiscountSelection={lines:readonly {lineKey:string;skuId:string;unitI
 type RuleRoot={id:string;active:boolean;current_revision:string};
 type Revision={rule_id:string;revision:string;application:'ITEM'|'BILL';value_kind:'FIXED_MINOR'|'PERCENT_BPS';value:string;valid_from:Date;valid_to:Date|null;all_skus:boolean;all_roles:boolean};
 type Coupon={id:string;rule_id:string;code_key:string;active:boolean;version:string;valid_from:Date;valid_to:Date|null;usage_limit:string|null};
-const deniedQuote=():QuoteResult=>({status:'DENIED',message:'You are not authorized to apply discounts at this location.'});
+const deniedQuote=():Exclude<QuoteResult,{status:'OK'}>=>({status:'DENIED',message:'You are not authorized to apply discounts at this location.'});
 const changed=():QuoteResult=>({status:'STALE',message:'The selected discount or price has changed. Review it again.'});
 /** Caller must hold the actual current identity authorization guard in the same UoW.
  * For completion take exclusive coupon row lock after product and sorted rule locks.
@@ -60,9 +60,9 @@ function useResult(row:UseRow){return {useRef:row.id,couponRef:row.coupon_id,rul
  * abort that transaction on any rejection. No route, reservation or separate commit.
  * Current price, quantity, role, eligibility, cap and fingerprint are all re-evaluated. */
 export async function consumeCoupon(actor:AuthorizedIdentity,branchValue:string,input:ConsumeInput,tx:Tx){
- if(!actor.actions.includes(APPLY)||!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)consumeRejected(deniedQuote() as Exclude<QuoteResult,{status:'OK'}>);
+ if(!actor.actions.includes(APPLY)||!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)consumeRejected(deniedQuote());
  const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,APPLY,branchId,'ACTIVE_WRITE',tx);
- if(scope.type!=='BRANCH')consumeRejected(deniedQuote() as Exclude<QuoteResult,{status:'OK'}>);
+ if(scope.type!=='BRANCH')consumeRejected(deniedQuote());
  const saleRef=id(input.saleRef,'saleRef'),key=id(input.requestKey,'requestKey'),couponRef=id(input.couponRef,'couponRef'),revision=positive(input.ruleRevision,'ruleRevision'),amount=positive(input.discountMinor,'discountMinor');
  const selection=input.selection,fp=selection.expectedFingerprint;
  if(typeof fp!=='string'||!/^[0-9a-f]{64}$/.test(fp)||!Array.isArray(selection.lines)||selection.lines.length<1||selection.lines.length>100)throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
