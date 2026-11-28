@@ -20,7 +20,7 @@ export function saleMinor(v:unknown,field:string,positive=false):string{
 }
 export function saleQuantity(v:unknown,field='qty'):string{
  if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(v))return invalid(field,'Enter a positive quantity with up to six decimal places.');
- const [w,f='']=v.split('.'),fraction=f.replace(/0+$/,'');if(w==='0'&&!fraction)return invalid(field,'Enter a positive quantity.');return fraction?w+'.'+fraction:w;
+ const [w='',f='']=v.split('.'),fraction=f.replace(/0+$/,'');if(w==='0'&&!fraction)return invalid(field,'Enter a positive quantity.');return fraction?w+'.'+fraction:w;
 }
 function day(v:unknown):string{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000-'))return invalid('deliveryDate','Choose a valid delivery date.');const d=new Date(v+'T00:00:00.000Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==v)return invalid('deliveryDate','Choose a valid delivery date.');return v;}
 export type OrdinaryPaymentMode='CASH'|'UPI'|'CARD'|'WALLET';
