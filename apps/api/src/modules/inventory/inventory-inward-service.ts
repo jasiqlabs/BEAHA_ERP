@@ -20,7 +20,7 @@ type EntryLine={id:string;entry_id:string;sku_name:string;base_qty:string};
 const zero=/^0(?:\.0{1,6})?$/;
 export function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof InventoryInputError)throw invalid(e.field,e.message);throw e;}}
 const stageFault=()=>new ApiFault(409,{code:'INVENTORY_PHOTO_STAGE_UNAVAILABLE',field:'photoStageId',message:'The selected photo is unavailable. Upload it again before confirming this entry.'});
-function mapError(e:unknown):never{
+export function mapStockWriteError(e:unknown):never{
  if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e){
   if(e.constraint==='inventory_family_serial_unique'||e.constraint==='inventory_manufacturer_serial_unique')throw new ApiFault(409,{code:'DUPLICATE_SERIAL',field:'serial',message:'This serial number is already recorded. Review the physical item.'});
   if(e.constraint==='inventory_imei_pkey')throw new ApiFault(409,{code:'DUPLICATE_IMEI',field:'imei',message:'This IMEI is already used. Review the physical item.'});
@@ -140,7 +140,7 @@ export class InventoryInwardService{
    await tx('inventory_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:INWARD,location_id:location.id,source_ref:entry,request_key:x.requestKey,safe_changes:JSON.stringify({lines:lines.length,units:newUnits.length,movements:movements.length,policyVersion:a.policyVersion})});
    await tx('inventory_operation').insert({actor_id:a.user.id,action_key:INWARD,request_key:x.requestKey,location_id:location.id,payload_digest:digest,result_ref:entry,result_version:'1'});
    return entryResult(tx,entry,location.id);
-  });}catch(e){return mapError(e);}
+  });}catch(e){return mapStockWriteError(e);}
  }
  async operationStatus(req:Request,keyValue:unknown){
   const key=id(keyValue,'requestKey');
