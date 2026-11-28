@@ -2,10 +2,10 @@ export const C={view:'products.catalog.view',lookup:'products.catalog.lookup'} a
 export const SALE_VIEW='products.pricing.view';
 export const MASTER_VIEW='products.master.view';
 export type CatalogRow={sku_id:string;family_id:string;name:string;attributes:Record<string,string>;item_code:string;item_code_key:string;barcode:string|null;kind:'GOODS'|'SERVICE';unit_name:string;serialized:boolean;family_active:boolean;sku_active:boolean;brand_name:string|null;group_name:string|null;category_name:string|null;sale_minor:string|null};
-export function catalogProjection(row:CatalogRow,actions:readonly string[]){
+export function catalogProjection(row:CatalogRow,actions:readonly string[],availableQty?:string){
  const variantLabel=Object.entries(row.attributes).map(([k,v])=>k+': '+v).join(' · ')||'Default item',active=row.family_active&&row.sku_active;
  const configured=row.sale_minor!==null&&BigInt(row.sale_minor)>0n;
- return {skuId:row.sku_id,familyId:row.family_id,name:row.name,variantLabel,itemCode:row.item_code,barcode:row.barcode,kind:row.kind,unitLabel:row.unit_name,serialized:row.serialized,brandName:row.brand_name,groupName:row.group_name,categoryName:row.category_name,active,priceConfigured:configured,...(actions.includes(SALE_VIEW)?{sellingPriceMinor:configured?String(row.sale_minor):null}:{}),availability:'UNAVAILABLE_UNTIL_OWNER' as const,allowedActions:[C.view,C.lookup].filter(k=>actions.includes(k)&&(k!==C.lookup||active))};
+ return {skuId:row.sku_id,familyId:row.family_id,name:row.name,variantLabel,itemCode:row.item_code,barcode:row.barcode,kind:row.kind,unitLabel:row.unit_name,serialized:row.serialized,brandName:row.brand_name,groupName:row.group_name,categoryName:row.category_name,active,priceConfigured:configured,...(actions.includes(SALE_VIEW)?{sellingPriceMinor:configured?String(row.sale_minor):null}:{}),...(availableQty!==undefined?{availability:'CURRENT' as const,availableQty}:{availability:'UNAVAILABLE_UNTIL_OWNER' as const}),allowedActions:[C.view,C.lookup].filter(k=>actions.includes(k)&&(k!==C.lookup||active))};
 }
 export function catalogAction(actions:readonly string[],search:string,detail=false){
  if(actions.includes(C.view))return C.view;
