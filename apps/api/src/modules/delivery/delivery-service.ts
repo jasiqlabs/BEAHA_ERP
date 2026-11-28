@@ -151,10 +151,10 @@ export async function prepareForSale(v:SaleDeliveryInput,tx:Tx,env:Env):Promise<
  await deliveryBranch(tx,a,SALE,x.branchId,true);
  // All receiving locks are acquired here, not after wallet/stock/series.
  for(const lock of ['delivery|sale|'+source,'delivery|operation|'+a.user.id+'|'+SALE+'|'+x.requestKey].sort())await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',[lock]);
- const old=await previous(tx,a,SALE,x.requestKey),existing=await tx<BookingRow>('delivery_booking').where({source_sale_ref:source}).first();
+ const old=await previous(tx,a,SALE,x.requestKey),existing=await tx<BookingRow>('delivery_booking').where({source_sale_ref:source,branch_id:x.branchId}).first();
  let type:TypeRow|null=null;
  if(old||existing){
-  if(!old||!existing||old.booking_id!==existing.id||old.branch_id!==x.branchId||existing.branch_id!==x.branchId||existing.customer_id!==x.customerId||old.result_version.toString()!=='1')saleConflict();
+  if(!old||!existing||old.booking_id!==existing.id||old.branch_id!==x.branchId||existing.branch_id!==x.branchId||old.result_version.toString()!=='1')saleConflict();
   assertSamePayload(old.payload_digest,digest);
  }else{
   const snapshot=await customerSnapshot(a,x.branchId,x.customerId!,tx,SALE);input(()=>assertSelectedIdentity(x.customerName,x.mobile,snapshot));
@@ -169,7 +169,7 @@ export async function createForSale(ticket:SaleDeliveryPreparation,tx:Tx){
  const old=await previous(tx,a,SALE,x.requestKey);
  if(old){
   const existing=await tx<BookingRow>('delivery_booking').where({id:old.booking_id!,branch_id:x.branchId,source_sale_ref:source}).first();
-  if(!existing||old.branch_id!==x.branchId||existing.customer_id!==x.customerId)saleConflict();
+  if(!existing||old.branch_id!==x.branchId)saleConflict();
   assertSamePayload(old.payload_digest,digest);return confirmation(old);
  }
  if(p.replay||!type)throw absent();
