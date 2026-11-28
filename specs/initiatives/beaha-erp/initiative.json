@@ -796,7 +796,16 @@
       },
       "scope": "Pure US001 input validation and isolated tests under apps/api/preparation/customers; no real predecessor imports, route/action/DB/UI registration or later stories.",
       "alignment": "After developer merge verify new main and actual build/unit evidence, compare frozen base, align successor safely preserving fixes, reconcile tracker and reverify affected contracts before wiring.",
-      "review": "Same-agent, not independent."
+      "review": "Same-agent, not independent.",
+      "preparation": {
+        "status": "PURE_INPUT_PREPARATION_TESTED",
+        "source_commit": "146847d61192263d849f29e11ad4be2de9a2452e",
+        "source_blob": "6c111bade455a6eee2c57c37f0854d826fa8738a",
+        "test_blob": "9941dc069399c4f90d0ce1242fc4cdcb8cd7f056",
+        "tests": "10/10 PASS Node22.16 isolated",
+        "typecheck": "PASS TS5.8.3 strict isolated ES2022 NodeNext",
+        "limitations": "No actual API, auth, DB, UI, full build or integrated original QA. All original QA remain NOT_RUN end-to-end."
+      }
     }
   },
   "approval_policy": {
