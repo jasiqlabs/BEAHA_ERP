@@ -10,6 +10,6 @@ export function permitsWalletSource(source:WalletSource,actions:readonly string[
  return Object.hasOwn(WALLET_SOURCE_POLICY,source)&&WALLET_SOURCE_POLICY[source].required.every(action=>actions.includes(action));
 }
 export function walletSourceLocks(source:WalletSource,sourceRef:string,actorId:string,requestKey:string):string[]{
- // All paths lock the logical operation before the unique business source.
- return ['wallet|operation|'+actorId+'|'+WALLET_SOURCE_POLICY[source].action+'|'+requestKey,'wallet|'+source+'|'+sourceRef];
+ // Canonical sorted lock order shared by manual and receiving source operations.
+ return ['wallet|operation|'+actorId+'|'+WALLET_SOURCE_POLICY[source].action+'|'+requestKey,'wallet|'+source+'|'+sourceRef].sort();
 }
