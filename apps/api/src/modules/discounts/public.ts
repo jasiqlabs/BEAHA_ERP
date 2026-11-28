@@ -1,10 +1,11 @@
 /** Discount owner public transaction contract. No HTTP route or sales dependency. */
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
+import {createHash,randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {id} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {prepareDiscountPriceLines} from '../products/public.ts';
-import {APPLY,normalizeCoupon} from './discount-input.ts';
+import {APPLY,normalizeCoupon,positive} from './discount-input.ts';
 import {evaluateDiscountQuote} from './discount-quote.ts';
 import type {QuoteInput,QuoteRule,QuoteCoupon,QuoteResult} from './discount-quote.ts';
 import {cappedUses} from './discount-usage-count.ts';
@@ -48,4 +49,36 @@ export async function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,
  const input:QuoteInput={actorId:actor.user.id,roleId:actor.role.id,branchId,authorized:true,at,lines:priced.map((p,i)=>({...p,lineKey:lines[i]!.lineKey,selectedItemRuleRef:lines[i]!.selectedItemRuleRef})),rules,selectedBillRuleRef:bill,coupon,expectedFingerprint:selection.expectedFingerprint};
  return evaluateDiscountQuote(input);
  }catch(e){if(e instanceof ApiFault){if(e.status===403||e.status===404)return deniedQuote();if(e.status===422)return changed();}throw e;}
+}
+
+type ConsumeInput={saleRef:string;requestKey:string;couponRef:string;ruleRevision:string;discountMinor:string;selection:DiscountSelection&{couponCode:string;expectedFingerprint:string}};
+type UseRow={id:string;actor_id:string;request_key:string;source_sale_ref:string;branch_id:string;coupon_id:string;rule_revision:string;discount_minor:string;quote_fingerprint:string;request_digest:string};
+function useConflict():never{throw new ApiFault(409,{code:'COUPON_USE_CONFLICT',message:'This sale or request already has a different coupon use. Review the original outcome.'});}
+function consumeRejected(q:Exclude<QuoteResult,{status:'OK'}>):never{throw new ApiFault(q.status==='DENIED'?403:409,{code:'DISCOUNT_'+q.status,message:q.message});}
+function useResult(row:UseRow){return {useRef:row.id,couponRef:row.coupon_id,ruleRevision:String(row.rule_revision),discountMinor:String(row.discount_minor),quoteFingerprint:row.quote_fingerprint};}
+/** BE13 receiving contract: invoke only within its authorized sale transaction and
+ * abort that transaction on any rejection. No route, reservation or separate commit.
+ * Current price, quantity, role, eligibility, cap and fingerprint are all re-evaluated. */
+export async function consumeCoupon(actor:AuthorizedIdentity,branchValue:string,input:ConsumeInput,tx:Tx){
+ if(!actor.actions.includes(APPLY)||!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)consumeRejected(deniedQuote() as Exclude<QuoteResult,{status:'OK'}>);
+ const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,APPLY,branchId,'ACTIVE_WRITE',tx);
+ if(scope.type!=='BRANCH')consumeRejected(deniedQuote() as Exclude<QuoteResult,{status:'OK'}>);
+ const saleRef=id(input.saleRef,'saleRef'),key=id(input.requestKey,'requestKey'),couponRef=id(input.couponRef,'couponRef'),revision=positive(input.ruleRevision,'ruleRevision'),amount=positive(input.discountMinor,'discountMinor');
+ const selection=input.selection,fp=selection.expectedFingerprint;
+ if(typeof fp!=='string'||!/^[0-9a-f]{64}$/.test(fp)||!Array.isArray(selection.lines)||selection.lines.length<1||selection.lines.length>100)throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
+ const canonical:DiscountSelection&{couponCode:string;expectedFingerprint:string}={lines:selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,...(l.selectedItemRuleRef===undefined?{}:{selectedItemRuleRef:id(l.selectedItemRuleRef,'discountRule')})})),...(selection.selectedBillRuleRef===undefined?{}:{selectedBillRuleRef:id(selection.selectedBillRuleRef,'billRule')}),couponCode:normalizeCoupon(selection.couponCode),expectedFingerprint:fp};
+ const digest=createHash('sha256').update(JSON.stringify([actor.user.id,branchId,saleRef,couponRef,revision,amount,canonical])).digest('hex');
+ async function prior(){return tx<UseRow>('discounts_coupon_use').where({actor_id:actor.user.id,request_key:key}).first();}
+ function replay(row:UseRow){if(row.branch_id!==branchId||row.source_sale_ref!==saleRef||row.request_digest!==digest)useConflict();return useResult(row);}
+ const first=await prior();if(first)return replay(first);
+ // Acquires the exclusive coupon lock. A same-key caller may have committed while waiting.
+ const quote=await quoteDiscount(actor,branchId,canonical,tx,true);
+ const again=await prior();if(again)return replay(again);
+ if(quote.status!=='OK')consumeRejected(quote);
+ if(quote.couponRef!==couponRef||quote.couponRuleRevision!==revision||quote.couponDiscountMinor!==amount||quote.revisionFingerprint!==fp)throw new ApiFault(409,{code:'DISCOUNT_STALE',message:'The coupon quote has changed. Review the current discount before completing the sale.'});
+ const c=await tx<Coupon>('discounts_coupon').where({id:couponRef}).first('id','rule_id','version');if(!c)useConflict();
+ try{
+ const rows=await tx('discounts_coupon_use').insert({id:randomUUID(),actor_id:actor.user.id,request_key:key,source_sale_ref:saleRef,branch_id:branchId,coupon_id:couponRef,coupon_version:c.version,rule_id:c.rule_id,rule_revision:revision,quote_fingerprint:fp,request_digest:digest,discount_minor:amount}).onConflict().ignore().returning('*') as UseRow[];
+ if(rows.length!==1)useConflict();return useResult(rows[0]!);
+ }catch(e){if(e&&typeof e==='object'&&'constraint'in e){if(e.constraint==='discounts_use_limit_guard')throw new ApiFault(409,{code:'DISCOUNT_LIMIT',message:'This coupon has reached its use limit.'});if(e.constraint==='discounts_use_current_guard')throw new ApiFault(409,{code:'DISCOUNT_STALE',message:'The coupon is no longer applicable. Review the current discount.'});}throw e;}
 }
