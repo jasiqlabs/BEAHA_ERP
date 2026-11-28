@@ -50,4 +50,4 @@ function Types(p:Props){const [term,setTerm]=useState(''),[q,setQ]=useState(''),
 function DeliveryRoute(p:Props){if(p.path===root+'/types')return has(p,D.typeView)?<Types {...p}/>:<Denied {...p}/>;if(p.path===root+'/new')return has(p,D.create)?<BookingForm {...p}/>:<Denied {...p}/>;if(p.path===root)return has(p,D.view)||has(p,D.dashboard)?<Directory {...p}/>:has(p,D.create)?<BookingForm {...p}/>:has(p,D.typeView)?<Types {...p}/>:<Denied {...p}/>;const m=p.path.match(/^\/delivery\/([0-9a-f-]{36})(\/edit)?$/i);if(!m||!has(p,D.view))return <Denied {...p}/>;return m[2]?<EditRoute {...p} id={m[1]!}/>:<BookingDetail {...p} id={m[1]!}/>;}
 
 
-export function DeliveryManagement(p:Props){return <main className="workspace-content delivery-content"><DeliveryRoute {...p}/></main>;}
+export function DeliveryManagement(p:Props){return <main className="workspace-content delivery-page delivery-content"><DeliveryRoute {...p}/></main>;}
