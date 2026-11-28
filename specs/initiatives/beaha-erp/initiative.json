@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "a67bedbcd045063bb05e834fe99eea97dd7b0959",
-    "tracker_checkpoint": "a67bedbcd045063bb05e834fe99eea97dd7b0959",
+    "source_checkpoint": "96f5be9a990bc61bd6503dfac8a67fc8a55aa076",
+    "tracker_checkpoint": "96f5be9a990bc61bd6503dfac8a67fc8a55aa076",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "BE13 US001: verified series policy guards tested; implement registry and scoped setup, re-review latest POS UI, finish original QA. No legal policy invention.",
+    "next": "US001: series registry schema and scoped setup service; validate actual HTTP contracts and UI, targeted service review/runtime, latest customer/discount reinspection. D04 verified strategy unresolved; no posting.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",

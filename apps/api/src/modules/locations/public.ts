@@ -296,3 +296,21 @@ export async function deliveryBranch(tx:Tx,a:AuthorizedIdentity,action:string,br
  const row=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
  if(!row)throw denied();return row;
 }
+
+/** Billing owner receives only current branch/active registration identity.
+ * Shared registration series changes require every linked retail branch grant. */
+export async function salesBillingScope(tx:Tx,a:AuthorizedIdentity,branchId:string,sharedWrite=false){
+ requireActions(a,'sales.billing.manage');
+ const scope=await resolveScopeForPurchaseOwner(a,'sales.billing.manage',branchId,'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ if(!scope.registration)return {id:scope.id,name:scope.name,registration:null};
+ const reg=await tx('locations_registration').where({id:scope.registration.id,active:true}).forShare().first('id','legal_name','version');
+ if(!reg)return {id:scope.id,name:scope.name,registration:null};
+ if(sharedWrite&&!a.role.protected){
+  const linked=await tx('locations_location').where({registration_id:reg.id,type:'BRANCH'}).orderBy('id').limit(1001).pluck('id') as string[];
+  if(linked.length>1000)throw denied();
+  const granted=await tx('locations_user_grant').where({user_id:a.user.id}).whereIn('location_id',linked).pluck('location_id');
+  if(granted.length!==linked.length)throw denied();
+ }
+ return {id:scope.id,name:scope.name,registration:{key:String(reg.id),name:String(reg.legal_name),version:String(reg.version)}};
+}
