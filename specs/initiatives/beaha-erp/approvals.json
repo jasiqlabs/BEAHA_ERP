@@ -1527,6 +1527,19 @@
       "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
       "scope": "US005 monthly read/review and scoped owner facades, additive indexes/permissions, exact review fingerprint; no issuance or UI approval",
       "review": "Reviewed portal hook and employee service lifecycle audit actual source; count/version/timestamp/create consistency, historical branch scope, salary cutoff, same-day event facts and bounded batch query design; explicit administrator confirmation for actual payable eligibility, not inferred legal employment. No unresolved scoped design decision; actual tests and independent verification pending."
+    },
+    "web_review": {
+      "status": "DELEGATED_APPROVED_SCOPED_PATTERN_ADAPTATION",
+      "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "reviewed_revision": "9e1fad320eb06bdd7c3a6dc2feefe120b408e961",
+      "uiux_blob": "9364d75d393106c133e581343dc4bb25e54b1312",
+      "module_blob": "2362e597c2c33ee6d4b350263cb036ec90b35879",
+      "task_blob": "a6574d6bb353c0fc285e2c07037812697a3e323d",
+      "reference_blob": "e062984c4e31c9029879bf7804e9b4fce64cfb4f",
+      "reference_sha256": "e0400397ed6b6750e6b2a379dd8b2b7d0a7b5f28f072f5550ceecc99de02d626",
+      "scope": "US005 policy and review Web only; exact existing A atlas pattern adaptation, not a new P atlas or US006 acceptance",
+      "review": "Actual reference panel text and current shared controls inspected; explicit policy selection, blocked amounts, scoped navigation, version recovery and original QA bindings. No new scope. Full component runtime review pending.",
+      "resolver": "NOT_RUN"
     }
   }
 }
