@@ -21,3 +21,6 @@
 .discount-page button:focus-visible,.discount-page input:focus-visible,.discount-page select:focus-visible{outline:2px solid var(--action);outline-offset:2px}
 @media(max-width:767px){.discount-filter{grid-template-columns:1fr}.discount-panel{padding:16px}.discount-filter{padding:14px}.discount-section-heading>button{min-height:44px}.discount-page .admin-footer button{width:100%}}
 @media(max-width:359px){.discount-panel{padding:12px}.discount-option{padding:10px}}
+
+.discount-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:767px){.discount-filter-grid{grid-template-columns:1fr}}
