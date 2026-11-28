@@ -198,3 +198,10 @@ export async function reviewSaleDelivery(tx:Tx,a:AuthorizedIdentity,branchId:str
  }
  return {typeName:type.name,typeVersion:String(type.version)};
 }
+
+/** Exact currently locked delivery type for the sale review digest. No extra
+ * photo lock, public customer data or re-reading a different preparation. */
+export function saleDeliveryPreparationFacts(ticket:SaleDeliveryPreparation,tx:Tx){
+ const p=preparedSales.get(ticket);if(!p||p.tx!==tx||!p.type||p.replay)throw denied();
+ return {typeName:p.type.name,typeVersion:String(p.type.version)};
+}
