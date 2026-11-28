@@ -89,3 +89,27 @@ export function validateInwardLine(line:InwardLine,identity:{kind:'GOODS'|'SERVI
  }else if(line.newUnits.length)return invalid('newUnits','This item does not use serial tracking.');
  return {familyId:identity.familyId,baseQty:quantityText(scaled)};
 }
+
+export type OutwardLine={skuId:string;unitId:string;qty:string;selectedUnitIds:string[]};
+export type OutwardEntry={locationId:string;requestKey:string;reason:string;lines:OutwardLine[]};
+export function parseOutwardEntry(body:unknown):OutwardEntry{
+ const x=fields(body,['locationId','requestKey','reason','lines']);
+ if(!Array.isArray(x.lines)||!x.lines.length||x.lines.length>MAX_ENTRY_LINES)return invalid('lines','Add between 1 and 100 stock lines.');
+ const selected=new Set<string>();let count=0;
+ const lines=x.lines.map(raw=>{
+  const l=fields(raw,['skuId','unitId','qty'],['selectedUnitIds'],'lines');
+  const ids=l.selectedUnitIds===undefined?[]:l.selectedUnitIds;
+  if(!Array.isArray(ids))return invalid('selectedUnitIds','Select available physical units.');
+  count+=ids.length;if(count>MAX_ENTRY_UNITS)return invalid('selectedUnitIds','Select no more than 500 physical units per stock entry.');
+  const selectedUnitIds=ids.map(value=>{const id=ref(value,'selectedUnitIds');if(selected.has(id))return invalid('selectedUnitIds','Select each physical unit only once.');selected.add(id);return id;}).sort();
+  return {skuId:ref(l.skuId,'skuId'),unitId:ref(l.unitId,'unitId'),qty:quantityText(quantityScaled(l.qty)),selectedUnitIds};
+ });
+ return {locationId:ref(x.locationId,'locationId'),requestKey:ref(x.requestKey,'requestKey'),reason:text(x.reason,'reason',500),lines};
+}
+export function validateOutwardLine(line:OutwardLine,identity:{kind:'GOODS'|'SERVICE';active:boolean;serialized:boolean},baseQty:string){
+ if(!identity.active||identity.kind!=='GOODS')return invalid('product','Choose active physical goods.');
+ const n=quantityScaled(baseQty);
+ if(identity.serialized){if(n%SCALE!==0n||n/SCALE!==BigInt(line.selectedUnitIds.length))return invalid('selectedUnitIds','Select exactly one available physical unit for each base unit.');}
+ else if(line.selectedUnitIds.length)return invalid('selectedUnitIds','This product uses quantity tracking, not serial tracking.');
+ return quantityText(n);
+}
