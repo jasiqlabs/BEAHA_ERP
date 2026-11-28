@@ -20563,6 +20563,7 @@ export const openApi ={
             "schema": {
               "type": "string",
               "enum": [
+                "stock_transfers.view",
                 "stock_transfers.create",
                 "stock_transfers.edit"
               ]
