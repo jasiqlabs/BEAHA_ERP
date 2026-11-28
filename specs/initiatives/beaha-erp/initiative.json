@@ -1710,10 +1710,16 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "d68e80dd28a7326cd83761c38335d7dfc427a9a3",
-    "tracker_checkpoint": "d68e80dd28a7326cd83761c38335d7dfc427a9a3",
+    "source_checkpoint": "fc931b2c4ba14e95f73a20e3010fbe86324fde2a",
+    "tracker_checkpoint": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "BE13 US001: source quote preview/controller + isolated service tests; complete legal series/binding and typed estimate price contract, composition/permissions and actual approved POS UI, individual QA. Current D04 verified tax strategy missing; no statutory approval, BE14 or release."
+    "next": "Continue BE13 US001 actual backend wiring, legal series/binding and estimate price contract, approved POS Web, individual QA and feasible offline/isolated DB checks. Greenfield, no release-only compatibility gate; verified statutory facts remain required for activation.",
+    "main_alignment": {
+      "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
+      "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
+      "behind": 0,
+      "source_delta_from_previous_feature": 0
+    }
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5104,5 +5110,12 @@
     "full_locked_build": "PASSED_NODE24_BUILD_AND_TESTS",
     "integrated_qa": "PARTIAL_DIRECT_SQL_AND_COMPONENT_LOCAL_ONLY_MIGRATION_SKIPPED_PER_OWNER_INSTRUCTION",
     "next": "Merge into remote main as authorized by owner."
+  },
+  "product_lifecycle": {
+    "state": "GREENFIELD_UNRELEASED",
+    "owner_confirmed_on": "2026-11-28",
+    "authority": "Owner confirms no production release; release status changes only upon explicit owner designation or verified authoritative evidence.",
+    "release_only_backward_compatibility": "NOT_APPLICABLE_UNLESS_ESTABLISHED",
+    "development_constraints": "Approved scope, current contracts, security, transactional integrity, story review/QA and feasible tests retained; no shared data destruction, main writes or deployment inferred."
   }
 }
