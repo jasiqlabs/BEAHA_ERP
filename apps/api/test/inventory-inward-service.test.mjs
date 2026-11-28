@@ -24,7 +24,7 @@ const productScript=[
  ['products_unit','rows',[{id:piece,name:'Piece',active:true},{id:carton,name:'Carton',active:true}]],
  ['products_family_unit as m','rows',[{family_id:family,unit_id:carton,numerator:'12',denominator:'1'},{family_id:phoneFamily,unit_id:piece,numerator:'1',denominator:'1'}]],
 ];
-function fixture(script,current=actor){
+function fixture(script,current=actor,photoReader){
  const pending=[...script],calls=[],authCalls=[];
  function terminal(table,method,args=[]){calls.push({table,method,args});const next=pending.shift();assert.ok(next,'Unexpected '+table+' '+method);assert.equal(table,next[0]);assert.equal(method,next[1]);if(next[2] instanceof Error)throw next[2];return typeof next[2]==='function'?next[2](calls,args):next[2];}
  function tx(table){const q={};
@@ -36,7 +36,7 @@ function fixture(script,current=actor){
  }
  tx.raw=async(sql,args=[])=>terminal(sql.startsWith('SELECT pg_advisory')?'advisory':sql.startsWith('UPDATE inventory_balance')?'balance-update':sql.startsWith('UPDATE inventory_photo')?'photo-update':'clock','raw',[sql,args]);
  const auth={async authorize(token,options,work){assert.equal(token,req.token);authCalls.push(options);if(options.actions?.some(action=>!current.actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'Access denied.'});if(options.mutation)assert.equal(options.csrf,req.csrf);return work(tx,current);}};
- return {svc:new InventoryInwardService(auth,env),tx,calls,authCalls,done(){assert.deepEqual(pending,[]);},noWrites(){assert.ok(!calls.some(c=>c.method==='insert'||c.table==='balance-update'||c.table==='photo-update'));}};
+ return {svc:new InventoryInwardService(auth,env,photoReader),tx,calls,authCalls,done(){assert.deepEqual(pending,[]);},noWrites(){assert.ok(!calls.some(c=>c.method==='insert'||c.table==='balance-update'||c.table==='photo-update'));}};
 }
 const lock=['advisory','raw',{}],noReceipt=['inventory_operation','first',undefined];
 const preparedPrefix=[scope,lock,noReceipt,...productScript];
@@ -90,14 +90,18 @@ test('sorted predecessor product locks and exact conversion result retain caller
 });
 
 test('QA11: staged photo actor, scope, stored state and expiry checked before any stock write',async()=>{
- const stageId=ref(12),now=new Date('2026-11-28T00:00:00Z'),stage={id:stageId,actor_id:uid,location_id:a,unit_id:null,stored_at:now,bound_at:null,expires_at:new Date('2026-11-28T00:30:00Z'),delete_claimed_at:null,deleted_at:null};
+ const stageId=ref(12),now=new Date('2026-11-28T00:00:00Z'),stage={id:stageId,actor_id:uid,location_id:a,unit_id:null,stored_at:now,bound_at:null,expires_at:new Date('2026-11-28T00:30:00Z'),delete_claimed_at:null,deleted_at:null,storage_ref:ref(13),byte_size:5,sha256:Buffer.alloc(32)};
  const input=structuredClone(body);input.lines[1].newUnits[0].photoStageId=stageId;
  for(const invalid of [{location_id:b},{actor_id:b},{stored_at:null},{expires_at:now},{delete_claimed_at:now},{unit_id:entry}]){
-  const f=fixture([...preparedPrefix,['inventory_photo','rows',[{...stage,...invalid}]],['clock','raw',{rows:[{now}]}]]);
+  const f=fixture([scope,lock,noReceipt,['inventory_photo','rows',[{...stage,...invalid}]],['clock','raw',{rows:[{now}]}]]);
   await assert.rejects(f.svc.inward(req,input),fail(409,'INVENTORY_PHOTO_STAGE_UNAVAILABLE'));f.noWrites();f.done();
  }
- const denied=fixture(preparedPrefix,{...actor,actions:[INWARD]});await assert.rejects(denied.svc.inward(req,input),fail(403,'ACCESS_DENIED'));denied.noWrites();denied.done();
- const g=fixture([...preparedPrefix,['inventory_photo','rows',[stage]],['clock','raw',{rows:[{now}]}],['inventory_balance','ignored',[]],balances,inserts('inventory_unit'),inserts('inventory_imei'),['clock','raw',{rows:[{now}]}],['photo-update','raw',{rowCount:0}]]);
+ const denied=fixture([scope,lock,noReceipt],{...actor,actions:[INWARD]});await assert.rejects(denied.svc.inward(req,input),fail(403,'ACCESS_DENIED'));denied.noWrites();denied.done();
+ const pre=[scope,lock,noReceipt,['inventory_photo','rows',[stage]],['clock','raw',{rows:[{now}]}]];
+ const corrupt=fixture(pre,actor,{async read(){throw Error('synthetic missing bytes');}});
+ await assert.rejects(corrupt.svc.inward(req,input),fail(409,'INVENTORY_PHOTO_STAGE_UNAVAILABLE'));corrupt.noWrites();corrupt.done();
+ const noReader=fixture(pre);await assert.rejects(noReader.svc.inward(req,input),fail(409,'INVENTORY_PHOTO_STAGE_UNAVAILABLE'));noReader.noWrites();noReader.done();
+ const g=fixture([...pre,...preparedPrefix,['inventory_photo','rows',[stage]],['clock','raw',{rows:[{now}]}],['inventory_balance','ignored',[]],balances,inserts('inventory_unit'),inserts('inventory_imei'),['clock','raw',{rows:[{now}]}],['photo-update','raw',{rowCount:0}]],actor,{async read(ref,size,hash){assert.equal(ref,stage.storage_ref);assert.equal(size,stage.byte_size);assert.deepEqual(hash,stage.sha256);return Buffer.alloc(5);}});
  await assert.rejects(g.svc.inward(req,input),fail(409,'INVENTORY_PHOTO_STAGE_UNAVAILABLE'));assert.ok(!g.calls.some(c=>c.table==='inventory_movement'||c.table==='balance-update'));g.done();
 });
 test('QA04/11: stale batch write and known rollback errors never reach success audit/receipt',async()=>{
