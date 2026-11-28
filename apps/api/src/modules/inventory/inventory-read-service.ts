@@ -1,7 +1,7 @@
 import {absent,denied,id,invalid,pageInput,searchText,prefixPattern,cursorBinding,decodeCursor,encodeCursor,requireAdminKeys,actorLabels} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {inventoryReadLocations} from '../locations/public.ts';
-import {inventoryStockProducts} from '../products/public.ts';
+import {inventoryReadLocations,inventoryInwardLocation} from '../locations/public.ts';
+import {inventoryStockProducts,inventoryInwardProducts,inventoryInwardUnits} from '../products/public.ts';
 import {quantityText,quantityScaled} from './inventory-input.ts';
 const STOCK='inventory.stock.view',MOVEMENT='inventory.movement.view',INWARD='inventory.inward';
 type Req={token:unknown};
@@ -37,6 +37,22 @@ function dateOnly(value:unknown,field:string):string|undefined{
 export class InventoryReadService{
  private readonly auth:IdentityAuthService;private readonly env:Env;
  constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.env=env;}
+ async inwardOptions(req:Req,input:unknown){
+  const {q,limit,cursor}=pageInput(input,['locationId','search']),locationId=id(q.locationId,'locationId'),search=searchText(q.search);
+  const keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{actions:[INWARD],interactive:true},async(tx,a)=>{
+   await inventoryInwardLocation(tx,a,locationId);
+   const binding=cursorBinding(keys.cursor,a,'inventory-inward-options',{locationId,search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   const query=inventoryInwardProducts(a,tx);
+   if(search){const pattern=prefixPattern(search);query.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhere('s.barcode_key',search);});}
+   if(anchor)query.whereRaw('(s.item_code_key,s.id) > (?,?::uuid)',anchor);
+   const rows=await query.orderBy('s.item_code_key').orderBy('s.id').limit(limit+1) as {sku_id:string;family_id:string;item_code:string;item_code_key:string;product_name:string;serialized:boolean}[];
+   const page=rows.slice(0,limit),last=page.at(-1),units=await inventoryInwardUnits(a,tx,page.map(r=>r.family_id));
+   const byFamily=new Map<string,{unitId:string;name:string;numerator:string;denominator:string}[]>();
+   for(const u of units){const list=byFamily.get(u.family_id)??[];list.push({unitId:u.unit_id,name:u.name,numerator:String(u.numerator),denominator:String(u.denominator)});byFamily.set(u.family_id,list);}
+   return {items:page.map(r=>({skuId:r.sku_id,productName:r.product_name+' · '+r.item_code,serialized:r.serialized,units:byFamily.get(r.family_id)??[]})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.item_code_key,last.sku_id]):null};
+  });
+ }
  async stock(req:Req,input:unknown){
   const {q,limit,cursor}=pageInput(input,['locationIds','skuId','search']),refs=locations(q.locationIds),skuId=q.skuId===undefined?undefined:id(q.skuId,'skuId'),search=searchText(q.search);
   const keys=requireAdminKeys(this.env);
