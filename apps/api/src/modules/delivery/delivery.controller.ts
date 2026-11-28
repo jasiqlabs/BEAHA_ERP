@@ -12,7 +12,7 @@ export class DeliveryController{
  private read(req:Request){return {token:browserCookie(req.headers)};}
  private write(req:Request,multipart=false){
   const type=req.headers['content-type'];
-  if(multipart&&(typeof type!=='string'||!/^multipart\\/form-data\\s*;\\s*boundary=/i.test(type)))throw new ApiFault(415,{code:'INVALID_CONTENT',message:'Choose a valid delivery photo.'});
+  if(multipart&&(typeof type!=='string'||!/^multipart\/form-data\s*;\s*boundary=/i.test(type)))throw new ApiFault(415,{code:'INVALID_CONTENT',message:'Choose a valid delivery photo.'});
   requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],multipart?'application/json':type);
   return {...this.read(req),csrf:req.headers['x-csrf-token']};
  }
