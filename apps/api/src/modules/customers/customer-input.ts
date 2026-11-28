@@ -73,3 +73,20 @@ export function parseCustomerDirectory(query: unknown) {
   const match = mobile ? { kind: 'exactMobile' as const, value: mobile } : search ? { kind: 'namePrefix' as const, value: search } : { kind: 'all' as const };
   return { locationId: ref(input.locationId, 'locationId'), match, limit: Number(limit), cursor };
 }
+
+function revision(value:unknown):string{
+ if(typeof value!=='string'||!/^[1-9][0-9]{0,18}$/.test(value)||BigInt(value)>9223372036854775807n) return invalid('expectedVersion','Refresh the customer and try again.');
+ return value;
+}
+export function parseCustomerDetail(query:unknown){
+ const x=fields(query,['locationId']);return {locationId:ref(x.locationId,'locationId')};
+}
+export function parseCustomerEdit(body:unknown){
+ const x=fields(body,['locationId','expectedVersion','requestKey'],['name','address']);
+ if(!Object.hasOwn(x,'name')&&!Object.hasOwn(x,'address'))return invalid('request','Enter a name or address change.');
+ return {locationId:ref(x.locationId,'locationId'),expectedVersion:revision(x.expectedVersion),requestKey:ref(x.requestKey,'requestKey'),...(Object.hasOwn(x,'name')?{name:customerName(x.name)}:{}),...(Object.hasOwn(x,'address')?{address:customerAddress(x.address)}:{})};
+}
+export function parseCustomerCorrection(body:unknown){
+ const x=fields(body,['locationId','expectedVersion','requestKey','mobile']);
+ return {locationId:ref(x.locationId,'locationId'),expectedVersion:revision(x.expectedVersion),requestKey:ref(x.requestKey,'requestKey'),mobile:normalizeCustomerMobile(x.mobile)};
+}
