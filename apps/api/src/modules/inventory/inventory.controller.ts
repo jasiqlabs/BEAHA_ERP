@@ -33,7 +33,7 @@ export class InventoryController{
   return this.inwardService.operationStatus(this.read(req),key);
  }
  @Post('photos') @HttpCode(201) @Header('Cache-Control','private, no-store')
- @UseInterceptors(FileInterceptor('image',{limits:{fileSize:5*1024*1024,files:1,fields:1,fieldSize:64,parts:2}}))
+ @UseInterceptors(FileInterceptor('image',{limits:{fileSize:5*1024*1024,files:1,fields:1,fieldSize:64,parts:3}}))
  stage(@Req() req:Req,@Body() body:unknown,@UploadedFile() file:ImageUpload|undefined){
   const request=this.write(req,true);
   if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==1||!('locationId' in body)||!file)throw invalid('photo','Choose an assigned location and a valid photo.');
