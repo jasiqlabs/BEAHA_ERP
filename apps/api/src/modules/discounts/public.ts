@@ -1,5 +1,6 @@
 /** Discount owner public transaction contract. No HTTP route or sales dependency. */
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
+import {ApiFault} from '../../platform/http-fault.ts';
 import {id} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {prepareDiscountPriceLines} from '../products/public.ts';
@@ -18,7 +19,8 @@ const changed=():QuoteResult=>({status:'STALE',message:'The selected discount or
  * For completion take exclusive coupon row lock after product and sorted rule locks.
  * No usage mutation, even when invoked for completion re-evaluation. */
 export async function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx,completion=false):Promise<QuoteResult>{
- if(!actor.actions.includes(APPLY)||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)return deniedQuote();
+ if(!actor.actions.includes(APPLY)||!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)return deniedQuote();
+ try{
  const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,APPLY,branchId,completion?'ACTIVE_WRITE':'CURRENT_READ',tx);
  if(scope.type!=='BRANCH')return deniedQuote();
  if(!Array.isArray(selection.lines)||!selection.lines.length||selection.lines.length>100)return changed();
@@ -45,4 +47,5 @@ export async function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,
  const now=await tx.raw('SELECT clock_timestamp() AS now'),at=new Date(now.rows[0].now).toISOString();
  const input:QuoteInput={actorId:actor.user.id,roleId:actor.role.id,branchId,authorized:true,at,lines:priced.map((p,i)=>({...p,lineKey:lines[i]!.lineKey,selectedItemRuleRef:lines[i]!.selectedItemRuleRef})),rules,selectedBillRuleRef:bill,coupon,expectedFingerprint:selection.expectedFingerprint};
  return evaluateDiscountQuote(input);
+ }catch(e){if(e instanceof ApiFault){if(e.status===403||e.status===404)return deniedQuote();if(e.status===422)return changed();}throw e;}
 }
