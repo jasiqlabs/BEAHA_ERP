@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ruleInput,couponInput,normalizeCoupon} from '../src/modules/discounts/discount-input.ts';
+const ref=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const rule={name:'Seasonal offer',application:'ITEM',valueKind:'PERCENT_BPS',value:'1000',validFrom:'2026-11-28T00:00:00Z',validTo:'2026-12-01T00:00:00Z',allSkus:true,skuIds:[],allRoles:false,roleIds:[ref(2),ref(1)],active:true,requestKey:ref(9)};
+const coupon={code:' abc-1 ',ruleId:ref(1),active:true,validFrom:rule.validFrom,validTo:null,usageLimit:'1',requestKey:ref(9)};
+const invalid=fn=>assert.throws(fn,e=>e.status===422&&e.safe.code==='VALIDATION');
+test('rule canonicalizes exact revision, dates and finite eligibility',()=>{const x=ruleInput(rule,false);assert.deepEqual(x.roleIds,[ref(1),ref(2)]);assert.equal(x.validFrom,'2026-11-28T00:00:00.000Z');assert.equal(ruleInput({...rule,expectedVersion:'2'},true).expectedVersion,'2');});
+test('percentage, fixed amount and optimistic revisions are bounded',()=>{for(const value of ['0','-1','10001','1.5','1e2','01'])invalid(()=>ruleInput({...rule,value},false));invalid(()=>ruleInput({...rule,valueKind:'FIXED_MINOR',value:'9223372036854775808'},false));invalid(()=>ruleInput({...rule,expectedVersion:'0'},true));});
+test('all and finite selection are mutually exclusive and distinct',()=>{for(const x of [{allSkus:false},{skuIds:[ref(1)]},{allRoles:true},{roleIds:[]},{roleIds:[ref(1),ref(1)]}])invalid(()=>ruleInput({...rule,...x},false));});
+test('validity is half-open and calendar-exact',()=>{for(const x of [{validTo:rule.validFrom},{validTo:'2026-11-27T00:00:00Z'},{validFrom:'2026-02-30T00:00:00Z'},{validFrom:'2026-11-28'},{validFrom:'2026-11-28T00:00:00+05:30'}])invalid(()=>ruleInput({...rule,...x},false));});
+test('coupon normalization, explicit limit and strict field shape',()=>{const x=couponInput(coupon,false);assert.equal(x.code,'ABC-1');assert.equal(normalizeCoupon('abc-1'),'ABC-1');assert.equal(couponInput({...coupon,usageLimit:null},false).usageLimit,null);for(const x of [{code:'bad code'},{usageLimit:'0'},{usageLimit:'1.5'},{usedCount:'0'},{expectedVersion:'1'}])invalid(()=>couponInput({...coupon,...x},false));});
