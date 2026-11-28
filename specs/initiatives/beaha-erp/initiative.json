@@ -1510,8 +1510,9 @@
     "19": "E",
     "20": "N",
     "21": "T",
-    "status": "PAYROLL_CANDIDATE_VERIFICATION",
-    "next": "Isolated QA and consolidated developer verification; no main merge or deploy."
+    "status": "PAYROLL_CONSOLIDATED_DEVELOPER_VERIFICATION_CANDIDATE",
+    "next": "Local developer verification, repair any actual failure, record evidence; no new module or deployment.",
+    "source_checkpoint": "a41de52e6c3eee179e6a09724eced6b2b05ae84b"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -4824,7 +4825,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "ALL_FOUR_SOURCE_CANDIDATES_IMPLEMENTED_VERIFICATION",
+    "status": "CONSOLIDATED_LOCAL_DEVELOPER_VERIFICATION_CANDIDATE",
     "owner_direction": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "base_branch": "feature/beaha-be06-customers-20261128",
     "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
@@ -4839,7 +4840,7 @@
     "original_agreement": "Original transcription preserved byte-for-byte within markers; payroll confirmed by owner, not quoted from written agreement.",
     "approval": "Scoped US005 and US006 approvals in approvals.json; no independent or release acceptance.",
     "fact_gate": "PAY-D01 fixed-value development blocker superseded by explicit admin-selected versioned policy. Actual employment/branch/roster and selected lawful configuration required before positive payroll.",
-    "handoff": "Align actual merged main after Modules 6–8 merge, preserve fixes, re-review/retest affected source; no merge until authorized.",
+    "handoff": "Local developer verify current branch exact locked build/contracts/full units, real isolated Neon migration ledger/privileges/service transactions and independent acceptance, fix/retest before applicable authorized merge; no deploy.",
     "classification": "ORIGINAL_CLIENT_REQUIREMENT_OMITTED_FROM_BR_OWNER_CONFIRMED",
     "normative_source": "br.md#schedule-a-module-7--employee--attendance-management-recovered-original-requirement",
     "reconciled_main": "354b357f3f4c70d1c037cd672f439b846bd33448",
@@ -4868,6 +4869,20 @@
         "handoff": "NOT_READY; no intermediate merge or handoff.",
         "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb"
       }
-    }
+    },
+    "source_revision": "a41de52e6c3eee179e6a09724eced6b2b05ae84b",
+    "merge_commit": "2941ded6580b7a3a909d018ff7b61092d7cac488",
+    "stories_implemented": 4,
+    "qa_ids": 26,
+    "neon_targeted_assertions": 22,
+    "backend_targeted_pass": 21,
+    "web_api_targeted_pass": 4,
+    "payslip_postfix_responsive_pass": 56,
+    "payslip_pdf_pass": 2,
+    "qa_branch": "qa-payroll-20261128",
+    "qa_database": "beaha_payroll_integration",
+    "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+    "full_locked_build": "NOT_RUN_LOCAL_DEVELOPER",
+    "integrated_qa": "PARTIAL_DIRECT_SQL_AND_COMPONENT_LOCAL_ONLY"
   }
 }
