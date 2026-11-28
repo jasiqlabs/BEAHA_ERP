@@ -20,6 +20,7 @@ import {matchesQuoteReview,reviewPayments} from './sales-quote-review.ts';
 import {lockSaleOperation,saleOperationStatus} from './sales-operation.ts';
 import {lockSaleDocumentWriter} from './sales-document-store.ts';
 import {reconcileSaleMoney} from './sales-money-reconcile.ts';
+import {unconfiguredQuote} from './sales-unconfigured-quote.ts';
 import type {RupeeTie,VerifiedMoneyLine} from './sales-money-reconcile.ts';
 type Env=Readonly<Record<string,string|undefined>>;
 type Seller=Awaited<ReturnType<typeof saleQuoteLocation>>;
@@ -51,14 +52,14 @@ type Completion={saleRef:string;requestKey:string;env:Env};
  * propagate to the outer transaction, rolling back every participant. */
 async function prepare(tx:Tx,a:AuthorizedIdentity,x:SaleQuoteInput,seller:Seller,resolveLegal:ResolveVerifiedSalePolicy,completion?:Completion){
  if(!seller.active||seller.id!==x.branchId)throw denied();
- if(!seller.registration)throw missing();
  const customer=await customerSnapshot(a,x.branchId,x.customerId,tx,completion?'sales.pos.complete':'sales.pos.quote');
  const priced=await prepareSalePriceLines(a,x.branchId,x.lines,tx);
  if(!priced)throw new ApiFault(409,{code:'PRICE_CONFIG_REQUIRED',message:'Complete the selling price setup for the selected items.'});
  const date=await tx.raw("SELECT to_char(clock_timestamp() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS business_date");
  const businessDate=String(date.rows[0].business_date);
- const legal=await resolveLegal(tx,a,seller,x,priced,businessDate);
- if(!legal||typeof legal.allowUnpaid!=='boolean'||!legal.series||legal.series.branchId!==x.branchId||legal.series.registrationId!==seller.registration.id||legal.series.registrationVersion!==seller.registration.version||!/^[0-9a-f]{64}$/.test(legal.factsDigest))throw missing();
+ const legal=seller.registration?await resolveLegal(tx,a,seller,x,priced,businessDate):null;
+ if(legal&&(!seller.registration||typeof legal.allowUnpaid!=='boolean'||!legal.series||legal.series.branchId!==x.branchId||legal.series.registrationId!==seller.registration.id||legal.series.registrationVersion!==seller.registration.version||!/^[0-9a-f]{64}$/.test(legal.factsDigest)))throw missing();
+ if(completion&&!legal)throw missing();
  let delivery:SaleDeliveryPreparation|undefined,deliveryFacts:{typeName:string;typeVersion:string}|undefined;
  if(x.deliveryRequired&&x.deliveryDetails){
   const d=x.deliveryDetails;
@@ -67,18 +68,19 @@ async function prepare(tx:Tx,a:AuthorizedIdentity,x:SaleQuoteInput,seller:Seller
  }
  const selected=selection(x),discount=await quoteSaleDiscount(a,x.branchId,selected,tx,Boolean(completion));
  if(discount.status!=='OK')throw new ApiFault(discount.status==='DENIED'?403:409,{code:'DISCOUNT_'+discount.status,message:discount.message});
- const amounts=legal.calculate(priced,discount);
- if(amounts.money.length!==x.lines.length||amounts.lineTaxSnapshots.length!==x.lines.length)throw missing();
- const totals=reconcileSaleMoney(amounts.money,amounts.tie,amounts.payableMinor);
- if(totals.classification!==legal.series.classification)throw missing();
- const payments=reviewPayments(totals.payableMinor,x.payments,a.actions.includes('sales.pos.payment_record'),completion?legal.allowUnpaid:true);
+ const amounts=legal?legal.calculate(priced,discount):null;
+ if(amounts&&(amounts.money.length!==x.lines.length||amounts.lineTaxSnapshots.length!==x.lines.length))throw missing();
+ const totals=amounts?reconcileSaleMoney(amounts.money,amounts.tie,amounts.payableMinor):null;
+ if(totals&&totals.classification!==legal?.series.classification)throw missing();
+ const payments=totals&&legal?reviewPayments(totals.payableMinor,x.payments,a.actions.includes('sales.pos.payment_record'),completion?legal.allowUnpaid:true):null;
+ const walletDebitMinor=payments?.walletDebitMinor??x.payments.find(p=>p.mode==='WALLET')?.amountMinor??'0';
  if(completion&&x.couponCode!==undefined){
   if(!discount.couponRef||!discount.couponRuleRevision)throw reviewAgain();
   await consumeSaleCoupon(a,x.branchId,{saleRef:completion.saleRef,requestKey:completion.requestKey,couponRef:discount.couponRef,ruleRevision:discount.couponRuleRevision,discountMinor:discount.couponDiscountMinor,selection:{...selected,couponCode:x.couponCode,expectedFingerprint:discount.revisionFingerprint}},tx);
  }
- if(payments.walletDebitMinor!=='0'){
-  if(completion)await debitForSale({actor:a,branchId:x.branchId,customerId:x.customerId,saleRef:completion.saleRef,requestKey:completion.requestKey,amountMinor:payments.walletDebitMinor},tx,completion.env);
-  else {const balance=await getBalance(a,x.branchId,x.customerId,tx);if(BigInt(payments.walletDebitMinor)>BigInt(balance.balanceMinor))throw new ApiFault(409,{code:'INSUFFICIENT_WALLET',field:'payments',message:'The customer wallet balance is insufficient. Review the payment.'});}
+ if(walletDebitMinor!=='0'){
+  if(completion)await debitForSale({actor:a,branchId:x.branchId,customerId:x.customerId,saleRef:completion.saleRef,requestKey:completion.requestKey,amountMinor:walletDebitMinor},tx,completion.env);
+  else {const balance=await getBalance(a,x.branchId,x.customerId,tx);if(BigInt(walletDebitMinor)>BigInt(balance.balanceMinor))throw new ApiFault(409,{code:'INSUFFICIENT_WALLET',field:'payments',message:'The customer wallet balance is insufficient. Review the payment.'});}
  }
  const locked=completion?await lockSaleStockForCompletion(tx,a,x.branchId,x.lines):undefined;
  const stock=locked?locked.facts:await reviewSaleStock(tx,a,x.branchId,x.lines);
@@ -87,15 +89,17 @@ async function prepare(tx:Tx,a:AuthorizedIdentity,x:SaleQuoteInput,seller:Seller
   const p=priced[i]!,v=byLine.get(l.lineKey);if(!v)throw reviewAgain();
   return {lineKey:l.lineKey,productLabel:p.skuName,qty:l.qty,unitLabel:p.unitLabel,baseQty:p.baseQty,unitPriceMinor:p.unitPriceMinor,grossMinor:v.grossMinor,itemDiscountMinor:v.itemDiscountMinor,billDiscountMinor:v.billDiscountMinor,netInclusiveMinor:v.netInclusiveMinor,serials:l.serialUnitRefs.map(ref=>{const u=byUnit.get(ref);if(!u)throw reviewAgain();return {serialDisplay:u.serialDisplay,imeis:u.imeis};})};
  });
+ if(!legal||!amounts||!seller.registration)return {kind:'UNCONFIGURED' as const,preview:unconfiguredQuote(commercial,discount,seller.registration!==null)};
  const ownerFactsDigest=createHash('sha256').update(JSON.stringify(['BE13_OWNER_REVIEW_V1',seller.id,seller.registration.id,seller.registration.version,customer.id,customer.version,businessDate,priced.map(p=>[p.skuId,p.skuVersion,p.familyVersion,p.numerator,p.denominator,p.baseQty,p.priceVersion,p.taxClassId]),discount.revisionFingerprint,legal.factsDigest,deliveryFacts??null,stock.balances.map(b=>b.skuId),stock.units.map(u=>[u.unitRef,u.skuId,u.version])])).digest('hex');
  const prepared=prepareReviewedSale({actorId:a.user.id,roleId:a.role.id,canRecordPayment:a.actions.includes('sales.pos.payment_record')},x,{series:legal.series,ownerFactsDigest,commercial,money:amounts.money,tie:amounts.tie,payableMinor:amounts.payableMinor});
- return {customer,priced,discount,legal,amounts,businessDate,prepared,locked,delivery};
+ return {kind:'VERIFIED' as const,customer,priced,discount,legal,amounts,businessDate,prepared,locked,delivery};
 }
-/** Internal verified-policy review, read-only. Not exposed while D04 is unresolved. */
+/** Read-only quote; unresolved legal configuration returns a commercial preview, never a token. */
 export async function reviewWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,input:SaleQuoteInput,env:Env,resolveLegal:ResolveVerifiedSalePolicy){
  const x=parseSaleQuote(input);required(a,x,false);
  const seller=await saleQuoteLocation(tx,a,x.branchId),p=await prepare(tx,a,x,seller,resolveLegal);
- return signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation);
+ if(p.kind==='UNCONFIGURED')return p.preview;
+ return {status:'REVIEWED' as const,...signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issues:[] as string[],allowedActions:[] as string[]};
 }
 /** Internal ordinary sale transaction composition. The actual authenticated
  * owner MUST own the outer Tx and never catch a rejected participant inside it.
@@ -112,6 +116,7 @@ export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:
  const now=Date.now(),expires=Number(command.reviewedFingerprint.split('.')[1]);
  if(!Number.isSafeInteger(expires)||expires<=now||expires-now>300000)throw reviewAgain();
  const saleRef=randomUUID(),p=await prepare(tx,a,x,seller,resolveLegal,{saleRef,requestKey:command.requestKey,env});
+ if(p.kind!=='VERIFIED')throw missing();
  if(!matchesQuoteReview(command.reviewedFingerprint,p.prepared.context,Date.now(),key))throw reviewAgain();
  if(!p.locked||!seller.registration)throw stale();
  const lineRefs=x.lines.map(()=>randomUUID());
