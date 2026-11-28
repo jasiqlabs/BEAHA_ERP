@@ -1,4 +1,4 @@
-import {Body,Controller,Get,Header,HttpCode,Inject,Param,Post,Query,Req,Res} from '@nestjs/common';
+import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req,Res} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
 import {CustomerService} from './customer-service.ts';
 type Request={headers:Record<string,string|string[]|undefined>;ip?:string;socket:{remoteAddress?:string}};
@@ -20,4 +20,10 @@ export class CustomerController{
   create(@Req() req:Request,@Body() body:unknown){return this.service.create(this.write(req),body);}
   @Get('operations/:key') @Header('Cache-Control','private, no-store')
   operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){return this.service.operationStatus(this.read(req),key,q);}
+  @Get(':id') @Header('Cache-Control','private, no-store')
+  detail(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.service.detail(this.read(req),id,q);}
+  @Patch(':id') @Header('Cache-Control','private, no-store')
+  edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.edit(this.write(req),id,body);}
+  @Post(':id/correct-mobile') @HttpCode(200) @Header('Cache-Control','private, no-store')
+  correct(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.correctMobile(this.write(req),id,body);}
 }
