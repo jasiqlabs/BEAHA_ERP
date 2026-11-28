@@ -20,10 +20,11 @@ async function summaries(tx:Tx,a:AuthorizedIdentity,rows:Document[]){
 export class TransferRead{
  constructor(private readonly auth:IdentityAuthService,private readonly env:Env){}
  list(req:Req,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['locationIds','state','from','to','numberSearch']),refs=filters(q.locationIds),from=dateOnly(q.from,'from'),to=dateOnly(q.to,'to'),number=searchText(q.numberSearch).toUpperCase(),state=q.state;
+  const {q,limit,cursor}=pageInput(input,['locationIds','state','from','to','numberSearch']),refs=filters(q.locationIds),from=dateOnly(q.from,'from'),to=dateOnly(q.to,'to'),rawNumber=searchText(q.numberSearch).toUpperCase(),state=q.state;
   if(from&&to&&from>to)throw invalid('to','Choose an end date on or after the start date.');
   if(state!==undefined&&state!=='DRAFT'&&state!=='IN_TRANSIT'&&state!=='RECEIVED')throw invalid('state','Choose a valid transfer status.');
-  if(number&&!/^(?:STN-?)?[0-9]{0,19}$/.test(number))throw invalid('numberSearch','Enter a valid STN number.');
+  if(rawNumber&&!/^(?:STN-?)?[0-9]{0,19}$/.test(rawNumber))throw invalid('numberSearch','Enter a valid STN number.');
+  const number=rawNumber?('STN-'+rawNumber.replace(/^STN-?/,'')):'';
   const key=requireAdminKeys(this.env).cursor;
   return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},async(tx,a)=>{
    if(refs){const permitted=await transferReadLocations(tx,a,VIEW).whereIn('l.id',refs);if(permitted.length!==refs.length)throw denied();}
@@ -33,7 +34,7 @@ export class TransferRead{
    if(state)b.where('state',state);
    if(from)b.whereRaw("created_at >= (?::date::timestamp AT TIME ZONE 'Asia/Kolkata')",[from]);
    if(to)b.whereRaw("created_at < ((?::date + interval '1 day') AT TIME ZONE 'Asia/Kolkata')",[to]);
-   if(number)b.whereRaw("('STN-' || number::text) LIKE ? ESCAPE '!'",[prefixPattern(number.startsWith('STN')?number:'STN-'+number)]);
+   if(number)b.whereRaw("('STN-' || number::text) LIKE ? ESCAPE '!'",[prefixPattern(number)]);
    if(anchor)b.whereRaw('(created_at,id) < (?::timestamptz,?::uuid)',anchor);
    const rows=await b.select('*',tx.raw("to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS.US') || '+00' AS anchor_time")).orderBy('created_at','desc').orderBy('id','desc').limit(limit+1) as (Document&{anchor_time:string})[],page=rows.slice(0,limit),last=page.at(-1);
    return {items:await summaries(tx,a,page),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.anchor_time,last.id]):null};
