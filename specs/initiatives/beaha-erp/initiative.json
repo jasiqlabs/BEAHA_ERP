@@ -1525,11 +1525,11 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-11",
-    "story": "US-002",
+    "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "5f10e7972fe93a23bda486f4cc6002c70defac39",
-    "tracker_checkpoint": "67db119fabe63a359ad3abd86569aeef90586c5e",
-    "next": "US002 scoped wallet history, minimal balance and receiving customer QA. US001 source candidate and feasible tests complete, formal integrated/independent gates deferred."
+    "source_checkpoint": "a5b78f36518a11d020c557990ca999ba5a634f87",
+    "tracker_checkpoint": "44a5f38021c904d3718da17900face13417c840a",
+    "next": "Final wallet story: typed sale debit and return credit owner contracts, actual isolated QA and batch checkpoint; no live checkout or return endpoint."
   },
   "be01_planning": {
     "module": "BE-01",
