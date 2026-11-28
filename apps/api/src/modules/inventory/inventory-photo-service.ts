@@ -1,6 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import {resolve,relative,isAbsolute} from 'node:path';
 import {PrivateImages,ImageFault,decodePrivateImage} from '../../platform/private-image.ts';
+import type {PrivateImageStore} from '../../platform/private-image.ts';
+import {FirebaseInventoryImages} from '../../platform/firebase-inventory-images.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {denied,id,invalid} from '../identity/public.ts';
 import type {IdentityAuthService,Tx} from '../identity/public.ts';
@@ -21,7 +23,11 @@ function imageError(e:unknown):never{
  throw e;
 }
 function nested(a:string,b:string){const r=relative(resolve(a),resolve(b));return r===''||(!r.startsWith('../')&&r!=='..'&&!isAbsolute(r));}
-export function inventoryPhotoStorage(env:Env){
+export function inventoryPhotoStorage(env:Env):PrivateImageStore{
+ if(env.BEAHA_INVENTORY_IMAGES_ENABLED!=='true')return new PrivateImages(undefined,false);
+ const provider=env.BEAHA_INVENTORY_STORAGE_PROVIDER??'firebase';
+ if(provider==='firebase')return new FirebaseInventoryImages(env);
+ if(provider!=='local'||env.NODE_ENV==='production')return new PrivateImages(undefined,false);
  const dir=env.BEAHA_INVENTORY_PRIVATE_DIR;
  const other=[env.BEAHA_PRODUCT_PRIVATE_DIR,env.BEAHA_ATTENDANCE_PRIVATE_DIR].filter((v):v is string=>!!v);
  const enabled=env.BEAHA_INVENTORY_IMAGES_ENABLED==='true'&&!!dir&&!other.some(v=>nested(v,dir)||nested(dir,v));
@@ -30,7 +36,7 @@ export function inventoryPhotoStorage(env:Env){
 async function clock(tx:Tx):Promise<Date>{return (await tx.raw('SELECT clock_timestamp() AS now')).rows[0].now as Date;}
 /** US001 stage only. Unit photo read/replacement belongs to US003. No public file URL. */
 export class InventoryPhotoService{
- readonly images:PrivateImages;
+ readonly images:PrivateImageStore;
  private readonly auth:IdentityAuthService;
  constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.images=inventoryPhotoStorage(env);}
  async stage(req:Req,locationValue:unknown,body:unknown,contentType:unknown){
@@ -41,7 +47,7 @@ export class InventoryPhotoService{
   });
   if(!Buffer.isBuffer(body))throw invalid('photo','Choose a valid JPEG or PNG image, up to 5 MB.');
   let image;
-  try{await this.images.directory();image=await decodePrivateImage(body,contentType);}catch(e){return imageError(e);}
+  try{await this.images.ready();image=await decodePrivateImage(body,contentType);}catch(e){return imageError(e);}
   const stageId=randomUUID(),storageRef=this.images.newRef();
   const expires=await this.auth.authorize(req.token,opts,async(tx,a)=>{
    await inventoryInwardLocation(tx,a,locationId);if(a.user.id!==actor)throw denied();
