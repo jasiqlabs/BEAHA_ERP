@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeTransferSelections,prepareTransferSelection,sameTransferConversion,transferDemand} from '../src/modules/inventory/inventory-transfer-policy.ts';
+const uuid=n=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const source=uuid(1),key=uuid(2),sku=uuid(3),unit=uuid(4),a=uuid(5),b=uuid(6);
+const line=(qty,unitRefs=[])=>({skuId:sku,unitId:unit,qty,unitRefs});
+const product=(baseQty,serialized=false)=>({skuId:sku,kind:'GOODS',active:true,serialized,baseQty,numerator:'1',denominator:'1',skuVersion:'1',familyVersion:'1',skuName:'Synthetic item',unitLabel:'Piece'});
+const prepare=(l,p)=>prepareTransferSelection(normalizeTransferSelections(source,key,[l])[0],p);
+test('normalizes exact decimal quantity and canonical physical selections',()=>{const [l]=normalizeTransferSelections(source,key,[line('2.000000',[b,a])]);assert.equal(l.qty,'2');assert.deepEqual(l.selectedUnitIds,[a,b]);});
+test('rejects invalid quantities and duplicate physical identity across lines',()=>{for(const qty of ['0','-1','1.0000001','1e3'])assert.throws(()=>normalizeTransferSelections(source,key,[line(qty)]));assert.throws(()=>normalizeTransferSelections(source,key,[line('1',[a]),line('1',[a])]));});
+test('serialized count must exactly match base quantity; aggregate cannot contain physical references',()=>{assert.equal(prepare(line('2',[a,b]),product('2',true)).baseQty,'2');assert.throws(()=>prepare(line('2',[a]),product('2',true)));assert.throws(()=>prepare(line('1.5',[a]),product('1.5',true)));assert.throws(()=>prepare(line('1',[a]),product('1')));});
+test('rejects inactive or service item',()=>{assert.throws(()=>prepare(line('1'),{...product('1'),active:false}));assert.throws(()=>prepare(line('1'),{...product('1'),kind:'SERVICE'}));});
+test('dispatch checks exact immutable draft conversion and quantity',()=>{const current=prepare(line('2'),product('2'));const stored={...line('2.0'),lineRef:uuid(7),baseQty:'2.000000',numerator:'1',denominator:'1'};assert.equal(sameTransferConversion(stored,current),true);assert.equal(sameTransferConversion({...stored,baseQty:'3'},current),false);assert.equal(sameTransferConversion({...stored,numerator:'2'},current),false);});
+test('combines demand in integer micro-units across same SKU and rejects overflow',()=>{const lines=[prepare(line('0.100001'),product('0.100001')),prepare(line('0.200002'),product('0.200002'))];assert.equal(transferDemand(lines).quantities.get(sku),300003n);assert.throws(()=>transferDemand([prepare(line('999999999999'),product('999999999999')),prepare(line('1'),product('1'))]));});
+test('retains physical-to-line association and bounds line/unit counts',()=>{const rows=[prepare(line('1',[a]),product('1',true)),prepare(line('1',[b]),product('1',true))];assert.equal(transferDemand(rows).units.get(b).lineIndex,1);assert.throws(()=>normalizeTransferSelections(source,key,Array.from({length:101},()=>line('1'))));assert.throws(()=>normalizeTransferSelections(source,key,[line('501',Array.from({length:501},(_,i)=>uuid(100+i)))]));});
