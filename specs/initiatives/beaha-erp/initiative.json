@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-batch-1-be09-be11-20261128",
+  "authorized_branch": "feature/beaha-batch-2-be12-be15-20261128",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -1083,6 +1083,56 @@
         },
         "remaining": "Locked Node24 build and complete unit suites, migrations/privileges, live app-role HTTP, real concurrent transactions, reconciliation and affected integrated responsive UI, independent QA and release approval; later BE13/16 owner integration remains deferred."
       }
+    },
+    "be12_be15_batch": {
+      "mode": "STACKED_SUCCESSOR_WITH_MERGED_DIRECT_PREDECESSOR_CANDIDATE_ENTRY",
+      "owner_direction": "Create new feature branch atop current handoff and continue next batch during Batch 1 developer verification",
+      "branch": "feature/beaha-batch-2-be12-be15-20261128",
+      "predecessor_branch": "feature/beaha-batch-1-be09-be11-20261128",
+      "frozen_base": "879e6371c969f20c4c2303e9e1841c69fa00d379",
+      "observed_main": "16c5667780d3d4e5746ae3ebf55d4cc9c9c45622",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "planned_order": [
+        "BE-12",
+        "BE-13",
+        "BE-15"
+      ],
+      "active_module": "BE-12",
+      "scope_note": "Next three eligible modules following existing order; BE-14 remains blocked and outside active source scope; BE-13/15 conditional on actual approved prerequisites and applicable candidate authority.",
+      "blocked_module": {
+        "module": "BE-14",
+        "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+        "reason": "Existing finance evidence and approval gates remain; missing HDBFS sample and verified mapping/activation facts."
+      },
+      "predecessor_status": "BATCH_1_DEVELOPER_BUILD_UNIT_AND_MERGE_PENDING",
+      "alignment": "After actual Batch 1 merge, compare frozen base to new main, safely incorporate developer changes into successor, preserve both sets of changes, re-review/retest affected owner contracts before dependent integration and handoff.",
+      "entry_gate": {
+        "approval": "2c1a86ed363a56b542a48d6a4ceb66b94186432d",
+        "exact_definitions": "MATCH",
+        "visual_blob": "f4d42f0a342a5b95cd253b0f66b9ed364880fad2",
+        "direct_predecessors": [
+          "BE-02",
+          "BE-06"
+        ],
+        "merged_direct_predecessor_build_unit": "RECORDED_NOT_RERUN",
+        "formal_dependency_acceptance": "PENDING",
+        "review": "SAME_AGENT_NOT_INDEPENDENT",
+        "strict_dual_gate": true
+      },
+      "be12_us001": {
+        "status": "IN_PROGRESS_PURE_VALIDATION_ONLY",
+        "source": "165ddedbb9349c84f917a277c9db7c572241da3a",
+        "tracker": "4515151f0ea778abe549381a5fb63f5cbc2c4b42",
+        "original_qa": 33,
+        "story_qa": 13,
+        "targeted_pass": 5,
+        "targeted_fail": 0,
+        "node": "22.16.0",
+        "typecheck": "TARGETED_NOEMIT_PASS",
+        "source_blob": "a8c1caceb2f69db8c32e3b9c2979ad301b40c813",
+        "test_blob": "79bbd41e7d5f34fb4d9e19dd0316e1047fab0d91",
+        "next": "Implement and review authoritative manual booking/type service, actual owner boundaries, private photo and persistence before approved Web and full original QA trace; no US002 before US001 gate."
+      }
     }
   },
   "approval_policy": {
@@ -1577,22 +1627,13 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-11",
-    "story": "US-003",
+    "module": "BE-12",
+    "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "c4df27f91a3f12a4618c7fa9964ad839450a61cb",
-    "tracker_checkpoint": "4c555e06261b321a8b13faa1b8497d0ca831fc1c",
-    "batch_status": "BATCH_1_DEVELOPER_VERIFICATION_PENDING",
-    "source_candidates": {
-      "modules": [
-        "BE-09",
-        "BE-10",
-        "BE-11"
-      ],
-      "stories_authored": 9,
-      "stories_total": 9
-    },
-    "next": "Consolidated Batch 1 developer verification candidate after pre-handoff review: 96 original QA cases + 2 receiving-owner cases traced/dispositioned; 39/39 current targeted isolated checks. Actual locked build/tests, migration/DB/HTTP/race and affected integrated UI/independent acceptance still pending. Formal story statuses IN_PROGRESS. No Module 12, main merge, deployment or future-owner integration."
+    "source_checkpoint": "165ddedbb9349c84f917a277c9db7c572241da3a",
+    "tracker_checkpoint": "4515151f0ea778abe549381a5fb63f5cbc2c4b42",
+    "batch_status": "BATCH_2_STACKED_SUCCESSOR_STARTED",
+    "next": "Continue BE12 US001 actual backend, review/fix/re-review, approved Web, per-case QA and visual/feasible checks. Batch 1 handoff remains unchanged; align to actual merged main before affected dependent wiring/handoff. BE14 remains blocked. No formal acceptance."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -3454,7 +3495,7 @@
         "stories": 3,
         "qa": 33,
         "risk": "SCHEMA",
-        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "status": "DEVELOPMENT_IN_PROGRESS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/delivery/uiux-assets/responsive-draft.svg",
           "sha256": "cb6912cad4122e8e602855a5897eedafd3eb5e2ab735a45560e299b8cdae2136",
@@ -3517,7 +3558,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/delivery/uiux-assets/delivery-v1.svg",
