@@ -1,10 +1,10 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {absent,denied,invalid,id,requireAdminKeys,changeDigest,assertSamePayload,cursorBinding,decodeCursor,encodeCursor,prefixPattern} from '../identity/public.ts';
+import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,cursorBinding,decodeCursor,encodeCursor,prefixPattern} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
-import {CustomerInputError,parseCustomerCreate,parseCustomerDirectory,parseCustomerLookup} from './customer-input.ts';
-import {CUSTOMER_ACTION as A,customerCreateConfirmation,minimalCustomer,operationConfirmation} from './customer-policy.ts';
+import {CustomerInputError,parseCustomerCreate,parseCustomerDirectory,parseCustomerLookup,parseCustomerDetail,parseCustomerEdit,parseCustomerCorrection} from './customer-input.ts';
+import {CUSTOMER_ACTION as A,customerCreateConfirmation,minimalCustomer,operationConfirmation,customerDetail} from './customer-policy.ts';
 import type {CustomerRow} from './customer-policy.ts';
 import {customerSourceBucket,sourceLimit,lookupWait} from './customer-lookup-policy.ts';
 import {admitCustomerLookup} from './customer-lookup-rate.ts';
@@ -24,8 +24,8 @@ async function branch(tx:Tx,actor:AuthorizedIdentity,action:string,locationId:st
   if(scope.type!=='BRANCH')throw denied();
   return scope;
 }
-async function receipt(tx:Tx,a:AuthorizedIdentity,key:string){
-  return tx<Receipt>('customers_operation').where({actor_id:a.user.id,action_key:A.create,request_key:key}).first();
+async function receipt(tx:Tx,a:AuthorizedIdentity,key:string,action:string=A.create){
+  return tx<Receipt>('customers_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();
 }
 async function readRecord(tx:Tx,target:string):Promise<CustomerRow>{
   const row=await tx<CustomerRow>('customers_customer').where({id:target}).select('id','name','mobile_e164','address','version').first();
@@ -101,12 +101,55 @@ export class CustomerService{
       return customerCreateConfirmation({result_ref:target,result_version:'1'},await readRecord(tx,target),a.actions);
     });}catch(e){return duplicate(e);}
   }
+  async detail(req:Request,targetValue:unknown,query:unknown){
+    const target=id(targetValue,'customerId'),x=parse(()=>parseCustomerDetail(query));
+    return this.auth.authorize(req.token,{actions:[],interactive:true},async(tx,a)=>{
+      const action=[A.view,A.edit,A.correct].find(k=>a.actions.includes(k));
+      if(!action)throw denied();
+      await branch(tx,a,action,x.locationId);
+      const projection=customerDetail(await readRecord(tx,target),a.actions);
+      if(!projection)throw denied();
+      return projection;
+    });
+  }
+  async edit(req:Request,targetValue:unknown,body:unknown){
+    const target=id(targetValue,'customerId'),x=parse(()=>parseCustomerEdit(body));
+    return this.mutate(req,target,A.edit,x,{...(x.name!==undefined?{name:x.name}:{}),...(x.address!==undefined?{address:x.address}:{})});
+  }
+  async correctMobile(req:Request,targetValue:unknown,body:unknown){
+    const target=id(targetValue,'customerId'),x=parse(()=>parseCustomerCorrection(body));
+    return this.mutate(req,target,A.correct,x,{mobile_e164:x.mobile});
+  }
+  private async mutate(req:Request,target:string,action:string,x:{locationId:string;expectedVersion:string;requestKey:string},patch:Partial<Pick<CustomerRow,'name'|'address'|'mobile_e164'>>){
+    const keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,action,target,x);
+    try{return await this.auth.authorize(req.token,{actions:[action],mutation:true,csrf:req.csrf},async(tx,a)=>{
+      const scope=await branch(tx,a,action,x.locationId,true);
+      await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['customers|'+a.user.id+'|'+action+'|'+x.requestKey]);
+      const previous=await receipt(tx,a,x.requestKey,action);
+      if(previous){
+        await branch(tx,a,action,previous.location_id);
+        if(previous.location_id!==scope.id)throw denied();
+        assertSamePayload(previous.payload_digest,hash);
+        return operationConfirmation(previous);
+      }
+      const row=await tx<CustomerRow>('customers_customer').where({id:target}).forUpdate().first();
+      if(!row)throw absent();
+      if(String(row.version)!==x.expectedVersion)throw stale();
+      const version=nextVersion(String(row.version));
+      await tx('customers_customer').where({id:target,version:x.expectedVersion}).update({...patch,version,updated_at:tx.fn.now()});
+      const changed={fields:Object.keys(patch).map(k=>k==='mobile_e164'?'mobile':k),version,policyVersion:a.policyVersion,...(patch.mobile_e164!==undefined?{previousMobile:minimalCustomer(row).mobileDisplay,newMobile:minimalCustomer({...row,mobile_e164:patch.mobile_e164}).mobileDisplay}:{})};
+      await tx('customers_audit').insert({id:randomUUID(),actor_id:a.user.id,customer_id:target,context_location_id:scope.id,event_key:action,changed_fields:JSON.stringify(changed),request_key:x.requestKey});
+      await tx('customers_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,payload_digest:hash,result_ref:target,result_version:version,location_id:scope.id});
+      return operationConfirmation({result_ref:target,result_version:version});
+    });}catch(e){return duplicate(e);}
+  }
   async operationStatus(req:Request,keyValue:unknown,query:unknown){
     const key=id(keyValue,'requestKey');
-    if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'action')||(query as {action:unknown}).action!==A.create)throw invalid('action','Choose a valid customer action.');
-    return this.auth.authorize(req.token,{actions:[A.create],interactive:true},async(tx,a)=>{
-      const row=await receipt(tx,a,key);if(!row)throw absent();
-      await branch(tx,a,A.create,row.location_id);
+    if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'action')||![A.create,A.edit,A.correct].some(a=>a===(query as {action:unknown}).action))throw invalid('action','Choose a valid customer action.');
+    const action=(query as {action:string}).action;
+    return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,a)=>{
+      const row=await receipt(tx,a,key,action);if(!row)throw absent();
+      await branch(tx,a,action,row.location_id);
       return operationConfirmation(row);
     });
   }
