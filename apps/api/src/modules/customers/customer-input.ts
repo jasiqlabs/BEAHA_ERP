@@ -1,0 +1,75 @@
+/** BE-06 owner input policy; application adapters map safe errors and enforce authorization. */
+export class CustomerInputError extends Error {
+  readonly field: string;
+  constructor(field: string, message: string) { super(message); this.name = 'CustomerInputError'; this.field = field; }
+}
+function invalid(field: string, message: string): never { throw new CustomerInputError(field, message); }
+function fields(value: unknown, required: readonly string[], optional: readonly string[] = []): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || ![Object.prototype, null].includes(Object.getPrototypeOf(value)))
+    return invalid('request', 'Review the customer details.');
+  const input = value as Record<string, unknown>;
+  if (required.some(key => !Object.hasOwn(input, key)) || Object.keys(input).some(key => !required.includes(key) && !optional.includes(key)))
+    return invalid('request', 'Review the customer details.');
+  return input;
+}
+function ref(value: unknown, field: string): string {
+  if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value))
+    return invalid(field, field === 'locationId' ? 'Choose an assigned branch.' : 'Refresh and try again.');
+  return value.toLowerCase();
+}
+/** India-first identity; exact lookup only, never infer country or truncate digits. */
+export function normalizeCustomerMobile(value: unknown): string {
+  if (typeof value === 'string' && /^[+0-9 -]{1,40}$/.test(value)) {
+    const compact = value.replace(/[ -]/g, '');
+    const mobile = /^[6-9][0-9]{9}$/.test(compact) ? '+91' + compact : compact;
+    if (/^\+91[6-9][0-9]{9}$/.test(mobile)) return mobile;
+  }
+  return invalid('mobile', 'Enter a valid 10-digit Indian mobile number.');
+}
+function customerName(value: unknown): string {
+  if (typeof value !== 'string' || /[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u.test(value))
+    return invalid('name', 'Enter a valid customer name.');
+  const name = value.trim();
+  if (!name || [...name].length > 120) return invalid('name', 'Enter a customer name of up to 120 characters.');
+  return name;
+}
+function customerAddress(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string' || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(value))
+    return invalid('address', 'Enter a valid address.');
+  const address = value.replace(/\r\n?/g, '\n').trim();
+  if ([...address].length > 500) return invalid('address', 'Enter an address of up to 500 characters.');
+  return address || null;
+}
+export function parseCustomerCreate(body: unknown) {
+  const input = fields(body, ['name', 'mobile', 'locationId', 'requestKey'], ['address']);
+  return { name: customerName(input.name), mobile: normalizeCustomerMobile(input.mobile), address: customerAddress(input.address), locationId: ref(input.locationId, 'locationId'), requestKey: ref(input.requestKey, 'requestKey') };
+}
+export function parseCustomerLookup(query: unknown) {
+  const input = fields(query, ['mobile', 'locationId']);
+  return { mobile: normalizeCustomerMobile(input.mobile), locationId: ref(input.locationId, 'locationId') };
+}
+/** Directory-only input. Caller must separately enforce directory view and current branch scope.
+ * Cursor format is bounded here; its authenticity and query/scope binding belong to the delivered server adapter.
+ */
+export function parseCustomerDirectory(query: unknown) {
+  const input = fields(query, ['locationId'], ['search', 'cursor', 'limit']);
+  const raw = input.search === undefined ? '' : input.search;
+  if (typeof raw !== 'string' || [...raw].length > 120 || /[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u.test(raw))
+    return invalid('search', 'Enter up to 120 characters to search.');
+  const search = raw.trim();
+  let mobile: string | undefined;
+  if (search) {
+    try { mobile = normalizeCustomerMobile(search); }
+    catch (error) { if (!(error instanceof CustomerInputError) || error.field !== 'mobile') throw error; }
+  }
+  const limit = input.limit === undefined ? '25' : input.limit;
+  if (typeof limit !== 'string' || !/^[1-9][0-9]?$/.test(limit) || Number(limit) > 50)
+    return invalid('limit', 'Choose up to 50 records per page.');
+  const cursor = input.cursor;
+  if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(cursor)))
+    return invalid('cursor', 'Refresh the list to continue.');
+  // Non-mobile text is a name prefix only, never a phone-prefix or wildcard query.
+  const match = mobile ? { kind: 'exactMobile' as const, value: mobile } : search ? { kind: 'namePrefix' as const, value: search } : { kind: 'all' as const };
+  return { locationId: ref(input.locationId, 'locationId'), match, limit: Number(limit), cursor };
+}
