@@ -1,9 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
-import type {AuthMe,TransferDetail,TransferSummary,TransferLocationOption,TransferLineInput,InventoryEligibleUnit,InventoryOutwardOption} from '@beaha/contracts';
+import type {AuthMe,TransferDetail,TransferSummary,TransferLocationOption,TransferLineInput,TransferReceiveInput,InventoryEligibleUnit,InventoryOutwardOption} from '@beaha/contracts';
 import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation,hasLogicalOperation} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
-import {T,transferApi,baseQuantity,quantityText,scaled} from './transfer-api.ts';
+import {T,transferApi,baseQuantity,quantityText,scaled,receiptScan} from './transfer-api.ts';
 import './transfers.css';
 
 type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
@@ -87,12 +87,49 @@ function DraftForm({me,onNavigate,onUnauthorized,detail,onReload}:{me:AuthMe;onN
  {editor===null&&<Footer>{stage==='review'?<><button type="button" className="primary-button" disabled={!lines.length||!!detail&&['STALE_RECORD','STALE_VERSION'].includes(mutation.error?.code??'')} onClick={save}>Save draft</button><button type="button" className="secondary-button" onClick={()=>setStage('lines')}>Edit lines</button></>:<button type="button" className="primary-button" disabled={!lines.length} onClick={()=>{setError(null);setStage('review');}}>Review draft</button>}{detail&&mutation.error&&onReload&&<button type="button" className="secondary-button" onClick={onReload}>Discard unsaved changes and reload saved draft</button>}<button type="button" className="secondary-button" onClick={go}>Cancel</button></Footer>}</>}
  </main>;
 }
-function Detail({me,id,editing,onNavigate,onUnauthorized}:Props&{id:string;editing:boolean}){
+function ReceiveForm({me,detail,onNavigate,onUnauthorized,onReload}:{me:AuthMe;detail:TransferDetail;onNavigate:(s:string)=>void;onUnauthorized:()=>void;onReload:()=>void}){
+ const [quantities,setQuantities]=useState<Record<string,string>>({}),[scans,setScans]=useState<Record<string,Record<string,string>>>({}),[inputs,setInputs]=useState<Record<string,string>>({}),[feedback,setFeedback]=useState<Record<string,{text:string;bad:boolean}>>({}),[review,setReview]=useState(false),[error,setError]=useState<Notice|null>(null);
+ const active=allowed(me,detail,T.receive)&&detail.state==='IN_TRANSIT',go=()=>onNavigate(root+'/'+detail.id);
+ const mutation=useLogicalMutation<Omit<TransferReceiveInput,'requestKey'>>(T.receive,p=>transferApi.receive(detail.id,p,me.csrfToken),go,onUnauthorized,me.user.id,detail.id,(key,a)=>transferApi.operation(key,a,detail.id));
+ const needsRefresh=['STALE_RECORD','STALE_VERSION','TRANSFER_ALREADY_RECEIVED','TRANSFER_NOT_DISPATCHED','ACCESS_DENIED','NOT_FOUND','GRANT_EXCEEDS_ACCESS'].includes(mutation.error?.code??'');
+ function received(line:TransferDetail['lines'][number]){return line.serialized?String(Object.keys(scans[line.lineId]??{}).length):quantities[line.lineId]??'';}
+ function exact(line:TransferDetail['lines'][number]){try{return scaled(received(line))===scaled(line.baseQty)&&(!line.serialized||Object.keys(scans[line.lineId]??{}).length===line.units.length);}catch{return false;}}
+ const complete=detail.lines.every(exact)&&!Object.values(feedback).some(f=>f.bad);
+ function clear(){setError(null);if(!needsRefresh)mutation.clearError();}
+ function scan(line:TransferDetail['lines'][number]){
+  if(!active||mutation.locked||review)return;
+  const value=inputs[line.lineId]??'',matched=receiptScan(line.units,value);clear();
+  if(!matched){setFeedback(f=>({...f,[line.lineId]:{text:'Unexpected or ambiguous identifier. Scan an expected physical unit for this line.',bad:true}}));return;}
+  const old=scans[line.lineId]??{};
+  if(old[matched.unit.unitRef]){setFeedback(f=>({...f,[line.lineId]:{text:'Already matched — count unchanged.',bad:false}}));}
+  else{setScans(v=>({...v,[line.lineId]:{...old,[matched.unit.unitRef]:matched.identifier}}));setFeedback(f=>({...f,[line.lineId]:{text:'Expected physical unit matched.',bad:false}}));}
+  setInputs(v=>({...v,[line.lineId]:''}));
+ }
+ function confirm(){
+  if(!active||!complete||mutation.locked||needsRefresh)return;
+  mutation.submit({expectedVersion:detail.version,lines:detail.lines.map(l=>({lineId:l.lineId,receivedBaseQty:quantityText(scaled(received(l))),scannedIdentifiers:Object.values(scans[l.lineId]??{})}))});
+ }
+ return <main className="workspace-content stn-page"><Title title={review?'Receive full transfer':'Receive stock transfer'} subtitle={detail.numberDisplay+' · Destination receipt'} back={mutation.locked?undefined:go}/>
+ <Alert value={error??mutation.error}/>{has(me,T.receive)&&<Recovery mutation={mutation} canRetry={active}/>}
+ {mutation.locked?<section className="workspace-card stn-panel"><p role="status">{mutation.state==='pending'?'Confirming full receipt…':'Resolve the unconfirmed receipt before making further changes.'}</p></section>:!active?<Unavailable go={go}/>:<>
+ <section className="workspace-card stn-panel"><h2>Transfer workspace</h2><div className="stn-fields"><ReadField label="Source" value={detail.sourceName}/><ReadField label="Destination" value={detail.destinationName}/></div><p>Receive every expected line in full. No destination stock is added until receipt is confirmed.</p></section>
+ {detail.lines.map((line,i)=><section className="workspace-card stn-panel" key={line.lineId}><div className="stn-section-heading"><h2>{line.productName}</h2><span className="stn-status" data-state={exact(line)?'RECEIVED':'IN_TRANSIT'}>{exact(line)?'Matched':'Awaiting match'}</span></div>
+ <div className="stn-fields"><ReadField label="Expected base quantity" value={line.baseQty}/>{review||line.serialized?<ReadField label={line.serialized?'Matched physical units':'Received base quantity'} value={received(line)||'0'}/>:<Field id={'received-'+i} label="Received base quantity"><input id={'received-'+i} className="admin-input" inputMode="decimal" maxLength={19} value={quantities[line.lineId]??''} onChange={e=>{setQuantities(v=>({...v,[line.lineId]:e.target.value}));clear();}}/></Field>}</div>
+ {line.serialized&&!review&&<><form className="admin-form" onSubmit={e=>{e.preventDefault();scan(line);}}><Field id={'scan-'+i} label="Scan serial or IMEI"><input id={'scan-'+i} className="admin-input" autoComplete="off" maxLength={120} value={inputs[line.lineId]??''} onChange={e=>setInputs(v=>({...v,[line.lineId]:e.target.value}))}/></Field><button type="submit" className="secondary-button" disabled={!(inputs[line.lineId]??'').trim()}>Match unit</button></form>
+ {feedback[line.lineId]&&<p role={feedback[line.lineId]!.bad?'alert':'status'}>{feedback[line.lineId]!.text}{feedback[line.lineId]!.bad&&<button type="button" className="text-button" onClick={()=>{setFeedback(v=>({...v,[line.lineId]:{text:'Unexpected identifier discarded. Continue matching expected units.',bad:false}}));setInputs(v=>({...v,[line.lineId]:''}));}}>Discard unexpected scan</button>}</p>}
+ <details className="stn-picker"><summary>Expected physical units ({line.units.length})</summary><ul className="stn-serial-list">{line.units.map(u=><li key={u.unitRef}><strong>{u.serialDisplay}</strong>{u.imeis.length>0&&<p>IMEI: {u.imeis.join(', ')}</p>}<span>{scans[line.lineId]?.[u.unitRef]?'Matched':'Awaiting scan'}</span>{scans[line.lineId]?.[u.unitRef]&&<button className="text-button" type="button" onClick={()=>{setScans(v=>{const next={...v[line.lineId]};delete next[u.unitRef];return {...v,[line.lineId]:next};});clear();}}>Remove match</button>}</li>)}</ul></details></>}
+ {!exact(line)&&received(line)&&<p role="status">The received quantity must match the full expected quantity.</p>}</section>)}
+ {review&&<section className="workspace-card stn-panel"><h2>Receipt scope</h2><p>All {detail.lines.length} lines match. Confirmation adds the full transfer to {detail.destinationName} once.</p></section>}
+ <Footer>{review?<><button className="primary-button" type="button" disabled={!complete||needsRefresh} onClick={confirm}>Confirm receipt</button><button type="button" className="secondary-button" onClick={()=>{setReview(false);clear();}}>Correct receipt</button></>:<button type="button" className="primary-button" disabled={needsRefresh} onClick={()=>{if(!complete){setError({message:'Receipt does not match. Enter the full quantities and match every expected physical unit. No stock has been added.'});return;}setError(null);setReview(true);}}>Review matching units</button>}{needsRefresh&&<button type="button" className="secondary-button" onClick={onReload}>Reload transfer and review again</button>}<button type="button" className="secondary-button" onClick={go}>Back to detail</button></Footer></>}
+ </main>;
+}
+function Detail({me,id,editing,receiving,onNavigate,onUnauthorized}:Props&{id:string;editing:boolean;receiving:boolean}){
  const [rev,setRev]=useState(0),[confirm,setConfirm]=useState(false),[success,setSuccess]=useState(false),result=useLoad(JSON.stringify([id,me.policyVersion,rev]),()=>transferApi.detail(id),onUnauthorized),d=result?.data;
  const go=()=>onNavigate(root);
  const mutation=useLogicalMutation<{expectedVersion:string}>(T.dispatch,p=>transferApi.dispatch(id,p,me.csrfToken),()=>{setConfirm(false);setSuccess(true);setRev(v=>v+1);},onUnauthorized,me.user.id,id,(key,a)=>transferApi.operation(key,a,id));
  if(!result)return <main className="workspace-content stn-page"><Title title="Transfer detail" back={go}/><Busy/></main>;
  if(result.error||!d)return <main className="workspace-content stn-page"><Title title="Transfer detail" back={go}/>{result.error&&(result.error.status===403||result.error.status===404)?<Unavailable go={go}/>:result.error?<Failure error={result.error} retry={()=>setRev(v=>v+1)}/>:<Unavailable go={go}/>}</main>;
+ if(receiving){return allowed(me,d,T.receive)||has(me,T.receive)&&hasLogicalOperation(me.user.id,T.receive,id)?<ReceiveForm key={id+':'+d.version} me={me} detail={d} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onReload={()=>setRev(v=>v+1)}/>:<main className="workspace-content stn-page"><Unavailable go={()=>onNavigate(root+'/'+id)}/></main>;}
  if(editing){return allowed(me,d,T.edit)||has(me,T.edit)&&hasLogicalOperation(me.user.id,T.edit,id)?<DraftForm key={id+':'+d.version} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized} detail={d} onReload={()=>setRev(v=>v+1)}/>:<main className="workspace-content stn-page"><Unavailable go={go}/></main>;}
  function refreshTransfer(){if(mutation.locked)return;mutation.clearError();setSuccess(false);setConfirm(false);setRev(v=>v+1);}
  const canDispatch=allowed(me,d,T.dispatch),canEdit=allowed(me,d,T.edit),needsRefresh=['STALE_RECORD','STALE_VERSION','INSUFFICIENT_STOCK','STOCK_UNIT_UNAVAILABLE','TRANSFER_CONVERSION_CHANGED','TRANSFER_ALREADY_DISPATCHED'].includes(mutation.error?.code??'');
@@ -100,7 +137,7 @@ function Detail({me,id,editing,onNavigate,onUnauthorized}:Props&{id:string;editi
  <section className="workspace-card stn-panel"><div className="stn-section-heading"><h2>Transfer details</h2><Status state={d.state}/></div><div className="stn-fields"><ReadField label="Source" value={d.sourceName+' · '+typeLabel(d.sourceType)}/><ReadField label="Destination" value={d.destinationName+' · '+typeLabel(d.destinationType)}/><ReadField label="Created" value={date(d.createdAt)}/>{d.dispatchAt&&<ReadField label="Dispatched" value={date(d.dispatchAt)}/>}{d.receiveAt&&<ReadField label="Received" value={date(d.receiveAt)}/>}</div></section>
  <section className="workspace-card stn-panel"><h2>Transfer lines ({d.lines.length})</h2><LineRows lines={fromDetail(d)}/></section>
  {confirm&&canDispatch&&<section className="workspace-card stn-panel"><h2>Confirm dispatch</h2><p>Dispatch reduces available stock at the source. The transfer remains in transit until the destination receives the full matching stock. Dispatched lines cannot be edited.</p><div className="admin-actions"><button className="primary-button" type="button" disabled={mutation.locked||needsRefresh} onClick={()=>mutation.submit({expectedVersion:d.version})}>{mutation.state==='pending'?'Dispatching…':'Confirm dispatch'}</button><button className="secondary-button" type="button" disabled={mutation.locked} onClick={()=>setConfirm(false)}>Back to details</button>{mutation.error&&<button className="secondary-button" type="button" disabled={mutation.locked} onClick={refreshTransfer}>Refresh transfer</button>}</div></section>}
- {!confirm&&<Footer>{canDispatch&&<button type="button" className="primary-button" disabled={mutation.locked} onClick={()=>{setSuccess(false);setConfirm(true);}}>Dispatch transfer</button>}{canEdit&&<button type="button" className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(root+'/'+d.id+'/edit')}>Edit draft</button>}<button type="button" className="secondary-button" disabled={mutation.locked} onClick={refreshTransfer}>Refresh transfer</button></Footer>}
+ {!confirm&&<Footer>{(allowed(me,d,T.receive)||has(me,T.receive)&&hasLogicalOperation(me.user.id,T.receive,id))&&<button type="button" className="primary-button" disabled={mutation.locked} onClick={()=>onNavigate(root+'/'+d.id+'/receive')}>{d.state==='IN_TRANSIT'?'Receive transfer':'Check receipt outcome'}</button>}{canDispatch&&<button type="button" className="primary-button" disabled={mutation.locked} onClick={()=>{setSuccess(false);setConfirm(true);}}>Dispatch transfer</button>}{canEdit&&<button type="button" className="secondary-button" disabled={mutation.locked} onClick={()=>onNavigate(root+'/'+d.id+'/edit')}>Edit draft</button>}<button type="button" className="secondary-button" disabled={mutation.locked} onClick={refreshTransfer}>Refresh transfer</button></Footer>}
  </main>;
 }
 export function TransferManagement(props:Props){
@@ -108,6 +145,6 @@ export function TransferManagement(props:Props){
  if(!has(me,T.view))return <main className="workspace-content stn-page"><Unavailable go={()=>onNavigate('/home')}/></main>;
  if(path===root)return <Directory {...props}/>;
  if(path===root+'/new')return has(me,T.create)?<DraftForm me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>:<main className="workspace-content stn-page"><Unavailable go={()=>onNavigate(root)}/></main>;
- const match=path.match(/^\/stock-transfers\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(\/edit)?$/i);
- return match?<Detail {...props} id={match[1]!} editing={!!match[2]}/>:<main className="workspace-content stn-page"><Unavailable go={()=>onNavigate(root)}/></main>;
+ const match=path.match(/^\/stock-transfers\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(\/(?:edit|receive))?$/i);
+ return match?<Detail {...props} id={match[1]!} editing={match[2]==='/edit'} receiving={match[2]==='/receive'}/>:<main className="workspace-content stn-page"><Unavailable go={()=>onNavigate(root)}/></main>;
 }
