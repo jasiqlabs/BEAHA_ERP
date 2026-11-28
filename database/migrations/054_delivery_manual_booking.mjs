@@ -186,5 +186,15 @@ BEGIN
  RETURN NULL;
 END; $$;
 CREATE CONSTRAINT TRIGGER delivery_booking_reconciled AFTER INSERT OR UPDATE ON delivery_booking DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION delivery_booking_reconcile();
+INSERT INTO identity_actions(action_key,label,module_key,feature_label,kind,delivered,scope_kind,sensitive) VALUES
+('delivery.types.view','View delivery types','delivery','Delivery types','view',true,'organization',false),
+('delivery.types.manage','Configure delivery types','delivery','Delivery types','action',true,'organization',true),
+('delivery.bookings.view','View bookings','delivery','Bookings','view',true,'location',false),
+('delivery.bookings.create','Create booking','delivery','Bookings','action',true,'location',false),
+('delivery.bookings.edit','Edit pending booking','delivery','Bookings','action',true,'location',false),
+('delivery.bookings.history','View delivery history','delivery','Bookings','view',true,'location',false),
+('delivery.bookings.photo_view','View booking photo','delivery','Booking photos','view',true,'location',true),
+('delivery.bookings.photo_upload','Upload or change booking photo','delivery','Booking photos','action',true,'location',true);
+UPDATE identity_security_guard SET policy_version=policy_version+1 WHERE id=1;
 `);}
 export async function down(){throw new Error('Delivery rollback requires approved recovery.');}
