@@ -18,7 +18,7 @@ function scheduleText(row:AttendanceHistoryRow){
 }
 function Tabs({me,onNavigate,own}:Props){
  const links=[['attendance.own.mark','Clock in / out','/attendance/mark'],[HISTORY,'My history','/attendance/history'],[RECORDS,'Attendance records','/attendance/records'],['attendance.settings.view','Workplace settings','/attendance/settings'],['attendance.roster.view','Roster','/attendance/roster']];
- return <nav className="attendance-tabs" aria-label="Attendance sections">{links.filter(([a])=>allowed(me,a)).map(([action,text,path])=><button key={action} className="secondary-button" aria-current={(own?action===HISTORY:action===RECORDS)?'page':undefined} onClick={()=>onNavigate(path)}>{text}</button>)}</nav>;
+ return <nav className="attendance-tabs" aria-label="Attendance sections">{links.filter(([a])=>allowed(me,a)&&(!a.startsWith('attendance.own.')||allowed(me,'employees.portal.access'))).map(([action,text,path])=><button key={action} className="secondary-button" aria-current={(own?action===HISTORY:action===RECORDS)?'page':undefined} onClick={()=>onNavigate(path)}>{text}</button>)}</nav>;
 }
 type Filter={from:string;to:string;branches:AttendanceReportBranch[];status:Status|''};
 function BranchPicker({selected,onSelected,onUnauthorized}:{selected:AttendanceReportBranch[];onSelected:(next:AttendanceReportBranch[])=>void;onUnauthorized:()=>void}){
@@ -77,6 +77,9 @@ function Results(props:Props&{filter:Filter;onFilters:()=>void}){
  {(own||list)&&<>{data.items.length?<section className="workspace-card admin-list" aria-label="Attendance records">{data.items.map((row,i)=><article className="admin-row" key={row.markId??row.businessDate+'|'+i}><div><strong>{own?displayBusinessDate(row.businessDate):row.employeeName} · {label[row.status]}</strong><p>{!own?displayBusinessDate(row.businessDate)+' · ':''}{scheduleText(row)}{row.branchName?' · '+row.branchName:''}</p></div>{!own&&<button className="text-button" onClick={()=>setSelected(row)}>Open</button>}</article>)}</section>:<section className="workspace-card admin-empty"><h2>No attendance records</h2><p>No records match these filters. No absence is inferred when a schedule is not configured.</p></section>}<Pager count={data.items.length} busy={state.busy} previous={stack.length>1} next={!!data.nextCursor} onPrevious={()=>{pending();setStack(v=>v.slice(0,-1));}} onNext={()=>{if(data.nextCursor){pending();setStack(v=>[...v,data.nextCursor]);}}}/>{!own&&<button className="secondary-button" onClick={()=>setList(false)}>View overview</button>}</>}</>:null}</main>;
 }
 export function AttendanceHistory(props:Props){
+ return <AttendanceHistoryScreen key={props.me.user.id+'|'+props.me.policyVersion+'|'+props.own} {...props}/>;
+}
+function AttendanceHistoryScreen(props:Props){
  const permitted=props.own?allowed(props.me,HISTORY)&&allowed(props.me,'employees.portal.access'):allowed(props.me,RECORDS);
  const [filter,setFilter]=useState<Filter|null>(null),[editing,setEditing]=useState(true);
  if(!permitted)return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><p role="alert">Contact your administrator to review your attendance permissions.</p></main>;
