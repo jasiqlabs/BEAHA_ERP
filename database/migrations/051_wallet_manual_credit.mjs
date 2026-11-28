@@ -53,7 +53,7 @@ BEGIN
  SELECT * INTO prev FROM wallet_entry WHERE customer_id=NEW.customer_id ORDER BY account_version DESC LIMIT 1;
  IF prev.id IS NOT NULL THEN prior_balance:=prev.balance_after_minor;prior_version:=prev.account_version; END IF;
  IF a.customer_id IS NULL OR NEW.account_version<>a.version OR NEW.account_version<>prior_version+1 OR NEW.balance_after_minor<>a.balance_minor
- OR NEW.balance_after_minor::numeric<>prior_balance+CASE WHEN NEW.kind='CREDIT' THEN NEW.amount_minor::numeric ELSE -NEW.amount_minor::numeric END
+ OR NEW.balance_after_minor::numeric<>prior_balance+(CASE WHEN NEW.kind='CREDIT' THEN NEW.amount_minor::numeric ELSE -NEW.amount_minor::numeric END)
  OR NOT EXISTS(SELECT FROM locations_location WHERE id=NEW.location_id AND type='BRANCH' AND active)
  THEN RAISE EXCEPTION 'Wallet ledger does not match account movement' USING ERRCODE='23514'; END IF;
  NEW.occurred_at:=clock_timestamp();RETURN NEW;
