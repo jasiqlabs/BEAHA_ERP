@@ -68,10 +68,11 @@ export class PayrollReviewService{
    const branch=await payrollReviewBranch(tx,a,PAY_VIEW,branchId,true),date=await today(tx),current=await currentPayrollPolicy(tx,branchId,year,month,period.first);
    const binding=cursorBinding(keys.cursor,a,'payroll-list',{branchId,year,month,search,employeeId:employeeId??null,policyVersion:current.version,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const page=await employeePayrollPage(tx,a,{branchId,dates:period.dates,mode:date>period.last?current.policy?.salaryRevision??null:null,search,employeeId,anchor,limit});
-   const values=await evaluatePage(tx,page.items,branchId,year,month,period,date,current.policy);
    const ids=page.items.map(x=>x.employeeId),issued=ids.length?await payslipRows(tx).where({branch_id:branchId,period_start:period.first}).whereIn('employee_id',ids):[];
    const byEmployee=new Map(issued.map(r=>[r.employee_id,r]));
-   const items=values.map(v=>{const slip=byEmployee.get(v.employee.employeeId);return slip?{employeeId:slip.employee_id,employeeName:slip.employee_name,eligibleFrom:slip.eligible_from_key,eligibleTo:slip.eligible_to_key,calculation:issuedCalculation(slip),issuedPayslipId:slip.id}:rowView(v);});
+   const values=await evaluatePage(tx,page.items.filter(e=>!byEmployee.has(e.employeeId)),branchId,year,month,period,date,current.policy);
+   const byUnissued=new Map(values.map(v=>[v.employee.employeeId,v]));
+   const items=page.items.map(e=>{const slip=byEmployee.get(e.employeeId);if(slip)return {employeeId:slip.employee_id,employeeName:slip.employee_name,eligibleFrom:slip.eligible_from_key,eligibleTo:slip.eligible_to_key,calculation:issuedCalculation(slip),issuedPayslipId:slip.id};const v=byUnissued.get(e.employeeId);if(!v)throw new Error('Payroll review row unavailable');return rowView(v);});
    return {branchId,branchName:branch.name,year,month,items,nextCursor:page.nextAnchor?encodeCursor(keys.cursor,binding,page.nextAnchor):null,allowedActions:[PAY_VIEW,...(a.actions.includes(PAY_REVIEW)?[PAY_REVIEW,...(a.actions.includes('attendance.payroll.issue')?['attendance.payroll.issue']:[])]:[])]};
   });
  }
