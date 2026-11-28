@@ -13,7 +13,7 @@ GRANT INSERT(id,sku_id,base_product_id,serial_display,state,location_id) ON inve
 GRANT INSERT(imei,unit_id) ON inventory_imei TO beaha_app;
 GRANT INSERT(id,location_id,kind,reason,actor_id) ON inventory_entry TO beaha_app;
 GRANT USAGE,SELECT ON SEQUENCE inventory_entry_number_seq TO beaha_app;
-GRANT INSERT(id,entry_id,sku_id,unit_id,entered_qty,base_qty,numerator,denominator,family_version,sku_version) ON inventory_entry_line TO beaha_app;
+GRANT INSERT(id,entry_id,sku_id,unit_id,sku_name,unit_label,entered_qty,base_qty,numerator,denominator,family_version,sku_version) ON inventory_entry_line TO beaha_app;
 GRANT INSERT(id,logical_key,source_kind,source_ref,line_ref,unit_id,sku_id,location_id,base_qty,available_delta,from_state,to_state,reason,actor_id,payload_digest) ON inventory_movement TO beaha_app;
 GRANT INSERT(actor_id,action_key,request_key,location_id,payload_digest,result_ref,result_version) ON inventory_operation TO beaha_app;
 GRANT INSERT(id,actor_id,action_key,location_id,source_ref,request_key,safe_changes) ON inventory_audit TO beaha_app;
