@@ -367,3 +367,24 @@ Reports will include applicable date-wise, branch-wise, warehouse-wise, customer
 - Journal Entry: Record manual accounting journal entries (debits and credits with narration, reference dates and branch/account tags) for adjustments, expenses, reversals and financial reconciliations.
 - Basic account management and validation that total debits equal total credits. Scope is limited to manual journal entries, not a complete accounting system.
 <!-- END AGREEMENT REQUIREMENTS -->
+
+## Schedule A, Module 7 — Employee & Attendance Management: recovered original requirement
+Owner clarification, 28 November 2026: “This was the actually this was original client requirement but somehow we had missed giving it to into the BR. So let's update the existing and make it like real requirement from day one”. Basic Payroll & Salary Management is recovered original client scope from day one, not a new feature/change request. The owner confirms the omission; the reopened written agreement does not itself contain payroll/salary/payslip/clock-out wording. Preserve original agreement transcription and original file; no revised signature or commercial terms inferred.
+
+### Basic Payroll & Salary Management (mandatory original baseline)
+
+**1. Employee salary & attendance settings.** Existing employee create/edit forms include Base Monthly Salary (₹), Salary Deduction Percentage (%), Working Start Time (HH:MM), Allowed Absences per Month (Days). Authorized administrators configure and update each employee individually. Existing fields, roles, permissions and branch assignments remain unchanged.
+
+**2. Attendance management.** Integrate calculation with existing selfie attendance. Records include Employee Name, Assigned Branch, Attendance Date, Clock-In Time, Clock-Out Time, Attendance Selfie, Attendance Status (Present/Absent), and Geo-Fence Validation where applicable. Employees view own attendance history; authorized admins view and manage records.
+
+**3. Monthly payroll calculation.** Automatically calculate monthly salaries from attendance and configured rules. Record Employee Name, Assigned Branch, Payroll Month and Year, Base Monthly Salary, Total Working Days, Total Present Days, Total Absent Days, Allowed Absences, Excess Absences, Salary Deduction Percentage, Total Salary Deduction Amount and Net Payable Salary. Formula and treatment of weekly holidays, absences and late arrivals follow the client's approved business rules.
+
+**4. Payroll management — admin.** View employee-wise monthly records, filter by employee/branch/month/year, review calculated salaries and deductions, generate monthly payslips, view previous payroll/payslips, manage access through existing roles and permissions.
+
+**5. Employee payslip.** Include Company Name, Employee Name, Assigned Branch, Payroll Month and Year, Base Monthly Salary, Total Working Days, Present Days, Absent Days, Allowed Absences, Excess Absences, Applicable Salary Deductions, Net Payable Salary, Payslip Generation Date. Employees only view their own current/monthly and previous slips.
+
+**6. Employee portal.** Clock In/Out (selfie-based attendance marking), History (personal attendance history), Payslips (monthly salary slips and previous records).
+
+**7. Integration & scope limitations.** Integrate existing Employee, Attendance, Branch and RBAC. Reuse actual employee/attendance records, no duplicate data entry. Accurate calculations, confidential payroll. Basic salary calculation, attendance-based deductions and payslip generation only; no advanced HRMS, complex salary structures, PF, ESIC, TDS, statutory payroll automation or automated bank salary disbursement. Applicable legal obligations remain.
+
+**8. Existing scope & terms.** All other existing requirements, fields, functionality, UI/UX, permissions, business rules and workflows remain unchanged. No new module or future enhancement. Exact client-approved calculation/attendance policy still required before positive payroll calculation; no invented rule.
