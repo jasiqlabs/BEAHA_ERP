@@ -1509,9 +1509,10 @@
     "stage": "DEVELOPMENT",
     "module": "BE-09",
     "story": "US-001",
-    "status": "IN_PROGRESS_BACKEND_CONTRACT_ALIGNMENT",
-    "source_checkpoint": "16c5667780d3d4e5746ae3ebf55d4cc9c9c45622",
-    "next": "Deliver source owner contract and STN schema/DTO, review and test backend before Web; trace all 12 original US001 QA and receiving locations case, then proceed in order."
+    "status": "IN_PROGRESS_BACKEND_REVIEW_AND_VERIFICATION",
+    "source_checkpoint": "0dfa6025b9d6ef23034288606de15c9fec294cad",
+    "tracker_checkpoint": "491f5193bc5918d8f2c061e94fd0b0e357ed6320",
+    "next": "Complete remaining feasible backend verification and approved US001 responsive Web; trace all 12 original QA and receiving locations case before US002. Four isolated readiness tests passed; integrated DB, locked build, visual and independent review not yet run."
   },
   "be01_planning": {
     "module": "BE-01",
