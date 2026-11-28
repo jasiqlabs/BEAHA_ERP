@@ -45,3 +45,14 @@ test('bounded list rejects duplicate or excessive entries',async()=>{
  const old=globalThis.fetch;
  try{for(const items of [[summary,summary],Array.from({length:26},(_,i)=>({...summary,id:ref(100+i)}))]){globalThis.fetch=async()=>Response.json({items,nextCursor:null});await assert.rejects(transferApi.list({},null),e=>e.status===0&&e.details.code==='INVALID_RESPONSE');}}finally{globalThis.fetch=old;}
 });
+
+test('transfer history is a bounded read-only event projection; unexpected fields and invalid cursor fail closed',async()=>{
+ const old=globalThis.fetch,row={at:now,actorDisplay:'Operator',actionLabel:'Dispatched',summary:'Stock dispatched from Warehouse A'},p={items:[row],nextCursor:null};
+ try{
+  globalThis.fetch=async(url,init)=>{assert.equal(url,'/api/v1/stock-transfers/'+summary.id+'/history?limit=25');assert.equal(init.method,undefined);return Response.json(p);};
+  assert.deepEqual(await transferApi.history(summary.id,null),p);
+  for(const bad of [{...p,otherBranchCount:3},{...p,nextCursor:'invalid cursor'},{...p,items:[{...row,actorId:ref(11)}]},{...p,items:[{...row,actionLabel:'Invented action'}]}]){
+   globalThis.fetch=async()=>Response.json(bad);await assert.rejects(transferApi.history(summary.id,null));
+  }
+ }finally{globalThis.fetch=old;}
+});
