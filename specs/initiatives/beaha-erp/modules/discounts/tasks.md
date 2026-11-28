@@ -68,7 +68,7 @@ Dependencies: US-002.
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Source candidate authored, reviewed/fixed, feasible local/SQL verification and original source QA traced; full integration deferred. |
-| US-002 | IN_PROGRESS | Owner-authorized candidate continuation after US-001 source and applicable visual checks; evaluator next. |
+| US-002 | IN_PROGRESS | Pure calculator authored, reviewed/fixed and 7 targeted tests passed; guarded database-backed facade and remaining QA pending. |
 | US-003 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 
 ### Deferred integration disposition (not executed)
@@ -99,3 +99,11 @@ Mandatory: before affected source or QA, read [canonical initiative](../../initi
   - QA07: migration, owner registration, public imports, readiness and graph rule reviewed; isolated SQL verified; exact whole-prefix boot/AST NOT_RUN because locked dependencies unavailable.
   - QA08: finite product/role selection in browser and source, invalid both/empty sets rejected, stale edit reload; SQL revision increment/retention and immutable set guards; actual edit HTTP/role mutation tests pending.
 - Known unavailable gates deferred to batch developer handoff per owner: exact locked Node24 repository build/full unit suite, real PG17 application-role boot, HTTP + DB integrated QA, independent review. No formal acceptance. US-002 dependency candidate source may proceed; actual cashier UI and POS interaction are receiving BE-13, not fabricated here.
+
+
+### 28 November 2026 — US-002 calculation core checkpoint
+- Re-read exact current DLD round-3 re-review and final alignment, client D04 configuration and evidence reuse policy. Retail client-confirmed basis: GST-inclusive prices, discount after inclusive value, final payable rounding owned by sales, not this calculator. Exact protected original WhatsApp/invoice not returned by current Project/Library search; do not invent tax treatment, re-request settled facts or implement statutory/tax/round-off decisions here. Pure arithmetic follows approved DLD synthetic vectors only.
+- Authored pure exact BigInt evaluator (blob 869a4f3425395e23a62470b025c86068cc947482), typed outcomes, actor/role/branch facts, half-open validity, finite eligibility, item grouping, stable largest remainder, minimum-price rational comparison, incremental coupon discount and stale fingerprint. No I/O, consumption, posting or route. Explicitly use netInclusiveMinor naming to avoid misrepresenting client-confirmed inclusive-price basis as taxable value.
+- Same-agent review found Node24 strip-only parameter property incompatibility during initial test and mismatch against actual BE05 NUMERIC(18,6) quantity bound. Both corrected; final exact-hash-matched Node24.11.1 tests 7/7 PASS, strict targeted TypeScript 5.8.3 noEmit exit 0. Test blob eaf2c1dc98d7b1420f4ca5a338815df89c733f80. No independent claim.
+- Original QA01/02/08/09/10/11/12/13/14 pure synthetic vectors exercised; full owner action/branch reauthorization and authoritative DB snapshot loading not yet implemented/verified. QA03/04 retain US001 actual component and source evidence for configuration, not new integrated PASS. QA05/06/07 remain transferred to BE13. No new current-owner Web screen specified for pure evaluator; no fake POS.
+- US002 remains IN_PROGRESS: next implement guarded public owner quote facade with actual current rules, price facts, branch/role context and authoritative coupon-limit read (no invented usage data). Complete source review and targeted tests before advancing US003. Remaining full locked build, live integration and independent review deferred as authorized. Current source/test commit e005d63c576b15a05d2356214b3a3e2ca85c6eb5.
