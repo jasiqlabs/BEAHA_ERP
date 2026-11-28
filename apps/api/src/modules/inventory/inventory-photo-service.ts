@@ -55,15 +55,18 @@ export class InventoryPhotoService{
    return until;
   });
   try{await this.images.write(storageRef,image.bytes);}catch(e){return imageError(e);}
-  // Never delete here after a possibly unknown commit: expired, unbound reservations are
-  // reclaimed by the owner cleanup process. Committed/bound bytes are never eligible.
-  await this.auth.authorize(req.token,opts,async(tx,a)=>{
+  // This random stage reference has never been returned to a client. On finalization failure
+  // it cannot legitimately be bound; remove the unexposed file even if expiry cleanup raced a delayed write.
+  try{await this.auth.authorize(req.token,opts,async(tx,a)=>{
    await inventoryInwardLocation(tx,a,locationId);if(a.user.id!==actor)throw denied();
    const row=await tx<InventoryPhotoStage>('inventory_photo').where({id:stageId,actor_id:actor,location_id:locationId}).forUpdate().first(),now=await clock(tx);
    if(!row||row.stored_at!==null||row.unit_id!==null||row.bound_at!==null||row.delete_claimed_at!==null||row.deleted_at!==null||row.expires_at<=now)throw badStage();
    if(await tx('inventory_photo').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now})!==1)throw badStage();
    await tx('inventory_audit').insert({id:randomUUID(),actor_id:actor,action_key:UPLOAD,location_id:locationId,source_ref:stageId,request_key:stageId,safe_changes:JSON.stringify({event:'staged',policyVersion:a.policyVersion})});
-  });
+  });}catch(e){
+   try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'INVENTORY_PHOTO_UNEXPOSED_CLEANUP_UNAVAILABLE'}));}
+   throw e;
+  }
   return {stageId,expiresAt:expires.toISOString()};
  }
 }
