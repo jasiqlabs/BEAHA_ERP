@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,discountRoleOptions} from '../identity/public.ts';
+import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,discountRoleOptions,queryActive} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {discountSkuOptions} from '../products/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
@@ -38,11 +38,14 @@ async function record(tx:Tx,a:AuthorizedIdentity,action:string,key:string,hash:B
 export class DiscountService{
  constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
  list(req:Req,kind:Kind,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['search']),search=searchText(q.search),p=policy(kind),key=requireAdminKeys(this.env).cursor;
+  const {q,limit,cursor}=pageInput(input,kind==='rule'?['search','application','active']:['search','active']),search=searchText(q.search),p=policy(kind),key=requireAdminKeys(this.env).cursor,active=queryActive(q.active),application=q.application;
+  if(application!==undefined&&application!=='ITEM'&&application!=='BILL')throw invalid('application','Choose item or bill discount.');
   return this.auth.authorize(req.token,{actions:[p.view],interactive:true},async(tx,a)=>{
-   const bind=cursorBinding(key,a,'discount-'+kind,{search,limit}),anchor=decodeCursor(key,bind,cursor),b=tx(p.table);
+   const bind=cursorBinding(key,a,'discount-'+kind,{search,limit,active:active??null,application:application??null}),anchor=decodeCursor(key,bind,cursor),b=tx(p.table);
    const name=kind==='rule'?'lower(name)':'lower(code)';
    if(search)b.whereRaw(name+" LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
+   if(active!==undefined)b.where('active',active);
+   if(application!==undefined)b.whereExists(function(){this.select('r.rule_id').from('discounts_rule_revision as r').whereRaw('r.rule_id=discounts_rule.id AND r.revision=discounts_rule.current_revision').where('r.application',application);});
    if(anchor)b.whereRaw('('+name+',id) > (?,?::uuid)',anchor);
    const rows=await b.select('*',tx.raw(name+' AS sort_name')).orderByRaw(name).orderBy('id').limit(limit+1),page=rows.slice(0,limit),last=page.at(-1);
    return {items:kind==='rule'?await ruleViews(tx,a,page):await couponViews(tx,a,page),nextCursor:rows.length>limit&&last?encodeCursor(key,bind,[last.sort_name,last.id]):null};
