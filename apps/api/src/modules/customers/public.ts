@@ -38,8 +38,8 @@ export async function customerSnapshot(actor:AuthorizedIdentity,locationId:strin
 
 /** Wallet customer-purpose projection. No address, raw mobile or customer directory.
  * Caller holds the actual current authorization guard; history can include currently granted inactive branches. */
-export async function walletCustomer(actor:AuthorizedIdentity,locationId:string,customerId:string,tx:Tx,purpose:'wallet.credit'|'wallet.balance_view'|'wallet.history_view'|'sales.pos.complete'|'sales_returns.complete',lock=false){
- if(!['wallet.credit','wallet.balance_view','wallet.history_view','sales.pos.complete','sales_returns.complete'].includes(purpose)||!actor.actions.includes(purpose)||!actor.actions.includes('customers.lookup'))throw denied();
+export async function walletCustomer(actor:AuthorizedIdentity,locationId:string,customerId:string,tx:Tx,purpose:'wallet.credit'|'wallet.balance_view'|'wallet.history_view',lock=false){
+ if(!['wallet.credit','wallet.balance_view','wallet.history_view'].includes(purpose)||!actor.actions.includes(purpose)||!actor.actions.includes('customers.lookup'))throw denied();
  try{
   const scope=await resolveScope(actor,purpose,id(locationId,'locationId'),purpose==='wallet.history_view'?'HISTORICAL_READ':'CURRENT_READ',tx);
   if(scope.type!=='BRANCH')throw denied();
