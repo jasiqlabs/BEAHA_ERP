@@ -63,7 +63,7 @@ async function main() {
     // Scope the larger bounded parser to the exact stock inward route; retain the
     // ordinary cap for every other JSON endpoint. Unsupported content stays rejected.
     (app as NestExpressApplication).useBodyParser('json',{limit:'1mb',inflate:false,type:(req:{method?:string;url?:string;headers:Record<string,unknown>})=>req.method==='POST'&&req.url?.split('?')[0]==='/api/v1/inventory/inward'&&typeof req.headers['content-type']==='string'&&/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'])});
-    (app as NestExpressApplication).useBodyParser('json',{limit:'100kb',inflate:false});
+    (app as NestExpressApplication).useBodyParser('json',{limit:'100kb'});
     const server = app.getHttpAdapter().getInstance();
     server.disable('x-powered-by');
     app.use((_request:unknown,response:{setHeader(name:string,value:string):void},next:()=>void)=>{
