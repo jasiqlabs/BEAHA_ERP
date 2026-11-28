@@ -794,17 +794,23 @@
         "resolver": "NOT_RUN",
         "standalone_sha256": "NOT_RUN"
       },
-      "scope": "Pure US001 input validation and isolated tests under apps/api/preparation/customers; no real predecessor imports, route/action/DB/UI registration or later stories.",
+      "scope": "Pure US001 create, exact lookup and bounded directory input validation and isolated tests only, no predecessor imports, route/action/DB/UI registration or later stories.",
       "alignment": "After developer merge verify new main and actual build/unit evidence, compare frozen base, align successor safely preserving fixes, reconcile tracker and reverify affected contracts before wiring.",
       "review": "Same-agent, not independent.",
       "preparation": {
         "status": "PURE_INPUT_PREPARATION_TESTED",
-        "source_commit": "146847d61192263d849f29e11ad4be2de9a2452e",
-        "source_blob": "6c111bade455a6eee2c57c37f0854d826fa8738a",
-        "test_blob": "9941dc069399c4f90d0ce1242fc4cdcb8cd7f056",
-        "tests": "10/10 PASS Node22.16 isolated",
+        "source_commit": "f643fcf556c6f28c1979449b49d7c6268fde774b",
+        "source_blob": "002f3826e23bc7a2b265bca07edb75ba71ec853c",
+        "test_blob": "0aa13add1447a3fc0f2fe4d29820beb51557cda8",
+        "tests": "14/14 PASS Node22.16 isolated; prior 10/10 rerun PASS",
         "typecheck": "PASS TS5.8.3 strict isolated ES2022 NodeNext",
-        "limitations": "No actual API, auth, DB, UI, full build or integrated original QA. All original QA remain NOT_RUN end-to-end."
+        "limitations": "No actual API, auth, rate limit, cursor authenticity, SQL, DB, UI, full build or integrated QA. All original QA remain NOT_RUN end-to-end."
+      },
+      "latest_gate_check": {
+        "observed_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
+        "observed_predecessor": "ada39ab8f78955407cf3ccf448f133d7855aabe8",
+        "status": "UNCHANGED_NOT_MERGED; REVIEWED_STACKED_CANDIDATE_GATE_NOT_ESTABLISHED",
+        "owner_direction": "Continue all three stories sequentially; preserve strict gate."
       }
     }
   },
