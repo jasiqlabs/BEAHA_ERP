@@ -11,7 +11,7 @@ import ts from 'typescript';
 // Attendance is the explicitly authorized merged-predecessor candidate, not an accepted runtime owner.
 // BE-05 is an authorized source candidate; no permission/route registration yet.
 const delivered = new Set(['identity','locations','employees','attendance','products','customers','inventory','purchases','stock-transfers','discounts']);
-const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts','modules/products/public.ts','modules/inventory/public.ts']);
+const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts','modules/products/public.ts','modules/inventory/public.ts','modules/discounts/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
 
