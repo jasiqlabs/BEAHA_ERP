@@ -1431,7 +1431,11 @@
     "stage": "DEVELOPMENT",
     "module": "BE-07",
     "story": "US-001",
-    "status": "IN_PROGRESS_PARTIAL_BACKEND_CANDIDATE"
+    "status": "IN_PROGRESS_PARTIAL_BACKEND_CANDIDATE",
+    "source_checkpoint": "f5d371406d7919a2f1eac133c00e57f1fe6599c3",
+    "tracker_checkpoint": "7aec50336ae0c426ae6f1559cdb80c70b6134c27",
+    "targeted_evidence": "3/3 isolated staged-photo preflight tests PASS; earlier 16/16 and Neon checks historical; changed service tests and actual storage/DB integration NOT_RUN.",
+    "next": "Complete private stage upload/cleanup and reader wiring, scoped reads/history, product identity checker and protected routes; backend review and verification before approved responsive UI and original QA traces. BE08 dependency gate unchanged."
   },
   "be01_planning": {
     "module": "BE-01",
