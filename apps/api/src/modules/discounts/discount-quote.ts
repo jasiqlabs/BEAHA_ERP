@@ -1,6 +1,6 @@
 /** Pure owner calculation on authoritative rate/quantity snapshots. No I/O or posting. */
 import {createHash} from 'node:crypto';
-const MAX=9223372036854775807n,SCALE=1000000n;
+const MAX=9223372036854775807n,SCALE=1000000n,MAX_QTY=999999999999999999n;
 type Rejection='DENIED'|'EXPIRED'|'INACTIVE'|'LIMIT'|'INCOMPATIBLE'|'BELOW_MINIMUM'|'STALE'|'INELIGIBLE';
 export type QuoteLine={lineKey:string;skuId:string;baseQty:string;unitPriceMinor:string;minimumPriceMinor:string;discountApplicable:boolean;priceVersion:string;selectedItemRuleRef?:string};
 export type QuoteRule={id:string;revision:string;active:boolean;application:'ITEM'|'BILL';valueKind:'FIXED_MINOR'|'PERCENT_BPS';value:string;validFrom:string;validTo:string|null;allSkus:boolean;skuIds:readonly string[];allRoles:boolean;roleIds:readonly string[]};
@@ -11,7 +11,7 @@ export type QuoteResult={status:'OK';lines:QuoteAmounts[];totalDiscountMinor:str
 class Rejected extends Error{readonly status:Rejection;readonly lineKey?:string;constructor(status:Rejection,message:string,lineKey?:string){super(message);this.status=status;this.lineKey=lineKey;}}
 function reject(status:Rejection,message:string,lineKey?:string):never{throw new Rejected(status,message,lineKey);}
 function integer(v:string,positive=false){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(v)||BigInt(v)>MAX||positive&&v==='0')return reject('STALE','Review the current pricing and discount configuration.');return BigInt(v);}
-function quantity(v:string){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,12})(?:\.[0-9]{1,6})?$/.test(v))return reject('STALE','Review the current item quantities.');const [w,f='']=v.split('.'),n=BigInt(w)*SCALE+BigInt(f.padEnd(6,'0'));if(n<=0n||n>MAX)return reject('STALE','Review the current item quantities.');return n;}
+function quantity(v:string){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(v))return reject('STALE','Review the current item quantities.');const [w,f='']=v.split('.'),n=BigInt(w)*SCALE+BigInt(f.padEnd(6,'0'));if(n<=0n||n>MAX_QTY)return reject('STALE','Review the current item quantities.');return n;}
 function half(n:bigint,d:bigint){return (2n*n+d)/(2n*d);}
 function bounded(n:bigint){if(n>MAX||n<0n)return reject('INCOMPATIBLE','The discount or bill amount is outside the supported range.');return n;}
 function instant(v:string){const n=Date.parse(v);if(!Number.isFinite(n)||new Date(n).toISOString()!==v)return reject('STALE','Review the current validity dates.');return n;}
