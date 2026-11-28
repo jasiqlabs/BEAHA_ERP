@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {id,invalid,denied,requireActions,stale,changeDigest} from '../identity/public.ts';
+import {id,invalid,denied,requireActions,stale} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {currentSaleSeries} from './sales-billing-policy.ts';
 import {parseSaleQuote,saleMinor,saleQuantity} from './sales-quote-input.ts';
@@ -8,6 +8,7 @@ import type {SaleQuoteInput} from './sales-quote-input.ts';
 import {reconcileSaleMoney} from './sales-money-reconcile.ts';
 import type {VerifiedMoneyLine,RupeeTie} from './sales-money-reconcile.ts';
 import {reviewPayments} from './sales-quote-review.ts';
+import {saleOperationDigest} from './sales-operation.ts';
 type Series=NonNullable<Awaited<ReturnType<typeof currentSaleSeries>>>;
 type Snapshot=Readonly<Record<string,unknown>>;
 export type SaleStorageLine={id:string;lineKey:string;baseQty:string;numerator:string;denominator:string;unitPriceMinor:string;product:Snapshot;rate:Snapshot;tax:Snapshot;discount:Snapshot};
@@ -48,7 +49,7 @@ export async function lockSaleDocumentWriter(tx:Tx,a:AuthorizedIdentity,expected
   const receipts=input.payments.map((p,i)=>({id:randomUUID(),sale_id:saleId,ordinal:i+1,mode:p.mode,amount_minor:p.amountMinor,reference_display:p.reference??null,receipt_display:display(x.receipts[i]!.display),receipt_template_revision:display(x.receipts[i]!.templateRevision,160)}));
   if(new Set(receipts.map(r=>r.receipt_display)).size!==receipts.length)throw invalid('billing','Review distinct verified receipt numbers.');
   const invoice=display(x.invoiceDisplay),customer=snapshot(x.customer),registration=snapshot(x.registration),policy=snapshot(x.policy);
-  const digest=changeDigest(operationKey,'sales.pos.complete',null,{input,requestKey});
+  const digest=saleOperationDigest(operationKey,input,requestKey);
   used=true;
   if(await tx('sales_series').where({id:actual.seriesRef,next_number:counter,version:actual.seriesVersion,active:true}).update({next_number:String(BigInt(counter)+1n)})!==1)throw stale();
   await tx('sales_document').insert({id:saleId,branch_id:actual.branchId,customer_id:input.customerId,customer_snapshot:customer,registration_snapshot:registration,legal_scope_key:actual.registrationId,financial_year_key:actual.financialYearKey,classification:actual.classification,series_id:actual.seriesRef,series_key:actual.seriesKey,number_counter:counter,invoice_display:invoice,business_date:x.businessDate,completed_by:a.user.id,policy_snapshot:policy,template_revision:actual.templateRevision,gross_minor:totals.grossMinor,discount_minor:totals.discountMinor,tax_minor:totals.taxMinor,rounding_adjustment_minor:totals.roundingMinor,payable_minor:totals.payableMinor,paid_minor:payments.paidMinor,assembly_state:'ASSEMBLING'});
