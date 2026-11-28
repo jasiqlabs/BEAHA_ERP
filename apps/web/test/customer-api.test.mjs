@@ -23,3 +23,8 @@ test('edit and correction use distinct endpoints, revision, CSRF and exact recei
  await mock(r,200,async call=>{assert.deepEqual(await customerApi.correct(id,correction,'csrf'),r);assert.ok(call().url.endsWith('/correct-mobile'));assert.equal(call().init.method,'POST');assert.deepEqual(JSON.parse(call().init.body),correction);});
  await mock({...r,resultRef:key},200,async()=>assert.rejects(()=>customerApi.edit(id,edit,'csrf')));
 });
+
+test('customer detail never returns undelivered owner history or wallet data',async()=>{
+ const current={...minimal,version:'3',mobile:'+919000000001',address:null,allowedActions:[C.view]};
+ await mock({...current,invoices:[{number:'SYNTHETIC'}],walletBalance:'0',serials:['SYNTHETIC']},200,async()=>assert.deepEqual(await customerApi.detail(id,id),current));
+});
