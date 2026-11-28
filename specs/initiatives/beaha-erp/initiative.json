@@ -832,7 +832,7 @@
         "auth": "8cc106a799a87cd9c2248db11a20a902ac287812",
         "scope": "resolveScope unchanged; auth authorize unchanged; added unrelated portal navigation and action filtering; public facades retain required functions. Same-agent review; targeted runtime still required before exposure."
       },
-      "status": "ALL_THREE_STORIES_CANDIDATE_SOURCE_AND_OFFLINE_CHECKPOINTS_RECORDED",
+      "status": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION",
       "limitations": "No formal acceptance; full BE04/05 predecessor checks remain pending and must be reconciled on actual main alignment. Strict dual story gate applies. No later module, main/old branch writes, deploy or CI.",
       "alignment": "Completed: main 4170c4401273951ac8c88b50372493f4d867192e merged INTO feature via PR #2, merge 6743cbf75177a942583ee2e07c0b43e3e61ef61a; zero overlapping changes, zero behind; 31 backend and 9 web isolated regression PASS.",
       "backend": {
@@ -888,6 +888,29 @@
           "overlap": 0,
           "trackerRevision": "282f028696fddb81bd06ec0e4822e9ece805b42e"
         }
+      },
+      "aligned_re_review": {
+        "baselineMain": "4170c4401273951ac8c88b50372493f4d867192e",
+        "alignmentMerge": "6743cbf75177a942583ee2e07c0b43e3e61ef61a",
+        "sourceRevision": "86481de8f1dc9047ad1006a9a9da17ab6ad7d754",
+        "trackerRevision": "20c2a682dc712150bfca511369e4f9a9d5d82123",
+        "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+        "status": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION",
+        "review": "SAME_AGENT_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "storiesImplemented": 3,
+        "qaOriginal": 21,
+        "qaCurrentTraces": 19,
+        "qaReceivingDeferrals": 2,
+        "backendTargeted": "38/38 PASS isolated Node22.16, including 7 actual service scripted-adapter tests",
+        "webTargeted": "10/10 customer + 3/3 shared PASS, selected shared adapter excerpts",
+        "visual": "36/36 full offline viewport/theme groups at story re-review; 18/18 focused post-fix groups Light/Dark/System; actual components and synthetic responses; visual state samples inspected",
+        "database": "100000 synthetic unique customers, 120 warm SQL-only reads; exact lookup p95 .020ms; rollback, no persistent schema/data; actual app-role HTTP and concurrency NOT_RUN",
+        "fixes": [
+          "Correction checkbox uses maintained action token",
+          "Literal query punctuation allowed while strict route validation retained",
+          "Registered actual customer service scripted-query regression"
+        ],
+        "remaining": "Locked Node24 npm ci/build/contracts/complete tests and architecture, actual authorized Neon application HTTP/role/scope/replay/rollback/concurrency, D07 end-to-end/load, independent QA and D09 retention. No merge or release approval."
       }
     }
   },
@@ -1383,7 +1406,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-06",
     "story": "US-003",
-    "status": "ALL_THREE_CANDIDATE_STORIES_IMPLEMENTED_MAIN_ALIGNED_COMBINED_VALIDATION_PENDING"
+    "status": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2721,12 +2744,12 @@
         },
         "execution_checkpoint": {
           "story": "US-003",
-          "stage": "ALL_THREE_STORIES_CANDIDATE_CHECKPOINTS_RECORDED",
-          "reviewed_head": "91a08a711f32bc63dd1c84430cb0df5f10aca86b",
+          "stage": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION",
+          "reviewed_head": "86481de8f1dc9047ad1006a9a9da17ab6ad7d754",
           "method": "SAME_AGENT_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-          "qa": "19 current source-traced, 2 receiving-owner deferred; all integrated NOT_RUN",
+          "qa": "19 source traces +2 genuine receiving-owner deferrals; integrated QA NOT_RUN",
           "evidence": "specs/initiatives/beaha-erp/modules/customers/tasks.md",
-          "next": "After actual predecessor merge safely align and revalidate; locked Node24 full build/tests/architecture/contract CLI, live HTTP/DB scoped negative and concurrent cases, D07, independent QA and operational retention gate pending."
+          "next": "Locked Node24 npm ci/build/contracts/complete tests and architecture, actual authorized Neon application HTTP/role/scope/replay/rollback/concurrency, D07 end-to-end/load, independent QA and D09 retention. No merge or release approval."
         }
       },
       {
