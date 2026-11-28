@@ -784,7 +784,7 @@
         "BE-01",
         "BE-02"
       ],
-      "dependency_gate": "BLOCKED_FOR_INTEGRATION_PENDING_VERIFIED_PREDECESSOR_ALIGNMENT; direct prerequisites merged but consolidated previous branch lacks strict dual/full locked/independent evidence; no predecessor acceptance inferred.",
+      "dependency_gate": "HISTORICAL_PREPARATION_ONLY_RESTRICTION_SUPERSEDED_FOR_BE06_CANDIDATE_AUTHORING; see merged-direct-predecessor candidate; no actual predecessor acceptance or handoff clearance.",
       "approved_design": {
         "dld": "dae45d7a16d7d22b40e7c52898776d8c2c3e72c9",
         "uiux": "9ad554c189901a66ad8a85a8ccce88201233f9a9",
@@ -832,7 +832,7 @@
         "auth": "8cc106a799a87cd9c2248db11a20a902ac287812",
         "scope": "resolveScope unchanged; auth authorize unchanged; added unrelated portal navigation and action filtering; public facades retain required functions. Same-agent review; targeted runtime still required before exposure."
       },
-      "status": "US001_BACKEND_CANDIDATE_IN_PROGRESS",
+      "status": "US001_BACKEND_SERVICE_CANDIDATE_REVIEWED_REGISTRATION_PENDING",
       "limitations": "No formal acceptance; full BE04/05 predecessor checks remain pending and must be reconciled on actual main alignment. Strict dual story gate applies. No later module, main/old branch writes, deploy or CI.",
       "alignment": "Verify actual predecessor merge, compare exact diff, preserve developer fixes, safely align and retest before handoff.",
       "backend": {
@@ -847,7 +847,19 @@
           "privileges": "4e10512420156eaf7ebd887f2b46b03bf0a2c7ea"
         },
         "database": "PASS actual rollback-protected PostgreSQL17.12 exact 007/026 + privileges, 36 statements and assertions; no permanent tables, app-role HTTP/concurrency not run",
-        "next": "Complete exact lookup rate gate before registration, actual service tests and source review; then approved responsive UI and all original US001 QA. Full locked build and independent acceptance pending."
+        "next": "Complete actual customer API composition and contract/readiness, then approved responsive Web and all US001 original QA checkpoints; continue US002 and US003 sequentially.",
+        "latest": {
+          "revision": "1637f59439b5b7fc0f9322eab1467d4d7676edad",
+          "serviceBlob": "a47e3385016a4d8c406e02d6d4b8e8fbe18e5bcd",
+          "policyBlob": "f55d038857ee67e2ec81d5d011de80192d7f10c0",
+          "migrationRateBlob": "fdf61bd50b5b36671e4a8758928057ef37736e91",
+          "ratePrivilegeBlob": "45b254f50881b7b5f32508f841014f9f21b954de",
+          "rateSqlBlob": "a85f5293001bb8e9ee4455c47ed13bd24fd2ad98",
+          "tests": "26/26 PASS exact isolated Node22.16; pure TS5.8.3 strict noEmit PASS",
+          "rateDatabase": "PASS actual rollback-protected PG17.12 exact DDL, privileges and parameterized equivalent gate SQL; actor/source cap, reset, key/privilege constraints, postcheck clean; no concurrent service/HTTP run",
+          "review": "Same-agent: fixed receipt projection of later edited record; no independent review.",
+          "pending": "Actual service compile/runtime, controller/actions/readiness/generated contracts, Web, complete original QA and full locked/independent acceptance."
+        }
       }
     }
   },
@@ -1343,7 +1355,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-06",
     "story": "US-001",
-    "status": "IN_PROGRESS_MERGED_DIRECT_PREDECESSOR_BACKEND_CANDIDATE"
+    "status": "IN_PROGRESS_BACKEND_SERVICE_CANDIDATE_API_WEB_QA_PENDING"
   },
   "be01_planning": {
     "module": "BE-01",
