@@ -12,7 +12,9 @@ type UsageRow={id:string;branch_id:string;discount_minor:string;rule_revision:st
 function globalAllowed(a:AuthorizedIdentity){return a.actions.includes(COUPON_VIEW)&&a.actions.includes(COUPON_MANAGE);}
 async function scopeCheck(tx:Tx,a:AuthorizedIdentity,refs:string[]|undefined){if(refs){const permitted=await couponUsageBranches(tx,a).whereIn('l.id',refs).clearSelect().select('l.id');if(permitted.length!==refs.length)throw denied();}}
 export class DiscountUsageRead{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Env){}
+ private readonly auth:IdentityAuthService;
+ private readonly env:Env;
+ constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.env=env;}
  branches(req:Req,input:unknown){
   const {q,limit,cursor}=pageInput(input,['search']),search=searchText(q.search),key=requireAdminKeys(this.env).cursor;
   return this.auth.authorize(req.token,{actions:[USAGE_VIEW],interactive:true},async(tx,a)=>{
