@@ -1527,9 +1527,19 @@
     "module": "BE-11",
     "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "a5b78f36518a11d020c557990ca999ba5a634f87",
-    "tracker_checkpoint": "44a5f38021c904d3718da17900face13417c840a",
-    "next": "Final wallet story: typed sale debit and return credit owner contracts, actual isolated QA and batch checkpoint; no live checkout or return endpoint."
+    "source_checkpoint": "1fb77553d30fe53c1b8f319af34f7232522dfaa5",
+    "tracker_checkpoint": "e4ae1cefaada68e4017c034416406500d742cf31",
+    "batch_status": "BATCH_1_DEVELOPER_VERIFICATION_PENDING",
+    "source_candidates": {
+      "modules": [
+        "BE-09",
+        "BE-10",
+        "BE-11"
+      ],
+      "stories_authored": 9,
+      "stories_total": 9
+    },
+    "next": "Consolidated Batch 1 local developer verification: exact locked toolchain, clean full builds/tests, actual migration/DB and integrated QA, independent expert review/fix/re-review. All formal story states IN_PROGRESS until accepted. No main merge or deployment; BE13/16 receiving wallet cases remain open."
   },
   "be01_planning": {
     "module": "BE-01",
