@@ -99,3 +99,5 @@ export async function attendanceReportNames(tx:Tx,actor:AuthorizedIdentity,refs:
  const rows=await tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids).select('p.id','u.name') as {id:string;name:string}[];
  return new Map(rows.map(r=>[r.id,r.name]));
 }
+
+export {employeePayrollPage} from './payroll-projection.ts';
