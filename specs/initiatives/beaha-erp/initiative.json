@@ -1085,8 +1085,8 @@
       }
     },
     "be12_be15_batch": {
-      "mode": "STACKED_SUCCESSOR_WITH_MERGED_DIRECT_PREDECESSOR_CANDIDATE_ENTRY",
-      "owner_direction": "Create new feature branch atop current handoff and continue next batch during Batch 1 developer verification",
+      "mode": "BATCH_SOURCE_CANDIDATE_ASSEMBLY",
+      "owner_direction": "Create new feature branch atop current handoff and continue next batch during Batch 1 developer verification; owner explicitly directs story-wise implementation/review/fix/QA, all feasible checks and defer genuinely unavailable runtime only until named batch finished",
       "branch": "feature/beaha-batch-2-be12-be15-20261128",
       "predecessor_branch": "feature/beaha-batch-1-be09-be11-20261128",
       "frozen_base": "879e6371c969f20c4c2303e9e1841c69fa00d379",
@@ -1120,19 +1120,22 @@
         "strict_dual_gate": true
       },
       "be12_us001": {
-        "status": "IN_PROGRESS_PURE_VALIDATION_ONLY",
-        "source": "165ddedbb9349c84f917a277c9db7c572241da3a",
-        "tracker": "4515151f0ea778abe549381a5fb63f5cbc2c4b42",
+        "status": "IN_PROGRESS_IMPLEMENTED_SOURCE_CANDIDATE",
+        "source": "4ba8b49c808fe4e6564f1b1f78dff9a1024408c1",
+        "tracker": "026a73cb9c516f646df1b3d38c333ec07b7ed010",
         "original_qa": 33,
         "story_qa": 13,
-        "targeted_pass": 5,
+        "targeted_pass": 16,
         "targeted_fail": 0,
         "node": "22.16.0",
-        "typecheck": "TARGETED_NOEMIT_PASS",
+        "typecheck": "PURE_INPUT_COMMAND_STRICT_NOEMIT_PASS",
         "source_blob": "a8c1caceb2f69db8c32e3b9c2979ad301b40c813",
         "test_blob": "79bbd41e7d5f34fb4d9e19dd0316e1047fab0d91",
-        "next": "Implement and review authoritative manual booking/type service, actual owner boundaries, private photo and persistence before approved Web and full original QA trace; no US002 before US001 gate."
-      }
+        "next": "US002 delivery state candidate, re-review US001 findings; full actual acceptance pending",
+        "trace": "13/13 individual source traces; integrated tests NOT_RUN",
+        "runtime": "LOCKED_BUILD,PG,HTTP,WEB_VISUAL,D07,INDEPENDENT_REVIEW_NOT_RUN"
+      },
+      "runtime_deferral": "OWNER_EXPLICIT_SCOPED_BE12_BE13_BE15; actual source gaps and failed feasible checks remain blocking; no false PASS"
     }
   },
   "approval_policy": {
@@ -1628,12 +1631,12 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-12",
-    "story": "US-001",
+    "story": "US-002",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "165ddedbb9349c84f917a277c9db7c572241da3a",
-    "tracker_checkpoint": "4515151f0ea778abe549381a5fb63f5cbc2c4b42",
-    "batch_status": "BATCH_2_STACKED_SUCCESSOR_STARTED",
-    "next": "Continue BE12 US001 actual backend, review/fix/re-review, approved Web, per-case QA and visual/feasible checks. Batch 1 handoff remains unchanged; align to actual merged main before affected dependent wiring/handoff. BE14 remains blocked. No formal acceptance."
+    "source_checkpoint": "4ba8b49c808fe4e6564f1b1f78dff9a1024408c1",
+    "tracker_checkpoint": "026a73cb9c516f646df1b3d38c333ec07b7ed010",
+    "batch_status": "BATCH_2_BE12_US001_SOURCE_CANDIDATE",
+    "next": "BE12 US002 transactional state, reviewed Web and original QA source trace; then US003. No formal acceptance."
   },
   "be01_planning": {
     "module": "BE-01",
