@@ -53,7 +53,7 @@ export class SalesBillingService{
   try{return await this.auth.authorize(req.token,{actions:[A],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
    const scope=await salesBillingScope(tx,a,branch,true),old=await prior(tx,a,requestKey);if(old)return replay(tx,a,old,digest);
    if(!scope.registration)throw unconfigured();
-   const policy=await verifiedBillingSeriesPolicy(tx,scope.registration.key,x.financialYearKey,x.classification,x.seriesKey);
+   const policy=await verifiedBillingSeriesPolicy(tx,scope.registration.key,scope.registration.version,x.financialYearKey,x.classification,x.seriesKey);
    if(!policy)throw unconfigured();checked(()=>requireVerifiedSeries(scope.registration!.key,x,policy));
    const ref=randomUUID();
    await tx('sales_series').insert({id:ref,legal_scope_key:scope.registration.key,financial_year_key:x.financialYearKey,classification:x.classification,series_key:x.seriesKey,prefix:x.prefix,next_number:x.initialNumber,active:true,version:'1',approved_document_policy_ref:policy.documentPolicyRef});
@@ -67,7 +67,7 @@ export class SalesBillingService{
    const scope=await salesBillingScope(tx,a,branch,true),old=await prior(tx,a,requestKey);if(old)return replay(tx,a,old,digest);
    if(!scope.registration)throw unconfigured();
    const row=await tx<Row>('sales_series').where({id:ref,legal_scope_key:scope.registration.key}).forUpdate().first();if(!row)throw absent();if(String(row.version)!==v)throw stale();if(row.active===active)throw invalid('active','This series already has that status.');
-   if(active){const policy=await verifiedBillingSeriesPolicy(tx,scope.registration.key,row.financial_year_key,row.classification,row.series_key);if(!policy)throw unconfigured();checked(()=>requireCompatibleBinding(scope.registration!.key,row.financial_year_key,row.classification,{...model(row),active:true},policy));}
+   if(active){const policy=await verifiedBillingSeriesPolicy(tx,scope.registration.key,scope.registration.version,row.financial_year_key,row.classification,row.series_key);if(!policy)throw unconfigured();checked(()=>requireCompatibleBinding(scope.registration!.key,row.financial_year_key,row.classification,{...model(row),active:true},policy));}
    const n=nextVersion(v);if(await tx('sales_series').where({id:ref,version:v}).update({active,version:n})!==1)throw stale();
    return evidence(tx,a,branch,scope.registration.key,requestKey,digest,'SERIES',ref,n,{event:'status',active});
   });
@@ -78,7 +78,7 @@ export class SalesBillingService{
    const scope=await salesBillingScope(tx,a,branch),old=await prior(tx,a,requestKey);if(old)return replay(tx,a,old,digest);
    if(!scope.registration)throw unconfigured();
    const row=await tx<Row>('sales_series').where({id:ref,legal_scope_key:scope.registration.key,financial_year_key:fy,classification:cls}).forShare().first();if(!row)throw absent();
-   const policy=await verifiedBillingSeriesPolicy(tx,scope.registration.key,fy,cls,row.series_key);if(!policy)throw unconfigured();checked(()=>requireCompatibleBinding(scope.registration!.key,fy,cls,model(row),policy));
+   const policy=await verifiedBillingSeriesPolicy(tx,scope.registration.key,scope.registration.version,fy,cls,row.series_key);if(!policy)throw unconfigured();checked(()=>requireCompatibleBinding(scope.registration!.key,fy,cls,model(row),policy));
    const criteria={location_id:branch,financial_year_key:fy,classification:cls},previous=await tx<Binding>('sales_series_binding').where(criteria).forUpdate().first();
    if(editing&&(!previous||String(previous.version)!==v))throw stale();if(!editing&&previous)throw new ApiFault(409,{code:'SERIES_CONFLICT',message:'A binding already exists for this branch, year and billing class.'});
    const n=v===null?'1':nextVersion(v),data={legal_scope_key:scope.registration.key,series_id:ref,version:n};

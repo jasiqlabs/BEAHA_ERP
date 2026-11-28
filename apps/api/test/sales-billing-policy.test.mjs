@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {verifiedBillingSeriesPolicy} from '../src/modules/sales/sales-billing-policy.ts';
+const query={legal_scope_key:'synthetic-scope',registration_version:'4',financial_year_key:'TEST-YEAR',classification:'GST',series_key:'RETAIL',active:true};
+const row={...query,policy_ref:'synthetic-policy-ref',prefix:'TEST/',initial_number:'9007199254740993',verification_ref:'synthetic-verification',template_revision:'synthetic-template'};
+function fixture(data){const calls=[];const tx=table=>{calls.push(['table',table]);return {where(q){calls.push(['where',q]);return this;},async first(...columns){calls.push(['projection',columns]);return data;}};};return {tx,calls};}
+const resolve=tx=>verifiedBillingSeriesPolicy(tx,query.legal_scope_key,query.registration_version,query.financial_year_key,query.classification,query.series_key);
+test('current exact verified registry lookup is scoped and read-only; no private verification references escape',async()=>{const {tx,calls}=fixture(row);assert.deepEqual(await resolve(tx),{legalScopeKey:'synthetic-scope',financialYearKey:'TEST-YEAR',classification:'GST',seriesKey:'RETAIL',prefix:'TEST/',initialNumber:'9007199254740993',documentPolicyRef:'synthetic-policy-ref'});assert.deepEqual(calls.slice(0,2),[['table','sales_verified_series_policy'],['where',query]]);assert.equal(calls.length,3);});
+test('empty, retired, wrong-registration, wrong-class, wrong-year, or incomplete evidence cannot become verified setup',async()=>{for(const value of [undefined,{...row,active:false},{...row,registration_version:'3'},{...row,legal_scope_key:'another'},{...row,classification:'LAWFUL_NON_GST'},{...row,financial_year_key:'another'},{...row,series_key:'another'},{...row,verification_ref:''},{...row,template_revision:''},{...row,policy_ref:''}])assert.equal(await resolve(fixture(value).tx),null);});

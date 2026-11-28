@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "e442aee11327e5130c7a5b6b90fba47d5e38ac71",
-    "tracker_checkpoint": "e442aee11327e5130c7a5b6b90fba47d5e38ac71",
+    "source_checkpoint": "44572a991e1d616b44a136509aa7d977b0a010be",
+    "tracker_checkpoint": "44572a991e1d616b44a136509aa7d977b0a010be",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "BE13 US001: current POS picker recovery fixed; all original case-specific source trace dispositions recorded. Continue verified legal quote envelope, configuration owner integration and remaining source gaps. Actual D04 decision unresolved; no posting/acceptance.",
+    "next": "US001 protected numbering registry implemented with exact DB evidence; complete remaining verified tax quote envelope/actual legal policy gate and feasible integrated verification; no source or formal story closure.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
