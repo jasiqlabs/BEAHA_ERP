@@ -111,3 +111,10 @@ export async function inventoryInwardUnits(actor:AuthorizedIdentity,tx:Tx,family
  if(rows.length>5000)throw invalid('product','Search for a more specific product before selecting its unit.');
  return rows;
 }
+
+/** Historical serial metadata only; never prices, costs or customer details. */
+export function inventorySerialProducts(actor:AuthorizedIdentity,tx:Tx){
+ requireActions(actor,'inventory.serial.view');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+ .select('s.id as sku_id','s.item_code','s.barcode_key','f.name as product_name');
+}
