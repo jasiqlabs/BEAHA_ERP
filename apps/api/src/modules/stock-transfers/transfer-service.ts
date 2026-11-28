@@ -6,7 +6,7 @@ import {reviewTransferStock,dispatchTransferStock,canonicalTransferReceipt,recei
 import type {TransferPrepared,TransferStockLine} from '../inventory/public.ts';
 import {createTransfer,editTransfer,dispatchTransfer,receiveTransfer,exact} from './transfer-input.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-export const VIEW='stock_transfers.view',CREATE='stock_transfers.create',EDIT='stock_transfers.edit',DISPATCH='stock_transfers.dispatch',RECEIVE='stock_transfers.receive';
+export const VIEW='stock_transfers.view',CREATE='stock_transfers.create',EDIT='stock_transfers.edit',DISPATCH='stock_transfers.dispatch',RECEIVE='stock_transfers.receive',HISTORY='stock_transfers.history';
 type Action=typeof CREATE|typeof EDIT|typeof DISPATCH|typeof RECEIVE;
 type Req={token:unknown;csrf?:unknown};
 export type Document={id:string;number:string;source_id:string;destination_id:string;source_type:string;destination_type:string;state:'DRAFT'|'IN_TRANSIT'|'RECEIVED';version:string;created_at:Date;updated_at:Date;dispatch_at:Date|null;receive_at:Date|null};
