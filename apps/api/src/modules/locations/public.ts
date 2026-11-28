@@ -168,3 +168,13 @@ export async function inventoryInwardLocation(tx:Tx,actor:AuthorizedIdentity,loc
  const row=await limitLocations(tx('locations_location as l').where({'l.id':locationId,'l.active':true}).select('l.id','l.name','l.type'),tx,actor).forShare().first() as {id:string;name:string;type:'BRANCH'|'WAREHOUSE'}|undefined;
  if(!row)throw denied();return row;
 }
+
+/** BE07: queryable minimal location scope for stock and immutable movement projections.
+ * Current permissions are evaluated inside the caller's identity transaction. */
+export function inventoryReadLocations(tx:Tx,actor:AuthorizedIdentity,action:'inventory.stock.view'|'inventory.movement.view'){
+ if(action!=='inventory.stock.view'&&action!=='inventory.movement.view')throw denied();
+ requireActions(actor,action);
+ const q=limitLocations(tx('locations_location as l').select('l.id','l.name','l.type'),tx,actor);
+ if(action==='inventory.stock.view')q.where('l.active',true);
+ return q;
+}
