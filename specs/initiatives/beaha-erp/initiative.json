@@ -1524,12 +1524,12 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-10",
-    "story": "US-003",
+    "module": "BE-11",
+    "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "b77c4e54056d6b05d59a476ce1585b26acce501e",
-    "tracker_checkpoint": "7abb7088a5a9a7b2e2197b74fbdd87d5fb2313a5",
-    "next": "US003 coupon consumption owner contract, cap update guards and scoped responsive usage history. US002 candidate source and 10 targeted tests + isolated SQL complete; live integration/independent remain deferred."
+    "source_checkpoint": "e78d5a46b6bffe754d3f1897e58f89521b524a19",
+    "tracker_checkpoint": "7a6ac8c8826ea79a86a7df895f37a95650800233",
+    "next": "BE11 candidate source development under named batch deferral; BE09 and BE10 all six candidates authored, full integrated/locked/independent QA remain."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -3263,7 +3263,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/discounts/uiux-assets/discounts-v1.svg",
@@ -3284,6 +3284,15 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "execution_checkpoint": {
+          "story": "US-003",
+          "stage": "BATCH_SOURCE_CANDIDATE_AUTHORED_RUNTIME_DEFERRED",
+          "source_commit": "e78d5a46b6bffe754d3f1897e58f89521b524a19",
+          "tracker_commit": "7a6ac8c8826ea79a86a7df895f37a95650800233",
+          "method": "SAME_AGENT_REVIEW_NOT_INDEPENDENT",
+          "status": "IN_PROGRESS",
+          "next": "BE11 candidate development; no release acceptance"
         }
       },
       {
