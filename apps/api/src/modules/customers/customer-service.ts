@@ -136,7 +136,8 @@ export class CustomerService{
       if(!row)throw absent();
       if(String(row.version)!==x.expectedVersion)throw stale();
       const version=nextVersion(String(row.version));
-      await tx('customers_customer').where({id:target,version:x.expectedVersion}).update({...patch,version,updated_at:tx.fn.now()});
+      const count=await tx('customers_customer').where({id:target,version:x.expectedVersion}).update({...patch,version,updated_at:tx.fn.now()});
+      if(count!==1)throw stale();
       const changed={fields:Object.keys(patch).map(k=>k==='mobile_e164'?'mobile':k),version,policyVersion:a.policyVersion,...(patch.mobile_e164!==undefined?{previousMobile:minimalCustomer(row).mobileDisplay,newMobile:minimalCustomer({...row,mobile_e164:patch.mobile_e164}).mobileDisplay}:{})};
       await tx('customers_audit').insert({id:randomUUID(),actor_id:a.user.id,customer_id:target,context_location_id:scope.id,event_key:action,changed_fields:JSON.stringify(changed),request_key:x.requestKey});
       await tx('customers_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,payload_digest:hash,result_ref:target,result_version:version,location_id:scope.id});
