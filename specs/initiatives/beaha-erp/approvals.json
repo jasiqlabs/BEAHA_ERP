@@ -1425,5 +1425,23 @@
       },
       "task_definitions_sha256": "5641479d0696a58ae8f83df28003fdce64f3000c03fc226c14a8ac02bf855e2a"
     }
+  },
+  "payroll_amendment_20261128": {
+    "status": "DRAFT_UNAPPROVED",
+    "prior_approved_revision": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
+    "authority": "Owner scope direction 28 November 2026; original exact approvals retained as baseline provenance, not approvals of amended bytes.",
+    "affected_records": [
+      "brd",
+      "prd",
+      "hld",
+      "dld/employees",
+      "dld/attendance",
+      "uiux/employees",
+      "uiux/attendance",
+      "planning/employees",
+      "planning/attendance"
+    ],
+    "review": "Source gap and owner boundary inspected; exact amended artifact digest approval, PAY-D01, new visual references and concrete contracts pending.",
+    "no_approval_inferred": true
   }
 }

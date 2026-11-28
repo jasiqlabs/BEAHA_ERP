@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-be06-customers-20261128",
+  "authorized_branch": "feature/beaha-basic-payroll-20261128",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -1442,32 +1442,7 @@
       "review_scope": "Architecture documentation only; client inputs, executable resolver, full engineering adoption and actual QA remain gated."
     }
   },
-  "next_stage": {
-    "stage": "DEVELOPMENT",
-    "module": "BE-08",
-    "story": "US-001",
-    "status": "IN_PROGRESS_BATCH_SOURCE_CANDIDATE_AUTHORING",
-    "source_checkpoint": "774bf459bb342ab22d4cb12b5aed4b9a03251af9",
-    "tracker_checkpoint": "899ce2ce0c34128b41471a5eb76cb22bc5c8b330",
-    "targeted_evidence": "All BE07 stories implemented with individual source traces and offline component evidence. 36/36 inventory tests, 6/6 catalog policy tests; six viewport/theme groups each for serial, direct replacement, catalog; previous US001/002 responsive checks retained. Fixtures, not live integrated acceptance. Added actual purchase-specific same-Tx stock owner candidate; 6/6 targeted source tests PASS and actual rollback-protected Neon PG17.12 core stock/serial/journal/app-role invariants and 032–034 action migration checks PASS. No full actual application or independent acceptance.",
-    "next": "Implement actual scoped supplier/draft US001, ordered review/fix, approved responsive UI and original QA source/offline checkpoints, then US002/003 sequentially. Actual BE07 candidate contract reviewed before use; D04 fail closed. Consolidated runtime/independent checks pending.",
-    "authorized_successor_preparation": {
-      "module": "BE-08",
-      "story": "US-001",
-      "status": "PREPARATION_COMPLETED_CANDIDATE_AUTHORING_PERMITTED",
-      "dependency_gate": "FORMAL_BE07_ACCEPTANCE_PENDING; AUTHORIZED_BATCH_SOURCE_CANDIDATE_EXCEPTION",
-      "branch": "feature/beaha-be06-customers-20261128",
-      "entry_head": "3b06f2b3bae5e9191df7b4838ee3a3de140e5792",
-      "main": "4170c4401273951ac8c88b50372493f4d867192e",
-      "source_checkpoint": "d8f95b5061b0e92694dd605b59cccc1e3102af1c",
-      "tracker_checkpoint": "287bd6b66438bb06d23847592f9cf4499dc1c1f2",
-      "exact_planning": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
-      "allowed_paths": "Approved BE08 source, migration, contracts, wiring, UI/tests and required owning-module repairs on same branch",
-      "evidence": "15/15 actual isolated Node22.16 draft/supplier input tests PASS; BE07 purchase stock owner 6/6 isolated regression PASS. Exact GitHub source blobs match tested files. Earlier rollback-protected PG17.12 evidence retained; no BE08 integrated QA or UI passes. Original 29 QA retained.",
-      "handoff": "NOT_READY; no intermediate merge or handoff.",
-      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb"
-    }
-  },
+  "next_stage": "PRD_AMENDMENT_REVIEW",
   "be01_planning": {
     "module": "BE-01",
     "slug": "identity",
@@ -4777,5 +4752,23 @@
       ],
       "remaining_blockers": "Live integration/DB/provider/browser acceptance and branch merge into main remain pending authorization."
     }
+  },
+  "payroll_amendment_20261128": {
+    "status": "DRAFT_AMENDMENT_DESIGN_REVIEW_PENDING",
+    "owner_direction": "28 November 2026 owner explicitly requests Basic Payroll & Salary Management inside existing Employee & Attendance Management, new stacked branch from Modules 6–8, implementation and later handoff/merge after base merges. Original agreement Module 7 reopened directly from BEAHA_Software_Development_Deal_Agreement_Final.docx, Schedule A p5: employee/profile/branch/role and selfie attendance, present/absent, geo-fence, working start and basic roster; no payroll/salary/payslip/clock-out text found. Original PRD explicitly excluded payroll. This is an owner-directed scope amendment, not an assertion of omission from signed contract or client written commercial approval. Original br.md unchanged.",
+    "base_branch": "feature/beaha-be06-customers-20261128",
+    "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
+    "observed_main": "4170c4401273951ac8c88b50372493f4d867192e",
+    "harness_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "owners": [
+      "BE-03",
+      "BE-04"
+    ],
+    "new_stories": 4,
+    "new_qa": 26,
+    "original_agreement": "unchanged; exact original file search confirmed module 7 scope; no payroll terms",
+    "approval": "Owner explicitly authorizes scope and branch; exact amended PRD/HLD/design/task approvals pending, no commercial client signature inferred.",
+    "fact_gate": "PAY-D01 client-approved deduction formula, calendar and late/absence/partial month/transfer/correction policy",
+    "handoff": "Align actual merged main after Modules 6–8 merge, preserve fixes, re-review/retest affected source; no merge until authorized."
   }
 }
