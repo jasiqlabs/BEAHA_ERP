@@ -1509,10 +1509,11 @@
     "stage": "DEVELOPMENT",
     "module": "BE-09",
     "story": "US-001",
-    "status": "IN_PROGRESS_BACKEND_REVIEW_AND_VERIFICATION",
-    "source_checkpoint": "0dfa6025b9d6ef23034288606de15c9fec294cad",
-    "tracker_checkpoint": "491f5193bc5918d8f2c061e94fd0b0e357ed6320",
-    "next": "Complete remaining feasible backend verification and approved US001 responsive Web; trace all 12 original QA and receiving locations case before US002. Four isolated readiness tests passed; integrated DB, locked build, visual and independent review not yet run."
+    "status": "IN_PROGRESS_FRONTEND_COMPONENT_AND_SOURCE_QA_VERIFIED_PARTIAL",
+    "source_checkpoint": "5c9aae9e32d941252c56b44adf99b75e1dcf6d9e",
+    "tracker_checkpoint": "2556d13096302187d3dbd2f7b7bced30ff2a3299",
+    "next": "Complete remaining strict visual comparison and receiving BE02 location blocker checks; fix/retest before US002. Exact Node24 locked full build/contract CLI/architecture/units, live app-role stock transaction/concurrency/rollback and independent QA pending. US002/003 and BE10/11 not started.",
+    "targeted_evidence": "12/12 current targeted tests PASS; 8/8 Chromium component scenario groups, 72 successful captures; 15/15 rollback-only Neon activation/privilege assertions. Original 12 case source walkthrough plus receiving location linkage recorded in stock-transfers/tasks.md. Not full visual, live service, build or independent acceptance."
   },
   "be01_planning": {
     "module": "BE-01",
