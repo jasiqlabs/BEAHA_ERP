@@ -10,7 +10,7 @@ import ts from 'typescript';
 // Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
 // Attendance is the explicitly authorized merged-predecessor candidate, not an accepted runtime owner.
 // BE-05 is an authorized source candidate; no permission/route registration yet.
-const delivered = new Set(['identity','locations','employees','attendance','products','customers','inventory']);
+const delivered = new Set(['identity','locations','employees','attendance','products','customers','inventory','purchases']);
 const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts','modules/products/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
@@ -48,7 +48,7 @@ function verify(files) {
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination)) || (owner === 'customers' && ['identity','locations'].includes(destination)) || (owner === 'inventory' && ['identity','locations','products'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination)) || (owner === 'customers' && ['identity','locations'].includes(destination)) || (owner === 'inventory' && ['identity','locations','products'].includes(destination)) || (owner === 'purchases' && ['identity','locations','products'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -131,5 +131,12 @@ test('customer owner consumes only identity and location public facades',()=>{
 test('inventory may consume product public contracts but not product private or future persistence',()=>{
  assert.deepEqual(verify([['modules/inventory/input.ts',"import '../products/public.ts';"],['modules/products/public.ts','export const x=1;']]),[]);
  const findings=verify([['modules/inventory/input.ts',"import '../products/private.ts'; import '../purchases/public.ts';"],['modules/products/private.ts','export const x=1;'],['modules/purchases/public.ts','export const y=1;']]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
+});
+
+// BE08 source candidate: no future or private persistence dependencies.
+test('purchase drafts consume only actual earlier public owners',()=>{
+ assert.deepEqual(verify([['modules/purchases/service.ts',"import '../identity/public.ts'; import '../locations/public.ts'; import '../products/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;'],['modules/products/public.ts','export const z=1;']]),[]);
+ const findings=verify([['modules/purchases/service.ts',"import '../products/private.ts'; import '../sales/public.ts';"],['modules/products/private.ts','export const x=1;'],['modules/sales/public.ts','export const y=1;']]);
  assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
 });

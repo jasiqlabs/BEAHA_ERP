@@ -1,4 +1,4 @@
-/** BE08 US001 dependency-independent preparation only. Not an exposed DTO or posting service. */
+/** BE08 US001 draft DTO; authorization and persistence belong to the purchase service. */
 export class PurchaseInputError extends Error {
  readonly field:string;
  constructor(field:string,message:string){super(message);this.name='PurchaseInputError';this.field=field;}

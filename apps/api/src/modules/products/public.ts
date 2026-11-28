@@ -51,6 +51,15 @@ export async function getTaxPolicy(classId:string|null,businessDate:string,tx:Tx
  */
 export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'inventory.inward'|'inventory.outward'|'purchases.complete'='inventory.inward'){
  if(action!=='inventory.inward'&&action!=='inventory.outward'&&action!=='purchases.complete')throw denied();requireActions(actor,action);
+ return prepareOperationalLines(lines,tx,false);
+}
+/** BE08 draft validation: no stock or price authority; both goods and services use exact owner conversion. */
+export async function preparePurchaseDraftLines(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'purchases.create'|'purchases.edit'){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return prepareOperationalLines(lines,tx,true);
+}
+async function prepareOperationalLines(lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,allowServices:boolean){
  if(!lines.length||lines.length>100)throw invalid('lines','Add between 1 and 100 stock lines.');
  const ids=[...new Set(lines.map(l=>id(l.skuId,'skuId')))].sort();
  const hints=await tx('products_sku').whereIn('id',ids).select('id','family_id') as {id:string;family_id:string}[];
@@ -69,7 +78,7 @@ export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:read
  return lines.map((line,index)=>{
   const sku=sm.get(id(line.skuId,'skuId')),family=sku&&fm.get(sku.family_id),ratio=rm.get(pairs[index].join('|')),unitLabel=um.get(pairs[index][1]);
   if(!sku||!family||!sku.active||!family.active)throw invalid('product','Choose an active product.');
-  if(family.kind!=='GOODS')throw invalid('product','Services do not require physical stock.');
+  if(!allowServices&&family.kind!=='GOODS')throw invalid('product','Services do not require physical stock.');
   if(!ratio||!unitLabel)throw invalid('unitId','Choose an available unit for this product.');
   const numerator=String(ratio.numerator),denominator=String(ratio.denominator);
   try{return {skuId:sku.id,familyId:family.id,kind:family.kind,active:true,serialized:family.serialized,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseSupplierBasics,parseSupplierStatus,reviewDraftPhysicalCount,parsePurchaseDraft,PurchaseInputError} from './purchase-draft-input.ts';
+import {parseSupplierBasics,parseSupplierStatus,reviewDraftPhysicalCount,parsePurchaseDraft,PurchaseInputError} from '../src/modules/purchases/purchase-draft-input.ts';
 const ref=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const line={skuId:ref(1),unitId:ref(2),qty:'10',unitCostMinor:'10000',discountMinor:'0'};
 const body={locationId:ref(3),supplierId:ref(4),invoiceNumber:' INV-001 / A ',invoiceDate:'2026-11-28',lines:[line],proposedPayments:[{amountMinor:'50000',modeLabel:'Cash'}],requestKey:ref(5)};
