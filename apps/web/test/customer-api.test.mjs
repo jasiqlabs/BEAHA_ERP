@@ -11,3 +11,15 @@ test('directory rejects duplicate items and oversized pages',async()=>{await moc
 test('create confirms matching receipt and sends CSRF',async()=>{const body={name:minimal.name,mobile:'9000000001',locationId:id,requestKey:key};await mock({...receipt,customer:minimal},200,async call=>{assert.deepEqual(await customerApi.create(body,'csrf'),{...receipt,customer:minimal});assert.equal(call().init.method,'POST');assert.equal(new Headers(call().init.headers).get('X-CSRF-Token'),'csrf');assert.deepEqual(JSON.parse(call().init.body),body);});});
 test('invalid receipt and mismatched customer fail closed',async()=>{await mock({...receipt,customer:{...minimal,id:key}},200,async()=>assert.rejects(()=>customerApi.create({locationId:id},'csrf')));});
 test('operation recheck and error statuses are not converted into success',async()=>{await mock(receipt,200,async call=>{assert.deepEqual(await customerApi.operation(key,C.create),receipt);assert.ok(call().url.endsWith('?action=customers.create'));});for(const status of [403,409,429])await mock({error:{code:'DENIED',message:'Unavailable'}},status,async()=>assert.rejects(()=>customerApi.lookup(id,'9000000001'),e=>e.status===status));});
+
+test('specific detail verifies identity and field authorization',async()=>{
+ const edit={...minimal,version:'2',address:'Synthetic address',allowedActions:[C.edit]};
+ await mock(edit,200,async call=>{assert.deepEqual(await customerApi.detail(id,id),edit);assert.equal(call().url,'/api/v1/customers/'+id+'?locationId='+id);});
+ for(const v of [{...edit,mobile:'+919000000001'},{...edit,id:key},{...edit,allowedActions:[C.lookup]}])await mock(v,200,async()=>assert.rejects(()=>customerApi.detail(id,id)));
+});
+test('edit and correction use distinct endpoints, revision, CSRF and exact receipt',async()=>{
+ const edit={locationId:id,requestKey:key,expectedVersion:'1',name:'Updated'},correction={locationId:id,requestKey:key,expectedVersion:'1',mobile:'9000000044'},r={...receipt,resultVersion:'2'};
+ await mock(r,200,async call=>{assert.deepEqual(await customerApi.edit(id,edit,'csrf'),r);assert.equal(call().init.method,'PATCH');assert.deepEqual(JSON.parse(call().init.body),edit);});
+ await mock(r,200,async call=>{assert.deepEqual(await customerApi.correct(id,correction,'csrf'),r);assert.ok(call().url.endsWith('/correct-mobile'));assert.equal(call().init.method,'POST');assert.deepEqual(JSON.parse(call().init.body),correction);});
+ await mock({...r,resultRef:key},200,async()=>assert.rejects(()=>customerApi.edit(id,edit,'csrf')));
+});
