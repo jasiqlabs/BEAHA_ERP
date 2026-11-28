@@ -44,3 +44,39 @@ export async function getTaxPolicy(classId:string|null,businessDate:string,tx:Tx
  if(classId){await tx('products_tax_class').where({id:id(classId)}).forShare().first('id','classification','active','current_policy_id');}
  return {state:'CONFIG_REQUIRED' as const,message:'Applicable tax policy is not verified.',businessDate};
 }
+
+/** BE07: lock all product families, then all SKUs, in deterministic order before stock locks.
+ * A caller holds the actual identity policy guard and authorized location scope.
+ * No private product row or cost is returned to the inventory owner.
+ */
+export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx){
+ requireActions(actor,'inventory.inward');
+ if(!lines.length||lines.length>100)throw invalid('lines','Add between 1 and 100 stock lines.');
+ const ids=[...new Set(lines.map(l=>id(l.skuId,'skuId')))].sort();
+ const hints=await tx('products_sku').whereIn('id',ids).select('id','family_id') as {id:string;family_id:string}[];
+ if(hints.length!==ids.length)throw invalid('product','Select an available product.');
+ const families=[...new Set(hints.map(h=>h.family_id))].sort();
+ const lockedFamilies=await tx('products_family').whereIn('id',families).orderBy('id').forShare().select('id','name','kind','serialized','base_unit_id','active','version') as {id:string;name:string;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;active:boolean;version:string}[];
+ const lockedSkus=await tx('products_sku').whereIn('id',ids).orderBy('id').forShare().select('id','family_id','item_code','active','version') as {id:string;family_id:string;item_code:string;active:boolean;version:string}[];
+ if(lockedFamilies.length!==families.length||lockedSkus.length!==ids.length)throw invalid('product','Select an available product.');
+ const fm=new Map(lockedFamilies.map(f=>[f.id,f])),sm=new Map(lockedSkus.map(s=>[s.id,s]));
+ const pairs=lines.map(l=>[sm.get(id(l.skuId,'skuId'))!.family_id,id(l.unitId,'unitId')]);
+ const ratios=await tx('products_family_unit as m').join('products_unit as u','u.id','m.unit_id').whereIn(['m.family_id','m.unit_id'],pairs).where('u.active',true).select('m.family_id','m.unit_id','m.numerator','m.denominator','u.name as unit_label') as {family_id:string;unit_id:string;numerator:string;denominator:string;unit_label:string}[];
+ const rm=new Map(ratios.map(r=>[r.family_id+'|'+r.unit_id,r]));
+ return lines.map((line,index)=>{
+  const sku=sm.get(line.skuId),family=sku&&fm.get(sku.family_id),ratio=rm.get(pairs[index].join('|'));
+  if(!sku||!family||!sku.active||!family.active)throw invalid('product','Choose an active product.');
+  if(family.kind!=='GOODS')throw invalid('product','Services do not require physical stock.');
+  if(!ratio)throw invalid('unitId','Choose an available unit for this product.');
+  const numerator=String(ratio.numerator),denominator=String(ratio.denominator);
+  try{return {skuId:sku.id,familyId:family.id,kind:family.kind,active:true,serialized:family.serialized,
+   skuName:family.name+' · '+sku.item_code,unitLabel:ratio.unit_label,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
+   numerator,denominator,skuVersion:String(sku.version),familyVersion:String(family.version)};}
+  catch(e){if(e instanceof ProductInputError)throw invalid(e.field,e.message);throw e;}
+ });
+}
+/** Only for BE07's installed identity checker while BE05 holds the family write lock.
+ * Composable reference selector, not a cross-owner private repository or broad projection. */
+export function skuRefsForStockIdentityGuard(familyId:string,tx:Tx){
+ return tx('products_sku').where({family_id:id(familyId,'productId')}).select('id');
+}
