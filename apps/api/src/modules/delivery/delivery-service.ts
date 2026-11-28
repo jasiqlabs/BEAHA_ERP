@@ -1,0 +1,115 @@
+import {randomUUID} from 'node:crypto';
+import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
+import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
+import {deliveryBranch,deliveryBranches} from '../locations/public.ts';
+import {customerSnapshot,normalizeCustomerMobile,CustomerInputError} from '../customers/public.ts';
+import {ApiFault} from '../../platform/http-fault.ts';
+import {DeliveryInputError} from './delivery-input.ts';
+import {deliveryTypeInput,bookingCreate,bookingPatch,requirePending,requireActiveType,assertSelectedIdentity,usableDeliveryStage} from './delivery-command.ts';
+import type {BookingState,DeliveryStage} from './delivery-command.ts';
+
+export const D=Object.freeze({typeView:'delivery.types.view',typeManage:'delivery.types.manage',view:'delivery.bookings.view',create:'delivery.bookings.create',edit:'delivery.bookings.edit',dispatch:'delivery.bookings.dispatch',deliver:'delivery.bookings.deliver',history:'delivery.bookings.history',photoView:'delivery.bookings.photo_view',photoUpload:'delivery.bookings.photo_upload',dashboard:'delivery.dashboard.view'} as const);
+export type DeliveryReq={token:unknown;csrf?:unknown};
+type Env=Readonly<Record<string,string|undefined>>;
+export type TypeRow={id:string;name:string;active:boolean;version:string};
+export type BookingRow={id:string;number:string;branch_id:string;customer_id:string|null;customer_name:string;mobile_e164:string;address:string;delivery_date:string;type_id:string;type_name_snapshot:string;instructions:string|null;photo_id:string|null;source_sale_ref:string|null;state:BookingState;version:string;created_by:string};
+type Receipt={actor_id:string;action_key:string;request_key:string;branch_id:string|null;payload_digest:Buffer;booking_id:string|null;type_id:string|null;result_version:string};
+type Contact={customerId:string|null;customerName:string;mobile:string;address:string};
+type WriteAction=typeof D.create|typeof D.edit;
+export function input<T>(parse:()=>T):T{try{return parse();}catch(e){if(e instanceof DeliveryInputError||e instanceof CustomerInputError)throw invalid(e.field,e.message);throw e;}}
+function stageUnavailable():never{throw new ApiFault(409,{code:'DELIVERY_PHOTO_UNAVAILABLE',field:'photoStageId',message:'The selected photo is unavailable. Upload it again.'});}
+function duplicateType(e:unknown):never{if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e&&e.constraint==='delivery_type_name_key_key')throw new ApiFault(409,{code:'DUPLICATE_DELIVERY_TYPE',field:'name',message:'This delivery type already exists. Choose a different name.'});throw e;}
+export function assertTypeAdmin(a:AuthorizedIdentity){requireActions(a,D.typeManage);if(!a.role.protected)throw denied();}
+export async function clock(tx:Tx):Promise<Date>{return (await tx.raw('SELECT clock_timestamp() AS now')).rows[0].now as Date;}
+async function operationLock(tx:Tx,a:AuthorizedIdentity,action:string,key:string){await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['delivery|operation|'+a.user.id+'|'+action+'|'+key]);}
+async function previous(tx:Tx,a:AuthorizedIdentity,action:string,key:string){return tx<Receipt>('delivery_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();}
+function confirmation(r:Receipt){return {state:'CONFIRMED' as const,resultRef:(r.booking_id??r.type_id)!,resultVersion:String(r.result_version)};}
+async function authorizeReceipt(tx:Tx,a:AuthorizedIdentity,r:Receipt){
+ if(r.action_key===D.typeManage){assertTypeAdmin(a);if(!r.type_id||r.branch_id||r.booking_id)throw absent();}
+ else{if(!r.branch_id||!r.booking_id||r.type_id)throw absent();await deliveryBranch(tx,a,r.action_key,r.branch_id);}
+ return confirmation(r);
+}
+async function evidence(tx:Tx,a:AuthorizedIdentity,action:string,key:string,digest:Buffer,target:{kind:'TYPE'|'BOOKING';id:string;branch:string|null;version:string},safe:object){
+ const r:Receipt={actor_id:a.user.id,action_key:action,request_key:key,branch_id:target.branch,payload_digest:digest,booking_id:target.kind==='BOOKING'?target.id:null,type_id:target.kind==='TYPE'?target.id:null,result_version:target.version};
+ await tx('delivery_operation').insert(r);
+ await tx('delivery_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_kind:target.kind,target_ref:target.id,branch_id:target.branch,request_key:key,redacted_changes:JSON.stringify(safe)});
+ return confirmation(r);
+}
+async function visibleBranch(tx:Tx,a:AuthorizedIdentity,action:string,target:string){
+ const r=await tx('delivery_booking').where({id:target}).whereIn('branch_id',deliveryBranches(tx,a,action).clearSelect().select('l.id')).first('branch_id') as {branch_id:string}|undefined;
+ if(!r)throw absent();return r.branch_id;
+}
+export async function lockBooking(tx:Tx,a:AuthorizedIdentity,action:string,target:string,branch:string){
+ const row=await tx<BookingRow>('delivery_booking').where({id:target,branch_id:branch}).forUpdate().first();
+ if(!row)throw absent();return row;
+}
+async function selectedContact(tx:Tx,a:AuthorizedIdentity,branch:string,action:WriteAction,c:Contact){
+ if(c.customerId){const snapshot=await customerSnapshot(a,branch,c.customerId,tx,action);input(()=>assertSelectedIdentity(c.customerName,c.mobile,snapshot));}
+}
+async function activeType(tx:Tx,typeId:string):Promise<TypeRow>{const row=await tx<TypeRow>('delivery_type').where({id:typeId}).forShare().first();input(()=>requireActiveType(row));return row!;}
+async function lockStage(tx:Tx,a:AuthorizedIdentity,branch:string,stageId:string){
+ requireActions(a,D.photoUpload);
+ const row=await tx<DeliveryStage>('delivery_photo').where({id:stageId,actor_id:a.user.id,branch_id:branch}).forUpdate().first();
+ if(!usableDeliveryStage(row,a.user.id,branch,await clock(tx)))stageUnavailable();
+}
+async function bindStage(tx:Tx,a:AuthorizedIdentity,branch:string,target:string,stageId:string){
+ const now=await clock(tx);
+ if(await tx('delivery_photo').where({id:stageId,actor_id:a.user.id,branch_id:branch}).whereNull('bound_at').whereNull('bound_booking_id').whereNotNull('stored_at').whereNull('deletion_claimed_at').whereNull('deleted_at').where('expires_at','>',now).update({bound_at:now,bound_booking_id:target})!==1)stageUnavailable();
+}
+export class DeliveryService{
+ private readonly auth:IdentityAuthService;
+ private readonly env:Env;
+ constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.env=env;}
+ async saveType(req:DeliveryReq,value:unknown,body:unknown){
+  const target=value===null?null:id(value,'typeId'),x=input(()=>deliveryTypeInput(body,target!==null)),action=D.typeManage;
+  const digest=changeDigest(requireAdminKeys(this.env).operation,action,target,x);
+  try{return await this.auth.authorize(req.token,{actions:[action],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
+   assertTypeAdmin(a);await operationLock(tx,a,action,x.requestKey);
+   const old=await previous(tx,a,action,x.requestKey);if(old){const result=await authorizeReceipt(tx,a,old);assertSamePayload(old.payload_digest,digest);return result;}
+   const row=target?await tx<TypeRow>('delivery_type').where({id:target}).forUpdate().first():undefined;
+   if(target&&!row)throw absent();if(row&&String(row.version)!==x.expectedVersion)throw stale();
+   const ref=target??randomUUID(),version=row?nextVersion(String(row.version)):'1',active=x.active??row?.active??true;
+   if(row){if(await tx('delivery_type').where({id:ref,version:row.version}).update({name:x.name,active,version})!==1)throw stale();}
+   else await tx('delivery_type').insert({id:ref,name:x.name,active,version});
+   return evidence(tx,a,action,x.requestKey,digest,{kind:'TYPE',id:ref,branch:null,version},{event:row?'edited':'created',active});
+  });}catch(e){return duplicateType(e);}
+ }
+ create(req:DeliveryReq,body:unknown){
+  const x=input(()=>bookingCreate(body,normalizeCustomerMobile)),action=D.create,digest=changeDigest(requireAdminKeys(this.env).operation,action,null,x);
+  return this.auth.authorize(req.token,{actions:[action],mutation:true,csrf:req.csrf},async(tx,a)=>{
+   // Serialize against branch status and same logical request before owner locks.
+   await deliveryBranch(tx,a,action,x.branchId,true);await operationLock(tx,a,action,x.requestKey);
+   const old=await previous(tx,a,action,x.requestKey);if(old){const result=await authorizeReceipt(tx,a,old);assertSamePayload(old.payload_digest,digest);return result;}
+   await selectedContact(tx,a,x.branchId,action,x);const type=await activeType(tx,x.typeId);
+   if(x.photoStageId)await lockStage(tx,a,x.branchId,x.photoStageId);
+   const ref=randomUUID(),version='1';
+   await tx('delivery_booking').insert({id:ref,branch_id:x.branchId,customer_id:x.customerId,customer_name:x.customerName,mobile_e164:x.mobile,address:x.address,delivery_date:x.deliveryDate,type_id:type.id,type_name_snapshot:type.name,instructions:x.instructions,photo_id:x.photoStageId,state:'PENDING',version,created_by:a.user.id});
+   if(x.photoStageId)await bindStage(tx,a,x.branchId,ref,x.photoStageId);
+   await tx('delivery_status_history').insert({id:randomUUID(),booking_id:ref,from_state:null,to_state:'PENDING',actor_id:a.user.id});
+   return evidence(tx,a,action,x.requestKey,digest,{kind:'BOOKING',id:ref,branch:x.branchId,version},{event:'created',selectedCustomer:x.customerId!==null,photoAttached:x.photoStageId!==null});
+  });
+ }
+ edit(req:DeliveryReq,value:unknown,body:unknown){
+  const target=id(value,'bookingId'),x=input(()=>bookingPatch(body,normalizeCustomerMobile)),action=D.edit,digest=changeDigest(requireAdminKeys(this.env).operation,action,target,x);
+  return this.auth.authorize(req.token,{actions:[action],mutation:true,csrf:req.csrf},async(tx,a)=>{
+   const branch=await visibleBranch(tx,a,action,target);await deliveryBranch(tx,a,action,branch,true);await operationLock(tx,a,action,x.requestKey);
+   const old=await previous(tx,a,action,x.requestKey);if(old){const result=await authorizeReceipt(tx,a,old);assertSamePayload(old.payload_digest,digest);return result;}
+   const row=await lockBooking(tx,a,action,target,branch);input(()=>requirePending(row.state));
+   if(String(row.version)!==x.expectedVersion)throw stale();
+   if(x.customerId!==undefined&&x.customerId!==row.customer_id&&(x.customerName===undefined||x.mobile===undefined))throw invalid('customerId','Review the new customer name and mobile.');
+   const c:Contact={customerId:x.customerId===undefined?row.customer_id:x.customerId,customerName:x.customerName??row.customer_name,mobile:x.mobile??row.mobile_e164,address:x.address??row.address};
+   if(x.customerId!==undefined||x.customerName!==undefined||x.mobile!==undefined)await selectedContact(tx,a,branch,action,c);
+   const newType=x.typeId!==undefined&&x.typeId!==row.type_id?await activeType(tx,x.typeId):null;
+   if(x.photoStageId!==undefined){requireActions(a,D.photoUpload);if(x.photoStageId)await lockStage(tx,a,branch,x.photoStageId);}
+   const photoId=x.photoStageId===undefined?row.photo_id:x.photoStageId,version=nextVersion(String(row.version));
+   const data={customer_id:c.customerId,customer_name:c.customerName,mobile_e164:c.mobile,address:c.address,type_id:newType?.id??row.type_id,type_name_snapshot:newType?.name??row.type_name_snapshot,instructions:x.instructions===undefined?row.instructions:x.instructions,photo_id:photoId,...(x.deliveryDate!==undefined?{delivery_date:x.deliveryDate}:{}),version,updated_at:tx.raw('clock_timestamp()')};
+   if(await tx('delivery_booking').where({id:target,branch_id:branch,version:row.version,state:'PENDING'}).update(data)!==1)throw stale();
+   if(x.photoStageId)await bindStage(tx,a,branch,target,x.photoStageId);
+   return evidence(tx,a,action,x.requestKey,digest,{kind:'BOOKING',id:target,branch,version},{event:'edited',fields:Object.keys(x).filter(k=>k!=='requestKey'&&k!=='expectedVersion'),photoChanged:x.photoStageId!==undefined});
+  });
+ }
+ operation(req:DeliveryReq,value:unknown,action:unknown){
+  const key=id(value,'requestKey');if(action!==D.typeManage&&action!==D.create&&action!==D.edit)throw invalid('action','Choose the original delivery operation.');
+  return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,a)=>{const r=await previous(tx,a,action,key);if(!r)throw absent();return authorizeReceipt(tx,a,r);});
+ }
+}
