@@ -20,7 +20,7 @@ function refs(value:unknown):string[]|undefined{if(value===undefined)return;if(t
 async function scope(tx:Tx,a:AuthorizedIdentity,locations?:string[]){
  const q=inventoryReadLocations(tx,a,SERIAL_VIEW);
  if(locations){q.whereIn('l.id',locations);if((await q.clone()).length!==locations.length)throw denied();}
- return q;
+ return {q};
 }
 function visibleUnits(tx:Tx,a:AuthorizedIdentity,allowed:ReturnType<typeof inventoryReadLocations>){
  // Correlated existence filters first; the label comes only from the same permitted location set.
@@ -31,7 +31,7 @@ function visibleUnits(tx:Tx,a:AuthorizedIdentity,allowed:ReturnType<typeof inven
  .select('u.id','u.sku_id','u.serial_display','u.state','u.unavailable_reason','u.location_id','u.transit_source_id','u.transit_destination_id','u.version','p.product_name','p.item_code',labels.as('location_label'));
 }
 export async function permittedSerialUnit(tx:Tx,a:AuthorizedIdentity,unitId:string,locations?:string[]){
- const allowed=await scope(tx,a,locations);
+ const {q:allowed}=await scope(tx,a,locations);
  const row=await visibleUnits(tx,a,allowed).where('u.id',unitId).first() as Unit|undefined;
  if(!row)throw absent();return row;
 }
@@ -54,7 +54,7 @@ export class InventorySerialService{
  async list(req:Req,input:unknown){
   const {q,limit,cursor}=pageInput(input,['locationIds','search']),locations=refs(q.locationIds),search=searchText(q.search),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[SERIAL_VIEW,...(search?[SERIAL_LOOKUP]:[])],interactive:true},async(tx,a)=>{
-   const allowed=await scope(tx,a,locations),binding=cursorBinding(keys.cursor,a,'inventory-serials',{locations:locations??null,search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor),query=visibleUnits(tx,a,allowed);
+   const {q:allowed}=await scope(tx,a,locations),binding=cursorBinding(keys.cursor,a,'inventory-serials',{locations:locations??null,search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor),query=visibleUnits(tx,a,allowed);
    if(search)query.where(function(){this.whereRaw('u.serial_key=lower(?)',[search]).orWhere('p.barcode_key',search).orWhereRaw('lower(p.item_code)=lower(?)',[search]);if(/^[0-9]{15}$/.test(search))this.orWhereIn('u.id',tx('inventory_imei').where({imei:search}).select('unit_id'));});
    if(anchor)query.whereRaw('(u.serial_key,u.id) > (?,?::uuid)',anchor);
    const rows=await query.select('u.serial_key').orderBy('u.serial_key').orderBy('u.id').limit(limit+1) as (Unit&{serial_key:string})[],page=rows.slice(0,limit),last=page.at(-1);
