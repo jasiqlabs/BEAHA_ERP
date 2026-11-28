@@ -50,7 +50,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Planning approved; actual delivered BE-01/BE-02 prerequisites and preceding local stories required; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Authorized dependency-independent stacked preparation only; integration gate BLOCKED pending verified predecessor alignment. Original QA all NOT_RUN; no routes, DB or UI yet. |
 | US-002 | BLOCKED | Planning approved; actual delivered BE-01/BE-02 prerequisites and preceding local stories required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Planning approved; actual delivered BE-01/BE-02 prerequisites and preceding local stories required; all QA NOT_RUN. |
 
@@ -60,3 +60,7 @@ Dependencies: US-002.
 
 ### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
 Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Use approved customer/bill-to/ship-to fields only, do not seed customer PII or widen history access; link sample customer identity display via sales owner. Original cases: US-001-QA01, US-003-QA05. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
+
+
+### BE06 entry — 28 November 2026
+Owner-authorized successor feature/beaha-be06-customers-20261128, frozen base ada39ab8f78955407cf3ccf448f133d7855aabe8, observed main b87da68c9d73ad2cb8552de4fec011d7e0e121d1, exact current reviewed Harness e5d98db5d263baa1e13800b051bc642308c341a7. HLD BE01/02 direct prerequisites merged; predecessor consolidated handoff verification outstanding. Strict dual gate remains, no acceptance inferred. Current DLD/module/UIUX/reference blobs and immutable task-definition prefix compared with approved revisions and matched. Read canonical BR Schedule A M8.4, PRD FR018/D04, HLD owner dependency and client evidence reuse checkpoint. Original protected agreement and sample bytes not found on attempted file search, no new sample-specific behavior. US001 independent DTO input validation/test only, no shared imports, migration/route/action/UI integration, no QA PASS or subsequent story. Same-agent review, actual independent review unavailable; resolver/hash standalone NOT_RUN. Align after authenticated developer merge and review affected contracts before wiring.
