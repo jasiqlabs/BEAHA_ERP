@@ -264,3 +264,43 @@ export async function prepareSalePriceLines(actor:AuthorizedIdentity,branchId:st
  }
  return result;
 }
+
+import {prefixPattern} from '../identity/public.ts';
+type SaleOptionRow={sku_id:string;family_id:string;product_name:string;item_code:string;item_code_key:string;barcode:string|null;category_name:string|null;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;sale_minor:string|null};
+async function saleOptionsScope(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ requireActions(a,'sales.pos.view','sales.pos.quote',RATE_ACTION.view);
+ const scope=await resolveScope(a,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+}
+function saleOptionsQuery(tx:Tx,categoryId?:string){
+ const q=tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id')
+ .leftJoin('products_category as c','c.id','f.category_id').leftJoin('products_rate as r','r.sku_id','s.id')
+ .where({'s.active':true,'f.active':true,'u.active':true})
+ .select('s.id as sku_id','s.family_id','f.name as product_name','s.item_code','s.item_code_key','s.barcode','c.name as category_name','f.kind','f.serialized','f.base_unit_id','r.sale_minor');
+ if(categoryId)q.where('f.category_id',id(categoryId,'categoryId'));return q;
+}
+async function projectSaleOptions(tx:Tx,rows:SaleOptionRow[]){
+ const options=await operationalUnits(tx,rows.map(x=>x.family_id));
+ const byFamily=new Map<string,{unitId:string;name:string;numerator:string;denominator:string}[]>();
+ for(const u of options){const list=byFamily.get(u.family_id)??[];list.push({unitId:u.unit_id,name:u.name,numerator:String(u.numerator),denominator:String(u.denominator)});byFamily.set(u.family_id,list);}
+ return rows.map(x=>({skuId:x.sku_id,productName:x.product_name+' · '+x.item_code,itemCode:x.item_code,barcode:x.barcode,categoryName:x.category_name,kind:x.kind,serialized:x.serialized,baseUnitId:x.base_unit_id,units:byFamily.get(x.family_id)??[],sellingPriceMinor:x.sale_minor!==null&&BigInt(x.sale_minor)>0n?String(x.sale_minor):null}));
+}
+/** Product owner search and exact item-code/barcode matches independently of the page. */
+export async function saleProductOptions(tx:Tx,a:AuthorizedIdentity,branchId:string,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
+ await saleOptionsScope(tx,a,branchId);
+ if(!Number.isInteger(limit)||limit<1||limit>50)throw invalid('limit','Choose up to 50 products.');
+ const q=saleOptionsQuery(tx,categoryId);
+ if(search){const pattern=prefixPattern(search);q.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhere('s.barcode_key',search);});}
+ if(anchor)q.whereRaw('(s.item_code_key,s.id) > (?,?::uuid)',anchor);
+ const rows=await q.orderBy('s.item_code_key').orderBy('s.id').limit(limit+1) as SaleOptionRow[];
+ const exact=search?await saleOptionsQuery(tx,categoryId).where(function(){this.whereRaw('s.item_code_key=lower(?)',[search]).orWhere('s.barcode_key',search);}).orderBy('s.item_code_key').orderBy('s.id').limit(51) as SaleOptionRow[]:[];
+ const page=rows.slice(0,limit),last=page.at(-1);
+ return {items:await projectSaleOptions(tx,page),exact:await projectSaleOptions(tx,exact.slice(0,50)),exactTruncated:exact.length>50,nextAnchor:rows.length>limit&&last?[last.item_code_key,last.sku_id] as [string,string]:null};
+}
+/** Only bounded SKU references selected by inventory's scoped scanner. */
+export async function saleProductScanLabels(tx:Tx,a:AuthorizedIdentity,branchId:string,skuIds:readonly string[],categoryId?:string){
+ await saleOptionsScope(tx,a,branchId);if(skuIds.length>50)throw invalid('search','Use a more specific product identifier.');
+ if(!skuIds.length)return [];
+ const rows=await saleOptionsQuery(tx,categoryId).whereIn('s.id',[...new Set(skuIds.map(x=>id(x,'skuId')))]).orderBy('s.id') as SaleOptionRow[];
+ return projectSaleOptions(tx,rows);
+}

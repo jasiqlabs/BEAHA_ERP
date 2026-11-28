@@ -51,3 +51,6 @@ export async function walletCustomer(actor:AuthorizedIdentity,locationId:string,
 
 /** Shared contact input normalization for authorized document owners; no customer query. */
 export {normalizeCustomerMobile,CustomerInputError} from './customer-input.ts';
+
+import type {CustomerService} from './customer-service.ts';
+export type SaleCustomerLookup=Pick<CustomerService,'lookupForSale'>;

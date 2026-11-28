@@ -17,3 +17,5 @@ export {canonicalTransferReceipt,receiveTransferStock} from './inventory-transfe
 /** BE13 read-only cart eligibility; no posting authority. */
 export {reviewSaleStock} from './inventory-sale-stock.ts';
 export type {SaleStockSelection} from './inventory-sale-stock.ts';
+
+export {saleAvailability,salePhysicalMatches} from './inventory-sale-search.ts';

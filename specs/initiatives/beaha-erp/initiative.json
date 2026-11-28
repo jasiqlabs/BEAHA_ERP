@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "81379f8d0e087a2570f78103931fed18c51b90b4",
-    "tracker_checkpoint": "81379f8d0e087a2570f78103931fed18c51b90b4",
+    "source_checkpoint": "75e3981077eed936e3505bb757f39fb0f7fef5c8",
+    "tracker_checkpoint": "75e3981077eed936e3505bb757f39fb0f7fef5c8",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "Continue BE13 US001 scoped product/scanner search, customer lookup, series/binding owner, authorized authoritative quote service and approved POS UI. Stock and price/discount preview owner slices committed; 11 new pure tests and targeted strict type checks passed, integrated QA NOT_RUN. No statutory strategy until verified D04 facts, no BE14 or release."
+    "next": "Continue BE13 US001 quote service, billing series/binding, route/permissions/contracts and approved POS UI after product/scanner and customer lookup slice. D04 fail-closed; no BE14 or release."
   },
   "be01_planning": {
     "module": "BE-01",

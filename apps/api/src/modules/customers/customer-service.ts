@@ -58,11 +58,14 @@ export class CustomerService{
       return {items:rows.slice(0,x.limit).map(minimalCustomer),nextCursor:rows.length>x.limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
     });
   }
-  async lookup(req:Request,input:unknown,source:unknown){
+  async lookup(req:Request,input:unknown,source:unknown){return this.lookupScoped(req,input,source,false);}
+  async lookupForSale(req:Request,input:unknown,source:unknown){return this.lookupScoped(req,input,source,true);}
+  private async lookupScoped(req:Request,input:unknown,source:unknown,sale:boolean){
     const x=parse(()=>parseCustomerLookup(input)),keys=requireAdminKeys(this.env);
     const bucket=customerSourceBucket(keys.operation,source),cap=sourceLimit(this.env.CUSTOMER_LOOKUP_SOURCE_PER_MINUTE);
-    const result=await this.auth.authorize(req.token,{actions:[A.lookup],interactive:true},async(tx,a)=>{
+    const result=await this.auth.authorize(req.token,{actions:[A.lookup,...(sale?['sales.pos.view','sales.pos.quote']:[])],interactive:true},async(tx,a)=>{
       await branch(tx,a,A.lookup,x.locationId);
+      if(sale)await branch(tx,a,'sales.pos.quote',x.locationId);
       if(!await admitCustomerLookup(tx,a.user.id,bucket,cap))return {allowed:false as const};
       const row=await tx<Pick<CustomerRow,'id'|'name'|'mobile_e164'>>('customers_customer').where({mobile_e164:x.mobile}).select('id','name','mobile_e164').first();
       return {allowed:true as const,item:row?minimalCustomer(row):null};
