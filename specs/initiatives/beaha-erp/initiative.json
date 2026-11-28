@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-be04-attendance-20261127",
+  "authorized_branch": "feature/beaha-be06-customers-20261128",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
@@ -771,6 +771,32 @@
         "status": "SOURCE_AUTHORED_NOT_REGISTERED_NOT_RUN",
         "scope": "Canonical SKU/family/rate read only; explicit current branch via BE02, catalog view or search-only lookup, bounded signed cursor, normalized code/barcode and human name/brand/category search, exact match reason, active default; inactive inspection requires master+catalog view; no cost/minimum or inventory query; availability unavailable, unpriced null. Tests authored, not run. No routes/actions yet."
       }
+    },
+    "be06_stacked_preparation": {
+      "branch": "feature/beaha-be06-customers-20261128",
+      "predecessor_branch": "feature/beaha-be04-attendance-20261127",
+      "base": "ada39ab8f78955407cf3ccf448f133d7855aabe8",
+      "observed_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "status": "US001_IN_PROGRESS_DEPENDENCY_INDEPENDENT_PREPARATION",
+      "owner_authorization": "28 November 2026 owner explicitly authorizes new immediate successor from current handoff branch and later main alignment after developer merge.",
+      "direct_prerequisites": [
+        "BE-01",
+        "BE-02"
+      ],
+      "dependency_gate": "BLOCKED_FOR_INTEGRATION_PENDING_VERIFIED_PREDECESSOR_ALIGNMENT; direct prerequisites merged but consolidated previous branch lacks strict dual/full locked/independent evidence; no predecessor acceptance inferred.",
+      "approved_design": {
+        "dld": "dae45d7a16d7d22b40e7c52898776d8c2c3e72c9",
+        "uiux": "9ad554c189901a66ad8a85a8ccce88201233f9a9",
+        "module": "4e0343bce46ac82e3e2401ce101d3ef3069bd429",
+        "reference": "297d40508350da27f336c1860c4160a2edfc4a11",
+        "task_prefix": "MATCHED_APPROVED_REVISION",
+        "resolver": "NOT_RUN",
+        "standalone_sha256": "NOT_RUN"
+      },
+      "scope": "Pure US001 input validation and isolated tests under apps/api/preparation/customers; no real predecessor imports, route/action/DB/UI registration or later stories.",
+      "alignment": "After developer merge verify new main and actual build/unit evidence, compare frozen base, align successor safely preserving fixes, reconcile tracker and reverify affected contracts before wiring.",
+      "review": "Same-agent, not independent."
     }
   },
   "approval_policy": {
@@ -1263,9 +1289,9 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-05",
-    "story": "US-003",
-    "status": "IN_PROGRESS_NONPRODUCTION_CATALOG_CANDIDATE_VERIFICATION_PENDING"
+    "module": "BE-06",
+    "story": "US-001",
+    "status": "IN_PROGRESS_STACKED_PREPARATION_INTEGRATION_BLOCKED"
   },
   "be01_planning": {
     "module": "BE-01",
