@@ -1509,6 +1509,15 @@
     "review": "Reconciled roster uniqueness, same-day attendance, exact minor-unit rounding, explicit divisor, late and absence nonoverlap, no hidden configuration default, no historical data synthesis or mutable issued facts. Corrected synthetic example in DLD is ₹30,000 × 10% × 3 = ₹9,000 monthly; daily = ₹300. No unresolved pure-contract decision. Actual selected policy/verified employee facts required before calculation. Full design reference, runtime, resolver and independent checks not performed.",
     "next_stage": "US005_SCOPED_PURE_CALCULATION_DEVELOPMENT",
     "resolver": "NOT_RUN",
-    "no_release_approval": true
+    "no_release_approval": true,
+    "policy_backend": {
+      "status": "DELEGATED_APPROVED_SCOPED_POLICY_BACKEND",
+      "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "reviewed_revision": "327eb029b3b7a13fef151327667dbda8c1e5982c",
+      "dld_blob": "2f35978a9539dbafb371397f83c2996673577ec1",
+      "dld_sha256": "600ab0aa5e0accece0e0c9cfb39866037d3480b0db9c7510008e768b10fc2759",
+      "scope": "US005 policy persistence, scope, audit, receipt, endpoints, schema and readiness only; no calculation service, issue or UI approval",
+      "review": "Checked actual 040 constraints, attendance operation and audit shape, authorization and cursor contracts, active branch lock, independent view/manage permissions, version and retry collision. No unresolved scoped design issue; actual migration and source verification pending."
+    }
   }
 }
