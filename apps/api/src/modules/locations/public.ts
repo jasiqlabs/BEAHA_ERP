@@ -163,8 +163,8 @@ export async function ownAttendanceBranchLabels(tx:Tx,actor:AuthorizedIdentity,r
 /** BE07 current retail branch or warehouse, under actual identity policy guard.
  * Lock current authorized location before source/operation and product/stock locks.
  */
-export async function inventoryInwardLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string){
- requireActions(actor,'inventory.inward');
+export async function inventoryInwardLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string,action:'inventory.inward'|'inventory.outward'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
  const row=await limitLocations(tx('locations_location as l').where({'l.id':locationId,'l.active':true}).select('l.id','l.name','l.type'),tx,actor).forShare().first() as {id:string;name:string;type:'BRANCH'|'WAREHOUSE'}|undefined;
  if(!row)throw denied();return row;
 }
