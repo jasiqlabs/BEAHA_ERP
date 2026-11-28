@@ -14,7 +14,7 @@ export function requireActions(a,...actions){if(actions.some(x=>!a.actions.inclu
 export const changeDigest=(key,a,r,p)=>Buffer.alloc(32,1);
 export async function resolveScope(){return f().scope;}
 `;
-const hook=registerHooks({resolve(specifier,context,next){return context.parentURL===url&&['../identity/public.ts','../locations/public.ts'].includes(specifier)?{url:'data:text/javascript,'+encodeURIComponent(stub),shortCircuit:true}:next(specifier,context);}});
+const hook=registerHooks({resolve(specifier,context,next){return (context.parentURL===url||context.parentURL===new URL('../src/modules/sales/sales-operation-digest.ts',import.meta.url).href)&&['../identity/public.ts','../locations/public.ts'].includes(specifier)?{url:'data:text/javascript,'+encodeURIComponent(stub),shortCircuit:true}:next(specifier,context);}});
 const {lockSaleDocumentWriter}=await import(url);hook.deregister();
 const ref=n=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const series={branchId:ref(1),registrationId:ref(2),registrationVersion:'4',financialYearKey:'TEST',classification:'GST',seriesRef:ref(3),seriesKey:'RETAIL',prefix:'TEST/',seriesVersion:'2',bindingVersion:'3',documentPolicyRef:'test-policy',templateRevision:'test-template'};
