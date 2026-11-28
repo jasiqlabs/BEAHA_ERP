@@ -163,16 +163,16 @@ export async function ownAttendanceBranchLabels(tx:Tx,actor:AuthorizedIdentity,r
 /** BE07 current retail branch or warehouse, under actual identity policy guard.
  * Lock current authorized location before source/operation and product/stock locks.
  */
-export async function inventoryInwardLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string,action:'inventory.inward'|'inventory.outward'='inventory.inward'){
- if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
+export async function inventoryInwardLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string,action:'inventory.inward'|'inventory.outward'|'inventory.serial.photo_edit'='inventory.inward'){
+ if(!['inventory.inward','inventory.outward','inventory.serial.photo_edit'].includes(action))throw denied();requireActions(actor,action);
  const row=await limitLocations(tx('locations_location as l').where({'l.id':locationId,'l.active':true}).select('l.id','l.name','l.type'),tx,actor).forShare().first() as {id:string;name:string;type:'BRANCH'|'WAREHOUSE'}|undefined;
  if(!row)throw denied();return row;
 }
 
 /** BE07: queryable minimal location scope for stock and immutable movement projections.
  * Current permissions are evaluated inside the caller's identity transaction. */
-export function inventoryReadLocations(tx:Tx,actor:AuthorizedIdentity,action:'inventory.stock.view'|'inventory.movement.view'){
- if(action!=='inventory.stock.view'&&action!=='inventory.movement.view')throw denied();
+export function inventoryReadLocations(tx:Tx,actor:AuthorizedIdentity,action:'inventory.stock.view'|'inventory.movement.view'|'inventory.serial.view'){
+ if(!['inventory.stock.view','inventory.movement.view','inventory.serial.view'].includes(action))throw denied();
  requireActions(actor,action);
  const q=limitLocations(tx('locations_location as l').select('l.id','l.name','l.type'),tx,actor);
  if(action==='inventory.stock.view')q.where('l.active',true);
