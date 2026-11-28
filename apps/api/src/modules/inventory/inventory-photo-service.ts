@@ -4,12 +4,17 @@ import {PrivateImages,ImageFault,decodePrivateImage} from '../../platform/privat
 import type {PrivateImageStore} from '../../platform/private-image.ts';
 import {FirebaseInventoryImages} from '../../platform/firebase-inventory-images.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {denied,id,invalid} from '../identity/public.ts';
-import type {IdentityAuthService,Tx} from '../identity/public.ts';
+import {denied,id,invalid,requireActions} from '../identity/public.ts';
+import type {IdentityAuthService,Tx,AuthorizedIdentity} from '../identity/public.ts';
 import {inventoryInwardLocation} from '../locations/public.ts';
 import type {InventoryPhotoStage} from './inventory-photo-preflight.ts';
 
-const UPLOAD='inventory.serial.photo_upload',INWARD='inventory.inward';
+const UPLOAD='inventory.serial.photo_upload',INWARD='inventory.inward',EDIT='inventory.serial.photo_edit';
+async function stageLocation(tx:Tx,a:AuthorizedIdentity,locationId:string){
+ const action=a.actions.includes(INWARD)?INWARD:EDIT;
+ if(action===EDIT)requireActions(a,'inventory.serial.view');
+ return inventoryInwardLocation(tx,a,locationId,action);
+}
 type Req={token:unknown;csrf?:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
 const unavailable=()=>new ApiFault(503,{code:'INVENTORY_PHOTO_STORAGE_UNAVAILABLE',message:'Private inventory photo storage is unavailable. Try again later.'});
@@ -41,16 +46,16 @@ export class InventoryPhotoService{
  constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.images=inventoryPhotoStorage(env);}
  async stage(req:Req,locationValue:unknown,body:unknown,contentType:unknown){
   const locationId=id(locationValue,'locationId');
-  const opts={actions:[INWARD,UPLOAD],mutation:true,csrf:req.csrf};
+  const opts={actions:[UPLOAD],mutation:true,csrf:req.csrf};
   const actor=await this.auth.authorize(req.token,opts,async(tx,a)=>{
-   await inventoryInwardLocation(tx,a,locationId);return a.user.id;
+   await stageLocation(tx,a,locationId);return a.user.id;
   });
   if(!Buffer.isBuffer(body))throw invalid('photo','Choose a valid JPEG or PNG image, up to 5 MB.');
   let image;
   try{await this.images.ready();image=await decodePrivateImage(body,contentType);}catch(e){return imageError(e);}
   const stageId=randomUUID(),storageRef=this.images.newRef();
   const expires=await this.auth.authorize(req.token,opts,async(tx,a)=>{
-   await inventoryInwardLocation(tx,a,locationId);if(a.user.id!==actor)throw denied();
+   await stageLocation(tx,a,locationId);if(a.user.id!==actor)throw denied();
    await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['inventory-photo-stage|'+actor]);
    const now=await clock(tx);
    const n=await tx('inventory_photo').where({actor_id:actor}).whereNull('bound_at').whereNull('deleted_at').where('expires_at','>',now).count('* as n').first();
@@ -64,7 +69,7 @@ export class InventoryPhotoService{
   // This random stage reference has never been returned to a client. On finalization failure
   // it cannot legitimately be bound; remove the unexposed file even if expiry cleanup raced a delayed write.
   try{await this.auth.authorize(req.token,opts,async(tx,a)=>{
-   await inventoryInwardLocation(tx,a,locationId);if(a.user.id!==actor)throw denied();
+   await stageLocation(tx,a,locationId);if(a.user.id!==actor)throw denied();
    const row=await tx<InventoryPhotoStage>('inventory_photo').where({id:stageId,actor_id:actor,location_id:locationId}).forUpdate().first(),now=await clock(tx);
    if(!row||row.stored_at!==null||row.unit_id!==null||row.bound_at!==null||row.delete_claimed_at!==null||row.deleted_at!==null||row.expires_at<=now)throw badStage();
    if(await tx('inventory_photo').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now})!==1)throw badStage();
