@@ -1525,11 +1525,11 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-10",
-    "story": "US-002",
+    "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "e005d63c576b15a05d2356214b3a3e2ca85c6eb5",
-    "tracker_checkpoint": "d93af2742a446548001762c8b3a651b6fc72d9bf",
-    "next": "BE10 US002 pure exact-money calculator 7/7 Node24 targeted tests and strict isolated typecheck PASS; guarded DB-backed quote facade, authority/limit and remaining source QA next. No US003 advancement."
+    "source_checkpoint": "b77c4e54056d6b05d59a476ce1585b26acce501e",
+    "tracker_checkpoint": "7abb7088a5a9a7b2e2197b74fbdd87d5fb2313a5",
+    "next": "US003 coupon consumption owner contract, cap update guards and scoped responsive usage history. US002 candidate source and 10 targeted tests + isolated SQL complete; live integration/independent remain deferred."
   },
   "be01_planning": {
     "module": "BE-01",
