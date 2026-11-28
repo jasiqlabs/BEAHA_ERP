@@ -1,5 +1,4 @@
-// BE12 US001 schema candidate. Registration/privileges/readiness are separate
-// owner integration checkpoints; do not apply this migration during source authoring.
+// BE12 US001 schema candidate; apply only through authorized migration workflow.
 export const config={transaction:true};
 export async function up(knex){await knex.raw(String.raw`
 CREATE TABLE delivery_type (
