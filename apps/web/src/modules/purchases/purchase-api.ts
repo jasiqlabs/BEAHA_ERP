@@ -35,7 +35,7 @@ function completedLine(v:unknown,showCost:boolean,showMovement:boolean):Purchase
  let amounts:Partial<PurchaseCompletedLine>={};
  if(showCost){if(x.classification!=='GST'&&x.classification!=='LAWFUL_NON_GST')return bad();const taxableMinor=minor(x.taxableMinor),taxMinor=minor(x.taxMinor),payableMinor=minor(x.payableMinor),components=array(x.components,v=>{const y=record(v);return {label:string(y.label),amountMinor:minor(y.amountMinor)};});if(BigInt(taxableMinor)+BigInt(taxMinor)!==BigInt(payableMinor)||components.reduce((n,c)=>n+BigInt(c.amountMinor),0n)!==BigInt(taxMinor))return bad();amounts={classification:x.classification,unitCostMinor:minor(x.unitCostMinor),discountMinor:minor(x.discountMinor),taxableMinor,taxMinor,payableMinor,components};}
  const contribution=showMovement&&Object.hasOwn(x,'stockContribution')?record(x.stockContribution):null;
- return {...common,...amounts,...(contribution?{stockContribution:{quantity:qty(contribution.quantity),unitCount:number(contribution.unitCount),movementCount:number(contribution.movementCount)}}:{})};
+ return {...common,...amounts,...(contribution?{stockContribution:{quantity:qty(contribution.quantity),unitCount:number(contribution.unitCount),movementCount:number(contribution.movementCount),movementRefs:array(contribution.movementRefs,uuid)}}:{})};
 }
 function recordedPayment(v:unknown):PurchaseRecordedPayment{const x=record(v),recordedAt=string(x.recordedAt);if(!Number.isFinite(Date.parse(recordedAt)))return bad();return {amountMinor:minor(x.amountMinor),modeLabel:string(x.modeLabel),reference:nullable(x.reference),recordedAt};}
 export function purchaseDocument(v:unknown,id:string,locationId:string|undefined,showCost:boolean,showMovement:boolean):PurchaseDocumentDetail{

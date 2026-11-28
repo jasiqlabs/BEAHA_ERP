@@ -24237,12 +24237,21 @@ export const openApi = {
           "movementCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "movementRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500
           }
         },
         "required": [
           "quantity",
           "unitCount",
-          "movementCount"
+          "movementCount",
+          "movementRefs"
         ],
         "additionalProperties": false
       },
