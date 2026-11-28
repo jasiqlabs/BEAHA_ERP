@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "3ec48b1d4b57dcc8e4056e5c9d79a645a616047b",
-    "tracker_checkpoint": "3ec48b1d4b57dcc8e4056e5c9d79a645a616047b",
+    "source_checkpoint": "b06ab0de76e36ab33022bc7f0f5d2ad9e82c6ae8",
+    "tracker_checkpoint": "b06ab0de76e36ab33022bc7f0f5d2ad9e82c6ae8",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "US001 responsive cart candidate, exact local response and component evidence; finish customer-create selection, eligible item/bill discount picker, series/binding setup, estimate priceQuote, remaining original QA and actual DB/build where available. D04 activation gated.",
+    "next": "BE13 US001: estimate receiving price facade implemented and isolated tested; finish billing series/binding, eligible discount selection, customer create preservation, source re-review and original QA. D04 activation separately gated.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",

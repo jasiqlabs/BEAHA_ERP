@@ -242,6 +242,18 @@ import {ApiFault} from '../../platform/http-fault.ts';
 export async function prepareSalePriceLines(actor:AuthorizedIdentity,branchId:string,lines:readonly {skuId:string;unitId:string;qty:string;requestedUnitPriceMinor?:string}[],tx:Tx){
  requireActions(actor,'sales.pos.view','sales.pos.quote',RATE_ACTION.view);
  const converted=await prepareSaleStockLines(actor,branchId,lines,tx);
+ return pricesForConverted(actor,lines,converted,tx);
+}
+/** Estimate purpose uses exact product conversion/rate owner, never stock or sale-completion authority.
+ * A requested override still requires the explicitly granted existing price-override action. */
+export async function prepareEstimatePriceLines(actor:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,lines:readonly {skuId:string;unitId:string;qty:string;requestedUnitPriceMinor?:string}[],tx:Tx){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ requireActions(actor,action,RATE_ACTION.view);
+ const scope=await resolveScope(actor,action,id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ return pricesForConverted(actor,lines,await prepareOperationalLines(lines,tx,true),tx);
+}
+async function pricesForConverted(actor:AuthorizedIdentity,lines:readonly {requestedUnitPriceMinor?:string}[],converted:Awaited<ReturnType<typeof prepareOperationalLines>>,tx:Tx){
  const ids=[...new Set(converted.map(x=>x.skuId))].sort();
  const rows=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare();
  const bySku=new Map(rows.map(r=>[String(r.sku_id),r]));
@@ -309,6 +321,17 @@ export async function saleProductScanLabels(tx:Tx,a:AuthorizedIdentity,branchId:
 export async function saleTaxReadiness(actor:AuthorizedIdentity,branchId:string,classIds:readonly (string|null)[],businessDate:string,tx:Tx){
  await saleOptionsScope(tx,actor,branchId);
  if(!classIds.length||classIds.length>100)throw invalid('lines','Review the bill items.');
+ for(const c of [...new Set(classIds.filter((v):v is string=>v!==null))].sort())await getTaxPolicy(c,businessDate,tx);
+ return {status:'CONFIG_REQUIRED' as const};
+}
+
+/** Estimate-specific tax readiness, no inferred sale grant or tax rule. */
+export async function estimateTaxReadiness(actor:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,classIds:readonly (string|null)[],businessDate:string,tx:Tx){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ requireActions(actor,action,RATE_ACTION.view);
+ const scope=await resolveScope(actor,action,id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ if(!classIds.length||classIds.length>100)throw invalid('lines','Review the estimate items.');
  for(const c of [...new Set(classIds.filter((v):v is string=>v!==null))].sort())await getTaxPolicy(c,businessDate,tx);
  return {status:'CONFIG_REQUIRED' as const};
 }

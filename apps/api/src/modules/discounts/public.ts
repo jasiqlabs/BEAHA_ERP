@@ -4,7 +4,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {id} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
-import {prepareDiscountPriceLines,prepareSalePriceLines} from '../products/public.ts';
+import {prepareDiscountPriceLines,prepareSalePriceLines,prepareEstimatePriceLines} from '../products/public.ts';
 import {APPLY,normalizeCoupon,positive} from './discount-input.ts';
 import {evaluateDiscountQuote} from './discount-quote.ts';
 import type {QuoteInput,QuoteRule,QuoteCoupon,QuoteResult} from './discount-quote.ts';
@@ -27,22 +27,28 @@ export function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,select
 export function quoteSaleDiscount(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx):Promise<QuoteResult>{
  return quoteDiscountFor(actor,branchValue,selection,tx,false,'SALE');
 }
-async function quoteDiscountFor(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx,completion:boolean,purpose:'DISCOUNT'|'SALE'):Promise<QuoteResult>{
- const sale=purpose==='SALE';
+/** Purpose-limited estimate quote; no checkout coupon or usage authority. */
+export function quoteEstimateDiscount(actor:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchValue:string,selection:DiscountSelection,tx:Tx):Promise<QuoteResult>{
+ if(action!=='estimates.create'&&action!=='estimates.edit'||selection.couponCode!==undefined)return Promise.resolve(deniedQuote());
+ return quoteDiscountFor(actor,branchValue,selection,tx,false,'ESTIMATE',action);
+}
+async function quoteDiscountFor(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx,completion:boolean,purpose:'DISCOUNT'|'SALE'|'ESTIMATE',estimateAction?:'estimates.create'|'estimates.edit'):Promise<QuoteResult>{
+ const sale=purpose==='SALE',estimate=purpose==='ESTIMATE';
  if(!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)return deniedQuote();
  if(!Array.isArray(selection.lines)||!selection.lines.length||selection.lines.length>100)return changed();
  const applying=selection.selectedBillRuleRef!==undefined||selection.couponCode!==undefined||selection.lines.some(l=>l.selectedItemRuleRef!==undefined);
  if(sale){if(!actor.actions.includes('sales.pos.view')||!actor.actions.includes('sales.pos.quote')||applying&&(!actor.actions.includes(APPLY)||!actor.actions.includes('sales.pos.discount_apply')))return deniedQuote();}
+ else if(estimate){if(!estimateAction||!actor.actions.includes(estimateAction)||selection.couponCode!==undefined||applying&&!actor.actions.includes(APPLY))return deniedQuote();}
  else if(!actor.actions.includes(APPLY)||selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))return deniedQuote();
  try{
- const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,sale?'sales.pos.quote':APPLY,branchId,completion?'ACTIVE_WRITE':'CURRENT_READ',tx);
+ const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,sale?'sales.pos.quote':estimate?estimateAction!:APPLY,branchId,completion?'ACTIVE_WRITE':'CURRENT_READ',tx);
  if(scope.type!=='BRANCH')return deniedQuote();
  if(!Array.isArray(selection.lines)||!selection.lines.length||selection.lines.length>100)return changed();
  const lines=selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,requestedUnitPriceMinor:l.requestedUnitPriceMinor,selectedItemRuleRef:l.selectedItemRuleRef===undefined?undefined:id(l.selectedItemRuleRef,'discountRule')}));
  const bill=selection.selectedBillRuleRef===undefined?undefined:id(selection.selectedBillRuleRef,'billRule');
  const code=selection.couponCode===undefined?undefined:normalizeCoupon(selection.couponCode);
  // Product owner resolves exact quantity, rate, minimum and eligibility; caller never supplies these money facts.
- const priced=sale?await prepareSalePriceLines(actor,branchId,lines,tx):await prepareDiscountPriceLines(actor,branchId,lines,tx);
+ const priced=sale?await prepareSalePriceLines(actor,branchId,lines,tx):estimate?await prepareEstimatePriceLines(actor,estimateAction!,branchId,lines,tx):await prepareDiscountPriceLines(actor,branchId,lines,tx);
  if(!priced)return changed();
  const hint=code?await tx<Coupon>('discounts_coupon').where({code_key:code}).first('id','rule_id'):undefined;
  if(code&&!hint)return {status:'INELIGIBLE',message:'This coupon is unavailable. Check the code.'};
