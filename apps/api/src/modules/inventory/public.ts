@@ -3,3 +3,7 @@ export {addPurchaseStock} from './inventory-purchase-stock.ts';
 export type {PurchaseStockCommand,PurchaseStockLine} from './inventory-purchase-stock.ts';
 
 export {purchaseStockContribution} from './inventory-purchase-contribution.ts';
+
+/** BE09 same-transaction stock owner boundary. No direct inventory persistence in STN. */
+export {reviewTransferStock,dispatchTransferStock} from './inventory-transfer-stock.ts';
+export type {TransferSelection,TransferStockLine,TransferPrepared} from './inventory-transfer-policy.ts';

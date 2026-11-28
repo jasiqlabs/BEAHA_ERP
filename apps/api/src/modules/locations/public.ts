@@ -234,3 +234,22 @@ export async function payrollIssueBranch(tx:Tx,a:AuthorizedIdentity,branchId:str
  const row=await (lock?q.forUpdate():q).first() as {id:string;name:string;active:boolean}|undefined;
  if(!row)throw denied();return row;
 }
+
+/** BE09 owner-facing endpoint authorization. Caller holds current identity guard.
+ * Both endpoint rows are locked in the same deterministic order before document/stock locks.
+ * Only create/edit requires both grants; dispatch requires source, receipt destination.
+ * Never returns unrelated location records or stock. */
+export type TransferLegAction='stock_transfers.create'|'stock_transfers.edit'|'stock_transfers.dispatch'|'stock_transfers.receive';
+export async function transferEndpoints(tx:Tx,a:AuthorizedIdentity,action:TransferLegAction,sourceId:string,destinationId:string){
+ if(!['stock_transfers.create','stock_transfers.edit','stock_transfers.dispatch','stock_transfers.receive'].includes(action))throw denied();
+ requireActions(a,action);
+ if(sourceId===destinationId)throw invalid('destinationId','Choose a different destination.');
+ const required=action==='stock_transfers.dispatch'?[sourceId]:action==='stock_transfers.receive'?[destinationId]:[sourceId,destinationId];
+ const granted=await limitLocations(tx('locations_location as l').whereIn('l.id',required).where('l.active',true).select('l.id'),tx,a);
+ if(granted.length!==required.length)throw denied();
+ const rows=await tx('locations_location').whereIn('id',[sourceId,destinationId].sort()).orderBy('id').forShare().select('id','name','type','active') as {id:string;name:string;type:'BRANCH'|'WAREHOUSE';active:boolean}[];
+ const source=rows.find(x=>x.id===sourceId),destination=rows.find(x=>x.id===destinationId);
+ if(!source||!destination||!source.active||!destination.active)throw invalid('destinationId','Choose active transfer locations.');
+ if(source.type==='WAREHOUSE'&&destination.type==='WAREHOUSE')throw invalid('destinationId','Choose a branch for a warehouse transfer.');
+ return {source,destination};
+}

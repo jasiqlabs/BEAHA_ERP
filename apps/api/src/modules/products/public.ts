@@ -173,3 +173,10 @@ export function inventoryMovementProducts(actor:AuthorizedIdentity,tx:Tx){
  requireActions(actor,'inventory.movement.view');
  return tx('products_sku as s').join('products_family as f','f.id','s.family_id').select('s.id as sku_id',tx.raw("f.name || ' · ' || s.item_code AS sku_label"));
 }
+
+/** Approved transfer-only operational conversion, no cost or pricing projection. */
+export async function prepareTransferLines(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'stock_transfers.create'|'stock_transfers.edit'|'stock_transfers.dispatch'){
+ if(!['stock_transfers.create','stock_transfers.edit','stock_transfers.dispatch'].includes(action))throw denied();
+ requireActions(actor,action);
+ return prepareOperationalLines(lines,tx,false);
+}
