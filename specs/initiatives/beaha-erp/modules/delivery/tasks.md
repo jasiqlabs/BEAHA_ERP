@@ -63,7 +63,7 @@ Dependencies: US-002.
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Candidate backend/Web/DB/API composition and 13 source traces authored; 16/16 targeted tests; actual integrated/visual/independent acceptance NOT_RUN. |
 | US-002 | IN_PROGRESS | State backend, DB privilege/migration, contract and UI candidate authored; 18/18 cumulative targeted tests, 9 source traces. Integrated/visual/independent NOT_RUN. |
-| US-003 | BLOCKED | Exact Planning approved; delivered BE-02/06 and transitive identity plus local preceding story required; all QA NOT_RUN. |
+| US-003 | IN_PROGRESS | Scoped dashboard and drilldown source implemented; sale-link owner facade, isolated facade/reconciliation tests and final trace pending. No module handoff. |
 
 ### Deferred integration disposition (not executed)
 - US-003-QA06 → sales/US-003: BE-13 owns completed non-delivery sale. Status DEFERRED_TO_OWNER; not PASS.
@@ -110,3 +110,8 @@ Dependencies: US-002.
 | US-002-QA08 | Pending-only edit, UI hides edit when not pending, database immutable facts guard; scripted edit denial. |
 | US-002-QA09 | All status/version/history/audit/receipt inside identity authorized transaction; scripted late audit rollback; actual DB NOT_RUN. |
 - Every case above is source-traced only, not formal QA acceptance. Actual responsive browser, real PostgreSQL, HTTP, architecture suite, full lockfile build and independent review deferred as previously recorded. US003 next source candidate.
+
+### 28 November 2026 — US-003 dashboard candidate, outstanding owner facade
+- Source checkpoint 274df32cf8249d87c2da5bfa5fb11bd32a00ddf5. Actual scoped dashboard API and 056 permission migration/readiness, generated dashboard contract, responsive metric/drilldown grid; no actual migration execution. Shared branch/date base predicate, scheduled future pending subset using Asia/Kolkata date, exact string counts, UI validates count reconciliation and disables unauthorized drilldown, clears search on metric selection.
+- Preliminary source review: QA01/02/03/05/09 dashboard and list apply same authorized branch/date predicate; dashboard action separate from view, forged branch refused; pending/dispatched/completed counts exclusive and scheduled subset. QA04 previous operation recovery remains. QA08/11 location obligation registered, locks and state change source traced, fixture tests blocked/clear. Full US003 review/test not yet complete. QA06/07 real sale receiving tests remain deferred to BE13. QA10 actual createForSale owner facade and isolation tests remain OPEN source work (not runtime-only deferral); do not declare BE12 complete or use a fabricated facade. Current target count remains 18/18 earlier actual tests; no dashboard-specific runtime test yet.
+- Next finish typed prelocked createForSale owner facade and evidence in same sale UoW, independent of BE13 imports, then complete US003 targeted checks/review/fixes and all original trace. Preserve approved BE12→BE13→BE15 scope, real missing finance facts gate BE14, alignment to actual Batch1 developer merge. No handoff/merge/deployment, no claim Batch2 finished.
