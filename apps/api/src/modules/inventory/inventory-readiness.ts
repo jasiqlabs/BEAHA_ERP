@@ -1,8 +1,8 @@
 import type {Knex} from 'knex';
 const tables=['inventory_balance','inventory_unit','inventory_imei','inventory_entry','inventory_entry_line','inventory_movement','inventory_operation','inventory_audit','inventory_photo'];
 const immutable=['inventory_imei','inventory_entry','inventory_entry_line','inventory_movement','inventory_operation','inventory_audit'];
-const migrations=['030_inventory_stock.mjs','031_inventory_photo.mjs','032_inventory_inward_actions.mjs','033_inventory_outward_actions.mjs'];
-const actions=['inventory.stock.view','inventory.movement.view','inventory.inward','inventory.serial.photo_upload','inventory.outward'];
+const migrations=['030_inventory_stock.mjs','031_inventory_photo.mjs','032_inventory_inward_actions.mjs','033_inventory_outward_actions.mjs','034_inventory_serial_actions.mjs'];
+const actions=['inventory.stock.view','inventory.movement.view','inventory.inward','inventory.serial.photo_upload','inventory.outward','inventory.serial.view','inventory.serial.lookup','inventory.serial.photo_view','inventory.serial.photo_edit'];
 /** Restricted app-role and delivered schema readiness, independent of optional image activation. */
 export async function inventoryReady(db:Knex):Promise<boolean>{
  const result=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'DELETE,TRUNCATE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);
