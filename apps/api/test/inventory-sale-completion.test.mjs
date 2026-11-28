@@ -12,7 +12,7 @@ const f=()=>globalThis[Symbol.for(${JSON.stringify(fixtureKey)})];
 export const denied=()=>new ApiFault(403,{code:'ACCESS_DENIED',message:'Access denied.'});
 export const invalid=(field,message)=>new ApiFault(422,{code:'VALIDATION',field,message});
 export function requireActions(a,...keys){if(keys.some(k=>!a.actions.includes(k)))throw denied();}
-export function id(v,field){if(typeof v!=='string'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{12}$/i.test(v)))throw invalid(field,'Choose a valid record.');return v.toLowerCase();}
+export function id(v,field){if(typeof v!=='string'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v)))throw invalid(field,'Choose a valid record.');return v.toLowerCase();}
 export const nextVersion=v=>String(BigInt(v)+1n);
 export const changeDigest=(k,a,r,p)=>createHash('sha256').update(JSON.stringify([a,r,p])).digest();
 export async function resolveScope(a,action,branch,mode){f().calls.push(['scope',action,branch,mode]);return f().scope;}
