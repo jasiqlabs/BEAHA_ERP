@@ -36,18 +36,26 @@ export class DiscountUsageRead{
    if(from)scoped.whereRaw("u.occurred_at >= (?::date::timestamp AT TIME ZONE 'Asia/Kolkata')",[from]);
    if(to)scoped.whereRaw("u.occurred_at < ((?::date+1)::timestamp AT TIME ZONE 'Asia/Kolkata')",[to]);
    const bind=cursorBinding(key,a,'discount-usage',{target,refs:refs??null,from:from??null,to:to??null,global,limit}),anchor=decodeCursor(key,bind,cursor);
-   const countRow=await tx.from(scoped.clone().clearSelect().select(tx.raw('1')).limit(CAP+1).as('bounded')).count({n:'*'}).first();
-   const count=countOf(countRow?.n);
+   // Count and rows must come from the same statement snapshot: a redemption may
+   // commit while this read is in progress. Never show an empty/incorrect total
+   // for a page that already contains that redemption.
+   const countQuery=tx.from(scoped.clone().clearSelect().select(tx.raw('1')).limit(CAP+1).as('bounded')).count({n:'*'});
    // A usage-only viewer never receives coupon configuration or existence metadata from an empty scope.
-   let code:string|null=null,summary:{usageLimit:string|null;count:string;countCapped:boolean}|null=null;
+   let code:string|null=null,usageLimit:string|null=null;
    if(a.actions.includes(COUPON_VIEW)){
     const coupon=await tx('discounts_coupon').where({id:target}).first('code','usage_limit');if(!coupon)throw absent();code=coupon.code;
-    if(global){const n=await tx.from(tx('discounts_coupon_use').where({coupon_id:target}).select(tx.raw('1')).limit(CAP+1).as('bounded')).count({n:'*'}).first();summary={usageLimit:coupon.usage_limit===null?null:String(coupon.usage_limit),...countOf(n?.n)};}
+    if(global)usageLimit=coupon.usage_limit===null?null:String(coupon.usage_limit);
    }
-   const rowsQuery=scoped.select('u.id','u.branch_id','u.discount_minor','u.rule_revision','u.occurred_at','b.name as branch_name',tx.raw("to_char(u.occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS sort_at"));
+   const rowsQuery=scoped.clone().select('u.id','u.branch_id',tx.raw('u.discount_minor::text AS discount_minor'),tx.raw('u.rule_revision::text AS rule_revision'),'u.occurred_at','b.name as branch_name',tx.raw("to_char(u.occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS sort_at"));
    if(anchor){if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(anchor[0]))throw invalid('cursor','Refresh coupon usage.');rowsQuery.whereRaw('(u.occurred_at,u.id) < (?::timestamptz,?::uuid)',anchor);}
-   const rows=await rowsQuery.orderBy('u.occurred_at','desc').orderBy('u.id','desc').limit(limit+1) as UsageRow[],page=rows.slice(0,limit),last=page.at(-1);
-   return {code,scopeCount:count.count,scopeCountCapped:count.countCapped,globalSummary:summary,items:page.map(r=>({branchName:r.branch_name,discountMinor:String(r.discount_minor),at:r.occurred_at.toISOString(),ruleRevision:String(r.rule_revision)})),nextCursor:rows.length>limit&&last?encodeCursor(key,bind,[last.sort_at,last.id]):null};
+   rowsQuery.orderBy('u.occurred_at','desc').orderBy('u.id','desc').limit(limit+1);
+   const snapshot=tx.from(countQuery.as('c')).select('c.n',tx.raw("coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY p.sort_at DESC,p.id DESC) FROM (?) AS p),'[]'::jsonb) AS records",[rowsQuery]));
+   if(global){const globalCount=tx.from(tx('discounts_coupon_use').where({coupon_id:target}).select(tx.raw('1')).limit(CAP+1).as('bounded')).count({n:'*'});snapshot.select(tx.raw('(?) AS global_count',[globalCount]));}
+   const data=await snapshot.first() as {n:string|number;records:(Omit<UsageRow,'occurred_at'>&{occurred_at:string})[];global_count?:string|number}|undefined;
+   if(!data||!Array.isArray(data.records))throw Error('Coupon usage projection unavailable');
+   const count=countOf(data.n),summary=global?{usageLimit,...countOf(data.global_count)}:null;
+   const rows=data.records,page=rows.slice(0,limit),last=page.at(-1);
+   return {code,scopeCount:count.count,scopeCountCapped:count.countCapped,globalSummary:summary,items:page.map(r=>({branchName:r.branch_name,discountMinor:String(r.discount_minor),at:new Date(r.occurred_at).toISOString(),ruleRevision:String(r.rule_revision)})),nextCursor:rows.length>limit&&last?encodeCursor(key,bind,[last.sort_at,last.id]):null};
   });
  }
 }
