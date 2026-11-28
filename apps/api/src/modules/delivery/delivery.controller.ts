@@ -24,6 +24,8 @@ export class DeliveryController{
  @Get('bookings/:id') @Header('Cache-Control','private, no-store') detail(@Req() req:Request,@Param('id') id:string){return this.reads.detail(this.read(req),id);}
  @Post('bookings') @HttpCode(200) @Header('Cache-Control','private, no-store') create(@Req() req:Request,@Body() body:unknown){return this.service.create(this.write(req),body);}
  @Patch('bookings/:id') @Header('Cache-Control','private, no-store') edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.edit(this.write(req),id,body);}
+ @Post('bookings/:id/dispatch') @HttpCode(200) @Header('Cache-Control','private, no-store') dispatch(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.transition(this.write(req),id,body,'DISPATCHED');}
+ @Post('bookings/:id/deliver') @HttpCode(200) @Header('Cache-Control','private, no-store') deliver(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.transition(this.write(req),id,body,'DELIVERED');}
  @Get('bookings/:id/history') @Header('Cache-Control','private, no-store') history(@Req() req:Request,@Param('id') id:string){return this.reads.history(this.read(req),id);}
  @Get('bookings/:id/photo') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff') async photo(@Req() req:Request,@Param('id') id:string){const photo=await this.photos.current(this.read(req),id);return new StreamableFile(photo.bytes,{type:photo.contentType,length:photo.bytes.length});}
  @Post('photos') @HttpCode(201) @Header('Cache-Control','private, no-store')
