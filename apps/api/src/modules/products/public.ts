@@ -49,8 +49,8 @@ export async function getTaxPolicy(classId:string|null,businessDate:string,tx:Tx
  * A caller holds the actual identity policy guard and authorized location scope.
  * No private product row or cost is returned to the inventory owner.
  */
-export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'inventory.inward'|'inventory.outward'='inventory.inward'){
- if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
+export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'inventory.inward'|'inventory.outward'|'purchases.complete'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward'&&action!=='purchases.complete')throw denied();requireActions(actor,action);
  if(!lines.length||lines.length>100)throw invalid('lines','Add between 1 and 100 stock lines.');
  const ids=[...new Set(lines.map(l=>id(l.skuId,'skuId')))].sort();
  const hints=await tx('products_sku').whereIn('id',ids).select('id','family_id') as {id:string;family_id:string}[];
