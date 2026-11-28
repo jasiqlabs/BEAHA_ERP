@@ -18,3 +18,9 @@ export function payrollPolicyInput(v:unknown,year:number,month:number){
  if(typeof version!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(version)||BigInt(version)>9223372036854775807n)throw invalid('expectedVersion','Refresh payroll policy before saving.');
  return {policy,expectedVersion:version,requestKey:id(x.requestKey,'requestKey')};
 }
+
+export function payrollReviewInput(v:unknown){
+ const x=exact(v,['branchId','employeeId','year','month']);
+ if(typeof x.year!=='number'||typeof x.month!=='number'||!payrollMonth(x.year,x.month))throw invalid('period','Select a valid payroll month and year.');
+ return {branchId:id(x.branchId,'branchId'),employeeId:id(x.employeeId,'employeeId'),year:x.year,month:x.month};
+}
