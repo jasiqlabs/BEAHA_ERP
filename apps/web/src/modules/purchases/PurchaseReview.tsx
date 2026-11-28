@@ -4,6 +4,7 @@ import {Alert,Busy,Title,UnknownActions,notice,useLogicalMutation} from '../iden
 import type {Notice} from '../identity/AdminShared.tsx';
 import {P,purchaseApi} from './purchase-api.ts';
 import {rupees} from './purchase-money.ts';
+import './purchases.css';
 type Props={me:AuthMe;id:string;version:string;locationId:string;invoice:string;locationName:string;onUnauthorized:()=>void;onCancel:()=>void;onDone:()=>void};
 /** A reviewed amount is server-owned. No positive confirmation from client arithmetic or a draft. */
 export function PurchaseReview({me,id,version,locationId,invoice,locationName,onUnauthorized,onCancel,onDone}:Props){

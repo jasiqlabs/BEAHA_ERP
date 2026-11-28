@@ -56,7 +56,7 @@ async function insertLines(tx:Tx,target:string,prepared:Awaited<ReturnType<typeo
  if(units.length)await tx('purchases_line_serial').insert(units);
 }
 async function insertProposals(tx:Tx,target:string,payments:Draft['proposedPayments']){
- if(payments.length)await tx('purchases_payment_draft').insert(payments.map((p,i)=>({document_id:target,ordinal:i+1,amount_minor:p.amountMinor,mode_label:p.modeLabel,reference:p.reference})));
+ for(let i=0;i<payments.length;i+=500)await tx('purchases_payment_draft').insert(payments.slice(i,i+500).map((p,j)=>({document_id:target,ordinal:i+j+1,amount_minor:p.amountMinor,mode_label:p.modeLabel,reference:p.reference})));
 }
 function sameProposals(previous:readonly {amount_minor:string;mode_label:string;reference:string|null}[],next:Draft['proposedPayments']){
  return previous.length===next.length&&previous.every((p,i)=>String(p.amount_minor)===next[i].amountMinor&&p.mode_label===next[i].modeLabel&&p.reference===next[i].reference);

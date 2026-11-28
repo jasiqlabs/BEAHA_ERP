@@ -136,3 +136,5 @@ Exact current Harness and branch reverified; user expressly authorizes deferring
 
 ### US003 Web source candidate
 - Completed read-only detail, original line/tax/stock contribution, recorded payment and protected amounts, audit history, bounded location/supplier selectors and date/state/invoice search. Historical reads do not require an active working location; mutations still require matching active selected context. Generated contract distinguishes draft/completed and checks exact stored arithmetic, no raw technical references rendered. Shared loading/error/empty controls reused. Actual component inspection and source re-review remain pending; current D04 activation not approved.
+
+- Review fix: bounded SQL batch writes for large proposed/recorded payment arrays under the existing bounded HTTP body (no new payment business limit); isolated completed detail extracted for reusable focused component inspection, shared design unchanged. Web review retains actual no-edit and server amount gates.
