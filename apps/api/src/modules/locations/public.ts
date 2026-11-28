@@ -269,3 +269,10 @@ export async function transferEndpointLabels(tx:Tx,a:AuthorizedIdentity,ids:read
  const rows=await tx('locations_location').whereIn('id',[...new Set(ids)]).select('id','name','active','type') as {id:string;name:string;active:boolean;type:'BRANCH'|'WAREHOUSE'}[];
  return new Map(rows.map(x=>[x.id,x]));
 }
+
+/** Coupon usage history includes only current assigned branch references, including inactive history.
+ * Configuration permission does not imply branch access. */
+export function couponUsageBranches(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'discounts.coupons.usage_view');
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,actor);
+}
