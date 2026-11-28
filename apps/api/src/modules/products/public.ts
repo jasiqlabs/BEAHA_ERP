@@ -225,3 +225,12 @@ export async function prepareDiscountPriceLines(actor:AuthorizedIdentity,branchI
  }
  return result;
 }
+
+/** POS read-only conversion, no price, cost, or stock reservation. Current branch and
+ * permission checked before any product identity is resolved. */
+export async function prepareSaleStockLines(actor:AuthorizedIdentity,branchId:string,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx){
+ requireActions(actor,'sales.pos.view','sales.pos.quote');
+ const scope=await resolveScope(actor,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ return prepareOperationalLines(lines,tx,true);
+}

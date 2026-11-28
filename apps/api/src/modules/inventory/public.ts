@@ -13,3 +13,7 @@ export {transferDocumentUnits} from './inventory-transfer-stock.ts';
 export {transferStockOptions,transferUnitOptions} from './inventory-transfer-stock.ts';
 
 export {canonicalTransferReceipt,receiveTransferStock} from './inventory-transfer-receipt.ts';
+
+/** BE13 read-only cart eligibility; no posting authority. */
+export {reviewSaleStock} from './inventory-sale-stock.ts';
+export type {SaleStockSelection} from './inventory-sale-stock.ts';
