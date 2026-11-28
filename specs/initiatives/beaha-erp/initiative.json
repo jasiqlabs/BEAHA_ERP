@@ -3764,6 +3764,16 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "execution_checkpoint": {
+          "story": "US-001",
+          "stage": "IN_PROGRESS_VERIFIED_TAX_POLICY_REQUIRED",
+          "candidate_checkpoint": "bf001e06b67b200d03d47e9064e0204b990b18a2",
+          "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+          "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
+          "actual_targeted_new_unit_tests": "2/2 PASS",
+          "actual_current_component_browser": "12/12 viewport/theme groups; 48/48 focused scenario groups PASS; synthetic boundaries; React19.3.0 not exact product lock",
+          "remaining": "Verified D04 nonzero discount treatment, half-rupee tie, statutory component allocation; full locked build, actual customer owner/HTTP/DB integration and independent QA NOT_RUN. US002 and US003 pending; no posting or formal closure."
         }
       },
       {
