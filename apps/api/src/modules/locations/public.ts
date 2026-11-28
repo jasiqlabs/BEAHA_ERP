@@ -282,3 +282,17 @@ export function walletHistoryBranches(tx:Tx,actor:AuthorizedIdentity){
  requireActions(actor,'wallet.history_view','customers.lookup');
  return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,actor);
 }
+
+/** BE12 owner-only branch projection. No registration or unrelated scope data. */
+export function deliveryBranches(tx:Tx,a:AuthorizedIdentity,action:string,activeOnly=false){
+ if(!['delivery.bookings.view','delivery.bookings.create','delivery.bookings.edit','delivery.bookings.dispatch','delivery.bookings.deliver','delivery.bookings.history','delivery.bookings.photo_view','delivery.bookings.photo_upload','delivery.dashboard.view'].includes(action))throw denied();
+ requireActions(a,action);
+ const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ if(activeOnly)q.where('l.active',true);return q;
+}
+/** The caller holds the current identity policy guard. Lock active branch before owner rows. */
+export async function deliveryBranch(tx:Tx,a:AuthorizedIdentity,action:string,branchId:string,write=false){
+ const q=deliveryBranches(tx,a,action,write).where('l.id',branchId);
+ const row=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
