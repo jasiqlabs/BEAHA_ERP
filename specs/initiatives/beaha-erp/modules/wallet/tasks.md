@@ -62,7 +62,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Named owner Batch 1 candidate authorization; BE02/06 merged, actual public scope/customer contracts reopened. Begin authorized credit, no balance/history action until its applicable story. |
 | US-002 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 | US-003 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 
