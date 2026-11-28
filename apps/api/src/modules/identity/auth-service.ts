@@ -78,7 +78,7 @@ async function actionsFor(tx:Tx,a:Actor,portalCheck?:PortalCheck):Promise<string
   if(portalCheck&&!a.role.protected)q.where(function(){this.whereIn('action.scope_kind',['organization','location']).orWhereIn('action.action_key',['employees.portal.access','attendance.own.mark','attendance.own.history','attendance.own.payslips']);});else q.whereIn('action.scope_kind',['organization','location']);
   if(!a.role.protected)q.join('identity_role_actions as grant','grant.action_key','action.action_key').where('grant.role_id',a.role.id);
   const rows=await q.orderBy('action.action_key');
-  const keys=rows.map((r:{action_key:string})=>r.action_key);
+  const keys=rows.map((r:{action_key:string})=>r.action_key).filter(k=>a.role.protected||k!=='delivery.types.manage');
   if(!keys.includes('employees.portal.access')||!portalCheck||!await portalCheck(tx,a.user.id))return keys.filter((k:string)=>k!=='employees.portal.access'&&k!=='attendance.own.mark'&&k!=='attendance.own.history'&&k!=='attendance.own.payslips');
   return keys;
 }
