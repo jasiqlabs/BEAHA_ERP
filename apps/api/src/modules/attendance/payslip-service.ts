@@ -17,7 +17,7 @@ function code(e:unknown){return e&&typeof e==='object'&&'code'in e?String(e.code
 function constraint(e:unknown){return e&&typeof e==='object'&&'constraint'in e?String(e.constraint):'';}
 function issueUnavailable(){return new ApiFault(409,{code:'PAYROLL_UNAVAILABLE',message:'Payroll could not be issued. Refresh authorized records or contact your administrator.'});}
 async function receipt(tx:Tx,a:AuthorizedIdentity,key:string,digest?:Buffer){
- const op=await tx<Receipt>('attendance_operation').where({actor_id:a.user.id,action_key:PAY_ISSUE,request_key:key,result_kind:'PAYSLIP'}).select('branch_id','result_ref','digest',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first();
+ const op=await tx('attendance_operation').where({actor_id:a.user.id,action_key:PAY_ISSUE,request_key:key,result_kind:'PAYSLIP'}).select('branch_id','result_ref','digest',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first() as Receipt|undefined;
  if(!op)return null;
  await payrollIssueBranch(tx,a,op.branch_id);
  if(digest)assertSamePayload(op.digest,digest);

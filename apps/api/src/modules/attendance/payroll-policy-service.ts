@@ -22,7 +22,7 @@ export async function currentPayrollPolicy(tx:Tx,branchId:string,year:number,mon
 }
 function values(p:PayrollPolicy){return {deduction_base:p.deductionBase,weekly_off_days:p.weeklyOffDays,holidays:p.holidays,late_deduction:p.lateDeduction,grace_minutes:p.graceMinutes,missing_clock_out:p.missingClockOut,partial_month:p.partialMonth,salary_revision:p.salaryRevision};}
 async function receipt(tx:Tx,a:AuthorizedIdentity,key:string,digest?:Buffer){
- const row=await tx<Receipt>('attendance_operation').where({actor_id:a.user.id,action_key:PAY_POLICY_MANAGE,request_key:key,result_kind:'PAYROLL_POLICY'}).select('branch_id','result_ref','result_version','digest',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first();
+ const row=await tx('attendance_operation').where({actor_id:a.user.id,action_key:PAY_POLICY_MANAGE,request_key:key,result_kind:'PAYROLL_POLICY'}).select('branch_id','result_ref','result_version','digest',tx.raw("to_char(result_date,'YYYY-MM-DD') AS result_date")).first() as Receipt|undefined;
  if(!row)return null;
  await payrollPolicyBranch(tx,a,PAY_POLICY_MANAGE,row.branch_id);
  if(digest)assertSamePayload(row.digest,digest);

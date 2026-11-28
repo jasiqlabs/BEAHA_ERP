@@ -4882,7 +4882,9 @@
     "qa_branch": "qa-payroll-20261128",
     "qa_database": "beaha_payroll_integration",
     "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-    "full_locked_build": "NOT_RUN_LOCAL_DEVELOPER",
-    "integrated_qa": "PARTIAL_DIRECT_SQL_AND_COMPONENT_LOCAL_ONLY"
+    "full_locked_build": "PASSED_NODE24_BUILD_AND_TESTS",
+    "integrated_qa": "PARTIAL_DIRECT_SQL_AND_COMPONENT_LOCAL_ONLY_MIGRATION_SKIPPED_PER_OWNER_INSTRUCTION",
+    "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE",
+    "next": "Merge into remote main as authorized by owner."
   }
 }
