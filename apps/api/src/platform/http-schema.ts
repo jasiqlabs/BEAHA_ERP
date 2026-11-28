@@ -32122,6 +32122,9 @@ export const openApi ={
               "type": "string"
             },
             "maxItems": 4
+          },
+          "committedUseSummary": {
+            "$ref": "#/components/schemas/DiscountUsageSummary"
           }
         },
         "required": [
