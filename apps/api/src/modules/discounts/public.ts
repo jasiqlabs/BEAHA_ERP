@@ -91,7 +91,6 @@ async function consumeCouponFor(actor:AuthorizedIdentity,branchValue:string,inpu
  if(!actor.actions.includes(APPLY)||!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)consumeRejected(deniedQuote());
  if(sale){
   requireActions(actor,'sales.pos.view','sales.pos.quote','sales.pos.complete','sales.pos.discount_apply');
-  if(input.selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))requireActions(actor,'sales.pos.price_override');
  }
  const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,APPLY,branchId,'ACTIVE_WRITE',tx);
  if(sale&&(await resolveScope(actor,'sales.pos.complete',branchId,'ACTIVE_WRITE',tx)).type!=='BRANCH')consumeRejected(deniedQuote());
@@ -99,6 +98,7 @@ async function consumeCouponFor(actor:AuthorizedIdentity,branchValue:string,inpu
  const saleRef=id(input.saleRef,'saleRef'),key=id(input.requestKey,'requestKey'),couponRef=id(input.couponRef,'couponRef'),revision=positive(input.ruleRevision,'ruleRevision'),amount=positive(input.discountMinor,'discountMinor');
  const selection=input.selection,fp=selection.expectedFingerprint;
  if(typeof fp!=='string'||!/^[0-9a-f]{64}$/.test(fp)||!Array.isArray(selection.lines)||selection.lines.length<1||selection.lines.length>100)throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
+ if(sale&&selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))requireActions(actor,'sales.pos.price_override');
  // The legacy consumer cannot re-evaluate a POS override; do not silently strip it.
  if(!sale&&selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
  const canonical:DiscountSelection&{couponCode:string;expectedFingerprint:string}={lines:selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,...(l.selectedItemRuleRef===undefined?{}:{selectedItemRuleRef:id(l.selectedItemRuleRef,'discountRule')}),...(sale&&l.requestedUnitPriceMinor!==undefined?{requestedUnitPriceMinor:positive(l.requestedUnitPriceMinor,'requestedUnitPriceMinor')}:{})})),...(selection.selectedBillRuleRef===undefined?{}:{selectedBillRuleRef:id(selection.selectedBillRuleRef,'billRule')}),couponCode:normalizeCoupon(selection.couponCode),expectedFingerprint:fp};
