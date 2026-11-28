@@ -1,0 +1,45 @@
+.stn-page{min-width:0;overflow-wrap:anywhere}
+.stn-page .workspace-card{min-width:0}
+.stn-filter-toggle{display:block;width:100%;text-align:left;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--action);padding:12px 16px;min-height:44px;font-weight:600;cursor:pointer;margin-bottom:16px}
+.stn-filter{max-width:none}
+.stn-filter .stn-picker{grid-column:1/-1}
+.stn-directory{display:grid;gap:12px}
+.stn-record{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px}
+.stn-record-main{min-width:0;flex:1}
+.stn-record-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stn-record-top strong{font-size:13px;color:var(--secondary)}
+.stn-record h2{font-size:16px;margin:8px 0 5px;line-height:1.45}
+.stn-record p,.stn-line p,.stn-picker p{color:var(--secondary);font-size:13px;line-height:1.5;margin:4px 0}
+.stn-status{display:inline-flex;border:1px solid var(--border);border-radius:16px;padding:4px 10px;color:var(--secondary);font-size:12px;font-weight:600;line-height:1.4}
+.stn-status[data-state=IN_TRANSIT]{color:var(--action);border-color:currentColor}
+.stn-status[data-state=RECEIVED]{color:var(--text)}
+.stn-panel{padding:20px;margin-bottom:12px;display:grid;gap:14px;max-width:1100px}
+.stn-panel h2,.stn-panel h3{font-size:16px;margin:0;line-height:1.5}
+.stn-section-heading,.stn-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stn-picker{padding:12px 0;border-bottom:1px solid var(--border);min-width:0}
+.stn-picker-heading>div{flex:1;min-width:0}
+.stn-choices{margin-top:12px;min-width:0}
+.stn-choices .admin-search{max-width:none;margin-bottom:8px}
+.stn-choice-list{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.stn-choice{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;background:var(--surface);color:var(--text);padding:12px;min-height:50px;width:100%;cursor:pointer;font:inherit}
+.stn-choice+.stn-choice{border-top:1px solid var(--border)}
+.stn-choice>span:first-child{flex:1;min-width:0}
+.stn-choice small,.stn-line small{display:block;color:var(--secondary);margin-top:4px;line-height:1.5;font-size:12px}
+.stn-link{color:var(--action);font-weight:600;font-size:13px}
+.stn-choice[aria-pressed=true]{box-shadow:inset 3px 0 var(--action)}
+.stn-choice:disabled{opacity:.6;cursor:not-allowed}
+.stn-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.stn-lines{display:grid;gap:0}
+.stn-line{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--border)}
+.stn-line:first-child{border-top:0;padding-top:0}
+.stn-line>div:first-child{min-width:0;flex:1}
+.stn-line-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stn-serial-list,.stn-selected{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.stn-serial-list li,.stn-selected li{font-size:13px;color:var(--secondary);overflow-wrap:anywhere}
+.stn-selected li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);gap:8px}
+.stn-physical{min-width:0;padding:12px 0;border-top:1px solid var(--border)}
+.stn-physical p{font-size:13px;color:var(--secondary)}
+.stn-confirmed{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:12px;font-weight:600}
+.stn-page button:focus-visible,.stn-page input:focus-visible,.stn-page select:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+@media(max-width:767px){.stn-record,.stn-line{align-items:stretch;flex-direction:column}.stn-record,.stn-panel{padding:16px}.stn-record>button,.stn-line-actions button{min-height:44px}.stn-fields{grid-template-columns:1fr}.stn-line-actions{width:100%}.stn-line-actions>*{flex:1}.stn-section-heading{align-items:flex-start}.stn-page .admin-footer button{width:100%}.stn-picker-heading>div{flex-basis:50%}}
+@media(max-width:359px){.stn-record,.stn-panel{padding:12px}.stn-choice{padding:10px}.stn-picker-heading button{width:100%}}
