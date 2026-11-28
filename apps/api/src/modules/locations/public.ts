@@ -326,8 +326,10 @@ export function saleReadBranches(tx:Tx,a:AuthorizedIdentity,action:'sales.histor
 /** BE13 current seller facts under the existing identity policy guard.
  * Read the branch and registration in canonical order before customer/product
  * locks. No cashier billing-configuration permission is inferred. */
-export async function saleCompletionLocation(tx:Tx,a:AuthorizedIdentity,branchId:string,historical=false){
- requireActions(a,'sales.pos.complete');
+export function saleCompletionLocation(tx:Tx,a:AuthorizedIdentity,branchId:string,historical=false){return saleLocationFacts(tx,a,branchId,'sales.pos.complete',historical);}
+export function saleQuoteLocation(tx:Tx,a:AuthorizedIdentity,branchId:string){return saleLocationFacts(tx,a,branchId,'sales.pos.quote',false);}
+async function saleLocationFacts(tx:Tx,a:AuthorizedIdentity,branchId:string,action:'sales.pos.complete'|'sales.pos.quote',historical:boolean){
+ requireActions(a,action);
  const q=limitLocations(tx('locations_location as l').where({'l.id':branchId,'l.type':'BRANCH'}).select('l.id','l.name','l.registration_id','l.active'),tx,a);
  if(!historical)q.where('l.active',true);
  const branch=await q.forShare().first() as {id:string;name:string;registration_id:string|null;active:boolean}|undefined;
