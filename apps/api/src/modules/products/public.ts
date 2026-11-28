@@ -38,11 +38,17 @@ export async function getPricingSnapshot(actor:AuthorizedIdentity,purpose:'SELL'
  const common={state:'CONFIGURED' as const,rateVersion:String(row.version),taxClassId:v.taxClassId,costVisible:actor.actions.includes(RATE_ACTION.costView)};
  return purpose==='SELL'?{...common,purpose,saleMinor:v.saleMinor!,minimumMinor:v.minimumMinor!,discountApplicable:v.discountApplicable}:{...common,purpose,purchaseMinor:v.purchaseMinor!};
 }
-/** No verified calculation strategy has been delivered. Persisted drafts cannot activate.
- * Returning CONFIG_REQUIRED here is intentional, not a zero-tax calculation. */
+import {verifiedTaxSnapshot} from './product-verified-tax.ts';
+/** Product-owner current effective policy. Drafts and incomplete evidence
+ * remain CONFIG_REQUIRED; no missing tax is ever interpreted as exempt. */
 export async function getTaxPolicy(classId:string|null,businessDate:string,tx:Tx){
- if(classId){await tx('products_tax_class').where({id:id(classId)}).forShare().first('id','classification','active','current_policy_id');}
- return {state:'CONFIG_REQUIRED' as const,message:'Applicable tax policy is not verified.',businessDate};
+ const missing={state:'CONFIG_REQUIRED' as const,message:'Applicable tax policy is not verified.',businessDate};
+ if(!classId)return missing;
+ const c=await tx('products_tax_class').where({id:id(classId)}).forShare().first('id','classification','active','current_policy_id','version');
+ if(!c?.active||!c.current_policy_id)return missing;
+ const p=await tx('products_tax_policy').where({id:c.current_policy_id,class_id:c.id}).select('id','class_id','revision','classification','active','rate_bps','cgst_bps','sgst_bps','igst_bps','basis','rounding_strategy_key','legal_basis_ref','verification_ref',tx.raw("to_char(effective_from,'YYYY-MM-DD') AS effective_from"),tx.raw("to_char(effective_to,'YYYY-MM-DD') AS effective_to")).first();
+ const snapshot=verifiedTaxSnapshot(c,p,businessDate);
+ return snapshot?{state:'CONFIGURED' as const,...snapshot}:missing;
 }
 
 /** BE07: lock all product families, then all SKUs, in deterministic order before stock locks.
