@@ -49,8 +49,8 @@ export async function getTaxPolicy(classId:string|null,businessDate:string,tx:Tx
  * A caller holds the actual identity policy guard and authorized location scope.
  * No private product row or cost is returned to the inventory owner.
  */
-export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx){
- requireActions(actor,'inventory.inward');
+export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'inventory.inward'|'inventory.outward'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
  if(!lines.length||lines.length>100)throw invalid('lines','Add between 1 and 100 stock lines.');
  const ids=[...new Set(lines.map(l=>id(l.skuId,'skuId')))].sort();
  const hints=await tx('products_sku').whereIn('id',ids).select('id','family_id') as {id:string;family_id:string}[];
@@ -95,14 +95,14 @@ export function inventoryStockProducts(actor:AuthorizedIdentity,tx:Tx){
 
 /** Inward selection is distinct from catalog/stock/cost access. Return product-owned
  * identities and exact conversion options only, after inventory authorized location. */
-export function inventoryInwardProducts(actor:AuthorizedIdentity,tx:Tx){
- requireActions(actor,'inventory.inward');
+export function inventoryInwardProducts(actor:AuthorizedIdentity,tx:Tx,action:'inventory.inward'|'inventory.outward'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
  return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
   .where({'s.active':true,'f.active':true,'f.kind':'GOODS'})
   .select('s.id as sku_id','s.family_id','s.item_code','s.item_code_key','f.name as product_name','f.serialized');
 }
-export async function inventoryInwardUnits(actor:AuthorizedIdentity,tx:Tx,familyIds:readonly string[]){
- requireActions(actor,'inventory.inward');
+export async function inventoryInwardUnits(actor:AuthorizedIdentity,tx:Tx,familyIds:readonly string[],action:'inventory.inward'|'inventory.outward'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
  if(familyIds.length>50)throw invalid('product','Choose fewer products.');
  if(!familyIds.length)return [];
  const rows=await tx('products_family_unit as m').join('products_unit as u','u.id','m.unit_id')
