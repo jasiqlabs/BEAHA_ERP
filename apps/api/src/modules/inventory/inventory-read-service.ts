@@ -1,0 +1,93 @@
+import {absent,denied,id,invalid,pageInput,searchText,prefixPattern,cursorBinding,decodeCursor,encodeCursor,requireAdminKeys,actorLabels} from '../identity/public.ts';
+import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
+import {inventoryReadLocations} from '../locations/public.ts';
+import {inventoryStockProducts} from '../products/public.ts';
+import {quantityText,quantityScaled} from './inventory-input.ts';
+const STOCK='inventory.stock.view',MOVEMENT='inventory.movement.view',INWARD='inventory.inward';
+type Req={token:unknown};
+type Env=Readonly<Record<string,string|undefined>>;
+type Action=typeof STOCK|typeof MOVEMENT;
+type StockRow={sku_id:string;location_id:string;location_name:string;product_name:string;item_code:string;unit_label:string;available_qty:string;version:string|null;family_active:boolean;sku_active:boolean;serialized:boolean;anchor_key:string};
+type MovementRow={id:string;sku_name:string;location_name:string;entry_number:string;actor_id:string;base_qty:string;available_delta:string;reason:string;to_state:string|null;occurred_at:Date;anchor_time:string};
+function locations(value:unknown):string[]|undefined{
+ if(value===undefined)return;
+ if(typeof value!=='string'||value.length>3700)throw invalid('locationIds','Choose up to 100 assigned locations.');
+ const refs=value.split(',').map(v=>id(v,'locationIds'));
+ if(!refs.length||refs.length>100||new Set(refs).size!==refs.length)throw invalid('locationIds','Choose up to 100 distinct assigned locations.');
+ return refs.sort();
+}
+async function permitted(tx:Tx,a:AuthorizedIdentity,action:Action,refs:string[]|undefined){
+ const q=inventoryReadLocations(tx,a,action);
+ if(refs){q.whereIn('l.id',refs);const rows=await q.clone();if(rows.length!==refs.length)throw denied();}
+ return q;
+}
+function qty(v:string):string{return /^0(?:\.0{1,6})?$/.test(v)?'0':quantityText(quantityScaled(v));}
+function signed(v:string):string{return v.startsWith('-')?'-'+qty(v.slice(1)):qty(v);}
+function stockView(row:StockRow,a:AuthorizedIdentity){
+ return {skuId:row.sku_id,locationId:row.location_id,locationName:row.location_name,productName:row.product_name+' · '+row.item_code,availableQty:qty(String(row.available_qty)),unitLabel:row.unit_label,version:row.version===null?'0':String(row.version),serialized:row.serialized,allowedActions:[STOCK,...(row.family_active&&row.sku_active&&a.actions.includes(INWARD)?[INWARD]:[]),...(a.actions.includes(MOVEMENT)?[MOVEMENT]:[])]};
+}
+function dateOnly(value:unknown,field:string):string|undefined{
+ if(value===undefined)return;
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01'||value>'9999-12-31')throw invalid(field,'Choose a valid date.');
+ const d=new Date(value+'T00:00:00Z');
+ if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==value)throw invalid(field,'Choose a valid date.');
+ return value;
+}
+/** US001 real stock and inward history. Later-owner state projections are not invented. */
+export class InventoryReadService{
+ private readonly auth:IdentityAuthService;private readonly env:Env;
+ constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.env=env;}
+ async stock(req:Req,input:unknown){
+  const {q,limit,cursor}=pageInput(input,['locationIds','skuId','search']),refs=locations(q.locationIds),skuId=q.skuId===undefined?undefined:id(q.skuId,'skuId'),search=searchText(q.search);
+  const keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{actions:[STOCK],interactive:true},async(tx,a)=>{
+   const scope=await permitted(tx,a,STOCK,refs);
+   const binding=cursorBinding(keys.cursor,a,'inventory-stock',{refs:refs??null,skuId:skuId??null,search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   const products=inventoryStockProducts(a,tx);
+   if(skuId)products.where('s.id',skuId);
+   if(search){const pattern=prefixPattern(search);products.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhere('s.barcode_key',search);});}
+   // Query existing balances only; zero for a known selected SKU is supported by detail.
+   const query=tx('inventory_balance as b').join(scope.as('l'),'l.id','b.location_id').join(products.as('p'),'p.sku_id','b.sku_id')
+    .select('b.sku_id','b.location_id','l.name as location_name','p.product_name','p.item_code','p.unit_label','p.serialized','p.family_active','p.sku_active','b.available_qty','b.version')
+    .select(tx.raw('b.location_id::text AS anchor_key'));
+   if(anchor)query.whereRaw('(b.location_id,b.sku_id) > (?::uuid,?::uuid)',[id(anchor[0],'cursor'),anchor[1]]);
+   const rows=await query.orderBy('b.location_id').orderBy('b.sku_id').limit(limit+1) as StockRow[],last=rows[limit-1];
+   return {items:rows.slice(0,limit).map(row=>stockView(row,a)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.anchor_key,last.sku_id]):null};
+  });
+ }
+ async detail(req:Req,skuValue:unknown,input:unknown){
+  const skuId=id(skuValue,'skuId'),{q}=pageInput(input,['locationId']);
+  if(q.cursor!==undefined||q.limit!==undefined)throw invalid('request','Review the stock selection.');
+  const locationId=id(q.locationId,'locationId');
+  return this.auth.authorize(req.token,{actions:[STOCK],interactive:true},async(tx,a)=>{
+   const scope=await permitted(tx,a,STOCK,[locationId]),loc=await scope.first() as {id:string;name:string}|undefined;
+   if(!loc)throw denied();
+   const product=await inventoryStockProducts(a,tx).where('s.id',skuId).first();
+   if(!product)throw absent();
+   const balance=await tx('inventory_balance').where({sku_id:skuId,location_id:locationId}).first('available_qty','version');
+   return stockView({...product,sku_id:skuId,location_id:locationId,location_name:loc.name,available_qty:balance?.available_qty??'0',version:balance?.version??null,anchor_key:locationId},a);
+  });
+ }
+ async movements(req:Req,input:unknown){
+  const {q,limit,cursor}=pageInput(input,['locationIds','skuId','from','to']),refs=locations(q.locationIds),skuId=q.skuId===undefined?undefined:id(q.skuId,'skuId');
+  const from=dateOnly(q.from,'from'),to=dateOnly(q.to,'to');
+  if(from&&to&&from>to)throw invalid('to','Choose an end date on or after the start date.');
+  const keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{actions:[MOVEMENT],interactive:true},async(tx,a)=>{
+   const scope=await permitted(tx,a,MOVEMENT,refs);
+   const binding=cursorBinding(keys.cursor,a,'inventory-movements',{refs:refs??null,skuId:skuId??null,from:from??null,to:to??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   const query=tx('inventory_movement as m').join(scope.as('l'),'l.id','m.location_id')
+    .join('inventory_entry as e','e.id','m.source_ref').join('inventory_entry_line as n',function(){this.on('n.id','=','m.line_ref').andOn('n.entry_id','=','e.id');})
+    .where('m.source_kind','MANUAL_INWARD').where('e.kind','INWARD')
+    .select('m.id','n.sku_name','l.name as location_name','e.number as entry_number','m.actor_id','m.base_qty','m.available_delta','m.reason','m.to_state','m.occurred_at')
+    .select(tx.raw(`to_char(m.occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS anchor_time`));
+   if(skuId)query.where('m.sku_id',skuId);
+   if(from)query.whereRaw("m.occurred_at >= (?::date::timestamp AT TIME ZONE 'Asia/Kolkata')",[from]);
+   if(to)query.whereRaw("m.occurred_at < ((?::date+1)::timestamp AT TIME ZONE 'Asia/Kolkata')",[to]);
+   if(anchor)query.whereRaw('(m.occurred_at < ?::timestamptz OR (m.occurred_at = ?::timestamptz AND m.id > ?::uuid))',[anchor[0],anchor[0],anchor[1]]);
+   const rows=await query.orderBy('m.occurred_at','desc').orderBy('m.id').limit(limit+1) as MovementRow[],page=rows.slice(0,limit),last=page.at(-1);
+   const names=await actorLabels(tx,page.map(r=>r.actor_id));
+   return {items:page.map(r=>({businessRef:'SI-'+String(r.entry_number),skuLabel:r.sku_name,qty:qty(String(r.base_qty)),availableDelta:signed(String(r.available_delta)),reason:r.reason,stateLabel:r.to_state==='AVAILABLE'?'Available':null,locationName:r.location_name,at:new Date(r.occurred_at).toISOString(),actorDisplay:names.get(r.actor_id)??'Unavailable'})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.anchor_time,last.id]):null};
+  });
+ }
+}
