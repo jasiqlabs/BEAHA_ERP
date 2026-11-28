@@ -1104,7 +1104,7 @@
         "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
         "reason": "Existing finance evidence and approval gates remain; missing HDBFS sample and verified mapping/activation facts."
       },
-      "predecessor_status": "MAIN_TREE_MATCHES_FROZEN_BATCH1_BASE; FULL_DEVELOPER_EVIDENCE_NOT_VERIFIED; ANCESTRY_ALIGNMENT_PENDING",
+      "predecessor_status": "MAIN_TREE_MATCHES_FROZEN_BATCH1_BASE; PR3_CLOSED_UNMERGED; FULL_DEVELOPER_EVIDENCE_AND_ANCESTRY_PENDING",
       "alignment": "After actual Batch 1 merge, compare frozen base to new main, safely incorporate developer changes into successor, preserve both sets of changes, re-review/retest affected owner contracts before dependent integration and handoff.",
       "entry_gate": {
         "approval": "2c1a86ed363a56b542a48d6a4ceb66b94186432d",
@@ -1133,7 +1133,7 @@
         "test_blob": "79bbd41e7d5f34fb4d9e19dd0316e1047fab0d91",
         "next": "US002 delivery state candidate, re-review US001 findings; full actual acceptance pending",
         "trace": "13/13 individual source traces; integrated tests NOT_RUN",
-        "runtime": "LOCKED_BUILD,PG,HTTP,WEB_VISUAL,D07,INDEPENDENT_REVIEW_NOT_RUN"
+        "runtime": "COMPONENT_LOCAL_PARTIAL_PASS; LOCKED_BUILD,PG,HTTP,D07,INDEPENDENT_REVIEW_NOT_RUN"
       },
       "runtime_deferral": "OWNER_EXPLICIT_SCOPED_BE12_BE13_BE15; actual source gaps and failed feasible checks remain blocking; no false PASS",
       "be12_us002": {
@@ -1143,7 +1143,7 @@
         "story_qa": 9,
         "targeted_cumulative_pass": 18,
         "targeted_fail": 0,
-        "trace": "9 original source traces; actual integrated/visual NOT_RUN"
+        "trace": "9 source traces; COMPONENT_LOCAL_PARTIAL_PASS; integrated and independent NOT_RUN"
       },
       "be12_us003": {
         "status": "IN_PROGRESS_IMPLEMENTED_SOURCE_CANDIDATE",
@@ -1193,15 +1193,25 @@
         "remaining": "Review actual predecessor owner boundaries, fill missing sales-specific contracts in their owners, reopen exact protected D04 samples before affected price/document logic; independent and live gates unchanged"
       },
       "be13_us001": {
-        "status": "IN_PROGRESS_PURE_QUOTE_INPUT",
-        "source": "1e2b6669e7be1ce7fcf99d6a087012d01c0df902",
-        "tracker": "a1b6fe834f36b289ccde7e61be69a23d7d278fe1",
-        "targeted_pass": 6,
+        "status": "IN_PROGRESS_QUOTE_INPUT_REVIEW_HELPERS",
+        "source": "4a5f828acad57ba21d9941b58f415bac24953d52",
+        "tracker": "a5c505c1f0189a25b126ff0130d6d62f37cfccbc",
+        "targeted_pass": 9,
         "targeted_fail": 0,
-        "typecheck": "STRICT_TARGETED_NOEMIT_PASS",
-        "input_blob": "b1ce5203dc241bb1c4ec0248461e6959f78b9333",
+        "typecheck": "STRICT_NOEMIT_NO_UNCHECKED_INDEXED_ACCESS_PASS",
+        "input_blob": "df95e635b50cb7f70715f4be84d936141c16d1a2",
         "test_blob": "bdf14acd013d638039578bd1435ac58c54070247",
-        "remaining": "Series/setup, owner price and stock interfaces, quote/authorization, UI/runtime/original QA; protected sample bytes before affected D04 logic; no source acceptance."
+        "remaining": "Actual series/binding and product/stock/discount owner facts; guarded API quote and recalculation, full Web and component-local inspection, original QA and integrated runtime; D04 verified policy required for legal activation.",
+        "review_blob": "ce4acd42c5b291e04bb263c66154f1d6c523498f",
+        "review_test_blob": "a7aa79deface253aa7e9abad417ff7c9775f872a"
+      },
+      "be12_web_adapter": {
+        "pass": 4,
+        "fail": 0,
+        "source_blob": "c116af34f56b8a54d3a2b938d7db2b2b73a41b03",
+        "test_blob": "aa15698007f9548a9d1b9a65c60368ae51fa48bb",
+        "tracker": "85d5f88699d4f7f876db44f0b0aaacb8cb2f8067",
+        "scope": "ISOLATED_ACTUAL_ADAPTER_FETCH_FIXTURES"
       }
     }
   },
@@ -1700,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "1e2b6669e7be1ce7fcf99d6a087012d01c0df902",
-    "tracker_checkpoint": "a1b6fe834f36b289ccde7e61be69a23d7d278fe1",
+    "source_checkpoint": "4a5f828acad57ba21d9941b58f415bac24953d52",
+    "tracker_checkpoint": "a5c505c1f0189a25b126ff0130d6d62f37cfccbc",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "Continue BE13 US001 series/binding and owner contracts, scoped POS quote and actual responsive UI; D04 lawful activation fail-closed, BE14 excluded, all unavailable verification explicitly pending."
+    "next": "Continue BE13 US001 actual predecessor owner contracts and series/binding, authorized quote service and approved POS UI; no statutory strategy until verified D04 facts, no BE14 or release."
   },
   "be01_planning": {
     "module": "BE-01",
