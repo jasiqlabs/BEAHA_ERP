@@ -195,3 +195,42 @@ export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,
  return {...scope,registration:registration?{id:String(registration.id),version:String(registration.version),gstin:registration.gstin as string|null,legalName:String(registration.legal_name),registeredAddress:String(registration.registered_address),stateCode:String(registration.state_code)}:null};
 }
 import {resolveScope as resolveScopeForPurchaseOwner} from './location-policy.ts';
+
+/** Payroll policy branch scope: sensitive configuration, no warehouse or role-name bypass. */
+type PayrollPolicyAction='attendance.payroll_policy.view'|'attendance.payroll_policy.manage';
+export function payrollPolicyBranches(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction){
+ if(action!=='attendance.payroll_policy.view'&&action!=='attendance.payroll_policy.manage')throw denied();
+ requireActions(a,'attendance.payroll_policy.view',action);
+ return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name','l.active'),tx,a);
+}
+export async function payrollPolicyBranch(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction,branchId:string,lock=false){
+ const q=payrollPolicyBranches(tx,a,action).where('l.id',branchId);
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
+
+/** Payroll review reads historical recorded branch scope, no warehouse or ungranted location. */
+type PayrollReviewAction='attendance.payroll.view'|'attendance.payroll.review';
+export function payrollReviewBranches(tx:Tx,a:AuthorizedIdentity,action:PayrollReviewAction){
+ if(action!=='attendance.payroll.view'&&action!=='attendance.payroll.review')throw denied();
+ requireActions(a,'attendance.payroll.view',action);
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+}
+export async function payrollReviewBranch(tx:Tx,a:AuthorizedIdentity,action:PayrollReviewAction,branchId:string,lock=false){
+ const q=payrollReviewBranches(tx,a,action).where('l.id',branchId);
+ const row=await (lock?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
+export async function payrollCompanyLabel(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ await payrollReviewBranch(tx,a,'attendance.payroll.review',branchId);
+ const row=await tx('locations_location as l').join('locations_registration as r','r.id','l.registration_id').where({'l.id':branchId,'l.type':'BRANCH','r.active':true}).select('r.id','r.legal_name','r.version').forShare().first() as {id:string;legal_name:string;version:string}|undefined;
+ return row&&row.legal_name.trim()?{name:row.legal_name,registrationId:row.id,version:String(row.version)}:null;
+}
+
+/** Issue retains historical branch scope and serializes with attendance/policy changes. */
+export async function payrollIssueBranch(tx:Tx,a:AuthorizedIdentity,branchId:string,lock=false){
+ requireActions(a,'attendance.payroll.issue');
+ const q=payrollReviewBranches(tx,a,'attendance.payroll.review').where('l.id',branchId);
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}

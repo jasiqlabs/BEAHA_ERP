@@ -77,3 +77,9 @@ export function attendanceReportAccounts(tx:Tx,actor:AuthorizedIdentity,allowedU
  if(activeOnly)q.where({'u.active':true,'r.active':true,'r.protected':false});
  return q;
 }
+
+/** Payroll names only, for employee-owner candidate subquery already scoped to recorded branch. */
+export function payrollEmployeeAccounts(tx:Tx,a:AuthorizedIdentity,allowedUsers:Knex.QueryBuilder){
+ requireActions(a,'attendance.payroll.view');
+ return tx('identity_users as u').whereIn('u.id',allowedUsers).select('u.id as user_id','u.display_name as name',tx.raw('lower(u.display_name) AS name_key'));
+}

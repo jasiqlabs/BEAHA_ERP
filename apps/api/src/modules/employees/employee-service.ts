@@ -1,15 +1,16 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {IdentityAuthService,absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,bumpPolicy,cursorBinding,decodeCursor,encodeCursor,pageInput,searchText,queryActive,prefixPattern,actorLabels,employeeIdentityProjection,lockEmployeeBindingAccount} from '../identity/public.ts';
+import {IdentityAuthService,absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,bumpPolicy,cursorBinding,decodeCursor,encodeCursor,pageInput,searchText,queryActive,prefixPattern,actorLabels,employeeIdentityProjection,lockEmployeeBindingAccount,requireActions} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {employeeBranches,employeeBranch,employeeBranchUsers,employeeBindingBranch,employeeCurrentGrants,lockEmployeeBranches} from '../locations/public.ts';
 import {employeePortalSelf} from './employee-portal.ts';
 import {EmployeeInputError,parseEmployeeCreate,parseEmployeePatch,parseEmployeeStatus} from './employee-input.ts';
-export const E=Object.freeze({view:'employees.view',create:'employees.create',edit:'employees.edit',status:'employees.change_status',history:'employees.history',lookup:'employees.lookup'});
+import type {SalarySettings} from './employee-input.ts';
+export const E=Object.freeze({salaryView:'employees.payroll_settings.view',salaryManage:'employees.payroll_settings.manage',view:'employees.view',create:'employees.create',edit:'employees.edit',status:'employees.change_status',history:'employees.history',lookup:'employees.lookup'});
 type Request={token:unknown;csrf?:unknown};
 type Profile={id:string;user_id:string;branch_id:string;active:boolean;version:string};
 type Projection=Profile & {name:string;name_key:string;mobile_display:string;role_name:string;account_active:boolean;role_active:boolean;portal_granted:boolean;branch_name:string;branch_active:boolean;grant_current:boolean};
-type Receipt={actor_id:string;action_key:string;request_key:string;branch_id:string;original_branch_id:string|null;result_ref:string;result_version:string;digest:Buffer};
+type Receipt={actor_id:string;action_key:string;request_key:string;branch_id:string;original_branch_id:string|null;result_ref:string;result_version:string;digest:Buffer;salary_permission_required:boolean};
 function parsed<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof EmployeeInputError)throw invalid(e.field,e.message);throw e;}}
 const unavailableAccount=()=>invalid('userId','Select an eligible existing user account or contact your administrator.');
 const duplicate=()=>new ApiFault(409,{code:'EMPLOYEE_EXISTS',field:'userId',message:'Employee profile already exists. Open the existing profile or select another account.'});
@@ -40,6 +41,7 @@ async function writeBranch(tx:Tx,a:AuthorizedIdentity,action:string,branchId:str
  try{return await employeeBranch(tx,a,action,branchId,true);}catch(e){if(e instanceof ApiFault&&e.status===404)throw new ApiFault(403,{code:'ACCESS_DENIED',field:'branchId',message:'You cannot assign this branch. Select an authorized branch.'});throw e;}
 }
 async function receiptAccess(tx:Tx,a:AuthorizedIdentity,action:string,op:Receipt){
+ if(op.salary_permission_required)requireActions(a,E.salaryView,E.salaryManage);
  try{
   await employeeBranch(tx,a,action,op.branch_id);
   if(op.original_branch_id)await employeeBranch(tx,a,action,op.original_branch_id);
@@ -51,11 +53,19 @@ async function previous(tx:Tx,a:AuthorizedIdentity,action:string,key:string,dige
  const op=await tx<Receipt>('employees_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();
  if(!op)return;const result=await receiptAccess(tx,a,action,op);assertSamePayload(op.digest,digest);return result;
 }
-async function finish(tx:Tx,a:AuthorizedIdentity,action:string,key:string,digest:Buffer,r:Profile,oldBranch:string|null,changes:Record<string,unknown>){
+async function finish(tx:Tx,a:AuthorizedIdentity,action:string,key:string,digest:Buffer,r:Profile,oldBranch:string|null,changes:Record<string,unknown>,salaryRequired=false){
  await bumpPolicy(tx);
  await tx('employees_audit').insert({id:randomUUID(),actor_id:a.user.id,employee_id:r.id,branch_id:r.branch_id,event_key:action,request_key:key,redacted_changes:JSON.stringify(changes)});
- await tx('employees_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,branch_id:r.branch_id,original_branch_id:oldBranch,result_ref:r.id,result_version:r.version,digest});
+ await tx('employees_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,branch_id:r.branch_id,original_branch_id:oldBranch,result_ref:r.id,result_version:r.version,digest,salary_permission_required:salaryRequired});
  return {state:'CONFIRMED' as const,resultRef:r.id,resultVersion:String(r.version)};
+}
+async function currentSalary(tx:Tx,target:string):Promise<SalarySettings|null>{
+ const row=await tx('employees_salary_revision').where({employee_id:target}).orderBy('profile_version','desc').select('base_monthly_minor','deduction_basis_points','allowed_absence_days',tx.raw("to_char(working_start,'HH24:MI') AS working_start")).first();
+ return row?{baseMonthlyMinor:String(row.base_monthly_minor),deductionBasisPoints:Number(row.deduction_basis_points),workingStart:String(row.working_start),allowedAbsenceDays:Number(row.allowed_absence_days)}:null;
+}
+async function saveSalary(tx:Tx,a:AuthorizedIdentity,r:Profile,settings:SalarySettings){
+ requireActions(a,E.salaryView,E.salaryManage);
+ await tx('employees_salary_revision').insert({employee_id:r.id,profile_version:r.version,branch_id:r.branch_id,base_monthly_minor:settings.baseMonthlyMinor,deduction_basis_points:settings.deductionBasisPoints,working_start:settings.workingStart,allowed_absence_days:settings.allowedAbsenceDays,recorded_by:a.user.id});
 }
 export class EmployeeService{
  private readonly auth:IdentityAuthService;
@@ -77,7 +87,7 @@ export class EmployeeService{
  async detail(req:Request,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{actions:[E.view],interactive:true},async(tx,a)=>{
    const row=await base(tx,a).where('p.id',target).first() as Projection|undefined;
-   if(!row)throw absent();return view(row,a,true);
+   if(!row)throw absent();return {...view(row,a,true),...(a.actions.includes(E.salaryView)?{salarySettings:await currentSalary(tx,target)}:{})};
   });
  }
  async branches(req:Request,input:unknown){
@@ -110,7 +120,7 @@ export class EmployeeService{
  }
  async create(req:Request,body:unknown){
   const x=parsed(()=>parseEmployeeCreate(body)),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,E.create,null,x);
-  return this.auth.authorize(req.token,{actions:[E.create],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
+  return this.auth.authorize(req.token,{actions:[E.create,...(x.salarySettings?[E.salaryView,E.salaryManage]:[])],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
    const op=await previous(tx,a,E.create,x.requestKey,hash);if(op)return op;
    await writeBranch(tx,a,E.create,x.branchId);
    if(!await employeeBranchUsers(tx,a,E.create,x.branchId).where('user_id',x.userId).first())throw unavailableAccount();
@@ -121,12 +131,13 @@ export class EmployeeService{
    const r={id:randomUUID(),user_id:x.userId,branch_id:x.branchId,active:true,version:'1'};
    // Unique user constraint is the final guard; exclusive shared policy lock serializes owner writes.
    await tx('employees_profile').insert({id:r.id,user_id:r.user_id,branch_id:r.branch_id,created_by:a.user.id});
-   return finish(tx,a,E.create,x.requestKey,hash,r,null,{event:'created',branch:branch.name});
+   if(x.salarySettings)await saveSalary(tx,a,r,x.salarySettings);
+   return finish(tx,a,E.create,x.requestKey,hash,r,null,{event:'created',branch:branch.name},!!x.salarySettings);
   });
  }
  async edit(req:Request,value:unknown,body:unknown){
   const target=id(value),x=parsed(()=>parseEmployeePatch(body)),keys=requireAdminKeys(this.env),hash=changeDigest(keys.operation,E.edit,target,x);
-  return this.auth.authorize(req.token,{actions:[E.view,E.edit],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
+  return this.auth.authorize(req.token,{actions:[E.view,E.edit,...(x.salarySettings?[E.salaryView,E.salaryManage]:[])],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
    const op=await previous(tx,a,E.edit,x.requestKey,hash);if(op)return op;
    const current=await profile(tx,a,target,E.view);await writeBranch(tx,a,E.edit,x.branchId);
    await lockEmployeeBindingAccount(tx,a,E.edit,current.user_id);
@@ -134,10 +145,11 @@ export class EmployeeService{
    const old=await employeeBranch(tx,a,E.edit,current.branch_id),branch=await employeeBindingBranch(tx,a,E.edit,x.branchId,current.user_id);
    const r=await tx<Profile>('employees_profile').where({id:target}).forUpdate().first();
    if(!r||r.branch_id!==current.branch_id||String(r.version)!==x.expectedVersion)throw stale();
-   if(r.branch_id===x.branchId)throw invalid('branchId','Select a different assigned branch.');
+   if(r.branch_id===x.branchId&&!x.salarySettings)throw invalid('branchId','Select a different assigned branch.');
    const version=nextVersion(String(r.version));
    if(!await tx('employees_profile').where({id:target,version:r.version}).update({branch_id:x.branchId,version,updated_at:tx.fn.now()}))throw stale();
-   return finish(tx,a,E.edit,x.requestKey,hash,{...r,branch_id:x.branchId,version},r.branch_id,{event:'reassigned',branch:{before:old.name,after:branch.name}});
+   const updated={...r,branch_id:x.branchId,version};if(x.salarySettings)await saveSalary(tx,a,updated,x.salarySettings);
+   return finish(tx,a,E.edit,x.requestKey,hash,updated,r.branch_id,{event:r.branch_id===x.branchId?'profile_updated':'reassigned',branch:{before:old.name,after:branch.name}},!!x.salarySettings);
   });
  }
  async status(req:Request,value:unknown,body:unknown){
@@ -164,11 +176,11 @@ export class EmployeeService{
    const q=tx('employees_audit as e').join(employeeBranches(tx,a,E.history).as('b'),'b.id','e.branch_id')
     .where('e.employee_id',target).select('e.id','e.actor_id','e.event_key','e.occurred_at','e.redacted_changes','b.name as current_branch_name',tx.raw('e.occurred_at::text AS sort_at'));
    if(anchor)q.whereRaw('(e.occurred_at,e.id) < (?::timestamptz,?::uuid)',anchor);
-   const rows=await q.orderBy('e.occurred_at','desc').orderBy('e.id','desc').limit(limit+1) as {id:string;actor_id:string;event_key:string;occurred_at:Date;sort_at:string;current_branch_name:string;redacted_changes:{branch?:string|{after?:string};active?:{after?:boolean}}}[];
+   const rows=await q.orderBy('e.occurred_at','desc').orderBy('e.id','desc').limit(limit+1) as {id:string;actor_id:string;event_key:string;occurred_at:Date;sort_at:string;current_branch_name:string;redacted_changes:{event?:string;branch?:string|{after?:string};active?:{after?:boolean}}}[];
    const labels=await actorLabels(tx,rows.slice(0,limit).map(r=>r.actor_id));
    const items=rows.slice(0,limit).map(r=>{
     const x=r.redacted_changes,branch=typeof x.branch==='string'?x.branch:typeof x.branch?.after==='string'?x.branch.after:r.current_branch_name;
-    const actionLabel=r.event_key===E.create?'Employee profile created':r.event_key===E.edit?'Employee branch reassigned':r.event_key===E.status?(x.active?.after?'Employee profile activated':'Employee profile deactivated'):r.event_key==='employees.portal.access'?'Employee portal access granted':r.event_key==='employees.portal.revoked'?'Employee portal access revoked':'Employee profile changed';
+    const actionLabel=r.event_key===E.create?'Employee profile created':r.event_key===E.edit?(x.event==='profile_updated'?'Employee profile updated':'Employee branch reassigned'):r.event_key===E.status?(x.active?.after?'Employee profile activated':'Employee profile deactivated'):r.event_key==='employees.portal.access'?'Employee portal access granted':r.event_key==='employees.portal.revoked'?'Employee portal access revoked':'Employee profile changed';
     // Do not expose old branch names from a reassignment outside current actor scope, raw audit JSON or IDs.
     return {at:new Date(r.occurred_at).toISOString(),actorDisplay:labels.get(r.actor_id)??'Authorized operator',actionLabel,summary:branch};
    });

@@ -181,3 +181,16 @@ qa-reference: US-003-QA07 | Tablet Web | A14 A24 (Light/Dark) | 768x1024 | PATTE
 qa-reference: US-003-QA07 | Tablet Web | S1–S12 L9 (applicable contextual common states) | 768x1024 | PATTERN | specs/initiatives/beaha-erp/modules/identity/uiux-assets/tablet-v1.svg | 6603f55935dfb33e05f241796e4644ab9bb5a28cfbaf84431d2d429077dedff2
 qa-reference: US-003-QA07 | Mobile Web | A14 A24 (Light/Dark) | 390x844 | PATTERN | specs/initiatives/beaha-erp/modules/attendance/uiux-assets/attendance-v1.svg | e0400397ed6b6750e6b2a379dd8b2b7d0a7b5f28f072f5550ceecc99de02d626
 qa-reference: US-003-QA07 | Mobile Web | S1–S12 L9 (applicable contextual common states) | 390x844 | PATTERN | specs/initiatives/beaha-erp/modules/identity/uiux-assets/mobile-v1.svg | 175bc8254bd62f5bb3a9eabdc5621c367c3e90efa17b79f426fdee315f086a8b
+
+## Recovered original Module 7 scope — clock-in/out and payroll (BE04; design review pending)
+FR-PAY-002–005 within existing Attendance & Roster owner. New US-004 clock-in/out and history, US-005 monthly payroll review, US-006 admin issue and own payslip history. BE03 US004 actual settings contract required for payroll, clock-out depends on actual existing marks/staging/geofence and can be separately prepared. No reverse owner dependency, no new module number, no finance/bank integration. Reuse employee portal, attendance report and role-filtered admin nav. Actual code has single mark captured_at and no clock-out, roster explicit, salary absent; old attendance and roster/history behavior retained. PAY-D01 required before positive payroll calculation; privacy/retention gates unchanged; owner confirms original scope.
+
+
+US004 scoped design acceptance: same-day/same-branch own clock-in/out reuse current attendance authorization and private stage; exact BE03 work-start projection only. No new permission grants or unapproved payroll policy. US005/006 remain gated by PAY-D01 and applicable exact designs; no formal source acceptance.
+
+### PAY-D01 owner-approved configurable policy clarification
+US005 owns branch/month policy configuration plus server-only review calculation. No fixed client values needed before implementation, but actual explicit policy and verified source facts are mandatory before positive review; US006 remains dependent on US005 and separately approved issue design. First backend checkpoint is dependency-independent exact pure calculator per DLD. Original seven QA IDs preserved, QA01 synthetic strategy vectors rather than actual client figures, QA03 calendar and missing/late behavior, QA04 proven interval and transfer blocker. Database impact CRITICAL remains. Full DLD storage/API/permissions/receipt design and P06–P12 references must still be approved; no fabricated full design approval.
+
+US005 Web scoped reference adaptation: existing attendance A1/A14/A15/A16/A18/A20 exact atlas, P05 settings and P06–P08 review states, mapped all original QA as in uiux.md. No issue action or own payslip navigation in US005. Actual responsive source checks remain mandatory.
+
+US006 scoped design: exact immutable payslip issuance/read contract and P09–P12 adaptation above; actual US005 source/QA checkpoint recorded, no future module or statutory workflow. Original seven cases preserved. No release acceptance.

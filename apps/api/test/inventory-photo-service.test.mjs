@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,chmod,rm,readdir,writeFile} from 'node:fs/promises';
+import {mkdtemp,chmod,rm,readdir,writeFile,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -17,7 +17,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4n
 const actions=['inventory.inward','inventory.serial.photo_upload'];
 const actor={user:{id:actorId},role:{protected:true},actions,policyVersion:'1'};
 const fail=(status,code)=>e=>e instanceof ApiFault&&e.status===status&&e.safe.code===code;
-async function withDir(work){const dir=await mkdtemp(join(tmpdir(),'beaha-inventory-photo-'));await chmod(dir,0o700);try{return await work(dir);}finally{await rm(dir,{recursive:true,force:true});}}
+async function withDir(work){const dir=await realpath(await mkdtemp(join(tmpdir(),'beaha-inventory-photo-')));await chmod(dir,0o700);try{return await work(dir);}finally{await rm(dir,{recursive:true,force:true});}}
 function fixture(dir,options={}){
  let reservation,audit,authCalls=0;const calls=[];
  function tx(table){

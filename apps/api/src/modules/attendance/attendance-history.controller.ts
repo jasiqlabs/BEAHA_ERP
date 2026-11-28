@@ -14,4 +14,6 @@ export class AttendanceHistoryController{
  records(@Req() req:Request,@Query() q:unknown){return this.service.records(this.read(req),q);}
  @Get('records/:id/selfie') @Header('Cache-Control','private, no-store, max-age=0') @Header('Cross-Origin-Resource-Policy','same-origin') @Header('X-Content-Type-Options','nosniff')
  async selfie(@Req() req:Request,@Param('id') record:string){const image=await this.service.selfie(this.read(req),record);return new StreamableFile(image.bytes,{type:image.contentType,disposition:'inline',length:image.bytes.length});}
+ @Get('records/:id/clock-out-selfie') @Header('Cache-Control','private, no-store, max-age=0') @Header('Cross-Origin-Resource-Policy','same-origin') @Header('X-Content-Type-Options','nosniff')
+ async clockOutSelfie(@Req() req:Request,@Param('id') record:string){const image=await this.service.selfie(this.read(req),record,true);return new StreamableFile(image.bytes,{type:image.contentType,disposition:'inline',length:image.bytes.length});}
 }

@@ -10,16 +10,17 @@ import type {AttendanceStatus} from './attendance-history-policy.ts';
 import {AttendancePrivateImages,ImageFault} from './attendance-private-image.ts';
 const OWN='attendance.own.history',VIEW='attendance.records.view',PHOTO='attendance.records.selfie_view';
 type Request={token:unknown};
-type Fact={employee_id:string;branch_id:string|null;business_date:string;mark_id:string|null;marked_at:Date|string|null;scheduled:boolean|null;work_start:string|null;geofence_result:'NOT_REQUIRED'|'WITHIN_RADIUS'|null;status:AttendanceStatus;branch_name?:string};
+type Fact={employee_id:string;branch_id:string|null;business_date:string;mark_id:string|null;marked_at:Date|string|null;clocked_out_at:Date|string|null;clock_out_geofence_result:'NOT_REQUIRED'|'WITHIN_RADIUS'|null;scheduled:boolean|null;work_start:string|null;geofence_result:'NOT_REQUIRED'|'WITHIN_RADIUS'|null;status:AttendanceStatus;branch_name?:string};
 type Photo={id:string;employee_id:string;branch_id:string;storage_ref:string;sha256:Buffer;byte_size:number;content_type:'image/jpeg'|'image/png'};
 function parsed<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof AttendanceInputError)throw invalid(e.field,e.message);throw e;}}
 async function today(tx:Tx){const r=await tx.raw('SELECT clock_timestamp() AS instant');return localBusinessDate(r.rows[0].instant as Date);}
 function view(row:Fact,day:string,branchName:string|null,employeeName:string,allowPhoto:boolean){
  const status=attendanceStatus(row.mark_id!==null,row.scheduled,row.business_date,day);
  if(status!==row.status)throw new Error('Attendance report status mismatch');
+ if((row.clocked_out_at!==null)!==(row.clock_out_geofence_result!==null)||(row.clocked_out_at!==null&&(!row.marked_at||new Date(row.clocked_out_at).getTime()<new Date(row.marked_at).getTime())))throw new Error('Attendance event history mismatch');
  return {markId:row.mark_id,employeeName,branchName,businessDate:row.business_date,status,
   scheduled:row.scheduled,workStart:row.work_start,markedAt:row.marked_at?new Date(row.marked_at).toISOString():null,
-  geofenceResult:row.geofence_result,photoAvailable:allowPhoto&&row.mark_id!==null};
+  geofenceResult:row.geofence_result,photoAvailable:allowPhoto&&row.mark_id!==null,clockedOutAt:row.clocked_out_at?new Date(row.clocked_out_at).toISOString():null,clockOutGeofenceResult:row.clock_out_geofence_result,clockOutPhotoAvailable:allowPhoto&&row.clocked_out_at!==null};
 }
 function photoUnavailable(){return new ApiFault(404,{code:'SELFIE_UNAVAILABLE',message:'The requested image is unavailable.'});}
 function boundedCount(value:unknown){const n=Number(value);if(!Number.isSafeInteger(n)||n<0)throw new Error('Invalid attendance count');return n;}
@@ -41,14 +42,14 @@ export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:un
    const result=await tx.raw(`
     WITH permitted_branches AS (${permitted.sql}),current_profiles AS (${profiles.sql}),facts AS (
       SELECT m.employee_id,m.branch_id,m.business_date,m.id AS mark_id,m.captured_at AS marked_at,m.roster_scheduled AS scheduled,
-       m.work_start_snapshot AS work_start,m.geofence_result
-      FROM attendance_mark m JOIN permitted_branches b ON b.id=m.branch_id WHERE m.business_date BETWEEN ?::date AND ?::date
+       m.work_start_snapshot AS work_start,m.geofence_result,o.captured_at AS clocked_out_at,o.geofence_result AS clock_out_geofence_result
+      FROM attendance_mark m JOIN permitted_branches b ON b.id=m.branch_id LEFT JOIN attendance_clock_out o ON o.mark_id=m.id WHERE m.business_date BETWEEN ?::date AND ?::date
       UNION ALL
-      SELECT r.employee_id,r.branch_id,r.business_date,NULL::uuid,NULL::timestamptz,r.scheduled,r.start_time,NULL::text
+      SELECT r.employee_id,r.branch_id,r.business_date,NULL::uuid,NULL::timestamptz,r.scheduled,r.start_time,NULL::text,NULL::timestamptz,NULL::text
       FROM attendance_roster r JOIN permitted_branches b ON b.id=r.branch_id WHERE r.business_date BETWEEN ?::date AND ?::date
        AND NOT EXISTS(SELECT 1 FROM attendance_mark m WHERE m.employee_id=r.employee_id AND m.business_date=r.business_date)
       UNION ALL
-      SELECT p.id,p.branch_id,?::date,NULL::uuid,NULL::timestamptz,NULL::boolean,NULL::time,NULL::text
+      SELECT p.id,p.branch_id,?::date,NULL::uuid,NULL::timestamptz,NULL::boolean,NULL::time,NULL::text,NULL::timestamptz,NULL::text
       FROM current_profiles p WHERE ?::date BETWEEN ?::date AND ?::date
        AND NOT EXISTS(SELECT 1 FROM attendance_mark m WHERE m.employee_id=p.id AND m.business_date=?::date)
        AND NOT EXISTS(SELECT 1 FROM attendance_roster r WHERE r.employee_id=p.id AND r.business_date=?::date)
@@ -58,7 +59,7 @@ export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:un
      SELECT count(*) FILTER (WHERE status='PRESENT') AS present,count(*) FILTER (WHERE status='ABSENT') AS absent,
       count(*) FILTER (WHERE status='NOT_MARKED') AS not_marked,count(*) FILTER (WHERE status='UNKNOWN') AS unknown FROM projected
     ),page_rows AS (
-     SELECT p.employee_id,p.branch_id,to_char(p.business_date,'YYYY-MM-DD') AS business_date,p.mark_id,p.marked_at,p.scheduled,p.work_start,p.geofence_result,p.status,b.name AS branch_name
+     SELECT p.employee_id,p.branch_id,to_char(p.business_date,'YYYY-MM-DD') AS business_date,p.mark_id,p.marked_at,p.scheduled,p.work_start,p.geofence_result,p.clocked_out_at,p.clock_out_geofence_result,p.status,b.name AS branch_name
      FROM projected p JOIN permitted_branches b ON b.id=p.branch_id
      WHERE (?::text IS NULL OR p.status=?::text)
       AND (?::date IS NULL OR p.business_date<?::date OR (p.business_date=?::date AND p.employee_id>?::uuid))
@@ -85,17 +86,18 @@ export class AttendanceHistoryService{
     WITH facts AS (
      SELECT ?::uuid AS employee_id,coalesce(m.branch_id,r.branch_id) AS branch_id,d.day::date AS business_date,
       m.id AS mark_id,m.captured_at AS marked_at,CASE WHEN m.id IS NOT NULL THEN m.roster_scheduled ELSE r.scheduled END AS scheduled,
-      CASE WHEN m.id IS NOT NULL THEN m.work_start_snapshot ELSE r.start_time END AS work_start,m.geofence_result
+      CASE WHEN m.id IS NOT NULL THEN m.work_start_snapshot ELSE r.start_time END AS work_start,m.geofence_result,o.captured_at AS clocked_out_at,o.geofence_result AS clock_out_geofence_result
      FROM generate_series(?::date,?::date,interval '1 day') AS d(day)
      LEFT JOIN attendance_mark m ON m.employee_id=?::uuid AND m.business_date=d.day::date
      LEFT JOIN attendance_roster r ON r.employee_id=?::uuid AND r.business_date=d.day::date
+     LEFT JOIN attendance_clock_out o ON o.mark_id=m.id
     )
-    SELECT f.employee_id,f.branch_id,to_char(f.business_date,'YYYY-MM-DD') AS business_date,f.mark_id,f.marked_at,f.scheduled,f.work_start,f.geofence_result,
+    SELECT f.employee_id,f.branch_id,to_char(f.business_date,'YYYY-MM-DD') AS business_date,f.mark_id,f.marked_at,f.scheduled,f.work_start,f.geofence_result,f.clocked_out_at,f.clock_out_geofence_result,
      ${ATTENDANCE_STATUS_SQL} AS status
     FROM facts f WHERE (?::date IS NULL OR f.business_date<?::date) ORDER BY f.business_date DESC LIMIT ?
    `,[emp.id,range.from,range.to,emp.id,emp.id,day,day,anchor?.[0]??null,anchor?.[0]??null,limit+1]);
    const page=(rows.rows as Fact[]).slice(0,limit),names=await attendanceOwnHistoryLabels(tx,a,page.flatMap(x=>x.branch_id?[x.branch_id]:[])),last=page.at(-1);
-   return {today:day,employeeName:emp.employeeName,items:page.map(row=>{const v=view(row,day,row.branch_id?names.get(row.branch_id)??null:null,emp.employeeName,false);return {...v,markId:null,photoAvailable:false};}),nextCursor:rows.rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.business_date,emp.id]):null};
+   return {today:day,employeeName:emp.employeeName,items:page.map(row=>{const v=view(row,day,row.branch_id?names.get(row.branch_id)??null:null,emp.employeeName,false);return {...v,markId:null,photoAvailable:false,clockOutPhotoAvailable:false};}),nextCursor:rows.rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.business_date,emp.id]):null};
   });
  }
  async branches(req:Request,input:unknown){
@@ -111,20 +113,22 @@ export class AttendanceHistoryService{
  async records(req:Request,input:unknown){
   return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},(tx,a)=>attendanceScopedReport(tx,a,input,this.env));
  }
- private async photoMetadata(tx:Tx,a:AuthorizedIdentity,markId:string):Promise<Photo>{
-  const row=await tx('attendance_mark as m').join('attendance_file as f','f.id','m.photo_id')
-   .where('m.id',markId).whereIn('m.branch_id',attendanceReportBranches(tx,a,PHOTO).clearSelect().select('l.id')).whereRaw('f.bound_at = m.captured_at').whereNull('f.delete_claimed_at').whereNull('f.deleted_at')
+ private async photoMetadata(tx:Tx,a:AuthorizedIdentity,markId:string,clockOut=false):Promise<Photo>{
+  const q=tx('attendance_mark as m');
+  if(clockOut)q.join('attendance_clock_out as o','o.mark_id','m.id').join('attendance_file as f','f.id','o.photo_id');else q.join('attendance_file as f','f.id','m.photo_id');
+  const row=await q
+   .where('m.id',markId).whereIn('m.branch_id',attendanceReportBranches(tx,a,PHOTO).clearSelect().select('l.id')).where('f.intent',clockOut?'CLOCK_OUT':'CLOCK_IN').whereRaw(clockOut?'f.bound_at = o.captured_at AND f.clock_out_mark_id=m.id':'f.bound_at = m.captured_at').whereNull('f.delete_claimed_at').whereNull('f.deleted_at')
    .select('m.id','m.employee_id','m.branch_id','f.storage_ref','f.sha256','f.byte_size','f.content_type').first() as Photo|undefined;
   if(!row)throw photoUnavailable();
   try{await attendanceReportBranch(tx,a,row.branch_id,PHOTO);}catch(e){if(e instanceof ApiFault&&[403,404].includes(e.status))throw photoUnavailable();throw e;}
   return row;
  }
- async selfie(req:Request,value:unknown){
+ async selfie(req:Request,value:unknown,clockOut=false){
   const markId=id(value,'record');const actions=[VIEW,PHOTO];
-  const metadata=await this.auth.authorize(req.token,{actions,interactive:true},(tx,a)=>this.photoMetadata(tx,a,markId));
+  const metadata=await this.auth.authorize(req.token,{actions,interactive:true},(tx,a)=>this.photoMetadata(tx,a,markId,clockOut));
   let bytes:Buffer;try{bytes=await this.images.read(metadata.storage_ref,metadata.byte_size,metadata.sha256);}catch(e){if(e instanceof ImageFault)throw photoUnavailable();throw e;}
   // Reauthorize immediately before returning private bytes after storage I/O.
-  await this.auth.authorize(req.token,{actions,interactive:true},async(tx,a)=>{const current=await this.photoMetadata(tx,a,markId);if(current.storage_ref!==metadata.storage_ref||!current.sha256.equals(metadata.sha256))throw photoUnavailable();});
+  await this.auth.authorize(req.token,{actions,interactive:true},async(tx,a)=>{const current=await this.photoMetadata(tx,a,markId,clockOut);if(current.storage_ref!==metadata.storage_ref||!current.sha256.equals(metadata.sha256))throw photoUnavailable();});
   return {bytes,contentType:metadata.content_type};
  }
 }

@@ -65,7 +65,8 @@ export async function attendanceOwnEmployee(tx:Tx,actor:AuthorizedIdentity,lock=
  const q=tx('employees_profile').where({id:hint.id,user_id:actor.user.id,branch_id:branch.id,active:true}).select('id');
  const profile=await (lock?q.forShare():q).first();
  if(!profile)throw denied();
- return {id:profile.id as string,branchId:branch.id,branchName:branch.name,employeeName:actor.user.display_name};
+ const work=await tx('employees_salary_revision').where({employee_id:profile.id}).orderBy('profile_version','desc').first('working_start');
+ return {id:profile.id as string,branchId:branch.id,branchName:branch.name,employeeName:actor.user.display_name,workStart:work?String(work.working_start):null};
 }
 
 import {attendanceReportAccounts} from '../identity/public.ts';
@@ -97,4 +98,13 @@ export async function attendanceReportNames(tx:Tx,actor:AuthorizedIdentity,refs:
  const accounts=attendanceReportAccounts(tx,actor,profiles.clone().select('user_id'));
  const rows=await tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids).select('p.id','u.name') as {id:string;name:string}[];
  return new Map(rows.map(r=>[r.id,r.name]));
+}
+
+export {employeePayrollPage} from './payroll-projection.ts';
+
+/** Current portal eligibility, own historical slips only; no caller-supplied employee reference. */
+export async function employeePayrollSelf(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'employees.portal.access','attendance.own.payslips');
+ if(actor.role.protected)throw denied();
+ const profile=await employeePortalSelf(tx,actor.user.id);if(!profile)throw denied();return {employeeId:profile.profileId};
 }

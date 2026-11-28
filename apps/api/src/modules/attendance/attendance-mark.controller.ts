@@ -21,4 +21,8 @@ export class AttendanceMarkController{
  stage(@Req() req:Request,@Body() body:unknown){return this.service.stage(this.write(req,true),body,req.headers['content-type']);}
  @Post('marks') @HttpCode(200) @Header('Cache-Control','no-store')
  mark(@Req() req:Request,@Body() body:unknown){return this.service.mark(this.write(req),body);}
+ @Post('me/clock-out/selfie') @HttpCode(201) @Header('Cache-Control','no-store')
+ stageClockOut(@Req() req:Request,@Body() body:unknown){return this.service.stage(this.write(req,true),body,req.headers['content-type'],'CLOCK_OUT');}
+ @Post('clock-out') @HttpCode(200) @Header('Cache-Control','no-store')
+ clockOut(@Req() req:Request,@Body() body:unknown){return this.service.mark(this.write(req),body,'CLOCK_OUT');}
 }

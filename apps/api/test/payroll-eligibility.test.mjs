@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {payrollEligibleInterval} from '../src/modules/employees/payroll-eligibility.ts';
+const dates=Array.from({length:30},(_,i)=>'2026-04-'+String(i+1).padStart(2,'0'));
+const branchId='branch-a',base={branchId,dates,historyVerified:true,prior:{branchId,active:true},events:[]};
+const status=(date,activeBefore,activeAfter)=>({date,branchId,event:'status_changed',activeBefore,activeAfter});
+const calc=(changes={})=>payrollEligibleInterval({...base,...changes});
+test('full month follows original verified branch, not current assignment',()=>assert.deepEqual(calc(),{eligibleFrom:dates[0],eligibleTo:dates[29]}));
+test('creation and deactivation date inclusive, partial month is explicit',()=>assert.deepEqual(calc({prior:null,events:[{date:dates[9],branchId,event:'created'},status(dates[19],true,false)]}),{eligibleFrom:dates[9],eligibleTo:dates[19]}));
+test('activation after inactive start is eligible from that day',()=>assert.deepEqual(calc({prior:{branchId,active:false},events:[status(dates[15],false,true)]}),{eligibleFrom:dates[15],eligibleTo:dates[29]}));
+test('unverified history, no active days, other branch and in-month transfer block',()=>{for(const changes of [{historyVerified:false},{prior:null},{prior:{branchId,active:false}},{prior:{branchId:'other',active:true}},{events:[{date:dates[3],branchId:'other',event:'reassigned'}]}])assert.equal(calc(changes),null);});
+test('noncontiguous eligibility or multiple active changes on one day block',()=>{assert.equal(calc({events:[status(dates[3],true,false),status(dates[9],false,true)]}),null);assert.equal(calc({events:[status(dates[3],true,false),status(dates[3],false,true)]}),null);});
+test('duplicate creation, bad state transition, out of period or reordered events block',()=>{for(const events of [[{date:dates[2],branchId,event:'created'}],[status(dates[2],false,true)],[status('2026-05-01',true,false)],[{date:dates[4],branchId,event:'profile_updated'},{date:dates[3],branchId,event:'profile_updated'}]])assert.equal(calc({events}),null);});
+test('incomplete dates or excessive lifecycle events block, profile-only edits preserve interval',()=>{assert.equal(calc({dates:dates.slice(1)}),null);assert.equal(calc({events:Array.from({length:65},()=>({date:dates[0],branchId,event:'profile_updated'}))}),null);assert.deepEqual(calc({events:[{date:dates[1],branchId,event:'profile_updated'}]}),calc());});
