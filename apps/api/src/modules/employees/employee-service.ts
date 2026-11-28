@@ -176,11 +176,11 @@ export class EmployeeService{
    const q=tx('employees_audit as e').join(employeeBranches(tx,a,E.history).as('b'),'b.id','e.branch_id')
     .where('e.employee_id',target).select('e.id','e.actor_id','e.event_key','e.occurred_at','e.redacted_changes','b.name as current_branch_name',tx.raw('e.occurred_at::text AS sort_at'));
    if(anchor)q.whereRaw('(e.occurred_at,e.id) < (?::timestamptz,?::uuid)',anchor);
-   const rows=await q.orderBy('e.occurred_at','desc').orderBy('e.id','desc').limit(limit+1) as {id:string;actor_id:string;event_key:string;occurred_at:Date;sort_at:string;current_branch_name:string;redacted_changes:{branch?:string|{after?:string};active?:{after?:boolean}}}[];
+   const rows=await q.orderBy('e.occurred_at','desc').orderBy('e.id','desc').limit(limit+1) as {id:string;actor_id:string;event_key:string;occurred_at:Date;sort_at:string;current_branch_name:string;redacted_changes:{event?:string;branch?:string|{after?:string};active?:{after?:boolean}}}[];
    const labels=await actorLabels(tx,rows.slice(0,limit).map(r=>r.actor_id));
    const items=rows.slice(0,limit).map(r=>{
     const x=r.redacted_changes,branch=typeof x.branch==='string'?x.branch:typeof x.branch?.after==='string'?x.branch.after:r.current_branch_name;
-    const actionLabel=r.event_key===E.create?'Employee profile created':r.event_key===E.edit?(typeof x.branch==='object'&&'before' in x.branch&&x.branch.before===x.branch.after?'Employee profile updated':'Employee branch reassigned'):r.event_key===E.status?(x.active?.after?'Employee profile activated':'Employee profile deactivated'):r.event_key==='employees.portal.access'?'Employee portal access granted':r.event_key==='employees.portal.revoked'?'Employee portal access revoked':'Employee profile changed';
+    const actionLabel=r.event_key===E.create?'Employee profile created':r.event_key===E.edit?(x.event==='profile_updated'?'Employee profile updated':'Employee branch reassigned'):r.event_key===E.status?(x.active?.after?'Employee profile activated':'Employee profile deactivated'):r.event_key==='employees.portal.access'?'Employee portal access granted':r.event_key==='employees.portal.revoked'?'Employee portal access revoked':'Employee profile changed';
     // Do not expose old branch names from a reassignment outside current actor scope, raw audit JSON or IDs.
     return {at:new Date(r.occurred_at).toISOString(),actorDisplay:labels.get(r.actor_id)??'Authorized operator',actionLabel,summary:branch};
    });
