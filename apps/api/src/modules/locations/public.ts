@@ -253,3 +253,19 @@ export async function transferEndpoints(tx:Tx,a:AuthorizedIdentity,action:Transf
  if(source.type==='WAREHOUSE'&&destination.type==='WAREHOUSE')throw invalid('destinationId','Choose a branch for a warehouse transfer.');
  return {source,destination};
 }
+
+/** Transfer owner filters its documents by this current location scope before any projection. */
+export function transferReadLocations(tx:Tx,a:AuthorizedIdentity,action:'stock_transfers.view'|'stock_transfers.create'|'stock_transfers.edit'){
+ if(!['stock_transfers.view','stock_transfers.create','stock_transfers.edit'].includes(action))throw denied();
+ requireActions(a,action);
+ const q=limitLocations(tx('locations_location as l').select('l.id','l.name','l.type','l.active'),tx,a);
+ if(action!=='stock_transfers.view')q.where('l.active',true);
+ return q;
+}
+/** Minimal labels for only already-authorized transfer documents (bounded page x two). */
+export async function transferEndpointLabels(tx:Tx,a:AuthorizedIdentity,ids:readonly string[]){
+ requireActions(a,'stock_transfers.view');
+ if(ids.length>100)throw denied();
+ const rows=await tx('locations_location').whereIn('id',[...new Set(ids)]).select('id','name','active','type') as {id:string;name:string;active:boolean;type:'BRANCH'|'WAREHOUSE'}[];
+ return new Map(rows.map(x=>[x.id,x]));
+}

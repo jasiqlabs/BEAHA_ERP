@@ -57,3 +57,15 @@ export async function dispatchTransferStock(tx:Tx,a:AuthorizedIdentity,input:{so
  await tx('inventory_movement').insert(movements);
  return {lines:x.lines.map((l,i)=>({lineRef:refs[i]!,movementRefs:movements.filter(m=>m.line_ref===refs[i]).map(m=>m.id)}))};
 }
+
+/** Only expected unit references from an already-authorized STN detail; not a stock directory. */
+export async function transferDocumentUnits(tx:Tx,a:AuthorizedIdentity,refs:readonly string[]){
+ requireActions(a,'stock_transfers.view');
+ if(refs.length>500)throw invalid('lines','Review the transfer physical units.');
+ const ids=[...new Set(refs)];
+ const units=ids.length?await tx('inventory_unit').whereIn('id',ids).select('id','serial_display') as {id:string;serial_display:string}[]:[];
+ const imeis=ids.length?await tx('inventory_imei').whereIn('unit_id',ids).orderBy('imei').select('unit_id','imei') as {unit_id:string;imei:string}[]:[];
+ if(units.length!==ids.length)throw new ApiFault(409,{code:'TRANSFER_UNIT_UNAVAILABLE',message:'The transfer physical unit details are unavailable.'});
+ const byUnit=new Map<string,string[]>();for(const row of imeis){const x=byUnit.get(row.unit_id)??[];x.push(row.imei);byUnit.set(row.unit_id,x);}
+ return new Map(units.map(u=>[u.id,{unitRef:u.id,serialDisplay:u.serial_display,imeis:byUnit.get(u.id)??[]}]));
+}
