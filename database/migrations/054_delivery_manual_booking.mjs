@@ -19,8 +19,11 @@ CREATE TABLE delivery_photo (
  byte_size integer NOT NULL CHECK(byte_size BETWEEN 1 AND 5242880),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),expires_at timestamptz NOT NULL,
  stored_at timestamptz,bound_at timestamptz,bound_booking_id uuid,
- deletion_claimed_at timestamptz,deleted_at timestamptz,
+ deletion_claimed_at timestamptz,deleted_at timestamptz,cleanup_lease_until timestamptz,cleanup_lease_key uuid,
  CHECK(expires_at>created_at),
+ CHECK(stored_at IS NULL OR (stored_at>=created_at AND stored_at<expires_at)),
+ CHECK((cleanup_lease_until IS NULL)=(cleanup_lease_key IS NULL)),
+ CHECK(cleanup_lease_until IS NULL OR (deletion_claimed_at IS NOT NULL AND bound_at IS NULL AND deleted_at IS NULL)),
  CHECK((bound_at IS NULL)=(bound_booking_id IS NULL)),
  CHECK(bound_at IS NULL OR (stored_at IS NOT NULL AND stored_at<=bound_at AND bound_at<expires_at AND deletion_claimed_at IS NULL AND deleted_at IS NULL)),
  CHECK(deletion_claimed_at IS NULL OR (bound_at IS NULL AND deletion_claimed_at>=expires_at)),
@@ -119,6 +122,7 @@ BEGIN
  OR (OLD.deletion_claimed_at IS NOT NULL AND NEW.deletion_claimed_at IS DISTINCT FROM OLD.deletion_claimed_at)
  OR (OLD.deleted_at IS NOT NULL AND NEW.deleted_at IS DISTINCT FROM OLD.deleted_at)
  THEN RAISE EXCEPTION 'Invalid delivery photo lifecycle' USING ERRCODE='23514'; END IF;
+ IF OLD.stored_at IS NULL AND NEW.stored_at IS NOT NULL AND (OLD.deletion_claimed_at IS NOT NULL OR OLD.expires_at<=clock_timestamp()) THEN RAISE EXCEPTION 'Photo stage expired or claimed' USING ERRCODE='23514'; END IF;
  IF OLD.bound_at IS NULL AND NEW.bound_at IS NOT NULL AND (OLD.stored_at IS NULL OR OLD.deletion_claimed_at IS NOT NULL OR OLD.expires_at<=clock_timestamp())
  THEN RAISE EXCEPTION 'Delivery photo stage unavailable' USING ERRCODE='23514'; END IF;
  RETURN NEW;
@@ -147,7 +151,7 @@ END; $;
 CREATE TRIGGER delivery_status_protect BEFORE INSERT ON delivery_status_history FOR EACH ROW EXECUTE FUNCTION delivery_status_guard();
 CREATE FUNCTION delivery_photo_insert_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
 BEGIN
- IF NEW.bound_at IS NOT NULL OR NEW.bound_booking_id IS NOT NULL OR NEW.stored_at IS NOT NULL OR NEW.deletion_claimed_at IS NOT NULL OR NEW.deleted_at IS NOT NULL
+ IF NEW.bound_at IS NOT NULL OR NEW.bound_booking_id IS NOT NULL OR NEW.stored_at IS NOT NULL OR NEW.deletion_claimed_at IS NOT NULL OR NEW.deleted_at IS NOT NULL OR NEW.cleanup_lease_until IS NOT NULL OR NEW.cleanup_lease_key IS NOT NULL
  THEN RAISE EXCEPTION 'Photo must start as unbound stage' USING ERRCODE='23514'; END IF;
  RETURN NEW;
 END; $;
