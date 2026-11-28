@@ -1022,6 +1022,13 @@
         "source_cases_traced": 8,
         "integrated": "NOT_RUN",
         "independent": "NOT_RUN"
+      },
+      "be10_us002": {
+        "status": "IN_PROGRESS_PURE_CALCULATOR_TESTED",
+        "source": "e005d63c576b15a05d2356214b3a3e2ca85c6eb5",
+        "targeted_unit_pass": 7,
+        "full_integration": "NOT_RUN",
+        "next": "Guarded owner facade and authoritative coupon count; no fake POS or usage."
       }
     }
   },
@@ -1520,9 +1527,9 @@
     "module": "BE-10",
     "story": "US-002",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "de6019f60c9156641de612c6ceb7cb3e2ff57a55",
+    "source_checkpoint": "e005d63c576b15a05d2356214b3a3e2ca85c6eb5",
     "tracker_checkpoint": "d93af2742a446548001762c8b3a651b6fc72d9bf",
-    "next": "BE10 US001 candidate authored, reviewed, 9 targeted unit tests and 4 post-fix responsive component scenario runs passed; rollback-only isolated SQL verified; 8 original source QA cases traced. Proceed US002 pure quote owner evaluator under batch runtime deferral. No formal acceptance."
+    "next": "BE10 US002 pure exact-money calculator 7/7 Node24 targeted tests and strict isolated typecheck PASS; guarded DB-backed quote facade, authority/limit and remaining source QA next. No US003 advancement."
   },
   "be01_planning": {
     "module": "BE-01",
