@@ -12,7 +12,9 @@ function type(v:unknown):TransferLocationOption['type']{if(v!=='BRANCH'&&v!=='WA
 function state(v:unknown):TransferSummary['state']{if(v!=='DRAFT'&&v!=='IN_TRANSIT'&&v!=='RECEIVED')return bad();return v;}
 function numberDisplay(v:unknown){const s=string(v);if(!/^STN-[1-9][0-9]{0,18}$/.test(s))return bad();return s;}
 function unique<T>(rows:T[],key:(v:T)=>string,max:number){if(rows.length>max||new Set(rows.map(key)).size!==rows.length)return bad();return rows;}
-function bounded<T>(v:unknown,parse:(v:unknown)=>T,key:(v:T)=>string){const p=page(v,parse);unique(p.items,key,25);return p;}
+function validCursor(v:string|null){return v===null||/^[A-Za-z0-9_-]{1,4096}$/.test(v);}
+function exactReportFields(x:Record<string,unknown>,fields:readonly string[]){if(Object.keys(x).length!==fields.length||fields.some(k=>!Object.hasOwn(x,k)))return bad();}
+function bounded<T>(v:unknown,parse:(v:unknown)=>T,key:(v:T)=>string){const p=page(v,parse);unique(p.items,key,25);if(!validCursor(p.nextCursor))return bad();return p;}
 export function locationOption(v:unknown):TransferLocationOption{const x=record(v);return {id:ref(x.id),name:string(x.name),type:type(x.type)};}
 export function transferSummary(v:unknown):TransferSummary{
  const x=record(v),s=state(x.state),sourceId=ref(x.sourceId),destinationId=ref(x.destinationId),sourceType=type(x.sourceType),destinationType=type(x.destinationType);
@@ -49,7 +51,7 @@ export const transferApi={
  async edit(id:string,body:TransferEditInput,csrf:string){return transferReceipt(await write(root+'/'+segment(id),'PATCH',body,csrf),T.edit,id);},
  async dispatch(id:string,body:TransferDispatchInput,csrf:string){return transferReceipt(await write(root+'/'+segment(id)+'/dispatch','POST',body,csrf),T.dispatch,id);},
  async receive(id:string,body:TransferReceiveInput,csrf:string){return transferReceipt(await write(root+'/'+segment(id)+'/receive','POST',body,csrf),T.receive,id);},
- async history(id:string,cursor:string|null){const p=page(await read(root+'/'+segment(id)+'/history'+params({cursor,limit:25})),v=>{const x=record(v);return {at:date(x.at),actorDisplay:string(x.actorDisplay),actionLabel:string(x.actionLabel),summary:string(x.summary)} satisfies AuditSummary;});if(p.items.length>25)return bad();return p;},
+ async history(id:string,cursor:string|null){const raw=record(await read(root+'/'+segment(id)+'/history'+params({cursor,limit:25})));exactReportFields(raw,['items','nextCursor']);const p=page(raw,v=>{const x=record(v);exactReportFields(x,['at','actorDisplay','actionLabel','summary']);const actionLabel=string(x.actionLabel);if(!['Draft created','Draft edited','Dispatched','Received'].includes(actionLabel))return bad();return {at:date(x.at),actorDisplay:string(x.actorDisplay),actionLabel,summary:string(x.summary)} satisfies AuditSummary;});if(p.items.length>25||!validCursor(p.nextCursor))return bad();return p;},
  async operation(key:string,action:string,target?:string){return transferReceipt(await read(root+'/operations/'+segment(key)+params({action})),action,target);},
 };
 
