@@ -17,6 +17,7 @@ const metadata:Record<string,{icon:IconName;description:string}>={
  '/administration/roles':{icon:'shield',description:'Manage delivered permissions'},
  '/administration/locations':{icon:'building',description:'Manage branches and warehouses'},
  '/employees':{icon:'employee',description:'Manage authorized employee profiles'},
+ '/wallet':{icon:'grid',description:'Find and manage authorized customer store credit'},
  '/discounts':{icon:'grid',description:'Configure authorized discount rules'},
  '/coupons':{icon:'grid',description:'Configure and review coupons'},
  '/stock-transfers':{icon:'grid',description:'Create and dispatch authorized stock transfers'},
