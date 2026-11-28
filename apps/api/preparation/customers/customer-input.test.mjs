@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CustomerInputError, normalizeCustomerMobile, parseCustomerCreate, parseCustomerLookup } from './customer-input.ts';
+const branch = '10000000-0000-4000-8000-000000000001';
+const key = '10000000-0000-4000-8000-000000000002';
+const input = { name: ' Synthetic Customer ', mobile: '60000 00001', locationId: branch, requestKey: key };
+const invalid = field => error => error instanceof CustomerInputError && error.field === field;
+test('local and +91 formatting resolve to one normalized identity', () => {
+  for (const mobile of ['6000000001', '60000 00001', '+91 60000-00001', '+916000000001']) assert.equal(normalizeCustomerMobile(mobile), '+916000000001');
+});
+test('rejects partial, numeric, foreign, malformed and nonapproved mobile formatting', () => {
+  for (const mobile of [6000000001, '', '600000000', '60000000012', '5000000001', '+446000000001', '916000000001', '06000000001', '+91(60000)00001', '60000\t00001', '6000000001\n', '६००००००००१', '6'.repeat(41)]) assert.throws(() => normalizeCustomerMobile(mobile), invalid('mobile'));
+});
+test('create returns only approved normalized inputs and no fabricated address', () => {
+  assert.deepEqual(parseCustomerCreate(input), {name:'Synthetic Customer', mobile:'+916000000001', address:null, locationId:branch, requestKey:key});
+  assert.equal(parseCustomerCreate({...input,address:'   '}).address,null);
+  assert.equal(parseCustomerCreate({...input,address:null}).address,null);
+});
+test('supports customer names and addresses in local scripts', () => {
+  const result = parseCustomerCreate({...input,name:' परीक्षण ग्राहक ',address:'  प्रथम तल\r\n पुणे  '});
+  assert.equal(result.name,'परीक्षण ग्राहक'); assert.equal(result.address,'प्रथम तल\n पुणे');
+});
+test('rejects blank, invalid or overlong name', () => {
+  for (const name of ['', '   ', 5, 'x'.repeat(121), 'Name\nOther','Name\u0000Other','\ud800']) assert.throws(() => parseCustomerCreate({...input,name}),invalid('name'));
+  assert.equal(parseCustomerCreate({...input,name:'x'.repeat(120)}).name.length,120);
+});
+test('rejects invalid or overlong address; preserves valid multiline input', () => {
+  for (const address of [5, {}, 'x'.repeat(501), 'Line\u0000Two','\ud800']) assert.throws(() => parseCustomerCreate({...input,address}),invalid('address'));
+  assert.equal(parseCustomerCreate({...input,address:'x'.repeat(500)}).address.length,500);
+  assert.equal(parseCustomerCreate({...input,address:'Line 1\r\nLine 2'}).address,'Line 1\nLine 2');
+});
+test('create rejects unrelated data and non-object or inherited body', () => {
+  for (const extra of [{walletBalance:100},{role:'admin'},{createdBy:branch},{customerId:branch},{invoiceHistory:[]},{active:true},JSON.parse('{"__proto__":{"x":1}}')]) assert.throws(() => parseCustomerCreate({...input,...extra}),invalid('request'));
+  for (const body of [null,[],Object.create(input),{name:'Customer'}]) assert.throws(() => parseCustomerCreate(body),invalid('request'));
+});
+test('location and operation key are validated separately without authorizing scope', () => {
+  assert.throws(() => parseCustomerCreate({...input,locationId:'invalid'}),invalid('locationId'));
+  assert.throws(() => parseCustomerCreate({...input,requestKey:'invalid'}),invalid('requestKey'));
+  assert.equal(parseCustomerCreate({...input,requestKey:'ABCDEF00-0000-4000-8000-000000000002'}).requestKey,'abcdef00-0000-4000-8000-000000000002');
+});
+test('lookup requires exact normalized mobile and a single branch selector', () => {
+  assert.deepEqual(parseCustomerLookup({mobile:'+91 60000-00001',locationId:branch}),{mobile:'+916000000001',locationId:branch});
+  assert.throws(() => parseCustomerLookup({mobile:'60000',locationId:branch}),invalid('mobile'));
+  assert.throws(() => parseCustomerLookup({mobile:['6000000001'],locationId:branch}),invalid('mobile'));
+  assert.throws(() => parseCustomerLookup({mobile:'6000000001',locationId:[branch]}),invalid('locationId'));
+});
+test('lookup rejects directory, enumeration and unrelated request fields', () => {
+  for (const query of [{mobile:'6000000001'},{mobile:'6000000001',locationId:branch,search:'Customer'},{mobile:'6000000001',locationId:branch,limit:50},{mobile:'6000000001',locationId:branch,includeHistory:true},{mobile:'6000000001',locationId:branch,role:'admin'}]) assert.throws(() => parseCustomerLookup(query),invalid('request'));
+});
