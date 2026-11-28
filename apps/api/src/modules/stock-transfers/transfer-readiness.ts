@@ -1,8 +1,8 @@
 import type {Knex} from 'knex';
 const tables=['stock_transfers_document','stock_transfers_line','stock_transfers_unit','stock_transfers_operation','stock_transfers_history'];
 const immutable=['stock_transfers_operation','stock_transfers_history'];
-const migrations=['044_stock_transfers.mjs','045_stock_transfers_dispatch_actions.mjs','046_stock_transfers_receive_action.mjs'];
-const actions=['stock_transfers.view','stock_transfers.create','stock_transfers.edit','stock_transfers.dispatch','stock_transfers.receive'];
+const migrations=['044_stock_transfers.mjs','045_stock_transfers_dispatch_actions.mjs','046_stock_transfers_receive_action.mjs','047_stock_transfers_history_action.mjs'];
+const actions=['stock_transfers.view','stock_transfers.create','stock_transfers.edit','stock_transfers.dispatch','stock_transfers.receive','stock_transfers.history'];
 export async function stockTransfersReady(db:Knex):Promise<boolean>{
  const tablesResult=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);
  if(tablesResult.rows?.[0]?.present!==tables.length||tablesResult.rows[0].restricted!==true)return false;
