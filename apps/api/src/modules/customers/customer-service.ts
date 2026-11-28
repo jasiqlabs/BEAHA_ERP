@@ -3,9 +3,11 @@ import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,invalid,id,requireAdminKeys,changeDigest,assertSamePayload,cursorBinding,decodeCursor,encodeCursor,prefixPattern} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
-import {CustomerInputError,parseCustomerCreate,parseCustomerDirectory} from './customer-input.ts';
+import {CustomerInputError,parseCustomerCreate,parseCustomerDirectory,parseCustomerLookup} from './customer-input.ts';
 import {CUSTOMER_ACTION as A,createdCustomer,minimalCustomer,operationConfirmation} from './customer-policy.ts';
 import type {CustomerRow} from './customer-policy.ts';
+import {customerSourceBucket,sourceLimit,lookupWait} from './customer-lookup-policy.ts';
+import {admitCustomerLookup} from './customer-lookup-rate.ts';
 
 type Request={token:unknown;csrf?:unknown};
 type Receipt={actor_id:string;action_key:string;request_key:string;payload_digest:Buffer;result_ref:string;result_version:string;location_id:string};
@@ -32,7 +34,7 @@ function duplicate(error:unknown):never{
   throw error;
 }
 
-/** Current owner candidate. No HTTP route or action registration until complete lookup rate policy and readiness. */
+/** Current owner candidate. HTTP routes/actions require verified readiness and contract wiring. */
 export class CustomerService{
   private readonly auth:IdentityAuthService;
   private readonly env:Readonly<Record<string,string|undefined>>;
@@ -51,6 +53,19 @@ export class CustomerService{
       const last=rows[x.limit-1];
       return {items:rows.slice(0,x.limit).map(minimalCustomer),nextCursor:rows.length>x.limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
     });
+  }
+  async lookup(req:Request,input:unknown,source:unknown){
+    const x=parse(()=>parseCustomerLookup(input)),keys=requireAdminKeys(this.env);
+    const bucket=customerSourceBucket(keys.operation,source),cap=sourceLimit(this.env.CUSTOMER_LOOKUP_SOURCE_PER_MINUTE);
+    const result=await this.auth.authorize(req.token,{actions:[A.lookup],interactive:true},async(tx,a)=>{
+      await branch(tx,a,A.lookup,x.locationId);
+      if(!await admitCustomerLookup(tx,a.user.id,bucket,cap))return {allowed:false as const};
+      const row=await tx<Pick<CustomerRow,'id'|'name'|'mobile_e164'>>('customers_customer').where({mobile_e164:x.mobile}).select('id','name','mobile_e164').first();
+      return {allowed:true as const,item:row?minimalCustomer(row):null};
+    });
+    // Commit the admission result before throwing, so rejected source attempts do not undo actor usage.
+    if(!result.allowed)throw lookupWait();
+    return result.item;
   }
   async create(req:Request,body:unknown){
     const x=parse(()=>parseCustomerCreate(body)),keys=requireAdminKeys(this.env);
