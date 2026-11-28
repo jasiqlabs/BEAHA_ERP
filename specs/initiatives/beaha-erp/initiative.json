@@ -1431,11 +1431,11 @@
     "stage": "DEVELOPMENT",
     "module": "BE-07",
     "story": "US-001",
-    "status": "IN_PROGRESS_PARTIAL_BACKEND_CANDIDATE",
-    "source_checkpoint": "972f91381f5c2c4460ad9ed5dd28f6ef8c308cd5",
-    "tracker_checkpoint": "659806fe18b914d8a4d93b8949de6a0bb48294dd",
-    "targeted_evidence": "11/11 isolated storage tests PASS and strict TS check of storage utilities PASS. Actual RSA signature and local files, simulated provider and scripted auth/DB. Inventory composition registered, actual API/DB/cloud/independent/UI and full QA NOT_RUN.",
-    "next": "Complete inventory API contract/route and read/inward backend verification, review/fix, responsive Web and every original QA trace with offline render. Firebase production adapter default when enabled; live bucket and performance verification deferred, not a reason to stop source. US002/003 and BE08 gates unchanged."
+    "status": "IN_PROGRESS_BACKEND_WEB_CANDIDATE",
+    "source_checkpoint": "05e8a97330f4e7ca0e69c4c4ab95e0051ea27054",
+    "tracker_checkpoint": "07838a4a0e004859b7d799dfcac68860112934e9",
+    "targeted_evidence": "19/19 isolated backend/storage + 5/5 Web draft tests PASS. Six contracts match generated artifacts. Actual inventory component: 96 state checks plus six correction/direct-success groups on desktop/tablet/mobile light/dark; desktop light excess-bound controls checked. Synthetic HTTP/DB adapters, not live integrated acceptance.",
+    "next": "Finish US001 responsive valid/excess boundary posting and receiving products/US001-QA07 actual UI trace, close actionable gaps, and record remaining exact source/UI evidence before US002. Locked build, app-role Neon HTTP/concurrency/rollback, live cloud IAM/provider and independent critical review remain genuine gates; US002/003 and BE08 not advanced."
   },
   "be01_planning": {
     "module": "BE-01",
