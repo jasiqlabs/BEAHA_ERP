@@ -30,6 +30,12 @@ export class PurchaseController{
  constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(PurchaseDraftService) private readonly service:PurchaseDraftService,@Inject(PurchaseDraftRead) private readonly reader:PurchaseDraftRead,@Inject(PurchaseCompletionService) private readonly completion:PurchaseCompletionService){}
  @Get() @Header('Cache-Control','private, no-store')
  list(@Req() req:Request,@Query() q:unknown){return this.reader.list(read(req),q);}
+ @Get('location-options') @Header('Cache-Control','private, no-store')
+ locations(@Req() req:Request,@Query() q:unknown){return this.reader.locations(read(req),q);}
+ @Get('supplier-options') @Header('Cache-Control','private, no-store')
+ historySuppliers(@Req() req:Request,@Query() q:unknown){return this.reader.historySuppliers(read(req),q);}
+ @Get(':id/history') @Header('Cache-Control','private, no-store')
+ history(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.reader.history(read(req),id,q);}
  @Get('product-options') @Header('Cache-Control','private, no-store')
  products(@Req() req:Request,@Query() q:unknown){return this.reader.products(read(req),q);}
  @Post() @HttpCode(200) @Header('Cache-Control','private, no-store')

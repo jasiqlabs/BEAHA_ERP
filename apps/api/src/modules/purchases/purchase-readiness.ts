@@ -1,7 +1,7 @@
 import type {Knex} from 'knex';
 const tables=['purchases_supplier','purchases_document','purchases_line','purchases_line_serial','purchases_payment_draft','purchases_payment','purchases_acquisition','purchases_operation','purchases_audit'];
-const actions=["suppliers.lookup","suppliers.view","suppliers.create","suppliers.edit","suppliers.status","purchases.view","purchases.create","purchases.edit","purchases.cost_view","purchases.cost_enter","purchases.payment_record","purchases.complete"];
-const migrations=['035_purchases_draft.mjs','036_purchases_draft_actions.mjs','037_purchases_completion.mjs'];
+const actions=["suppliers.lookup","suppliers.view","suppliers.create","suppliers.edit","suppliers.status","purchases.view","purchases.create","purchases.edit","purchases.cost_view","purchases.cost_enter","purchases.payment_record","purchases.complete","purchases.history"];
+const migrations=['035_purchases_draft.mjs','036_purchases_draft_actions.mjs','037_purchases_completion.mjs','038_purchases_history_actions.mjs'];
 /** Restricted candidate technical readiness, not fiscal activation or QA acceptance. */
 export async function purchaseDraftReady(db:Knex):Promise<boolean>{
  const r=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);

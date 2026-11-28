@@ -167,3 +167,9 @@ export async function purchaseTaxPolicies(actor:AuthorizedIdentity,skuIds:readon
  // No verified strategy exists in BE05. No configuration or synthetic fallback is read from request or env.
  return {state:'CONFIG_REQUIRED' as const,message:'Verified purchase tax and registration setup is required before completion.'};
 }
+
+/** Movement labels only, never catalog rates or serial authority. */
+export function inventoryMovementProducts(actor:AuthorizedIdentity,tx:Tx){
+ requireActions(actor,'inventory.movement.view');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').select('s.id as sku_id',tx.raw("f.name || ' · ' || s.item_code AS sku_label"));
+}
