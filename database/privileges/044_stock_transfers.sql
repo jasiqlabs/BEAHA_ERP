@@ -14,6 +14,5 @@ GRANT INSERT(id,stn_id,ordinal,sku_id,unit_id,entered_qty,base_qty,numerator,den
 GRANT INSERT(stn_id,line_id,unit_id),DELETE ON stock_transfers_unit TO beaha_app;
 GRANT INSERT(actor_id,action_key,request_key,authorized_leg_location_id,digest,result_ref,result_version) ON stock_transfers_operation TO beaha_app;
 GRANT INSERT(id,stn_id,action,actor_id,authorized_leg_location_id,version,request_key,safe_changes) ON stock_transfers_history TO beaha_app;
--- Extend BE07 physical location transition columns, no physical identity mutation.
-GRANT UPDATE(location_id,transit_ref,transit_line_ref,transit_source_id,transit_destination_id) ON inventory_unit TO beaha_app;
+-- Physical transition privileges are enabled only with the delivered dispatch action and matching inventory readiness update in the subsequent US001 activation stage.
 COMMIT;
