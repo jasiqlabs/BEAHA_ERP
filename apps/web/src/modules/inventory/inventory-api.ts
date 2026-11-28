@@ -26,6 +26,11 @@ export const inventoryApi={
  async serials(locationId:string,search:string,cursor:string|null):Promise<InventorySerialPage>{return scoped(await read('/inventory/serials'+params({locationIds:locationId,search,cursor,limit:25})),serial);},
  async serial(locationId:string,unitRef:string):Promise<InventorySerialUnit>{const r=serial(await read('/inventory/serials/'+segment(unitRef)+params({locationId})));if(r.unitRef!==unitRef)return bad();return r;},
  async replacePhoto(locationId:string,unitRef:string,body:InventoryPhotoReplace,csrf:string):Promise<OperationResult>{const x=record(await write('/inventory/serials/'+segment(unitRef)+'/photo'+params({locationId}),'POST',body,csrf));if(x.state!=='CONFIRMED'||uuid(x.resultRef)!==unitRef)return bad();return {state:'CONFIRMED',resultRef:unitRef,resultVersion:ratio(x.resultVersion)};},
- photoUrl(locationId:string,unitRef:string){return '/api/v1/inventory/serials/'+segment(uuid(unitRef))+'/photo'+params({locationId:uuid(locationId)});},
+ async photo(locationId:string,unitRef:string,signal:AbortSignal):Promise<Blob>{
+ const response=await fetch('/api/v1/inventory/serials/'+segment(uuid(unitRef))+'/photo'+params({locationId:uuid(locationId)}),{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});
+ if(!response.ok)throw new RequestFault(response.status,{code:'PHOTO_UNAVAILABLE',message:'The private photo is unavailable.'});
+ if(!['image/jpeg','image/png'].includes(response.headers.get('content-type')??''))return bad();
+ const blob=await response.blob();if(!blob.size||blob.size>5*1024*1024)return bad();return blob;
+ },
  async stage(locationId:string,file:File,csrf:string):Promise<InventoryPhotoStage>{if(!['image/jpeg','image/png'].includes(file.type)||file.size<1||file.size>5*1024*1024)throw new RequestFault(422,{code:'VALIDATION',message:'Choose a JPEG or PNG image up to 5 MB.'});const body=new FormData();body.append('locationId',locationId);body.append('image',file);const x=record(await requestJson('/inventory/photos',{method:'POST',body,headers:{'X-CSRF-Token':csrf},signal:AbortSignal.timeout(45000)}));return {stageId:uuid(x.stageId),expiresAt:date(x.expiresAt)};}
 };
