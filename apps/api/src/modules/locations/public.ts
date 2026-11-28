@@ -276,3 +276,9 @@ export function couponUsageBranches(tx:Tx,actor:AuthorizedIdentity){
  requireActions(actor,'discounts.coupons.usage_view');
  return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,actor);
 }
+
+/** Wallet history branch projection. Inactive historical branches remain subject to current grants. */
+export function walletHistoryBranches(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'wallet.history_view','customers.lookup');
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,actor);
+}
