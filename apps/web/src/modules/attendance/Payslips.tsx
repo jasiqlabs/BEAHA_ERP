@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import type {AuthMe,PayslipView,PayslipPage,AttendanceReportBranch} from '@beaha/contracts';
 import {Alert,Busy,Title,ReadField,Pager,notice} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
@@ -24,7 +25,7 @@ function Detail({id,own,onBack,onUnauthorized}:Props&{id:string;own:boolean;onBa
  async function prepare(){if(pending.current||!permitted())return;pending.current=true;setPrinting(true);setError(null);setPrint(null);try{const v=await payslipApi.detail(id,own);if(live.current){if(permitted())setPrint(v);else {setPrinting(false);setHidden(true);}}}catch(e){if(live.current){const n=notice(e);setError(n);setHidden(true);setPrinting(false);if(n.status===401)onUnauthorized();}}finally{pending.current=false;}}
  useEffect(()=>{if(!print)return;try{if(permitted())window.print();else setHidden(true);}catch(e){setError(notice(e));}finally{setPrint(null);setPrinting(false);}},[print]);
  const v=print??r.data;
- return <><Title title="Issued payslip" back={onBack}/><Alert value={error??r.error}/>{r.busy?<Busy/>:hidden||r.error?<button className="secondary-button" onClick={()=>{setHidden(false);setError(null);r.refresh();}}>Refresh payslip</button>:v?<><div className={print?'payslip-print-authorized':undefined}><Slip v={v}/></div><div className="admin-actions payslip-controls"><button className="primary-button" disabled={printing} onClick={()=>void prepare()}>{printing?'Checking access…':'Print / Save PDF'}</button></div></>:null}</>;
+ return <><Title title="Issued payslip" back={onBack}/><Alert value={error??r.error}/>{r.busy?<Busy/>:hidden||r.error?<button className="secondary-button" onClick={()=>{setHidden(false);setError(null);r.refresh();}}>Refresh payslip</button>:v?<><Slip v={v}/>{print&&createPortal(<div className="payslip-print-authorized" aria-hidden="true"><Slip v={print}/></div>,document.body)}<div className="admin-actions payslip-controls"><button className="primary-button" disabled={printing} onClick={()=>void prepare()}>{printing?'Checking access…':'Print / Save PDF'}</button></div></>:null}</>;
 }
 export function PayslipHistory(props:Props&{scope?:Scope;onBack:()=>void}){const own=!props.scope;return can(props.me,own)?<History key={props.me.user.id+'|'+props.me.policyVersion+'|'+(props.scope?props.scope.branch.id+'|'+props.scope.p.year+'|'+props.scope.p.month:'own')} {...props}/>:<><Title title="Payslip access unavailable" back={props.onBack}/><p role="alert">Contact your administrator to review your payslip access.</p></>;}
 function History({me,scope,onBack,onUnauthorized}:Props&{scope?:Scope;onBack:()=>void}){
