@@ -1,4 +1,4 @@
-import type {CustomerMinimal,CustomerDetail,CustomerPage,CustomerCreate,CustomerCreateResult,OperationResult} from '@beaha/contracts';
+import type {CustomerMinimal,CustomerDetail,CustomerPage,CustomerCreate,CustomerCreateResult,CustomerEdit,CustomerCorrection,OperationResult} from '@beaha/contracts';
 import {record,string,array,params,segment,read,write,bad} from '../identity/admin-api.ts';
 export const C={view:'customers.view',lookup:'customers.lookup',create:'customers.create',edit:'customers.edit',correct:'customers.correct_mobile'} as const;
 export function validMobile(value:string){return /^[+0-9 -]{1,40}$/.test(value)&&/^(?:\+91)?[6-9][0-9]{9}$/.test(value.replace(/[ -]/g,''));}
@@ -10,9 +10,12 @@ function minimal(v:unknown):CustomerMinimal{
  return {id:uuid(x.id),name,mobileDisplay};
 }
 function detail(v:unknown):CustomerDetail{
- const x=record(v),mobile=string(x.mobile),address=x.address===null?null:string(x.address),allowedActions=array(x.allowedActions,string);
- if(!/^\+91[6-9][0-9]{9}$/.test(mobile)||allowedActions.some(k=>![C.view,C.edit,C.correct].some(a=>a===k))||new Set(allowedActions).size!==allowedActions.length||address!==null&&[...address].length>500)return bad();
- return {...minimal(v),mobile,address,version:version(x.version),allowedActions};
+ const x=record(v),allowedActions=array(x.allowedActions,string);
+ const mobile=Object.hasOwn(x,'mobile')?string(x.mobile):undefined,address=Object.hasOwn(x,'address')?(x.address===null?null:string(x.address)):undefined;
+ if((mobile!==undefined&&!/^\+91[6-9][0-9]{9}$/.test(mobile))||!allowedActions.length||allowedActions.some(k=>![C.view,C.edit,C.correct].some(a=>a===k))||new Set(allowedActions).size!==allowedActions.length||address!==undefined&&address!==null&&[...address].length>500)return bad();
+ const allowMobile=allowedActions.some(k=>k===C.view||k===C.correct),allowAddress=allowedActions.some(k=>k===C.view||k===C.edit);
+ if(allowMobile!==(mobile!==undefined)||allowAddress!==(address!==undefined))return bad();
+ return {...minimal(v),...(mobile!==undefined?{mobile}:{}),...(address!==undefined?{address}:{}),version:version(x.version),allowedActions};
 }
 function confirmation(v:unknown):OperationResult{
  const x=record(v);if(x.state!=='CONFIRMED')return bad();
@@ -32,6 +35,15 @@ export const customerApi={
   const customer=x.customer===null?null:Object.hasOwn(record(x.customer),'version')?detail(x.customer):minimal(x.customer);
   if(customer&&(customer.id!==receipt.resultRef||'version'in customer&&customer.version!==receipt.resultVersion))return bad();
   return {...receipt,customer};
+ },
+ async detail(id:string,locationId:string):Promise<CustomerDetail>{
+  const r=detail(await read('/customers/'+segment(id)+params({locationId})));if(r.id!==id)return bad();return r;
+ },
+ async edit(id:string,body:CustomerEdit,csrf:string):Promise<OperationResult>{
+  const r=confirmation(await write('/customers/'+segment(id),'PATCH',body,csrf));if(r.resultRef!==id)return bad();return r;
+ },
+ async correct(id:string,body:CustomerCorrection,csrf:string):Promise<OperationResult>{
+  const r=confirmation(await write('/customers/'+segment(id)+'/correct-mobile','POST',body,csrf));if(r.resultRef!==id)return bad();return r;
  },
  async operation(key:string,action:string):Promise<OperationResult>{return confirmation(await read('/customers/operations/'+segment(key)+params({action})));},
 };
