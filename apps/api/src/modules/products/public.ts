@@ -199,3 +199,11 @@ export async function transferLineLabels(a:AuthorizedIdentity,tx:Tx,lines:readon
  const units=await tx('products_unit').whereIn('id',unitIds).select('id','name') as {id:string;name:string}[];
  return {products:new Map(products.map(x=>[x.skuId,x])),units:new Map(units.map(x=>[x.id,x.name]))};
 }
+
+/** Discount configuration: SKU identity only, no price, stock or cost data. */
+export function discountSkuOptions(tx:Tx,a:AuthorizedIdentity,manage=false){
+ requireActions(a,'discounts.rules.view',...(manage?['discounts.rules.manage']:[]));
+ const q=tx('products_sku as s').join('products_family as f','f.id','s.family_id').select('s.id',tx.raw("concat(f.name,' · ',s.item_code) as name"));
+ if(manage)q.where({'s.active':true,'f.active':true});
+ return q;
+}
