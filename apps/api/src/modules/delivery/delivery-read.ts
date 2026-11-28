@@ -9,7 +9,7 @@ type ReadRow=BookingRow&{branch_name:string;branch_active:boolean;date_display:s
 function branches(v:unknown){if(v===undefined)return undefined;if(typeof v!=='string'||v.length>3700)throw invalid('branchIds','Choose up to 100 assigned branches.');const ids=v.split(',').map(x=>id(x,'branchIds'));if(ids.length>100||new Set(ids).size!==ids.length)throw invalid('branchIds','Choose distinct assigned branches.');return ids.sort();}
 function date(v:unknown){return v===undefined?undefined:input(()=>deliveryDate(v));}
 function summary(a:AuthorizedIdentity,b:ReadRow){
- const actions=[D.view,...(b.state==='PENDING'&&b.branch_active&&a.actions.includes(D.edit)?[D.edit]:[]),...(a.actions.includes(D.history)?[D.history]:[]),...(b.photo_id&&a.actions.includes(D.photoView)?[D.photoView]:[])];
+ const actions=[D.view,...(b.state==='PENDING'&&b.branch_active&&a.actions.includes(D.edit)?[D.edit]:[]),...(b.state==='PENDING'&&b.branch_active&&a.actions.includes(D.dispatch)?[D.dispatch]:[]),...(b.state==='DISPATCHED'&&b.branch_active&&a.actions.includes(D.deliver)?[D.deliver]:[]),...(a.actions.includes(D.history)?[D.history]:[]),...(b.photo_id&&a.actions.includes(D.photoView)?[D.photoView]:[])];
  return {id:b.id,number:'DB-'+String(b.number),branchName:b.branch_name,customerName:b.customer_name,deliveryDate:b.date_display,typeName:b.type_name_snapshot,state:b.state,version:String(b.version),allowedActions:actions};
 }
 async function filteredBranches(tx:Tx,a:AuthorizedIdentity,action:string,refs:string[]|undefined){
