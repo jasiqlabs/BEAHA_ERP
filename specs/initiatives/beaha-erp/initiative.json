@@ -1430,12 +1430,12 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-07",
-    "story": "US-001",
-    "status": "IN_PROGRESS_BACKEND_WEB_CANDIDATE",
-    "source_checkpoint": "05e8a97330f4e7ca0e69c4c4ab95e0051ea27054",
-    "tracker_checkpoint": "07838a4a0e004859b7d799dfcac68860112934e9",
-    "targeted_evidence": "19/19 isolated backend/storage + 5/5 Web draft tests PASS. Six contracts match generated artifacts. Actual inventory component: 96 state checks plus six correction/direct-success groups on desktop/tablet/mobile light/dark; desktop light excess-bound controls checked. Synthetic HTTP/DB adapters, not live integrated acceptance.",
-    "next": "Finish US001 responsive valid/excess boundary posting and receiving products/US001-QA07 actual UI trace, close actionable gaps, and record remaining exact source/UI evidence before US002. Locked build, app-role Neon HTTP/concurrency/rollback, live cloud IAM/provider and independent critical review remain genuine gates; US002/003 and BE08 not advanced."
+    "story": "US-003",
+    "status": "IN_PROGRESS_BACKEND_CANDIDATE",
+    "source_checkpoint": "e79a9077c58d8a25ee7221bf0f17116cffff501d",
+    "tracker_checkpoint": "4de5adc425bba7530b38da82f7c98bb48fb06fad",
+    "targeted_evidence": "US001 and US002 candidate dual source/offline UI checkpoints recorded, 19/19 owner service/transition tests and six responsive outward and inward audit groups passed with fixtures.",
+    "next": "Implement US003 serial/IMEI portal, scoped photo lifecycle, history and permitted catalog availability; trace all original cases and verify actual responsive components. Full locked build, live PG/cloud and independent critical review retained."
   },
   "be01_planning": {
     "module": "BE-01",
