@@ -1,4 +1,4 @@
-import type {CustomerMinimal,PosProduct,PosSearchPage,PosCommercialPreview,PosCommercialLine} from '@beaha/contracts';
+import type {CustomerMinimal,PosProduct,PosSearchPage,PosCommercialPreview,PosCommercialLine,PosDiscountPage} from '@beaha/contracts';
 const MAX=9223372036854775807n;
 export class PosResponseError extends Error{constructor(){super('The sales response could not be confirmed. Refresh and try again.');}}
 function bad():never{throw new PosResponseError();}
@@ -16,3 +16,5 @@ export function parsePreview(v:unknown,keys:readonly string[]):PosCommercialPrev
 export function rupeesToMinor(value:string):string|null{if(!/^(0|[1-9][0-9]{0,16})(?:\.[0-9]{1,2})?$/.test(value))return null;const [w,f='']=value.split('.'),n=BigInt(w)*100n+BigInt(f.padEnd(2,'0'));return n<=MAX?String(n):null;}
 export function displayMinor(v:string){const n=BigInt(v);return '₹'+(n/100n).toLocaleString('en-IN')+'.'+String(n%100n).padStart(2,'0');}
 export function positiveQty(v:string){return /^(0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(v)&&!/^0(?:\.0+)?$/.test(v);}
+
+export function parseDiscountPage(v:unknown):PosDiscountPage{const x=obj(v,['items','nextCursor']),items=list(x.items,50,v=>{const d=obj(v,['id','name']);return {id:ref(d.id),name:text(d.name,160)};});unique(items.map(i=>i.id));const nextCursor=x.nextCursor===null?null:text(x.nextCursor,4096);if(nextCursor&&(!items.length||!/^[A-Za-z0-9_-]+$/.test(nextCursor)))return bad();return {items,nextCursor};}
