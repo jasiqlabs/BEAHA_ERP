@@ -1191,6 +1191,17 @@
         ],
         "status": "CANDIDATE_AUTHORING_ONLY",
         "remaining": "Review actual predecessor owner boundaries, fill missing sales-specific contracts in their owners, reopen exact protected D04 samples before affected price/document logic; independent and live gates unchanged"
+      },
+      "be13_us001": {
+        "status": "IN_PROGRESS_PURE_QUOTE_INPUT",
+        "source": "1e2b6669e7be1ce7fcf99d6a087012d01c0df902",
+        "tracker": "a1b6fe834f36b289ccde7e61be69a23d7d278fe1",
+        "targeted_pass": 6,
+        "targeted_fail": 0,
+        "typecheck": "STRICT_TARGETED_NOEMIT_PASS",
+        "input_blob": "b1ce5203dc241bb1c4ec0248461e6959f78b9333",
+        "test_blob": "bdf14acd013d638039578bd1435ac58c54070247",
+        "remaining": "Series/setup, owner price and stock interfaces, quote/authorization, UI/runtime/original QA; protected sample bytes before affected D04 logic; no source acceptance."
       }
     }
   },
@@ -1689,10 +1700,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "482fda542370950ae5a29a3aebb6c78d343f5114",
-    "tracker_checkpoint": "8492bd5f8b23ea1a49c78040edd8e142169d92e8",
-    "batch_status": "BATCH_2_BE13_US001_CANDIDATE_ENTRY",
-    "next": "Begin approved POS quote/setup input and owning predecessor adaptations; D04 affected real activation remains fail closed; no merge or release."
+    "source_checkpoint": "1e2b6669e7be1ce7fcf99d6a087012d01c0df902",
+    "tracker_checkpoint": "a1b6fe834f36b289ccde7e61be69a23d7d278fe1",
+    "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
+    "next": "Continue BE13 US001 series/binding and owner contracts, scoped POS quote and actual responsive UI; D04 lawful activation fail-closed, BE14 excluded, all unavailable verification explicitly pending."
   },
   "be01_planning": {
     "module": "BE-01",
