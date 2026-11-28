@@ -49,3 +49,27 @@ export function parseCustomerLookup(query: unknown) {
   const input = fields(query, ['mobile', 'locationId']);
   return { mobile: normalizeCustomerMobile(input.mobile), locationId: ref(input.locationId, 'locationId') };
 }
+/** Directory-only input. Caller must separately enforce directory view and current branch scope.
+ * Cursor format is bounded here; its authenticity and query/scope binding belong to the delivered server adapter.
+ */
+export function parseCustomerDirectory(query: unknown) {
+  const input = fields(query, ['locationId'], ['search', 'cursor', 'limit']);
+  const raw = input.search === undefined ? '' : input.search;
+  if (typeof raw !== 'string' || [...raw].length > 120 || /[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u.test(raw))
+    return invalid('search', 'Enter up to 120 characters to search.');
+  const search = raw.trim();
+  let mobile: string | undefined;
+  if (search) {
+    try { mobile = normalizeCustomerMobile(search); }
+    catch (error) { if (!(error instanceof CustomerInputError) || error.field !== 'mobile') throw error; }
+  }
+  const limit = input.limit === undefined ? '25' : input.limit;
+  if (typeof limit !== 'string' || !/^[1-9][0-9]?$/.test(limit) || Number(limit) > 50)
+    return invalid('limit', 'Choose up to 50 records per page.');
+  const cursor = input.cursor;
+  if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(cursor)))
+    return invalid('cursor', 'Refresh the list to continue.');
+  // Non-mobile text is a name prefix only, never a phone-prefix or wildcard query.
+  const match = mobile ? { kind: 'exactMobile' as const, value: mobile } : search ? { kind: 'namePrefix' as const, value: search } : { kind: 'all' as const };
+  return { locationId: ref(input.locationId, 'locationId'), match, limit: Number(limit), cursor };
+}
