@@ -11,13 +11,13 @@ type Props={me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own
 const allowed=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
 const label:Record<Status,string>={PRESENT:'Present',ABSENT:'Absent',NOT_MARKED:'Not yet marked',UNKNOWN:'Unknown'};
 function scheduleText(row:AttendanceHistoryRow){
- if(row.status==='PRESENT')return row.markedAt?displayAttendanceTime(row.markedAt):'Confirmed';
+ if(row.status==='PRESENT')return 'Clock-in: '+(row.markedAt?displayAttendanceTime(row.markedAt):'Not recorded')+' · Clock-out: '+(row.clockedOutAt?displayAttendanceTime(row.clockedOutAt):'Not recorded');
  if(row.status==='ABSENT')return 'Elapsed scheduled day';
  if(row.status==='NOT_MARKED')return 'Scheduled today';
  return row.scheduled===false?'Not scheduled':'Schedule not configured';
 }
 function Tabs({me,onNavigate,own}:Props){
- const links=[['attendance.own.mark','Mark my attendance','/attendance/mark'],[HISTORY,'My history','/attendance/history'],[RECORDS,'Attendance records','/attendance/records'],['attendance.settings.view','Workplace settings','/attendance/settings'],['attendance.roster.view','Roster','/attendance/roster']];
+ const links=[['attendance.own.mark','Clock in / out','/attendance/mark'],[HISTORY,'My history','/attendance/history'],[RECORDS,'Attendance records','/attendance/records'],['attendance.settings.view','Workplace settings','/attendance/settings'],['attendance.roster.view','Roster','/attendance/roster']];
  return <nav className="attendance-tabs" aria-label="Attendance sections">{links.filter(([a])=>allowed(me,a)).map(([action,text,path])=><button key={action} className="secondary-button" aria-current={(own?action===HISTORY:action===RECORDS)?'page':undefined} onClick={()=>onNavigate(path)}>{text}</button>)}</nav>;
 }
 type Filter={from:string;to:string;branches:AttendanceReportBranch[];status:Status|''};
@@ -41,22 +41,23 @@ function FilterForm({initial,own,onApply,onCancel,onUnauthorized}:{initial:Filte
  {!own&&<BranchPicker selected={draft.branches} onSelected={branches=>setDraft(x=>({...x,branches}))} onUnauthorized={onUnauthorized}/>}
  <p className="workspace-note">Select today or earlier. Missing schedules are not treated as absence.</p></main><Footer><button className="primary-button" type="submit" form="attendance-history-filter">Apply filters</button>{onCancel&&<button className="secondary-button" onClick={onCancel}>Cancel</button>}</Footer></>;
 }
-function PrivateSelfie({row,onClose,onUnauthorized}:{row:AttendanceHistoryRow;onClose:()=>void;onUnauthorized:()=>void}){
+function PrivateSelfie({row,clockOut,onClose,onUnauthorized}:{row:AttendanceHistoryRow;clockOut:boolean;onClose:()=>void;onUnauthorized:()=>void}){
+ const available=clockOut?row.clockOutPhotoAvailable===true:row.photoAvailable;
  const [url,setUrl]=useState(''),[error,setError]=useState<Notice|null>(null),[busy,setBusy]=useState(true),[rev,setRev]=useState(0);
  useEffect(()=>{let live=true,objectUrl='';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);setUrl('');setError(null);setBusy(true);
- if(!row.markId||!row.photoAvailable){setBusy(false);setError({message:'The requested image is unavailable.'});return()=>clearTimeout(timer);}
- void attendanceHistoryApi.selfie(row.markId,controller.signal).then(blob=>{if(live){objectUrl=URL.createObjectURL(blob);setUrl(objectUrl);}}).catch(e=>{if(live){const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}}).finally(()=>{clearTimeout(timer);if(live)setBusy(false);});
- return()=>{live=false;clearTimeout(timer);controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};},[row.markId,row.photoAvailable,rev]);
+ if(!row.markId||!available){setBusy(false);setError({message:'The requested image is unavailable.'});return()=>clearTimeout(timer);}
+ void attendanceHistoryApi.selfie(row.markId,controller.signal,clockOut).then(blob=>{if(live){objectUrl=URL.createObjectURL(blob);setUrl(objectUrl);}}).catch(e=>{if(live){const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}}).finally(()=>{clearTimeout(timer);if(live)setBusy(false);});
+ return()=>{live=false;clearTimeout(timer);controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};},[row.markId,available,clockOut,rev]);
  useEffect(()=>{function hidden(){if(document.visibilityState==='hidden')onClose();}document.addEventListener('visibilitychange',hidden);return()=>document.removeEventListener('visibilitychange',hidden);},[onClose]);
- return <><main className="workspace-content attendance-content"><Title title={error?'Selfie unavailable':'Private selfie'} subtitle={error?'No private image was disclosed.':'Authorized HR viewer only'} back={onClose}/>
+ return <><main className="workspace-content attendance-content"><Title title={error?'Selfie unavailable':clockOut?'Private clock-out selfie':'Private clock-in selfie'} subtitle={error?'No private image was disclosed.':'Authorized HR viewer only'} back={onClose}/>
  {busy?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setRev(v=>v+1)}>Retry image</button></>:url?<section className="workspace-card attendance-selfie"><img src={url} alt="Protected attendance selfie" onError={()=>{URL.revokeObjectURL(url);setUrl('');setError({message:'The requested image is unavailable.'});}}/><p>{row.employeeName} · {displayBusinessDate(row.businessDate)} · {row.branchName}</p><p className="workspace-note">Current historical branch and separate image permission required.</p></section>:null}</main><Footer><button className="primary-button" onClick={onClose}>Close</button></Footer></>;
 }
 function Detail({row,me,onBack,onUnauthorized}:{row:AttendanceHistoryRow;me:AuthMe;onBack:()=>void;onUnauthorized:()=>void}){
- const [photo,setPhoto]=useState(false);const permit=allowed(me,RECORDS)&&allowed(me,PHOTO)&&row.photoAvailable&&!!row.markId;
- if(photo&&permit)return <PrivateSelfie row={row} onClose={()=>setPhoto(false)} onUnauthorized={onUnauthorized}/>;
+ const [photo,setPhoto]=useState<'in'|'out'|null>(null);const permitted=allowed(me,RECORDS)&&allowed(me,PHOTO)&&!!row.markId,permit=permitted&&row.photoAvailable,permitOut=permitted&&row.clockOutPhotoAvailable===true;
+ if(photo&&(photo==='in'?permit:permitOut))return <PrivateSelfie key={photo} row={row} clockOut={photo==='out'} onClose={()=>setPhoto(null)} onUnauthorized={onUnauthorized}/>;
  return <><main className="workspace-content attendance-content"><Title title={row.status==='UNKNOWN'&&row.scheduled===null?'Schedule not configured':'Attendance detail'} subtitle={row.employeeName+' · '+label[row.status]} back={onBack}/>
- <section className="workspace-card attendance-form"><ReadField label="Recorded branch" value={row.branchName??'Not recorded'}/><ReadField label="Business date" value={displayBusinessDate(row.businessDate)}/><ReadField label="Status" value={label[row.status]}/><ReadField label="Schedule" value={row.scheduled===null?'Schedule not configured':row.scheduled?'Scheduled':'Not scheduled'}/>{row.markedAt&&<ReadField label="Server time" value={displayAttendanceTime(row.markedAt)}/>}<ReadField label="Working start" value={row.workStart??'Not configured'}/>{row.geofenceResult&&<ReadField label="Location result" value={row.geofenceResult==='WITHIN_RADIUS'?'Within workplace':'Not required'}/>}</section>
- {row.status==='UNKNOWN'&&<p className="workspace-note">No absence inferred. Attendance status is unknown for this date.</p>}</main><Footer>{permit&&<button className="primary-button" onClick={()=>setPhoto(true)}>View selfie</button>}<button className="secondary-button" onClick={onBack}>Return to records</button></Footer></>;
+ <section className="workspace-card attendance-form"><ReadField label="Recorded branch" value={row.branchName??'Not recorded'}/><ReadField label="Business date" value={displayBusinessDate(row.businessDate)}/><ReadField label="Status" value={label[row.status]}/><ReadField label="Schedule" value={row.scheduled===null?'Schedule not configured':row.scheduled?'Scheduled':'Not scheduled'}/><ReadField label="Clock-in" value={row.markedAt?displayAttendanceTime(row.markedAt):'Not recorded'}/><ReadField label="Clock-out" value={row.clockedOutAt?displayAttendanceTime(row.clockedOutAt):'Not recorded'}/><ReadField label="Working start" value={row.workStart??'Not configured'}/>{row.geofenceResult&&<ReadField label="Clock-in location" value={row.geofenceResult==='WITHIN_RADIUS'?'Within workplace':'Not required'}/>} {row.clockOutGeofenceResult&&<ReadField label="Clock-out location" value={row.clockOutGeofenceResult==='WITHIN_RADIUS'?'Within workplace':'Not required'}/>}</section>
+ {row.status==='UNKNOWN'&&<p className="workspace-note">No absence inferred. Attendance status is unknown for this date.</p>}</main><Footer>{permit&&<button className="primary-button" onClick={()=>setPhoto('in')}>View clock-in selfie</button>}{permitOut&&<button className="secondary-button" onClick={()=>setPhoto('out')}>View clock-out selfie</button>}<button className="secondary-button" onClick={onBack}>Return to records</button></Footer></>;
 }
 function Results(props:Props&{filter:Filter;onFilters:()=>void}){
  const {filter,own,me,onUnauthorized}=props;
