@@ -20,6 +20,7 @@ export class DeliveryController{
  @Post('types') @HttpCode(200) @Header('Cache-Control','private, no-store') createType(@Req() req:Request,@Body() body:unknown){return this.service.saveType(this.write(req),null,body);}
  @Patch('types/:id') @Header('Cache-Control','private, no-store') editType(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.saveType(this.write(req),id,body);}
  @Get('branches') @Header('Cache-Control','private, no-store') branches(@Req() req:Request,@Query() q:unknown){return this.reads.branches(this.read(req),q);}
+ @Get('dashboard') @Header('Cache-Control','private, no-store') dashboard(@Req() req:Request,@Query() q:unknown){return this.reads.dashboard(this.read(req),q);}
  @Get('bookings') @Header('Cache-Control','private, no-store') list(@Req() req:Request,@Query() q:unknown){return this.reads.list(this.read(req),q);}
  @Get('bookings/:id') @Header('Cache-Control','private, no-store') detail(@Req() req:Request,@Param('id') id:string){return this.reads.detail(this.read(req),id);}
  @Post('bookings') @HttpCode(200) @Header('Cache-Control','private, no-store') create(@Req() req:Request,@Body() body:unknown){return this.service.create(this.write(req),body);}
