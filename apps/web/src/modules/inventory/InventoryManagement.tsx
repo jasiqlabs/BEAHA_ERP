@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import type {AuthMe,LocationOption,InventoryInwardOption,InventoryInwardCreate,InventoryEntryResult,InventoryStockView,InventoryMovementView} from '@beaha/contracts';
+import type {LocationOption,InventoryInwardOption,InventoryInwardCreate,InventoryEntryResult,InventoryStockView,InventoryMovementView} from '@beaha/contracts';
 import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {locationApi,L} from '../locations/location-api.ts';
@@ -7,16 +7,9 @@ import {inventoryApi,I} from './inventory-api.ts';
 import {converted,prepareDraft} from './inward-draft.ts';
 import type {LineDraft,PhysicalDraft} from './inward-draft.ts';
 import './inventory.css';
-type Props={me:AuthMe;path:string;workingLocation?:LocationOption;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
-type Scope=Props&{location:LocationOption};
-type Page<T>={items:T[];nextCursor:string|null};
-const has=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
+import {has,usePage} from './inventory-ui.ts';
+import type {Props,Scope} from './inventory-ui.ts';
 const PHYSICAL_PAGE_SIZE=20;
-function usePage<T>(key:string,load:()=>Promise<Page<T>>,unauthorized:()=>void){
- const [result,setResult]=useState<{key:string;data:Page<T>|null;error:Notice|null}>({key:'',data:null,error:null});
- useEffect(()=>{let live=true;void load().then(data=>{if(live)setResult({key,data,error:null});}).catch(e=>{if(live){const n=notice(e);setResult({key,data:null,error:n});if(n.status===401)unauthorized();}});return()=>{live=false;};},[key]);
- return result.key===key?result:null;
-}
 function Empty({title,children}:{title:string;children?:React.ReactNode}){return <section className="workspace-card admin-empty"><h2>{title}</h2>{children}</section>;}
 function Stock({location,me,onUnauthorized,onNavigate}:Scope){
  const [search,setSearch]=useState(''),[filter,setFilter]=useState(''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
