@@ -13,7 +13,7 @@ const ref=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const actorId=ref(1),location=ref(2),other=ref(3);
 const now=new Date('2026-11-28T00:00:00Z');
 const req={token:'synthetic',csrf:'synthetic'};
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jM6cAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGPUSNnCAANMDEgANwcAPvgBSLCF5vwAAAAASUVORK5CYII=','base64');
 const actions=['inventory.inward','inventory.serial.photo_upload'];
 const actor={user:{id:actorId},role:{protected:true},actions,policyVersion:'1'};
 const fail=(status,code)=>e=>e instanceof ApiFault&&e.status===status&&e.safe.code===code;
