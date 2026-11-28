@@ -10,7 +10,7 @@ import ts from 'typescript';
 // Candidate locations source is allowed under the explicitly adopted unit-first policy, not runtime acceptance.
 // Attendance is the explicitly authorized merged-predecessor candidate, not an accepted runtime owner.
 // BE-05 is an authorized source candidate; no permission/route registration yet.
-const delivered = new Set(['identity','locations','employees','attendance','products']);
+const delivered = new Set(['identity','locations','employees','attendance','products','customers']);
 const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
@@ -48,7 +48,7 @@ function verify(files) {
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
-      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
+      if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination)) || (owner === 'customers' && ['identity','locations'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
     function visit(node) {
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) check(node.moduleSpecifier);
@@ -118,4 +118,11 @@ test('product candidate can use only identity and location public facades',()=>{
  assert.deepEqual(verify([['modules/products/service.ts',"import '../identity/public.ts'; import '../locations/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;']]),[]);
  const findings=verify([['modules/products/service.ts',"import '../locations/private.ts'; import '../attendance/public.ts';"],['modules/locations/private.ts','export const x=1;'],['modules/attendance/public.ts','export const y=1;']]);
  assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
+});
+
+// BE06 is an explicitly authorized candidate, not an accepted runtime owner.
+test('customer owner consumes only identity and location public facades',()=>{
+ assert.deepEqual(verify([['modules/customers/service.ts',"import '../identity/public.ts'; import '../locations/public.ts';"],['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const y=1;']]),[]);
+ const findings=verify([['modules/customers/service.ts',"import '../locations/private.ts'; import '../products/public.ts';"],['modules/locations/private.ts','export const x=1;'],['modules/products/public.ts',"import '../customers/service.ts';"]]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,3);
 });
