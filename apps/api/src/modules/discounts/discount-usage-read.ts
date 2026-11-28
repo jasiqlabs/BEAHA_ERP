@@ -1,6 +1,6 @@
 import {absent,denied,id,invalid,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys} from '../identity/public.ts';
 import type {IdentityAuthService,Tx,AuthorizedIdentity} from '../identity/public.ts';
-import {couponUsageBranches,resolveScope} from '../locations/public.ts';
+import {couponUsageBranches} from '../locations/public.ts';
 import {COUPON_VIEW,COUPON_MANAGE,USAGE_VIEW} from './discount-input.ts';
 type Req={token:unknown};type Env=Readonly<Record<string,string|undefined>>;
 function dateOnly(v:unknown,f:string){if(v===undefined)return undefined;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<'1900-01-01'||v>'9998-12-31')throw invalid(f,'Choose a valid date.');const d=new Date(v+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==v)throw invalid(f,'Choose a valid date.');return v;}
@@ -10,7 +10,7 @@ type Count={count:string;countCapped:boolean};
 function countOf(n:unknown):Count{const v=Number(n);if(!Number.isSafeInteger(v)||v<0||v>CAP+1)throw Error('Invalid usage count');return {count:String(Math.min(v,CAP)),countCapped:v>CAP};}
 type UsageRow={id:string;branch_id:string;discount_minor:string;rule_revision:string;occurred_at:Date;sort_at:string;branch_name:string};
 function globalAllowed(a:AuthorizedIdentity){return a.actions.includes(COUPON_VIEW)&&a.actions.includes(COUPON_MANAGE);}
-async function scopeCheck(tx:Tx,a:AuthorizedIdentity,refs:string[]|undefined){if(refs)for(const ref of refs){const s=await resolveScope(a,USAGE_VIEW,ref,'HISTORICAL_READ',tx);if(s.type!=='BRANCH')throw denied();}}
+async function scopeCheck(tx:Tx,a:AuthorizedIdentity,refs:string[]|undefined){if(refs){const permitted=await couponUsageBranches(tx,a).whereIn('l.id',refs).clearSelect().select('l.id');if(permitted.length!==refs.length)throw denied();}}
 export class DiscountUsageRead{
  constructor(private readonly auth:IdentityAuthService,private readonly env:Env){}
  branches(req:Req,input:unknown){
