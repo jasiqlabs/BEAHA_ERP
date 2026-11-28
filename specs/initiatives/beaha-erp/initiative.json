@@ -1135,7 +1135,24 @@
         "trace": "13/13 individual source traces; integrated tests NOT_RUN",
         "runtime": "LOCKED_BUILD,PG,HTTP,WEB_VISUAL,D07,INDEPENDENT_REVIEW_NOT_RUN"
       },
-      "runtime_deferral": "OWNER_EXPLICIT_SCOPED_BE12_BE13_BE15; actual source gaps and failed feasible checks remain blocking; no false PASS"
+      "runtime_deferral": "OWNER_EXPLICIT_SCOPED_BE12_BE13_BE15; actual source gaps and failed feasible checks remain blocking; no false PASS",
+      "be12_us002": {
+        "status": "IN_PROGRESS_IMPLEMENTED_SOURCE_CANDIDATE",
+        "source": "fc5bb44f9ce565a91d2c101ac973e9fb69a10611",
+        "tracker": "a6958eacdb25534253a817ca2c0451b5c1d3e5b7",
+        "story_qa": 9,
+        "targeted_cumulative_pass": 18,
+        "targeted_fail": 0,
+        "trace": "9 original source traces; actual integrated/visual NOT_RUN"
+      },
+      "be12_us003": {
+        "status": "IN_PROGRESS_DASHBOARD_SOURCE",
+        "source": "274df32cf8249d87c2da5bfa5fb11bd32a00ddf5",
+        "tracker": "38518d16e4f5f4d7ec27948477d955d95c1487b5",
+        "story_qa": 11,
+        "open_source": "Typed prelocked createForSale owner facade, isolated facade/reconciliation tests, final case-specific trace and re-review",
+        "runtime": "NOT_RUN"
+      }
     }
   },
   "approval_policy": {
@@ -1631,12 +1648,12 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-12",
-    "story": "US-002",
+    "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "4ba8b49c808fe4e6564f1b1f78dff9a1024408c1",
-    "tracker_checkpoint": "026a73cb9c516f646df1b3d38c333ec07b7ed010",
-    "batch_status": "BATCH_2_BE12_US001_SOURCE_CANDIDATE",
-    "next": "BE12 US002 transactional state, reviewed Web and original QA source trace; then US003. No formal acceptance."
+    "source_checkpoint": "274df32cf8249d87c2da5bfa5fb11bd32a00ddf5",
+    "tracker_checkpoint": "38518d16e4f5f4d7ec27948477d955d95c1487b5",
+    "batch_status": "BATCH_2_BE12_US003_IN_PROGRESS",
+    "next": "Complete BE12 sale-link source and QA before BE13. Batch1 alignment pending; do not hand off or declare source complete."
   },
   "be01_planning": {
     "module": "BE-01",
