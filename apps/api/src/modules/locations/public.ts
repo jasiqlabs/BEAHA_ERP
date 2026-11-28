@@ -314,3 +314,11 @@ export async function salesBillingScope(tx:Tx,a:AuthorizedIdentity,branchId:stri
  }
  return {id:scope.id,name:scope.name,registration:{key:String(reg.id),name:String(reg.legal_name),version:String(reg.version)}};
 }
+
+/** Historical sales document scope; no warehouse or implicit organization-wide
+ * access. Only the actual current sales history/document permission may use it. */
+export function saleReadBranches(tx:Tx,a:AuthorizedIdentity,action:'sales.history.view'|'sales.invoice.view'|'sales.invoice.print'|'sales.receipt.view'|'sales.receipt.print'){
+ if(!['sales.history.view','sales.invoice.view','sales.invoice.print','sales.receipt.view','sales.receipt.print'].includes(action))throw denied();
+ requireActions(a,action);
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,a);
+}
