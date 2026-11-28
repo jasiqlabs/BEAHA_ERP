@@ -60,9 +60,12 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Exact approved artifacts verified; merged predecessor contract alignment and backend development begun. All US001 QA execution pending. |
 | US-002 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 | US-003 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
 
 ### Receiving-owner integration disposition
 - locations/US-003-QA06 assigned to US-001; NOT_RUN. Preserve source ID and evidence link; no extra original case count.
+
+### Batch 1 development entry — 28 November 2026
+Authorized feature/beaha-batch-1-be09-be11-20261128 from verified main 16c5667780d3d4e5746ae3ebf55d4cc9c9c45622; payroll feature ancestor verified, zero missing commits. Harness exact e9790436c302eb4b18a610dd6647b9b995244ccb read. BE02/05/07 merged and actual prior developer build/unit recorded; formal integrated/independent acceptance pending. BE09 module/dld/uiux/tasks and atlas Git blob equal approval commit 70be0001d90b217aa17315f813e51b529f27c702; tasks original definition prefix unchanged. Exact atlas b7d7dffb0d4d2942bf006470e6595adaf2230c89. HIGH/CRITICAL stock and auth. Actual BE07 public exports only purchase stock; aggregate transfer private primitive currently rejects inactive on receipt and lacks complete serialized transition, requiring owner correction before full STN integration. BE02 current resolveScope and obligation interface and BE05 prepareOperationalLines reviewed. No resolver/independent/current full build claimed. US001 first; later stories blocked until actual dual gates.

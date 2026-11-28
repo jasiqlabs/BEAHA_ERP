@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-basic-payroll-20261128",
+  "authorized_branch": "feature/beaha-batch-1-be09-be11-20261128",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -995,6 +995,24 @@
         ],
         "merge_readiness": "BLOCKED_MERGE_APPROVAL_AND_D04_TAX_ACTIVATION_PENDING"
       }
+    },
+    "be09_be11_batch": {
+      "mode": "BATCH_SOURCE_CANDIDATE_ASSEMBLY",
+      "branch": "feature/beaha-batch-1-be09-be11-20261128",
+      "base": "16c5667780d3d4e5746ae3ebf55d4cc9c9c45622",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "modules": [
+        "BE-09",
+        "BE-10",
+        "BE-11"
+      ],
+      "payroll_merged": true,
+      "prior_developer_build_unit": "RECORDED_PASS_NOT_RERUN",
+      "approval_revision": "70be0001d90b217aa17315f813e51b529f27c702",
+      "formal_acceptance": "PENDING",
+      "review": "SAME_AGENT_NOT_INDEPENDENT",
+      "status": "IN_PROGRESS_BE09_US001",
+      "strict_dual_gate": true
     }
   },
   "approval_policy": {
@@ -1488,31 +1506,12 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED"
   },
   "next_stage": {
-    "0": "B",
-    "1": "E",
-    "2": "0",
-    "3": "4",
-    "4": "_",
-    "5": "U",
-    "6": "S",
-    "7": "0",
-    "8": "0",
-    "9": "4",
-    "10": "_",
-    "11": "D",
-    "12": "E",
-    "13": "V",
-    "14": "E",
-    "15": "L",
-    "16": "O",
-    "17": "P",
-    "18": "M",
-    "19": "E",
-    "20": "N",
-    "21": "T",
-    "status": "PAYROLL_CONSOLIDATED_DEVELOPER_VERIFICATION_CANDIDATE",
-    "next": "Local developer verification, repair any actual failure, record evidence; no new module or deployment.",
-    "source_checkpoint": "a41de52e6c3eee179e6a09724eced6b2b05ae84b"
+    "stage": "DEVELOPMENT",
+    "module": "BE-09",
+    "story": "US-001",
+    "status": "IN_PROGRESS_BACKEND_CONTRACT_ALIGNMENT",
+    "source_checkpoint": "16c5667780d3d4e5746ae3ebf55d4cc9c9c45622",
+    "next": "Deliver source owner contract and STN schema/DTO, review and test backend before Web; trace all 12 original US001 QA and receiving locations case, then proceed in order."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -4825,7 +4824,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "CONSOLIDATED_LOCAL_DEVELOPER_VERIFICATION_CANDIDATE",
+    "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE",
     "owner_direction": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "base_branch": "feature/beaha-be06-customers-20261128",
     "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
@@ -4884,7 +4883,6 @@
     "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
     "full_locked_build": "PASSED_NODE24_BUILD_AND_TESTS",
     "integrated_qa": "PARTIAL_DIRECT_SQL_AND_COMPONENT_LOCAL_ONLY_MIGRATION_SKIPPED_PER_OWNER_INSTRUCTION",
-    "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE",
     "next": "Merge into remote main as authorized by owner."
   }
 }
