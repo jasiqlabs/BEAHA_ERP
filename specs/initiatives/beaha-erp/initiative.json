@@ -6,14 +6,14 @@
   "authorized_branch": "feature/beaha-be06-customers-20261128",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
-    "approved_pin_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
-    "prior_observed_main_sha": "61fee208c57c80d635ae643cc391723792584c42",
+    "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "approved_pin_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "prior_observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Explicit owner-authorized reviewed stacked BE03 candidate; central root/Dev/manual/tracker exact prior-prefix preservation and main identity verified. Same-agent policy review, executable central regression NOT_RUN. Strict dual gate, actual acceptance and release unchanged.",
+    "compatibility_review": "Owner-directed BATCH_SOURCE_CANDIDATE_ASSEMBLY for BE06–08. Reviewed central four-file policy diff and unchanged actual BE07 contract, exact BE08 approvals; same-agent, no independent central regression. Strict dual story gate and final acceptance retained.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e5d98db5d263baa1e13800b051bc642308c341a7",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e5d98db5d263baa1e13800b051bc642308c341a7/AGENTS.md",
-    "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
-    "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e9790436c302eb4b18a610dd6647b9b995244ccb/AGENTS.md",
+    "limitations": "Named batch source authoring only; runtime and independent acceptance pending, no false PASS or merge/deployment.",
+    "stop_or_rollback": "Block missing source, mandatory visual/source checks, actual failed tests, missing critical facts, incompatible/stale contracts or revoked authority; runtime pending alone not candidate stop. Review exact prior pin before rollback.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "61fee208c57c80d635ae643cc391723792584c42",
-    "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "previous_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -937,6 +937,21 @@
         "database": "PG17.12 rollback-protected synthetic schema/constraint/privilege checks PASS",
         "remaining": "Scoped stock/history reads, real private upload/cleanup and bytes-integrity check, product identity checker registration, API/auth/actions/contracts/readiness, actual approved Web and responsive visual inspection, integrated QA, full locked build and independent review; US002/003 not started."
       }
+    },
+    "batch_source_candidate_assembly": {
+      "modules": [
+        "BE-06",
+        "BE-07",
+        "BE-08"
+      ],
+      "branch": "feature/beaha-be06-customers-20261128",
+      "entry": "1154e088310e1653a8906b154d184955091e05fb",
+      "main": "4170c4401273951ac8c88b50372493f4d867192e",
+      "prior_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "authority": "Owner current instruction: source completion permits further module development without runtime verification; earlier same-branch three-module consolidated handoff.",
+      "mode": "CANDIDATE_AUTHORING_ONLY",
+      "handoff": "One consolidated verification candidate, no formal acceptance."
     }
   },
   "approval_policy": {
@@ -1429,27 +1444,28 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-07",
-    "story": "US-003",
-    "status": "IN_PROGRESS_MODULE_CANDIDATE_AWAITING_CRITICAL_DEPENDENCY_VERIFICATION",
+    "module": "BE-08",
+    "story": "US-001",
+    "status": "IN_PROGRESS_BATCH_SOURCE_CANDIDATE_AUTHORING",
     "source_checkpoint": "774bf459bb342ab22d4cb12b5aed4b9a03251af9",
     "tracker_checkpoint": "899ce2ce0c34128b41471a5eb76cb22bc5c8b330",
     "targeted_evidence": "All BE07 stories implemented with individual source traces and offline component evidence. 36/36 inventory tests, 6/6 catalog policy tests; six viewport/theme groups each for serial, direct replacement, catalog; previous US001/002 responsive checks retained. Fixtures, not live integrated acceptance. Added actual purchase-specific same-Tx stock owner candidate; 6/6 targeted source tests PASS and actual rollback-protected Neon PG17.12 core stock/serial/journal/app-role invariants and 032–034 action migration checks PASS. No full actual application or independent acceptance.",
-    "next": "Complete locked Node24 build and affected regression tests, actual app-role full-prefix HTTP/PG concurrency/rollback/reconciliation, D07/Firebase and required independent critical DB review. Revalidate the BE07 candidate contract and satisfy actual applicable dependency gate before integrating BE08; purchase tax policy remains CONFIG_REQUIRED pending verified D04 facts. Consolidated BE06–08 handoff after all three verification-ready, no intermediate merge/handoff.",
+    "next": "Implement actual scoped supplier/draft US001, ordered review/fix, approved responsive UI and original QA source/offline checkpoints, then US002/003 sequentially. Actual BE07 candidate contract reviewed before use; D04 fail closed. Consolidated runtime/independent checks pending.",
     "authorized_successor_preparation": {
       "module": "BE-08",
       "story": "US-001",
-      "status": "IN_PROGRESS_DEPENDENCY_INDEPENDENT_PREPARATION_ONLY",
-      "dependency_gate": "BLOCKED_BE07_CRITICAL_ACCEPTANCE_OUTSTANDING_PURCHASE_CONTRACT_CANDIDATE_IMPLEMENTED",
+      "status": "PREPARATION_COMPLETED_CANDIDATE_AUTHORING_PERMITTED",
+      "dependency_gate": "FORMAL_BE07_ACCEPTANCE_PENDING; AUTHORIZED_BATCH_SOURCE_CANDIDATE_EXCEPTION",
       "branch": "feature/beaha-be06-customers-20261128",
       "entry_head": "3b06f2b3bae5e9191df7b4838ee3a3de140e5792",
       "main": "4170c4401273951ac8c88b50372493f4d867192e",
       "source_checkpoint": "d8f95b5061b0e92694dd605b59cccc1e3102af1c",
       "tracker_checkpoint": "287bd6b66438bb06d23847592f9cf4499dc1c1f2",
       "exact_planning": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
-      "allowed_paths": "apps/api/preparation/purchases/ only; no delivered prefix or integration",
+      "allowed_paths": "Approved BE08 source, migration, contracts, wiring, UI/tests and required owning-module repairs on same branch",
       "evidence": "15/15 actual isolated Node22.16 draft/supplier input tests PASS; BE07 purchase stock owner 6/6 isolated regression PASS. Exact GitHub source blobs match tested files. Earlier rollback-protected PG17.12 evidence retained; no BE08 integrated QA or UI passes. Original 29 QA retained.",
-      "handoff": "NOT_READY; no intermediate merge or handoff."
+      "handoff": "NOT_READY; no intermediate merge or handoff.",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb"
     }
   },
   "be01_planning": {
