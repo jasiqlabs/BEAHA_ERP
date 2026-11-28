@@ -109,6 +109,14 @@ BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Posted sales cannot be deleted' USING ERRCODE='23514'; END IF;
  IF TG_OP='INSERT' THEN
   IF NEW.assembly_state<>'ASSEMBLING' THEN RAISE EXCEPTION 'Sale must be assembled atomically' USING ERRCODE='23514'; END IF;
+  -- Counter allocation precedes insertion, in the same transaction. The
+  -- existing series trigger forbids skips/rewinds; the deferred counter
+  -- trigger below prevents counter-only commits.
+  IF NOT EXISTS(SELECT FROM sales_series s WHERE s.id=NEW.series_id
+    AND s.legal_scope_key=NEW.legal_scope_key AND s.financial_year_key=NEW.financial_year_key
+    AND s.classification=NEW.classification AND s.series_key=NEW.series_key
+    AND s.next_number::numeric=NEW.number_counter::numeric+1 AND s.active)
+  THEN RAISE EXCEPTION 'Sale number was not allocated from the current series' USING ERRCODE='23514'; END IF;
   RETURN NEW;
  END IF;
  IF OLD.assembly_state<>'ASSEMBLING' OR NEW.assembly_state<>'COMPLETED'
