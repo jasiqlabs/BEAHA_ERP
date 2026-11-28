@@ -34,9 +34,9 @@ async function guardKey(tx:Tx,a:AuthorizedIdentity,action:MutationAction,key:str
 async function receipt(tx:Tx,a:AuthorizedIdentity,action:MutationAction,key:string){
  return tx<Receipt>('purchases_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();
 }
-async function record(tx:Tx,a:AuthorizedIdentity,action:MutationAction,key:string,location:string|null,target:string,version:string,hash:Buffer,fields:readonly string[]){
+async function record(tx:Tx,a:AuthorizedIdentity,action:MutationAction,key:string,location:string|null,target:string,version:string,hash:Buffer,fields:readonly string[],paymentPermissionRequired=false){
  await tx('purchases_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,location_id:location,payload_digest:hash,result_ref:target,result_version:version});
- await tx('purchases_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_ref:target,location_id:location,request_key:key,safe_changes:JSON.stringify({fields,version,policyVersion:a.policyVersion})});
+ await tx('purchases_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_ref:target,location_id:location,request_key:key,safe_changes:JSON.stringify({fields,version,policyVersion:a.policyVersion,paymentPermissionRequired})});
  return confirmed(target,version);
 }
 async function prepareLines(tx:Tx,a:AuthorizedIdentity,action:DraftAction,x:Draft){
@@ -110,7 +110,7 @@ export class PurchaseDraftService{
    const prepared=await prepareLines(tx,a,action,x),target=randomUUID();
    await tx('purchases_document').insert({id:target,location_id:location,supplier_id:x.supplierId,supplier_invoice_display:x.invoiceNumber,invoice_date:x.invoiceDate,created_by:a.user.id});
    await insertLines(tx,target,prepared);await insertProposals(tx,target,x.proposedPayments);
-   return record(tx,a,action,x.requestKey,location,target,'1',hash,['supplier','invoice','lines',...(x.proposedPayments.length?['proposedPayments']:[])]);
+   return record(tx,a,action,x.requestKey,location,target,'1',hash,['supplier','invoice','lines',...(x.proposedPayments.length?['proposedPayments']:[])],x.proposedPayments.length>0);
   });
  }
  async editDraft(req:Request,targetValue:unknown,body:unknown){
@@ -128,7 +128,7 @@ export class PurchaseDraftService{
     // Removal/edit of previous proposed amounts is also a protected mutation.
     const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey,target_ref:target}).first('safe_changes');
     if(!audit)throw absent();
-    if(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments'))requireActions(a,'purchases.payment_record');
+    if(audit.safe_changes?.paymentPermissionRequired===true||(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments')))requireActions(a,'purchases.payment_record');
     assertSamePayload(prior.payload_digest,hash);
     return confirmed(prior.result_ref,String(prior.result_version));
    }
@@ -137,9 +137,9 @@ export class PurchaseDraftService{
    if(String(row.version)!==x.expectedVersion)throw stale();
    const previous=await tx('purchases_payment_draft').where({document_id:target}).orderBy('ordinal').select('amount_minor','mode_label','reference');
    // A blind write-only cost editor must not probe a protected existing payment amount by equality.
-   if((previous.length||x.proposedPayments.length)&&!a.actions.includes('purchases.cost_view'))requireActions(a,'purchases.payment_record');
    const changed=!sameProposals(previous,x.proposedPayments);
-   if(changed)requireActions(a,'purchases.payment_record');
+   const paymentPermissionRequired=changed||((previous.length>0||x.proposedPayments.length>0)&&!a.actions.includes('purchases.cost_view'));
+   if(paymentPermissionRequired)requireActions(a,'purchases.payment_record');
    await lockSupplier(tx,x.supplierId);const prepared=await prepareLines(tx,a,action,x);
    const version=nextVersion(String(row.version));
    const n=await tx('purchases_document').where({id:target,location_id:location,state:'DRAFT',version:x.expectedVersion}).update({supplier_id:x.supplierId,supplier_invoice_display:x.invoiceNumber,invoice_date:x.invoiceDate,version,updated_at:tx.fn.now()});
@@ -148,7 +148,7 @@ export class PurchaseDraftService{
    await tx('purchases_line').where({document_id:target}).del();
    await insertLines(tx,target,prepared);
    if(changed){await tx('purchases_payment_draft').where({document_id:target}).del();await insertProposals(tx,target,x.proposedPayments);}
-   return record(tx,a,action,x.requestKey,location,target,version,hash,['supplier','invoice','lines',...(changed?['proposedPayments']:[])]);
+   return record(tx,a,action,x.requestKey,location,target,version,hash,['supplier','invoice','lines',...(changed?['proposedPayments']:[])],paymentPermissionRequired);
   });
  }
  async operationStatus(req:Request,keyValue:unknown,query:unknown){
@@ -160,7 +160,7 @@ export class PurchaseDraftService{
    if(action==='purchases.create'||action==='purchases.edit'){
     if(!row.location_id)throw denied();await draftScope(tx,a,action,row.location_id);
     const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:key,target_ref:row.result_ref}).first('safe_changes');
-    if(!audit)throw absent();if(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments'))requireActions(a,'purchases.payment_record');
+    if(!audit)throw absent();if(audit.safe_changes?.paymentPermissionRequired===true||(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments')))requireActions(a,'purchases.payment_record');
    }else await supplierScope(tx,a,action,row.location_id);
    return confirmed(row.result_ref,String(row.result_version));
   });
