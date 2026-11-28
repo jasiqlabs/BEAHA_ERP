@@ -164,5 +164,5 @@ qa-reference: US-003-QA07 | Tablet Web | S1–S12 L9 (applicable contextual comm
 qa-reference: US-003-QA07 | Mobile Web | E13 (Light/Dark) | 390x844 | PATTERN | specs/initiatives/beaha-erp/modules/employees/uiux-assets/employees-v1.svg | eb1b2844567ad9a4fc10012875e1ae56a58974a3b3ed07cb04f9f4832d87113b
 qa-reference: US-003-QA07 | Mobile Web | S1–S12 L9 (applicable contextual common states) | 390x844 | PATTERN | specs/initiatives/beaha-erp/modules/identity/uiux-assets/mobile-v1.svg | 175bc8254bd62f5bb3a9eabdc5621c367c3e90efa17b79f426fdee315f086a8b
 
-## Payroll amendment — BE03 (draft extension)
+## Recovered original Module 7 scope — salary settings (BE03; design review pending)
 FR-PAY-001: salary configuration on existing employee form, separately authorized view/edit, old fields and identity linkage unchanged. No reverse attendance import, new HR master or salary calculation in BE03. Existing US001–003 unchanged; new US-004 employee salary settings. Actual source evidence employees_profile migration 011, employee-input.ts strict create/patch keys, employee-service.ts and public.ts existing scoped profile owner. New confidential settings and API are not delivered yet. BE04 receives minimal versioned configuration only through approved public owner contract. All original QA and affected employee/portal regressions retained.

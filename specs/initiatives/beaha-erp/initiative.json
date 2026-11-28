@@ -1353,7 +1353,8 @@
         ],
         "workflow": "At every module entry, read latest client evidence and existing module/task QA mapping, reopen exact protected reference for relevant visual/field mapping, inspect and reuse. If historical question marked pending but new answer exists, reconcile stale status before asking. If source unavailable, search existing Project/Library/authorized records before requesting reupload. Record new information in same canonical record and affected original QA progress; don't add alternate backlog or alter approved task definition without renewed approval."
       }
-    }
+    },
+    "current_revision_status": "CORRECTED_ORIGINAL_SCOPE_REVIEW_PENDING"
   },
   "hld_review": {
     "status": "DELEGATED_APPROVED",
@@ -1440,9 +1441,10 @@
         "finalStatus": true
       },
       "review_scope": "Architecture documentation only; client inputs, executable resolver, full engineering adoption and actual QA remain gated."
-    }
+    },
+    "current_revision_status": "CORRECTED_ORIGINAL_SCOPE_REVIEW_PENDING"
   },
-  "next_stage": "PRD_AMENDMENT_REVIEW",
+  "next_stage": "CORRECTED_PRD_REVIEW",
   "be01_planning": {
     "module": "BE-01",
     "slug": "identity",
@@ -4754,8 +4756,8 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "DRAFT_AMENDMENT_DESIGN_REVIEW_PENDING",
-    "owner_direction": "28 November 2026 owner explicitly requests Basic Payroll & Salary Management inside existing Employee & Attendance Management, new stacked branch from Modules 6–8, implementation and later handoff/merge after base merges. Original agreement Module 7 reopened directly from BEAHA_Software_Development_Deal_Agreement_Final.docx, Schedule A p5: employee/profile/branch/role and selfie attendance, present/absent, geo-fence, working start and basic roster; no payroll/salary/payslip/clock-out text found. Original PRD explicitly excluded payroll. This is an owner-directed scope amendment, not an assertion of omission from signed contract or client written commercial approval. Original br.md unchanged.",
+    "status": "ORIGINAL_REQUIREMENT_RECOVERED_DESIGN_REVIEW_PENDING",
+    "owner_direction": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "base_branch": "feature/beaha-be06-customers-20261128",
     "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
     "observed_main": "4170c4401273951ac8c88b50372493f4d867192e",
@@ -4766,9 +4768,11 @@
     ],
     "new_stories": 4,
     "new_qa": 26,
-    "original_agreement": "unchanged; exact original file search confirmed module 7 scope; no payroll terms",
-    "approval": "Owner explicitly authorizes scope and branch; exact amended PRD/HLD/design/task approvals pending, no commercial client signature inferred.",
+    "original_agreement": "Original transcription preserved byte-for-byte within markers; payroll confirmed by owner, not quoted from written agreement.",
+    "approval": "Owner confirms original business scope, not a new change request. Exact corrected PRD/HLD/DLD/UIUX/Planning approvals pending; original approvals valid only for original revisions.",
     "fact_gate": "PAY-D01 client-approved deduction formula, calendar and late/absence/partial month/transfer/correction policy",
-    "handoff": "Align actual merged main after Modules 6–8 merge, preserve fixes, re-review/retest affected source; no merge until authorized."
+    "handoff": "Align actual merged main after Modules 6–8 merge, preserve fixes, re-review/retest affected source; no merge until authorized.",
+    "classification": "ORIGINAL_CLIENT_REQUIREMENT_OMITTED_FROM_BR_OWNER_CONFIRMED",
+    "normative_source": "br.md#schedule-a-module-7--employee--attendance-management-recovered-original-requirement"
   }
 }

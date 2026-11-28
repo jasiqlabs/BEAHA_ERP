@@ -46,10 +46,10 @@ US-003-QA07 | Active employee has assigned branch A; grant A revoked | Open empl
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt change by view-only actor or unassigned branch specifically required at execution; NOT_RUN.
 Dependencies: US-002.
 
-## Amendment task definitions — 28 November 2026 (DRAFT_UNAPPROVED)
-Original definitions above unchanged; exact prior approval applies to prior revision only. New cases NOT_RUN; payroll rules and amended reference/design gates pending.
+## Recovered original requirement task definitions — 28 November 2026 (DRAFT_UNAPPROVED)
+Original definitions above unchanged; exact prior approval applies to prior revision only. New cases NOT_RUN; payroll rules and corrected reference/design gates pending.
 
-### US-004 — employee salary settings (amendment draft)
+### US-004 — employee salary settings (recovered original requirement; design review pending)
 Requirements: FR-PAY-001 as assigned by module. Risk HIGH: confidential money, scope, schema or concurrency. Source development only after exact design/Planning gates.
 Acceptance: US-004-QA01 | Authorized synthetic or negative actor as specified | Authorized admin creates existing-account employee with complete settings | Profile+settings atomically saved; ordinary fields unchanged, no second employee | Profile+settings atomically saved; ordinary fields unchanged, no second employee | Desktop Web, Tablet Web, Mobile Web
 US-004-QA02 | Authorized synthetic or negative actor as specified | Authorized admin edits settings, including start time, then reopens | Exact values and version persist; old profile/branch retained unless separately authorized | Exact values and version persist; old profile/branch retained unless separately authorized | Desktop Web, Tablet Web, Mobile Web
@@ -67,6 +67,7 @@ US-004-QA06 | Authorized synthetic or negative actor as specified | Concurrent s
 | US-001 | IN_PROGRESS | Previously merged and developer build/unit verified; reopened on BE-04 branch only for inherited regression repair. Current source re-reviewed, targeted tests and actual applicable component rechecks recorded below; latest combined locked build/unit and full integrated/independent acceptance pending. |
 | US-002 | IN_PROGRESS | Previously merged and developer build/unit verified; reopened on BE-04 branch only for inherited regression repair. Current source re-reviewed, targeted tests and actual applicable component rechecks recorded below; latest combined locked build/unit and full integrated/independent acceptance pending. |
 | US-003 | IN_PROGRESS | Previously merged and developer build/unit verified; reopened on BE-04 branch only for inherited regression repair. Current source re-reviewed, targeted tests and actual applicable component rechecks recorded below; latest combined locked build/unit and full integrated/independent acceptance pending. |
+| US-004 | BLOCKED | Recovered original salary configuration requirement; exact revised design/reference and Planning review pending. |
 
 
 ### 27 November 2026 — BE-03 US-001 stacked preparation checkpoint
@@ -237,5 +238,5 @@ Prior original case traces and actual exact-schema SQL are retained where source
 
 **2026-11-27 owner-authorized global UI modernization** — branch `feature/beaha-global-ui-modernization-20261127`, reviewed source `ff3ebd9c1d05ccdd4dff12cb414bc3bf5fb49981`, exact pin unchanged. US-001–003: employee directory uses actual EmployeeSummary name/mobile/role/branch/profile status/portal eligibility; existing create/edit/status, account/branch picker, portal review and mutation calls untouched. Original per-case and actual employee/portal page/state regression pending. Same-agent affected diff review, not independent. Shared Workspace + DirectoryTable component-local 15/15 width/theme groups passed (actual committed blobs and fixture, not live pages); see initiative.json global_ui_modernization_20261127 for hashes, assertions and tool versions. No full Node24 build/unit, current full page regression, integrated HTTP/DB/provider, performance benchmark or independent acceptance. Existing original QA IDs, approved task definitions and historical statuses unchanged; no closure promotion. No merge/deploy.
 
-### Payroll amendment planning entry — 28 November
-Stacked branch feature/beaha-basic-payroll-20261128, exact base afc9d461edd01beef101e40e53f2aea0f2d55fa5, Harness e9790436c302eb4b18a610dd6647b9b995244ccb. All original cases/evidence retained. New US004 (6 QA) DRAFT_UNAPPROVED / BLOCKED pending applicable exact amended design approvals and required business facts. No source/test execution, no client rule inferred. Original baseline evidence is historical, not new amendment acceptance.
+### Recovered original payroll planning entry — 28 November
+Stacked branch feature/beaha-basic-payroll-20261128, exact base afc9d461edd01beef101e40e53f2aea0f2d55fa5, Harness e9790436c302eb4b18a610dd6647b9b995244ccb. All original cases/evidence retained. New US004 (6 QA) DRAFT_UNAPPROVED / BLOCKED pending applicable exact corrected design approvals and required business facts. No source/test execution, no client rule inferred. Original baseline evidence is historical, not corrected original-scope acceptance.
