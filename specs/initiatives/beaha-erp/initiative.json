@@ -1525,11 +1525,11 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-11",
-    "story": "US-001",
+    "story": "US-002",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "e78d5a46b6bffe754d3f1897e58f89521b524a19",
-    "tracker_checkpoint": "7a6ac8c8826ea79a86a7df895f37a95650800233",
-    "next": "BE11 candidate source development under named batch deferral; BE09 and BE10 all six candidates authored, full integrated/locked/independent QA remain."
+    "source_checkpoint": "5f10e7972fe93a23bda486f4cc6002c70defac39",
+    "tracker_checkpoint": "67db119fabe63a359ad3abd86569aeef90586c5e",
+    "next": "US002 scoped wallet history, minimal balance and receiving customer QA. US001 source candidate and feasible tests complete, formal integrated/independent gates deferred."
   },
   "be01_planning": {
     "module": "BE-01",
