@@ -285,7 +285,7 @@ export function walletHistoryBranches(tx:Tx,actor:AuthorizedIdentity){
 
 /** BE12 owner-only branch projection. No registration or unrelated scope data. */
 export function deliveryBranches(tx:Tx,a:AuthorizedIdentity,action:string,activeOnly=false){
- if(!['delivery.bookings.view','delivery.bookings.create','delivery.bookings.edit','delivery.bookings.dispatch','delivery.bookings.deliver','delivery.bookings.history','delivery.bookings.photo_view','delivery.bookings.photo_upload','delivery.dashboard.view'].includes(action))throw denied();
+ if(!['delivery.bookings.view','delivery.bookings.create','delivery.bookings.edit','delivery.bookings.dispatch','delivery.bookings.deliver','delivery.bookings.history','delivery.bookings.photo_view','delivery.bookings.photo_upload','delivery.dashboard.view','sales.pos.complete'].includes(action))throw denied();
  requireActions(a,action);
  const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
  if(activeOnly)q.where('l.active',true);return q;
