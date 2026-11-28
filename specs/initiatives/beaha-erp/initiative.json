@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-basic-payroll-20261128",
+  "authorized_branch": "feature/beaha-batch-1-be09-be11-20261128",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -995,6 +995,94 @@
         ],
         "merge_readiness": "BLOCKED_MERGE_APPROVAL_AND_D04_TAX_ACTIVATION_PENDING"
       }
+    },
+    "be09_be11_batch": {
+      "mode": "BATCH_SOURCE_CANDIDATE_ASSEMBLY",
+      "branch": "feature/beaha-batch-1-be09-be11-20261128",
+      "base": "16c5667780d3d4e5746ae3ebf55d4cc9c9c45622",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "modules": [
+        "BE-09",
+        "BE-10",
+        "BE-11"
+      ],
+      "payroll_merged": true,
+      "prior_developer_build_unit": "RECORDED_PASS_NOT_RERUN",
+      "approval_revision": "70be0001d90b217aa17315f813e51b529f27c702",
+      "formal_acceptance": "PENDING",
+      "review": "SAME_AGENT_NOT_INDEPENDENT",
+      "status": "BATCH_1_DEVELOPER_VERIFICATION_PENDING",
+      "strict_dual_gate": true,
+      "be10_us001": {
+        "source": "de6019f60c9156641de612c6ceb7cb3e2ff57a55",
+        "tracker": "d93af2742a446548001762c8b3a651b6fc72d9bf",
+        "targeted_unit_pass": 9,
+        "component_runs_pass": 4,
+        "isolated_sql": "ROLLBACK_ONLY_PASS_PG18_7",
+        "source_cases_traced": 8,
+        "integrated": "NOT_RUN",
+        "independent": "NOT_RUN"
+      },
+      "be10_us002": {
+        "status": "IN_PROGRESS_PURE_CALCULATOR_TESTED",
+        "source": "e005d63c576b15a05d2356214b3a3e2ca85c6eb5",
+        "targeted_unit_pass": 7,
+        "full_integration": "NOT_RUN",
+        "next": "Guarded owner facade and authoritative coupon count; no fake POS or usage."
+      },
+      "be11_final": {
+        "source": "b6d03337e8a060749147f3d5a89f328c98531399",
+        "tracker": "0f66cfedcd418f5b6c59977cab7392a9f02a9356",
+        "stories_authored": 3,
+        "original_qa_traced_or_dispositioned": 30,
+        "receiving_original_qa": 1,
+        "latest_targeted": {
+          "pass": 19,
+          "fail": 0,
+          "node": "22.16.0",
+          "scope": "Exact wallet blobs, isolated scripted owner boundaries/DB and Web fetch; not locked or integrated"
+        },
+        "recorded_ui": "Prior real component/Workspace Chromium runs retained at unchanged UI blobs, including final debit/return history 4/4",
+        "migration": "053 authored; actual execution NOT_RUN; prior 051/052 SQL retained",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "remaining": "Full Node24 locked API/Web build/unit, app-role 053 fresh/upgrade/rollback and two-session concurrency, integrated QA, D07 load, independent review and receiving BE13/16"
+      },
+      "pre_handoff_review": {
+        "date": "2026-11-28",
+        "source": "c4df27f91a3f12a4618c7fa9964ad839450a61cb",
+        "review": "SAME_AGENT_NOT_INDEPENDENT",
+        "approval_exact": "12 definition comparisons and 3 approved visual blobs MATCH",
+        "qa": {
+          "original": 96,
+          "current_owner": 83,
+          "receiving_original": 2,
+          "later_owner_deferred": 13,
+          "live_integrated_acceptance": "PENDING"
+        },
+        "trackers": {
+          "BE-09": "95113fecd2b2e0431d7edd23779fafe328c349de",
+          "BE-10": "a03549213bebef25f627285be8a953f8838ca3af",
+          "BE-11": "4c555e06261b321a8b13faa1b8497d0ca831fc1c"
+        },
+        "fixes": [
+          "BE09 transfer report finite event projection and bounded cursor",
+          "BE10 same-statement scoped coupon count/page/global summary; bigint precision and malformed count rejection; native TypeScript runner compatibility; strict response projection",
+          "BE11 wallet history branch response validation",
+          "BE11 stale planning execution metadata reconciled"
+        ],
+        "targeted": {
+          "pass": 39,
+          "fail": 0,
+          "by_module": {
+            "BE-09": 9,
+            "BE-10": 10,
+            "BE-11": 20
+          },
+          "node": "22.16.0",
+          "scope": "Exact affected blobs; isolated scripted service boundaries and Web fetch fixtures, not integrated SQL/browser"
+        },
+        "remaining": "Locked Node24 build and complete unit suites, migrations/privileges, live app-role HTTP, real concurrent transactions, reconciliation and affected integrated responsive UI, independent QA and release approval; later BE13/16 owner integration remains deferred."
+      }
     }
   },
   "approval_policy": {
@@ -1488,31 +1576,23 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED"
   },
   "next_stage": {
-    "0": "B",
-    "1": "E",
-    "2": "0",
-    "3": "4",
-    "4": "_",
-    "5": "U",
-    "6": "S",
-    "7": "0",
-    "8": "0",
-    "9": "4",
-    "10": "_",
-    "11": "D",
-    "12": "E",
-    "13": "V",
-    "14": "E",
-    "15": "L",
-    "16": "O",
-    "17": "P",
-    "18": "M",
-    "19": "E",
-    "20": "N",
-    "21": "T",
-    "status": "PAYROLL_CONSOLIDATED_DEVELOPER_VERIFICATION_CANDIDATE",
-    "next": "Local developer verification, repair any actual failure, record evidence; no new module or deployment.",
-    "source_checkpoint": "a41de52e6c3eee179e6a09724eced6b2b05ae84b"
+    "stage": "DEVELOPMENT",
+    "module": "BE-11",
+    "story": "US-003",
+    "status": "IN_PROGRESS",
+    "source_checkpoint": "c4df27f91a3f12a4618c7fa9964ad839450a61cb",
+    "tracker_checkpoint": "4c555e06261b321a8b13faa1b8497d0ca831fc1c",
+    "batch_status": "BATCH_1_DEVELOPER_VERIFICATION_PENDING",
+    "source_candidates": {
+      "modules": [
+        "BE-09",
+        "BE-10",
+        "BE-11"
+      ],
+      "stories_authored": 9,
+      "stories_total": 9
+    },
+    "next": "Consolidated Batch 1 developer verification candidate after pre-handoff review: 96 original QA cases + 2 receiving-owner cases traced/dispositioned; 39/39 current targeted isolated checks. Actual locked build/tests, migration/DB/HTTP/race and affected integrated UI/independent acceptance still pending. Formal story statuses IN_PROGRESS. No Module 12, main merge, deployment or future-owner integration."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -3151,7 +3231,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/stock-transfers/uiux-assets/transfers-v1.svg",
@@ -3159,6 +3239,15 @@
           "blob": "b7d7dffb0d4d2942bf006470e6595adaf2230c89",
           "states": 17,
           "panels": 102
+        },
+        "execution_checkpoint": {
+          "story": "US-003",
+          "stage": "BATCH_SOURCE_CANDIDATE_AUTHORED_RUNTIME_DEFERRED",
+          "source_commit": "813d8059c81d106e89c623aed9728b795a1a7bf1",
+          "tracker_commit": "ada74521a8d741d1e8031487f2ca17f7f2ff3a3c",
+          "method": "SAME_AGENT_REVIEW_NOT_INDEPENDENT",
+          "status": "IN_PROGRESS",
+          "next": "BE10 candidate development; no release acceptance"
         }
       },
       {
@@ -3237,7 +3326,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/discounts/uiux-assets/discounts-v1.svg",
@@ -3258,6 +3347,15 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "execution_checkpoint": {
+          "story": "US-003",
+          "stage": "BATCH_SOURCE_CANDIDATE_AUTHORED_RUNTIME_DEFERRED",
+          "source_commit": "e78d5a46b6bffe754d3f1897e58f89521b524a19",
+          "tracker_commit": "7a6ac8c8826ea79a86a7df895f37a95650800233",
+          "method": "SAME_AGENT_REVIEW_NOT_INDEPENDENT",
+          "status": "IN_PROGRESS",
+          "next": "BE11 candidate development; no release acceptance"
         }
       },
       {
@@ -3327,7 +3425,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/wallet/uiux-assets/wallet-v1.svg",
@@ -4825,7 +4923,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "CONSOLIDATED_LOCAL_DEVELOPER_VERIFICATION_CANDIDATE",
+    "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE",
     "owner_direction": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "base_branch": "feature/beaha-be06-customers-20261128",
     "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
@@ -4884,7 +4982,6 @@
     "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
     "full_locked_build": "PASSED_NODE24_BUILD_AND_TESTS",
     "integrated_qa": "PARTIAL_DIRECT_SQL_AND_COMPONENT_LOCAL_ONLY_MIGRATION_SKIPPED_PER_OWNER_INSTRUCTION",
-    "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE",
     "next": "Merge into remote main as authorized by owner."
   }
 }

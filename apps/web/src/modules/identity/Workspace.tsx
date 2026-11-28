@@ -30,7 +30,7 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
   useEffect(()=>{setMenu(false);},[path]);
   const nav=me.navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>me.deliveredActions.includes(a)));
   const profile=path==='/profile',home=path==='/home';
-  const allowed=nav.some(n=>path===n.path||path.startsWith(n.path+'/'));
+  const allowed=nav.some(n=>path===n.path||path.startsWith(n.path+'/'))||(me.deliveredActions.includes('discounts.coupons.usage_view')&&/^\/coupons\/[0-9a-f-]{36}\/usage$/i.test(path));
   function go(to:string){setMenu(false);onNavigate(to);}
   const activeNav=nav.filter(n=>path===n.path||path.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0];
   const links=<><span className="nav-group">WORKSPACE</span><button className={home?'selected':''} aria-label="Home" title="Home" aria-current={home?'page':undefined} onClick={()=>go('/home')}><WorkspaceIcon name="home"/><span className="nav-label">Home</span></button>{nav.length>0&&<span className="nav-group">ADMINISTRATION</span>}{nav.map(n=><button key={n.path} className={activeNav?.path===n.path?'selected':''} aria-current={activeNav?.path===n.path?'page':undefined} aria-label={n.label} title={n.label} onClick={()=>go(n.path)}><WorkspaceIcon name={navIcon(n.path)}/><span className="nav-label">{n.label}</span></button>)}</>;

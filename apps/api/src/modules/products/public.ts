@@ -173,3 +173,55 @@ export function inventoryMovementProducts(actor:AuthorizedIdentity,tx:Tx){
  requireActions(actor,'inventory.movement.view');
  return tx('products_sku as s').join('products_family as f','f.id','s.family_id').select('s.id as sku_id',tx.raw("f.name || ' · ' || s.item_code AS sku_label"));
 }
+
+/** Approved transfer-only operational conversion, no cost or pricing projection. */
+export async function prepareTransferLines(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'stock_transfers.create'|'stock_transfers.edit'|'stock_transfers.dispatch'){
+ if(!['stock_transfers.create','stock_transfers.edit','stock_transfers.dispatch'].includes(action))throw denied();
+ requireActions(actor,action);
+ return prepareOperationalLines(lines,tx,false);
+}
+
+/** Transfer-scoped product options, no rate/cost projection. */
+export function transferProducts(a:AuthorizedIdentity,tx:Tx,action:'stock_transfers.create'|'stock_transfers.edit'){
+ if(action!=='stock_transfers.create'&&action!=='stock_transfers.edit')throw denied();requireActions(a,action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').where({'s.active':true,'f.active':true,'f.kind':'GOODS'})
+ .select('s.id as sku_id','s.family_id','s.item_code','s.item_code_key','f.name as product_name','f.serialized');
+}
+export async function transferProductUnits(a:AuthorizedIdentity,tx:Tx,familyIds:readonly string[],action:'stock_transfers.create'|'stock_transfers.edit'){
+ if(action!=='stock_transfers.create'&&action!=='stock_transfers.edit')throw denied();requireActions(a,action);
+ return operationalUnits(tx,familyIds);
+}
+/** Historical labels of already scoped transfer lines; no arbitrary catalog directory. */
+export async function transferLineLabels(a:AuthorizedIdentity,tx:Tx,lines:readonly {skuId:string;unitId:string}[]){
+ requireActions(a,'stock_transfers.view');if(lines.length>100)throw invalid('lines','Review the transfer lines.');
+ const skuIds=[...new Set(lines.map(l=>id(l.skuId,'skuId')))],unitIds=[...new Set(lines.map(l=>id(l.unitId,'unitId')))];
+ const products=await tx('products_sku as s').join('products_family as f','f.id','s.family_id').whereIn('s.id',skuIds).select('s.id as skuId','f.name as productName','s.item_code as itemCode','f.serialized') as {skuId:string;productName:string;itemCode:string;serialized:boolean}[];
+ const units=await tx('products_unit').whereIn('id',unitIds).select('id','name') as {id:string;name:string}[];
+ return {products:new Map(products.map(x=>[x.skuId,x])),units:new Map(units.map(x=>[x.id,x.name]))};
+}
+
+/** Discount configuration: SKU identity only, no price, stock or cost data. */
+export function discountSkuOptions(tx:Tx,a:AuthorizedIdentity,manage=false){
+ requireActions(a,'discounts.rules.view',...(manage?['discounts.rules.manage']:[]));
+ const q=tx('products_sku as s').join('products_family as f','f.id','s.family_id').select('s.id',tx.raw("concat(f.name,' · ',s.item_code) as name"));
+ if(manage)q.where({'s.active':true,'f.active':true});
+ return q;
+}
+
+/** BE10 scoped authoritative quote pricing. Reuse existing exact conversion and sorted family/SKU locks.
+ * No purchase cost, tax calculation or client-controlled discount eligibility. */
+export async function prepareDiscountPriceLines(actor:AuthorizedIdentity,branchId:string,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx){
+ requireActions(actor,'discounts.apply',RATE_ACTION.view);
+ const scope=await resolveScope(actor,'discounts.apply',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ const converted=await prepareOperationalLines(lines,tx,true);
+ const ids=[...new Set(converted.map(x=>x.skuId))].sort();
+ const rows=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare();
+ const bySku=new Map(rows.map(r=>[String(r.sku_id),r]));
+ const result=[];
+ for(const line of converted){const row=bySku.get(line.skuId),v=rateValues(row);
+  if(!row||v.saleMinor===null||v.minimumMinor===null||v.discountApplicable===null)return null;
+  result.push({skuId:line.skuId,baseQty:line.baseQty,unitPriceMinor:v.saleMinor,minimumPriceMinor:v.minimumMinor,discountApplicable:v.discountApplicable,priceVersion:String(row.version)});
+ }
+ return result;
+}

@@ -67,9 +67,9 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
-| US-002 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
-| US-003 | BLOCKED | Exact planning approved; actual prerequisites or preceding story undelivered; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Source candidate authored, reviewed/fixed, feasible local/SQL verification and original source QA traced; full integration deferred. |
+| US-002 | IN_PROGRESS | Candidate calculator + guarded authoritative quote facade authored/reviewed/fixed; 10 targeted tests and rollback-only SQL passed; live integration deferred. |
+| US-003 | IN_PROGRESS | Candidate owner consumption, cap guard, scoped history, review/fixes and targeted SQL/Web evidence recorded; full runtime and independent deferred. |
 
 ### Deferred integration disposition (not executed)
 - US-002-QA05 → sales/US-001: Actual cashier coupon interaction delivered by BE-13. Status DEFERRED_TO_OWNER; not PASS.
@@ -83,3 +83,82 @@ Dependencies: US-002.
 
 ### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
 Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Reconcile discount ordering/allocations/minimum without new engine. Original cases: US-002-QA06, US-002-QA08, US-002-QA09. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
+
+
+### 28 November 2026 — US-001 source candidate and feasible verification
+- Authorized Batch 1 branch, reviewed Harness e9790436c302eb4b18a610dd6647b9b995244ccb. Source/test checkpoint de6019f60c9156641de612c6ceb7cb3e2ff57a55. Backend, delegated same-agent security/architecture/data review, fixes and re-review before Web. No independent reviewer claim.
+- Backend migration 048 exact blob baaf04593b92d32e3ef29a563dca31e7e2b484cf, restricted privileges a976a1b7a3f676ee86746197dbe325957019ae09. Real isolated synthetic Neon PG18.7 rollback-only assertions verified normalized duplicate code, immutable revision, late eligibility insert rejection, invalid percentage/interval/empty finite set, revision continuity and restricted action grants. Before/after empty user and discount tables/actions confirmed; no persistent synthetic data. Not a full Knex boot or real HTTP execution.
+- Node 24.11.1 isolated exact blob discount-input.ts b77c283444da13c27e4dd2e44ed3d6ab4cc96c8d: 5/5 backend input tests. Web adapter 79baee210ef3baf92f05869f1a64c3c10aa11f10: 4/4 money/date/strict response tests; strict partial TypeScript 5.8.3 and esbuild component bundle exit 0. Actual DiscountManagement.tsx 0cbc32f65b4fdf754753fed9b2f2a51dd9564b73 and CSS 12c408562200a28ee8efcb8e704af7be4765d123, real shared shell and mutation helper, synthetic API fixtures. Chromium 4/4 scenario runs (1440 light, 768 dark, 390 light/dark), 32 screenshots per run set, no page errors or horizontal overflow. Inspected desktop directory and mobile review against approved atlas layouts. Final fractional datetime-local parsing fix and rerun all four passed. Not complete application runtime or all atlas states.
+- Individual original QA trace (source/targeted evidence only; no integrated PASS):
+  - QA01: rule/coupon form→strict API→explicit manage guards→versioned policy + audit/receipt; fixture rule creation and coupon success; SQL revision/finite set assertions.
+  - QA02: invalid percentage and empty eligibility rejected in UI; duplicate code displayed with retained input; backend input and SQL rejection evidence; real unauthorized HTTP pending.
+  - QA03: direct create route denied for view-only actor in actual component; owner view/manage guard and minimal public lookup projections reviewed; real negative scope HTTP pending.
+  - QA04: actual component stale reload and unknown check-before-same-key retry, exact body replay; backend receipt lookup, digest, revision and transactional audit source reviewed; concurrent runtime pending.
+  - QA05: normalized ABC duplicate rejected in rollback-only SQL and duplicate UI fixture; backend canonical input test.
+  - QA06: invalid percentage/date and positive exact amount tests, SQL check constraints; component invalid percentage rejection.
+  - QA07: migration, owner registration, public imports, readiness and graph rule reviewed; isolated SQL verified; exact whole-prefix boot/AST NOT_RUN because locked dependencies unavailable.
+  - QA08: finite product/role selection in browser and source, invalid both/empty sets rejected, stale edit reload; SQL revision increment/retention and immutable set guards; actual edit HTTP/role mutation tests pending.
+- Known unavailable gates deferred to batch developer handoff per owner: exact locked Node24 repository build/full unit suite, real PG17 application-role boot, HTTP + DB integrated QA, independent review. No formal acceptance. US-002 dependency candidate source may proceed; actual cashier UI and POS interaction are receiving BE-13, not fabricated here.
+
+
+### 28 November 2026 — US-002 calculation core checkpoint
+- Re-read exact current DLD round-3 re-review and final alignment, client D04 configuration and evidence reuse policy. Retail client-confirmed basis: GST-inclusive prices, discount after inclusive value, final payable rounding owned by sales, not this calculator. Exact protected original WhatsApp/invoice not returned by current Project/Library search; do not invent tax treatment, re-request settled facts or implement statutory/tax/round-off decisions here. Pure arithmetic follows approved DLD synthetic vectors only.
+- Authored pure exact BigInt evaluator (blob 869a4f3425395e23a62470b025c86068cc947482), typed outcomes, actor/role/branch facts, half-open validity, finite eligibility, item grouping, stable largest remainder, minimum-price rational comparison, incremental coupon discount and stale fingerprint. No I/O, consumption, posting or route. Explicitly use netInclusiveMinor naming to avoid misrepresenting client-confirmed inclusive-price basis as taxable value.
+- Same-agent review found Node24 strip-only parameter property incompatibility during initial test and mismatch against actual BE05 NUMERIC(18,6) quantity bound. Both corrected; final exact-hash-matched Node24.11.1 tests 7/7 PASS, strict targeted TypeScript 5.8.3 noEmit exit 0. Test blob eaf2c1dc98d7b1420f4ca5a338815df89c733f80. No independent claim.
+- Original QA01/02/08/09/10/11/12/13/14 pure synthetic vectors exercised; full owner action/branch reauthorization and authoritative DB snapshot loading not yet implemented/verified. QA03/04 retain US001 actual component and source evidence for configuration, not new integrated PASS. QA05/06/07 remain transferred to BE13. No new current-owner Web screen specified for pure evaluator; no fake POS.
+- US002 remains IN_PROGRESS: next implement guarded public owner quote facade with actual current rules, price facts, branch/role context and authoritative coupon-limit read (no invented usage data). Complete source review and targeted tests before advancing US003. Remaining full locked build, live integration and independent review deferred as authorized. Current source/test commit e005d63c576b15a05d2356214b3a3e2ca85c6eb5.
+
+### 28 November 2026 — US-002 authoritative quote checkpoint
+- Source checkpoint b77c4e54056d6b05d59a476ce1585b26acce501e; same-agent security/DB review, not independent. Current role/action and branch scope verified via identity/location owner, product-owned exact conversion and sorted price locks, immutable current rule revisions, coupon row lock and actual bounded usage count. No client price/minimum/role/eligibility inputs; no sale/checkout API or early discounts.apply grant. Read-only ledger DDL 049 introduced in US002 solely to supply authoritative cap count; INSERT remains denied until US003 owner contract. No new business scope.
+- Actual exact-hash Node24.11.1 tests 10/10 PASS: quote 869a4f3425395e23a62470b025c86068cc947482, test eaf2c1dc98d7b1420f4ca5a338815df89c733f80; capped count ce5c37784fb13164b6ef6b53ea6b4803b866ff2d, test 662c3bfc66b44505ae3cb6d3e16dcb26e6eb33bc. Isolated Neon nondefault qa-payroll-20261128 empty synthetic DB, exact 048/049 migration + grants (049 blobs 4eec48d6ccea5aed4b3702b27543cb4514d422ec / 3f96a1c94b695ab5a2774003600567cac1448506) verified usage SELECT only, no UPDATE/DELETE/INSERT, empty count, bounded query, both indexes, no apply delivery; sentinel rollback confirmed tables absent and zero users. Not a full service DB test. Facade actual full locked typecheck and HTTP integration NOT_RUN; available pure tests and SQL performed.
+- Source trace: QA01/02 quoteDiscount current scope → prepareDiscountPriceLines → exact revision/eligibility/coupon snapshot → evaluateDiscountQuote; read-only cap and pure typed outcomes, no write. QA03/04 previous actual config UI/guard/replay retained unchanged; quote checks missing action and re-evaluates fingerprint. QA05/06/07 remain BE13 receiving UI, no fake POS. QA08 combined minimum rejects; QA09 643/357 exact; QA10 current role ID not label; QA11 same-layer conflict; QA12 grouped per-unit parity; QA13 half-open boundaries; QA14 zero incremental coupon and changed rate/version fingerprint rejected. Pure vectors actually passed; full current-owner authorized DB service call, lock race and independent review still NOT_RUN. No new applicable UI in US002, per approved task. Candidate US003 may proceed; formal status IN_PROGRESS.
+
+### 28 November 2026 — US-003 candidate source and verification
+- Source/test checkpoint e78d5a46b6bffe754d3f1897e58f89521b524a19. Same-agent critical security/DB/API/Web review, not independent. Typed consumeCoupon in owner public facade requires current apply/pricing actions and active branch, binds canonical request+sale+actor+branch+fingerprint digest, re-evaluates current quantities/prices/policy/role/cap under sorted rule and exclusive coupon lock, same-key rechecks after lock, unique source sale and request, append-only use within caller transaction. No apply grant, sale route or fake production redemption. Cap edits lock coupon and reject below committed count; DB trigger independently rejects stale version, invalid date/branch, over-limit and immutable use mutations.
+- Actual Neon PG18.7 synthetic isolated rollback-only exact migration 048–050 and privileges, 050 blobs da94ab033c06e3cde3a056cf7188671ef7cb730e / 4f742b83d08d24adb2e1035e8dea5a8796cfecba. Assertions: first use exactly one; second over-cap denied; duplicate sale across coupons and duplicate actor/key denied; stale version denied; nested rollback no effect; cap below two rejected and exact two accepted; immutable history denied; app INSERT only with no UPDATE/DELETE, usage action delivered without apply. Final schema/action rollback and zero users/branches confirmed. This is sequential SQL/constraint evidence, not a real two-session concurrency test or actual TypeScript service integration.
+- Source review repaired per-branch N+1 authorization using bounded owner projection, denied global summary unless org config authority and usage grant, scoped counts and microsecond keyset cursor, strict client response, allowed action, real empty history with no invented sale. Count is explicitly bounded at 10,000+ for scalable summaries, not false exact count above threshold. Existing committed count only on authorized detail/edit (not directory). Actual exact UI blobs 46186073e6ef31b01bd0c9667a3c88d3faa17aea / e8a57c1193cc1897ca6d036d93e8791197caf08d / CSS 406c95539fbd1077cfa88eb105c943adb0914bff / Workspace 265adc3700695c3321ce0ed2fc89b5ccdd83bd1d; strict partial TS5.8.3 and esbuild PASS; Node24.11.1 6/6 adapter tests exact c482685a38a14cd43cdf1b4c57509bb46132e72f. Actual Chromium 1440 light,768 dark,390 light/dark 4/4 fixture groups, 12 requests each, no overflow/page errors, empty, explicit admin summary, authorized existing use edit/detail, branch/date filter, denied filter + retry, usage-only no coupon code, no usage permission. Inspected actual mobile and desktop; collapsed overlong initial filter and removed empty pagination, reran all four PASS. Not full application/integrated UI or actual sale data.
+- Original QA01/02/05/06/07 remain BE13 receiving, not PASS. QA03 server scope via couponUsageBranches and explicit grant before read, forged branch/global denied and UI action hidden; actual negative component fixture PASS, live HTTP pending. QA04 prior operation/immutable digest/version/replay and current scope rechecked, prior config lost-response evidence retained; live concurrent service pending. QA08 owner consume and exclusive lock/unique use/rollback SQL assertions PASS sequential; actual concurrent two-session and TypeScript UoW NOT_RUN. QA09 actual empty read source and four real component fixture groups PASS; real app-role DB read pending. QA10 SQL duplicate key, sale uniqueness, lower-cap denial, exact cap accepted, immutable use; source digest mismatch fails, actual facade replay conflict runtime pending. QA11 branch scope filters before query/count, explicit org summary, no coupon metadata for usage-only empty, denied UI fixture + adapter tests; real HTTP/DB scope pending.
+- All three BE10 candidate stories authored; formal IN_PROGRESS remains, not independent/locked/integrated acceptance. Named owner batch deferral permits BE11 candidate source. Actual full locked API+Web build, independent review, live API/app role, genuine concurrent DB service, D07 load and receiving BE13 remain NOT_RUN/DEFERRED. No merge/deploy.
+
+### 28 November 2026 — Batch 1 pre-handoff event, register and original-case re-review
+- Same-agent expert source re-review; not independent acceptance. Exact approved module/DLD/UIUX/task-definition prefix and visual SVG blob verified against each module's own approved revision. No requirement changes.
+- Event/register re-review: rule/coupon revision/audit/operation atomic; quote no redemption; consumeCoupon owner lock/cap and unique immutable sale source; no early sales endpoint. Fixed scoped count/page/global count read consistency by single SQL statement snapshot, explicit bigint text casts; reject malformed count and over-projected/inconsistent report response. Native TS runner constructor corrected after initial strip-only failure. Final backend reader e2e55231bfb84511d4e37799149690bfd6bb61e0/test c60507ba5cdc2b7be1cd5e97f75f31c52190d68f, Web adapter f7988764df7647ae7d49b8cf41904cb3ac630230/test 2d02d1a83ecece3d09da6cc0204cf3fcbd56f392. 3/3 scripted service-query tests + 7/7 Web tests PASS; SQL execution and real concurrent redemption NOT_RUN. Eight original BE13 cases retained deferred.
+- Current combined 39/39 targeted tests on Node22.16.0 isolated mirror with exact affected source/test blobs, scripted identity/location/query boundaries and Web HTTP fixture; no real PostgreSQL or integrated browser assertion. Earlier recorded component and SQL evidence retained, not rerun or promoted. Current source checkpoint c4df27f91a3f12a4618c7fa9964ad839450a61cb. Current-owner rows below are source-reviewed, with prior evidence in preceding original-case walkthroughs; live case execution remains NOT_RUN unless explicitly recorded earlier. Later-owner dispositions not PASS.
+
+| Original QA ID | Re-reviewed path / disposition |
+|---|---|
+| US-001-QA01 | Rule/coupon validation, revision/audit transaction; config UI |
+| US-001-QA02 | Duplicate/invalid rule input and config authority before mutation |
+| US-001-QA03 | Current rule/coupon manage guards and role scope |
+| US-001-QA04 | Version/digest/operation status plus UI retry |
+| US-001-QA05 | Normalized code uniqueness |
+| US-001-QA06 | Positive value + validity window policy |
+| US-001-QA07 | 048 migration/readiness/public imports; real prefix boot pending |
+| US-001-QA08 | Revision immutability, exclusive all/finite eligibility, stale revision guard |
+| US-002-QA01 | Pure quote evaluator eligible and ineligible paths; no posting |
+| US-002-QA02 | Quote invalid validity, inactive, minimum typed denial |
+| US-002-QA03 | Config view/manage guards; owner evaluator actor scope |
+| US-002-QA04 | Config operation version/digest and recovery |
+| US-002-QA05 | DEFERRED_TO_OWNER BE13 sales/US-001: cashier expired coupon |
+| US-002-QA06 | DEFERRED_TO_OWNER BE13 sales/US-001: cashier minimum price |
+| US-002-QA07 | DEFERRED_TO_OWNER BE13 sales/US-001: one coupon |
+| US-002-QA08 | Combined discount minimum policy |
+| US-002-QA09 | Integer allocation 643+357=1000 |
+| US-002-QA10 | Role membership eligibility |
+| US-002-QA11 | Incompatible item-rule/coupon stacking rejection |
+| US-002-QA12 | SKU-grouped fixed value prevents row-split inflation |
+| US-002-QA13 | Half-open validity and eligibility |
+| US-002-QA14 | Zero increment rejection and stale quote fingerprint |
+| US-003-QA01 | DEFERRED_TO_OWNER BE13 sales/US-003: committed sale/last use |
+| US-003-QA02 | DEFERRED_TO_OWNER BE13 sales/US-003: actual concurrent sale/rollback |
+| US-003-QA03 | Usage grant + current branch scope; new forged/global denial tests PASS |
+| US-003-QA04 | Immutable operation digest/version; config same-key UI recovery |
+| US-003-QA05 | DEFERRED_TO_OWNER BE13 sales/US-003: two real cashiers |
+| US-003-QA06 | DEFERRED_TO_OWNER BE13 sales/US-003: failed stock posting rollback |
+| US-003-QA07 | DEFERRED_TO_OWNER BE13 sales/US-003: actual sale-linked historical value |
+| US-003-QA08 | Owner consume lock/cap/source uniqueness; actual two-session UoW pending |
+| US-003-QA09 | Empty scoped count/page same SQL snapshot; new fixture PASS |
+| US-003-QA10 | Lower cap and unique source/digest constraints; live owner replay pending |
+| US-003-QA11 | Scope before count/page, separate global grant; snapshot and invalid count tests PASS |
+
+- Formal IN_PROGRESS. Before acceptance: locked Node24 build/full unit suites, migration/privileges, application-role HTTP, real multi-session replay/rollback/races, scoped ledger/register reconciliation, changed-adapter integrated browser checks at desktop/tablet/mobile and independent review. No merge/deploy or next module. No new report scope beyond approved module registers; consolidated developer verification candidate only.

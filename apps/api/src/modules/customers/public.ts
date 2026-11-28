@@ -35,3 +35,16 @@ export async function customerSnapshot(actor:AuthorizedIdentity,locationId:strin
  const row=await scopedCustomer(actor,locationId,customerId,trx,purpose,true);
  return {id:row.id,name:row.name,mobile:row.mobile_e164,address:row.address,version:String(row.version)};
 }
+
+/** Wallet customer-purpose projection. No address, raw mobile or customer directory.
+ * Caller holds the actual current authorization guard; history can include currently granted inactive branches. */
+export async function walletCustomer(actor:AuthorizedIdentity,locationId:string,customerId:string,tx:Tx,purpose:'wallet.credit'|'wallet.balance_view'|'wallet.history_view',lock=false){
+ if(!['wallet.credit','wallet.balance_view','wallet.history_view'].includes(purpose)||!actor.actions.includes(purpose)||!actor.actions.includes('customers.lookup'))throw denied();
+ try{
+  const scope=await resolveScope(actor,purpose,id(locationId,'locationId'),purpose==='wallet.history_view'?'HISTORICAL_READ':'CURRENT_READ',tx);
+  if(scope.type!=='BRANCH')throw denied();
+  const q=tx<CustomerRow>('customers_customer').where({id:id(customerId,'customerId')}).select('id','name','mobile_e164');
+  const row=await (lock?q.forShare():q).first();if(!row)throw denied();return minimalCustomer(row);
+ }catch(error){if(error instanceof ApiFault&&error.status===404)throw denied();throw error;}
+}
+

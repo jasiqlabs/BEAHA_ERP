@@ -234,3 +234,51 @@ export async function payrollIssueBranch(tx:Tx,a:AuthorizedIdentity,branchId:str
  const row=await (lock?q.forUpdate():q).first() as {id:string;name:string;active:boolean}|undefined;
  if(!row)throw denied();return row;
 }
+
+/** BE09 owner-facing endpoint authorization. Caller holds current identity guard.
+ * Both endpoint rows are locked in the same deterministic order before document/stock locks.
+ * Only create/edit requires both grants; dispatch requires source, receipt destination.
+ * Never returns unrelated location records or stock. */
+export type TransferLegAction='stock_transfers.create'|'stock_transfers.edit'|'stock_transfers.dispatch'|'stock_transfers.receive';
+export async function transferEndpoints(tx:Tx,a:AuthorizedIdentity,action:TransferLegAction,sourceId:string,destinationId:string){
+ if(!['stock_transfers.create','stock_transfers.edit','stock_transfers.dispatch','stock_transfers.receive'].includes(action))throw denied();
+ requireActions(a,action);
+ if(sourceId===destinationId)throw invalid('destinationId','Choose a different destination.');
+ const required=action==='stock_transfers.dispatch'?[sourceId]:action==='stock_transfers.receive'?[destinationId]:[sourceId,destinationId];
+ const granted=await limitLocations(tx('locations_location as l').whereIn('l.id',required).where('l.active',true).select('l.id'),tx,a);
+ if(granted.length!==required.length)throw denied();
+ const rows=await tx('locations_location').whereIn('id',[sourceId,destinationId].sort()).orderBy('id').forShare().select('id','name','type','active') as {id:string;name:string;type:'BRANCH'|'WAREHOUSE';active:boolean}[];
+ const source=rows.find(x=>x.id===sourceId),destination=rows.find(x=>x.id===destinationId);
+ if(!source||!destination||!source.active||!destination.active)throw invalid('destinationId','Choose active transfer locations.');
+ if(source.type==='WAREHOUSE'&&destination.type==='WAREHOUSE')throw invalid('destinationId','Choose a branch for a warehouse transfer.');
+ return {source,destination};
+}
+
+/** Transfer owner filters its documents by this current location scope before any projection. */
+export function transferReadLocations(tx:Tx,a:AuthorizedIdentity,action:'stock_transfers.view'|'stock_transfers.create'|'stock_transfers.edit'){
+ if(!['stock_transfers.view','stock_transfers.create','stock_transfers.edit'].includes(action))throw denied();
+ requireActions(a,action);
+ const q=limitLocations(tx('locations_location as l').select('l.id','l.name','l.type','l.active'),tx,a);
+ if(action!=='stock_transfers.view')q.where('l.active',true);
+ return q;
+}
+/** Minimal labels for only already-authorized transfer documents (bounded page x two). */
+export async function transferEndpointLabels(tx:Tx,a:AuthorizedIdentity,ids:readonly string[]){
+ requireActions(a,'stock_transfers.view');
+ if(ids.length>100)throw denied();
+ const rows=await tx('locations_location').whereIn('id',[...new Set(ids)]).select('id','name','active','type') as {id:string;name:string;active:boolean;type:'BRANCH'|'WAREHOUSE'}[];
+ return new Map(rows.map(x=>[x.id,x]));
+}
+
+/** Coupon usage history includes only current assigned branch references, including inactive history.
+ * Configuration permission does not imply branch access. */
+export function couponUsageBranches(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'discounts.coupons.usage_view');
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,actor);
+}
+
+/** Wallet history branch projection. Inactive historical branches remain subject to current grants. */
+export function walletHistoryBranches(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'wallet.history_view','customers.lookup');
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,actor);
+}

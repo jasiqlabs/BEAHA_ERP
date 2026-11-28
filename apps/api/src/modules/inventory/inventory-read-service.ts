@@ -9,7 +9,7 @@ type Req={token:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
 type Action=typeof STOCK|typeof MOVEMENT;
 type StockRow={sku_id:string;location_id:string;location_name:string;product_name:string;item_code:string;unit_label:string;available_qty:string;version:string|null;family_active:boolean;sku_active:boolean;serialized:boolean;anchor_key:string};
-type MovementRow={id:string;sku_name:string;location_name:string;entry_number:string|null;kind:'INWARD'|'OUTWARD'|null;source_kind:'MANUAL_INWARD'|'MANUAL_OUTWARD'|'PURCHASE';actor_id:string;base_qty:string;available_delta:string;reason:string;to_state:string|null;occurred_at:Date;anchor_time:string};
+type MovementRow={id:string;sku_name:string;location_name:string;entry_number:string|null;kind:'INWARD'|'OUTWARD'|null;source_kind:'MANUAL_INWARD'|'MANUAL_OUTWARD'|'PURCHASE'|'STN_DISPATCH'|'STN_RECEIPT';actor_id:string;base_qty:string;available_delta:string;reason:string;to_state:string|null;occurred_at:Date;anchor_time:string};
 function locations(value:unknown):string[]|undefined{
  if(value===undefined)return;
  if(typeof value!=='string'||value.length>3700)throw invalid('locationIds','Choose up to 100 assigned locations.');
@@ -120,8 +120,8 @@ export class InventoryReadService{
    const query=tx('inventory_movement as m').join(scope.as('l'),'l.id','m.location_id')
     .leftJoin('inventory_entry as e','e.id','m.source_ref').leftJoin('inventory_entry_line as n',function(){this.on('n.id','=','m.line_ref').andOn('n.entry_id','=','e.id');})
     .leftJoin(inventoryMovementProducts(a,tx).as('p'),'p.sku_id','m.sku_id')
-    .where(function(){this.where('m.source_kind','PURCHASE').orWhere(function(){this.whereIn('m.source_kind',['MANUAL_INWARD','MANUAL_OUTWARD']).whereRaw("m.source_kind = 'MANUAL_' || e.kind").whereNotNull('n.id');});})
-    .select('m.id',tx.raw("CASE WHEN m.source_kind='PURCHASE' THEN coalesce(p.sku_label,'Product unavailable') ELSE n.sku_name END AS sku_name"),'l.name as location_name','e.number as entry_number','e.kind','m.source_kind','m.actor_id','m.base_qty','m.available_delta','m.reason','m.to_state','m.occurred_at')
+    .where(function(){this.whereIn('m.source_kind',['PURCHASE','STN_DISPATCH','STN_RECEIPT']).orWhere(function(){this.whereIn('m.source_kind',['MANUAL_INWARD','MANUAL_OUTWARD']).whereRaw("m.source_kind = 'MANUAL_' || e.kind").whereNotNull('n.id');});})
+    .select('m.id',tx.raw("CASE WHEN m.source_kind IN ('PURCHASE','STN_DISPATCH','STN_RECEIPT') THEN coalesce(p.sku_label,'Product unavailable') ELSE n.sku_name END AS sku_name"),'l.name as location_name','e.number as entry_number','e.kind','m.source_kind','m.actor_id','m.base_qty','m.available_delta','m.reason','m.to_state','m.occurred_at')
     .select(tx.raw(`to_char(m.occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS anchor_time`));
    if(skuId)query.where('m.sku_id',skuId);
    if(unitRef)query.where('m.unit_id',unitRef);
@@ -130,7 +130,7 @@ export class InventoryReadService{
    if(anchor)query.whereRaw('(m.occurred_at < ?::timestamptz OR (m.occurred_at = ?::timestamptz AND m.id > ?::uuid))',[anchor[0],anchor[0],anchor[1]]);
    const rows=await query.orderBy('m.occurred_at','desc').orderBy('m.id').limit(limit+1) as MovementRow[],page=rows.slice(0,limit),last=page.at(-1);
    const names=await actorLabels(tx,page.map(r=>r.actor_id));
-   return {items:page.map(r=>({businessRef:r.source_kind==='PURCHASE'?'Purchase receipt':(r.kind==='INWARD'?'SI-':'SO-')+String(r.entry_number),skuLabel:r.sku_name,qty:qty(String(r.base_qty)),availableDelta:signed(String(r.available_delta)),reason:r.reason,stateLabel:r.to_state==='AVAILABLE'?'Available':r.to_state==='UNAVAILABLE'?'Removed':null,locationName:r.location_name,at:new Date(r.occurred_at).toISOString(),actorDisplay:names.get(r.actor_id)??'Unavailable'})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.anchor_time,last.id]):null};
+   return {items:page.map(r=>({businessRef:r.source_kind==='PURCHASE'?'Purchase receipt':r.source_kind==='STN_DISPATCH'||r.source_kind==='STN_RECEIPT'?(r.reason.match(/STN-[1-9][0-9]{0,18}$/)?.[0]??'Stock transfer'):(r.kind==='INWARD'?'SI-':'SO-')+String(r.entry_number),skuLabel:r.sku_name,qty:qty(String(r.base_qty)),availableDelta:signed(String(r.available_delta)),reason:r.reason,stateLabel:r.to_state==='AVAILABLE'?'Available':r.to_state==='UNAVAILABLE'?'Removed':r.to_state==='IN_TRANSIT'?'In transit':null,locationName:r.location_name,at:new Date(r.occurred_at).toISOString(),actorDisplay:names.get(r.actor_id)??'Unavailable'})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.anchor_time,last.id]):null};
   });
  }
 }
