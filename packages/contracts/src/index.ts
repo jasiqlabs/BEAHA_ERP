@@ -236,3 +236,5 @@ export type WalletCurrentBalance = { balanceMinor: string; version: string; };
 export type WalletBalance = { customerId: string; balanceMinor: string; version: string; };
 export type WalletCreditInput = { locationId: string; amountMinor: string; requestKey: string; };
 export type WalletCreditReceipt = { confirmed: true; entryRef: string; amountMinor: string; currentBalance?: WalletCurrentBalance; };
+export type WalletHistoryEntry = { entryRef: string; direction: "CREDIT" | "DEBIT"; amountMinor: string; locationName: string; sourceLabel: string; referenceDisplay: string | null; at: string; };
+export type WalletHistoryPage = { netMinor: string; items: Array<WalletHistoryEntry>; nextCursor: string | null; };
