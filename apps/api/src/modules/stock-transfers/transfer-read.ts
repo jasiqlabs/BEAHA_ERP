@@ -3,7 +3,7 @@ import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public
 import {transferReadLocations,transferEndpointLabels,resolveScope} from '../locations/public.ts';
 import {transferLineLabels} from '../products/public.ts';
 import {transferDocumentUnits,transferStockOptions,transferUnitOptions} from '../inventory/public.ts';
-import {VIEW,CREATE,EDIT,DISPATCH,visibleTransfers,storedTransferLines} from './transfer-service.ts';
+import {VIEW,CREATE,EDIT,DISPATCH,RECEIVE,visibleTransfers,storedTransferLines} from './transfer-service.ts';
 import type {Document} from './transfer-service.ts';
 type Req={token:unknown};type Env=Readonly<Record<string,string|undefined>>;
 function dateOnly(v:unknown,field:string){if(v===undefined)return undefined;if(typeof v!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v)||v<'1900-01-01'||v>'9998-12-31')throw invalid(field,'Choose a valid date.');const d=new Date(v+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==v)throw invalid(field,'Choose a valid date.');return v;}
@@ -14,7 +14,7 @@ async function summaries(tx:Tx,a:AuthorizedIdentity,rows:Document[]){
  const refs=[...new Set(rows.flatMap(d=>[d.source_id,d.destination_id]))],labels=await transferEndpointLabels(tx,a,refs);
  const permitted=refs.length?await transferReadLocations(tx,a,VIEW).whereIn('l.id',refs).clearSelect().select('l.id') as {id:string}[]:[],allowed=new Set(permitted.map(r=>r.id));
  return rows.map(d=>{const s=labels.get(d.source_id),t=labels.get(d.destination_id);if(!s||!t)throw absent();const draft=d.state==='DRAFT',source=allowed.has(d.source_id),destination=allowed.has(d.destination_id),active=s.active&&t.active;
- const allowedActions=[VIEW,...(draft&&active&&source&&destination&&a.actions.includes(EDIT)?[EDIT]:[]),...(draft&&active&&source&&a.actions.includes(DISPATCH)?[DISPATCH]:[])];
+ const allowedActions=[VIEW,...(draft&&active&&source&&destination&&a.actions.includes(EDIT)?[EDIT]:[]),...(draft&&active&&source&&a.actions.includes(DISPATCH)?[DISPATCH]:[]),...(d.state==='IN_TRANSIT'&&active&&destination&&a.actions.includes(RECEIVE)?[RECEIVE]:[])];
  return {id:d.id,numberDisplay:'STN-'+String(d.number),sourceId:s.id,sourceName:s.name,sourceType:s.type,destinationId:t.id,destinationName:t.name,destinationType:t.type,state:d.state,version:String(d.version),createdAt:d.created_at.toISOString(),dispatchAt:d.dispatch_at?.toISOString()??null,receiveAt:d.receive_at?.toISOString()??null,allowedActions};});
 }
 export class TransferRead{
