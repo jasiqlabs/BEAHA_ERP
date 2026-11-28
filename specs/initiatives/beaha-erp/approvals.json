@@ -1540,6 +1540,19 @@
       "scope": "US005 policy and review Web only; exact existing A atlas pattern adaptation, not a new P atlas or US006 acceptance",
       "review": "Actual reference panel text and current shared controls inspected; explicit policy selection, blocked amounts, scoped navigation, version recovery and original QA bindings. No new scope. Full component runtime review pending.",
       "resolver": "NOT_RUN"
+    },
+    "payslip": {
+      "status": "DELEGATED_APPROVED_SCOPED_ISSUE_AND_READ_DESIGN",
+      "reviewed_revision": "a239207f732ff5b80cc4080ee8149eca62aef6c1",
+      "dld_blob": "28c688de70ca03a140f7024ea616fdeea0b33384",
+      "uiux_blob": "3d7bdb7b4eb4bddb60d931d7635f11c3239848f7",
+      "module_blob": "ed5d74b9c2849735cb871f98f574546171a6dce8",
+      "task_blob": "19f7e8649bf989d7aee6406c7e662aee620f19a7",
+      "reference_blob": "e062984c4e31c9029879bf7804e9b4fce64cfb4f",
+      "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "scope": "US006 only, existing payroll review and identity/branch/employee ownership, immutable issue/receipt, own and authorized admin history, print pattern. No new roles, statutory/payment or deployment scope.",
+      "review": "Actual US005 review/owner/branch/identity contracts, operation/audit 041 constraints, action delivery and existing portal/route inspected. Single employee/month unique; server recompute, exact HMAC/confirmed eligibility, snapshot references, no cross-branch duplicate disclosure, reauth and print no public data. Actual same-agent review, no independent/runtime approval. Existing approved A patterns; actual rendered print and component gates pending.",
+      "resolver": "NOT_RUN"
     }
   }
 }
