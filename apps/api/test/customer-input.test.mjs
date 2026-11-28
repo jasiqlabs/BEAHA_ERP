@@ -65,3 +65,14 @@ test('directory rejects unsupported filters and scope arrays', () => {
   for (const extra of [{includeHistory:true},{mobile:'6000000001'},{offset:'1'},{active:true},{warehouseId:branch}]) assert.throws(()=>parseCustomerDirectory({locationId:branch,...extra}),invalid('request'));
   assert.throws(()=>parseCustomerDirectory({locationId:[branch]}),invalid('locationId'));
 });
+
+test('edit and correction accept only their own fields and exact positive int64 revision',async()=>{
+ const {parseCustomerEdit,parseCustomerCorrection,parseCustomerDetail}=await import('../src/modules/customers/customer-input.ts');
+ const locationId='10000000-0000-4000-8000-000000000001',requestKey='10000000-0000-4000-8000-000000000002',base={locationId,requestKey,expectedVersion:'1'};
+ assert.deepEqual(parseCustomerEdit({...base,name:' Revised ',address:'  '}),{...base,name:'Revised',address:null});
+ assert.deepEqual(parseCustomerCorrection({...base,mobile:'+91 60000-00001'}),{...base,mobile:'+916000000001'});
+ for(const version of [0,1,'0','01','-1','9223372036854775808','1.0'])assert.throws(()=>parseCustomerEdit({...base,expectedVersion:version,name:'Test'}));
+ for(const extra of [{mobile:'6000000001'},{createdBy:requestKey},{wallet:'0'}])assert.throws(()=>parseCustomerEdit({...base,name:'Test',...extra}));
+ assert.throws(()=>parseCustomerEdit(base));assert.throws(()=>parseCustomerCorrection({...base,mobile:'6000000001',name:'Test'}));
+ assert.deepEqual(parseCustomerDetail({locationId}),{locationId});assert.throws(()=>parseCustomerDetail({locationId,history:true}));
+});
