@@ -30,7 +30,15 @@ export async function decodePrivateImage(input:Buffer,claimed:unknown):Promise<P
  }catch(e){if(e instanceof ImageFault)throw e;throw new ImageFault('INVALID');}
  finally{decoding--;}
 }
-export class PrivateImages {
+/** Server-owned storage boundary. Never return a provider URL or credential. */
+export interface PrivateImageStore {
+ ready():Promise<void>;
+ newRef():string;
+ write(ref:string,bytes:Buffer):Promise<void>;
+ read(ref:string,size:number,hash:Buffer):Promise<Buffer>;
+ remove(ref:string):Promise<void>;
+}
+export class PrivateImages implements PrivateImageStore {
  private readonly configuredDir:string|undefined;
  private readonly enabled:boolean;
  constructor(configuredDir:string|undefined,enabled:boolean){
@@ -46,6 +54,7 @@ export class PrivateImages {
    return canonical;
   }catch{throw new ImageFault('UNAVAILABLE');}
  }
+ async ready(){await this.directory();}
  newRef(){return randomUUID();}
  private async path(ref:string){if(!REF.test(ref))throw new ImageFault('UNAVAILABLE');return join(await this.directory(),ref);}
  async write(ref:string,bytes:Buffer){

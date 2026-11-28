@@ -44,3 +44,132 @@ export async function getTaxPolicy(classId:string|null,businessDate:string,tx:Tx
  if(classId){await tx('products_tax_class').where({id:id(classId)}).forShare().first('id','classification','active','current_policy_id');}
  return {state:'CONFIG_REQUIRED' as const,message:'Applicable tax policy is not verified.',businessDate};
 }
+
+/** BE07: lock all product families, then all SKUs, in deterministic order before stock locks.
+ * A caller holds the actual identity policy guard and authorized location scope.
+ * No private product row or cost is returned to the inventory owner.
+ */
+export async function prepareInventoryInward(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'inventory.inward'|'inventory.outward'|'purchases.complete'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward'&&action!=='purchases.complete')throw denied();requireActions(actor,action);
+ return prepareOperationalLines(lines,tx,false);
+}
+/** BE08 draft validation: no stock or price authority; both goods and services use exact owner conversion. */
+export async function preparePurchaseDraftLines(actor:AuthorizedIdentity,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,action:'purchases.create'|'purchases.edit'|'purchases.complete'){
+ if(action!=='purchases.create'&&action!=='purchases.edit'&&action!=='purchases.complete')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return prepareOperationalLines(lines,tx,true);
+}
+async function prepareOperationalLines(lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx,allowServices:boolean){
+ if(!lines.length||lines.length>100)throw invalid('lines','Add between 1 and 100 stock lines.');
+ const ids=[...new Set(lines.map(l=>id(l.skuId,'skuId')))].sort();
+ const hints=await tx('products_sku').whereIn('id',ids).select('id','family_id') as {id:string;family_id:string}[];
+ if(hints.length!==ids.length)throw invalid('product','Select an available product.');
+ const families=[...new Set(hints.map(h=>h.family_id))].sort();
+ const lockedFamilies=await tx('products_family').whereIn('id',families).orderBy('id').forShare().select('id','name','kind','serialized','base_unit_id','active','version') as {id:string;name:string;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;active:boolean;version:string}[];
+ const lockedSkus=await tx('products_sku').whereIn('id',ids).orderBy('id').forShare().select('id','family_id','item_code','active','version') as {id:string;family_id:string;item_code:string;active:boolean;version:string}[];
+ if(lockedFamilies.length!==families.length||lockedSkus.length!==ids.length)throw invalid('product','Select an available product.');
+ const fm=new Map(lockedFamilies.map(f=>[f.id,f])),sm=new Map(lockedSkus.map(s=>[s.id,s]));
+ const pairs=lines.map(l=>[sm.get(id(l.skuId,'skuId'))!.family_id,id(l.unitId,'unitId')]);
+ const unitIds=[...new Set(pairs.map(p=>p[1]))].sort();
+ const units=await tx('products_unit').whereIn('id',unitIds).orderBy('id').forShare().select('id','name','active') as {id:string;name:string;active:boolean}[];
+ const um=new Map(units.filter(u=>u.active).map(u=>[u.id,u.name]));
+ const ratios=await tx('products_family_unit as m').whereIn(['m.family_id','m.unit_id'],pairs).select('m.family_id','m.unit_id','m.numerator','m.denominator') as {family_id:string;unit_id:string;numerator:string;denominator:string}[];
+ const rm=new Map(ratios.map(r=>[r.family_id+'|'+r.unit_id,r]));
+ return lines.map((line,index)=>{
+  const sku=sm.get(id(line.skuId,'skuId')),family=sku&&fm.get(sku.family_id),ratio=rm.get(pairs[index].join('|')),unitLabel=um.get(pairs[index][1]);
+  if(!sku||!family||!sku.active||!family.active)throw invalid('product','Choose an active product.');
+  if(!allowServices&&family.kind!=='GOODS')throw invalid('product','Services do not require physical stock.');
+  if(!ratio||!unitLabel)throw invalid('unitId','Choose an available unit for this product.');
+  const numerator=String(ratio.numerator),denominator=String(ratio.denominator);
+  try{return {skuId:sku.id,familyId:family.id,kind:family.kind,active:true,serialized:family.serialized,
+   skuName:family.name+' · '+sku.item_code,unitLabel,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
+   numerator,denominator,skuVersion:String(sku.version),familyVersion:String(family.version)};}
+  catch(e){if(e instanceof ProductInputError)throw invalid(e.field,e.message);throw e;}
+ });
+}
+/** Only for BE07's installed identity checker while BE05 holds the family write lock.
+ * Composable reference selector, not a cross-owner private repository or broad projection. */
+export function skuRefsForStockIdentityGuard(familyId:string,tx:Tx){
+ return tx('products_sku').where({family_id:id(familyId,'productId')}).select('id');
+}
+
+/** Stock projection only: no cost, customer, pricing or other private product data.
+ * Inventory owns location scope and balances; this facade owns SKU metadata. */
+export function inventoryStockProducts(actor:AuthorizedIdentity,tx:Tx){
+ requireActions(actor,'inventory.stock.view');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+  .join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS')
+  .select('s.id as sku_id','s.item_code','s.item_code_key','s.barcode_key','f.name as product_name','u.name as unit_label','f.serialized','f.active as family_active','s.active as sku_active');
+}
+
+/** Inward selection is distinct from catalog/stock/cost access. Return product-owned
+ * identities and exact conversion options only, after inventory authorized location. */
+export function inventoryInwardProducts(actor:AuthorizedIdentity,tx:Tx,action:'inventory.inward'|'inventory.outward'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+  .where({'s.active':true,'f.active':true,'f.kind':'GOODS'})
+  .select('s.id as sku_id','s.family_id','s.item_code','s.item_code_key','f.name as product_name','f.serialized');
+}
+export async function inventoryInwardUnits(actor:AuthorizedIdentity,tx:Tx,familyIds:readonly string[],action:'inventory.inward'|'inventory.outward'='inventory.inward'){
+ if(action!=='inventory.inward'&&action!=='inventory.outward')throw denied();requireActions(actor,action);
+ return operationalUnits(tx,familyIds);
+}
+async function operationalUnits(tx:Tx,familyIds:readonly string[]){
+ if(familyIds.length>50)throw invalid('product','Choose fewer products.');
+ if(!familyIds.length)return [];
+ const rows=await tx('products_family_unit as m').join('products_unit as u','u.id','m.unit_id')
+  .whereIn('m.family_id',[...new Set(familyIds)]).where('u.active',true)
+  .select('m.family_id','m.unit_id','u.name','m.numerator','m.denominator').orderBy('m.family_id').orderBy('u.name').orderBy('m.unit_id').limit(5001) as {family_id:string;unit_id:string;name:string;numerator:string;denominator:string}[];
+ if(rows.length>5000)throw invalid('product','Search for a more specific product before selecting its unit.');
+ return rows;
+}
+
+/** Historical serial metadata only; never prices, costs or customer details. */
+export function inventorySerialProducts(actor:AuthorizedIdentity,tx:Tx){
+ requireActions(actor,'inventory.serial.view');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+ .select('s.id as sku_id','s.item_code','s.barcode_key','f.name as product_name');
+}
+
+/** Purchase-specific selection: no product price or stock projection, both goods and services.
+ * Caller has already checked the operational purchase location under the identity guard. */
+export function purchaseDraftProducts(actor:AuthorizedIdentity,tx:Tx,action:'purchases.create'|'purchases.edit'){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+  .where({'s.active':true,'f.active':true})
+  .select('s.id as sku_id','s.family_id','s.item_code','s.item_code_key','f.name as product_name','f.serialized','f.kind');
+}
+export async function purchaseDraftUnits(actor:AuthorizedIdentity,tx:Tx,familyIds:readonly string[],action:'purchases.create'|'purchases.edit'){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return operationalUnits(tx,familyIds);
+}
+/** Only for already scoped purchase line references, including inactive historic labels.
+ * No catalog directory, costs or stock authority is returned. */
+export async function purchaseDraftLabels(actor:AuthorizedIdentity,tx:Tx,lines:readonly {skuId:string;unitId:string}[]){
+ requireActions(actor,'purchases.view');
+ if(lines.length>100)throw invalid('lines','Review the purchase lines.');
+ const skuIds=[...new Set(lines.map(l=>id(l.skuId,'skuId')))],unitIds=[...new Set(lines.map(l=>id(l.unitId,'unitId')))];
+ const products=await tx('products_sku as s').join('products_family as f','f.id','s.family_id').whereIn('s.id',skuIds)
+  .select('s.id as skuId','f.name as productName','s.item_code as itemCode','f.kind','f.serialized','s.active as skuActive','f.active as familyActive') as {skuId:string;productName:string;itemCode:string;kind:'GOODS'|'SERVICE';serialized:boolean;skuActive:boolean;familyActive:boolean}[];
+ const units=await tx('products_unit').whereIn('id',unitIds).select('id','name','active') as {id:string;name:string;active:boolean}[];
+ return {products:new Map(products.map(p=>[p.skuId,p])),units:new Map(units.map(u=>[u.id,u]))};
+}
+
+/** Purchase quote owner facts, no master cost exposure or price mutation. Existing D04 activation gate remains authoritative. */
+export async function purchaseTaxPolicies(actor:AuthorizedIdentity,skuIds:readonly string[],businessDate:string,tx:Tx){
+ requireActions(actor,'purchases.complete','purchases.cost_view','purchases.cost_enter');
+ const ids=[...new Set(skuIds.map(s=>id(s,'skuId')))].sort();if(!ids.length||ids.length>100)throw invalid('lines','Review purchase lines.');
+ const rates=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare().select('sku_id','tax_class_id') as {sku_id:string;tax_class_id:string|null}[];
+ const classes=[...new Set(rates.map(r=>r.tax_class_id).filter((v):v is string=>v!==null))].sort();
+ for(const c of classes)await getTaxPolicy(c,businessDate,tx);
+ // No verified strategy exists in BE05. No configuration or synthetic fallback is read from request or env.
+ return {state:'CONFIG_REQUIRED' as const,message:'Verified purchase tax and registration setup is required before completion.'};
+}
+
+/** Movement labels only, never catalog rates or serial authority. */
+export function inventoryMovementProducts(actor:AuthorizedIdentity,tx:Tx){
+ requireActions(actor,'inventory.movement.view');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').select('s.id as sku_id',tx.raw("f.name || ' · ' || s.item_code AS sku_label"));
+}

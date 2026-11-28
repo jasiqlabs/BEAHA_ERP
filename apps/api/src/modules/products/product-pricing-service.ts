@@ -50,7 +50,9 @@ async function checkReceipt(tx:Tx,a:AuthorizedIdentity,action:string,key:string,
  requireActions(a,...rateWriteActions(fields as RateField[]));
 }
 export class ProductPricingService{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
+ private readonly auth:IdentityAuthService;
+ private readonly env:Readonly<Record<string,string|undefined>>;
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){this.auth=auth;this.env=env;}
  private async write(req:Req,action:string,actions:string[],targetKind:'rate'|'tax_class',target:string|null,key:string,body:unknown,work:(tx:Tx,a:AuthorizedIdentity)=>Promise<Work>){
   const digest=changeDigest(requireAdminKeys(this.env).operation,action,target,{targetKind,body});
   try{return await this.auth.authorize(req.token,{actions,mutation:true,csrf:req.csrf},async(tx,a)=>{

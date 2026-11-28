@@ -3,17 +3,17 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-be04-attendance-20261127",
+  "authorized_branch": "feature/beaha-be06-customers-20261128",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
-    "approved_pin_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
-    "prior_observed_main_sha": "61fee208c57c80d635ae643cc391723792584c42",
+    "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "approved_pin_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "prior_observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Explicit owner-authorized reviewed stacked BE03 candidate; central root/Dev/manual/tracker exact prior-prefix preservation and main identity verified. Same-agent policy review, executable central regression NOT_RUN. Strict dual gate, actual acceptance and release unchanged.",
+    "compatibility_review": "Owner-directed BATCH_SOURCE_CANDIDATE_ASSEMBLY for BE06–08. Reviewed central four-file policy diff and unchanged actual BE07 contract, exact BE08 approvals; same-agent, no independent central regression. Strict dual story gate and final acceptance retained.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e5d98db5d263baa1e13800b051bc642308c341a7",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e5d98db5d263baa1e13800b051bc642308c341a7/AGENTS.md",
-    "limitations": "Nonproduction engineering adoption only. Central full acceptance, actual product source/tests and release QA not executed. No fake independent review or test PASS, SOURCE_COMPLETE/TESTED, production data, merge or deployment. Exact approved story/reference and real dependencies required; no source until owner starts development.",
-    "stop_or_rollback": "Stop affected work on missing critical facts, mandatory reference, failed/unrun applicable required test, stale revision, incompatible contract or revoked authority. Prior DESIGN_ONLY pin remains historical rollback candidate; reapprove exact scope before use.",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e9790436c302eb4b18a610dd6647b9b995244ccb/AGENTS.md",
+    "limitations": "Named batch source authoring only; runtime and independent acceptance pending, no false PASS or merge/deployment.",
+    "stop_or_rollback": "Block missing source, mandatory visual/source checks, actual failed tests, missing critical facts, incompatible/stale contracts or revoked authority; runtime pending alone not candidate stop. Review exact prior pin before rollback.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "61fee208c57c80d635ae643cc391723792584c42",
-    "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "previous_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -771,6 +771,230 @@
         "status": "SOURCE_AUTHORED_NOT_REGISTERED_NOT_RUN",
         "scope": "Canonical SKU/family/rate read only; explicit current branch via BE02, catalog view or search-only lookup, bounded signed cursor, normalized code/barcode and human name/brand/category search, exact match reason, active default; inactive inspection requires master+catalog view; no cost/minimum or inventory query; availability unavailable, unpriced null. Tests authored, not run. No routes/actions yet."
       }
+    },
+    "be06_stacked_preparation": {
+      "branch": "feature/beaha-be06-customers-20261128",
+      "predecessor_branch": "feature/beaha-be04-attendance-20261127",
+      "base": "ada39ab8f78955407cf3ccf448f133d7855aabe8",
+      "observed_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "status": "US001_PREPARATION_COMPLETE_TRANSITION_TO_MERGED_DIRECT_PREDECESSOR_CANDIDATE",
+      "owner_authorization": "28 November 2026 owner explicitly authorizes new immediate successor from current handoff branch and later main alignment after developer merge.",
+      "direct_prerequisites": [
+        "BE-01",
+        "BE-02"
+      ],
+      "dependency_gate": "HISTORICAL_PREPARATION_ONLY_RESTRICTION_SUPERSEDED_FOR_BE06_CANDIDATE_AUTHORING; see merged-direct-predecessor candidate; no actual predecessor acceptance or handoff clearance.",
+      "approved_design": {
+        "dld": "dae45d7a16d7d22b40e7c52898776d8c2c3e72c9",
+        "uiux": "9ad554c189901a66ad8a85a8ccce88201233f9a9",
+        "module": "4e0343bce46ac82e3e2401ce101d3ef3069bd429",
+        "reference": "297d40508350da27f336c1860c4160a2edfc4a11",
+        "task_prefix": "MATCHED_APPROVED_REVISION",
+        "resolver": "NOT_RUN",
+        "standalone_sha256": "NOT_RUN"
+      },
+      "scope": "Pure US001 create, exact lookup and bounded directory input validation and isolated tests only, no predecessor imports, route/action/DB/UI registration or later stories.",
+      "alignment": "After developer merge verify new main and actual build/unit evidence, compare frozen base, align successor safely preserving fixes, reconcile tracker and reverify affected contracts before wiring.",
+      "review": "Same-agent, not independent.",
+      "preparation": {
+        "status": "PURE_INPUT_PREPARATION_TESTED",
+        "source_commit": "f643fcf556c6f28c1979449b49d7c6268fde774b",
+        "source_blob": "002f3826e23bc7a2b265bca07edb75ba71ec853c",
+        "test_blob": "0aa13add1447a3fc0f2fe4d29820beb51557cda8",
+        "tests": "14/14 PASS Node22.16 isolated; prior 10/10 rerun PASS",
+        "typecheck": "PASS TS5.8.3 strict isolated ES2022 NodeNext",
+        "limitations": "No actual API, auth, rate limit, cursor authenticity, SQL, DB, UI, full build or integrated QA. All original QA remain NOT_RUN end-to-end."
+      },
+      "latest_gate_check": {
+        "observed_main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
+        "observed_predecessor": "ada39ab8f78955407cf3ccf448f133d7855aabe8",
+        "status": "UNCHANGED_NOT_MERGED; REVIEWED_STACKED_CANDIDATE_GATE_NOT_ESTABLISHED",
+        "owner_direction": "Continue all three stories sequentially; preserve strict gate."
+      }
+    },
+    "be06_merged_direct_predecessor_candidate": {
+      "branch": "feature/beaha-be06-customers-20261128",
+      "base": "ada39ab8f78955407cf3ccf448f133d7855aabe8",
+      "main": "b87da68c9d73ad2cb8552de4fec011d7e0e121d1",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "owner_authority": "28 November 2026: treat current predecessor feature branch as main for development now, align after actual merge; finish all three stories sequentially.",
+      "scope": "NONPRODUCTION_CANDIDATE_AUTHORING_ONLY",
+      "prerequisites": [
+        "BE-01",
+        "BE-02"
+      ],
+      "verification": "Current main ancestor, behind=0; merged direct predecessor developer evidence 111 backend +22 Web units and locked build PASS (main tasks identity/locations); no current combined acceptance.",
+      "contract_review": {
+        "location_policy": "7a0ebd8d134a74b9863a46177330cf33faab88d5",
+        "identity_policy": "f7da3a94c1348e514392f07dd7c5cb9947bf9f47",
+        "identity_common": "795ed254288cc2cf4cb95238830153e54957bb32",
+        "auth": "8cc106a799a87cd9c2248db11a20a902ac287812",
+        "scope": "resolveScope unchanged; auth authorize unchanged; added unrelated portal navigation and action filtering; public facades retain required functions. Same-agent review; targeted runtime still required before exposure."
+      },
+      "status": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION",
+      "limitations": "No formal acceptance; full BE04/05 predecessor checks remain pending and must be reconciled on actual main alignment. Strict dual story gate applies. No later module, main/old branch writes, deploy or CI.",
+      "alignment": "Completed: main 4170c4401273951ac8c88b50372493f4d867192e merged INTO feature via PR #2, merge 6743cbf75177a942583ee2e07c0b43e3e61ef61a; zero overlapping changes, zero behind; 31 backend and 9 web isolated regression PASS.",
+      "backend": {
+        "revision": "8682fb6379c75fcd2fad0e8fdf03f4b4390109a7",
+        "status": "US001_SCHEMA_VERIFIED_CREATE_DIRECTORY_RECEIPT_AUTHORED",
+        "pureTests": "18/18 PASS isolated Node22.16; TS5.8.3 strict noEmit pure files",
+        "sourceBlobs": {
+          "input": "6e0bbd71e7de0d0073c68b6e695b0f2210a2cc48",
+          "policy": "62f0f930e6ad78e352da7ca29867d91c2e66f26d",
+          "service": "9b9a583f710278d28f4e3492ab4abb6d7a22d520",
+          "migration": "dd76d70f7ce58f49439b33532d6515e2603deaf2",
+          "privileges": "4e10512420156eaf7ebd887f2b46b03bf0a2c7ea"
+        },
+        "database": "PASS actual rollback-protected PostgreSQL17.12 exact 007/026 + privileges, 36 statements and assertions; no permanent tables, app-role HTTP/concurrency not run",
+        "next": "Complete actual customer API composition and contract/readiness, then approved responsive Web and all US001 original QA checkpoints; continue US002 and US003 sequentially.",
+        "latest": {
+          "revision": "1637f59439b5b7fc0f9322eab1467d4d7676edad",
+          "serviceBlob": "a47e3385016a4d8c406e02d6d4b8e8fbe18e5bcd",
+          "policyBlob": "f55d038857ee67e2ec81d5d011de80192d7f10c0",
+          "migrationRateBlob": "fdf61bd50b5b36671e4a8758928057ef37736e91",
+          "ratePrivilegeBlob": "45b254f50881b7b5f32508f841014f9f21b954de",
+          "rateSqlBlob": "a85f5293001bb8e9ee4455c47ed13bd24fd2ad98",
+          "tests": "26/26 PASS exact isolated Node22.16; pure TS5.8.3 strict noEmit PASS",
+          "rateDatabase": "PASS actual rollback-protected PG17.12 exact DDL, privileges and parameterized equivalent gate SQL; actor/source cap, reset, key/privilege constraints, postcheck clean; no concurrent service/HTTP run",
+          "review": "Same-agent: fixed receipt projection of later edited record; no independent review.",
+          "pending": "Actual service compile/runtime, controller/actions/readiness/generated contracts, Web, complete original QA and full locked/independent acceptance."
+        }
+      },
+      "final": {
+        "revision": "91a08a711f32bc63dd1c84430cb0df5f10aca86b",
+        "qaTrackerRevision": "6b25a0c78f51885b2b25fc6295c56e412e56f467",
+        "stories": 3,
+        "originalQa": 21,
+        "currentSourceTraces": 19,
+        "deferredReceiving": 2,
+        "backendTargeted": "31/31 PASS Node22.16 isolated exact source; pure TS5.8.3 strict noEmit PASS",
+        "webTargeted": "9/9 PASS exact customer transport, shared adapter excerpts",
+        "offlineBrowser": "US001/002/003 each 12/12 viewport/theme groups at story checkpoint; final mobile regression US001 2/2; synthetic API/session, actual owner components and shared shell/styles",
+        "database": "Actual rollback-protected synthetic Neon PG17 schema, rate, actions, version/duplicate/edit privilege checks PASS; no full application-role HTTP or concurrent race",
+        "review": "Same-agent development/expert self-review; independent QA NOT_RUN",
+        "formalAcceptance": "NOT_RUN",
+        "deferred": [
+          "US-003-QA05 -> BE-13 sales/US-003",
+          "US-003-QA06 -> BE-11 wallet/US-002"
+        ],
+        "remaining": "Combined locked Node24 full build/tests/architecture/contract CLI, live HTTP/DB scoped negative and concurrent cases, D07, independent QA and operational retention gate pending. Main alignment completed; isolated 31+9 regression PASS.",
+        "alignment": {
+          "main": "4170c4401273951ac8c88b50372493f4d867192e",
+          "merge": "6743cbf75177a942583ee2e07c0b43e3e61ef61a",
+          "pr": 2,
+          "behind": 0,
+          "changedIncoming": 10,
+          "overlap": 0,
+          "trackerRevision": "282f028696fddb81bd06ec0e4822e9ece805b42e"
+        }
+      },
+      "aligned_re_review": {
+        "baselineMain": "4170c4401273951ac8c88b50372493f4d867192e",
+        "alignmentMerge": "6743cbf75177a942583ee2e07c0b43e3e61ef61a",
+        "sourceRevision": "86481de8f1dc9047ad1006a9a9da17ab6ad7d754",
+        "trackerRevision": "20c2a682dc712150bfca511369e4f9a9d5d82123",
+        "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+        "status": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION",
+        "review": "SAME_AGENT_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "storiesImplemented": 3,
+        "qaOriginal": 21,
+        "qaCurrentTraces": 19,
+        "qaReceivingDeferrals": 2,
+        "backendTargeted": "38/38 PASS isolated Node22.16, including 7 actual service scripted-adapter tests",
+        "webTargeted": "10/10 customer + 3/3 shared PASS, selected shared adapter excerpts",
+        "visual": "36/36 full offline viewport/theme groups at story re-review; 18/18 focused post-fix groups Light/Dark/System; actual components and synthetic responses; visual state samples inspected",
+        "database": "100000 synthetic unique customers, 120 warm SQL-only reads; exact lookup p95 .020ms; rollback, no persistent schema/data; actual app-role HTTP and concurrency NOT_RUN",
+        "fixes": [
+          "Correction checkbox uses maintained action token",
+          "Literal query punctuation allowed while strict route validation retained",
+          "Registered actual customer service scripted-query regression"
+        ],
+        "remaining": "Locked Node24 npm ci/build/contracts/complete tests and architecture, actual authorized Neon application HTTP/role/scope/replay/rollback/concurrency, D07 end-to-end/load, independent QA and D09 retention. No merge or release approval."
+      }
+    },
+    "be06_be08_consolidated_batch": {
+      "authorizedBranch": "feature/beaha-be06-customers-20261128",
+      "startingHead": "01511fdf8103925302a69ff85aef01771e8e1716",
+      "main": "4170c4401273951ac8c88b50372493f4d867192e",
+      "pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "modules": [
+        "BE-06",
+        "BE-07",
+        "BE-08"
+      ],
+      "stories": 9,
+      "qa": 84,
+      "authority": "Owner 28 November 2026: same branch, consolidated developer handoff after three modules; no intermediate merge",
+      "be07": "DEVELOPMENT_AND_UNIT_VERIFIED",
+      "be08": "DEVELOPMENT_AND_UNIT_VERIFIED_TAX_POLICY_CONFIG_REQUIRED",
+      "remaining": "D04 lawful purchase tax activation policy remaining CONFIG_REQUIRED; requires explicit business tax strategy activation before Module 8 completion can post or merge to main.",
+      "be07_checkpoint": {
+        "source": "2e13cd2dab23bc756b45e278407e36a4db9fc232",
+        "unit_registration": "1d07f8dd568bf157f391e4a4110b6ab44c660d12",
+        "tracker": "50411c307e54fc004e15044e72cf53425780adb5",
+        "targeted_tests": "16/16 PASS isolated Node22.16",
+        "database": "PG17.12 rollback-protected synthetic schema/constraint/privilege checks PASS",
+        "remaining": "Scoped stock/history reads, real private upload/cleanup and bytes-integrity check, product identity checker registration, API/auth/actions/contracts/readiness, actual approved Web and responsive visual inspection, integrated QA, full locked build and independent review; US002/003 not started."
+      }
+    },
+    "batch_source_candidate_assembly": {
+      "modules": [
+        "BE-06",
+        "BE-07",
+        "BE-08"
+      ],
+      "branch": "feature/beaha-be06-customers-20261128",
+      "entry": "1154e088310e1653a8906b154d184955091e05fb",
+      "main": "4170c4401273951ac8c88b50372493f4d867192e",
+      "prior_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "authority": "Owner current instruction: source completion permits further module development without runtime verification; earlier same-branch three-module consolidated handoff.",
+      "mode": "DEVELOPER_VERIFICATION_COMPLETE",
+      "handoff": "One consolidated verification candidate, full build and unit suite verified, merge held pending D04 tax activation approval.",
+      "developer_verification_node24": {
+        "node": "24.21.0",
+        "npm": "11.19.0",
+        "contracts_check": "PASS_0_DRIFT",
+        "build_backend": "PASS_TSC_0_ERRORS",
+        "build_web": "PASS_VITE_PRODUCTION_0_ERRORS",
+        "backend_unit_tests": {
+          "pass": 338,
+          "fail": 0,
+          "skipped": 5,
+          "skip_reason": "Windows OS POSIX directory permission checks in private image services"
+        },
+        "web_unit_tests": {
+          "pass": 58,
+          "fail": 0,
+          "skipped": 0
+        },
+        "total_automated_tests": {
+          "pass": 396,
+          "fail": 0,
+          "skipped": 5
+        },
+        "defects_fixed": [
+          "TS2769 in inventory-aggregate-transition.ts: added missing source_ref and line_ref to Movement type",
+          "TS2769 in inventory-outward-service.ts: added location_id to Balance type",
+          "TS2769 in inventory-purchase-stock.ts: declared location_id on Balance and source_kind/source_ref on Journal",
+          "TS2345 in inventory-read-service.ts: cast subquery expression products.as('p') as any in crossJoin",
+          "TS2769 in inventory-serial-service.ts: added current to Photo type and composite keys to Receipt type",
+          "TS2769 in purchase-completion-service.ts: added document_id to Line and Payment types",
+          "TS2769 in purchase-draft-read.ts: added document_id to Payment type",
+          "Union type error in purchase-draft-input.ts & purchase-draft-service.ts: added overloaded parsePurchaseDraft signatures, exported PurchaseDraftCreate/PurchaseDraftEdit, and added receipt keys",
+          "TS2322 in apps/web/src/modules/purchases/purchase-api.ts: typed function kind(v: unknown): 'GOODS' | 'SERVICE'",
+          "Windows POSIX error in inventory-photo-service.test.mjs: skipped 4 directory permission tests on win32 matching attendance-private-image.test.mjs"
+        ],
+        "readiness_tests_added": [
+          "apps/api/test/inventory-readiness.test.mjs",
+          "apps/api/test/purchase-readiness.test.mjs"
+        ],
+        "blockers": [
+          "D04 lawful purchase tax activation policy remaining CONFIG_REQUIRED; purchase completion strictly enforces verified policy fail-closed; no GST rate invented or bypassed"
+        ],
+        "merge_readiness": "BLOCKED_MERGE_APPROVAL_AND_D04_TAX_ACTIVATION_PENDING"
+      }
     }
   },
   "approval_policy": {
@@ -1263,9 +1487,29 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-05",
+    "module": "BE-08",
     "story": "US-003",
-    "status": "IN_PROGRESS_NONPRODUCTION_CATALOG_CANDIDATE_VERIFICATION_PENDING"
+    "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE_D04_TAX_ACTIVATION_BLOCKED",
+    "source_checkpoint": "local_developer_verification_verified",
+    "tracker_checkpoint": "local_developer_verification_verified",
+    "targeted_evidence": "Modules 6, 7, and 8 development verification completed on pinned Node v24.21.0 / npm 11.19.0. Contracts check 0 drift. Backend build tsc 0 errors, web build tsc/vite 0 errors. Backend unit tests 338 passed, 0 failed, 5 Windows POSIX skips; web unit tests 58 passed, 0 failed. Combined 396 passed. Added inventory-readiness.test.mjs and purchase-readiness.test.mjs. Fixed 10 TypeScript compilation and platform defects.",
+    "next": "Resolve D04 statutory purchase tax strategy activation (currently fail-closed CONFIG_REQUIRED) and obtain explicit merge authorization before merging feature/beaha-be06-customers-20261128 into main.",
+    "authorized_successor_preparation": {
+      "module": "BE-08",
+      "story": "US-001",
+      "status": "PREPARATION_COMPLETED_CANDIDATE_AUTHORING_PERMITTED",
+      "dependency_gate": "FORMAL_BE07_ACCEPTANCE_PENDING; AUTHORIZED_BATCH_SOURCE_CANDIDATE_EXCEPTION",
+      "branch": "feature/beaha-be06-customers-20261128",
+      "entry_head": "3b06f2b3bae5e9191df7b4838ee3a3de140e5792",
+      "main": "4170c4401273951ac8c88b50372493f4d867192e",
+      "source_checkpoint": "d8f95b5061b0e92694dd605b59cccc1e3102af1c",
+      "tracker_checkpoint": "287bd6b66438bb06d23847592f9cf4499dc1c1f2",
+      "exact_planning": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+      "allowed_paths": "Approved BE08 source, migration, contracts, wiring, UI/tests and required owning-module repairs on same branch",
+      "evidence": "15/15 actual isolated Node22.16 draft/supplier input tests PASS; BE07 purchase stock owner 6/6 isolated regression PASS. Exact GitHub source blobs match tested files. Earlier rollback-protected PG17.12 evidence retained; no BE08 integrated QA or UI passes. Original 29 QA retained.",
+      "handoff": "NOT_READY; no intermediate merge or handoff.",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb"
+    }
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2532,7 +2776,7 @@
         "stories": 3,
         "qa": 21,
         "risk": "SCHEMA",
-        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "status": "DEVELOPMENT_IN_PROGRESS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/customers/uiux-assets/responsive-draft.svg",
           "sha256": "656c8aa72031dd2f330572062f29168d2b812e60cad3f5b68b2e9d1970d16ffa",
@@ -2600,6 +2844,15 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "execution_checkpoint": {
+          "story": "US-003",
+          "stage": "ALIGNED_CANDIDATE_REVIEWED_READY_FOR_CONTROLLED_DEVELOPER_VERIFICATION",
+          "reviewed_head": "86481de8f1dc9047ad1006a9a9da17ab6ad7d754",
+          "method": "SAME_AGENT_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+          "qa": "19 source traces +2 genuine receiving-owner deferrals; integrated QA NOT_RUN",
+          "evidence": "specs/initiatives/beaha-erp/modules/customers/tasks.md",
+          "next": "Locked Node24 npm ci/build/contracts/complete tests and architecture, actual authorized Neon application HTTP/role/scope/replay/rollback/concurrency, D07 end-to-end/load, independent QA and D09 retention. No merge or release approval."
         }
       },
       {
@@ -2608,7 +2861,7 @@
         "stories": 3,
         "qa": 34,
         "risk": "CRITICAL",
-        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "status": "DEVELOPMENT_IN_PROGRESS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/inventory/uiux-assets/responsive-draft.svg",
           "sha256": "6bbfed1ac13e55ca8ecca46a7c122520250ca34c8b6b76f51610d2d406271efb",
@@ -2708,6 +2961,14 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "execution_checkpoint": {
+          "status": "IN_PROGRESS_PARTIAL_BACKEND_CANDIDATE",
+          "tracker": "50411c307e54fc004e15044e72cf53425780adb5",
+          "source": "2e13cd2dab23bc756b45e278407e36a4db9fc232",
+          "qa": "12 original cases retained; partial source/DB/test evidence only; all integrated NOT_RUN",
+          "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+          "next": "Scoped stock/history reads, real private upload/cleanup and bytes-integrity check, product identity checker registration, API/auth/actions/contracts/readiness, actual approved Web and responsive visual inspection, integrated QA, full locked build and independent review; US002/003 not started."
         }
       },
       {

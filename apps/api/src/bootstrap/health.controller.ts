@@ -8,6 +8,9 @@ import { attendanceSetupReady } from '../modules/attendance/attendance-setup-rea
 import {productCatalogReady} from '../modules/products/product-catalog-readiness.ts';
 import {productPricingReady} from '../modules/products/product-pricing-readiness.ts';
 import {productMasterReady} from '../modules/products/product-master-readiness.ts';
+import {customerReady} from '../modules/customers/customer-readiness.ts';
+import {purchaseDraftReady} from '../modules/purchases/purchase-readiness.ts';
+import {inventoryReady} from '../modules/inventory/inventory-readiness.ts';
 import { randomUUID } from 'node:crypto';
 
 @Controller('health')
@@ -23,7 +26,7 @@ export class HealthController {
   @Header('Cache-Control', 'no-store')
   async ready() {
     try {
-      if (await identityFoundationReady(this.db) && await locationReady(this.db) && await employeeReady(this.db) && await attendanceSetupReady(this.db) && await productMasterReady(this.db) && await productPricingReady(this.db) && await productCatalogReady(this.db)) return { status: 'ready' };
+      if (await identityFoundationReady(this.db) && await locationReady(this.db) && await employeeReady(this.db) && await attendanceSetupReady(this.db) && await productMasterReady(this.db) && await productPricingReady(this.db) && await productCatalogReady(this.db) && await customerReady(this.db) && await inventoryReady(this.db) && await purchaseDraftReady(this.db)) return { status: 'ready' };
     } catch {
       // Bound diagnostics for repeated readiness polls; never expose driver details.
       const now = Date.now();

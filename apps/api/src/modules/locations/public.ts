@@ -159,3 +159,39 @@ export async function ownAttendanceBranchLabels(tx:Tx,actor:AuthorizedIdentity,r
  const rows=refs.length?await tx('locations_location').where({type:'BRANCH'}).whereIn('id',[...new Set(refs)]).select('id','name') as {id:string;name:string}[]:[];
  return new Map(rows.map(r=>[r.id,r.name]));
 }
+
+/** BE07 current retail branch or warehouse, under actual identity policy guard.
+ * Lock current authorized location before source/operation and product/stock locks.
+ */
+export async function inventoryInwardLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string,action:'inventory.inward'|'inventory.outward'|'inventory.serial.photo_edit'|'purchases.complete'='inventory.inward'){
+ if(!['inventory.inward','inventory.outward','inventory.serial.photo_edit','purchases.complete'].includes(action))throw denied();requireActions(actor,action);
+ const row=await limitLocations(tx('locations_location as l').where({'l.id':locationId,'l.active':true}).select('l.id','l.name','l.type'),tx,actor).forShare().first() as {id:string;name:string;type:'BRANCH'|'WAREHOUSE'}|undefined;
+ if(!row)throw denied();return row;
+}
+
+/** BE07: queryable minimal location scope for stock and immutable movement projections.
+ * Current permissions are evaluated inside the caller's identity transaction. */
+export function inventoryReadLocations(tx:Tx,actor:AuthorizedIdentity,action:'inventory.stock.view'|'inventory.movement.view'|'inventory.serial.view'){
+ if(!['inventory.stock.view','inventory.movement.view','inventory.serial.view'].includes(action))throw denied();
+ requireActions(actor,action);
+ const q=limitLocations(tx('locations_location as l').select('l.id','l.name','l.type'),tx,actor);
+ if(action==='inventory.stock.view')q.where('l.active',true);
+ return q;
+}
+
+/** Purchase owner uses this query only to scope its own document list. Historical
+ * inactive locations remain visible to the currently authorized actor. */
+export function purchaseReadLocations(tx:Tx,actor:AuthorizedIdentity){
+ requireActions(actor,'purchases.view');
+ return limitLocations(tx('locations_location as l').select('l.id','l.name','l.active'),tx,actor);
+}
+
+/** Current authorized purchase location lock before draft/product/stock work. */
+export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string){
+ requireActions(actor,'purchases.complete');
+ await inventoryInwardLocation(tx,actor,locationId,'purchases.complete');
+ const scope=await resolveScopeForPurchaseOwner(actor,'purchases.complete',locationId,'ACTIVE_WRITE',tx);
+ const registration=scope.registration?await tx('locations_registration').where({id:scope.registration.id,active:true}).forShare().first('id','version','gstin','legal_name','registered_address','state_code'):undefined;
+ return {...scope,registration:registration?{id:String(registration.id),version:String(registration.version),gstin:registration.gstin as string|null,legalName:String(registration.legal_name),registeredAddress:String(registration.registered_address),stateCode:String(registration.state_code)}:null};
+}
+import {resolveScope as resolveScopeForPurchaseOwner} from './location-policy.ts';
