@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "955c3123cf90950a22cf556195004b7425061833",
-    "tracker_checkpoint": "955c3123cf90950a22cf556195004b7425061833",
+    "source_checkpoint": "6a91b722979ab580626c7fbd27c193869b76ce00",
+    "tracker_checkpoint": "6a91b722979ab580626c7fbd27c193869b76ce00",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "US001 preview route/permissions/readiness composition; continue generated HTTP contracts, actual POS Web and estimate price contract, billing series setup, individual QA. No statutory activation or completion yet.",
+    "next": "US001 registered preview backend and generated API contracts; implement POS cart Web and targeted UI tests; remaining series/setup, estimate price contract and original QA.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",

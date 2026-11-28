@@ -266,7 +266,7 @@ export async function prepareSalePriceLines(actor:AuthorizedIdentity,branchId:st
 }
 
 import {prefixPattern} from '../identity/public.ts';
-type SaleOptionRow={sku_id:string;family_id:string;product_name:string;item_code:string;item_code_key:string;barcode:string|null;category_name:string|null;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;sale_minor:string|null};
+type SaleOptionRow={sku_id:string;family_id:string;product_name:string;item_code:string;item_code_key:string;barcode:string|null;category_id:string|null;category_name:string|null;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;sale_minor:string|null};
 async function saleOptionsScope(tx:Tx,a:AuthorizedIdentity,branchId:string){
  requireActions(a,'sales.pos.view','sales.pos.quote',RATE_ACTION.view);
  const scope=await resolveScope(a,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
@@ -276,14 +276,14 @@ function saleOptionsQuery(tx:Tx,categoryId?:string){
  const q=tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id')
  .leftJoin('products_category as c','c.id','f.category_id').leftJoin('products_rate as r','r.sku_id','s.id')
  .where({'s.active':true,'f.active':true,'u.active':true})
- .select('s.id as sku_id','s.family_id','f.name as product_name','s.item_code','s.item_code_key','s.barcode','c.name as category_name','f.kind','f.serialized','f.base_unit_id','r.sale_minor');
+ .select('s.id as sku_id','s.family_id','f.name as product_name','s.item_code','s.item_code_key','s.barcode','f.category_id','c.name as category_name','f.kind','f.serialized','f.base_unit_id','r.sale_minor');
  if(categoryId)q.where('f.category_id',id(categoryId,'categoryId'));return q;
 }
 async function projectSaleOptions(tx:Tx,rows:SaleOptionRow[]){
  const options=await operationalUnits(tx,[...new Set(rows.map(x=>x.family_id))]);
  const byFamily=new Map<string,{unitId:string;name:string;numerator:string;denominator:string}[]>();
  for(const u of options){const list=byFamily.get(u.family_id)??[];list.push({unitId:u.unit_id,name:u.name,numerator:String(u.numerator),denominator:String(u.denominator)});byFamily.set(u.family_id,list);}
- return rows.map(x=>({skuId:x.sku_id,productName:x.product_name+' · '+x.item_code,itemCode:x.item_code,barcode:x.barcode,categoryName:x.category_name,kind:x.kind,serialized:x.serialized,baseUnitId:x.base_unit_id,units:byFamily.get(x.family_id)??[],sellingPriceMinor:x.sale_minor!==null&&BigInt(x.sale_minor)>0n?String(x.sale_minor):null}));
+ return rows.map(x=>({skuId:x.sku_id,productName:x.product_name+' · '+x.item_code,itemCode:x.item_code,barcode:x.barcode,categoryId:x.category_id,categoryName:x.category_name,kind:x.kind,serialized:x.serialized,baseUnitId:x.base_unit_id,units:byFamily.get(x.family_id)??[],sellingPriceMinor:x.sale_minor!==null&&BigInt(x.sale_minor)>0n?String(x.sale_minor):null}));
 }
 /** Product owner search and exact item-code/barcode matches independently of the page. */
 export async function saleProductOptions(tx:Tx,a:AuthorizedIdentity,branchId:string,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
