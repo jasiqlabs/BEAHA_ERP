@@ -32,7 +32,7 @@ function fixture(dir,options={}){
  }
  tx.raw=async sql=>sql.startsWith('SELECT pg_advisory')?{}:{rows:[{now}]};
  const auth={async authorize(token,opts,work){authCalls++;assert.equal(token,req.token);assert.equal(opts.csrf,req.csrf);assert.equal(opts.mutation,true);if(opts.actions.some(k=>!(options.actions??actions).includes(k))||authCalls===options.revokeAt)throw new ApiFault(403,{code:'ACCESS_DENIED',message:'Access denied.'});return work(tx,{...actor,actions:options.actions??actions});}};
- const svc=new InventoryPhotoService(auth,{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true'});
+ const svc=new InventoryPhotoService(auth,{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local'});
  return {svc,calls,record:()=>reservation,audit:()=>audit};
 }
 test('QA11 real private file staging: decoded bytes match persisted digest and are not a public URL',async()=>withDir(async dir=>{
@@ -56,10 +56,10 @@ test('QA11: revoke access after bytes are written; no successful stage confirmat
  assert.equal(f.record().stored_at,null);assert.equal(f.audit(),undefined);assert.deepEqual(await readdir(dir),[]);
 }));
 test('private storage disabled or shared/nested path is rejected',async()=>withDir(async dir=>{
- for(const env of [{BEAHA_INVENTORY_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_PRODUCT_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_ATTENDANCE_PRIVATE_DIR:join(dir,'attendance')}])await assert.rejects(inventoryPhotoStorage(env).directory(),e=>e.kind==='UNAVAILABLE');
+ for(const env of [{BEAHA_INVENTORY_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local',BEAHA_PRODUCT_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local',BEAHA_ATTENDANCE_PRIVATE_DIR:join(dir,'attendance')}])await assert.rejects(inventoryPhotoStorage(env).ready(),e=>e.kind==='UNAVAILABLE');
 }));
 test('QA11: cleanup only claims expired unbound stages; deletes bytes outside transaction',async()=>withDir(async dir=>{
- const images=inventoryPhotoStorage({BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true'}),storage=images.newRef();await images.write(storage,Buffer.from('test'));
+ const images=inventoryPhotoStorage({BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_INVENTORY_STORAGE_PROVIDER:'local'}),storage=images.newRef();await images.write(storage,Buffer.from('test'));
  const calls=[];let inTx=false,claimed=false,marked=false;const row={id:ref(4),storage_ref:storage,delete_claimed_at:null};
  function q(table){assert.equal(table,'inventory_photo');const o={};for(const method of ['whereNull','whereNotNull','where','whereIn','orderBy','limit','forUpdate','skipLocked'])o[method]=(...args)=>{calls.push([method,...args]);return o;};o.select=async()=>{assert.equal(inTx,true);return [row];};o.update=async patch=>{if(patch.delete_claimed_at){assert.equal(inTx,true);claimed=true;}else{assert.equal(inTx,false);assert.equal(claimed,true);marked=true;}return 1;};return o;}
  const db=Object.assign(q,{raw:sql=>sql,async transaction(work){inTx=true;try{return await work(Object.assign(q,{raw:sql=>sql}));}finally{inTx=false;}}});
