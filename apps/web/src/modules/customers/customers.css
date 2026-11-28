@@ -1,0 +1,19 @@
+.customer-workspace{min-width:0}
+.customer-card{max-width:720px;padding:24px;display:grid;gap:16px;overflow-wrap:anywhere}
+.customer-card h2,.customer-form h2{margin:0;font-size:18px;line-height:1.4}
+.customer-card p,.customer-form p{margin:0;line-height:1.5}
+.customer-form{max-width:880px}
+.customer-form .workspace-note{grid-column:1/-1}
+.customer-form .admin-actions{grid-column:1/-1}
+.customer-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.customer-tabs button[aria-pressed=true]{border-color:var(--action);color:var(--action);font-weight:700}
+.customer-search .primary-button{width:auto}
+.customer-list{max-width:900px}
+.customer-list .admin-row{min-height:68px;align-items:center}
+.customer-details{display:grid;gap:14px;margin:0}
+.customer-details div{min-width:0;border-bottom:1px solid var(--border);padding:0 0 12px}
+.customer-details dt{font-size:13px;color:var(--secondary)}
+.customer-details dd{margin:5px 0 0;font-weight:600;overflow-wrap:anywhere}
+.customer-inline-error{grid-column:1/-1;color:var(--danger);display:grid;gap:8px;border:1px solid var(--danger);padding:12px;border-radius:9px;overflow-wrap:anywhere}
+.customer-inline-error button{justify-self:start}
+@media(max-width:767px){.customer-card{padding:16px}.customer-tabs button{flex:1 1 auto}.customer-search .primary-button{flex:1 1 auto}.customer-inline-error button{justify-self:stretch}}
