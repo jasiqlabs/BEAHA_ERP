@@ -1,15 +1,12 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {assertSamePayload,changeDigest,denied,id,requireActions,stale} from '../identity/public.ts';
+import {assertSamePayload,denied,id,requireActions,stale} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {saleDeliveryOutcome} from '../delivery/public.ts';
 import {saleMinor,parseSaleQuote} from './sales-quote-input.ts';
 import type {SaleQuoteInput} from './sales-quote-input.ts';
-const ACTION='sales.pos.complete';
+import {SALE_COMPLETE as ACTION,saleOperationDigest} from './sales-operation-digest.ts';
 type Operation={branch_id:string;sale_id:string;digest:Buffer};
 type Document={id:string;invoice_display:string;completed_at:Date;payable_minor:string;paid_minor:string};
-export function saleOperationDigest(key:Buffer,input:SaleQuoteInput,requestKey:string){
- return changeDigest(key,ACTION,null,{input:parseSaleQuote(input),requestKey});
-}
 async function prior(tx:Tx,a:AuthorizedIdentity,key:string){
  return tx<Operation>('sales_operation').where({actor_id:a.user.id,action_key:ACTION,request_key:key}).first('branch_id','sale_id','digest');
 }
