@@ -187,3 +187,6 @@ FR-PAY-002–005 within existing Attendance & Roster owner. New US-004 clock-in/
 
 
 US004 scoped design acceptance: same-day/same-branch own clock-in/out reuse current attendance authorization and private stage; exact BE03 work-start projection only. No new permission grants or unapproved payroll policy. US005/006 remain gated by PAY-D01 and applicable exact designs; no formal source acceptance.
+
+### PAY-D01 owner-approved configurable policy clarification
+US005 owns branch/month policy configuration plus server-only review calculation. No fixed client values needed before implementation, but actual explicit policy and verified source facts are mandatory before positive review; US006 remains dependent on US005 and separately approved issue design. First backend checkpoint is dependency-independent exact pure calculator per DLD. Original seven QA IDs preserved, QA01 synthetic strategy vectors rather than actual client figures, QA03 calendar and missing/late behavior, QA04 proven interval and transfer blocker. Database impact CRITICAL remains. Full DLD storage/API/permissions/receipt design and P06–P12 references must still be approved; no fabricated full design approval.

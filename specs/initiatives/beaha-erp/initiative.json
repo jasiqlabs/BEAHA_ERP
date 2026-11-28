@@ -4756,7 +4756,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "BE04_US004_DEVELOPMENT_ENTRY",
+    "status": "BE04_US005_SCOPED_CALCULATOR_DESIGN",
     "owner_direction": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "base_branch": "feature/beaha-be06-customers-20261128",
     "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
@@ -4769,8 +4769,8 @@
     "new_stories": 4,
     "new_qa": 26,
     "original_agreement": "Original transcription preserved byte-for-byte within markers; payroll confirmed by owner, not quoted from written agreement.",
-    "approval": "Scoped delegated design approval of recovered mandatory requirements and BE03 settings only; PAY-D01 and BE04 design gates retained.",
-    "fact_gate": "PAY-D01 client-approved deduction formula, calendar and late/absence/partial month/transfer/correction policy",
+    "approval": "Owner-approved configurable policy. Scoped pure strategy design only; full US005 persistence/API/UI and US006 pending exact design.",
+    "fact_gate": "PAY-D01 fixed-value development blocker superseded by explicit admin-selected versioned policy. Actual employment/branch/roster and selected lawful configuration required before positive payroll.",
     "handoff": "Align actual merged main after Modules 6–8 merge, preserve fixes, re-review/retest affected source; no merge until authorized.",
     "classification": "ORIGINAL_CLIENT_REQUIREMENT_OMITTED_FROM_BR_OWNER_CONFIRMED",
     "normative_source": "br.md#schedule-a-module-7--employee--attendance-management-recovered-original-requirement"
