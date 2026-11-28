@@ -77,7 +77,7 @@ export class DiscountService{
    const ref=target??randomUUID(),row=target?await tx<Root>('discounts_rule').where({id:target}).forUpdate().first():undefined;
    if(target&&!row)throw absent();if(row&&String(row.current_revision)!==x.expectedVersion)throw stale();
    const version=row?nextVersion(String(row.current_revision)):'1';
-   if(row)await tx('discounts_rule').where({id:ref,current_revision:row.current_revision}).update({name:x.name,active:x.active,current_revision:version,updated_at:tx.raw('clock_timestamp()')});
+   if(row){if(await tx('discounts_rule').where({id:ref,current_revision:row.current_revision}).update({name:x.name,active:x.active,current_revision:version,updated_at:tx.raw('clock_timestamp()')})!==1)throw stale();}
    else await tx('discounts_rule').insert({id:ref,name:x.name,active:x.active,current_revision:version});
    await tx('discounts_rule_revision').insert({rule_id:ref,revision:version,application:x.application,value_kind:x.valueKind,value:x.value,valid_from:x.validFrom,valid_to:x.validTo,all_skus:x.allSkus,all_roles:x.allRoles,created_by:a.user.id});
    if(x.skuIds.length)await tx('discounts_rule_sku').insert(x.skuIds.map(sku_id=>({rule_id:ref,revision:version,sku_id})));
@@ -89,11 +89,12 @@ export class DiscountService{
   const target=value===null?null:id(value),x=couponInput(body,!!target),action=COUPON_MANAGE,hash=changeDigest(requireAdminKeys(this.env).operation,action,target,x);
   try{return await this.auth.authorize(req.token,{actions:[COUPON_VIEW,action],mutation:true,exclusive:true,csrf:req.csrf},async(tx,a)=>{
    const old=await previous(tx,a,action,x.requestKey);if(old){assertSamePayload(old.digest,hash);return result(old);}
-   const rule=await tx<Root>('discounts_rule').where({id:x.ruleId}).forShare().first();if(!rule||!rule.active)throw invalid('ruleId','Choose an active discount rule.');
+   const rule=await tx<Root>('discounts_rule').where({id:x.ruleId}).forShare().first();if(!rule)throw invalid('ruleId','Choose an available discount rule.');
    const ref=target??randomUUID(),row=target?await tx<Coupon>('discounts_coupon').where({id:target}).forUpdate().first():undefined;
    if(target&&!row)throw absent();if(row&&String(row.version)!==x.expectedVersion)throw stale();
+   if(!rule.active&&(!row||row.rule_id!==x.ruleId||x.active))throw invalid('ruleId','Choose an active discount rule before activating this coupon.');
    const version=row?nextVersion(String(row.version)):'1',data={code:x.code,rule_id:x.ruleId,active:x.active,valid_from:x.validFrom,valid_to:x.validTo,usage_limit:x.usageLimit,version};
-   if(row)await tx('discounts_coupon').where({id:ref,version:row.version}).update({...data,updated_at:tx.raw('clock_timestamp()')});
+   if(row){if(await tx('discounts_coupon').where({id:ref,version:row.version}).update({...data,updated_at:tx.raw('clock_timestamp()')})!==1)throw stale();}
    else await tx('discounts_coupon').insert({id:ref,...data});
    return record(tx,a,action,x.requestKey,hash,ref,version,{code:x.code,active:x.active,validFrom:x.validFrom,validTo:x.validTo,usageLimit:x.usageLimit});
   });}catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e&&e.constraint==='discounts_coupon_code_key_key')throw new ApiFault(409,{code:'DUPLICATE_COUPON',field:'code',message:'This coupon code already exists. Choose a different code.'});throw e;}
