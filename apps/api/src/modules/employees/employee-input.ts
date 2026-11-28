@@ -21,8 +21,9 @@ function revision(value: unknown): string {
 
 export type SalarySettings={baseMonthlyMinor:string;deductionBasisPoints:number;workingStart:string;allowedAbsenceDays:number};
 export function parseSalarySettings(value:unknown):SalarySettings{
- const x=fields(value,['baseMonthlyMinor','deductionBasisPoints','workingStart','allowedAbsenceDays']);
- const base=x.baseMonthlyMinor,rate=x.deductionBasisPoints,start=x.workingStart,days=x.allowedAbsenceDays;
+ const x=fields(value,[],['baseMonthlyMinor','deductionBasisPoints','workingStart','allowedAbsenceDays']);
+ const own=(key:string)=>Object.hasOwn(x,key)?x[key]:undefined;
+ const base=own('baseMonthlyMinor'),rate=own('deductionBasisPoints'),start=own('workingStart'),days=own('allowedAbsenceDays');
  if(typeof base!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(base)||BigInt(base)>9223372036854775807n)throw new EmployeeInputError('baseMonthlyMinor','Enter a valid nonnegative monthly salary, with up to two decimal places.');
  if(typeof rate!=='number'||!Number.isInteger(rate)||rate<0||rate>10000)throw new EmployeeInputError('deductionBasisPoints','Enter a deduction percentage between 0 and 100, with up to two decimal places.');
  if(typeof start!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(start))throw new EmployeeInputError('workingStart','Enter a valid working start time.');
