@@ -34,8 +34,8 @@ export function ruleAmount(v:Pick<DiscountRuleView,'application'|'valueKind'|'va
 const offset=19800000;
 export function businessInput(iso:string){return new Date(Date.parse(iso)+offset).toISOString().slice(0,23).replace(/\.000$/,'').replace(/:00$/,'');}
 export function businessInstant(input:string):string|null{
- if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{3})?)?$/.test(input))return null;
- const normalized=input.length===16?input+':00.000':input.length===19?input+'.000':input;
+ if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/.test(input))return null;
+ const normalized=input.length===16?input+':00.000':input.length===19?input+'.000':input.padEnd(23,'0');
  const t=new Date(normalized+'+05:30');
  if(!Number.isFinite(+t)||new Date(+t+offset).toISOString().slice(0,23)!==normalized)return null;return t.toISOString();
 }
