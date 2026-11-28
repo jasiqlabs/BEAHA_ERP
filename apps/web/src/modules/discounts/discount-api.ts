@@ -1,4 +1,4 @@
-import type {DiscountRuleView,DiscountCouponView,DiscountOption,DiscountRuleCreateInput,DiscountRuleEditInput,DiscountCouponCreateInput,DiscountCouponEditInput,OperationResult} from '@beaha/contracts';
+import type {DiscountRuleView,DiscountCouponView,DiscountOption,DiscountRuleCreateInput,DiscountRuleEditInput,DiscountCouponCreateInput,DiscountCouponEditInput,OperationResult,DiscountUsagePage,DiscountUsageView,DiscountUsageSummary} from '@beaha/contracts';
 import {record,string,boolean,array,bad,page,params,segment,read,write} from '../identity/admin-api.ts';
 export const D={ruleView:'discounts.rules.view',ruleManage:'discounts.rules.manage',couponView:'discounts.coupons.view',couponManage:'discounts.coupons.manage',usageView:'discounts.coupons.usage_view'} as const;
 const max=9223372036854775807n;
@@ -18,12 +18,22 @@ export function ruleView(v:unknown):DiscountRuleView{const x=record(v);if(x.appl
 export function couponView(v:unknown):DiscountCouponView{const x=record(v),code=string(x.code);if(!/^[A-Z0-9_-]{1,80}$/.test(code))return bad();return {id:reference(x.id),code,ruleId:reference(x.ruleId),ruleName:string(x.ruleName),active:boolean(x.active),...dates(x),usageLimit:x.usageLimit===null?null:positive(x.usageLimit),version:positive(x.version),allowedActions:actions(x.allowedActions,D.couponView,D.couponManage)};}
 function bounded<T>(v:unknown,parse:(x:unknown)=>T,key:(x:T)=>string){const p=page(v,parse);unique(p.items,key,25);if(p.nextCursor!==null&&!/^[A-Za-z0-9_-]{1,4096}$/.test(p.nextCursor))return bad();return p;}
 function receipt(v:unknown,target?:string):OperationResult{const x=record(v),resultRef=reference(x.resultRef);if(x.state!=='CONFIRMED'||target&&target!==resultRef)return bad();return {state:'CONFIRMED',resultRef,resultVersion:positive(x.resultVersion)};}
+function usageCount(v:unknown,capped:unknown){const count=string(v),countCapped=boolean(capped);if(!/^(0|[1-9][0-9]{0,4})$/.test(count)||Number(count)>10000||countCapped&&count!=='10000')return bad();return {count,countCapped};}
+export function usagePage(v:unknown,global:boolean):DiscountUsagePage{
+ const x=record(v),p=page(v,raw=>{const r=record(raw);return {branchName:string(r.branchName),discountMinor:positive(r.discountMinor),at:instant(r.at),ruleRevision:positive(r.ruleRevision)} satisfies DiscountUsageView;});
+ if(p.items.length>25||p.nextCursor!==null&&!/^[A-Za-z0-9_-]{1,4096}$/.test(p.nextCursor))return bad();
+ const scope=usageCount(x.scopeCount,x.scopeCountCapped);let globalSummary:DiscountUsageSummary|null=null;
+ if(x.globalSummary!==null){if(!global)return bad();const s=record(x.globalSummary);globalSummary={usageLimit:s.usageLimit===null?null:positive(s.usageLimit),...usageCount(s.count,s.countCapped)};}else if(global)return bad();
+ const code=x.code===null?null:string(x.code);if(code!==null&&!/^[A-Z0-9_-]{1,80}$/.test(code))return bad();
+ return {...p,code,scopeCount:scope.count,scopeCountCapped:scope.countCapped,globalSummary};
+}
 export const discountApi={
  async rules(filters:{search?:string;application?:string;active?:string},cursor:string|null){return bounded(await read('/discounts'+params({...filters,cursor,limit:25})),ruleView,x=>x.id);},
  async coupons(filters:{search?:string;active?:string},cursor:string|null){return bounded(await read('/coupons'+params({...filters,cursor,limit:25})),couponView,x=>x.id);},
  async rule(id:string){const x=ruleView(await read('/discounts/'+segment(id)));return x.id===id?x:bad();},
  async coupon(id:string){const x=couponView(await read('/coupons/'+segment(id)));return x.id===id?x:bad();},
- async choices(kind:'sku'|'role'|'rule',search:string,cursor:string|null){const route=kind==='rule'?'/coupons/rule-options':'/discounts/'+kind+'-options';return bounded(await read(route+params({search,cursor,limit:25})),option,x=>x.id);},
+ async choices(kind:'sku'|'role'|'rule'|'branch',search:string,cursor:string|null){const route=kind==='rule'?'/coupons/rule-options':kind==='branch'?'/coupons/usage-branches':'/discounts/'+kind+'-options';return bounded(await read(route+params({search,cursor,limit:25})),option,x=>x.id);},
+ async usage(id:string,filters:{branchIds?:string;from?:string;to?:string;global?:boolean},cursor:string|null){return usagePage(await read('/coupons/'+segment(id)+'/usage'+params({...filters,cursor,limit:25})),filters.global===true);},
  async saveRule(id:string|null,body:DiscountRuleCreateInput|DiscountRuleEditInput,csrf:string){return receipt(await write(id?'/discounts/'+segment(id):'/discounts',id?'PATCH':'POST',body,csrf),id??undefined);},
  async saveCoupon(id:string|null,body:DiscountCouponCreateInput|DiscountCouponEditInput,csrf:string){return receipt(await write(id?'/coupons/'+segment(id):'/coupons',id?'PATCH':'POST',body,csrf),id??undefined);},
  async operation(key:string,action:string,target?:string){if(action!==D.ruleManage&&action!==D.couponManage)return bad();return receipt(await read('/discounts/operations/'+segment(key)+params({action})),target);}
