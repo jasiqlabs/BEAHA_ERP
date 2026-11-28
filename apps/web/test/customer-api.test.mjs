@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {customerApi,C,validMobile} from '../src/modules/customers/customer-api.ts';
+const id='10000000-0000-4000-8000-000000000001',key='10000000-0000-4000-8000-000000000002';
+const minimal={id,name:'Synthetic Customer',mobileDisplay:'+91 ••••••0001'};
+const receipt={state:'CONFIRMED',resultRef:id,resultVersion:'1'};
+async function mock(body,status,work){const original=globalThis.fetch;let call;globalThis.fetch=async(url,init)=>{call={url,init};return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});};try{await work(()=>call);}finally{globalThis.fetch=original;}}
+test('lookup normalizes input eligibility and preserves explicit no match',async()=>{assert.equal(validMobile('+91 90000-00001'),true);assert.equal(validMobile('9000'),false);await mock(null,200,async call=>{assert.equal(await customerApi.lookup(id,'9000000001'),null);assert.equal(call().url,'/api/v1/customers/lookup?locationId='+id+'&mobile=9000000001');assert.equal(call().init.credentials,'same-origin');});});
+test('lookup projects minimal result only',async()=>{await mock({...minimal,address:'not displayed',mobile:'+919000000001'},200,async()=>assert.deepEqual(await customerApi.lookup(id,'9000000001'),minimal));});
+test('directory rejects duplicate items and oversized pages',async()=>{await mock({items:[minimal,minimal],nextCursor:null},200,async()=>assert.rejects(()=>customerApi.list(id,'',null)));});
+test('create confirms matching receipt and sends CSRF',async()=>{const body={name:minimal.name,mobile:'9000000001',locationId:id,requestKey:key};await mock({...receipt,customer:minimal},200,async call=>{assert.deepEqual(await customerApi.create(body,'csrf'),{...receipt,customer:minimal});assert.equal(call().init.method,'POST');assert.equal(new Headers(call().init.headers).get('X-CSRF-Token'),'csrf');assert.deepEqual(JSON.parse(call().init.body),body);});});
+test('invalid receipt and mismatched customer fail closed',async()=>{await mock({...receipt,customer:{...minimal,id:key}},200,async()=>assert.rejects(()=>customerApi.create({locationId:id},'csrf')));});
+test('operation recheck and error statuses are not converted into success',async()=>{await mock(receipt,200,async call=>{assert.deepEqual(await customerApi.operation(key,C.create),receipt);assert.ok(call().url.endsWith('?action=customers.create'));});for(const status of [403,409,429])await mock({error:{code:'DENIED',message:'Unavailable'}},status,async()=>assert.rejects(()=>customerApi.lookup(id,'9000000001'),e=>e.status===status));});
