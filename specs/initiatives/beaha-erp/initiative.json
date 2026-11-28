@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "b06ab0de76e36ab33022bc7f0f5d2ad9e82c6ae8",
-    "tracker_checkpoint": "b06ab0de76e36ab33022bc7f0f5d2ad9e82c6ae8",
+    "source_checkpoint": "aae50c42e6d68268861601b95547a214aeb7f554",
+    "tracker_checkpoint": "aae50c42e6d68268861601b95547a214aeb7f554",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "BE13 US001: estimate receiving price facade implemented and isolated tested; finish billing series/binding, eligible discount selection, customer create preservation, source re-review and original QA. D04 activation separately gated.",
+    "next": "US001 inline customer creation reuses owner form; verify actual changed component and recovery. Finish eligible discounts, billing series and legal policy contract, original cases.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
