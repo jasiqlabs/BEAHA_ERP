@@ -17,4 +17,5 @@ export class StockTransfersController{
  @Post() @HttpCode(200) @Header('Cache-Control','private, no-store') create(@Req() req:Request,@Body() body:unknown){return this.service.create(write(req,this.auth),body);}
  @Patch(':id') @Header('Cache-Control','private, no-store') edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.edit(write(req,this.auth),id,body);}
  @Post(':id/dispatch') @HttpCode(200) @Header('Cache-Control','private, no-store') dispatch(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.dispatch(write(req,this.auth),id,body);}
+ @Post(':id/receive') @HttpCode(200) @Header('Cache-Control','private, no-store') receive(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.receive(write(req,this.auth),id,body);}
 }
