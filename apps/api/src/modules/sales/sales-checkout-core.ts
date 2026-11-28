@@ -87,7 +87,7 @@ async function prepare(tx:Tx,a:AuthorizedIdentity,x:SaleQuoteInput,seller:Seller
   const p=priced[i]!,v=byLine.get(l.lineKey);if(!v)throw reviewAgain();
   return {lineKey:l.lineKey,productLabel:p.skuName,qty:l.qty,unitLabel:p.unitLabel,baseQty:p.baseQty,unitPriceMinor:p.unitPriceMinor,grossMinor:v.grossMinor,itemDiscountMinor:v.itemDiscountMinor,billDiscountMinor:v.billDiscountMinor,netInclusiveMinor:v.netInclusiveMinor,serials:l.serialUnitRefs.map(ref=>{const u=byUnit.get(ref);if(!u)throw reviewAgain();return {serialDisplay:u.serialDisplay,imeis:u.imeis};})};
  });
- const ownerFactsDigest=createHash('sha256').update(JSON.stringify(['BE13_OWNER_REVIEW_V1',seller.id,seller.registration.id,seller.registration.version,customer.id,customer.version,businessDate,priced.map(p=>[p.skuId,p.skuVersion,p.familyVersion,p.numerator,p.denominator,p.baseQty,p.priceVersion,p.taxClassId]),discount.revisionFingerprint,legal.factsDigest,deliveryFacts??null,stock.balances,stock.units.map(u=>[u.unitRef,u.skuId,u.version])])).digest('hex');
+ const ownerFactsDigest=createHash('sha256').update(JSON.stringify(['BE13_OWNER_REVIEW_V1',seller.id,seller.registration.id,seller.registration.version,customer.id,customer.version,businessDate,priced.map(p=>[p.skuId,p.skuVersion,p.familyVersion,p.numerator,p.denominator,p.baseQty,p.priceVersion,p.taxClassId]),discount.revisionFingerprint,legal.factsDigest,deliveryFacts??null,stock.balances.map(b=>b.skuId),stock.units.map(u=>[u.unitRef,u.skuId,u.version])])).digest('hex');
  const prepared=prepareReviewedSale({actorId:a.user.id,roleId:a.role.id,canRecordPayment:a.actions.includes('sales.pos.payment_record')},x,{series:legal.series,ownerFactsDigest,commercial,money:amounts.money,tie:amounts.tie,payableMinor:amounts.payableMinor});
  return {customer,priced,discount,legal,amounts,businessDate,prepared,locked,delivery};
 }
@@ -107,6 +107,10 @@ export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:
  const seller=await saleCompletionLocation(tx,a,x.branchId,true);
  const operation=await lockSaleOperation(tx,a,x,command.requestKey,key);
  if(operation.kind==='REPLAY')return operation.result;
+ // Replays remain valid after expiry; a new logical attempt must not acquire
+ // later owner locks for an already expired or implausibly future review.
+ const now=Date.now(),expires=Number(command.reviewedFingerprint.split('.')[1]);
+ if(!Number.isSafeInteger(expires)||expires<=now||expires-now>300000)throw reviewAgain();
  const saleRef=randomUUID(),p=await prepare(tx,a,x,seller,resolveLegal,{saleRef,requestKey:command.requestKey,env});
  if(!matchesQuoteReview(command.reviewedFingerprint,p.prepared.context,Date.now(),key))throw reviewAgain();
  if(!p.locked||!seller.registration)throw stale();
