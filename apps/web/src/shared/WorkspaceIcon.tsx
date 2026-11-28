@@ -17,6 +17,7 @@ const metadata:Record<string,{icon:IconName;description:string}>={
  '/administration/roles':{icon:'shield',description:'Manage delivered permissions'},
  '/administration/locations':{icon:'building',description:'Manage branches and warehouses'},
  '/employees':{icon:'employee',description:'Manage authorized employee profiles'},
+ '/purchases':{icon:'grid',description:'Manage suppliers and purchase drafts'},
  '/products':{icon:'grid',description:'Manage products and sellable items'},
  '/customers':{icon:'users',description:'Find and manage authorized customer records'},
  '/catalog':{icon:'grid',description:'Search products in your working branch'},
