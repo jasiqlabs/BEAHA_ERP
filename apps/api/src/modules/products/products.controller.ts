@@ -1,6 +1,7 @@
 import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Put,Query,Req,StreamableFile} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,requireOrigin,invalid} from '../identity/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
+import {ProductCatalogService} from './product-catalog-service.ts';
 import {ProductPricingService} from './product-pricing-service.ts';
 import {RATE_ACTION as A} from './product-pricing-policy.ts';
 import {ProductMasterService} from './product-master-service.ts';
@@ -77,4 +78,13 @@ export class ProductTaxController{
  detail(@Req() req:Request,@Param('id') id:string){return this.service.tax(read(req),id);}
  @Patch(':id') @Header('Cache-Control','no-store')
  patch(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.patchTax(write(req,this.auth),id,body);}
+}
+
+@Controller('catalog')
+export class ProductCatalogController{
+ constructor(@Inject(ProductCatalogService) private readonly service:ProductCatalogService){}
+ @Get() @Header('Cache-Control','private, no-store')
+ list(@Req() req:Request,@Query() query:unknown){return this.service.list(read(req),query);}
+ @Get(':skuId') @Header('Cache-Control','private, no-store')
+ detail(@Req() req:Request,@Param('skuId') skuId:string,@Query() query:unknown){return this.service.detail(read(req),skuId,query);}
 }
