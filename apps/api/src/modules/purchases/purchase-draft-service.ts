@@ -8,12 +8,12 @@ import {PurchaseInputError,parseSupplierBasics,parseSupplierStatus,parsePurchase
 type Request={token:unknown;csrf?:unknown};
 type SupplierAction='suppliers.create'|'suppliers.edit'|'suppliers.status';
 type DraftAction='purchases.create'|'purchases.edit';
-type MutationAction=SupplierAction|DraftAction;
+type MutationAction=SupplierAction|DraftAction|'purchases.complete';
 type Receipt={location_id:string|null;payload_digest:Buffer;result_ref:string;result_version:string};
 type Draft=ReturnType<typeof parsePurchaseDraft>;
 type SupplierInput=ReturnType<typeof parseSupplierBasics>|ReturnType<typeof parseSupplierStatus>;
 type Document={id:string;location_id:string;state:string;version:string};
-const mutationActions:readonly string[]=['suppliers.create','suppliers.edit','suppliers.status','purchases.create','purchases.edit'];
+const mutationActions:readonly string[]=['suppliers.create','suppliers.edit','suppliers.status','purchases.create','purchases.edit','purchases.complete'];
 function parse<T>(work:()=>T):T{try{return work();}catch(e){if(e instanceof PurchaseInputError)throw invalid(e.field,e.message);throw e;}}
 function confirmed(ref:string,version:string){return {state:'CONFIRMED' as const,resultRef:ref,resultVersion:version};}
 async function supplierScope(tx:Tx,a:AuthorizedIdentity,action:SupplierAction,location:string|null){
@@ -157,8 +157,9 @@ export class PurchaseDraftService{
   const action=(query as {action:MutationAction}).action;
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,a)=>{
    const row=await receipt(tx,a,action,key);if(!row)throw absent();
-   if(action==='purchases.create'||action==='purchases.edit'){
-    if(!row.location_id)throw denied();await draftScope(tx,a,action,row.location_id);
+   if(action==='purchases.create'||action==='purchases.edit'||action==='purchases.complete'){
+    if(!row.location_id)throw denied();
+    if(action==='purchases.complete'){requireActions(a,'purchases.view','purchases.cost_view','purchases.cost_enter');await resolveScope(a,action,row.location_id,'HISTORICAL_READ',tx);}else await draftScope(tx,a,action,row.location_id);
     const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:key,target_ref:row.result_ref}).first('safe_changes');
     if(!audit)throw absent();if(audit.safe_changes?.paymentPermissionRequired===true||(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments')))requireActions(a,'purchases.payment_record');
    }else await supplierScope(tx,a,action,row.location_id);

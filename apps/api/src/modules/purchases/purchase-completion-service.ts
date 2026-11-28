@@ -9,7 +9,7 @@ import {PurchaseInputError,reviewDraftPhysicalCount} from './purchase-draft-inpu
 import {PurchaseQuoteError,reconcileVerifiedQuote} from './purchase-quote-policy.ts';
 import type {PurchasePolicyResult} from './purchase-quote-policy.ts';
 type Req={token:unknown;csrf?:unknown};
-type Header={id:string;location_id:string;supplier_id:string;supplier_invoice_display:string;invoice_date:string;state:string;version:string;supplier_registration_display:string|null;place_of_supply_code:string|null};
+type Header={id:string;location_id:string;supplier_id:string;supplier_invoice_display:string;supplier_invoice_key:string;invoice_date:string;state:string;version:string;supplier_registration_display:string|null;place_of_supply_code:string|null};
 type Line={id:string;sku_id:string;unit_id:string;entered_qty:string;base_qty:string;numerator:string;denominator:string;unit_cost_minor:string;discount_minor:string};
 type Payment={ordinal:number;amount_minor:string;mode_label:string;reference:string|null};
 type Supplier={id:string;name:string;mobile:string|null;address:string|null;version:string;active:boolean};
@@ -89,8 +89,8 @@ export class PurchaseCompletionService{
    if(String(doc.version)!==x.expectedVersion)throw stale();
    const f=await loadFacts(tx,a,doc,location),q=await reviewed(tx,a,f,this.policy,key);if(q.state!=='REVIEWED')throw required();
    if(q.fingerprint!==x.reviewedPolicyFingerprint)throw reReview();
-   await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['purchase-invoice|'+JSON.stringify([doc.supplier_id,q.legalScope,doc.supplier_invoice_display.trim().toLowerCase()])]);
-   const duplicate=await tx('purchases_document').where({supplier_id:doc.supplier_id,legal_scope_key:q.legalScope,state:'COMPLETED'}).whereRaw('supplier_invoice_key=lower(btrim(?))',[doc.supplier_invoice_display]).first('id');if(duplicate)throw new ApiFault(409,{code:'DUPLICATE_PURCHASE_INVOICE',field:'invoiceNumber',message:'A purchase with this supplier invoice has already been completed.'});
+   await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['purchase-invoice|'+JSON.stringify([doc.supplier_id,q.legalScope,doc.supplier_invoice_key])]);
+   const duplicate=await tx('purchases_document').where({supplier_id:doc.supplier_id,legal_scope_key:q.legalScope,state:'COMPLETED'}).where('supplier_invoice_key',doc.supplier_invoice_key).first('id');if(duplicate)throw new ApiFault(409,{code:'DUPLICATE_PURCHASE_INVOICE',field:'invoiceNumber',message:'A purchase with this supplier invoice has already been completed.'});
    // Same transaction. Only the inventory owner writes balances, physical units and movements.
    const goods=f.facts.filter(l=>l.p.kind==='GOODS');
    if(goods.length){

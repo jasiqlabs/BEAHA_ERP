@@ -14,7 +14,7 @@ ALTER TABLE purchases_line ADD CONSTRAINT purchases_line_completed_facts CHECK (
 CREATE TABLE purchases_payment (
  id uuid PRIMARY KEY,document_id uuid NOT NULL REFERENCES purchases_document(id) ON DELETE RESTRICT,
  ordinal integer NOT NULL CHECK(ordinal>0), amount_minor bigint NOT NULL CHECK(amount_minor>0),
- mode_label varchar(80) NOT NULL CHECK(mode_label=btrim(mode_label) AND mode_label<>''),recorded_reference varchar(120),
+ mode_label varchar(80) NOT NULL CHECK(mode_label=btrim(mode_label) AND mode_label<>''),recorded_reference varchar(120) CHECK(recorded_reference IS NULL OR (recorded_reference=btrim(recorded_reference) AND recorded_reference<>'')),
  recorded_at timestamptz NOT NULL DEFAULT now(),UNIQUE(document_id,ordinal));
 CREATE TABLE purchases_acquisition (
  line_id uuid NOT NULL REFERENCES purchases_line(id) ON DELETE RESTRICT,
@@ -70,7 +70,8 @@ CREATE CONSTRAINT TRIGGER purchases_acquisition_final_parent AFTER INSERT ON pur
 CREATE CONSTRAINT TRIGGER purchases_line_final_parent AFTER UPDATE ON purchases_line DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.payable_minor IS NOT NULL) EXECUTE FUNCTION purchases_require_completed_parent();
 INSERT INTO identity_actions(action_key,label,module_key,feature_label,kind,delivered,scope_kind,sensitive) VALUES
  ('purchases.complete','Review and complete purchases','purchases','Purchase completion','action',true,'location',true);
--- No implicit grant to existing accounts or new payment grant. Protected root receives explicit delivered action.
+-- Extend only the approved unused, unchanged purchase operator template, no payment or existing-account grant.
+INSERT INTO identity_role_actions(role_id,action_key) SELECT r.id,'purchases.complete' FROM identity_roles r WHERE r.template_key='purchase_operator' AND r.active AND r.version=1 AND NOT EXISTS(SELECT 1 FROM identity_users u WHERE u.role_id=r.id AND u.active) ON CONFLICT DO NOTHING;
 UPDATE identity_security_guard SET policy_version=policy_version+1 WHERE id=1;
 `);}
 export async function down(){throw new Error('Purchase completion rollback requires approved backup and recovery.');}

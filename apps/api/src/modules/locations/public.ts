@@ -190,9 +190,8 @@ export function purchaseReadLocations(tx:Tx,actor:AuthorizedIdentity){
 export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string){
  requireActions(actor,'purchases.complete');
  await inventoryInwardLocation(tx,actor,locationId,'purchases.complete');
- return resolveScopeForPurchase(actor,locationId,tx);
+ const scope=await resolveScopeForPurchaseOwner(actor,'purchases.complete',locationId,'ACTIVE_WRITE',tx);
+ const registration=scope.registration?await tx('locations_registration').where({id:scope.registration.id,active:true}).forShare().first('id','version','gstin','legal_name','registered_address','state_code'):undefined;
+ return {...scope,registration:registration?{id:String(registration.id),version:String(registration.version),gstin:registration.gstin as string|null,legalName:String(registration.legal_name),registeredAddress:String(registration.registered_address),stateCode:String(registration.state_code)}:null};
 }
 import {resolveScope as resolveScopeForPurchaseOwner} from './location-policy.ts';
-async function resolveScopeForPurchase(actor:AuthorizedIdentity,locationId:string,tx:Tx){
- return resolveScopeForPurchaseOwner(actor,'purchases.complete',locationId,'ACTIVE_WRITE',tx);
-}

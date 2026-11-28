@@ -18,7 +18,7 @@ function supplierView(a:AuthorizedIdentity,r:Supplier){
  return {id:r.id,name:r.name,mobile:r.mobile,address:r.address,active:r.active,version:String(r.version),allowedActions:['suppliers.view','suppliers.edit','suppliers.status'].filter(k=>a.actions.includes(k))};
 }
 function summary(a:AuthorizedIdentity,r:Summary){
- return {id:r.id,supplierId:r.supplier_id,supplierName:r.supplier_name,invoiceDisplay:r.supplier_invoice_display,invoiceDate:r.invoice_date,locationId:r.location_id,locationName:r.location_name,state:r.state,version:String(r.version),allowedActions:['purchases.view',...(r.state==='DRAFT'&&r.location_active&&a.actions.includes('purchases.edit')&&a.actions.includes('purchases.cost_enter')&&a.actions.includes('purchases.cost_view')?['purchases.edit']:[])]};
+ return {id:r.id,supplierId:r.supplier_id,supplierName:r.supplier_name,invoiceDisplay:r.supplier_invoice_display,invoiceDate:r.invoice_date,locationId:r.location_id,locationName:r.location_name,state:r.state,version:String(r.version),allowedActions:['purchases.view',...(r.state==='DRAFT'&&r.location_active&&a.actions.includes('purchases.edit')&&a.actions.includes('purchases.cost_enter')&&a.actions.includes('purchases.cost_view')?['purchases.edit']:[]),...(r.state==='DRAFT'&&r.location_active&&a.actions.includes('purchases.complete')&&a.actions.includes('purchases.cost_enter')&&a.actions.includes('purchases.cost_view')?['purchases.complete']:[])]};
 }
 function dateOnly(value:unknown,field:string):string|undefined{
  if(value===undefined)return;
