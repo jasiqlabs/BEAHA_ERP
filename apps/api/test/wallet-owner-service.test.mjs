@@ -54,3 +54,19 @@ test('denied actor, revoked branch, absent balance, and audit failure never conf
  const h=fixture(null);h.failAudit();await assert.rejects(h.uow(tx=>creditForReturn(credit,tx,env)),/synthetic audit failure/);assert.equal(h.state.account,null);assert.equal(h.state.entries.length,0);assert.equal(h.state.operations.length,0);
  const empty=fixture(null);assert.deepEqual(await getBalance(debit.actor,branch,customer,empty.tx),{balanceMinor:'0',version:'0'});assert.equal(empty.state.account,null);
 });
+test('caller failure after debit rolls back all simulated changes; a new request can then debit once',async()=>{
+ const f=fixture();await assert.rejects(f.uow(async tx=>{await debitForSale(debit,tx,env);throw Error('synthetic later sale failure');}),/synthetic later sale failure/);
+ assert.equal(f.state.account.balance_minor,'10000');assert.equal(f.state.entries.length,0);assert.equal(f.state.operations.length,0);assert.equal(f.state.audits.length,0);
+ assert.equal((await f.uow(tx=>debitForSale(debit,tx,env))).currentBalance.balanceMinor,'3000');assert.equal(f.state.entries.length,1);
+});
+test('first manual credit audit failure, distinct credits, source conflict and overflow preserve exact ledger sum',async()=>{
+ const manual=actor(['wallet.credit','wallet.balance_view','customers.lookup']),secret=Buffer.from(env.IDENTITY_OPERATION_HMAC_KEY,'hex');
+ const input={locationId:branch,amountMinor:'10000',requestKey:ref(31)},bad=fixture(null);bad.failAudit();
+ await assert.rejects(bad.uow(tx=>postManualCredit(tx,manual,customer,input,secret)),/synthetic audit failure/);assert.equal(bad.state.account,null);assert.equal(bad.state.entries.length,0);assert.equal(bad.state.audits.length,0);
+ const f=fixture(null);await f.uow(tx=>postManualCredit(tx,manual,customer,input,secret));await f.uow(tx=>postManualCredit(tx,manual,customer,{...input,amountMinor:'1',requestKey:ref(32)},secret));
+ assert.equal(f.state.account.version,'3');assert.equal(f.state.account.balance_minor,'10001');assert.equal(f.state.entries.reduce((n,e)=>n+(e.kind==='CREDIT'?BigInt(e.amount_minor):-BigInt(e.amount_minor)),0n).toString(),f.state.account.balance_minor);
+ assert.equal(f.state.operations.length,2);assert.equal(f.state.audits.length,2);
+ const secondActor={...manual,user:{...manual.user,id:ref(33)}};
+ await assert.rejects(f.uow(tx=>postManualCredit(tx,secondActor,customer,input,secret)),fault(409));assert.equal(f.state.entries.length,2);
+ const max=fixture('9223372036854775807');await assert.rejects(max.uow(tx=>postManualCredit(tx,manual,customer,{...input,amountMinor:'1'},secret)),fault(422,'WALLET_OVERFLOW'));assert.equal(max.state.account.balance_minor,'9223372036854775807');assert.equal(max.state.entries.length,0);
+});
