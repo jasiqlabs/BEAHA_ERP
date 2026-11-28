@@ -40,6 +40,7 @@ async function visibleBranch(tx:Tx,a:AuthorizedIdentity,action:string,target:str
  if(!r)throw absent();return r.branch_id;
 }
 export async function lockBooking(tx:Tx,a:AuthorizedIdentity,action:string,target:string,branch:string){
+ requireActions(a,action);
  const row=await tx<BookingRow>('delivery_booking').where({id:target,branch_id:branch}).forUpdate().first();
  if(!row)throw absent();return row;
 }
@@ -112,4 +113,10 @@ export class DeliveryService{
   const key=id(value,'requestKey');if(action!==D.typeManage&&action!==D.create&&action!==D.edit)throw invalid('action','Choose the original delivery operation.');
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,a)=>{const r=await previous(tx,a,action,key);if(!r)throw absent();return authorizeReceipt(tx,a,r);});
  }
+}
+
+/** Runs under BE02 exclusive policy/branch guard; no unresolved booking can be orphaned. */
+export async function deliveryLocationObligation(branchId:string,tx:Tx):Promise<'BLOCKED'|'CLEAR'>{
+ const row=await tx('delivery_booking').where({branch_id:branchId}).whereIn('state',['PENDING','DISPATCHED']).first('id');
+ return row?'BLOCKED':'CLEAR';
 }
