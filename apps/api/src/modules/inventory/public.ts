@@ -14,8 +14,8 @@ export {transferStockOptions,transferUnitOptions} from './inventory-transfer-sto
 
 export {canonicalTransferReceipt,receiveTransferStock} from './inventory-transfer-receipt.ts';
 
-/** BE13 read-only cart eligibility; no posting authority. */
-export {reviewSaleStock} from './inventory-sale-stock.ts';
+/** BE13 cart eligibility and internal same-transaction completion participant. */
+export {reviewSaleStock,lockSaleStockForCompletion} from './inventory-sale-stock.ts';
 export type {SaleStockSelection} from './inventory-sale-stock.ts';
 
 export {saleAvailability,salePhysicalMatches} from './inventory-sale-search.ts';
