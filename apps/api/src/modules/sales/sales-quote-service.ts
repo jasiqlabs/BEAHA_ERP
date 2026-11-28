@@ -13,7 +13,8 @@ import {unconfiguredQuote} from './sales-unconfigured-quote.ts';
 /** Commercial cart review only. Current D04 cannot issue a legally reviewed quote.
  * No invoice, stock reservation, coupon use, wallet debit, number or booking. */
 export class SalesQuoteService{
- constructor(private readonly auth:IdentityAuthService){}
+ private readonly auth:IdentityAuthService;
+ constructor(auth:IdentityAuthService){this.auth=auth;}
  async quote(req:{token:unknown;csrf?:unknown},body:unknown){
   let x:ReturnType<typeof parseSaleQuote>;
   try{x=parseSaleQuote(body);}catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);throw e;}

@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "75e3981077eed936e3505bb757f39fb0f7fef5c8",
-    "tracker_checkpoint": "75e3981077eed936e3505bb757f39fb0f7fef5c8",
+    "source_checkpoint": "d68e80dd28a7326cd83761c38335d7dfc427a9a3",
+    "tracker_checkpoint": "d68e80dd28a7326cd83761c38335d7dfc427a9a3",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "Continue BE13 US001 quote service, billing series/binding, route/permissions/contracts and approved POS UI after product/scanner and customer lookup slice. D04 fail-closed; no BE14 or release."
+    "next": "BE13 US001: source quote preview/controller + isolated service tests; complete legal series/binding and typed estimate price contract, composition/permissions and actual approved POS UI, individual QA. Current D04 verified tax strategy missing; no statutory approval, BE14 or release."
   },
   "be01_planning": {
     "module": "BE-01",

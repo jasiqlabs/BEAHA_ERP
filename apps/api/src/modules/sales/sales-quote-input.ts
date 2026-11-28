@@ -8,7 +8,7 @@ function invalid(field:string,message:string):never{throw new SalesInputError(fi
 function object(value:unknown,allowed:readonly string[],field:string):Record<string,unknown>{
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))throw new SalesInputError(field,'Review the supplied details.');return value as Record<string,unknown>;
 }
-function uuid(v:unknown,field:string):string{if(typeof v!=='string'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)))return invalid(field,'Choose a valid record.');return v.toLowerCase();}
+function uuid(v:unknown,field:string):string{if(typeof v!=='string'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v)))return invalid(field,'Choose a valid record.');return v.toLowerCase();}
 function optionalId(v:unknown,field:string){return v===undefined?undefined:uuid(v,field);}
 function boundedText(v:unknown,field:string,max:number,multiline=false):string{
  if(typeof v!=='string'||(multiline?/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u:/[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u).test(v))return invalid(field,'Enter valid details.');
