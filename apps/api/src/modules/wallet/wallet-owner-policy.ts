@@ -1,12 +1,15 @@
-/** Fixed owner-only source permissions. No future action registration or HTTP exposure. */
+/** Fixed wallet source permission and direction policies; no future action registration. */
 export const WALLET_SOURCE_POLICY = {
- SALE_DEBIT:{kind:'DEBIT',action:'sales.pos.complete',required:['sales.pos.complete','sales.pos.payment_record','wallet.balance_view','customers.lookup']},
- RETURN_CREDIT:{kind:'CREDIT',action:'sales_returns.credit_record',required:['sales_returns.complete','sales_returns.credit_record','wallet.credit','customers.lookup']},
+ MANUAL_CREDIT:{kind:'CREDIT',action:'wallet.credit',purpose:'wallet.credit',required:['wallet.credit','customers.lookup']},
+ SALE_DEBIT:{kind:'DEBIT',action:'sales.pos.complete',purpose:'wallet.balance_view',required:['sales.pos.complete','sales.pos.payment_record','wallet.balance_view','customers.lookup']},
+ RETURN_CREDIT:{kind:'CREDIT',action:'sales_returns.credit_record',purpose:'wallet.credit',required:['sales_returns.complete','sales_returns.credit_record','wallet.credit','customers.lookup']},
 } as const;
-export type OwnerSource=keyof typeof WALLET_SOURCE_POLICY;
-export function permitsWalletSource(source:OwnerSource,actions:readonly string[]):boolean{
+export type WalletSource=keyof typeof WALLET_SOURCE_POLICY;
+export type OwnerSource=Exclude<WalletSource,'MANUAL_CREDIT'>;
+export function permitsWalletSource(source:WalletSource,actions:readonly string[]):boolean{
  return Object.hasOwn(WALLET_SOURCE_POLICY,source)&&WALLET_SOURCE_POLICY[source].required.every(action=>actions.includes(action));
 }
-export function walletSourceLocks(source:OwnerSource,sourceRef:string,actorId:string,requestKey:string):string[]{
- return ['wallet|'+source+'|'+sourceRef,'wallet|operation|'+actorId+'|'+WALLET_SOURCE_POLICY[source].action+'|'+requestKey].sort();
+export function walletSourceLocks(source:WalletSource,sourceRef:string,actorId:string,requestKey:string):string[]{
+ // All paths lock the logical operation before the unique business source.
+ return ['wallet|operation|'+actorId+'|'+WALLET_SOURCE_POLICY[source].action+'|'+requestKey,'wallet|'+source+'|'+sourceRef];
 }
