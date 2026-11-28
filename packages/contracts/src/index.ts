@@ -265,3 +265,5 @@ export type PosQuoteInput = { branchId: string; customerId: string; lines: Array
 export type PosCommercialSerial = { serialDisplay: string; imeis: Array<string>; };
 export type PosCommercialLine = { lineKey: string; productLabel: string; qty: string; unitLabel: string; baseQty: string; unitPriceMinor: string; grossMinor: string; itemDiscountMinor: string; billDiscountMinor: string; netInclusiveMinor: string; serials: Array<PosCommercialSerial>; };
 export type PosCommercialPreview = { status: "CONFIG_REQUIRED"; message: string; lines: Array<PosCommercialLine>; grossMinor: string; discountMinor: string; netInclusiveMinor: string; allowedActions: Array<string>; };
+export type PosDiscountOption = { id: string; name: string; };
+export type PosDiscountPage = { items: Array<PosDiscountOption>; nextCursor: string | null; };

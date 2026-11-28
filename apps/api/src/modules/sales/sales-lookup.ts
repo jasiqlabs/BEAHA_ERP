@@ -1,8 +1,9 @@
-import {denied,id,pageInput,searchText,requireAdminKeys,cursorBinding,decodeCursor,encodeCursor} from '../identity/public.ts';
+import {denied,invalid,id,pageInput,searchText,requireAdminKeys,cursorBinding,decodeCursor,encodeCursor} from '../identity/public.ts';
 import type {IdentityAuthService} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {saleProductOptions,saleProductScanLabels} from '../products/public.ts';
 import {saleAvailability,salePhysicalMatches} from '../inventory/public.ts';
+import {saleDiscountOptions} from '../discounts/public.ts';
 import {distinctScanCandidates,scanState} from './sales-search-policy.ts';
 export class SalesLookup{
  constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
@@ -24,6 +25,20 @@ export class SalesLookup{
    const matches=distinctScanCandidates([...direct,...scanned]);
    const truncated=result.exactTruncated||physical.truncated||matches.length>50;
    return {items:result.items.map(project),identifierMatches:matches.slice(0,50),scanState:scanState(matches,truncated),matchesTruncated:truncated,nextCursor:result.nextAnchor?encodeCursor(key,binding,result.nextAnchor):null};
+  });
+ }
+ async discounts(req:{token:unknown},input:unknown){
+  const {q,limit,cursor}=pageInput(input,['branchId','query','application','skuIds']);
+  const branchId=id(q.branchId,'branchId'),search=searchText(q.query),application=q.application;
+  if(application!=='ITEM'&&application!=='BILL')throw invalid('application','Choose item or bill discount.');
+  if(typeof q.skuIds!=='string'||q.skuIds.length>3699)throw invalid('skuIds','Review the cart products.');
+  const skuIds=[...new Set(q.skuIds.split(',').map(v=>id(v,'skuId')))].sort();
+  if(!skuIds.length||skuIds.length>100||(application==='ITEM'&&skuIds.length!==1))throw invalid('skuIds','Review the cart products.');
+  const key=requireAdminKeys(this.env).cursor;
+  return this.auth.authorize(req.token,{actions:['sales.pos.view','sales.pos.quote','products.pricing.view','sales.pos.discount_apply','discounts.apply'],interactive:true},async(tx,a)=>{
+   const binding=cursorBinding(key,a,'pos-discount-options',{branchId,search,application,skuIds,limit}),anchor=decodeCursor(key,binding,cursor);
+   const result=await saleDiscountOptions(a,branchId,skuIds,application,search,limit,anchor,tx);
+   return {items:result.items,nextCursor:result.nextAnchor?encodeCursor(key,binding,result.nextAnchor):null};
   });
  }
 }

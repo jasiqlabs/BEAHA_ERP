@@ -2,9 +2,9 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {id} from '../identity/public.ts';
+import {id,requireActions,denied,invalid,prefixPattern} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
-import {prepareDiscountPriceLines,prepareSalePriceLines,prepareEstimatePriceLines} from '../products/public.ts';
+import {prepareDiscountPriceLines,prepareSalePriceLines,prepareEstimatePriceLines,saleDiscountEligibleSkuRefs} from '../products/public.ts';
 import {APPLY,normalizeCoupon,positive} from './discount-input.ts';
 import {evaluateDiscountQuote} from './discount-quote.ts';
 import type {QuoteInput,QuoteRule,QuoteCoupon,QuoteResult} from './discount-quote.ts';
@@ -102,4 +102,24 @@ export async function consumeCoupon(actor:AuthorizedIdentity,branchValue:string,
  const rows=await tx('discounts_coupon_use').insert({id:randomUUID(),actor_id:actor.user.id,request_key:key,source_sale_ref:saleRef,branch_id:branchId,coupon_id:couponRef,coupon_version:c.version,rule_id:c.rule_id,rule_revision:revision,quote_fingerprint:fp,request_digest:digest,discount_minor:amount}).onConflict().ignore().returning('*') as UseRow[];
  if(rows.length!==1)useConflict();return useResult(rows[0]!);
  }catch(e){if(e&&typeof e==='object'&&'constraint'in e){if(e.constraint==='discounts_use_limit_guard')throw new ApiFault(409,{code:'DISCOUNT_LIMIT',message:'This coupon has reached its use limit.'});if(e.constraint==='discounts_use_current_guard')throw new ApiFault(409,{code:'DISCOUNT_STALE',message:'The coupon is no longer applicable. Review the current discount.'});}throw e;}
+}
+
+/** Discovery is advisory; the authoritative quote must recheck applicability and money. */
+export async function saleDiscountOptions(actor:AuthorizedIdentity,branchId:string,skuIds:readonly string[],application:'ITEM'|'BILL',search:string,limit:number,anchor:[string,string]|undefined,tx:Tx){
+ requireActions(actor,'sales.pos.view','sales.pos.quote','products.pricing.view','sales.pos.discount_apply',APPLY);
+ const scope=await resolveScope(actor,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ if((application!=='ITEM'&&application!=='BILL')||!Number.isInteger(limit)||limit<1||limit>50||!skuIds.length||skuIds.length>100||(application==='ITEM'&&skuIds.length!==1))throw invalid('skuIds','Review the selected cart products.');
+ const eligible=await saleDiscountEligibleSkuRefs(tx,actor,branchId,skuIds);
+ if(!eligible.length)return {items:[],nextAnchor:null};
+ const q=tx('discounts_rule as r').join('discounts_rule_revision as v',function(){this.on('v.rule_id','=','r.id').andOn('v.revision','=','r.current_revision');})
+  .where({'r.active':true,'v.application':application})
+  .whereRaw('v.valid_from <= statement_timestamp() AND (v.valid_to IS NULL OR v.valid_to > statement_timestamp())')
+  .whereRaw('(v.all_roles OR EXISTS (SELECT 1 FROM discounts_rule_role rr WHERE rr.rule_id=r.id AND rr.revision=v.revision AND rr.role_id=?::uuid))',[actor.role.id])
+  .whereRaw('(v.all_skus OR EXISTS (SELECT 1 FROM discounts_rule_sku rs WHERE rs.rule_id=r.id AND rs.revision=v.revision AND rs.sku_id=ANY(?::uuid[])))',[eligible]);
+ if(search)q.whereRaw("lower(r.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
+ if(anchor)q.whereRaw('(lower(r.name),r.id) > (?,?::uuid)',anchor);
+ const rows=await q.select('r.id','r.name',tx.raw('lower(r.name) as name_key')).orderByRaw('lower(r.name),r.id').limit(limit+1) as {id:string;name:string;name_key:string}[];
+ const page=rows.slice(0,limit),last=page.at(-1);
+ return {items:page.map(({id,name})=>({id,name})),nextAnchor:rows.length>limit&&last?[last.name_key,last.id] as [string,string]:null};
 }

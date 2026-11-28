@@ -12,6 +12,8 @@ export class PosController{
  private read(req:Request){return {token:browserCookie(req.headers)};}
  @Get('products/search') @Header('Cache-Control','private, no-store')
  products(@Req() req:Request,@Query() q:unknown){return this.lookup.products(this.read(req),q);}
+ @Get('discount-options') @Header('Cache-Control','private, no-store')
+ discounts(@Req() req:Request,@Query() q:unknown){return this.lookup.discounts(this.read(req),q);}
  @Get('customer-lookup') @Header('Cache-Control','private, no-store')
  async customer(@Req() req:Request,@Query() q:unknown,@Res() res:JsonResponse){
   if(!q||typeof q!=='object'||Array.isArray(q)||Object.keys(q).length!==2||!('branchId'in q)||!('mobile'in q))throw invalid('request','Choose a branch and enter the customer mobile number.');

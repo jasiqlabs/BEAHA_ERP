@@ -335,3 +335,13 @@ export async function estimateTaxReadiness(actor:AuthorizedIdentity,action:'esti
  for(const c of [...new Set(classIds.filter((v):v is string=>v!==null))].sort())await getTaxPolicy(c,businessDate,tx);
  return {status:'CONFIG_REQUIRED' as const};
 }
+
+/** POS discount discovery receives only the bounded SKU set already in the cart. */
+export async function saleDiscountEligibleSkuRefs(tx:Tx,a:AuthorizedIdentity,branchId:string,skuIds:readonly string[]){
+ await saleOptionsScope(tx,a,branchId);
+ requireActions(a,'sales.pos.discount_apply','discounts.apply');
+ if(!skuIds.length||skuIds.length>100)throw invalid('skuIds','Choose between 1 and 100 products.');
+ const ids=[...new Set(skuIds.map(x=>id(x,'skuId')))];
+ const rows=await saleOptionsQuery(tx).clearSelect().whereIn('s.id',ids).where('r.discount_applicable',true).whereNotNull('r.minimum_minor').where('r.sale_minor','>',0).select('s.id as skuId') as {skuId:string}[];
+ return rows.map(row=>row.skuId);
+}
