@@ -78,7 +78,7 @@ export class AttendanceMarkService{
   return this.auth.authorize(req.token,{actions:ACTIONS,interactive:true},async(tx,a)=>{
    const emp=await attendanceOwnEmployee(tx,a);
    const now=await clock(tx),date=localBusinessDate(now),policy=await settings(tx,emp.branchId),schedule=await roster(tx,emp,date),existing=await marks(tx,emp,date).first();
-   const out=existing?await clockOuts(tx,existing.id).first('captured_at'):undefined;
+   const out=existing&&existing.actor_id===a.user.id&&existing.branch_id===emp.branchId?await clockOuts(tx,existing.id).first('captured_at'):undefined;
    const clockOutAllowed=available&&attendanceEventState('CLOCK_OUT',existing,{branchId:emp.branchId,actorId:a.user.id},!!out)==='READY';
    return {employeeName:emp.employeeName,branchName:emp.branchName,businessDate:date,geofenceRequired:policy?.geofence_enabled??false,clockedOutAt:out?new Date(out.captured_at).toISOString():null,clockOutAllowed,
     workStart:existing?existing.work_start_snapshot??null:resolvedWorkStart(schedule,emp.workStart,policy?.work_start??null),markState:existing?'MARKED' as const:'NOT_MARKED' as const,markedAt:existing?.captured_at.toISOString()??null,

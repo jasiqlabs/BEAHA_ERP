@@ -28,6 +28,8 @@ test('distinct staged event and original mark reference are required',()=>{
  assert.equal(eventStageMatches({intent:'CLOCK_IN',clock_out_mark_id:null},'CLOCK_OUT','mark'),false);
  assert.equal(eventStageMatches({intent:'CLOCK_OUT',clock_out_mark_id:'other'},'CLOCK_OUT','mark'),false);
  assert.equal(eventStageMatches({intent:'CLOCK_OUT',clock_out_mark_id:'mark'},'CLOCK_IN',null),false);
+ assert.equal(eventStageMatches({intent:'CLOCK_OUT',clock_out_mark_id:null},'CLOCK_OUT',null),false);
+ assert.equal(eventStageMatches({intent:'CLOCK_IN',clock_out_mark_id:'mark'},'CLOCK_IN','mark'),false);
 });
 test('explicit roster wins including null, then individual working start, then existing branch',()=>{
  assert.equal(resolvedWorkStart({start_time:'09:15'},'09:30','10:00'),'09:15');assert.equal(resolvedWorkStart({start_time:null},'09:30','10:00'),null);

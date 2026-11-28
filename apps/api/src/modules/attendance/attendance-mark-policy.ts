@@ -57,5 +57,5 @@ export function attendanceEventState(intent:AttendanceIntent,mark:{id:string;bra
  if(mark.branch_id!==actor.branchId||mark.actor_id!==actor.actorId)return 'CLOCK_OUT_SCOPE_CHANGED' as const;
  return clockedOut?'ALREADY_CLOCKED_OUT' as const:'READY' as const;
 }
-export function eventStageMatches(stage:{intent:AttendanceIntent;clock_out_mark_id:string|null},intent:AttendanceIntent,markId:string|null){return stage.intent===intent&&stage.clock_out_mark_id===markId;}
+export function eventStageMatches(stage:{intent:AttendanceIntent;clock_out_mark_id:string|null},intent:AttendanceIntent,markId:string|null){return stage.intent===intent&&(intent==='CLOCK_IN'?markId===null&&stage.clock_out_mark_id===null:markId!==null&&stage.clock_out_mark_id===markId);}
 export function resolvedWorkStart(roster:{start_time:string|null}|undefined,employeeStart:string|null,branchStart:string|null){return roster?roster.start_time:employeeStart??branchStart;}
