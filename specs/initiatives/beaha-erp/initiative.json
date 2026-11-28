@@ -832,7 +832,7 @@
         "auth": "8cc106a799a87cd9c2248db11a20a902ac287812",
         "scope": "resolveScope unchanged; auth authorize unchanged; added unrelated portal navigation and action filtering; public facades retain required functions. Same-agent review; targeted runtime still required before exposure."
       },
-      "status": "US001_BACKEND_SERVICE_CANDIDATE_REVIEWED_REGISTRATION_PENDING",
+      "status": "ALL_THREE_STORIES_CANDIDATE_SOURCE_AND_OFFLINE_CHECKPOINTS_RECORDED",
       "limitations": "No formal acceptance; full BE04/05 predecessor checks remain pending and must be reconciled on actual main alignment. Strict dual story gate applies. No later module, main/old branch writes, deploy or CI.",
       "alignment": "Verify actual predecessor merge, compare exact diff, preserve developer fixes, safely align and retest before handoff.",
       "backend": {
@@ -860,6 +860,25 @@
           "review": "Same-agent: fixed receipt projection of later edited record; no independent review.",
           "pending": "Actual service compile/runtime, controller/actions/readiness/generated contracts, Web, complete original QA and full locked/independent acceptance."
         }
+      },
+      "final": {
+        "revision": "91a08a711f32bc63dd1c84430cb0df5f10aca86b",
+        "qaTrackerRevision": "6b25a0c78f51885b2b25fc6295c56e412e56f467",
+        "stories": 3,
+        "originalQa": 21,
+        "currentSourceTraces": 19,
+        "deferredReceiving": 2,
+        "backendTargeted": "31/31 PASS Node22.16 isolated exact source; pure TS5.8.3 strict noEmit PASS",
+        "webTargeted": "9/9 PASS exact customer transport, shared adapter excerpts",
+        "offlineBrowser": "US001/002/003 each 12/12 viewport/theme groups at story checkpoint; final mobile regression US001 2/2; synthetic API/session, actual owner components and shared shell/styles",
+        "database": "Actual rollback-protected synthetic Neon PG17 schema, rate, actions, version/duplicate/edit privilege checks PASS; no full application-role HTTP or concurrent race",
+        "review": "Same-agent development/expert self-review; independent QA NOT_RUN",
+        "formalAcceptance": "NOT_RUN",
+        "deferred": [
+          "US-003-QA05 -> BE-13 sales/US-003",
+          "US-003-QA06 -> BE-11 wallet/US-002"
+        ],
+        "remaining": "After actual predecessor merge safely align and revalidate; locked Node24 full build/tests/architecture/contract CLI, live HTTP/DB scoped negative and concurrent cases, D07, independent QA and operational retention gate pending."
       }
     }
   },
@@ -1354,8 +1373,8 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-06",
-    "story": "US-001",
-    "status": "IN_PROGRESS_BACKEND_SERVICE_CANDIDATE_API_WEB_QA_PENDING"
+    "story": "US-003",
+    "status": "ALL_THREE_CANDIDATE_STORIES_IMPLEMENTED_HANDOFF_VALIDATION_PENDING"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -2622,7 +2641,7 @@
         "stories": 3,
         "qa": 21,
         "risk": "SCHEMA",
-        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "status": "DEVELOPMENT_IN_PROGRESS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/customers/uiux-assets/responsive-draft.svg",
           "sha256": "656c8aa72031dd2f330572062f29168d2b812e60cad3f5b68b2e9d1970d16ffa",
@@ -2690,6 +2709,15 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "execution_checkpoint": {
+          "story": "US-003",
+          "stage": "ALL_THREE_STORIES_CANDIDATE_CHECKPOINTS_RECORDED",
+          "reviewed_head": "91a08a711f32bc63dd1c84430cb0df5f10aca86b",
+          "method": "SAME_AGENT_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+          "qa": "19 current source-traced, 2 receiving-owner deferred; all integrated NOT_RUN",
+          "evidence": "specs/initiatives/beaha-erp/modules/customers/tasks.md",
+          "next": "After actual predecessor merge safely align and revalidate; locked Node24 full build/tests/architecture/contract CLI, live HTTP/DB scoped negative and concurrent cases, D07, independent QA and operational retention gate pending."
         }
       },
       {
