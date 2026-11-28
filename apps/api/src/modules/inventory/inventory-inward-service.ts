@@ -18,7 +18,7 @@ type Stage=InventoryPhotoStage;
 type Entry={id:string;number:string;location_id:string;kind:'INWARD'|'OUTWARD';occurred_at:Date};
 type EntryLine={id:string;entry_id:string;sku_name:string;base_qty:string};
 const zero=/^0(?:\.0{1,6})?$/;
-function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof InventoryInputError)throw invalid(e.field,e.message);throw e;}}
+export function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof InventoryInputError)throw invalid(e.field,e.message);throw e;}}
 const stageFault=()=>new ApiFault(409,{code:'INVENTORY_PHOTO_STAGE_UNAVAILABLE',field:'photoStageId',message:'The selected photo is unavailable. Upload it again before confirming this entry.'});
 function mapError(e:unknown):never{
  if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e){
@@ -29,21 +29,21 @@ function mapError(e:unknown):never{
  if(e&&typeof e==='object'&&'code'in e&&e.code==='22003')throw invalid('quantity','The resulting stock quantity is too large.');
  throw e;
 }
-async function receipt(tx:Tx,a:AuthorizedIdentity,key:string){
- return tx<Receipt>('inventory_operation').where({actor_id:a.user.id,action_key:INWARD,request_key:key}).first();
+export async function receipt(tx:Tx,a:AuthorizedIdentity,key:string,action:'inventory.inward'|'inventory.outward'=INWARD){
+ return tx<Receipt>('inventory_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();
 }
-async function originalScope(tx:Tx,a:AuthorizedIdentity,locationId:string){
- try{return await resolveScope(a,INWARD,locationId,'CURRENT_READ',tx);}
+export async function originalScope(tx:Tx,a:AuthorizedIdentity,locationId:string,action:'inventory.inward'|'inventory.outward'=INWARD){
+ try{return await resolveScope(a,action,locationId,'CURRENT_READ',tx);}
  catch(e){if(e instanceof ApiFault&&e.status===404)throw denied();throw e;}
 }
-async function entryResult(tx:Tx,target:string,locationId:string){
- const entry=await tx<Entry>('inventory_entry').where({id:target,location_id:locationId,kind:'INWARD'}).first();
+export async function entryResult(tx:Tx,target:string,locationId:string,kind:'INWARD'|'OUTWARD'='INWARD'){
+ const entry=await tx<Entry>('inventory_entry').where({id:target,location_id:locationId,kind}).first();
  if(!entry)throw absent();
  const lines=await tx<EntryLine>('inventory_entry_line').where({entry_id:target}).orderBy('id').select('sku_name','base_qty');
- return {entryRef:entry.id,numberDisplay:'SI-'+String(entry.number),confirmed:true as const,lines:lines.map(l=>({skuName:l.sku_name,baseQty:parse(()=>quantityText(quantityScaled(String(l.base_qty))))})),committedAt:entry.occurred_at.toISOString()};
+ return {entryRef:entry.id,numberDisplay:(kind==='INWARD'?'SI-':'SO-')+String(entry.number),confirmed:true as const,lines:lines.map(l=>({skuName:l.sku_name,baseQty:parse(()=>quantityText(quantityScaled(String(l.base_qty))))})),committedAt:entry.occurred_at.toISOString()};
 }
-function logicalKey(entry:string,line:string,unit:string|null){
- return createHash('sha256').update(JSON.stringify(['MANUAL_INWARD',entry,line,unit??'AGGREGATE','INWARD'])).digest();
+export function logicalKey(entry:string,line:string,unit:string|null,kind:'INWARD'|'OUTWARD'='INWARD'){
+ return createHash('sha256').update(JSON.stringify(['MANUAL_'+kind,entry,line,unit??'AGGREGATE',kind])).digest();
 }
 /** Installed by composition only when the actual inventory owner is delivered.
  * BE05 holds family/SKU write locks, serializing against stock product policy locks. */
