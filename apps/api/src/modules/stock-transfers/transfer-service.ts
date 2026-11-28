@@ -2,12 +2,12 @@ import {randomUUID} from 'node:crypto';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {transferEndpoints,resolveScope,transferReadLocations} from '../locations/public.ts';
-import {reviewTransferStock,dispatchTransferStock} from '../inventory/public.ts';
+import {reviewTransferStock,dispatchTransferStock,canonicalTransferReceipt,receiveTransferStock} from '../inventory/public.ts';
 import type {TransferPrepared,TransferStockLine} from '../inventory/public.ts';
-import {createTransfer,editTransfer,dispatchTransfer,exact} from './transfer-input.ts';
+import {createTransfer,editTransfer,dispatchTransfer,receiveTransfer,exact} from './transfer-input.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-export const VIEW='stock_transfers.view',CREATE='stock_transfers.create',EDIT='stock_transfers.edit',DISPATCH='stock_transfers.dispatch';
-type Action=typeof CREATE|typeof EDIT|typeof DISPATCH;
+export const VIEW='stock_transfers.view',CREATE='stock_transfers.create',EDIT='stock_transfers.edit',DISPATCH='stock_transfers.dispatch',RECEIVE='stock_transfers.receive';
+type Action=typeof CREATE|typeof EDIT|typeof DISPATCH|typeof RECEIVE;
 type Req={token:unknown;csrf?:unknown};
 export type Document={id:string;number:string;source_id:string;destination_id:string;source_type:string;destination_type:string;state:'DRAFT'|'IN_TRANSIT'|'RECEIVED';version:string;created_at:Date;updated_at:Date;dispatch_at:Date|null;receive_at:Date|null};
 type Receipt={actor_id:string;action_key:Action;request_key:string;result_ref:string;result_version:string;authorized_leg_location_id:string;digest:Buffer;completed_at:Date};
@@ -18,19 +18,20 @@ export function visibleTransfers(tx:Tx,a:AuthorizedIdentity){
 }
 async function current(tx:Tx,a:AuthorizedIdentity,target:string,lock=false){const q=visibleTransfers(tx,a).where('id',target);const row=await (lock?q.forUpdate():q).first();if(!row)throw absent();return row;}
 async function replayScope(tx:Tx,a:AuthorizedIdentity,action:Action,d:Document){
- requireActions(a,VIEW,action);await resolveScope(a,action,d.source_id,'HISTORICAL_READ',tx);
+ requireActions(a,VIEW,action);
+ if(action!==RECEIVE)await resolveScope(a,action,d.source_id,'HISTORICAL_READ',tx);
  if(action!==DISPATCH)await resolveScope(a,action,d.destination_id,'HISTORICAL_READ',tx);
 }
 async function previous(tx:Tx,a:AuthorizedIdentity,action:Action,key:string){return tx<Receipt>('stock_transfers_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();}
 async function keyLock(tx:Tx,a:AuthorizedIdentity,action:Action,key:string){await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['stock-transfers|'+a.user.id+'|'+action+'|'+key]);}
 async function result(tx:Tx,a:AuthorizedIdentity,action:Action,p:Receipt,d:Document){
- await replayScope(tx,a,action,d);if(p.authorized_leg_location_id!==d.source_id)throw denied();
- return {state:'CONFIRMED' as const,resultRef:d.id,resultVersion:String(p.result_version),numberDisplay:'STN-'+String(d.number),originalState:action===DISPATCH?'IN_TRANSIT' as const:'DRAFT' as const,confirmedAt:p.completed_at.toISOString(),currentState:d.state,currentVersion:String(d.version)};
+ await replayScope(tx,a,action,d);if(p.authorized_leg_location_id!==(action===RECEIVE?d.destination_id:d.source_id))throw denied();
+ return {state:'CONFIRMED' as const,resultRef:d.id,resultVersion:String(p.result_version),numberDisplay:'STN-'+String(d.number),originalState:action===RECEIVE?'RECEIVED' as const:action===DISPATCH?'IN_TRANSIT' as const:'DRAFT' as const,confirmedAt:p.completed_at.toISOString(),currentState:d.state,currentVersion:String(d.version)};
 }
 async function record(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,d:Document,hash:Buffer,safeChanges:object){
- const version=String(d.version),event=action===CREATE?'CREATE':action===EDIT?'EDIT':'DISPATCH';
- await tx('stock_transfers_history').insert({id:randomUUID(),stn_id:d.id,action:event,actor_id:a.user.id,authorized_leg_location_id:d.source_id,version,request_key:key,safe_changes:JSON.stringify(safeChanges)});
- await tx('stock_transfers_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,authorized_leg_location_id:d.source_id,digest:hash,result_ref:d.id,result_version:version});
+ const version=String(d.version),event=action===CREATE?'CREATE':action===EDIT?'EDIT':action===DISPATCH?'DISPATCH':'RECEIVE',leg=action===RECEIVE?d.destination_id:d.source_id;
+ await tx('stock_transfers_history').insert({id:randomUUID(),stn_id:d.id,action:event,actor_id:a.user.id,authorized_leg_location_id:leg,version,request_key:key,safe_changes:JSON.stringify(safeChanges)});
+ await tx('stock_transfers_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,authorized_leg_location_id:leg,digest:hash,result_ref:d.id,result_version:version});
  const p=await previous(tx,a,action,key);if(!p)throw new Error('Transfer operation not recorded');return result(tx,a,action,p,d);
 }
 async function insertLines(tx:Tx,target:string,lines:readonly TransferPrepared[]){
@@ -90,9 +91,32 @@ export class TransferService{
    return record(tx,a,action,x.requestKey,{...d,state:'IN_TRANSIT',version,dispatch_at:now},hash,{lines:stock.lines,policyVersion:a.policyVersion});
   });
  }
+ async receive(req:Req,value:unknown,body:unknown){
+  const target=id(value,'transferId'),x=receiveTransfer(body),action=RECEIVE,keys=requireAdminKeys(this.env);
+  return this.auth.authorize(req.token,{actions:[VIEW,action],exclusive:true,mutation:true,csrf:req.csrf},async(tx,a)=>{
+   const hint=await current(tx,a,target),p=await previous(tx,a,action,x.requestKey);
+   if(p&&p.result_ref!==target)throw denied();
+   if(p){
+    await replayScope(tx,a,action,hint);
+    const lines=await storedTransferLines(tx,target),matched=await canonicalTransferReceipt(tx,a,lines,x.lines);
+    const hash=changeDigest(keys.operation,action,target,{expectedVersion:x.expectedVersion,lines:matched});
+    assertSamePayload(p.digest,hash);return result(tx,a,action,p,hint);
+   }
+   await transferEndpoints(tx,a,action,hint.source_id,hint.destination_id);
+   const d=await current(tx,a,target,true);await keyLock(tx,a,action,x.requestKey);
+   if(d.state!=='IN_TRANSIT')throw new ApiFault(409,{code:d.state==='RECEIVED'?'TRANSFER_ALREADY_RECEIVED':'TRANSFER_NOT_DISPATCHED',message:d.state==='RECEIVED'?'This transfer has already been received. Refresh its status.':'Only a dispatched transfer can be received.'});
+   if(String(d.version)!==x.expectedVersion)throw stale();
+   const lines=await storedTransferLines(tx,target),matched=await canonicalTransferReceipt(tx,a,lines,x.lines);
+   const hash=changeDigest(keys.operation,action,target,{expectedVersion:x.expectedVersion,lines:matched});
+   const stock=await receiveTransferStock(tx,a,{sourceRef:target,numberDisplay:'STN-'+String(d.number),sourceId:d.source_id,destinationId:d.destination_id,lines,matched},keys.operation);
+   const version=nextVersion(String(d.version)),now=(await tx.raw('SELECT clock_timestamp() AS now')).rows[0].now as Date;
+   if(await tx('stock_transfers_document').where({id:target,version:d.version,state:'IN_TRANSIT'}).update({state:'RECEIVED',version,receive_by:a.user.id,receive_at:now,updated_at:now})!==1)throw stale();
+   return record(tx,a,action,x.requestKey,{...d,state:'RECEIVED',version,receive_at:now},hash,{lines:stock.lines,policyVersion:a.policyVersion});
+  });
+ }
  async operation(req:Req,keyValue:unknown,query:unknown){
   const key=id(keyValue,'requestKey'),x=exact(query,['action']),action=x.action;
-  if(action!==CREATE&&action!==EDIT&&action!==DISPATCH)throw invalid('action','Choose a valid transfer action.');
+  if(action!==CREATE&&action!==EDIT&&action!==DISPATCH&&action!==RECEIVE)throw invalid('action','Choose a valid transfer action.');
   return this.auth.authorize(req.token,{actions:[VIEW,action],interactive:true},async(tx,a)=>{const p=await previous(tx,a,action,key);if(!p)throw absent();return result(tx,a,action,p,await current(tx,a,p.result_ref));});
  }
 }
