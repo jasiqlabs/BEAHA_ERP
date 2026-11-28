@@ -18,8 +18,9 @@ async function filteredBranches(tx:Tx,a:AuthorizedIdentity,action:string,refs:st
  // QueryBuilder is thenable: return inside a plain object, never await it.
  return {query:q};
 }
-function bookingQuery(tx:Tx,scope:ReturnType<typeof deliveryBranches>){
- return tx('delivery_booking as b').join(scope.as('s'),'s.id','b.branch_id').select('b.id','b.number','b.branch_id','b.customer_id','b.customer_name','b.mobile_e164','b.address','b.type_id','b.type_name_snapshot','b.instructions','b.photo_id','b.state','b.version','s.name as branch_name','s.active as branch_active',tx.raw("to_char(b.delivery_date,'YYYY-MM-DD') AS date_display"));
+function bookingQuery(tx:Tx,scope:ReturnType<typeof deliveryBranches>,detail=false){
+ const q=tx('delivery_booking as b').join(scope.as('s'),'s.id','b.branch_id').select('b.id','b.number','b.branch_id','b.customer_name','b.type_name_snapshot','b.photo_id','b.state','b.version','s.name as branch_name','s.active as branch_active',tx.raw("to_char(b.delivery_date,'YYYY-MM-DD') AS date_display"));
+ if(detail)q.select('b.customer_id','b.mobile_e164','b.address','b.type_id','b.instructions');return q;
 }
 export class DeliveryRead{
  private readonly auth:IdentityAuthService;
@@ -68,8 +69,8 @@ export class DeliveryRead{
  detail(req:DeliveryReq,value:unknown){
   const target=id(value,'bookingId');
   return this.auth.authorize(req.token,{actions:[D.view],interactive:true},async(tx,a)=>{
-   const b=await bookingQuery(tx,deliveryBranches(tx,a,D.view)).where('b.id',target).first() as ReadRow|undefined;if(!b)throw absent();
-   return {...summary(a,b),branchId:b.branch_id,customerId:b.customer_id,mobile:b.mobile_e164,address:b.address,typeId:b.type_id,instructions:b.instructions,photoAvailable:!!b.photo_id&&a.actions.includes(D.photoView),photoAttached:!!b.photo_id};
+   const b=await bookingQuery(tx,deliveryBranches(tx,a,D.view),true).where('b.id',target).first() as ReadRow|undefined;if(!b)throw absent();
+   return {...summary(a,b),branchId:b.branch_id,customerId:b.customer_id,mobile:b.mobile_e164,address:b.address,typeId:b.type_id,instructions:b.instructions,photoAvailable:!!b.photo_id&&a.actions.includes(D.photoView),...(a.actions.includes(D.photoView)||b.state==='PENDING'&&a.actions.includes(D.edit)&&a.actions.includes(D.photoUpload)?{photoAttached:!!b.photo_id}:{})};
   });
  }
  history(req:DeliveryReq,value:unknown){
