@@ -4,80 +4,80 @@
     "brd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "brd.md",
-      "sha256": "2e837dfcd72daf35d937c21ea913424dbda6d8dd501b468e4afcdfe8568677e3",
+      "sha256": "5babfb60a5209988545e24faf215f856aa3d5135dca4afe6ac7505ac20c43f21",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; 27 November 2026 owner explicitly approved optional finance email change",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/47a386b174813281a169fdcea76cd3200e8df7c8",
-      "note": "Exact v1.1 scoped approval of optional outgoing invoice email and received billing/DP rules; prior exact approval superseded only for revised artifact. Same-agent design review, not independent or runtime. Client-specific lawful tax/finance/provider facts remain gated.",
+      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "2e837dfcd72daf35d937c21ea913424dbda6d8dd501b468e4afcdfe8568677e3",
-        "rounds": 1,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "5babfb60a5209988545e24faf215f856aa3d5135dca4afe6ac7505ac20c43f21",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/47a386b174813281a169fdcea76cd3200e8df7c8",
-        "note": "Scoped amendment reviewed against unchanged original agreement, owner confirmation, current boundaries and no optional email dependency. Remaining sample/financial/operational facts explicit."
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "918185c34106375eab6992099cbd819657a3ac19f1052ab485b4316e751725dd",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/8704daa5a0dbb4df84a47a88db2b3791132a4cd2"
-      }
+        "sha256": "2e837dfcd72daf35d937c21ea913424dbda6d8dd501b468e4afcdfe8568677e3",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/47a386b174813281a169fdcea76cd3200e8df7c8"
+      },
+      "approved_at": "2026-11-28"
     },
     "prd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "prd.md",
-      "sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
+      "sha256": "d869468c924fe29524cc1cca4844011a241a4d60642265d6cfc5a8d41b3dab1e",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; 27 November 2026 owner explicitly approved optional finance email change",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/68dacb615e2d3593c71eb09038082e31065fbe25",
-      "note": "Exact v1.1 scoped approval of optional outgoing invoice email and received billing/DP rules; prior exact approval superseded only for revised artifact. Same-agent design review, not independent or runtime. Client-specific lawful tax/finance/provider facts remain gated.",
+      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
-        "rounds": 1,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "d869468c924fe29524cc1cca4844011a241a4d60642265d6cfc5a8d41b3dab1e",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/68dacb615e2d3593c71eb09038082e31065fbe25",
-        "note": "Scoped amendment reviewed against unchanged original agreement, owner confirmation, current boundaries and no optional email dependency. Remaining sample/financial/operational facts explicit."
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "12bf554f6a352a468332d8ab40fac2ee4ef5278152ba2f3f53bad21b8e89c664",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/55b4457a87239acf7b1b515e3f4259517b956531"
-      }
+        "sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/68dacb615e2d3593c71eb09038082e31065fbe25"
+      },
+      "approved_at": "2026-11-28"
     },
     "hld": {
       "status": "DELEGATED_APPROVED",
       "artifact": "hld.md",
-      "sha256": "df60d5cb3aed77934e6c8deec512244563d9bd157de6cbc171c338d042c39edc",
+      "sha256": "ed5a24d04ed3bc303875a130aa442e2083290c3fc32c714a2e558f48298383c9",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; 27 November 2026 owner explicitly approved optional finance email change",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b7c1d91065ef4821767d680a025477e30186cb92",
-      "note": "Exact v1.1 scoped approval of optional outgoing invoice email and received billing/DP rules; prior exact approval superseded only for revised artifact. Same-agent design review, not independent or runtime. Client-specific lawful tax/finance/provider facts remain gated.",
+      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "df60d5cb3aed77934e6c8deec512244563d9bd157de6cbc171c338d042c39edc",
-        "rounds": 1,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "ed5a24d04ed3bc303875a130aa442e2083290c3fc32c714a2e558f48298383c9",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b7c1d91065ef4821767d680a025477e30186cb92",
-        "note": "Scoped amendment reviewed against unchanged original agreement, owner confirmation, current boundaries and no optional email dependency. Remaining sample/financial/operational facts explicit."
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "9733a882333c79409414bf6608ff5f7f7d1df1410c6a8b4786c8275ba12dbbb3",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/870c5b1e4e930758fc285216a251db475d044d92"
-      }
+        "sha256": "df60d5cb3aed77934e6c8deec512244563d9bd157de6cbc171c338d042c39edc",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b7c1d91065ef4821767d680a025477e30186cb92"
+      },
+      "approved_at": "2026-11-28"
     },
     "dld/identity": {
       "status": "DELEGATED_APPROVED",
@@ -217,22 +217,26 @@
     "dld/employees": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/employees/dld.md",
-      "sha256": "41948131922cd9435050a358ab980498fc0a2097ed7814c4e0be0c25d1b80319",
+      "sha256": "8e2e6f366a97c70727ddbd91fd3ec7e560b74f8ad562bcc6d2b1ad278f18ba99",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; renewed owner request to approve and continue all modules",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3952ea8a3ae32d442b957b0df9e03736aefae73a",
-      "approved_at": "2026-11-26T17:58:37Z",
-      "note": "Exact DLD design only. Timestamp is observed final artifact revision time, not human signature. No UIUX/Planning/source/independent/runtime/release acceptance; operational gates retained.",
+      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+      "approved_at": "2026-11-28",
+      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "41948131922cd9435050a358ab980498fc0a2097ed7814c4e0be0c25d1b80319",
-        "rounds": 3,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "8e2e6f366a97c70727ddbd91fd3ec7e560b74f8ad562bcc6d2b1ad278f18ba99",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
+      },
+      "supersedes": {
+        "sha256": "41948131922cd9435050a358ab980498fc0a2097ed7814c4e0be0c25d1b80319",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3952ea8a3ae32d442b957b0df9e03736aefae73a"
       }
     },
@@ -612,48 +616,56 @@
     "uiux/employees": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/employees/uiux.md",
-      "sha256": "4414298772926047afa6b7b045cf38b9b30a1636d3e63c48eb84297f5dd0f9c7",
+      "sha256": "4a84fa41e174bb17dd7ae0d4bd3faabd07f795a66492956bed90a1929129d010",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246",
-      "approved_at": "2026-11-27T01:54:11Z",
-      "note": "18 design states, 108 rendered panels, 22 QA, 63 UI case/client pairs; actual prerequisites and runtime remain separate.",
+      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+      "approved_at": "2026-11-28",
+      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "4414298772926047afa6b7b045cf38b9b30a1636d3e63c48eb84297f5dd0f9c7",
-        "rounds": 3,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "4a84fa41e174bb17dd7ae0d4bd3faabd07f795a66492956bed90a1929129d010",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
+      },
+      "supersedes": {
+        "sha256": "4414298772926047afa6b7b045cf38b9b30a1636d3e63c48eb84297f5dd0f9c7",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246"
       }
     },
     "planning/employees": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/employees/module.md",
-      "sha256": "05bb85e90c879e3a0ea78cd3ac9039fa2dbdde1acb551965c3ea67eae2789a1d",
+      "sha256": "cb25b4a6488c606842ee4ea2b5ac162bc093b2052b3f3093876162c97998c3a8",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246",
-      "approved_at": "2026-11-27T01:54:11Z",
-      "note": "18 design states, 108 rendered panels, 22 QA, 63 UI case/client pairs; actual prerequisites and runtime remain separate.",
+      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+      "approved_at": "2026-11-28",
+      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "05bb85e90c879e3a0ea78cd3ac9039fa2dbdde1acb551965c3ea67eae2789a1d",
-        "rounds": 3,
+        "artifact_sha256": "cb25b4a6488c606842ee4ea2b5ac162bc093b2052b3f3093876162c97998c3a8",
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
+        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
-        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
-        "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246",
-        "task_definitions_sha256": "c9793cf9d52ba80b346acd7ac4300f20a4cfd90ff8aa28853b03e4bb6ccc9d97"
+        "task_definitions_sha256": "0b864bc876f15127ffb14fab3c83b4c8b70ace0abcae75ab2fc009d1cfb9ce6f"
       },
-      "task_definitions_sha256": "c9793cf9d52ba80b346acd7ac4300f20a4cfd90ff8aa28853b03e4bb6ccc9d97"
+      "task_definitions_sha256": "0b864bc876f15127ffb14fab3c83b4c8b70ace0abcae75ab2fc009d1cfb9ce6f",
+      "supersedes": {
+        "sha256": "05bb85e90c879e3a0ea78cd3ac9039fa2dbdde1acb551965c3ea67eae2789a1d",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/75c764322ef9fa9fb8cd53f5fd96d86b73834246"
+      }
     },
     "uiux/attendance": {
       "status": "DELEGATED_APPROVED",
@@ -1427,7 +1439,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "OWNER_CONFIRMED_ORIGINAL_SCOPE_EXACT_DESIGN_REVIEW_PENDING",
+    "status": "SCOPED_BE03_US004_DESIGN_ACCEPTED",
     "prior_approved_revision": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
     "authority": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "affected_records": [
@@ -1441,7 +1453,7 @@
       "planning/employees",
       "planning/attendance"
     ],
-    "review": "Original scope accepted as mandatory by owner; previous exact approvals retained for historical artifacts only, corrected design/task approval still pending. No new commercial scope request; PAY-D01 client-approved policy facts pending.",
+    "review": "BRD/PRD/HLD and BE03 settings design scoped approval only; BE04 remaining gates retained; exact existing atlas SHA256 matched.",
     "no_approval_inferred": true
   }
 }

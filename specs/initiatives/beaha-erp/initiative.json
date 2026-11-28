@@ -987,7 +987,7 @@
   "prd_review": {
     "status": "DELEGATED_APPROVED",
     "artifact": "prd.md",
-    "sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
+    "sha256": "d869468c924fe29524cc1cca4844011a241a4d60642265d6cfc5a8d41b3dab1e",
     "revision": "68dacb615e2d3593c71eb09038082e31065fbe25",
     "reviewer": "ChatGPT (GPT-6.2)",
     "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW_AND_DETERMINISTIC_READBACK",
@@ -1354,7 +1354,7 @@
         "workflow": "At every module entry, read latest client evidence and existing module/task QA mapping, reopen exact protected reference for relevant visual/field mapping, inspect and reuse. If historical question marked pending but new answer exists, reconcile stale status before asking. If source unavailable, search existing Project/Library/authorized records before requesting reupload. Record new information in same canonical record and affected original QA progress; don't add alternate backlog or alter approved task definition without renewed approval."
       }
     },
-    "current_revision_status": "CORRECTED_ORIGINAL_SCOPE_REVIEW_PENDING"
+    "current_revision_status": "SCOPED_DELEGATED_APPROVED"
   },
   "hld_review": {
     "status": "DELEGATED_APPROVED",
@@ -1423,7 +1423,7 @@
       "approval_status": "REVIEWED_DRAFT_AWAITING_APPROVAL"
     },
     "version": "1.1",
-    "sha256": "df60d5cb3aed77934e6c8deec512244563d9bd157de6cbc171c338d042c39edc",
+    "sha256": "ed5a24d04ed3bc303875a130aa442e2083290c3fc32c714a2e558f48298383c9",
     "final_review": {
       "method": "SAME_AGENT_SOLUTION_ARCHITECT_REVIEW_AND_DETERMINISTIC_READBACK",
       "owner_statement": "Okay, so see if our is completed and then approve it and decide for the next stage as per the harness.",
@@ -1442,9 +1442,9 @@
       },
       "review_scope": "Architecture documentation only; client inputs, executable resolver, full engineering adoption and actual QA remain gated."
     },
-    "current_revision_status": "CORRECTED_ORIGINAL_SCOPE_REVIEW_PENDING"
+    "current_revision_status": "SCOPED_DELEGATED_APPROVED"
   },
-  "next_stage": "CORRECTED_PRD_REVIEW",
+  "next_stage": "BE03_US004_DEVELOPMENT",
   "be01_planning": {
     "module": "BE-01",
     "slug": "identity",
@@ -4756,7 +4756,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "ORIGINAL_REQUIREMENT_RECOVERED_DESIGN_REVIEW_PENDING",
+    "status": "BE03_US004_DEVELOPMENT_ENTRY",
     "owner_direction": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "base_branch": "feature/beaha-be06-customers-20261128",
     "base_sha": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
@@ -4769,7 +4769,7 @@
     "new_stories": 4,
     "new_qa": 26,
     "original_agreement": "Original transcription preserved byte-for-byte within markers; payroll confirmed by owner, not quoted from written agreement.",
-    "approval": "Owner confirms original business scope, not a new change request. Exact corrected PRD/HLD/DLD/UIUX/Planning approvals pending; original approvals valid only for original revisions.",
+    "approval": "Scoped delegated design approval of recovered mandatory requirements and BE03 settings only; PAY-D01 and BE04 design gates retained.",
     "fact_gate": "PAY-D01 client-approved deduction formula, calendar and late/absence/partial month/transfer/correction policy",
     "handoff": "Align actual merged main after Modules 6–8 merge, preserve fixes, re-review/retest affected source; no merge until authorized.",
     "classification": "ORIGINAL_CLIENT_REQUIREMENT_OMITTED_FROM_BR_OWNER_CONFIRMED",

@@ -46,8 +46,8 @@ US-003-QA07 | Active employee has assigned branch A; grant A revoked | Open empl
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Attempt change by view-only actor or unassigned branch specifically required at execution; NOT_RUN.
 Dependencies: US-002.
 
-## Recovered original requirement task definitions — 28 November 2026 (DRAFT_UNAPPROVED)
-Original definitions above unchanged; exact prior approval applies to prior revision only. New cases NOT_RUN; payroll rules and corrected reference/design gates pending.
+## Recovered original requirement task definitions — 28 November 2026 (US004 SCOPED DESIGN ACCEPTED)
+Original definitions above unchanged; exact prior approval applies to prior revision only. New cases NOT_RUN; US004 configuration storage/form scope approved; PAY-D01 remains gated for BE04 financial use.
 
 ### US-004 — employee salary settings (recovered original requirement; design review pending)
 Requirements: FR-PAY-001 as assigned by module. Risk HIGH: confidential money, scope, schema or concurrency. Source development only after exact design/Planning gates.
@@ -67,7 +67,7 @@ US-004-QA06 | Authorized synthetic or negative actor as specified | Concurrent s
 | US-001 | IN_PROGRESS | Previously merged and developer build/unit verified; reopened on BE-04 branch only for inherited regression repair. Current source re-reviewed, targeted tests and actual applicable component rechecks recorded below; latest combined locked build/unit and full integrated/independent acceptance pending. |
 | US-002 | IN_PROGRESS | Previously merged and developer build/unit verified; reopened on BE-04 branch only for inherited regression repair. Current source re-reviewed, targeted tests and actual applicable component rechecks recorded below; latest combined locked build/unit and full integrated/independent acceptance pending. |
 | US-003 | IN_PROGRESS | Previously merged and developer build/unit verified; reopened on BE-04 branch only for inherited regression repair. Current source re-reviewed, targeted tests and actual applicable component rechecks recorded below; latest combined locked build/unit and full integrated/independent acceptance pending. |
-| US-004 | BLOCKED | Recovered original salary configuration requirement; exact revised design/reference and Planning review pending. |
+| US-004 | IN_PROGRESS | Scoped design accepted; backend implementation next. All QA NOT_RUN. |
 
 
 ### 27 November 2026 — BE-03 US-001 stacked preparation checkpoint
@@ -240,3 +240,6 @@ Prior original case traces and actual exact-schema SQL are retained where source
 
 ### Recovered original payroll planning entry — 28 November
 Stacked branch feature/beaha-basic-payroll-20261128, exact base afc9d461edd01beef101e40e53f2aea0f2d55fa5, Harness e9790436c302eb4b18a610dd6647b9b995244ccb. All original cases/evidence retained. New US004 (6 QA) DRAFT_UNAPPROVED / BLOCKED pending applicable exact corrected design approvals and required business facts. No source/test execution, no client rule inferred. Original baseline evidence is historical, not corrected original-scope acceptance.
+
+### US004 scoped design checkpoint
+Owner directs finish all four recovered stories; existing explicit design delegation used for actual independent settings design only. DLD reviewed against actual employee create/edit, exclusive lock, operation receipt, detail, current UI and existing exact E atlas. Findings corrected: same-branch edit support, confidential replay authorization, append-only revisions and no effective-date guess. Existing QA retained. Resolver unavailable (RESOLVER_NOT_RUN); exact SHA256 artifact checks performed. No independent review or UI execution yet. PAY-D01 gates positive payroll, BE04 clock-out policy/design still pending. No advance until applicable actual UI and source QA.
