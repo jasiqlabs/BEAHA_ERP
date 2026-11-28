@@ -195,3 +195,16 @@ export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,
  return {...scope,registration:registration?{id:String(registration.id),version:String(registration.version),gstin:registration.gstin as string|null,legalName:String(registration.legal_name),registeredAddress:String(registration.registered_address),stateCode:String(registration.state_code)}:null};
 }
 import {resolveScope as resolveScopeForPurchaseOwner} from './location-policy.ts';
+
+/** Payroll policy branch scope: sensitive configuration, no warehouse or role-name bypass. */
+type PayrollPolicyAction='attendance.payroll_policy.view'|'attendance.payroll_policy.manage';
+export function payrollPolicyBranches(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction){
+ if(action!=='attendance.payroll_policy.view'&&action!=='attendance.payroll_policy.manage')throw denied();
+ requireActions(a,'attendance.payroll_policy.view',action);
+ return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name','l.active'),tx,a);
+}
+export async function payrollPolicyBranch(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction,branchId:string,lock=false){
+ const q=payrollPolicyBranches(tx,a,action).where('l.id',branchId);
+ const row=await (lock?q.forUpdate():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}

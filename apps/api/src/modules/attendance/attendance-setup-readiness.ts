@@ -1,7 +1,7 @@
 import type {Knex} from 'knex';
-const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark','attendance_clock_out'];
-const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs','040_attendance_clock_out.mjs'];
-const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage','attendance.own.mark','attendance.own.history','attendance.records.view','attendance.records.selfie_view'];
+const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark','attendance_clock_out','attendance_payroll_policy'];
+const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs','040_attendance_clock_out.mjs','041_attendance_payroll_policy.mjs'];
+const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage','attendance.own.mark','attendance.own.history','attendance.records.view','attendance.records.selfie_view','attendance.payroll_policy.view','attendance.payroll_policy.manage'];
 export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT count(*)::int AS present,
  coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT')),false) AS restricted
@@ -26,6 +26,11 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  AND NOT has_column_privilege('public.attendance_file','clock_out_mark_id','UPDATE')
  AND NOT has_any_column_privilege('public.attendance_clock_out','UPDATE')
  AND NOT has_table_privilege('public.attendance_clock_out','DELETE,TRUNCATE')
+ AND NOT has_any_column_privilege('public.attendance_payroll_policy','UPDATE')
+ AND NOT has_table_privilege('public.attendance_payroll_policy','DELETE,TRUNCATE')
+ AND has_column_privilege('public.attendance_payroll_policy','branch_id','INSERT')
+ AND has_column_privilege('public.attendance_payroll_policy','salary_revision','INSERT')
+ AND NOT has_column_privilege('public.attendance_payroll_policy','recorded_at','INSERT')
  AND has_column_privilege('public.attendance_clock_out','mark_id','INSERT')
  AND NOT has_column_privilege('public.attendance_settings','branch_id','UPDATE')
  AND NOT has_column_privilege('public.attendance_roster','employee_id','UPDATE')

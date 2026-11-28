@@ -192,3 +192,6 @@ export type PurchaseDocumentDetail = PurchaseDraftDetail | PurchaseCompletedDeta
 export type PurchaseLocationOption = { id: string; name: string; active: boolean; };
 export type PurchaseLocationOptionPage = { items: Array<PurchaseLocationOption>; nextCursor: string | null; };
 export type EmployeeSalarySettings = { baseMonthlyMinor: string; deductionBasisPoints: number; workingStart: string; allowedAbsenceDays: number; };
+export type PayrollPolicy = { deductionBase: "MONTHLY" | "DAILY"; weeklyOffDays: Array<number>; holidays: Array<string>; lateDeduction: boolean; graceMinutes: number; missingClockOut: "IGNORE" | "BLOCK"; partialMonth: "CALENDAR_DAYS" | "WORKING_DAYS"; salaryRevision: "START" | "END"; };
+export type PayrollPolicyView = { branchId: string; branchName: string; year: number; month: number; version: string; policy: PayrollPolicy | null; allowedActions: Array<string>; };
+export type PayrollPolicyInput = { policy: PayrollPolicy; expectedVersion: string; requestKey: string; };
