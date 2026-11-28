@@ -1518,6 +1518,15 @@
       "dld_sha256": "600ab0aa5e0accece0e0c9cfb39866037d3480b0db9c7510008e768b10fc2759",
       "scope": "US005 policy persistence, scope, audit, receipt, endpoints, schema and readiness only; no calculation service, issue or UI approval",
       "review": "Checked actual 040 constraints, attendance operation and audit shape, authorization and cursor contracts, active branch lock, independent view/manage permissions, version and retry collision. No unresolved scoped design issue; actual migration and source verification pending."
+    },
+    "review_backend": {
+      "status": "DELEGATED_APPROVED_SCOPED_REVIEW_BACKEND",
+      "reviewed_revision": "a478732e83a6f6ebcfdc39d717fd1a7fe0e00394",
+      "dld_blob": "16ba1771688c6901dd2e45cb81b66e90904ea69d",
+      "dld_sha256": "a535bf8f8ae67cec45071fc749f420b939d584d0fd84c73cdd81b7f5a1011d63",
+      "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "scope": "US005 monthly read/review and scoped owner facades, additive indexes/permissions, exact review fingerprint; no issuance or UI approval",
+      "review": "Reviewed portal hook and employee service lifecycle audit actual source; count/version/timestamp/create consistency, historical branch scope, salary cutoff, same-day event facts and bounded batch query design; explicit administrator confirmation for actual payable eligibility, not inferred legal employment. No unresolved scoped design decision; actual tests and independent verification pending."
     }
   }
 }
