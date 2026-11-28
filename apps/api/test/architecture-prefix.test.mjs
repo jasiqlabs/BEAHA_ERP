@@ -140,3 +140,9 @@ test('purchase drafts consume only actual earlier public owners',()=>{
  const findings=verify([['modules/purchases/service.ts',"import '../products/private.ts'; import '../sales/public.ts';"],['modules/products/private.ts','export const x=1;'],['modules/sales/public.ts','export const y=1;']]);
  assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
 });
+
+test('purchase completion consumes inventory public only, never private stock or future POS',()=>{
+ assert.deepEqual(verify([['modules/purchases/complete.ts',"import '../inventory/public.ts';"],['modules/inventory/public.ts','export const stock=1;']]),[]);
+ const findings=verify([['modules/purchases/complete.ts',"import '../inventory/private.ts'; import '../sales/public.ts';"],['modules/inventory/private.ts','export const stock=1;'],['modules/sales/public.ts','export const sale=1;']]);
+ assert.equal(findings.filter(x=>x.includes('forbidden owner')).length,2);
+});
