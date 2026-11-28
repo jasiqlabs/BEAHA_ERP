@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseSearch,parseCustomer,parsePreview,rupeesToMinor,displayMinor,positiveQty} from '../src/modules/sales/pos-response.ts';
+import {parseSearch,parseCustomer,parsePreview,rupeesToMinor,displayMinor,positiveQty,parseDiscountPage} from '../src/modules/sales/pos-response.ts';
 const id=n=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const product={skuId:id(1),productName:'Synthetic phone',itemCode:'T001',barcode:'1234',categoryId:id(3),categoryName:'Phones',kind:'GOODS',serialized:true,baseUnitId:id(2),units:[{unitId:id(2),name:'Piece',numerator:'1',denominator:'1'}],sellingPriceMinor:'10000',availableQty:'1'};
 const match={skuId:id(1),product,unitRef:id(4),serialDisplay:'TEST-SERIAL'};
@@ -11,3 +11,5 @@ test('accepts only bounded explicit candidates with canonical unit identities',(
 test('requires the correct masked customer response',()=>{assert.equal(parseCustomer(null),null);assert.deepEqual(parseCustomer({id:id(7),name:'Synthetic',mobileDisplay:'+91 ••••••1234'}),{id:id(7),name:'Synthetic',mobileDisplay:'+91 ••••••1234'});assert.throws(()=>parseCustomer({id:id(7),name:'Synthetic',mobileDisplay:'+919876541234'}));});
 test('commercial preview is conserved and cannot authorize billing',()=>{assert.deepEqual(parsePreview(preview,['line-1']),preview);assert.throws(()=>parsePreview({...preview,allowedActions:['sales.pos.complete']},['line-1']));assert.throws(()=>parsePreview({...preview,payableMinor:'8500'},['line-1']));assert.throws(()=>parsePreview({...preview,netInclusiveMinor:'8501'},['line-1']));assert.throws(()=>parsePreview(preview,['other']));});
 test('exact rupee parsing and quantity validation without floating point',()=>{assert.equal(rupeesToMinor('123.45'),'12345');assert.equal(rupeesToMinor('1.001'),null);assert.equal(rupeesToMinor('92233720368547758.08'),null);assert.equal(displayMinor('12345678'),'₹1,23,456.78');assert.equal(positiveQty('0.000001'),true);assert.equal(positiveQty('0.000000'),false);assert.equal(positiveQty('1e2'),false);});
+
+test('discount discovery rejects duplicate or leaked rule fields and invalid pagination',()=>{const row={id:id(9),name:'Synthetic eligible offer'};assert.deepEqual(parseDiscountPage({items:[row],nextCursor:null}),{items:[row],nextCursor:null});for(const v of [{items:[row,row],nextCursor:null},{items:[{...row,minimumMinor:'1'}],nextCursor:null},{items:[],nextCursor:'abc'},{items:[row],nextCursor:'a.b'}])assert.throws(()=>parseDiscountPage(v));});
