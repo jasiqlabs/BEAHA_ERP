@@ -28,7 +28,7 @@ export async function addPurchaseStock(tx:Tx,a:AuthorizedIdentity,input:Purchase
  if(new Set(refs).size!==refs.length)throw invalid('lines','Each purchase line must be distinct.');
  if(x.lines.some(l=>l.newUnits.some(u=>u.photoStageId)))throw invalid('photo','Use an approved purchase photo workflow.');
  const expected=input.lines.map(l=>({baseQty:parse(()=>quantityText(quantityScaled(l.baseQty))),skuVersion:l.skuVersion,familyVersion:l.familyVersion}));
- const payload={sourceRef,locationId:x.locationId,requestKey:x.requestKey,lines:x.lines.map((l,i)=>({...l,lineRef:refs[i],...expected[i]}))};
+ const payload={sourceRef,actorId:a.user.id,locationId:x.locationId,requestKey:x.requestKey,lines:x.lines.map((l,i)=>({...l,lineRef:refs[i],...expected[i]}))};
  const digest=changeDigest(operationKey,action,sourceRef,payload);
  try{
   const loc=await inventoryInwardLocation(tx,a,x.locationId,action);
@@ -65,5 +65,5 @@ export async function addPurchaseStock(tx:Tx,a:AuthorizedIdentity,input:Purchase
   const journal=lines.flatMap(l=>(l.product.serialized?units.filter(u=>u.lineRef===l.lineRef).map(u=>u.id):[null]).map(unit=>{const qty=unit?'1':l.baseQty;return {id:randomUUID(),logical_key:createHash('sha256').update(JSON.stringify(['PURCHASE',sourceRef,l.lineRef,unit??'AGGREGATE','INWARD'])).digest(),source_kind:'PURCHASE',source_ref:sourceRef,line_ref:l.lineRef,unit_id:unit,sku_id:l.line.skuId,location_id:loc.id,base_qty:qty,available_delta:qty,from_state:null,to_state:unit?'AVAILABLE':null,reason:x.reason,actor_id:a.user.id,payload_digest:digest};}));
   await tx('inventory_movement').insert(journal);
   return result(journal,revisions,false);
- }catch(e){return mapStockWriteError(e);}
+ }catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e&&(e.constraint==='inventory_movement_identity'||e.constraint==='inventory_logical_key_unique'))throw conflict();return mapStockWriteError(e);}
 }
