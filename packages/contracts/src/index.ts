@@ -229,3 +229,6 @@ export type DiscountRulePage = { items: Array<DiscountRuleView>; nextCursor: str
 export type DiscountCouponCreateInput = { code: string; ruleId: string; active: boolean; validFrom: string; validTo?: string | null; usageLimit?: string | null; requestKey: string; };
 export type DiscountCouponEditInput = { code: string; ruleId: string; active: boolean; validFrom: string; validTo?: string | null; usageLimit?: string | null; requestKey: string; expectedVersion: string; };
 export type DiscountCouponPage = { items: Array<DiscountCouponView>; nextCursor: string | null; };
+export type DiscountUsageSummary = { usageLimit: string | null; count: string; countCapped: boolean; };
+export type DiscountUsageView = { branchName: string; discountMinor: string; at: string; ruleRevision: string; };
+export type DiscountUsagePage = { code: string | null; scopeCount: string; scopeCountCapped: boolean; globalSummary: DiscountUsageSummary | null; items: Array<DiscountUsageView>; nextCursor: string | null; };
