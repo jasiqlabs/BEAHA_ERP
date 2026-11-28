@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "4a5f828acad57ba21d9941b58f415bac24953d52",
-    "tracker_checkpoint": "a5c505c1f0189a25b126ff0130d6d62f37cfccbc",
+    "source_checkpoint": "81379f8d0e087a2570f78103931fed18c51b90b4",
+    "tracker_checkpoint": "81379f8d0e087a2570f78103931fed18c51b90b4",
     "batch_status": "BATCH_2_BE13_US001_IN_PROGRESS",
-    "next": "Continue BE13 US001 actual predecessor owner contracts and series/binding, authorized quote service and approved POS UI; no statutory strategy until verified D04 facts, no BE14 or release."
+    "next": "Continue BE13 US001 scoped product/scanner search, customer lookup, series/binding owner, authorized authoritative quote service and approved POS UI. Stock and price/discount preview owner slices committed; 11 new pure tests and targeted strict type checks passed, integrated QA NOT_RUN. No statutory strategy until verified D04 facts, no BE14 or release."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -3654,7 +3654,7 @@
         "stories": 3,
         "qa": 43,
         "risk": "CRITICAL",
-        "status": "PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES",
+        "status": "DEVELOPMENT_IN_PROGRESS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/sales/uiux-assets/responsive-draft.svg",
           "sha256": "f51f64612b117238a285051020a9c88fc25df32e781785354c8a831665ba1355",
@@ -3732,7 +3732,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/sales/uiux-assets/pos-v1.svg",

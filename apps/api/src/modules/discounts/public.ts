@@ -79,6 +79,8 @@ export async function consumeCoupon(actor:AuthorizedIdentity,branchValue:string,
  const saleRef=id(input.saleRef,'saleRef'),key=id(input.requestKey,'requestKey'),couponRef=id(input.couponRef,'couponRef'),revision=positive(input.ruleRevision,'ruleRevision'),amount=positive(input.discountMinor,'discountMinor');
  const selection=input.selection,fp=selection.expectedFingerprint;
  if(typeof fp!=='string'||!/^[0-9a-f]{64}$/.test(fp)||!Array.isArray(selection.lines)||selection.lines.length<1||selection.lines.length>100)throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
+ // The legacy consumer cannot re-evaluate a POS override; do not silently strip it.
+ if(selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
  const canonical:DiscountSelection&{couponCode:string;expectedFingerprint:string}={lines:selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,...(l.selectedItemRuleRef===undefined?{}:{selectedItemRuleRef:id(l.selectedItemRuleRef,'discountRule')})})),...(selection.selectedBillRuleRef===undefined?{}:{selectedBillRuleRef:id(selection.selectedBillRuleRef,'billRule')}),couponCode:normalizeCoupon(selection.couponCode),expectedFingerprint:fp};
  const digest=createHash('sha256').update(JSON.stringify([actor.user.id,branchId,saleRef,couponRef,revision,amount,canonical])).digest('hex');
  async function prior(){return tx<UseRow>('discounts_coupon_use').where({actor_id:actor.user.id,request_key:key}).first();}
