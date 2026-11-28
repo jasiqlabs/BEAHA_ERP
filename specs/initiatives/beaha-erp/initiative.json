@@ -3767,16 +3767,16 @@
         },
         "execution_checkpoint": {
           "story": "US-001",
-          "stage": "IN_PROGRESS_VERIFIED_TAX_POLICY_REQUIRED",
-          "candidate_checkpoint": "e867050901e442c005999213651d0c781ce5b6ee",
+          "stage": "IN_PROGRESS",
+          "candidate_checkpoint": "ab61a002fb9407552b47ecc13a1d4605d57cf5bf",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
           "actual_targeted_new_unit_tests": "2/2 PASS",
-          "actual_current_component_browser": "12/12 viewport/theme groups; 48/48 focused scenario groups PASS; synthetic boundaries; React19.3.0 not exact product lock",
-          "remaining": "D04 verified statutory discount/component/tie treatment, registration/place of supply, document/receipt numbering/templates and unpaid policy; actual tax strategy, quote/checkout endpoints/UI, PDF, history tests, full locked build, HTTP/DB E2E and independent QA remain open; US002/003 and BE15 not closed.",
-          "actual_new_backend_tests": "18/18 PASS latest checkout foundations (stock 5, input 3, recovery 3, writer 4, core 3); previous 12/12 retained; synthetic boundaries, not live HTTP/DB",
-          "source_progress": "Inclusive arithmetic candidate implemented with explicit policy variants; actual calculator exercised in checkout regression. Prior persistence, transaction, history read-store evidence retained. No real statutory activation or public checkout route.",
-          "actual_isolated_database": "Migration 061: 22 SQL statements; positive synthetic invoice and 7 rejected negative operations, all fixtures rolled back, Neon scratch PG18.7 not product PG17",
+          "actual_current_component_browser": "12/12 viewport/theme groups, 48/48 focused quote scenarios PASS; actual component/parser with synthetic API/shell/customer adapters; React19.3.0 not exact lock",
+          "remaining": "US001 original QA and estimate facade; exact protected configuration review/activation, product tax setup/read model and exclusive case; checkout API/UI, history and invoice/receipt PDFs, full locked build, actual HTTP/DB E2E and independent QA; US002/003 and BE15 not closed.",
+          "actual_new_backend_tests": "19/19 targeted PASS (core 4, reviewed quote 3, arithmetic 6, quote service 6), synthetic owner boundaries, Node22.16; not live HTTP/DB",
+          "source_progress": "Real protected tax/registration/series/place resolver and reviewed quote API integrated with actual POS component. Migration 062 candidate, no actual legal activation. Completion core present; public checkout still absent.",
+          "actual_isolated_database": "Migration 061 earlier evidence retained; migration 062 17 DDL statements applied, synthetic verified-policy fixture plus four negative guards and replacement passed; all fixtures rolled back; isolated Neon PG18.7 not PG17",
           "actual_new_calculation_tests": "6/6 PASS plus 3/3 checkout regression rerun using actual calculator, synthetic owner adapters; strict pure TypeScript check PASS"
         }
       },
