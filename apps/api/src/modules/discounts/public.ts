@@ -24,8 +24,9 @@ export function quoteDiscount(actor:AuthorizedIdentity,branchValue:string,select
 }
 /** BE13 preview: ordinary no-discount quote does not require discount authority.
  * Explicit rules/coupon require both the POS and discount owner grants. */
-export function quoteSaleDiscount(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx):Promise<QuoteResult>{
- return quoteDiscountFor(actor,branchValue,selection,tx,false,'SALE');
+export function quoteSaleDiscount(actor:AuthorizedIdentity,branchValue:string,selection:DiscountSelection,tx:Tx,completion=false):Promise<QuoteResult>{
+ if(completion&&!actor.actions.includes('sales.pos.complete'))return Promise.resolve(deniedQuote());
+ return quoteDiscountFor(actor,branchValue,selection,tx,completion,'SALE');
 }
 /** Purpose-limited estimate quote; no checkout coupon or usage authority. */
 export function quoteEstimateDiscount(actor:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchValue:string,selection:DiscountSelection,tx:Tx):Promise<QuoteResult>{
@@ -79,21 +80,34 @@ function useResult(row:UseRow){return {useRef:row.id,couponRef:row.coupon_id,rul
  * abort that transaction on any rejection. No route, reservation or separate commit.
  * Current price, quantity, role, eligibility, cap and fingerprint are all re-evaluated. */
 export async function consumeCoupon(actor:AuthorizedIdentity,branchValue:string,input:ConsumeInput,tx:Tx){
+ return consumeCouponFor(actor,branchValue,input,tx,false);
+}
+/** BE13 POS completion: preserve the exact authorized override in the locked
+ * quote and in the idempotency digest. Call before wallet/stock/series locks. */
+export async function consumeSaleCoupon(actor:AuthorizedIdentity,branchValue:string,input:ConsumeInput,tx:Tx){
+ return consumeCouponFor(actor,branchValue,input,tx,true);
+}
+async function consumeCouponFor(actor:AuthorizedIdentity,branchValue:string,input:ConsumeInput,tx:Tx,sale:boolean){
  if(!actor.actions.includes(APPLY)||!actor.actions.includes('products.pricing.view')||!actor.user.active||!actor.role.active||actor.user.role_id!==actor.role.id)consumeRejected(deniedQuote());
+ if(sale){
+  requireActions(actor,'sales.pos.view','sales.pos.quote','sales.pos.complete','sales.pos.discount_apply');
+  if(input.selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))requireActions(actor,'sales.pos.price_override');
+ }
  const branchId=id(branchValue,'branchId'),scope=await resolveScope(actor,APPLY,branchId,'ACTIVE_WRITE',tx);
+ if(sale&&(await resolveScope(actor,'sales.pos.complete',branchId,'ACTIVE_WRITE',tx)).type!=='BRANCH')consumeRejected(deniedQuote());
  if(scope.type!=='BRANCH')consumeRejected(deniedQuote());
  const saleRef=id(input.saleRef,'saleRef'),key=id(input.requestKey,'requestKey'),couponRef=id(input.couponRef,'couponRef'),revision=positive(input.ruleRevision,'ruleRevision'),amount=positive(input.discountMinor,'discountMinor');
  const selection=input.selection,fp=selection.expectedFingerprint;
  if(typeof fp!=='string'||!/^[0-9a-f]{64}$/.test(fp)||!Array.isArray(selection.lines)||selection.lines.length<1||selection.lines.length>100)throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
  // The legacy consumer cannot re-evaluate a POS override; do not silently strip it.
- if(selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
- const canonical:DiscountSelection&{couponCode:string;expectedFingerprint:string}={lines:selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,...(l.selectedItemRuleRef===undefined?{}:{selectedItemRuleRef:id(l.selectedItemRuleRef,'discountRule')})})),...(selection.selectedBillRuleRef===undefined?{}:{selectedBillRuleRef:id(selection.selectedBillRuleRef,'billRule')}),couponCode:normalizeCoupon(selection.couponCode),expectedFingerprint:fp};
+ if(!sale&&selection.lines.some(l=>l.requestedUnitPriceMinor!==undefined))throw new ApiFault(422,{code:'DISCOUNT_SELECTION_INVALID',message:'Review the current coupon quote before completing the sale.'});
+ const canonical:DiscountSelection&{couponCode:string;expectedFingerprint:string}={lines:selection.lines.map(l=>({lineKey:l.lineKey,skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,...(l.selectedItemRuleRef===undefined?{}:{selectedItemRuleRef:id(l.selectedItemRuleRef,'discountRule')}),...(sale&&l.requestedUnitPriceMinor!==undefined?{requestedUnitPriceMinor:positive(l.requestedUnitPriceMinor,'requestedUnitPriceMinor')}:{})})),...(selection.selectedBillRuleRef===undefined?{}:{selectedBillRuleRef:id(selection.selectedBillRuleRef,'billRule')}),couponCode:normalizeCoupon(selection.couponCode),expectedFingerprint:fp};
  const digest=createHash('sha256').update(JSON.stringify([actor.user.id,branchId,saleRef,couponRef,revision,amount,canonical])).digest('hex');
  async function prior(){return tx<UseRow>('discounts_coupon_use').where({actor_id:actor.user.id,request_key:key}).first();}
  function replay(row:UseRow){if(row.branch_id!==branchId||row.source_sale_ref!==saleRef||row.request_digest!==digest)useConflict();return useResult(row);}
  const first=await prior();if(first)return replay(first);
  // Acquires the exclusive coupon lock. A same-key caller may have committed while waiting.
- const quote=await quoteDiscount(actor,branchId,canonical,tx,true);
+ const quote=await (sale?quoteSaleDiscount(actor,branchId,canonical,tx,true):quoteDiscount(actor,branchId,canonical,tx,true));
  const again=await prior();if(again)return replay(again);
  if(quote.status!=='OK')consumeRejected(quote);
  if(quote.couponRef!==couponRef||quote.couponRuleRevision!==revision||quote.couponDiscountMinor!==amount||quote.revisionFingerprint!==fp)throw new ApiFault(409,{code:'DISCOUNT_STALE',message:'The coupon quote has changed. Review the current discount before completing the sale.'});
