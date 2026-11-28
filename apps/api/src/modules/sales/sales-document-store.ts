@@ -8,7 +8,7 @@ import type {SaleQuoteInput} from './sales-quote-input.ts';
 import {reconcileSaleMoney} from './sales-money-reconcile.ts';
 import type {VerifiedMoneyLine,RupeeTie} from './sales-money-reconcile.ts';
 import {reviewPayments} from './sales-quote-review.ts';
-import {saleOperationDigest} from './sales-operation.ts';
+import {saleOperationDigest} from './sales-operation-digest.ts';
 type Series=NonNullable<Awaited<ReturnType<typeof currentSaleSeries>>>;
 type Snapshot=Readonly<Record<string,unknown>>;
 export type SaleStorageLine={id:string;lineKey:string;baseQty:string;numerator:string;denominator:string;unitPriceMinor:string;product:Snapshot;rate:Snapshot;tax:Snapshot;discount:Snapshot};
