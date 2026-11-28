@@ -5,7 +5,7 @@ import {deliveryBranch,deliveryBranches} from '../locations/public.ts';
 import {customerSnapshot,normalizeCustomerMobile,CustomerInputError} from '../customers/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {DeliveryInputError} from './delivery-input.ts';
-import {deliveryTypeInput,bookingCreate,bookingPatch,requirePending,requireActiveType,assertSelectedIdentity,usableDeliveryStage} from './delivery-command.ts';
+import {deliveryTypeInput,bookingCreate,bookingPatch,requirePending,requireActiveType,assertSelectedIdentity,usableDeliveryStage,transitionInput,transitionState} from './delivery-command.ts';
 import type {BookingState,DeliveryStage} from './delivery-command.ts';
 
 export const D=Object.freeze({typeView:'delivery.types.view',typeManage:'delivery.types.manage',view:'delivery.bookings.view',create:'delivery.bookings.create',edit:'delivery.bookings.edit',dispatch:'delivery.bookings.dispatch',deliver:'delivery.bookings.deliver',history:'delivery.bookings.history',photoView:'delivery.bookings.photo_view',photoUpload:'delivery.bookings.photo_upload',dashboard:'delivery.dashboard.view'} as const);
@@ -109,8 +109,20 @@ export class DeliveryService{
    return evidence(tx,a,action,x.requestKey,digest,{kind:'BOOKING',id:target,branch,version},{event:'edited',fields:Object.keys(x).filter(k=>k!=='requestKey'&&k!=='expectedVersion'),photoChanged:x.photoStageId!==undefined});
   });
  }
+ transition(req:DeliveryReq,value:unknown,body:unknown,targetState:'DISPATCHED'|'DELIVERED'){
+  const target=id(value,'bookingId'),x=input(()=>transitionInput(body)),action=targetState==='DISPATCHED'?D.dispatch:D.deliver,digest=changeDigest(requireAdminKeys(this.env).operation,action,target,x);
+  return this.auth.authorize(req.token,{actions:[action],mutation:true,csrf:req.csrf},async(tx,a)=>{
+   const branch=await visibleBranch(tx,a,action,target);await deliveryBranch(tx,a,action,branch,true);await operationLock(tx,a,action,x.requestKey);
+   const old=await previous(tx,a,action,x.requestKey);if(old){const result=await authorizeReceipt(tx,a,old);assertSamePayload(old.payload_digest,digest);return result;}
+   const row=await lockBooking(tx,a,action,target,branch);if(String(row.version)!==x.expectedVersion)throw stale();
+   const from=row.state,state=input(()=>transitionState(from,targetState)),version=nextVersion(String(row.version));
+   if(await tx('delivery_booking').where({id:target,branch_id:branch,version:row.version,state:from}).update({state,version,updated_at:tx.raw('clock_timestamp()')})!==1)throw stale();
+   await tx('delivery_status_history').insert({id:randomUUID(),booking_id:target,from_state:from,to_state:state,actor_id:a.user.id});
+   return evidence(tx,a,action,x.requestKey,digest,{kind:'BOOKING',id:target,branch,version},{event:'state_changed',from,to:state});
+  });
+ }
  operation(req:DeliveryReq,value:unknown,action:unknown){
-  const key=id(value,'requestKey');if(action!==D.typeManage&&action!==D.create&&action!==D.edit)throw invalid('action','Choose the original delivery operation.');
+  const key=id(value,'requestKey');if(action!==D.typeManage&&action!==D.create&&action!==D.edit&&action!==D.dispatch&&action!==D.deliver)throw invalid('action','Choose the original delivery operation.');
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,a)=>{const r=await previous(tx,a,action,key);if(!r)throw absent();return authorizeReceipt(tx,a,r);});
  }
 }
