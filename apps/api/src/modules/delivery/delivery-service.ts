@@ -132,3 +132,54 @@ export async function deliveryLocationObligation(branchId:string,tx:Tx):Promise<
  const row=await tx('delivery_booking').where({branch_id:branchId}).whereIn('state',['PENDING','DISPATCHED']).first('id');
  return row?'BLOCKED':'CLEAR';
 }
+
+/** BE12 receiving boundary. BE13 owns the real eligible sale, identity guard,
+ * branch/customer locks and transaction. No independent commit or public route.
+ * Prepare before discount/wallet/stock/series locks; finalize in the identical Tx. */
+export type SaleDeliveryInput={actor:AuthorizedIdentity;saleRef:string;branchId:string;customerSnapshot:{id:string;name:string;mobile:string};address:string;deliveryDate:string;typeId:string;instructions?:string|null;photoStageId?:string|null;requestKey:string};
+export type SaleDeliveryPreparation=Readonly<{saleRef:string}>;
+const SALE='sales.pos.complete';
+type SalePrepared={tx:Tx;actor:AuthorizedIdentity;x:ReturnType<typeof bookingCreate>;source:string;digest:Buffer;type:TypeRow|null;replay:Receipt|null};
+const preparedSales=new WeakMap<SaleDeliveryPreparation,SalePrepared>();
+function saleConflict():never{throw new ApiFault(409,{code:'DELIVERY_SOURCE_CONFLICT',message:'This sale already has a delivery booking. Check the original sale outcome.'});}
+function saleActor(a:AuthorizedIdentity){if(!a.user.active||!a.role.active||a.user.role_id!==a.role.id)throw denied();requireActions(a,SALE,'customers.lookup');}
+export async function prepareForSale(v:SaleDeliveryInput,tx:Tx,env:Env):Promise<SaleDeliveryPreparation>{
+ const a=v.actor;saleActor(a);
+ const source=id(v.saleRef,'saleRef');
+ const x=input(()=>bookingCreate({branchId:v.branchId,customerId:v.customerSnapshot.id,customerName:v.customerSnapshot.name,mobile:v.customerSnapshot.mobile,address:v.address,deliveryDate:v.deliveryDate,typeId:v.typeId,instructions:v.instructions,photoStageId:v.photoStageId,requestKey:v.requestKey},normalizeCustomerMobile));
+ const digest=changeDigest(requireAdminKeys(env).operation,SALE,source,x);
+ await deliveryBranch(tx,a,SALE,x.branchId,true);
+ // All receiving locks are acquired here, not after wallet/stock/series.
+ for(const lock of ['delivery|sale|'+source,'delivery|operation|'+a.user.id+'|'+SALE+'|'+x.requestKey].sort())await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',[lock]);
+ const old=await previous(tx,a,SALE,x.requestKey),existing=await tx<BookingRow>('delivery_booking').where({source_sale_ref:source}).first();
+ let type:TypeRow|null=null;
+ if(old||existing){
+  if(!old||!existing||old.booking_id!==existing.id||old.branch_id!==x.branchId||existing.branch_id!==x.branchId||existing.customer_id!==x.customerId||old.result_version.toString()!=='1')saleConflict();
+  assertSamePayload(old.payload_digest,digest);
+ }else{
+  const snapshot=await customerSnapshot(a,x.branchId,x.customerId!,tx,SALE);input(()=>assertSelectedIdentity(x.customerName,x.mobile,snapshot));
+  type=await activeType(tx,x.typeId);
+  if(x.photoStageId)await lockStage(tx,a,x.branchId,x.photoStageId);
+ }
+ const ticket=Object.freeze({saleRef:source});preparedSales.set(ticket,{tx,actor:a,x,source,digest,type,replay:old??null});return ticket;
+}
+export async function createForSale(ticket:SaleDeliveryPreparation,tx:Tx){
+ const p=preparedSales.get(ticket);if(!p||p.tx!==tx)throw denied();
+ const {actor:a,x,source,digest,type}=p;saleActor(a);
+ const old=await previous(tx,a,SALE,x.requestKey);
+ if(old){
+  const existing=await tx<BookingRow>('delivery_booking').where({id:old.booking_id!,branch_id:x.branchId,source_sale_ref:source}).first();
+  if(!existing||old.branch_id!==x.branchId||existing.customer_id!==x.customerId)saleConflict();
+  assertSamePayload(old.payload_digest,digest);return confirmation(old);
+ }
+ if(p.replay||!type)throw absent();
+ // The prepared type/photo remain locked in this caller transaction. Recheck
+ // the stage's time and binding in bindStage; a failed bind aborts the caller.
+ const ref=randomUUID(),version='1';
+ try{
+  await tx('delivery_booking').insert({id:ref,branch_id:x.branchId,customer_id:x.customerId,customer_name:x.customerName,mobile_e164:x.mobile,address:x.address,delivery_date:x.deliveryDate,type_id:type.id,type_name_snapshot:type.name,instructions:x.instructions,photo_id:x.photoStageId,source_sale_ref:source,state:'PENDING',version,created_by:a.user.id});
+  if(x.photoStageId)await bindStage(tx,a,x.branchId,ref,x.photoStageId);
+  await tx('delivery_status_history').insert({id:randomUUID(),booking_id:ref,from_state:null,to_state:'PENDING',actor_id:a.user.id});
+  return await evidence(tx,a,SALE,x.requestKey,digest,{kind:'BOOKING',id:ref,branch:x.branchId,version},{event:'sale_linked',photoAttached:x.photoStageId!==null});
+ }catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='23505')saleConflict();throw e;}
+}
