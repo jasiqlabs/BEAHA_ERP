@@ -53,7 +53,7 @@ test('QA02/03: wrong scope, missing action, invalid image and stage cap do not r
 }));
 test('QA11: revoke access after bytes are written; no successful stage confirmation or audit',async()=>withDir(async dir=>{
  const f=fixture(dir,{revokeAt:3});await assert.rejects(f.svc.stage(req,location,png,'image/png'),fail(403,'ACCESS_DENIED'));
- assert.equal(f.record().stored_at,null);assert.equal(f.audit(),undefined);assert.equal((await readdir(dir)).length,1);
+ assert.equal(f.record().stored_at,null);assert.equal(f.audit(),undefined);assert.deepEqual(await readdir(dir),[]);
 }));
 test('private storage disabled or shared/nested path is rejected',async()=>withDir(async dir=>{
  for(const env of [{BEAHA_INVENTORY_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_PRODUCT_PRIVATE_DIR:dir},{BEAHA_INVENTORY_PRIVATE_DIR:dir,BEAHA_INVENTORY_IMAGES_ENABLED:'true',BEAHA_ATTENDANCE_PRIVATE_DIR:join(dir,'attendance')}])await assert.rejects(inventoryPhotoStorage(env).directory(),e=>e.kind==='UNAVAILABLE');
