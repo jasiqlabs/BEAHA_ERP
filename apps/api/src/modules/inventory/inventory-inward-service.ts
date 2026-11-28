@@ -13,7 +13,7 @@ type Receipt={actor_id:string;action_key:string;request_key:string;location_id:s
 type Balance={location_id:string;sku_id:string;available_qty:string;version:string};
 type Stage={id:string;actor_id:string;location_id:string;unit_id:string|null;stored_at:Date|null;bound_at:Date|null;expires_at:Date;delete_claimed_at:Date|null;deleted_at:Date|null};
 type Entry={id:string;number:string;location_id:string;kind:'INWARD'|'OUTWARD';occurred_at:Date};
-type EntryLine={sku_name:string;base_qty:string};
+type EntryLine={id:string;entry_id:string;sku_name:string;base_qty:string};
 const zero=/^0(?:\.0{1,6})?$/;
 function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof InventoryInputError)throw invalid(e.field,e.message);throw e;}}
 const stageFault=()=>new ApiFault(409,{code:'INVENTORY_PHOTO_STAGE_UNAVAILABLE',field:'photoStageId',message:'The selected photo is unavailable. Upload it again before confirming this entry.'});
@@ -22,6 +22,7 @@ function mapError(e:unknown):never{
   if(e.constraint==='inventory_family_serial_unique'||e.constraint==='inventory_manufacturer_serial_unique')throw new ApiFault(409,{code:'DUPLICATE_SERIAL',field:'serial',message:'This serial number is already recorded. Review the physical item.'});
   if(e.constraint==='inventory_imei_pkey')throw new ApiFault(409,{code:'DUPLICATE_IMEI',field:'imei',message:'This IMEI is already used. Review the physical item.'});
  }
+ if(e&&typeof e==='object'&&'code'in e&&(e.code==='40001'||e.code==='40P01'))throw new ApiFault(409,{code:'STOCK_RETRY',message:'Stock changed while this entry was being saved. Review stock and try again.'});
  if(e&&typeof e==='object'&&'code'in e&&e.code==='22003')throw invalid('quantity','The resulting stock quantity is too large.');
  throw e;
 }
@@ -76,7 +77,7 @@ export class InventoryInwardService{
    const deltas=new Map<string,bigint>();
    for(const line of lines){const key=line.line.skuId;deltas.set(key,(deltas.get(key)??0n)+parse(()=>quantityScaled(line.baseQty)));}
    const skuIds=[...deltas.keys()].sort();
-   for(const skuId of skuIds)await tx('inventory_balance').insert({location_id:location.id,sku_id:skuId,available_qty:'0'}).onConflict(['location_id','sku_id']).ignore();
+   await tx('inventory_balance').insert(skuIds.map(skuId=>({location_id:location.id,sku_id:skuId,available_qty:'0'}))).onConflict(['location_id','sku_id']).ignore();
    const balances=await tx<Balance>('inventory_balance').where({location_id:location.id}).whereIn('sku_id',skuIds).orderBy('sku_id').forUpdate().select('*');
    if(balances.length!==skuIds.length)throw new ApiFault(503,{code:'STOCK_UNAVAILABLE',message:'Stock could not be checked. Try again later.'});
    const revisions=balances.map(b=>{
@@ -92,11 +93,15 @@ export class InventoryInwardService{
    if(sorted.length)await tx('inventory_unit').insert(sorted.map(u=>({id:u.id,sku_id:u.product.skuId,base_product_id:u.product.familyId,serial_display:u.unit.serial,state:'AVAILABLE',location_id:location.id})));
    const imeis=sorted.flatMap(u=>u.unit.imeis.map(imei=>({imei,unit_id:u.id}))).sort((a,b)=>a.imei<b.imei?-1:a.imei>b.imei?1:0);
    if(imeis.length)await tx('inventory_imei').insert(imeis);
-   for(const u of sorted){if(!u.unit.photoStageId)continue;const bound=await clock(tx);
-    const count=await tx('inventory_photo').where({id:u.unit.photoStageId,actor_id:a.user.id,location_id:location.id}).whereNull('unit_id').whereNull('delete_claimed_at').whereNull('deleted_at').whereNotNull('stored_at').where('expires_at','>',bound).update({unit_id:u.id,bound_at:bound,current:true});
-    if(count!==1)throw stageFault();
+   const bindings=sorted.flatMap(u=>u.unit.photoStageId?[{stage:u.unit.photoStageId,unit:u.id}]:[]);
+   if(bindings.length){
+    const bound=await clock(tx),values=bindings.map(()=> '(?::uuid,?::uuid)').join(',');
+    const result=await tx.raw('UPDATE inventory_photo p SET unit_id=v.unit_id,bound_at=?::timestamptz,current=true FROM (VALUES '+values+') AS v(stage_id,unit_id) WHERE p.id=v.stage_id AND p.actor_id=?::uuid AND p.location_id=?::uuid AND p.unit_id IS NULL AND p.bound_at IS NULL AND p.delete_claimed_at IS NULL AND p.deleted_at IS NULL AND p.stored_at IS NOT NULL AND p.expires_at>?::timestamptz',[bound,...bindings.flatMap(b=>[b.stage,b.unit]),a.user.id,location.id,bound]);
+    if(result.rowCount!==bindings.length)throw stageFault();
    }
-   for(const r of revisions){const count=await tx('inventory_balance').where({location_id:location.id,sku_id:r.b.sku_id,version:r.b.version}).update({available_qty:r.qty,version:r.version});if(count!==1)throw stale();}
+   const values=revisions.map(()=> '(?::uuid,?::numeric,?::bigint,?::bigint)').join(',');
+   const updated=await tx.raw('UPDATE inventory_balance b SET available_qty=v.qty,version=v.new_version FROM (VALUES '+values+') AS v(sku_id,qty,old_version,new_version) WHERE b.location_id=?::uuid AND b.sku_id=v.sku_id AND b.version=v.old_version',[...revisions.flatMap(r=>[r.b.sku_id,r.qty,r.b.version,r.version]),location.id]);
+   if(updated.rowCount!==revisions.length)throw stale();
    const entry=randomUUID();
    await tx('inventory_entry').insert({id:entry,location_id:location.id,kind:'INWARD',reason:x.reason,actor_id:a.user.id});
    await tx('inventory_entry_line').insert(lines.map(l=>({id:l.lineRef,entry_id:entry,sku_id:l.line.skuId,unit_id:l.line.unitId,sku_name:l.product.skuName,unit_label:l.product.unitLabel,entered_qty:l.line.qty,base_qty:l.baseQty,numerator:l.product.numerator,denominator:l.product.denominator,family_version:l.product.familyVersion,sku_version:l.product.skuVersion})));
