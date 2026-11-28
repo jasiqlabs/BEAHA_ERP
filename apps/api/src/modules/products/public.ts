@@ -207,3 +207,21 @@ export function discountSkuOptions(tx:Tx,a:AuthorizedIdentity,manage=false){
  if(manage)q.where({'s.active':true,'f.active':true});
  return q;
 }
+
+/** BE10 scoped authoritative quote pricing. Reuse existing exact conversion and sorted family/SKU locks.
+ * No purchase cost, tax calculation or client-controlled discount eligibility. */
+export async function prepareDiscountPriceLines(actor:AuthorizedIdentity,branchId:string,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx){
+ requireActions(actor,'discounts.apply',RATE_ACTION.view);
+ const scope=await resolveScope(actor,'discounts.apply',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ const converted=await prepareOperationalLines(lines,tx,true);
+ const ids=[...new Set(converted.map(x=>x.skuId))].sort();
+ const rows=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare();
+ const bySku=new Map(rows.map(r=>[String(r.sku_id),r]));
+ const result=[];
+ for(const line of converted){const row=bySku.get(line.skuId),v=rateValues(row);
+  if(!row||v.saleMinor===null||v.minimumMinor===null||v.discountApplicable===null)return null;
+  result.push({skuId:line.skuId,baseQty:line.baseQty,unitPriceMinor:v.saleMinor,minimumPriceMinor:v.minimumMinor,discountApplicable:v.discountApplicable,priceVersion:String(row.version)});
+ }
+ return result;
+}
