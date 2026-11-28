@@ -9,7 +9,7 @@ ALTER TABLE products_tax_class ADD CONSTRAINT products_tax_class_activation_gate
 ALTER TABLE products_tax_policy DROP CONSTRAINT products_tax_policy_activation_gate;
 ALTER TABLE products_tax_policy ADD CONSTRAINT products_tax_policy_activation_gate CHECK(
  (NOT active AND rounding_strategy_key IS NULL AND legal_basis_ref IS NULL AND verification_ref IS NULL) OR
- (active AND effective_from IS NOT NULL AND rounding_strategy_key IS NOT NULL AND rounding_strategy_key IN (
+ (effective_from IS NOT NULL AND rounding_strategy_key IS NOT NULL AND rounding_strategy_key IN (
  'INCL_REDUCING_UP_CGST_UP','INCL_REDUCING_UP_SGST_UP','INCL_REDUCING_UP_CGST_DOWN','INCL_REDUCING_UP_SGST_DOWN',
  'INCL_NONREDUCING_UP_CGST_UP','INCL_NONREDUCING_UP_SGST_UP','INCL_NONREDUCING_UP_CGST_DOWN','INCL_NONREDUCING_UP_SGST_DOWN')
  AND legal_basis_ref IS NOT NULL AND length(btrim(legal_basis_ref))>0
@@ -33,7 +33,8 @@ END $$;
 CREATE TRIGGER products_verified_tax_class_protect BEFORE INSERT OR UPDATE ON products_tax_class FOR EACH ROW EXECUTE FUNCTION products_verified_tax_class_guard();
 CREATE FUNCTION products_verified_tax_policy_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
- IF NEW.active THEN
+ IF NEW.active OR NEW.rounding_strategy_key IS NOT NULL OR NEW.legal_basis_ref IS NOT NULL OR NEW.verification_ref IS NOT NULL THEN
+  IF NOT NEW.active THEN RAISE EXCEPTION 'New verified revisions must be active' USING ERRCODE='23514'; END IF;
   IF current_user<>'beaha_migrator' THEN RAISE EXCEPTION 'Verified tax configuration requires protected approval' USING ERRCODE='23514'; END IF;
   -- Provisioning must acquire the identity policy guard before inserting
   -- revisions, under the same transaction as the class pointer update.
@@ -45,6 +46,27 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER products_verified_tax_policy_protect BEFORE INSERT ON products_tax_policy FOR EACH ROW EXECUTE FUNCTION products_verified_tax_policy_guard();
+-- A verified revision can only be retired, never rewritten or reactivated.
+-- Retired evidence is retained; new verified revisions may replace an open
+-- ended prior period after retirement in the same protected transaction.
+DROP TRIGGER products_tax_policy_guard ON products_tax_policy;
+CREATE FUNCTION products_verified_tax_policy_history() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+BEGIN
+ IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Tax policy history cannot be deleted' USING ERRCODE='23514'; END IF;
+ IF current_user<>'beaha_migrator' OR NOT OLD.active OR NEW.active
+ OR to_jsonb(NEW)-'active' IS DISTINCT FROM to_jsonb(OLD)-'active'
+ THEN RAISE EXCEPTION 'Tax policy revisions are immutable; only protected retirement is permitted' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $;
+CREATE TRIGGER products_tax_policy_guard BEFORE UPDATE OR DELETE ON products_tax_policy FOR EACH ROW EXECUTE FUNCTION products_verified_tax_policy_history();
+CREATE FUNCTION products_tax_retirement_reconcile() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $
+BEGIN
+ IF EXISTS(SELECT FROM products_tax_class c JOIN products_tax_policy p ON p.id=c.current_policy_id AND p.class_id=c.id
+ WHERE c.id=NEW.class_id AND c.active AND (NOT p.active OR p.classification<>c.classification))
+ THEN RAISE EXCEPTION 'Retired tax revision requires a replacement or inactive class' USING ERRCODE='23514'; END IF;
+ RETURN NULL;
+END $;
+CREATE CONSTRAINT TRIGGER products_tax_retirement_reconciled AFTER UPDATE ON products_tax_policy DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION products_tax_retirement_reconcile();
 -- Existing protected numbering policy owns the document variant; a numbering
 -- only policy remains valid for setup, but cannot authorize an actual quote.
 ALTER TABLE sales_verified_series_policy ADD COLUMN valid_from date, ADD COLUMN valid_to date, ADD COLUMN checkout_rule jsonb;
