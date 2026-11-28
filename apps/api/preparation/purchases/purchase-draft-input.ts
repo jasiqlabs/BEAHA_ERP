@@ -35,12 +35,36 @@ function businessDate(value:unknown){
  const [year,month,day]=value.split('-').map(Number),leap=year%4===0&&(year%100!==0||year%400===0);
  if(year===0||month<1||month>12||day<1||day>[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month-1])return fail('invoiceDate','Enter a valid invoice date.');return value;
 }
-export function parseSupplierBasics(value:unknown){
- const x=fields(value,['name','requestKey'],['mobile','address','contextLocationId','expectedVersion']);
- return {name:text(x.name,'name',120),mobile:optionalText(x.mobile,'mobile',32),address:optionalText(x.address,'address',500),requestKey:ref(x.requestKey,'requestKey'),...(x.contextLocationId===undefined?{}:{contextLocationId:ref(x.contextLocationId,'contextLocationId')}),...(x.expectedVersion===undefined?{}:{expectedVersion:minor(x.expectedVersion,'expectedVersion',true).toString()})};
+function revision(value:unknown){
+ if(typeof value!=='string'||! /^[1-9][0-9]{0,18}$/.test(value)||BigInt(value)>MAX_MONEY)return fail('expectedVersion','Reload the current record before editing.');return value;
+}
+function supplierContext(x:Record<string,unknown>){return {requestKey:ref(x.requestKey,'requestKey'),...(x.contextLocationId===undefined?{}:{contextLocationId:ref(x.contextLocationId,'contextLocationId')})};}
+/** Explicit create/edit intent; a status change is a distinct operation. Context is only a selector, not permission. */
+export function parseSupplierBasics(value:unknown,mode:'create'|'edit'='create'){
+ if(mode!=='create'&&mode!=='edit')return fail('request','Choose a valid supplier operation.');
+ const x=fields(value,['name','requestKey',...(mode==='edit'?['expectedVersion']:[])],['mobile','address','contextLocationId']);
+ return {name:text(x.name,'name',120),mobile:optionalText(x.mobile,'mobile',32),address:optionalText(x.address,'address',500),...supplierContext(x),...(mode==='edit'?{expectedVersion:revision(x.expectedVersion)}:{})};
+}
+export function parseSupplierStatus(value:unknown){
+ const x=fields(value,['active','expectedVersion','requestKey'],['contextLocationId']);
+ if(typeof x.active!=='boolean')return fail('active','Choose an active or inactive status.');
+ return {active:x.active,expectedVersion:revision(x.expectedVersion),...supplierContext(x)};
+}
+/** Pure draft review of an already verified product kind and converted quantity. No catalog lookup,
+ * permission decision, posting or assumption about an unverified product. Incomplete serial drafts
+ * can be saved; show how many physical identities are still required. */
+export function reviewDraftPhysicalCount(kind:'GOODS'|'SERVICE',serialized:boolean,baseQty:string,enteredCount:number){
+ if((kind!=='GOODS'&&kind!=='SERVICE')||typeof serialized!=='boolean'||!Number.isSafeInteger(enteredCount)||enteredCount<0||enteredCount>500)return fail('serials','Review the physical unit details.');
+ const q=quantity(baseQty);
+ if(kind==='SERVICE'||!serialized){if(enteredCount!==0)return fail('serials','This line does not require physical serial numbers.');return {required:'0',entered:0,missing:'0'};}
+ if(q.n%SCALE!==0n)return fail('qty','A serialized product requires a whole converted quantity.');
+ const required=q.n/SCALE;
+ if(BigInt(enteredCount)>required)return fail('serials','More serial numbers were entered than the converted quantity.');
+ return {required:required.toString(),entered:enteredCount,missing:(required-BigInt(enteredCount)).toString()};
 }
 /** Draft-only shape and exact bounds. No authority, tax quote, payment posting, conversion or stock effects. */
 export function parsePurchaseDraft(value:unknown,mode:'create'|'edit'='create'){
+ if(mode!=='create'&&mode!=='edit')return fail('request','Choose a valid purchase draft operation.');
  const x=fields(value,['supplierId','invoiceNumber','invoiceDate','lines','proposedPayments','requestKey',mode==='create'?'locationId':'expectedVersion']);
  if(!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>100)return fail('lines','Add between 1 and 100 purchase lines.');
  const serials=new Map<string,Set<string>>(),imeis=new Set<string>();let units=0;
@@ -63,5 +87,5 @@ export function parsePurchaseDraft(value:unknown,mode:'create'|'edit'='create'){
  if(!Array.isArray(x.proposedPayments))return fail('proposedPayments','Review proposed payments.');
  let total=0n;const proposedPayments=x.proposedPayments.map(raw=>{const p=fields(raw,['amountMinor','modeLabel'],['reference'],'proposedPayments'),amount=minor(p.amountMinor,'amountMinor',true);total+=amount;if(total>MAX_MONEY)return fail('proposedPayments','The proposed payment total is too large.');return {amountMinor:amount.toString(),modeLabel:text(p.modeLabel,'modeLabel',80),reference:optionalText(p.reference,'reference',120)};});
  const invoiceNumber=text(x.invoiceNumber,'invoiceNumber',120),invoiceKey=invoiceNumber.toLowerCase();if([...invoiceKey].length>120)return fail('invoiceNumber','Enter an invoice number within the allowed length.');
- return {supplierId:ref(x.supplierId,'supplierId'),invoiceNumber,invoiceKey,invoiceDate:businessDate(x.invoiceDate),lines,proposedPayments,requestKey:ref(x.requestKey,'requestKey'),...(mode==='create'?{locationId:ref(x.locationId,'locationId')}:{expectedVersion:minor(x.expectedVersion,'expectedVersion',true).toString()})};
+ return {supplierId:ref(x.supplierId,'supplierId'),invoiceNumber,invoiceKey,invoiceDate:businessDate(x.invoiceDate),lines,proposedPayments,requestKey:ref(x.requestKey,'requestKey'),...(mode==='create'?{locationId:ref(x.locationId,'locationId')}:{expectedVersion:revision(x.expectedVersion)})};
 }
