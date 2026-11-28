@@ -9,3 +9,5 @@ export {reviewTransferStock,dispatchTransferStock} from './inventory-transfer-st
 export type {TransferSelection,TransferStockLine,TransferPrepared} from './inventory-transfer-policy.ts';
 
 export {transferDocumentUnits} from './inventory-transfer-stock.ts';
+
+export {transferStockOptions,transferUnitOptions} from './inventory-transfer-stock.ts';

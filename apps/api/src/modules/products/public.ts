@@ -180,3 +180,22 @@ export async function prepareTransferLines(actor:AuthorizedIdentity,lines:readon
  requireActions(actor,action);
  return prepareOperationalLines(lines,tx,false);
 }
+
+/** Transfer-scoped product options, no rate/cost projection. */
+export function transferProducts(a:AuthorizedIdentity,tx:Tx,action:'stock_transfers.create'|'stock_transfers.edit'){
+ if(action!=='stock_transfers.create'&&action!=='stock_transfers.edit')throw denied();requireActions(a,action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').where({'s.active':true,'f.active':true,'f.kind':'GOODS'})
+ .select('s.id as sku_id','s.family_id','s.item_code','s.item_code_key','f.name as product_name','f.serialized');
+}
+export async function transferProductUnits(a:AuthorizedIdentity,tx:Tx,familyIds:readonly string[],action:'stock_transfers.create'|'stock_transfers.edit'){
+ if(action!=='stock_transfers.create'&&action!=='stock_transfers.edit')throw denied();requireActions(a,action);
+ return operationalUnits(tx,familyIds);
+}
+/** Historical labels of already scoped transfer lines; no arbitrary catalog directory. */
+export async function transferLineLabels(a:AuthorizedIdentity,tx:Tx,lines:readonly {skuId:string;unitId:string}[]){
+ requireActions(a,'stock_transfers.view');if(lines.length>100)throw invalid('lines','Review the transfer lines.');
+ const skuIds=[...new Set(lines.map(l=>id(l.skuId,'skuId')))],unitIds=[...new Set(lines.map(l=>id(l.unitId,'unitId')))];
+ const products=await tx('products_sku as s').join('products_family as f','f.id','s.family_id').whereIn('s.id',skuIds).select('s.id as skuId','f.name as productName','s.item_code as itemCode','f.serialized') as {skuId:string;productName:string;itemCode:string;serialized:boolean}[];
+ const units=await tx('products_unit').whereIn('id',unitIds).select('id','name') as {id:string;name:string}[];
+ return {products:new Map(products.map(x=>[x.skuId,x])),units:new Map(units.map(x=>[x.id,x.name]))};
+}

@@ -1,8 +1,8 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
-import {id,invalid,requireActions,nextVersion,stale,changeDigest} from '../identity/public.ts';
+import {id,invalid,requireActions,nextVersion,stale,changeDigest,prefixPattern,cursorBinding,encodeCursor,decodeCursor,absent} from '../identity/public.ts';
 import {transferEndpoints} from '../locations/public.ts';
-import {prepareTransferLines} from '../products/public.ts';
+import {prepareTransferLines,transferProducts,transferProductUnits} from '../products/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {parse} from './inventory-inward-service.ts';
 import {quantityScaled,quantityText} from './inventory-input.ts';
@@ -68,4 +68,27 @@ export async function transferDocumentUnits(tx:Tx,a:AuthorizedIdentity,refs:read
  if(units.length!==ids.length)throw new ApiFault(409,{code:'TRANSFER_UNIT_UNAVAILABLE',message:'The transfer physical unit details are unavailable.'});
  const byUnit=new Map<string,string[]>();for(const row of imeis){const x=byUnit.get(row.unit_id)??[];x.push(row.imei);byUnit.set(row.unit_id,x);}
  return new Map(units.map(u=>[u.id,{unitRef:u.id,serialDisplay:u.serial_display,imeis:byUnit.get(u.id)??[]}]));
+}
+
+type SelectAction='stock_transfers.create'|'stock_transfers.edit';
+export async function transferStockOptions(tx:Tx,a:AuthorizedIdentity,action:SelectAction,sourceId:string,destinationId:string,search:string,limit:number,cursor:string|undefined,key:Buffer){
+ await transferEndpoints(tx,a,action,sourceId,destinationId);
+ const binding=cursorBinding(key,a,'transfer-products',{action,sourceId,destinationId,search,limit}),anchor=decodeCursor(key,binding,cursor);
+ const q=transferProducts(a,tx,action).join('inventory_balance as b','b.sku_id','s.id').where('b.location_id',sourceId).where('b.available_qty','>',0).select('b.available_qty');
+ if(search){const p=prefixPattern(search);q.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[p]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[p]).orWhere('s.barcode_key',search);});}
+ if(anchor)q.whereRaw('(s.item_code_key,s.id) > (?,?::uuid)',anchor);
+ const rows=await q.orderBy('s.item_code_key').orderBy('s.id').limit(limit+1) as {sku_id:string;family_id:string;item_code:string;item_code_key:string;product_name:string;serialized:boolean;available_qty:string}[];
+ const page=rows.slice(0,limit),last=page.at(-1),units=await transferProductUnits(a,tx,page.map(r=>r.family_id),action);
+ const byFamily=new Map<string,{unitId:string;name:string;numerator:string;denominator:string}[]>();for(const u of units){const list=byFamily.get(u.family_id)??[];list.push({unitId:u.unit_id,name:u.name,numerator:String(u.numerator),denominator:String(u.denominator)});byFamily.set(u.family_id,list);}
+ return {items:page.map(r=>({skuId:r.sku_id,productName:r.product_name+' · '+r.item_code,serialized:r.serialized,availableQty:quantityText(quantityScaled(String(r.available_qty))),units:byFamily.get(r.family_id)??[]})),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.item_code_key,last.sku_id]):null};
+}
+export async function transferUnitOptions(tx:Tx,a:AuthorizedIdentity,action:SelectAction,sourceId:string,destinationId:string,skuId:string,search:string,limit:number,cursor:string|undefined,key:Buffer){
+ await transferEndpoints(tx,a,action,sourceId,destinationId);
+ const product=await transferProducts(a,tx,action).where('s.id',skuId).first();if(!product||!product.serialized)throw absent();
+ const binding=cursorBinding(key,a,'transfer-units',{action,sourceId,destinationId,skuId,search,limit}),anchor=decodeCursor(key,binding,cursor);
+ const q=tx('inventory_unit as u').where({'u.location_id':sourceId,'u.sku_id':skuId,'u.state':'AVAILABLE'}).select('u.id','u.serial_display','u.serial_key');
+ if(search)q.where(function(){this.where('u.serial_key',search.toLowerCase());if(/^[0-9]{15}$/.test(search))this.orWhereExists(tx('inventory_imei as i').whereRaw('i.unit_id=u.id').where('i.imei',search).select('i.unit_id'));});
+ if(anchor)q.whereRaw('(u.serial_key,u.id) > (?,?::uuid)',anchor);
+ const rows=await q.orderBy('u.serial_key').orderBy('u.id').limit(limit+1) as {id:string;serial_display:string;serial_key:string}[],page=rows.slice(0,limit),last=page.at(-1),imeis=page.length?await tx('inventory_imei').whereIn('unit_id',page.map(r=>r.id)).select('unit_id','imei').orderBy('imei') as {unit_id:string;imei:string}[]:[];
+ return {items:page.map(r=>({unitRef:r.id,serialDisplay:r.serial_display,imeis:imeis.filter(i=>i.unit_id===r.id).map(i=>i.imei)})),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.serial_key,last.id]):null};
 }
