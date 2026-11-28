@@ -20,6 +20,8 @@ import {matchesQuoteReview,reviewPayments} from './sales-quote-review.ts';
 import {lockSaleOperation,saleOperationStatus} from './sales-operation.ts';
 import {lockSaleDocumentWriter} from './sales-document-store.ts';
 import {reconcileSaleMoney} from './sales-money-reconcile.ts';
+import {SalePlaceRequired} from './sales-place-choice.ts';
+import type {SalePlaceOption} from './sales-place-choice.ts';
 import {unconfiguredQuote} from './sales-unconfigured-quote.ts';
 import type {RupeeTie,VerifiedMoneyLine} from './sales-money-reconcile.ts';
 type Env=Readonly<Record<string,string|undefined>>;
@@ -33,7 +35,7 @@ type LegalAmounts={money:readonly VerifiedMoneyLine[];tie:RupeeTie;payableMinor:
  * no verified deployed strategy. Only an actual reviewed protected policy
  * resolver may compose this core; no mock or guessed implementation is wired. */
 export type VerifiedSalePolicy={
- series:VerifiedReviewFacts['series'];factsDigest:string;allowUnpaid:boolean;
+ series:VerifiedReviewFacts['series'];factsDigest:string;allowUnpaid:boolean;placeOfSupplyCode:string;placeOptions:readonly SalePlaceOption[];
  calculate(priced:Priced,discount:Discount):LegalAmounts;
  format(counter:string,payments:SaleQuoteInput['payments']):{invoiceDisplay:string;receipts:readonly {display:string;templateRevision:string}[]};
 };
@@ -57,7 +59,8 @@ async function prepare(tx:Tx,a:AuthorizedIdentity,x:SaleQuoteInput,seller:Seller
  if(!priced)throw new ApiFault(409,{code:'PRICE_CONFIG_REQUIRED',message:'Complete the selling price setup for the selected items.'});
  const date=await tx.raw("SELECT to_char(clock_timestamp() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS business_date");
  const businessDate=String(date.rows[0].business_date);
- const legal=seller.registration?await resolveLegal(tx,a,seller,x,priced,businessDate):null;
+ let legal:VerifiedSalePolicy|null=null,placeRequired:SalePlaceRequired|undefined;
+ if(seller.registration){try{legal=await resolveLegal(tx,a,seller,x,priced,businessDate);}catch(e){if(e instanceof SalePlaceRequired&&!completion)placeRequired=e;else if(e instanceof SalePlaceRequired)throw new ApiFault(422,{code:'PLACE_OF_SUPPLY_REQUIRED',field:'placeOfSupplyCode',message:e.message});else throw e;}}
  if(legal&&(!seller.registration||typeof legal.allowUnpaid!=='boolean'||!legal.series||legal.series.branchId!==x.branchId||legal.series.registrationId!==seller.registration.id||legal.series.registrationVersion!==seller.registration.version||!/^[0-9a-f]{64}$/.test(legal.factsDigest)))throw missing();
  if(completion&&!legal)throw missing();
  let delivery:SaleDeliveryPreparation|undefined,deliveryFacts:{typeName:string;typeVersion:string}|undefined;
@@ -89,7 +92,7 @@ async function prepare(tx:Tx,a:AuthorizedIdentity,x:SaleQuoteInput,seller:Seller
   const p=priced[i]!,v=byLine.get(l.lineKey);if(!v)throw reviewAgain();
   return {lineKey:l.lineKey,productLabel:p.skuName,qty:l.qty,unitLabel:p.unitLabel,baseQty:p.baseQty,unitPriceMinor:p.unitPriceMinor,grossMinor:v.grossMinor,itemDiscountMinor:v.itemDiscountMinor,billDiscountMinor:v.billDiscountMinor,netInclusiveMinor:v.netInclusiveMinor,serials:l.serialUnitRefs.map(ref=>{const u=byUnit.get(ref);if(!u)throw reviewAgain();return {serialDisplay:u.serialDisplay,imeis:u.imeis};})};
  });
- if(!legal||!amounts||!seller.registration)return {kind:'UNCONFIGURED' as const,preview:unconfiguredQuote(commercial,discount,seller.registration!==null)};
+ if(!legal||!amounts||!seller.registration){const preview=unconfiguredQuote(commercial,discount,seller.registration!==null);return {kind:'UNCONFIGURED' as const,preview:placeRequired?{...preview,status:'PLACE_REQUIRED' as const,message:placeRequired.message,placeOptions:placeRequired.options}:preview};}
  const ownerFactsDigest=createHash('sha256').update(JSON.stringify(['BE13_OWNER_REVIEW_V1',seller.id,seller.registration.id,seller.registration.version,customer.id,customer.version,businessDate,priced.map(p=>[p.skuId,p.skuVersion,p.familyVersion,p.numerator,p.denominator,p.baseQty,p.priceVersion,p.taxClassId]),discount.revisionFingerprint,legal.factsDigest,deliveryFacts??null,stock.balances.map(b=>b.skuId),stock.units.map(u=>[u.unitRef,u.skuId,u.version])])).digest('hex');
  const prepared=prepareReviewedSale({actorId:a.user.id,roleId:a.role.id,canRecordPayment:a.actions.includes('sales.pos.payment_record')},x,{series:legal.series,ownerFactsDigest,commercial,money:amounts.money,tie:amounts.tie,payableMinor:amounts.payableMinor});
  return {kind:'VERIFIED' as const,customer,priced,discount,legal,amounts,businessDate,prepared,locked,delivery};
@@ -99,7 +102,7 @@ export async function reviewWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,input:
  const x=parseSaleQuote(input);required(a,x,false);
  const seller=await saleQuoteLocation(tx,a,x.branchId),p=await prepare(tx,a,x,seller,resolveLegal);
  if(p.kind==='UNCONFIGURED')return p.preview;
- return {status:'REVIEWED' as const,...signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issues:[] as string[],allowedActions:[] as string[]};
+ return {status:'REVIEWED' as const,...signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issues:[] as string[],allowedActions:[] as string[],placeOfSupplyCode:p.legal.placeOfSupplyCode,placeOptions:p.legal.placeOptions};
 }
 /** Internal ordinary sale transaction composition. The actual authenticated
  * owner MUST own the outer Tx and never catch a rejected participant inside it.
