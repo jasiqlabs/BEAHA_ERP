@@ -59,6 +59,11 @@ async function main() {
   try {
     app = await NestFactory.create<NestExpressApplication>(ApplicationModule, { logger: false, abortOnError: false });
     (app as NestExpressApplication).useBodyParser('raw',{type:['image/jpeg','image/png'],limit:'5mb',inflate:false});
+    // A valid 500-physical-unit entry can exceed Express's ordinary 100 KiB JSON cap.
+    // Scope the larger bounded parser to the exact stock inward route; retain the
+    // ordinary cap for every other JSON endpoint. Unsupported content stays rejected.
+    (app as NestExpressApplication).useBodyParser('json',{limit:'1mb',inflate:false,type:(req:{method?:string;url?:string;headers:Record<string,unknown>})=>req.method==='POST'&&req.url?.split('?')[0]==='/api/v1/inventory/inward'&&typeof req.headers['content-type']==='string'&&/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'])});
+    (app as NestExpressApplication).useBodyParser('json',{limit:'100kb',inflate:false});
     const server = app.getHttpAdapter().getInstance();
     server.disable('x-powered-by');
     app.use((_request:unknown,response:{setHeader(name:string,value:string):void},next:()=>void)=>{
