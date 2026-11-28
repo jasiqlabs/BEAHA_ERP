@@ -11,7 +11,7 @@ import type {ImageState} from './product-image-policy.ts';
 export const PI=Object.freeze({upload:'products.image.upload',view:'products.image.view'});
 type Req={token:unknown;csrf?:unknown};
 type Row=ImageState&{storage_ref:string;byte_size:number;sha256:Buffer;content_type:'image/jpeg'|'image/png'};
-type Receipt={context_id:string|null;target_ref:string;target_version:string;digest:Buffer};
+type Receipt={actor_id:string;action_key:string;request_key:string;context_id:string|null;target_ref:string;target_version:string;digest:Buffer};
 const LINK=[P.view,P.edit,PI.upload],READ=[P.view,PI.view];
 const unavailable=()=>new ApiFault(503,{code:'PRODUCT_IMAGE_UNAVAILABLE',message:'Private product image storage is unavailable. Try again later.'});
 const badStage=()=>new ApiFault(409,{code:'PRODUCT_IMAGE_STAGE_UNAVAILABLE',field:'images',message:'One or more selected images are no longer available. Refresh or upload the image again.'});
