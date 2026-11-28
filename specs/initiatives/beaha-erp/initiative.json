@@ -1011,8 +1011,18 @@
       "approval_revision": "70be0001d90b217aa17315f813e51b529f27c702",
       "formal_acceptance": "PENDING",
       "review": "SAME_AGENT_NOT_INDEPENDENT",
-      "status": "IN_PROGRESS_BE09_US001",
-      "strict_dual_gate": true
+      "status": "IN_PROGRESS_BE10_US002",
+      "strict_dual_gate": true,
+      "be10_us001": {
+        "source": "de6019f60c9156641de612c6ceb7cb3e2ff57a55",
+        "tracker": "d93af2742a446548001762c8b3a651b6fc72d9bf",
+        "targeted_unit_pass": 9,
+        "component_runs_pass": 4,
+        "isolated_sql": "ROLLBACK_ONLY_PASS_PG18_7",
+        "source_cases_traced": 8,
+        "integrated": "NOT_RUN",
+        "independent": "NOT_RUN"
+      }
     }
   },
   "approval_policy": {
@@ -1508,11 +1518,11 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-10",
-    "story": "US-001",
+    "story": "US-002",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "813d8059c81d106e89c623aed9728b795a1a7bf1",
-    "tracker_checkpoint": "ada74521a8d741d1e8031487f2ca17f7f2ff3a3c",
-    "next": "BE10 candidate source authoring under owner batch runtime deferral; BE09 all three candidate stories authored. Exact locked runtime, independent review and live QA remain open."
+    "source_checkpoint": "de6019f60c9156641de612c6ceb7cb3e2ff57a55",
+    "tracker_checkpoint": "d93af2742a446548001762c8b3a651b6fc72d9bf",
+    "next": "BE10 US001 candidate authored, reviewed, 9 targeted unit tests and 4 post-fix responsive component scenario runs passed; rollback-only isolated SQL verified; 8 original source QA cases traced. Proceed US002 pure quote owner evaluator under batch runtime deferral. No formal acceptance."
   },
   "be01_planning": {
     "module": "BE-01",
