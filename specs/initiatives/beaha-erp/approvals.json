@@ -243,22 +243,26 @@
     "dld/attendance": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/attendance/dld.md",
-      "sha256": "bfaa901a422be87ff23a2ee94c4704dc9a28a6e2cbe205f6c856304e36a59803",
+      "sha256": "06f511c242179c7acd7f20855addfd3142ced5572f94dd98ceae3a0d300257b0",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; renewed owner request to approve and continue all modules",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3952ea8a3ae32d442b957b0df9e03736aefae73a",
-      "approved_at": "2026-11-26T17:58:37Z",
-      "note": "Exact DLD design only. Timestamp is observed final artifact revision time, not human signature. No UIUX/Planning/source/independent/runtime/release acceptance; operational gates retained.",
+      "delegation_source": "Existing initiative.approval_policy and owner direction to finish recovered original stories",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7f7c4ba58b991b1963226af5df49ae5e6911ad57",
+      "approved_at": "2026-11-28",
+      "note": "US004 scoped ordinary same-day/same-branch design only, exact approved atlas; US005/006 remain explicitly DRAFT_UNAPPROVED/BLOCKED; no integrated/independent clearance.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "bfaa901a422be87ff23a2ee94c4704dc9a28a6e2cbe205f6c856304e36a59803",
-        "rounds": 3,
+        "artifact_sha256": "06f511c242179c7acd7f20855addfd3142ced5572f94dd98ceae3a0d300257b0",
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7f7c4ba58b991b1963226af5df49ae5e6911ad57",
+        "note": "US004 scoped ordinary same-day/same-branch design only, exact approved atlas; US005/006 remain explicitly DRAFT_UNAPPROVED/BLOCKED; no integrated/independent clearance.",
         "open_critical": 0,
         "open_major": 0,
-        "open_actionable": 0,
-        "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
-        "reviewer": "ChatGPT (GPT-6.2)",
+        "open_actionable": 0
+      },
+      "supersedes": {
+        "sha256": "bfaa901a422be87ff23a2ee94c4704dc9a28a6e2cbe205f6c856304e36a59803",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3952ea8a3ae32d442b957b0df9e03736aefae73a"
       }
     },
@@ -670,48 +674,56 @@
     "uiux/attendance": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/attendance/uiux.md",
-      "sha256": "fa134995e4ef4f6fce221745636b1fe04c1246a4ebe8670cf80bc5d7fd8cdb97",
+      "sha256": "1bdf78e138f1a888cb9be54aee9898551d6edb7dfc15406037e71ee005c27d96",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/213adc73d3f7128705c7728774892fec8fea6c26",
-      "approved_at": "2026-11-27T01:57:21Z",
-      "note": "26 design states, 156 rendered panels, 25 QA, 72 UI case/client pairs; actual prerequisites, privacy/device/provider/runtime gates remain separate.",
+      "delegation_source": "Existing initiative.approval_policy and owner direction to finish recovered original stories",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7f7c4ba58b991b1963226af5df49ae5e6911ad57",
+      "approved_at": "2026-11-28",
+      "note": "US004 scoped ordinary same-day/same-branch design only, exact approved atlas; US005/006 remain explicitly DRAFT_UNAPPROVED/BLOCKED; no integrated/independent clearance.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "fa134995e4ef4f6fce221745636b1fe04c1246a4ebe8670cf80bc5d7fd8cdb97",
-        "rounds": 3,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "1bdf78e138f1a888cb9be54aee9898551d6edb7dfc15406037e71ee005c27d96",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7f7c4ba58b991b1963226af5df49ae5e6911ad57",
+        "note": "US004 scoped ordinary same-day/same-branch design only, exact approved atlas; US005/006 remain explicitly DRAFT_UNAPPROVED/BLOCKED; no integrated/independent clearance.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
+      },
+      "supersedes": {
+        "sha256": "fa134995e4ef4f6fce221745636b1fe04c1246a4ebe8670cf80bc5d7fd8cdb97",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/213adc73d3f7128705c7728774892fec8fea6c26"
       }
     },
     "planning/attendance": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/attendance/module.md",
-      "sha256": "c95b113a3d534afb21d0f83de2514acd91293c89ef3e68602a3c6d3d79aadae5",
+      "sha256": "2bfce5b55f6a586a5fd9a9277bd53d6d1cea1e54e7cea63e0d989d093b2bc759",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/213adc73d3f7128705c7728774892fec8fea6c26",
-      "approved_at": "2026-11-27T01:57:21Z",
-      "note": "26 design states, 156 rendered panels, 25 QA, 72 UI case/client pairs; actual prerequisites, privacy/device/provider/runtime gates remain separate.",
+      "delegation_source": "Existing initiative.approval_policy and owner direction to finish recovered original stories",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7f7c4ba58b991b1963226af5df49ae5e6911ad57",
+      "approved_at": "2026-11-28",
+      "note": "US004 scoped ordinary same-day/same-branch design only, exact approved atlas; US005/006 remain explicitly DRAFT_UNAPPROVED/BLOCKED; no integrated/independent clearance.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "c95b113a3d534afb21d0f83de2514acd91293c89ef3e68602a3c6d3d79aadae5",
-        "rounds": 3,
+        "artifact_sha256": "2bfce5b55f6a586a5fd9a9277bd53d6d1cea1e54e7cea63e0d989d093b2bc759",
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7f7c4ba58b991b1963226af5df49ae5e6911ad57",
+        "note": "US004 scoped ordinary same-day/same-branch design only, exact approved atlas; US005/006 remain explicitly DRAFT_UNAPPROVED/BLOCKED; no integrated/independent clearance.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
-        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
-        "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/213adc73d3f7128705c7728774892fec8fea6c26",
-        "task_definitions_sha256": "a4c173c45bd386420c06edf39d08f792a2574f9fe33411ca4846b7c2fa5d920a"
+        "task_definitions_sha256": "269a9c6c9672cf61b930d6a7c7088a019b06d831573971f5392694656aabdbf0"
       },
-      "task_definitions_sha256": "a4c173c45bd386420c06edf39d08f792a2574f9fe33411ca4846b7c2fa5d920a"
+      "task_definitions_sha256": "269a9c6c9672cf61b930d6a7c7088a019b06d831573971f5392694656aabdbf0",
+      "supersedes": {
+        "sha256": "c95b113a3d534afb21d0f83de2514acd91293c89ef3e68602a3c6d3d79aadae5",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/213adc73d3f7128705c7728774892fec8fea6c26"
+      }
     },
     "uiux/products": {
       "status": "DELEGATED_APPROVED",
@@ -1439,7 +1451,7 @@
     }
   },
   "payroll_amendment_20261128": {
-    "status": "SCOPED_BE03_US004_DESIGN_ACCEPTED",
+    "status": "SCOPED_BE03_US004_AND_BE04_US004_DESIGN_ACCEPTED",
     "prior_approved_revision": "afc9d461edd01beef101e40e53f2aea0f2d55fa5",
     "authority": "Owner confirms 28 November 2026: Basic Payroll & Salary Management was an original client requirement omitted during BR capture. Mandatory day-one scope, not a new feature/change request. Normative recovered requirements in br.md; original written agreement transcription unchanged; no revised signature or commercial terms inferred.",
     "affected_records": [
@@ -1453,7 +1465,7 @@
       "planning/employees",
       "planning/attendance"
     ],
-    "review": "BRD/PRD/HLD and BE03 settings design scoped approval only; BE04 remaining gates retained; exact existing atlas SHA256 matched.",
+    "review": "BE03 settings candidate component/source checkpoints recorded. BE04 US004 same-day clock-out and historical projections design accepted; PAY-D01 and US005/006 unapproved, no financial activation.",
     "no_approval_inferred": true
   }
 }

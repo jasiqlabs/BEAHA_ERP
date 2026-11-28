@@ -184,3 +184,6 @@ qa-reference: US-003-QA07 | Mobile Web | S1–S12 L9 (applicable contextual comm
 
 ## Recovered original Module 7 scope — clock-in/out and payroll (BE04; design review pending)
 FR-PAY-002–005 within existing Attendance & Roster owner. New US-004 clock-in/out and history, US-005 monthly payroll review, US-006 admin issue and own payslip history. BE03 US004 actual settings contract required for payroll, clock-out depends on actual existing marks/staging/geofence and can be separately prepared. No reverse owner dependency, no new module number, no finance/bank integration. Reuse employee portal, attendance report and role-filtered admin nav. Actual code has single mark captured_at and no clock-out, roster explicit, salary absent; old attendance and roster/history behavior retained. PAY-D01 required before positive payroll calculation; privacy/retention gates unchanged; owner confirms original scope.
+
+
+US004 scoped design acceptance: same-day/same-branch own clock-in/out reuse current attendance authorization and private stage; exact BE03 work-start projection only. No new permission grants or unapproved payroll policy. US005/006 remain gated by PAY-D01 and applicable exact designs; no formal source acceptance.

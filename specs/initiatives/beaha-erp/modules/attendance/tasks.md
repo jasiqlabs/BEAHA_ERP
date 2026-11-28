@@ -87,7 +87,7 @@ US-006-QA07 | Authorized synthetic or negative actor as specified | Existing por
 | US-001 | IN_PROGRESS | Source re-reviewed and fixed; exact 21 DTO/policy tests retained, corrected 015 roster SQL/privilege regression passed on isolated Neon; actual responsive setup/roster fixtures passed; full locked build, 016 safety-blocked, integrated/independent acceptance pending. |
 | US-002 | IN_PROGRESS | Source re-reviewed and corrected private storage/stage cleanup and invalid replacement; 10 policy units retained, 4 current image regression tests PASS, actual responsive mark/error/receipt/camera-stream fixtures PASS; 017/018 actual PG/HTTP/device and independent acceptance pending. |
 | US-003 | IN_PROGRESS | Source re-reviewed; 6 history-policy units and 6 actual Neon status-expression cases retained; actual responsive filters/overview/records/history/private photo and denial fixtures PASS; full SQL, HTTP, locked build and independent acceptance pending. |
-| US-004 | BLOCKED | Recovered original clock-in/out requirement; exact design, approved attendance rules and reference review pending. |
+| US-004 | IN_PROGRESS | Scoped same-day clock-in/out design accepted; source work next. All six QA NOT_RUN. |
 | US-005 | BLOCKED | Recovered original monthly payroll requirement; verified PAY-D01 calculation policy and design gates pending. |
 | US-006 | BLOCKED | Recovered original payslip requirement; payroll and issuance design/prerequisite gates pending. |
 
@@ -205,3 +205,7 @@ Authenticated merge `f907dc1f0639f03f2cc80f52451d02f6b48e1479` has prior BE04 `5
 
 ### Recovered original payroll planning entry — 28 November
 Stacked branch feature/beaha-basic-payroll-20261128, exact base afc9d461edd01beef101e40e53f2aea0f2d55fa5, Harness e9790436c302eb4b18a610dd6647b9b995244ccb. All original cases/evidence retained. New US004 (6 QA), US005 (7 QA), US006 (7 QA) DRAFT_UNAPPROVED / BLOCKED pending applicable exact corrected design approvals and required business facts. No source/test execution, no client rule inferred. Original baseline evidence is historical, not corrected original-scope acceptance.
+
+
+### US004 scoped design entry
+BE03 salary candidate source and applicable component evidence recorded at 7f7c4ba58b991b1963226af5df49ae5e6911ad57. Existing D06 same-day cutoff, actual current private staging and mark/history source, exact A atlas and unchanged role authorization reviewed. Corrections to prior proposed design: retain original clock-in endpoint and roles, use separate event intent/operation and clock-out child, no overnight/transfer/correction/financial assumption. Existing owner delegation applies only to US004; US005/006 remain blocked. Resolver NOT_RUN, manual exact hashes recorded; no independent or runtime acceptance.
