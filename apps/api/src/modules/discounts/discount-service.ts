@@ -1,3 +1,4 @@
+import {cappedUses} from './discount-usage-count.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,discountRoleOptions,queryActive} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -95,12 +96,13 @@ export class DiscountService{
    const rule=await tx<Root>('discounts_rule').where({id:x.ruleId}).forShare().first();if(!rule)throw invalid('ruleId','Choose an available discount rule.');
    const ref=target??randomUUID(),row=target?await tx<Coupon>('discounts_coupon').where({id:target}).forUpdate().first():undefined;
    if(target&&!row)throw absent();if(row&&String(row.version)!==x.expectedVersion)throw stale();
+   if(row&&x.usageLimit!==null&&BigInt(x.usageLimit)<9223372036854775807n&&BigInt(await cappedUses(tx,ref,(BigInt(x.usageLimit)+1n).toString()))>BigInt(x.usageLimit))throw new ApiFault(409,{code:'COUPON_CAP_BELOW_USES',field:'usageLimit',message:'The limit cannot be lower than committed coupon uses. Choose a higher limit.'});
    if(!rule.active&&(!row||row.rule_id!==x.ruleId||x.active))throw invalid('ruleId','Choose an active discount rule before activating this coupon.');
    const version=row?nextVersion(String(row.version)):'1',data={code:x.code,rule_id:x.ruleId,active:x.active,valid_from:x.validFrom,valid_to:x.validTo,usage_limit:x.usageLimit,version};
    if(row){if(await tx('discounts_coupon').where({id:ref,version:row.version}).update({...data,updated_at:tx.raw('clock_timestamp()')})!==1)throw stale();}
    else await tx('discounts_coupon').insert({id:ref,...data});
    return record(tx,a,action,x.requestKey,hash,ref,version,{code:x.code,active:x.active,validFrom:x.validFrom,validTo:x.validTo,usageLimit:x.usageLimit});
-  });}catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e&&e.constraint==='discounts_coupon_code_key_key')throw new ApiFault(409,{code:'DUPLICATE_COUPON',field:'code',message:'This coupon code already exists. Choose a different code.'});throw e;}
+  });}catch(e){if(e&&typeof e==='object'&&'constraint'in e&&e.constraint==='discounts_coupon_cap_guard')throw new ApiFault(409,{code:'COUPON_CAP_BELOW_USES',field:'usageLimit',message:'The limit cannot be lower than committed coupon uses. Choose a higher limit.'});if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e&&e.constraint==='discounts_coupon_code_key_key')throw new ApiFault(409,{code:'DUPLICATE_COUPON',field:'code',message:'This coupon code already exists. Choose a different code.'});throw e;}
  }
  operation(req:Req,keyValue:unknown,input:unknown){
   const key=id(keyValue,'requestKey'),q=fields(input,['action']),action=q.action;
