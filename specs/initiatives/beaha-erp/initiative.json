@@ -1507,13 +1507,12 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-09",
+    "module": "BE-10",
     "story": "US-001",
-    "status": "IN_PROGRESS_FRONTEND_COMPONENT_AND_SOURCE_QA_VERIFIED_PARTIAL",
-    "source_checkpoint": "817aec8d1e2cc196030d36b84c342f740ad9564d",
-    "tracker_checkpoint": "924a4afe3dbd30edc6de5a30d567bc2740559a32",
-    "next": "Complete remaining exact accepted atlas comparisons and loading/pending/expiry/zoom/focus visual variants; resolve full build/contract CLI and actual integrated stock dispatch, location obligation, concurrency/rollback and independent QA gates as applicable. No story advancement until strict visual/source gate is satisfied.",
-    "targeted_evidence": "Node 24.11.1: 12/12 focused tests; targeted strict Web typecheck and component bundle passed; final source 24/24 transfer scenario groups at six widths and two themes, four extra browser groups, 24/24 both-endpoint deactivation component checks. Prior 15 rollback-only SQL assertions retained. Full locked build and integrated/independent QA not verified."
+    "status": "IN_PROGRESS",
+    "source_checkpoint": "813d8059c81d106e89c623aed9728b795a1a7bf1",
+    "tracker_checkpoint": "ada74521a8d741d1e8031487f2ca17f7f2ff3a3c",
+    "next": "BE10 candidate source authoring under owner batch runtime deferral; BE09 all three candidate stories authored. Exact locked runtime, independent review and live QA remain open."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -3152,7 +3151,7 @@
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/stock-transfers/uiux-assets/transfers-v1.svg",
@@ -3160,6 +3159,15 @@
           "blob": "b7d7dffb0d4d2942bf006470e6595adaf2230c89",
           "states": 17,
           "panels": 102
+        },
+        "execution_checkpoint": {
+          "story": "US-003",
+          "stage": "BATCH_SOURCE_CANDIDATE_AUTHORED_RUNTIME_DEFERRED",
+          "source_commit": "813d8059c81d106e89c623aed9728b795a1a7bf1",
+          "tracker_commit": "ada74521a8d741d1e8031487f2ca17f7f2ff3a3c",
+          "method": "SAME_AGENT_REVIEW_NOT_INDEPENDENT",
+          "status": "IN_PROGRESS",
+          "next": "BE10 candidate development; no release acceptance"
         }
       },
       {
