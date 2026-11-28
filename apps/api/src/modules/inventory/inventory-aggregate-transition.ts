@@ -7,7 +7,7 @@ import {quantityScaled,quantityText} from './inventory-input.ts';
 import {parse} from './inventory-inward-service.ts';
 type Leg='STN_DISPATCH'|'STN_RECEIPT';
 type Transfer={sourceRef:string;lineRef:string;skuId:string;skuVersion:string;sourceLocationId:string;destinationLocationId:string;baseQty:string;reason:string;leg:Leg};
-type Movement={id:string;source_kind:Leg;sku_id:string;location_id:string;base_qty:string;available_delta:string;reason:string;payload_digest:Buffer};
+type Movement={id:string;source_kind:Leg;source_ref:string;line_ref:string;sku_id:string;location_id:string;base_qty:string;available_delta:string;reason:string;payload_digest:Buffer};
 const conflict=()=>new ApiFault(409,{code:'TRANSFER_STOCK_CONFLICT',message:'The matching stock transfer movement is unavailable or has changed.'});
 const insufficient=()=>new ApiFault(409,{code:'INSUFFICIENT_STOCK',message:'Not enough available stock for this transfer.'});
 function scaled(v:string){return /^0(?:\.0{1,6})?$/.test(v)?0n:parse(()=>quantityScaled(v));}

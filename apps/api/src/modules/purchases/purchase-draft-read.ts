@@ -8,7 +8,7 @@ type Supplier={id:string;name:string;mobile:string|null;address:string|null;acti
 type Summary={id:string;location_id:string;supplier_id:string;supplier_name:string;supplier_invoice_display:string;invoice_date:string;location_name:string;location_active:boolean;state:'DRAFT'|'COMPLETED';version:string;payable_minor?:string|null;paid_minor?:string|null};
 type Line={id:string;sku_id:string;unit_id:string;entered_qty:string;base_qty:string;numerator:string;denominator:string;unit_cost_minor:string;discount_minor:string;classification?:'GST'|'LAWFUL_NON_GST';tax_minor?:string;payable_minor?:string;price_tax_snapshot?:{productName:string;unitLabel:string;kind:'GOODS'|'SERVICE';serialized:boolean;taxableMinor?:string;components?:{label:string;amountMinor:string}[]}};
 type Serial={line_id:string;serial_display:string;imeis:string[]};
-type Payment={amount_minor:string;mode_label:string;reference:string|null};
+type Payment={document_id:string;amount_minor:string;mode_label:string;reference:string|null};
 function queryScope(v:unknown){return v===undefined?null:id(v,'locationId');}
 async function supplierContext(tx:Tx,a:AuthorizedIdentity,action:'suppliers.view'|'suppliers.lookup',location:string|null){
  requireActions(a,action);

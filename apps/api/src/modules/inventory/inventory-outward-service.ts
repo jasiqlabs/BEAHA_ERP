@@ -8,7 +8,7 @@ import {parseOutwardEntry,quantityScaled,quantityText,validateOutwardLine} from 
 import {entryResult,logicalKey,originalScope,parse,receipt} from './inventory-inward-service.ts';
 export const OUTWARD='inventory.outward';
 type Request={token:unknown;csrf?:unknown};
-type Balance={sku_id:string;available_qty:string;version:string};
+type Balance={location_id:string;sku_id:string;available_qty:string;version:string};
 type Physical={id:string;sku_id:string;state:string;location_id:string|null;version:string};
 const insufficient=()=>new ApiFault(409,{code:'INSUFFICIENT_STOCK',field:'quantity',message:'Not enough available stock. Refresh stock and review the quantities.'});
 const unavailable=()=>new ApiFault(409,{code:'STOCK_UNIT_UNAVAILABLE',field:'selectedUnitIds',message:'One or more selected physical units are unavailable. Refresh the selection.'});

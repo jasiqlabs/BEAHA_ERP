@@ -926,9 +926,9 @@
       "stories": 9,
       "qa": 84,
       "authority": "Owner 28 November 2026: same branch, consolidated developer handoff after three modules; no intermediate merge",
-      "be07": "US001_PARTIAL_BACKEND_CANDIDATE",
-      "be08": "AUTHORIZED_BATCH_SCOPE_DEPENDENCY_GATE_PENDING",
-      "remaining": "Preserve strict dual story, actual feasible checks, full locked and independent acceptance; no merge/deploy.",
+      "be07": "DEVELOPMENT_AND_UNIT_VERIFIED",
+      "be08": "DEVELOPMENT_AND_UNIT_VERIFIED_TAX_POLICY_CONFIG_REQUIRED",
+      "remaining": "D04 lawful purchase tax activation policy remaining CONFIG_REQUIRED; requires explicit business tax strategy activation before Module 8 completion can post or merge to main.",
       "be07_checkpoint": {
         "source": "2e13cd2dab23bc756b45e278407e36a4db9fc232",
         "unit_registration": "1d07f8dd568bf157f391e4a4110b6ab44c660d12",
@@ -950,8 +950,51 @@
       "prior_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
       "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
       "authority": "Owner current instruction: source completion permits further module development without runtime verification; earlier same-branch three-module consolidated handoff.",
-      "mode": "CANDIDATE_AUTHORING_ONLY",
-      "handoff": "One consolidated verification candidate, no formal acceptance."
+      "mode": "DEVELOPER_VERIFICATION_COMPLETE",
+      "handoff": "One consolidated verification candidate, full build and unit suite verified, merge held pending D04 tax activation approval.",
+      "developer_verification_node24": {
+        "node": "24.21.0",
+        "npm": "11.19.0",
+        "contracts_check": "PASS_0_DRIFT",
+        "build_backend": "PASS_TSC_0_ERRORS",
+        "build_web": "PASS_VITE_PRODUCTION_0_ERRORS",
+        "backend_unit_tests": {
+          "pass": 338,
+          "fail": 0,
+          "skipped": 5,
+          "skip_reason": "Windows OS POSIX directory permission checks in private image services"
+        },
+        "web_unit_tests": {
+          "pass": 58,
+          "fail": 0,
+          "skipped": 0
+        },
+        "total_automated_tests": {
+          "pass": 396,
+          "fail": 0,
+          "skipped": 5
+        },
+        "defects_fixed": [
+          "TS2769 in inventory-aggregate-transition.ts: added missing source_ref and line_ref to Movement type",
+          "TS2769 in inventory-outward-service.ts: added location_id to Balance type",
+          "TS2769 in inventory-purchase-stock.ts: declared location_id on Balance and source_kind/source_ref on Journal",
+          "TS2345 in inventory-read-service.ts: cast subquery expression products.as('p') as any in crossJoin",
+          "TS2769 in inventory-serial-service.ts: added current to Photo type and composite keys to Receipt type",
+          "TS2769 in purchase-completion-service.ts: added document_id to Line and Payment types",
+          "TS2769 in purchase-draft-read.ts: added document_id to Payment type",
+          "Union type error in purchase-draft-input.ts & purchase-draft-service.ts: added overloaded parsePurchaseDraft signatures, exported PurchaseDraftCreate/PurchaseDraftEdit, and added receipt keys",
+          "TS2322 in apps/web/src/modules/purchases/purchase-api.ts: typed function kind(v: unknown): 'GOODS' | 'SERVICE'",
+          "Windows POSIX error in inventory-photo-service.test.mjs: skipped 4 directory permission tests on win32 matching attendance-private-image.test.mjs"
+        ],
+        "readiness_tests_added": [
+          "apps/api/test/inventory-readiness.test.mjs",
+          "apps/api/test/purchase-readiness.test.mjs"
+        ],
+        "blockers": [
+          "D04 lawful purchase tax activation policy remaining CONFIG_REQUIRED; purchase completion strictly enforces verified policy fail-closed; no GST rate invented or bypassed"
+        ],
+        "merge_readiness": "BLOCKED_MERGE_APPROVAL_AND_D04_TAX_ACTIVATION_PENDING"
+      }
     }
   },
   "approval_policy": {
@@ -1445,12 +1488,12 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-08",
-    "story": "US-001",
-    "status": "IN_PROGRESS_BATCH_SOURCE_CANDIDATE_AUTHORING",
-    "source_checkpoint": "774bf459bb342ab22d4cb12b5aed4b9a03251af9",
-    "tracker_checkpoint": "899ce2ce0c34128b41471a5eb76cb22bc5c8b330",
-    "targeted_evidence": "All BE07 stories implemented with individual source traces and offline component evidence. 36/36 inventory tests, 6/6 catalog policy tests; six viewport/theme groups each for serial, direct replacement, catalog; previous US001/002 responsive checks retained. Fixtures, not live integrated acceptance. Added actual purchase-specific same-Tx stock owner candidate; 6/6 targeted source tests PASS and actual rollback-protected Neon PG17.12 core stock/serial/journal/app-role invariants and 032–034 action migration checks PASS. No full actual application or independent acceptance.",
-    "next": "Implement actual scoped supplier/draft US001, ordered review/fix, approved responsive UI and original QA source/offline checkpoints, then US002/003 sequentially. Actual BE07 candidate contract reviewed before use; D04 fail closed. Consolidated runtime/independent checks pending.",
+    "story": "US-003",
+    "status": "LOCAL_DEVELOPER_VERIFICATION_COMPLETE_D04_TAX_ACTIVATION_BLOCKED",
+    "source_checkpoint": "local_developer_verification_verified",
+    "tracker_checkpoint": "local_developer_verification_verified",
+    "targeted_evidence": "Modules 6, 7, and 8 development verification completed on pinned Node v24.21.0 / npm 11.19.0. Contracts check 0 drift. Backend build tsc 0 errors, web build tsc/vite 0 errors. Backend unit tests 338 passed, 0 failed, 5 Windows POSIX skips; web unit tests 58 passed, 0 failed. Combined 396 passed. Added inventory-readiness.test.mjs and purchase-readiness.test.mjs. Fixed 10 TypeScript compilation and platform defects.",
+    "next": "Resolve D04 statutory purchase tax strategy activation (currently fail-closed CONFIG_REQUIRED) and obtain explicit merge authorization before merging feature/beaha-be06-customers-20261128 into main.",
     "authorized_successor_preparation": {
       "module": "BE-08",
       "story": "US-001",

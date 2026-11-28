@@ -63,7 +63,12 @@ export function reviewDraftPhysicalCount(kind:'GOODS'|'SERVICE',serialized:boole
  return {required:required.toString(),entered:enteredCount,missing:(required-BigInt(enteredCount)).toString()};
 }
 /** Draft-only shape and exact bounds. No authority, tax quote, payment posting, conversion or stock effects. */
-export function parsePurchaseDraft(value:unknown,mode:'create'|'edit'='create'){
+export type PurchaseDraftBase={supplierId:string;invoiceNumber:string;invoiceKey:string;invoiceDate:string;lines:{skuId:string;unitId:string;qty:string;unitCostMinor:string;discountMinor:string;serials:{serial:string;serialKey:string;imeis:string[]}[];}[];proposedPayments:{amountMinor:string;modeLabel:string;reference:string|null}[];requestKey:string};
+export type PurchaseDraftCreate=PurchaseDraftBase&{locationId:string};
+export type PurchaseDraftEdit=PurchaseDraftBase&{expectedVersion:string};
+export function parsePurchaseDraft(value:unknown,mode?:'create'): PurchaseDraftCreate;
+export function parsePurchaseDraft(value:unknown,mode:'edit'): PurchaseDraftEdit;
+export function parsePurchaseDraft(value:unknown,mode:'create'|'edit'='create'): PurchaseDraftCreate | PurchaseDraftEdit {
  if(mode!=='create'&&mode!=='edit')return fail('request','Choose a valid purchase draft operation.');
  const x=fields(value,['supplierId','invoiceNumber','invoiceDate','lines','proposedPayments','requestKey',mode==='create'?'locationId':'expectedVersion']);
  if(!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>100)return fail('lines','Add between 1 and 100 purchase lines.');

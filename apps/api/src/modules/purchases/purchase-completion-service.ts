@@ -10,8 +10,8 @@ import {PurchaseQuoteError,reconcileVerifiedQuote} from './purchase-quote-policy
 import type {PurchasePolicyResult} from './purchase-quote-policy.ts';
 type Req={token:unknown;csrf?:unknown};
 type Header={id:string;location_id:string;supplier_id:string;supplier_invoice_display:string;supplier_invoice_key:string;invoice_date:string;state:string;version:string;supplier_registration_display:string|null;place_of_supply_code:string|null};
-type Line={id:string;sku_id:string;unit_id:string;entered_qty:string;base_qty:string;numerator:string;denominator:string;unit_cost_minor:string;discount_minor:string};
-type Payment={ordinal:number;amount_minor:string;mode_label:string;reference:string|null};
+type Line={id:string;document_id:string;sku_id:string;unit_id:string;entered_qty:string;base_qty:string;numerator:string;denominator:string;unit_cost_minor:string;discount_minor:string};
+type Payment={document_id:string;ordinal:number;amount_minor:string;mode_label:string;reference:string|null};
 type Supplier={id:string;name:string;mobile:string|null;address:string|null;version:string;active:boolean};
 type Serial={line_id:string;serial_display:string;imeis:string[]};
 const action='purchases.complete',grants=['purchases.view',action,'purchases.cost_view','purchases.cost_enter'];

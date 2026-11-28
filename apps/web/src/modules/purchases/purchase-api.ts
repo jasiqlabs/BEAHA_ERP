@@ -6,7 +6,7 @@ function minor(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)
 function revision(v:unknown){const s=minor(v);if(s==='0')return bad();return s;}
 function qty(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/.test(s))return bad();return s;}
 const nullable=(v:unknown)=>v===null?null:string(v);
-function kind(v:unknown){if(v!=='GOODS'&&v!=='SERVICE')return bad();return v;}
+function kind(v:unknown): 'GOODS'|'SERVICE'{if(v!=='GOODS'&&v!=='SERVICE')return bad();return v;}
 function supplier(v:unknown):SupplierView{const x=record(v);return {id:uuid(x.id),name:string(x.name),mobile:nullable(x.mobile),address:nullable(x.address),active:boolean(x.active),version:revision(x.version),allowedActions:array(x.allowedActions,string)};}
 function supplierOption(v:unknown):SupplierOption{const x=record(v);return {id:uuid(x.id),name:string(x.name)};}
 function product(v:unknown):PurchaseProductOption{const x=record(v);return {skuId:uuid(x.skuId),productName:string(x.productName),kind:kind(x.kind),serialized:boolean(x.serialized),units:array(x.units,u=>{const y=record(u);return {unitId:uuid(y.unitId),name:string(y.name),numerator:revision(y.numerator),denominator:revision(y.denominator)};})};}

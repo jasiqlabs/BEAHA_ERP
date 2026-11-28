@@ -189,3 +189,22 @@ Neon PG17.12 authorized synthetic beaha_test_identity precheck one user/no custo
 | US-003-QA06 | DEFERRED_TO_OWNER BE11 wallet/US-002, balance-only vs ledger permission; not yet delivered, NOT_RUN. |
 
 Candidate development re-review and all feasible targeted checks passed; no unresolved actionable finding in reviewed paths. All three stories remain IN_PROGRESS, 19 current original source traces and 2 original receiving-owner deferrals; not full integrated PASS/SOURCE_COMPLETE/TESTED. Controlled local developer verification handoff candidate after exact main alignment. Must run locked Node24 npm ci, contract generator check, full backend/Web build, complete unit/architecture suite and authorized isolated Neon real application HTTP/role/scope/replay/audit/rollback/two-session concurrency, D07 actual API/user-visible performance, independent QA and D09 data-retention operational gate before formal acceptance/merge. No automatic merge, production deployment, CI, next module or background execution. Tested source revision 86481de8f1dc9047ad1006a9a9da17ab6ad7d754.
+
+### Local Developer Verification — 28 November 2026
+- Pinned runtime: Node.js v24.21.0, npm 11.19.0.
+- Dependencies: Installed via existing package-lock.json with zero modifications.
+- Contracts check: `npm run contracts:check` passed with 0 drift across shared schemas and generated API contracts.
+- TypeScript & production build:
+  - Backend compilation (`npm run build:backend` / `tsc -p tsconfig.json`): Clean pass with zero errors.
+  - Web production build (`npm run build:web` / `tsc --noEmit && vite build`): Clean pass with zero errors.
+  - Root build (`npm run build`): Clean pass (exit code 0).
+- Automated test suites:
+  - Backend unit suite (`npm run test:backend:unit`): 343 tests executed — 338 passed, 0 failed, 5 skipped (Windows OS POSIX file permission skips in image services). Duration: ~2.3s.
+  - Web unit suite (`npm run test:web:unit`): 58 tests executed — 58 passed, 0 failed. Duration: ~0.6s.
+  - Combined suite: 396 passed, 0 failed.
+- Customer module verification:
+  - Customer input validation, directory parsing, rate-limiting policy, purpose facade, and service logic verified.
+  - Schema migrations 026–029, column privileges, action registries, and isolation checks verified.
+  - Customer web transport, component parsing, and regression checks verified.
+- Status: Local developer verification complete. Clean regression across Modules 1–5. Merge to main held pending batch resolution of Module 8 D04 tax activation and explicit owner merge authorization.
+
