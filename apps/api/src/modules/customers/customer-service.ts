@@ -17,7 +17,10 @@ function parse<T>(work:()=>T):T{try{return work();}catch(e){if(e instanceof Cust
  * The identity shared policy guard serializes location/grant changes (BE02 writes acquire exclusive guard).
  */
 async function branch(tx:Tx,actor:AuthorizedIdentity,action:string,locationId:string,write=false){
-  const scope=await resolveScope(actor,action,locationId,write?'ACTIVE_WRITE':'CURRENT_READ',tx);
+  // A revoked or unknown branch must not be confused with an absent operation receipt.
+  let scope:Awaited<ReturnType<typeof resolveScope>>;
+  try{scope=await resolveScope(actor,action,locationId,write?'ACTIVE_WRITE':'CURRENT_READ',tx);}
+  catch(e){if(e instanceof ApiFault&&e.status===404)throw denied();throw e;}
   if(scope.type!=='BRANCH')throw denied();
   return scope;
 }
