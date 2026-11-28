@@ -253,3 +253,4 @@ export type DeliveryPhotoStage = { stageId: string; expiresAt: string; };
 export type DeliveryHistoryEntry = { at: string; actorDisplay: string; fromState: "PENDING" | "DISPATCHED" | "DELIVERED" | null; toState: "PENDING" | "DISPATCHED" | "DELIVERED"; };
 export type DeliveryHistory = { items: Array<DeliveryHistoryEntry>; };
 export type DeliveryStateInput = { expectedVersion: string; requestKey: string; };
+export type DeliveryDashboard = { total: string; pending: string; dispatched: string; completed: string; scheduled: string; };
