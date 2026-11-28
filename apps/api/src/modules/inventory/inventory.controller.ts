@@ -3,13 +3,14 @@ import {FileInterceptor} from '@nestjs/platform-express';
 import {IdentityAuthService,browserCookie,requireOrigin,invalid} from '../identity/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {InventoryInwardService,INWARD} from './inventory-inward-service.ts';
+import {InventoryOutwardService,OUTWARD} from './inventory-outward-service.ts';
 import {InventoryReadService} from './inventory-read-service.ts';
 import {InventoryPhotoService} from './inventory-photo-service.ts';
 type Req={headers:Record<string,string|string[]|undefined>};
 type ImageUpload={buffer:Buffer;mimetype:string};
 @Controller('inventory')
 export class InventoryController{
- constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(InventoryInwardService) private readonly inwardService:InventoryInwardService,@Inject(InventoryReadService) private readonly reads:InventoryReadService,@Inject(InventoryPhotoService) private readonly photos:InventoryPhotoService){}
+ constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(InventoryInwardService) private readonly inwardService:InventoryInwardService,@Inject(InventoryReadService) private readonly reads:InventoryReadService,@Inject(InventoryPhotoService) private readonly photos:InventoryPhotoService,@Inject(InventoryOutwardService) private readonly outwardService:InventoryOutwardService){}
  private read(req:Req){return {token:browserCookie(req.headers)};}
  private write(req:Req,multipart=false){
   const type=req.headers['content-type'];
@@ -27,10 +28,16 @@ export class InventoryController{
  options(@Req() req:Req,@Query() q:unknown){return this.reads.inwardOptions(this.read(req),q);}
  @Post('inward') @HttpCode(200) @Header('Cache-Control','private, no-store')
  inward(@Req() req:Req,@Body() body:unknown){return this.inwardService.inward(this.write(req),body);}
+ @Get('outward') @Header('Cache-Control','private, no-store')
+ outwardOptions(@Req() req:Req,@Query() q:unknown){return this.reads.outwardOptions(this.read(req),q);}
+ @Get('outward/units') @Header('Cache-Control','private, no-store')
+ outwardUnits(@Req() req:Req,@Query() q:unknown){return this.reads.outwardUnits(this.read(req),q);}
+ @Post('outward') @HttpCode(200) @Header('Cache-Control','private, no-store')
+ outward(@Req() req:Req,@Body() body:unknown){return this.outwardService.outward(this.write(req),body);}
  @Get('operations/:key') @Header('Cache-Control','private, no-store')
  operation(@Req() req:Req,@Param('key') key:string,@Query() q:unknown){
-  if(!q||typeof q!=='object'||Array.isArray(q)||Object.keys(q).length!==1||!('action' in q)||q.action!==INWARD)throw invalid('action','Choose the original stock operation.');
-  return this.inwardService.operationStatus(this.read(req),key);
+  if(!q||typeof q!=='object'||Array.isArray(q)||Object.keys(q).length!==1||!('action' in q)||(q.action!==INWARD&&q.action!==OUTWARD))throw invalid('action','Choose the original stock operation.');
+  return q.action===INWARD?this.inwardService.operationStatus(this.read(req),key):this.outwardService.operationStatus(this.read(req),key);
  }
  @Post('photos') @HttpCode(201) @Header('Cache-Control','private, no-store')
  @UseInterceptors(FileInterceptor('image',{limits:{fileSize:5*1024*1024,files:1,fields:1,fieldSize:64,parts:3}}))
