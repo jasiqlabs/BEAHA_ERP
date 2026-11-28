@@ -1435,7 +1435,22 @@
     "source_checkpoint": "5e3909ab9f288eb8c63ba287d20280fd73bd100d",
     "tracker_checkpoint": "d2a413b6d80c8ae940aeb744f5cb871fdb0b67a5",
     "targeted_evidence": "All BE07 stories implemented with individual source traces and offline component evidence. 36/36 inventory tests, 6/6 catalog policy tests; six viewport/theme groups each for serial, direct replacement, catalog; previous US001/002 responsive checks retained. Fixtures, not live integrated acceptance.",
-    "next": "Complete locked Node24 build/full tests and isolated Neon PG17 app-role HTTP, migrations/grants, transaction concurrency/rollback/reconciliation, D07 and Firebase live verification, independent critical review and integrated QA. BE08 integrated work gated by actual BE07 dependency acceptance or reviewed applicable continuation rule."
+    "next": "Resolve BE07 actual PURCHASE AddStock same-Tx owner contract and required critical dependency review/verification; then reconcile and integrate BE08. Preserve consolidated BE06–08 developer handoff only after all three are verification-ready.",
+    "authorized_successor_preparation": {
+      "module": "BE-08",
+      "story": "US-001",
+      "status": "IN_PROGRESS_DEPENDENCY_INDEPENDENT_PREPARATION_ONLY",
+      "dependency_gate": "BLOCKED_BE07_NOT_ACCEPTED_AND_PURCHASE_ADDSTOCK_CONTRACT_ABSENT",
+      "branch": "feature/beaha-be06-customers-20261128",
+      "entry_head": "3b06f2b3bae5e9191df7b4838ee3a3de140e5792",
+      "main": "4170c4401273951ac8c88b50372493f4d867192e",
+      "source_checkpoint": "9e9adbf67e050ac2068743c91a5bfd6614b9f62c",
+      "tracker_checkpoint": "5d89bcba865d613fea9f587317ea6e5ddf4b4e52",
+      "exact_planning": "90c2b5b6e505017ee66c296abf8ddcb7412d6c6b",
+      "allowed_paths": "apps/api/preparation/purchases/ only; no delivered prefix or integration",
+      "evidence": "10/10 actual isolated Node22.16 draft-input tests passed; local git hashes equal GitHub. Source agreement and supplier invoice exact bytes reopened. 29 original QA retained; no integrated QA or UI passes.",
+      "handoff": "NOT_READY; no intermediate merge or handoff."
+    }
   },
   "be01_planning": {
     "module": "BE-01",
