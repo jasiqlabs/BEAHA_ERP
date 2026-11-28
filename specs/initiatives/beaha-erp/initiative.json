@@ -1090,21 +1090,21 @@
       "branch": "feature/beaha-batch-2-be12-be15-20261128",
       "predecessor_branch": "feature/beaha-batch-1-be09-be11-20261128",
       "frozen_base": "879e6371c969f20c4c2303e9e1841c69fa00d379",
-      "observed_main": "16c5667780d3d4e5746ae3ebf55d4cc9c9c45622",
+      "observed_main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
       "planned_order": [
         "BE-12",
         "BE-13",
         "BE-15"
       ],
-      "active_module": "BE-12",
+      "active_module": "BE-13",
       "scope_note": "Next three eligible modules following existing order; BE-14 remains blocked and outside active source scope; BE-13/15 conditional on actual approved prerequisites and applicable candidate authority.",
       "blocked_module": {
         "module": "BE-14",
         "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
         "reason": "Existing finance evidence and approval gates remain; missing HDBFS sample and verified mapping/activation facts."
       },
-      "predecessor_status": "BATCH_1_DEVELOPER_BUILD_UNIT_AND_MERGE_PENDING",
+      "predecessor_status": "MAIN_TREE_MATCHES_FROZEN_BATCH1_BASE; FULL_DEVELOPER_EVIDENCE_NOT_VERIFIED; ANCESTRY_ALIGNMENT_PENDING",
       "alignment": "After actual Batch 1 merge, compare frozen base to new main, safely incorporate developer changes into successor, preserve both sets of changes, re-review/retest affected owner contracts before dependent integration and handoff.",
       "entry_gate": {
         "approval": "2c1a86ed363a56b542a48d6a4ceb66b94186432d",
@@ -1146,12 +1146,14 @@
         "trace": "9 original source traces; actual integrated/visual NOT_RUN"
       },
       "be12_us003": {
-        "status": "IN_PROGRESS_DASHBOARD_SOURCE",
-        "source": "274df32cf8249d87c2da5bfa5fb11bd32a00ddf5",
-        "tracker": "38518d16e4f5f4d7ec27948477d955d95c1487b5",
+        "status": "IN_PROGRESS_IMPLEMENTED_SOURCE_CANDIDATE",
+        "source": "482fda542370950ae5a29a3aebb6c78d343f5114",
+        "tracker": "8492bd5f8b23ea1a49c78040edd8e142169d92e8",
         "story_qa": 11,
-        "open_source": "Typed prelocked createForSale owner facade, isolated facade/reconciliation tests, final case-specific trace and re-review",
-        "runtime": "NOT_RUN"
+        "open_source": null,
+        "runtime": "PARTIAL_COMPONENT_LOCAL_AND_SCRIPTED_UOW; LIVE_PG_HTTP_FULL_LOCKED_BUILD_D07_INDEPENDENT_NOT_RUN",
+        "trace": "11/11 dispositions; 9 current source plus two BE13 receiving; 33 total BE12",
+        "targeted_cumulative_pass": 20
       },
       "be12_component_local": {
         "source": "8540f935d29f3c1677102b1fb4fee1bbd19a2641",
@@ -1173,6 +1175,22 @@
         ],
         "report_sha256": "bfb460a1def4cac068451770d42a700c58cf3be18f3438d7328529a1d4e721bc",
         "limitations": "synthetic API/customer and in-memory navigation; extracted auth controls; actual exact module/shared React source; not live DB/HTTP, full locked build or independent acceptance"
+      },
+      "be13_entry": {
+        "approval": "7cfe0523741dd2fe586fe665d332303e3d2a0846",
+        "exact_definitions": "MATCH",
+        "visual_blob": "cddcca63a4c81698b06ffe90ad6bee94713d5237",
+        "direct_predecessors": [
+          "BE-02",
+          "BE-05",
+          "BE-06",
+          "BE-07",
+          "BE-10",
+          "BE-11",
+          "BE-12"
+        ],
+        "status": "CANDIDATE_AUTHORING_ONLY",
+        "remaining": "Review actual predecessor owner boundaries, fill missing sales-specific contracts in their owners, reopen exact protected D04 samples before affected price/document logic; independent and live gates unchanged"
       }
     }
   },
@@ -1668,13 +1686,13 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-12",
-    "story": "US-003",
+    "module": "BE-13",
+    "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "8540f935d29f3c1677102b1fb4fee1bbd19a2641",
-    "tracker_checkpoint": "ebfd95ddb7cfd7ebf045edb657d6dd6e749d6575",
-    "batch_status": "BATCH_2_BE12_US003_IN_PROGRESS",
-    "next": "Complete actual prelocked sale-link facade and all US003 QA source trace/tests, then BE13 subject to predecessor alignment. Component-local evidence recorded; live/locked/independent pending."
+    "source_checkpoint": "482fda542370950ae5a29a3aebb6c78d343f5114",
+    "tracker_checkpoint": "8492bd5f8b23ea1a49c78040edd8e142169d92e8",
+    "batch_status": "BATCH_2_BE13_US001_CANDIDATE_ENTRY",
+    "next": "Begin approved POS quote/setup input and owning predecessor adaptations; D04 affected real activation remains fail closed; no merge or release."
   },
   "be01_planning": {
     "module": "BE-01",
