@@ -3768,12 +3768,14 @@
         "execution_checkpoint": {
           "story": "US-001",
           "stage": "IN_PROGRESS_VERIFIED_TAX_POLICY_REQUIRED",
-          "candidate_checkpoint": "bf001e06b67b200d03d47e9064e0204b990b18a2",
+          "candidate_checkpoint": "bba8aded5be5e73621090ca313adca159433dbe8",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
           "actual_targeted_new_unit_tests": "2/2 PASS",
           "actual_current_component_browser": "12/12 viewport/theme groups; 48/48 focused scenario groups PASS; synthetic boundaries; React19.3.0 not exact product lock",
-          "remaining": "Verified D04 nonzero discount treatment, half-rupee tie, statutory component allocation; full locked build, actual customer owner/HTTP/DB integration and independent QA NOT_RUN. US002 and US003 pending; no posting or formal closure."
+          "remaining": "Verified D04 discount tax treatment, component allocation and tie policy; actual configured owner quote integration, US002/003 and BE15 remaining, full locked build, HTTP/DB and independent QA NOT_RUN.",
+          "actual_new_backend_tests": "12/12 PASS (isolated exact-money, verified series read adapter, signed quote assembly; not real DB/HTTP)",
+          "source_progress": "Internal verified calculation reconciliation, current numbering binding read and signed quote assembly implemented; no route activation or posting; prior POS visual evidence retained"
         }
       },
       {
