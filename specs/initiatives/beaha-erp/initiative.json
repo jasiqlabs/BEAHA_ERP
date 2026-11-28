@@ -1152,6 +1152,27 @@
         "story_qa": 11,
         "open_source": "Typed prelocked createForSale owner facade, isolated facade/reconciliation tests, final case-specific trace and re-review",
         "runtime": "NOT_RUN"
+      },
+      "be12_component_local": {
+        "source": "8540f935d29f3c1677102b1fb4fee1bbd19a2641",
+        "tracker": "ebfd95ddb7cfd7ebf045edb657d6dd6e749d6575",
+        "groups_pass": 12,
+        "groups_fail": 0,
+        "assertions_pass": 456,
+        "widths": [
+          320,
+          360,
+          390,
+          768,
+          1024,
+          1440
+        ],
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "report_sha256": "bfb460a1def4cac068451770d42a700c58cf3be18f3438d7328529a1d4e721bc",
+        "limitations": "synthetic API/customer and in-memory navigation; extracted auth controls; actual exact module/shared React source; not live DB/HTTP, full locked build or independent acceptance"
       }
     }
   },
@@ -1650,10 +1671,10 @@
     "module": "BE-12",
     "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "274df32cf8249d87c2da5bfa5fb11bd32a00ddf5",
-    "tracker_checkpoint": "38518d16e4f5f4d7ec27948477d955d95c1487b5",
+    "source_checkpoint": "8540f935d29f3c1677102b1fb4fee1bbd19a2641",
+    "tracker_checkpoint": "ebfd95ddb7cfd7ebf045edb657d6dd6e749d6575",
     "batch_status": "BATCH_2_BE12_US003_IN_PROGRESS",
-    "next": "Complete BE12 sale-link source and QA before BE13. Batch1 alignment pending; do not hand off or declare source complete."
+    "next": "Complete actual prelocked sale-link facade and all US003 QA source trace/tests, then BE13 subject to predecessor alignment. Component-local evidence recorded; live/locked/independent pending."
   },
   "be01_planning": {
     "module": "BE-01",
