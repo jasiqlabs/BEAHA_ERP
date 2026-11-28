@@ -92,3 +92,22 @@ export function inventoryStockProducts(actor:AuthorizedIdentity,tx:Tx){
   .join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS')
   .select('s.id as sku_id','s.item_code','s.item_code_key','s.barcode_key','f.name as product_name','u.name as unit_label','f.serialized','f.active as family_active','s.active as sku_active');
 }
+
+/** Inward selection is distinct from catalog/stock/cost access. Return product-owned
+ * identities and exact conversion options only, after inventory authorized location. */
+export function inventoryInwardProducts(actor:AuthorizedIdentity,tx:Tx){
+ requireActions(actor,'inventory.inward');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id')
+  .where({'s.active':true,'f.active':true,'f.kind':'GOODS'})
+  .select('s.id as sku_id','s.family_id','s.item_code','s.item_code_key','f.name as product_name','f.serialized');
+}
+export async function inventoryInwardUnits(actor:AuthorizedIdentity,tx:Tx,familyIds:readonly string[]){
+ requireActions(actor,'inventory.inward');
+ if(familyIds.length>50)throw invalid('product','Choose fewer products.');
+ if(!familyIds.length)return [];
+ const rows=await tx('products_family_unit as m').join('products_unit as u','u.id','m.unit_id')
+  .whereIn('m.family_id',[...new Set(familyIds)]).where('u.active',true)
+  .select('m.family_id','m.unit_id','u.name','m.numerator','m.denominator').orderBy('m.family_id').orderBy('u.name').orderBy('m.unit_id').limit(5001) as {family_id:string;unit_id:string;name:string;numerator:string;denominator:string}[];
+ if(rows.length>5000)throw invalid('product','Search for a more specific product before selecting its unit.');
+ return rows;
+}
