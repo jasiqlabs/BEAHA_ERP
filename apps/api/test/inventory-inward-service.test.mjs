@@ -111,3 +111,9 @@ test('QA04/11: stale batch write and known rollback errors never reach success a
   assert.ok(!f.calls.some(c=>c.table==='inventory_entry'||c.table==='inventory_audit'||c.table==='inventory_operation'&&c.method==='insert'));f.done();
  }
 });
+
+test('receiving US002-QA07: inward audit failure propagates without confirmation or receipt',async()=>{
+ const failure=new Error('Synthetic inward audit insertion failure');
+ const f=fixture([...preparedPrefix,['inventory_balance','ignored',[]],balances,inserts('inventory_unit'),inserts('inventory_imei'),['balance-update','raw',{rowCount:2}],inserts('inventory_entry'),inserts('inventory_entry_line'),inserts('inventory_movement'),['inventory_audit','inserted',failure]]);
+ await assert.rejects(f.svc.inward(req,body),e=>e===failure);assert.ok(!f.calls.some(c=>c.table==='inventory_operation'&&c.method==='insert'));f.done();
+});
