@@ -43,14 +43,14 @@ function verify(files) {
       }
       const name = specifier.text;
       if (name.startsWith('node:') || external.has(name)) return;
-      // Shared private image decoding is narrowly approved for BE-04/05, not a global package exemption.
-      if (name === 'sharp' && file === 'platform/private-image.ts') return;
+      // Restricted BE04/05 private decoder and BE13 controlled invoice SVG-to-PDF renderer; no global package exemption.
+      if (name === 'sharp' && ['platform/private-image.ts','modules/sales/sales-print.ts'].includes(file)) return;
       if (!name.startsWith('.')) { findings.push(file + ': unapproved module alias/package ' + name); return; }
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       const draftComposition=(file==='bootstrap/main.ts'&&['modules/finance-do/finance-provider.controller.ts','modules/finance-do/finance-provider-service.ts','modules/finance-do/finance-provider-verification-service.ts','modules/finance-do/finance-cashier.controller.ts','modules/finance-do/finance-cashier-service.ts'].includes(target))||(file==='bootstrap/health.controller.ts'&&target==='modules/finance-do/finance-provider-readiness.ts');
-      const cashierPredecessor=(file==='modules/finance-do/finance-cashier-service.ts'&&['modules/locations/public.ts','modules/sales/public.ts'].includes(target));
+      const cashierPredecessor=(file==='modules/finance-do/finance-cashier-service.ts'&&['modules/locations/public.ts','modules/sales/public.ts'].includes(target))||(file==='modules/finance-do/finance-email-dispatch.ts'&&target==='modules/sales/public.ts');
       if (draft.has(destination) && owner !== destination && !draftComposition) findings.push(file + ': unauthorized draft dependency ' + target);
       if (draft.has(owner) && destination !== owner && destination !== 'platform' && !(destination === 'identity' && target === 'modules/identity/public.ts') && !cashierPredecessor) findings.push(file + ': forbidden draft owner dependency ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
@@ -115,8 +115,8 @@ test('attendance candidate accepts earlier public facades only, not reverse or p
  assert.ok(!findings.some(x=>x.includes('undelivered source owner')));
 });
 
-test('Sharp is restricted to the shared private image decoder',()=>{
- assert.deepEqual(verify([['platform/private-image.ts',"import sharp from 'sharp';"]]),[]);
+test('Sharp is restricted to the shared private image decoder and sales document renderer',()=>{
+ assert.deepEqual(verify([['platform/private-image.ts',"import sharp from 'sharp';"],['modules/sales/sales-print.ts',"import sharp from 'sharp';"]]),[]);
  for(const file of ['modules/attendance/service.ts','modules/identity/owner.ts','modules/products/product-image-service.ts','platform/config.ts'])assert.ok(verify([[file,"import sharp from 'sharp';"]]).some(x=>x.includes('unapproved module alias/package sharp')));
 });
 
@@ -187,4 +187,12 @@ test('only scoped finance cashier service consumes public quote and location own
  const bad=verify([...files,['modules/finance-do/private.ts',"import '../sales/public.ts';"],['modules/finance-do/finance-cashier-service.ts',"import '../sales/private.ts';"],['modules/sales/private.ts','export const x=1;'],['modules/sales/receive.ts',"import '../finance-do/finance-cashier-service.ts';"]]);
  assert.equal(bad.filter(x=>x.includes('forbidden draft owner dependency')).length,2);
  assert.ok(bad.some(x=>x.includes('unauthorized draft dependency')));
+});
+test('finance invoice dispatch uses only its exact sales public facade, never private/reverse access',()=>{
+ const files=[['modules/finance-do/finance-email-dispatch.ts',"import '../sales/public.ts';"],['modules/sales/public.ts','export const x=1;']];
+ assert.deepEqual(verify(files),[]);
+ const bad=verify([...files,['modules/finance-do/other.ts',"import '../sales/public.ts';"],['modules/sales/private.ts','export const x=1;'],['modules/finance-do/finance-email-dispatch.ts',"import '../sales/private.ts'; import '../locations/public.ts';"],['modules/locations/public.ts','export const x=1;'],['modules/sales/receive.ts',"import '../finance-do/finance-email-dispatch.ts';"],['modules/finance-do/other-render.ts',"import sharp from 'sharp';"]]);
+ assert.equal(bad.filter(x=>x.includes('forbidden draft owner dependency')).length,3);
+ assert.equal(bad.filter(x=>x.includes('unauthorized draft dependency')).length,1);
+ assert.equal(bad.filter(x=>x.includes('unapproved module alias/package sharp')).length,1);
 });
