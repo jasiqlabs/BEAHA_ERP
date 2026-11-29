@@ -18,9 +18,9 @@ END $$;
 CREATE TRIGGER estimates_conversion_operation_protect BEFORE INSERT ON estimates_operation FOR EACH ROW EXECUTE FUNCTION estimates_conversion_operation_guard();
 REVOKE ALL ON FUNCTION estimates_conversion_operation_guard() FROM PUBLIC;
 -- An estimate-bound sale cannot commit unless its source owner linked it in the same transaction.
-CREATE FUNCTION estimates_sale_source_reconcile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $
+CREATE FUNCTION estimates_sale_source_reconcile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $estimate$
 BEGIN
- IF NEW.safe_changes ? 'estimateSource' AND NOT EXISTS(
+ IF jsonb_exists(NEW.safe_changes,'estimateSource') AND NOT EXISTS(
   SELECT 1 FROM public.sales_operation o
   JOIN public.estimates_document e ON e.completed_sale_ref=o.sale_id AND e.branch_id=o.branch_id
   JOIN public.estimates_operation x ON x.result_ref=e.id AND x.result_version=e.version AND x.branch_id=e.branch_id
@@ -29,7 +29,7 @@ BEGIN
    AND e.state='CONVERTED' AND NEW.safe_changes->'estimateSource'=jsonb_build_object('kind','ESTIMATE','estimateId',e.id::text,'expectedVersion',(e.version-1)::text)
  ) THEN RAISE EXCEPTION 'Estimate sale requires its matching conversion link' USING ERRCODE='23514'; END IF;
  RETURN NULL;
-END $;
+END $estimate$;
 CREATE CONSTRAINT TRIGGER estimates_sale_source_reconciled AFTER INSERT ON sales_audit DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION estimates_sale_source_reconcile();
 REVOKE ALL ON FUNCTION estimates_sale_source_reconcile() FROM PUBLIC;
 INSERT INTO identity_actions(action_key,label,module_key,feature_label,kind,delivered,scope_kind,sensitive) VALUES
