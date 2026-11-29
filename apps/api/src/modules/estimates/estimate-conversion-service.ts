@@ -58,7 +58,7 @@ export class EstimateConversionService{
    const h=await tx<Header>('estimates_document').where({id:target,branch_id:x.branchId}).forUpdate().first();if(!h)throw absent();
    if(h.customer_id!==x.customerId)throw invalid('customer','Use the original estimate customer when converting.');
    if(h.state!=='OPEN'||h.completed_sale_ref!==null)throw new ApiFault(409,{code:'ESTIMATE_ALREADY_CONVERTED',message:'This estimate has already been converted. Open the saved estimate to view its invoice.'});
-   if(String(h.version)!==version)throw stale();const resultVersion=nextVersion(version),requiredGrants=needed(x);requireActions(a,...requiredGrants);
+   if(String(h.version)!==version)throw new ApiFault(409,{code:'ESTIMATE_VERSION_CHANGED',message:'The original estimate has changed. Open the saved estimate and review the current conversion again.'});const resultVersion=nextVersion(version),requiredGrants=needed(x);requireActions(a,...requiredGrants);
    const result=await completeEstimateSale(a,sale,{kind:'ESTIMATE',estimateId:target,expectedVersion:version},tx,this.env);
    if(result.state!=='CONFIRMED'||result.expectedFinanceMinor!==undefined)throw stale();
    if(await tx('estimates_document').where({id:target,branch_id:x.branchId,customer_id:x.customerId,state:'OPEN',version}).update({state:'CONVERTED',version:resultVersion,completed_sale_ref:result.saleRef,converted_at:tx.fn.now(),updated_at:tx.fn.now()})!==1)throw stale();
