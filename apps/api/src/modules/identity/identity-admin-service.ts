@@ -29,7 +29,7 @@ async function roleDetail(tx:Tx,r:AdminRole,actor:AuthorizedIdentity){
 }
 async function validateGrants(tx:Tx,actor:AuthorizedIdentity,keys:readonly string[]){
   const catalog=await allActions(tx),selected=catalog.filter(a=>keys.includes(a.action_key));
-  if(selected.length!==keys.length||keys.includes('delivery.types.manage'))throw invalid('actionKeys','Select only assignable delivered permissions.');
+  if(selected.length!==keys.length||keys.some(k=>k==='delivery.types.manage'||k==='finance.providers.manage'))throw invalid('actionKeys','Select only assignable delivered permissions.');
   assertCeiling(actor,selected.map(a=>a.action_key),selected.filter(a=>a.sensitive).map(a=>a.action_key));
   return selected;
 }
@@ -242,7 +242,7 @@ export class IdentityAdminService{
         const label=a.module_key==='identity'?'Identity and access':a.module_key==='locations'?'Branch and warehouse access':a.module_key==='employees'?'Employees':a.module_key==='attendance'?'Attendance':a.module_key==='products'?'Products':a.module_key==='inventory'?'Inventory':a.module_key==='purchases'?'Purchases and suppliers':a.module_key==='delivery'?'Booking and delivery':a.module_key;
         if(!groups.has(label))groups.set(label,new Map());const features=groups.get(label)!;
         if(!features.has(a.feature_label))features.set(a.feature_label,[]);
-        features.get(a.feature_label)!.push({key:a.action_key,label:a.label,kind:a.kind,assignable:a.action_key!=='delivery.types.manage'&&actor.actions.includes(A.roleGrants)&&(actor.role.protected||(actor.actions.includes(a.action_key)&&!a.sensitive))});
+        features.get(a.feature_label)!.push({key:a.action_key,label:a.label,kind:a.kind,assignable:!['delivery.types.manage','finance.providers.manage'].includes(a.action_key)&&actor.actions.includes(A.roleGrants)&&(actor.role.protected||(actor.actions.includes(a.action_key)&&!a.sensitive))});
       }
       return {groups:[...groups].map(([moduleLabel,features])=>({moduleLabel,features:[...features].map(([label,actions])=>({label,actions}))}))};
     });
