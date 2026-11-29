@@ -84,3 +84,5 @@ Reference [provider-source-draft.html](uiux-assets/provider-source-draft.html), 
 
 ### US-001 provisional cashier component implementation — 2026-11-29
 Source authored against the committed scoped cashier lookup reference. Actual React render and interaction VISUAL_NOT_RUN (locked runtime unavailable); static reference checks remain separate. No route or POS registration, no live data or payment posting. See existing tasks.md checkpoint for exact source and tests.
+
+- Scoped US001 composition correction: retain existing provider master/list/detail reference and layout; when the server supplies an ENABLED revision, show “Enabled · eligibility checked at lookup” and current source/policy requirement instead of rejecting the response or falsely displaying Archived. No activation button, payment action or inferred eligibility. The cashier modal closes its native dialog before returning focus to the review action. Same-agent scoped design/source review; actual updated React render NOT_RUN.
