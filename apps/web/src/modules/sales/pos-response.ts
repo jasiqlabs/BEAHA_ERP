@@ -60,10 +60,18 @@ export function saleActions(v:unknown):SaleConfirmed['allowedActions']{
 export function saleAmounts(x:Record<string,unknown>){
  const payableMinor=minor(x.payableMinor),paidMinor=minor(x.paidMinor),outstandingMinor=minor(x.outstandingMinor);if(BigInt(paidMinor)+BigInt(outstandingMinor)!==BigInt(payableMinor))return bad();return {payableMinor,paidMinor,outstandingMinor};
 }
+/** Optional expected finance facts must never alter the actual paid total. */
+export function saleFinanceAmounts(x:Record<string,unknown>,amounts:ReturnType<typeof saleAmounts>){
+ if(x.expectedFinanceMinor===undefined&&x.customerOutstandingMinor===undefined)return {};
+ const expectedFinanceMinor=minor(x.expectedFinanceMinor),customerOutstandingMinor=minor(x.customerOutstandingMinor);
+ if(expectedFinanceMinor==='0'||BigInt(expectedFinanceMinor)+BigInt(customerOutstandingMinor)!==BigInt(amounts.outstandingMinor))return bad();
+ return {expectedFinanceMinor,customerOutstandingMinor};
+}
 export function parseSaleOperation(v:unknown):SaleOperationResult{
  if(v&&typeof v==='object'&&!Array.isArray(v)&&(v as Record<string,unknown>).state==='UNKNOWN'){obj(v,['state']);return {state:'UNKNOWN'};}
- const x=obj(v,['state','saleRef','invoiceDisplay','completedAt','payableMinor','paidMinor','outstandingMinor','receiptDisplays','deliveryOutcome','allowedActions']);if(x.state!=='CONFIRMED'||x.deliveryOutcome!==undefined&&x.deliveryOutcome!=='CONFIRMED')return bad();
+ const x=obj(v,['state','saleRef','invoiceDisplay','completedAt','payableMinor','paidMinor','outstandingMinor','receiptDisplays','deliveryOutcome','allowedActions','expectedFinanceMinor','customerOutstandingMinor','financeReceiptDisplay']);if(x.state!=='CONFIRMED'||x.deliveryOutcome!==undefined&&x.deliveryOutcome!=='CONFIRMED')return bad();
  const completedAt=text(x.completedAt,40);if(!Number.isFinite(Date.parse(completedAt)))return bad();
- const receiptDisplays=list(x.receiptDisplays,20,v=>text(v,160));unique(receiptDisplays);const amounts=saleAmounts(x);if((amounts.paidMinor==='0')!==(!receiptDisplays.length))return bad();
- return {state:'CONFIRMED',saleRef:ref(x.saleRef),invoiceDisplay:text(x.invoiceDisplay,160),completedAt,...amounts,receiptDisplays,...(x.deliveryOutcome==='CONFIRMED'?{deliveryOutcome:'CONFIRMED' as const}:{}),allowedActions:saleActions(x.allowedActions)};
+ const receiptDisplays=list(x.receiptDisplays,20,v=>text(v,160));unique(receiptDisplays);const amounts=saleAmounts(x),finance=saleFinanceAmounts(x,amounts);if((amounts.paidMinor==='0')!==(!receiptDisplays.length))return bad();
+ const financeReceiptDisplay=finance.expectedFinanceMinor===undefined?undefined:text(x.financeReceiptDisplay,160);if(financeReceiptDisplay===undefined&&x.financeReceiptDisplay!==undefined||financeReceiptDisplay!==undefined&&(receiptDisplays.includes(financeReceiptDisplay)||receiptDisplays.length>=20))return bad();
+ return {state:'CONFIRMED',saleRef:ref(x.saleRef),invoiceDisplay:text(x.invoiceDisplay,160),completedAt,...amounts,...finance,...(financeReceiptDisplay===undefined?{}:{financeReceiptDisplay}),receiptDisplays,...(x.deliveryOutcome==='CONFIRMED'?{deliveryOutcome:'CONFIRMED' as const}:{}),allowedActions:saleActions(x.allowedActions)};
 }
