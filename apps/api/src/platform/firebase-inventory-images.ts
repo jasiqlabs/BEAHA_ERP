@@ -12,7 +12,7 @@ type Env=Readonly<Record<string,string|undefined>>;
 type Credential={email:string;key:KeyObject;bucket:string};
 type Access={token:string;until:number};
 function settings(env:Env,bucketKey='BEAHA_INVENTORY_STORAGE_BUCKET'):Credential|undefined{
- const email=env.FIREBASE_CLIENT_EMAIL,bucket=env[bucketKey]??env.BEAHA_INVENTORY_STORAGE_BUCKET,pem=env.FIREBASE_PRIVATE_KEY;
+ const email=env.FIREBASE_CLIENT_EMAIL,bucket=env[bucketKey]??env.FIREBASE_STORAGE_BUCKET??env.BEAHA_INVENTORY_STORAGE_BUCKET,pem=env.FIREBASE_PRIVATE_KEY;
  if(!email||!email.endsWith('.iam.gserviceaccount.com')||!/^[a-z0-9._%+-]+@[a-z0-9.-]+$/i.test(email)||!bucket||bucket.length>222||!/^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/.test(bucket)||!pem)return;
  try{const key=createPrivateKey(pem.replace(/\\n/g,'\n'));if(key.asymmetricKeyType!=='rsa'||(key.asymmetricKeyDetails?.modulusLength??0)<2048)return;return {email,key,bucket};}catch{return;}
 }
