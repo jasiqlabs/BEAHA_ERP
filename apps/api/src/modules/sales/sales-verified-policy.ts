@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {getTaxPolicy} from '../products/public.ts';
 import type {ResolveVerifiedSalePolicy} from './sales-checkout-core.ts';
 import {currentSaleSeries} from './sales-billing-policy.ts';
-import {calculateInclusiveRetail} from './sales-inclusive-calculation.ts';
+import {calculateRetailBill} from './sales-inclusive-calculation.ts';
 import type {InclusiveRetailPolicy,InclusiveTaxInput} from './sales-inclusive-calculation.ts';
 import {SalePlaceRequired} from './sales-place-choice.ts';
 import {saleMinor} from './sales-quote-input.ts';
@@ -25,8 +25,8 @@ export function parseVerifiedCheckoutRule(value:unknown):CheckoutRule|null{
 /** Each supported variant is explicit in the BE05 protected revision. No
  * fallback is chosen from a missing or unknown strategy key. */
 function policyFor(key:Configured['strategyKey']):InclusiveRetailPolicy{
- const [,treatment,paise,component,rupee]=key.split('_');
- if(!['REDUCING','NONREDUCING'].includes(treatment??'')||paise!=='UP'||!['CGST','SGST'].includes(component??'')||!['UP','DOWN'].includes(rupee??''))throw config();
+ const [basis,treatment,paise,component,rupee]=key.split('_');
+ if(!['INCL','EXCL'].includes(basis??'')||!['REDUCING','NONREDUCING'].includes(treatment??'')||paise!=='UP'||!['CGST','SGST'].includes(component??'')||!['UP','DOWN'].includes(rupee??''))throw config();
  return {discountTreatment:treatment==='REDUCING'?'REDUCES_TAXABLE_VALUE':'NON_REDUCING_POST_TAX',paiseTie:'UP',componentTie:component==='CGST'?'CGST_FIRST':'SGST_FIRST',rupeeTie:rupee==='UP'?'UP':'DOWN'};
 }
 export function verifiedDocumentNumbers(rule:CheckoutRule,prefix:string,counter:string,classification:'GST'|'LAWFUL_NON_GST',paymentCount:number){
@@ -74,7 +74,7 @@ async function resolveRetailFacts(tx:Args[0],seller:Args[2],input:Pick<Args[3],'
  const taxes:InclusiveTaxInput[]=snapshots.map(p=>p.classification==='LAWFUL_NON_GST'?{classification:'LAWFUL_NON_GST'}:mode==='INTRA_STATE'?{classification:'GST',supply:'INTRA_STATE',totalBps:p.rateBps,cgstBps:p.cgstBps,sgstBps:p.sgstBps,igstBps:0}:{classification:'GST',supply:'INTER_STATE',totalBps:p.rateBps,cgstBps:0,sgstBps:0,igstBps:p.igstBps});
  return {series,rule,classification,factsDigest,placeOfSupplyCode:place,placeOptions,
   calculate(discount:{lines:readonly {lineKey:string;grossMinor:string;itemDiscountMinor:string;billDiscountMinor:string}[]}){
-   const amounts=calculateInclusiveRetail(input.lines.map((l,i)=>{const d=discount.lines.find(v=>v.lineKey===l.lineKey);if(!d)throw config();return {lineKey:l.lineKey,grossMinor:d.grossMinor,itemDiscountMinor:d.itemDiscountMinor,billDiscountMinor:d.billDiscountMinor,tax:taxes[i]!};}),policy);
+   const amounts=calculateRetailBill(input.lines.map((l,i)=>{const d=discount.lines.find(v=>v.lineKey===l.lineKey);if(!d)throw config();return {lineKey:l.lineKey,grossMinor:d.grossMinor,itemDiscountMinor:d.itemDiscountMinor,billDiscountMinor:d.billDiscountMinor,basis:snapshots[i]!.classification==='GST'?snapshots[i]!.basis:'INCLUSIVE',tax:taxes[i]!};}),policy);
    return {...amounts,lineTaxSnapshots:snapshots.map((p,i)=>({...p,applied:taxes[i],placeOfSupplyCode:place})),policySnapshot:{strategyKey,policy,placeOfSupplyCode:place,documentPolicyRef:String(row.policy_ref),...(series?{templateRevision:series.templateRevision,allowUnpaid:rule.allowUnpaid}:{})}};
   }};
 }
