@@ -44,7 +44,13 @@ export class SalesBillingService{
    if(fy)query.where('s.financial_year_key',fy);if(cls)query.where('s.classification',cls);
    if(anchor)query.whereRaw('(s.financial_year_key,s.id) > (?,?::uuid)',anchor);
    const rows=await query.orderBy('s.financial_year_key').orderBy('s.id').limit(limit+1) as (Row&{binding_version?:string})[],page=rows.slice(0,limit),last=page.at(-1);
-   return {branchName:scope.name,registrationName:scope.registration.name,status:'CONFIG_REQUIRED' as const,items:page.map(r=>({...view(r),...(bindings?{bindingVersion:String(r.binding_version)}:{})})),nextCursor:rows.length>limit&&last?encodeCursor(key,token,[last.financial_year_key,last.id]):null};
+   // Status describes only current verified branch numbering, never product tax readiness.
+   const configured=await tx.raw(`SELECT EXISTS(SELECT 1 FROM sales_series_binding b JOIN sales_series s ON s.id=b.series_id AND s.active
+    JOIN sales_verified_series_policy p ON p.policy_ref=s.approved_document_policy_ref AND p.active
+    WHERE b.location_id=?::uuid AND b.legal_scope_key=? AND p.registration_version=?::bigint AND p.checkout_rule IS NOT NULL
+    AND p.valid_from<=(clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date AND p.valid_to>(clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date
+    AND (?::text IS NULL OR b.financial_year_key=?::text) AND (?::text IS NULL OR b.classification=?::text)) AS configured`,[branch,scope.registration.key,scope.registration.version,fy??null,fy??null,cls??null,cls??null]);
+   return {branchName:scope.name,registrationName:scope.registration.name,status:configured.rows[0]?.configured===true?'CONFIGURED' as const:'CONFIG_REQUIRED' as const,items:page.map(r=>({...view(r),...(bindings?{bindingVersion:String(r.binding_version)}:{})})),nextCursor:rows.length>limit&&last?encodeCursor(key,token,[last.financial_year_key,last.id]):null};
   });
  }
  async create(req:Req,body:unknown){
