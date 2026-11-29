@@ -50,3 +50,17 @@ Client supplied two-page samsung do sample.pdf; exact source digest and redacted
 
 ## 29 November 2026 — current provider master scope
 FR-024 amendment in br-addendum.md, BRD/PRD and HLD: initial four providers, unlimited compatible additional records subject to bounded pagination and administrator permission. Manage provider, copy draft mapping, sample preview, verify current revision, enable/disable/archive. Preserve immutable ID/code and historical names, no hard delete of used provider. Existing three stories only; US001 owns configuration/lookup, US002 exact review/transaction, US003 PDF/email/history. Original 39 QA retained with added US001-QA16–22 and US002-QA11 and US003-QA15 (48 total). No added native app or provider-side API. Full exact design and reference approval still pending.
+
+### Scoped draft provider master reference mapping (not final Planning approval)
+Asset: uiux-assets/provider-master-v1.html, SHA256 4d65e75dbaccd53f60efb27da43310b359c2e5caad61f13b3824b4b85d86b7e2, exact revision c8d19914910156d3d998d691dc12de971bfe35c8. All mapped UI states: Desktop Web 1440x900, Tablet Web 768x1024, Mobile Web 390x844 (320x700 supplemental), both Light/Dark. Actual static draft renders, not application component or end-to-end evidence. Current design mapping below is partial where active finance behavior is still pending.
+- US-001-QA03: readonly,view-detail,denied
+- US-001-QA04: pending,unknown,stale,network
+- US-001-QA14: list,detail,no-mapping,disabled
+- US-001-QA16: list,add,detail,empty,loading
+- US-001-QA17: copy,no-mapping,detail
+- US-001-QA18: preview,preview-error,preview-no-match,validation
+- US-001-QA19: edit,stale,unknown
+- US-001-QA20: edit,detail,no-mapping,disabled (draft-only; active transition not approved)
+- US-001-QA21: disable,archive,archived,disabled (configuration only; historical invoice integration pending)
+- US-001-QA22: readonly,view-detail,denied,validation
+US001-QA15 remains BACKEND_ONLY. US001-QA01/02/05–13 cashier lookup/verified provider states, US002 all, US003 all need remaining references and verified contract. No original IDs removed or reclassified; final exact qa-reference bindings not approved.
