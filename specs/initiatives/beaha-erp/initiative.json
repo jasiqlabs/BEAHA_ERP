@@ -1708,12 +1708,12 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-13",
-    "story": "US-001",
+    "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "dd5691dba08122b39e1a646e321ff1331c5176dc",
-    "tracker_checkpoint": "cca0b66c8486d1b37804ad9360da865ea79d164d",
-    "batch_status": "BATCH_2_BE13_US001_US003_CANDIDATE_QA_IN_PROGRESS",
-    "next": "Finish BE13 individual QA traces and checkout verification. Owner now directs BE14 after BE13; BE14 remains fact/design-blocked; do not silently substitute BE15 or start unapproved finance source.",
+    "source_checkpoint": "96b3416ba0427836e965c9579019cfb1ebfe2e8e",
+    "tracker_checkpoint": "97287bff51b13f49970123dbf2a8b94b27b72a53",
+    "batch_status": "BATCH_2_BE13_ORIGINAL_QA_SOURCE_TRACE_RECORDED_RUNTIME_PENDING",
+    "next": "Finish BE13 actual current checkout component/visual and integrated verification where feasible; no fabricated clearance. Owner directs BE14 next; reconcile its existing missing client facts, exact DLD/UIUX/planning and BE13 dependency before starting source; do not silently substitute BE15.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
@@ -3767,21 +3767,23 @@
         },
         "execution_checkpoint": {
           "story": "US-001–US-003",
-          "stage": "IN_PROGRESS_DOCUMENT_PRIVACY_REVIEW_AND_QA",
-          "candidate_checkpoint": "dd5691dba08122b39e1a646e321ff1331c5176dc",
+          "stage": "IN_PROGRESS_ORIGINAL_QA_SOURCE_TRACE_RECORDED",
+          "candidate_checkpoint": "96b3416ba0427836e965c9579019cfb1ebfe2e8e",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
           "actual_targeted_new_unit_tests": "2/2 PASS",
-          "actual_current_component_browser": "Prior quote and print lifecycle results retained; full SalesRegister React component + current CSS: 96/96 focused scenario groups across 8 viewport/theme groups, synthetic transport/shell, register/invoice/receipt inspected; checkout/live HTTP NOT_RUN",
-          "remaining": "Original case and receiving traces, actual POS checkout browser verification, full locked build and real isolated app-role HTTP/DB transaction checks, independent review; real D04 statutory activation pending.",
+          "actual_current_component_browser": "Prior quote/print lifecycle evidence retained. Exact complete SalesRegister current source: 96/96 register + 56/56 locked customer-history scenario groups, each across 8 viewport/theme groups; synthetic transport/shell and navigation fixture; actual app-root/profile link, checkout and live HTTP NOT_RUN.",
+          "remaining": "Actual current POS checkout browser scenarios and full app-root customer link; full locked build, actual isolated app-role HTTP/DB owner integration/concurrency/rollback/revocation; exact D04 legal/template approval and independent review. BE14 client facts and approvals remain blocked.",
           "actual_new_backend_tests": "19/19 targeted PASS (core 4, reviewed quote 3, arithmetic 6, quote service 6), synthetic owner boundaries, Node22.16; not live HTTP/DB",
           "source_progress": "Checkout/recovery, register, immutable invoice/receipt PDF and scoped download routes/actions, purpose-bound estimate quote and verifier; unpaid policy and customer filter corrections",
           "actual_isolated_database": "Prior 061–064 evidence retained; migration 065 two print actions applied and verified on isolated empty PG18.7 scratch; full owner prefix and app-role E2E NOT_RUN",
           "actual_new_calculation_tests": "7/7 exact-source Node22.16 tests PASS; strict calculator TypeScript check PASS; no complete application build",
           "actual_targeted_latest_regressions": "21/21 PASS: 7 calculation, 5 estimate, 5 PDF, 4 quote/payment; Node22.16 exact local sources; not full product suite",
           "actual_documents": "3/3 original reference hashes verified; 3/3 synthetic A4 PDFs opened; no real statutory activation",
-          "tracker_checkpoint": "cca0b66c8486d1b37804ad9360da865ea79d164d",
-          "actual_new_web_tests": "11/11 combined PASS (5 filter, 6 PDF) exact-source Node22.16; strict filter TS check PASS"
+          "tracker_checkpoint": "97287bff51b13f49970123dbf2a8b94b27b72a53",
+          "actual_new_web_tests": "11/11 combined PASS (5 filter, 6 PDF) exact-source Node22.16; strict filter TS check PASS",
+          "receiving_customer_tracker_checkpoint": "dc6b352b50cb607164f0add325e7fd7e7d7ce358",
+          "original_qa_source_walkthrough": "43 original (13/11/19) individual source traces recorded, including retained earlier US001 walkthrough; 18 foreign receiving and 5 same-module mirrors (not additional original cases). Same-agent review, not integrated PASS."
         }
       },
       {
