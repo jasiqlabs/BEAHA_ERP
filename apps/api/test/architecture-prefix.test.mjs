@@ -49,7 +49,7 @@ function verify(files) {
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       const destination = ownerOf(target);
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
-      const draftComposition=(file==='bootstrap/main.ts'&&['modules/finance-do/finance-provider.controller.ts','modules/finance-do/finance-provider-service.ts','modules/finance-do/finance-cashier.controller.ts','modules/finance-do/finance-cashier-service.ts'].includes(target))||(file==='bootstrap/health.controller.ts'&&target==='modules/finance-do/finance-provider-readiness.ts');
+      const draftComposition=(file==='bootstrap/main.ts'&&['modules/finance-do/finance-provider.controller.ts','modules/finance-do/finance-provider-service.ts','modules/finance-do/finance-provider-verification-service.ts','modules/finance-do/finance-cashier.controller.ts','modules/finance-do/finance-cashier-service.ts'].includes(target))||(file==='bootstrap/health.controller.ts'&&target==='modules/finance-do/finance-provider-readiness.ts');
       const cashierPredecessor=(file==='modules/finance-do/finance-cashier-service.ts'&&['modules/locations/public.ts','modules/sales/public.ts'].includes(target));
       if (draft.has(destination) && owner !== destination && !draftComposition) findings.push(file + ': unauthorized draft dependency ' + target);
       if (draft.has(owner) && destination !== owner && destination !== 'platform' && !(destination === 'identity' && target === 'modules/identity/public.ts') && !cashierPredecessor) findings.push(file + ': forbidden draft owner dependency ' + target);

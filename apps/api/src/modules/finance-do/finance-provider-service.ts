@@ -46,7 +46,7 @@ async function persist(tx:Tx,a:AuthorizedIdentity,p:Provider,old:Provider|null,e
  const row={actor_id:a.user.id,action_key:MANAGE,request_key:key,provider_id:p.id,result_revision:p.revision,payload_digest:digest,event};
  await tx('finance_provider_operation').insert(row);return confirmed(row);
 }
-/** Provider configuration owner; enableVerified remains an unregistered internal candidate. */
+/** Provider configuration owner; enablement requires current verified source and protected policy. */
 export class FinanceProviderService{
  private readonly auth:IdentityAuthService;private readonly env:Env;
  private readonly activationPolicy?:FinancePolicyAuthority;
@@ -60,8 +60,7 @@ export class FinanceProviderService{
  edit(req:Req,value:unknown,raw:unknown){const target=id(value,'providerId'),x=fields(raw,['expectedVersion','requestKey'],['name','labels','layoutRules','sourceSetup']),key=id(x.requestKey,'requestKey');if(!Object.hasOwn(x,'name')&&!Object.hasOwn(x,'labels')&&!Object.hasOwn(x,'layoutRules')&&!Object.hasOwn(x,'sourceSetup'))throw invalid('provider','Enter the changes to save.');const body={expectedVersion:revision(x.expectedVersion),...(Object.hasOwn(x,'name')?{name:commandName(x.name)}:{}),...(Object.hasOwn(x,'labels')?{labels:x.labels===null?null:normalizeLabels(x.labels,target)}:{}),...(Object.hasOwn(x,'layoutRules')?{layoutRules:normalizeRuleInput(x.layoutRules)}:{}),...(Object.hasOwn(x,'sourceSetup')?{sourceSetup:normalizeSourceSetup(x.sourceSetup)}:{})};return this.mutate(req,target,key,{command:'EDIT',...body},async(tx,a,digest)=>{const old=await current(tx,target,true),p=checked(()=>editProviderDraft(old,body));return persist(tx,a,p,old,'EDIT',key,digest);});}
  copyFormat(req:Req,value:unknown,raw:unknown){const target=id(value,'providerId'),x=fields(raw,['expectedVersion','sourceProviderId','sourceExpectedVersion','requestKey']),key=id(x.requestKey,'requestKey'),source=id(x.sourceProviderId,'sourceProviderId'),expectedVersion=revision(x.expectedVersion),sourceVersion=revision(x.sourceExpectedVersion);if(source===target)throw invalid('sourceProviderId','Choose a different provider.');return this.mutate(req,target,key,{command:'COPY_FORMAT',source,sourceVersion,expectedVersion},async(tx,a,digest)=>{const old=await current(tx,target,true),s=await current(tx,source);if(s.revision!==sourceVersion)throw stale();if(!s.format)throw invalid('sourceProviderId','Choose a provider with a saved mapping.');const p=checked(()=>editProviderDraft(old,{expectedVersion,labels:s.format!.labels,layoutRules:s.layoutRules}));return persist(tx,a,p,old,'EDIT',key,digest);});}
  availability(req:Req,value:unknown,raw:unknown){const target=id(value,'providerId'),x=fields(raw,['expectedVersion','command','requestKey']),key=id(x.requestKey,'requestKey'),command=x.command;if(command!=='DISABLE'&&command!=='ARCHIVE')throw invalid('command','Choose disable or archive.');const body={expectedVersion:revision(x.expectedVersion),command};return this.mutate(req,target,key,body,async(tx,a,digest)=>{const old=await current(tx,target,true),p=checked(()=>changeProviderAvailability(old,body));return persist(tx,a,p,old,command,key,digest);});}
- /** Protected internal enablement candidate. No caller-supplied policy or proof.
-  * Existing controller deliberately has no route to this method. */
+ /** Protected explicit enablement. No caller-supplied policy or proof. */
  enableVerified(req:Req,value:unknown,raw:unknown){
   const target=id(value,'providerId'),x=fields(raw,['expectedVersion','requestKey']),key=id(x.requestKey,'requestKey'),expectedVersion=revision(x.expectedVersion);
   return this.mutate(req,target,key,{command:'ENABLE',expectedVersion},async(tx,a,digest)=>{
