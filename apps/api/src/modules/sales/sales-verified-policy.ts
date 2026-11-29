@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {getTaxPolicy} from '../products/public.ts';
-import type {ResolveVerifiedSalePolicy,VerifiedSalePolicy} from './sales-checkout-core.ts';
+import type {ResolveVerifiedSalePolicy} from './sales-checkout-core.ts';
 import {currentSaleSeries} from './sales-billing-policy.ts';
 import {calculateInclusiveRetail} from './sales-inclusive-calculation.ts';
 import type {InclusiveRetailPolicy,InclusiveTaxInput} from './sales-inclusive-calculation.ts';
@@ -39,7 +39,8 @@ export function verifiedDocumentNumbers(rule:CheckoutRule,prefix:string,counter:
 /** Real protected owner composition, without a business default. Current
  * registration, product revisions and verified numbering/date/place rule must
  * all agree. The caller holds identity/location/customer/product locks. */
-export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,a,seller,input,priced,businessDate)=>{
+type Args=Parameters<ResolveVerifiedSalePolicy>;
+async function resolveRetailFacts(tx:Args[0],seller:Args[2],input:Pick<Args[3],'branchId'|'placeOfSupplyCode'> & {lines:readonly {lineKey:string}[]},priced:readonly {taxClassId:string|null}[],businessDate:string,purpose:'SALE'|'ESTIMATE'){
  const reg=seller.registration;if(!reg||seller.id!==input.branchId||!seller.active||!priced.length||priced.some(p=>!p.taxClassId))return null;
  const ids=[...new Set(priced.map(p=>p.taxClassId!))].sort(),policies=new Map<string,Configured>();
  for(const id of ids){const p=await getTaxPolicy(id,businessDate,tx);if(p.state!=='CONFIGURED')return null;policies.set(id,p);}
@@ -47,17 +48,19 @@ export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,a,sell
  const classification=snapshots[0]!.classification,strategyKey=snapshots[0]!.strategyKey;
  if(snapshots.some(p=>p.classification!==classification))throw new ApiFault(409,{code:'MIXED_BILLING_CLASS',message:'Create separate bills for GST and non-GST items.'});
  if(snapshots.some(p=>p.strategyKey!==strategyKey))return null;
- const candidates=await tx.raw(`SELECT p.policy_ref,p.financial_year_key,p.checkout_rule
+ const candidates=purpose==='SALE'?await tx.raw(`SELECT p.policy_ref,p.financial_year_key,p.checkout_rule
  FROM sales_series_binding b JOIN sales_series s ON s.id=b.series_id AND s.active
  JOIN sales_verified_series_policy p ON p.policy_ref=s.approved_document_policy_ref AND p.active
  WHERE b.location_id=?::uuid AND p.registration_id=?::uuid AND p.registration_version=?::bigint
  AND p.classification=? AND p.valid_from<=?::date AND p.valid_to>?::date
- AND p.checkout_rule IS NOT NULL LIMIT 2`,[seller.id,reg.id,reg.version,classification,businessDate,businessDate]);
+ AND p.checkout_rule IS NOT NULL LIMIT 2`,[seller.id,reg.id,reg.version,classification,businessDate,businessDate]):await tx.raw(`SELECT p.policy_ref,p.financial_year_key,p.checkout_rule
+ FROM sales_verified_series_policy p WHERE p.registration_id=?::uuid AND p.registration_version=?::bigint
+ AND p.classification=? AND p.active AND p.valid_from<=?::date AND p.valid_to>?::date AND p.checkout_rule IS NOT NULL LIMIT 2`,[reg.id,reg.version,classification,businessDate,businessDate]);
  if(candidates.rows.length!==1)return null;
  const row=candidates.rows[0],rule=parseVerifiedCheckoutRule(row.checkout_rule);
  if(!rule)return null;
- const series=await currentSaleSeries(tx,{branchId:seller.id,registrationId:reg.id,registrationVersion:reg.version,financialYearKey:String(row.financial_year_key),classification});
- if(!series||series.documentPolicyRef!==row.policy_ref)return null;
+ const series=purpose==='SALE'?await currentSaleSeries(tx,{branchId:seller.id,registrationId:reg.id,registrationVersion:reg.version,financialYearKey:String(row.financial_year_key),classification}):null;
+ if(purpose==='SALE'&&(!series||series.documentPolicyRef!==row.policy_ref))return null;
  const placeOptions=Object.entries(rule.placeLabels).sort(([a],[b])=>a.localeCompare(b)).map(([code,label])=>({code,label}));
  const place=input.placeOfSupplyCode??rule.defaultPlaceCode;
  if(!place||!Object.hasOwn(rule.placeModes,place))throw new SalePlaceRequired(placeOptions);
@@ -67,14 +70,19 @@ export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,a,sell
   if(mode!==(place===reg.stateCode?'INTRA_STATE':'INTER_STATE'))return null;
  }else if(mode!=='LAWFUL_NON_GST')return null;
  const policy=policyFor(strategyKey);
- const factsDigest=createHash('sha256').update(JSON.stringify(['BE13_LEGAL_V1',series,rule,place,mode,snapshots])).digest('hex');
+ const factsDigest=createHash('sha256').update(JSON.stringify(['BE13_LEGAL_V1',purpose,series,reg.id,reg.version,row.policy_ref,rule,place,mode,snapshots])).digest('hex');
  const taxes:InclusiveTaxInput[]=snapshots.map(p=>p.classification==='LAWFUL_NON_GST'?{classification:'LAWFUL_NON_GST'}:mode==='INTRA_STATE'?{classification:'GST',supply:'INTRA_STATE',totalBps:p.rateBps,cgstBps:p.cgstBps,sgstBps:p.sgstBps,igstBps:0}:{classification:'GST',supply:'INTER_STATE',totalBps:p.rateBps,cgstBps:0,sgstBps:0,igstBps:p.igstBps});
- const result:VerifiedSalePolicy={series,factsDigest,allowUnpaid:rule.allowUnpaid,placeOfSupplyCode:place,placeOptions,
-  calculate(_priced,discount){
+ return {series,rule,classification,factsDigest,placeOfSupplyCode:place,placeOptions,
+  calculate(discount:{lines:readonly {lineKey:string;grossMinor:string;itemDiscountMinor:string;billDiscountMinor:string}[]}){
    const amounts=calculateInclusiveRetail(input.lines.map((l,i)=>{const d=discount.lines.find(v=>v.lineKey===l.lineKey);if(!d)throw config();return {lineKey:l.lineKey,grossMinor:d.grossMinor,itemDiscountMinor:d.itemDiscountMinor,billDiscountMinor:d.billDiscountMinor,tax:taxes[i]!};}),policy);
-   return {...amounts,lineTaxSnapshots:snapshots.map((p,i)=>({...p,applied:taxes[i],placeOfSupplyCode:place})),policySnapshot:{strategyKey,policy,placeOfSupplyCode:place,documentPolicyRef:series.documentPolicyRef,templateRevision:series.templateRevision,allowUnpaid:rule.allowUnpaid}};
-  },
-  format(counter,payments){return verifiedDocumentNumbers(rule,series.prefix,counter,classification,payments.length);}
- };
- return result;
+   return {...amounts,lineTaxSnapshots:snapshots.map((p,i)=>({...p,applied:taxes[i],placeOfSupplyCode:place})),policySnapshot:{strategyKey,policy,placeOfSupplyCode:place,documentPolicyRef:String(row.policy_ref),...(series?{templateRevision:series.templateRevision,allowUnpaid:rule.allowUnpaid}:{})}};
+  }};
+}
+
+/** Estimate price-only context: no binding lookup, sequence lock, invoice or payment. */
+export function resolveVerifiedEstimatePricing(tx:Args[0],seller:Args[2],input:Pick<Args[3],'branchId'|'placeOfSupplyCode'> & {lines:readonly {lineKey:string}[]},priced:readonly {taxClassId:string|null}[],businessDate:string){return resolveRetailFacts(tx,seller,input,priced,businessDate,'ESTIMATE');}
+export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,_a,seller,input,priced,businessDate)=>{
+ const facts=await resolveRetailFacts(tx,seller,input,priced,businessDate,'SALE');if(!facts?.series)return null;
+ const series=facts.series,rule=facts.rule;
+ return {series,factsDigest:facts.factsDigest,allowUnpaid:rule.allowUnpaid,placeOfSupplyCode:facts.placeOfSupplyCode,placeOptions:facts.placeOptions,calculate:(_priced,discount)=>facts.calculate(discount),format:(counter,payments)=>verifiedDocumentNumbers(rule,series.prefix,counter,facts.classification,payments.length)};
 };
