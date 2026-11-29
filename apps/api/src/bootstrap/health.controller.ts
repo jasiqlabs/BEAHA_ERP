@@ -11,6 +11,7 @@ import {productMasterReady} from '../modules/products/product-master-readiness.t
 import {customerReady} from '../modules/customers/customer-readiness.ts';
 import {purchaseDraftReady} from '../modules/purchases/purchase-readiness.ts';
 import {deliveryReady} from '../modules/delivery/delivery-readiness.ts';
+import {estimateReady} from '../modules/estimates/estimate-readiness.ts';
 import {salesPreviewReady} from '../modules/sales/sales-preview-readiness.ts';
 import {financeProviderReady} from '../modules/finance-do/finance-provider-readiness.ts';
 import {walletReady} from '../modules/wallet/wallet-readiness.ts';
@@ -32,7 +33,7 @@ export class HealthController {
   @Header('Cache-Control', 'no-store')
   async ready() {
     try {
-      if (await identityFoundationReady(this.db) && await locationReady(this.db) && await employeeReady(this.db) && await attendanceSetupReady(this.db) && await productMasterReady(this.db) && await productPricingReady(this.db) && await productCatalogReady(this.db) && await customerReady(this.db) && await inventoryReady(this.db) && await purchaseDraftReady(this.db) && await stockTransfersReady(this.db) && await discountsReady(this.db) && await walletReady(this.db) && await deliveryReady(this.db) && await salesPreviewReady(this.db) && await financeProviderReady(this.db)) return { status: 'ready' };
+      if (await identityFoundationReady(this.db) && await locationReady(this.db) && await employeeReady(this.db) && await attendanceSetupReady(this.db) && await productMasterReady(this.db) && await productPricingReady(this.db) && await productCatalogReady(this.db) && await customerReady(this.db) && await inventoryReady(this.db) && await purchaseDraftReady(this.db) && await stockTransfersReady(this.db) && await discountsReady(this.db) && await walletReady(this.db) && await deliveryReady(this.db) && await salesPreviewReady(this.db) && await financeProviderReady(this.db) && await estimateReady(this.db)) return { status: 'ready' };
     } catch {
       // Bound diagnostics for repeated readiness polls; never expose driver details.
       const now = Date.now();

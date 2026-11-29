@@ -1,0 +1,12 @@
+import type {Knex} from 'knex';
+/** Technical candidate registration, not verified tax/document activation. */
+export async function estimateReady(db:Knex){
+ const migrations=['082_estimates_document.mjs','083_estimates_save_actions.mjs'],actions=['estimates.view','estimates.create','estimates.edit','estimates.print'];
+ const installed=await db('knex_migrations').whereIn('name',migrations).pluck('name');if(!migrations.every(n=>installed.includes(n)))return false;
+ const tables=['estimates_document','estimates_line','estimates_operation','estimates_audit'];
+ const t=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);
+ if(t.rows?.[0]?.present!==tables.length||t.rows[0].restricted!==true)return false;
+ const p=await db.raw("SELECT has_column_privilege('public.estimates_document','id','INSERT') AND has_column_privilege('public.estimates_document','version','UPDATE') AND NOT has_column_privilege('public.estimates_document','state','UPDATE') AND NOT has_column_privilege('public.estimates_document','completed_sale_ref','UPDATE') AND NOT has_column_privilege('public.estimates_document','branch_id','UPDATE') AND NOT has_column_privilege('public.estimates_document','number','UPDATE') AND NOT has_table_privilege('public.estimates_document','DELETE') AND has_column_privilege('public.estimates_line','id','INSERT') AND has_table_privilege('public.estimates_line','DELETE') AND NOT has_any_column_privilege('public.estimates_line','UPDATE') AND has_column_privilege('public.estimates_operation','request_key','INSERT') AND has_column_privilege('public.estimates_audit','id','INSERT') AND NOT has_any_column_privilege('public.estimates_operation','UPDATE') AND NOT has_any_column_privilege('public.estimates_audit','UPDATE') AND NOT has_table_privilege('public.estimates_operation','DELETE') AND NOT has_table_privilege('public.estimates_audit','DELETE') AS ready");
+ if(p.rows?.[0]?.ready!==true)return false;
+ const rows=await db('identity_actions').where({module_key:'estimates',delivered:true,scope_kind:'location'}).whereIn('action_key',actions).select('action_key');return actions.every(k=>rows.some(r=>r.action_key===k));
+}
