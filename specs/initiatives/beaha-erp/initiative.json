@@ -1706,10 +1706,10 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
   },
   "next_stage": {
-    "stage": "HLD",
-    "status": "BRANCH_WAREHOUSE_ENHANCEMENT_REQUIREMENTS_APPROVED",
-    "module": "BE-02",
-    "next": "Review and approve affected HLD, then BE02/09 exact module/DLD/UIUX/task amendments with original and additive QA; no application source prior to exact design approval. Verify consumers and actual stock/permission behavior."
+    "stage": "PRD",
+    "status": "GAP_TRACKER_UPDATED_REQUIREMENTS_RECONCILIATION_PENDING",
+    "module": "BE-02/03/04/09/21",
+    "next": "Reconcile only newly confirmed workforce/reporting requirements with approved BRD/PRD, then HLD and affected exact designs; preserve approved BW-01/02. Implement dependency-ready location and workforce foundations then transfers and affected regression; BE21 remains in planned dependency order. Tracker-only turn; no source changes."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5262,7 +5262,7 @@
     "supersedes": "Four-only scope and old current counts; historical sample/approval checkpoints retained."
   },
   "branch_warehouse_enhancement_20261129": {
-    "status": "REQUIREMENTS_DELEGATED_APPROVED_HLD_PENDING",
+    "status": "GAPS_TRACKED_SCOPE_RECONCILIATION_PENDING",
     "owner_direction": "So let's create one feature branch from the main and if this is requirements so that we can enhance this",
     "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes",
     "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
@@ -5283,23 +5283,21 @@
       "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT; previous exact SHA256 matched, readback hash computed and abc test vector verified"
     },
     "owners": [
+      "BE-01",
       "BE-02",
-      "BE-09"
+      "BE-03",
+      "BE-04",
+      "BE-09",
+      "BE-21"
     ],
     "regression_owners": [
-      "BE-01",
-      "BE-07",
-      "BE-08",
-      "BE-13",
-      "BE-16",
-      "BE-17",
-      "BE-21"
+      "BE-01–21 applicable workflows"
     ],
     "existing_gaps": [
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Review and approve affected HLD, then BE02/09 exact module/DLD/UIUX/task amendments with original and additive QA; no application source prior to exact design approval. Verify consumers and actual stock/permission behavior.",
+    "next": "Reconcile only newly confirmed workforce/reporting requirements with approved BRD/PRD, then HLD and affected exact designs; preserve approved BW-01/02. Implement dependency-ready location and workforce foundations then transfers and affected regression; BE21 remains in planned dependency order. Tracker-only turn; no source changes.",
     "verification": {
       "source": "NOT_STARTED",
       "runtime": "NOT_RUN",
@@ -5346,6 +5344,121 @@
         }
       },
       "remaining": "Full locked Node24 build, unit suites, source fixes if any, formal applicable D04/D05/finance module design/reference approvals, remaining actual integrated negatives/visual, authorized isolated DB and provider/legal facts, independent review. No production use; no main write or deployment. BE16–21 not started."
-    }
+    },
+    "gap_tracker": [
+      {
+        "id": "BW-01",
+        "modules": "BE-02",
+        "requirement": "Optional many-to-many branch/warehouse associations",
+        "as_is": "MISSING",
+        "requirements": "FR-002/005; D02",
+        "tracker": "modules/locations/tasks.md",
+        "acceptance": "Zero or multiple links per endpoint; both endpoint scopes; audit link/unlink; no automatic grants, stock movement or GST change.",
+        "status": "APPROVED_SCOPE_PENDING_DESIGN",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "MATERIAL_SCOPE_EXTENSION"
+      },
+      {
+        "id": "BW-02",
+        "modules": "BE-09",
+        "requirement": "Warehouse-to-warehouse transfer",
+        "as_is": "MISSING",
+        "requirements": "FR-017; D03",
+        "tracker": "modules/stock-transfers/tasks.md",
+        "acceptance": "Distinct active endpoints; separate dispatch/receipt authority; full matching receipt; exact quantity and serial conservation; safe mismatch/retry; existing directions retained.",
+        "status": "APPROVED_SCOPE_PENDING_DESIGN",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "MATERIAL_SCOPE_EXTENSION"
+      },
+      {
+        "id": "BW-03",
+        "modules": "BE-01/02",
+        "requirement": "Central and dedicated location manager visibility",
+        "as_is": "PARTIAL_REGRESSION_REQUIRED",
+        "requirements": "FR-003/004/005; BR-001",
+        "tracker": "modules/identity/tasks.md",
+        "acceptance": "Central management sees all explicitly granted locations; single-location owner sees own only; multi-location manager sees assigned subset and totals; separate sensitive-data/action rights; no implicit new-location grants.",
+        "status": "OWNER_CONFIRMED_PENDING_SCOPE_RECONCILIATION",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "EXISTING_SCOPE_REGRESSION"
+      },
+      {
+        "id": "BW-04",
+        "modules": "BE-03",
+        "requirement": "Warehouse employee assignment and directory",
+        "as_is": "MISSING",
+        "requirements": "FR-013; FR-PAY-001",
+        "tracker": "modules/employees/tasks.md",
+        "acceptance": "One employee profile with an explicitly authorized primary branch or warehouse; warehouse-only staff eligible; reassignment requires both scopes and retains historical attribution; no duplicate employee.",
+        "status": "OWNER_CONFIRMED_PENDING_PRD",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "MATERIAL_SCOPE_EXTENSION"
+      },
+      {
+        "id": "BW-05",
+        "modules": "BE-04",
+        "requirement": "Warehouse attendance, roster and geofence",
+        "as_is": "MISSING",
+        "requirements": "FR-014; D06",
+        "tracker": "modules/attendance/tasks.md",
+        "acceptance": "Warehouse-specific settings, roster, marking and scoped history/summary; one mark per employee/date; no cross-location photo or record leak.",
+        "status": "OWNER_CONFIRMED_PENDING_PRD",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "MATERIAL_SCOPE_EXTENSION"
+      },
+      {
+        "id": "BW-06",
+        "modules": "BE-03/04",
+        "requirement": "Warehouse salary, payroll and payslips",
+        "as_is": "MISSING",
+        "requirements": "FR-PAY-001–006",
+        "tracker": "modules/attendance/tasks.md",
+        "acceptance": "Warehouse staff use existing approved payroll rules; authorized location and period totals; separate salary permissions; own payslip; no duplicate payroll or change to calculation policy.",
+        "status": "OWNER_CONFIRMED_PENDING_PRD",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "MATERIAL_SCOPE_EXTENSION"
+      },
+      {
+        "id": "BW-07",
+        "modules": "BE-21",
+        "requirement": "Central consolidated and location-wise dashboard and reports",
+        "as_is": "PLANNED_NOT_IMPLEMENTED",
+        "requirements": "FR-006/031",
+        "tracker": "modules/reporting/tasks.md",
+        "acceptance": "All authorized locations, branch-only, warehouse-only and individual filters; applicable operational, people, attendance, inventory, finance and other agreed reports; sensitive/payroll details require explicit rights; accurate drill-down and totals; shared stock counted once. Deliver in BE21 after prerequisites.",
+        "status": "OWNER_CONFIRMED_PENDING_SCOPE_RECONCILIATION",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "PLANNED_REPORTING_WITH_CONFIRMED_REFINEMENT"
+      },
+      {
+        "id": "BW-08",
+        "modules": "BE-01–21",
+        "requirement": "Application-wide role/location visibility regression",
+        "as_is": "VERIFICATION_GAP",
+        "requirements": "FR-004/005/006/031/034; BR-001",
+        "tracker": "modules/identity/tasks.md",
+        "acceptance": "A-only, W-only, multi-location, all-granted, root, denied and revoked-scope fixtures; check menu, nested routes, buttons, selectors, API, counts, reports/PDF and desktop/tablet/mobile; preserve branch-only POS and original return locations; fix actual gaps only.",
+        "status": "OWNER_CONFIRMED_PENDING_QA_PLAN",
+        "implementation": "NOT_STARTED",
+        "integrated_qa": "NOT_RUN",
+        "priority": "HIGH",
+        "classification": "EXISTING_SCOPE_REGRESSION"
+      }
+    ],
+    "gap_tracker_note": "Owner 29 Nov: add missing items to the same existing branch/warehouse enhancement tracker in this branch only before starting work. BW-01/02 index the existing approved gaps without duplicate scope; BW-03–08 are additional gap/regression tracking. Workforce and report scope refinements require exact BRD/PRD and affected HLD/Planning reconciliation. Gap IDs are coordination references, not replacements for original QA IDs. No second canonical tracker. No source or QA executed."
   }
 }
