@@ -6,6 +6,8 @@ import {financeAccountFingerprint,financeConfigurationFingerprint,normalizeFinan
 import {normalizeFinanceDo} from './finance-format.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 const ACTIONS=['finance.providers.view','finance.providers.manage'] as const;
+// Bound native/mailbox work across this API process; retain slot until work settles.
+const MAX_ACTIVE_SOURCE_REVIEWS=2;let activeSourceReviews=0;
 type Req={token:unknown;csrf:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
 type RecordRow={provider_id:string;revision:string;payload_digest:Buffer};
@@ -22,28 +24,33 @@ function fields(raw:unknown){if(!raw||typeof raw!=='object'||Array.isArray(raw)|
  * proves collection/disbursement, or authorizes POS/financial posting. */
 export class FinanceProviderVerificationService{
  private readonly preview:Preview;
- constructor(private readonly auth:IdentityAuthService,private readonly env:Env,preview?:Preview){this.preview=preview??createFinanceProviderSourcePreview(createFinanceProviderSourceReview(auth,env));}
+ private readonly auth:IdentityAuthService;
+ private readonly env:Env;
+ constructor(auth:IdentityAuthService,env:Env,preview?:Preview){this.auth=auth;this.env=env;this.preview=preview??createFinanceProviderSourcePreview(createFinanceProviderSourceReview(auth,env));}
  async verify(req:Req,rawTarget:unknown,raw:unknown,signal?:AbortSignal){
   const target=id(rawTarget,'providerId'),input=fields(raw),{token,csrf}=req;
   const digest=changeDigest(requireAdminKeys(this.env).operation,'finance.providers.manage',target,{command:'VERIFY_SOURCE',expectedVersion:input.expectedVersion,requestedDo:input.requestedDo,expectedFields:input.expectedFields});
   if(signal?.aborted)return unavailable();
   const initial=await this.auth.authorize(token,{actions:ACTIONS,mutation:true,csrf},async(tx,a)=>{
-   manager(a);const old=await prior(tx,a,input.requestKey);if(old){assertSamePayload(old.payload_digest,digest);return {state:'REPLAY' as const,reply:recorded(old)};}
+   manager(a);const old=await prior(tx,a,input.requestKey);if(old){assertSamePayload(old.payload_digest,digest);if(old.provider_id!==target)throw stale();return {state:'REPLAY' as const,reply:recorded(old)};}
    if(await tx('finance_provider_source_verification').where({provider_id:target,revision:input.expectedVersion}).first('provider_id'))throw reviewConflict();
    const snapshot=await configured(tx,target,input.expectedVersion),account=financeAccountFingerprint(this.env,snapshot.binding.mailboxRef);
    if(!account)return {state:'UNAVAILABLE' as const};return {state:'PREPARED' as const,actorId:a.user.id,policyVersion:a.policyVersion,account,configuration:financeConfigurationFingerprint(snapshot)};
   });
   if(initial.state==='REPLAY')return initial.reply;if(initial.state!=='PREPARED'||signal?.aborted)return unavailable();
+  if(activeSourceReviews>=MAX_ACTIVE_SOURCE_REVIEWS)return unavailable();
+  activeSourceReviews++;
+  try{
   // Actual protected retrieval happens only outside the database transaction.
   const candidate=await this.preview({token,csrf},target,input.expectedVersion,input.requestedDo,signal);
   if(signal?.aborted)return unavailable();
   if(candidate.status!=='MATCHED_CANDIDATE')return {state:candidate.status};
   const proof=verifyFinanceSourceMatch(candidate,target,input.expectedVersion,input.expectedFields);
   if(!proof||!/^[1-9][0-9]{0,9}$/.test(proof.messageRef)||!/^[1-9][0-9]{0,9}:[1-9][0-9]{0,9}$/.test(proof.sourceRevision)||!proof.sourceRevision.endsWith(':'+proof.messageRef))return {state:'SAMPLE_MISMATCH' as const};
-  return this.auth.authorize(token,{actions:ACTIONS,mutation:true,exclusive:true,csrf},async(tx,a)=>{
+  return await this.auth.authorize(token,{actions:ACTIONS,mutation:true,exclusive:true,csrf},async(tx,a)=>{
    manager(a);if(a.user.id!==initial.actorId||a.policyVersion!==initial.policyVersion)throw stale();
    await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['finance|source-review|'+a.user.id+'|'+input.requestKey]);
-   const old=await prior(tx,a,input.requestKey);if(old){assertSamePayload(old.payload_digest,digest);return recorded(old);}
+   const old=await prior(tx,a,input.requestKey);if(old){assertSamePayload(old.payload_digest,digest);if(old.provider_id!==target)throw stale();return recorded(old);}
    if(!await tx('finance_provider').where({id:target,current_revision:input.expectedVersion}).forUpdate().first('id'))throw stale();
    const snapshot=await configured(tx,target,input.expectedVersion);
    if(financeConfigurationFingerprint(snapshot)!==initial.configuration||financeAccountFingerprint(this.env,snapshot.binding.mailboxRef)!==initial.account)throw stale();
@@ -52,6 +59,7 @@ export class FinanceProviderVerificationService{
    const row={provider_id:target,revision:input.expectedVersion,actor_id:a.user.id,request_key:input.requestKey,payload_digest:digest,configuration_digest:Buffer.from(initial.configuration,'hex'),account_digest:Buffer.from(initial.account,'hex'),message_ref:proof.messageRef,source_revision:proof.sourceRevision,document_digest:Buffer.from(proof.documentDigest,'hex')};
    await tx('finance_provider_source_verification').insert(row);return recorded(row);
   });
+  }finally{activeSourceReviews--;}
  }
  operation(req:Req,rawTarget:unknown,rawKey:unknown){const target=id(rawTarget,'providerId'),key=id(rawKey,'requestKey');return this.auth.authorize(req.token,{actions:ACTIONS,interactive:true},async(tx,a)=>{manager(a);const row=await prior(tx,a,key);return row?.provider_id===target?recorded(row):{state:'UNKNOWN' as const};});}
 }
