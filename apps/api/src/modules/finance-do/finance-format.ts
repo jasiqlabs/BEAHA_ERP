@@ -35,3 +35,14 @@ export function matchFinanceEvidence(format:unknown,expectedSender:unknown,reque
  if(matches.length>1)return {status:'AMBIGUOUS' as const};if(!matches.length)return {status:'NO_MATCH' as const};
  try{return {status:'MATCHED_CANDIDATE' as const,providerId:d.providerId,fields:readFields(d.labels,matches[0]!)};}catch{return {status:'UNSUPPORTED_FORMAT' as const};}
 }
+
+/** Admin-only untrusted sample preview. No sender, provenance or verified evidence. */
+export function previewFinanceFormat(format:unknown,requestedDo:unknown,sampleRows:unknown){
+ const d=parseFormatDraft(format),ref=text(requestedDo,256);
+ if(!Array.isArray(sampleRows)||sampleRows.length>200||!sampleRows.length)throw invalid();
+ const rows=sampleRows.map(raw=>{const r=object(raw);if(Object.keys(r).length!==2||!Object.hasOwn(r,'label')||!Object.hasOwn(r,'value'))throw invalid();return {label:text(r.label,120),value:text(r.value,256)};});
+ const indexed=index(rows),ids=indexed.get(d.labels.doNumber);
+ if(!ids||ids.length!==1)return {status:'UNSUPPORTED_FORMAT' as const};
+ if(ids[0]!==ref)return {status:'NO_MATCH' as const};
+ try{return {status:'PREVIEW_MATCH' as const,fields:readFields(d.labels,indexed)};}catch{return {status:'UNSUPPORTED_FORMAT' as const};}
+}
