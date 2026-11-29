@@ -32704,7 +32704,9 @@
           "classification": {
             "type": "string",
             "enum": [
-              "UNCONFIGURED"
+              "UNCONFIGURED",
+              "GST",
+              "LAWFUL_NON_GST"
             ]
           },
           "active": {
@@ -32759,7 +32761,9 @@
           "classification": {
             "type": "string",
             "enum": [
-              "UNCONFIGURED"
+              "UNCONFIGURED",
+              "GST",
+              "LAWFUL_NON_GST"
             ]
           },
           "active": {
@@ -38605,7 +38609,8 @@
           "status": {
             "type": "string",
             "enum": [
-              "CONFIG_REQUIRED"
+              "CONFIG_REQUIRED",
+              "CONFIGURED"
             ]
           },
           "items": {
