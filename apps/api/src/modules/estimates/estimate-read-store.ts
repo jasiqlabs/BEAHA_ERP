@@ -2,6 +2,7 @@ import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public
 import {absent,denied,id,invalid,pageInput,requireAdminKeys,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import {estimateReadBranches} from '../locations/public.ts';
 import {ESTIMATE_TEMPLATE} from './estimate-save-service.ts';
+import {renderEstimatePdf} from './estimate-print.ts';
 type Req={token:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
 type Header={id:string;number:string;branch_id:string;branch_active:boolean;branch_name:string;customer_name:string;estimate_date:string;state:'OPEN'|'CONVERTED';total_minor:string;version:string;template_revision:string;notes:string|null;gross_minor:string;discount_minor:string;tax_minor:string;rounding_minor:string;price_policy_snapshot?:{quoteInput?:Record<string,unknown>}};
@@ -41,4 +42,10 @@ export class EstimateReadStore{
   const base=summary(h,a),editable=base.allowedActions.includes('estimates.edit');
   return {...base,notes:h.notes,grossMinor:String(h.gross_minor),discountMinor:String(h.discount_minor),taxMinor:String(h.tax_minor),roundingMinor:String(h.rounding_minor),lines:rows.map(l=>({ordinal:l.ordinal,productLabel:l.product_label,unitLabel:l.unit_label,qty:String(l.qty),baseQty:String(l.base_qty),unitPriceMinor:String(l.unit_price_minor),grossMinor:String(l.gross_minor),itemDiscountMinor:String(l.item_discount_minor),billDiscountMinor:String(l.bill_discount_minor),postTaxDiscountMinor:String(l.post_tax_discount_minor),taxableMinor:String(l.taxable_minor),cgstMinor:String(l.cgst_minor),sgstMinor:String(l.sgst_minor),igstMinor:String(l.igst_minor),taxMinor:String(l.tax_minor),lineTotalMinor:String(l.line_total_minor)})),...(editable?{quoteInput:h.price_policy_snapshot?.quoteInput}: {})};
  });}
+ async print(req:Req,value:unknown){const ref=id(value,'estimateId');const saved=await this.auth.authorize(req.token,{actions:['estimates.print'],interactive:true},async(tx,a)=>{
+  const h=await tx('estimates_document as e').join(estimateReadBranches(tx,a,'estimates.print').as('b'),'b.id','e.branch_id').where('e.id',ref).select('e.*',tx.raw("to_char(e.estimate_date,'YYYY-MM-DD') AS estimate_date")).forShare('e').first();if(!h)throw absent();
+  const lines=await tx('estimates_line').where({estimate_id:ref}).orderBy('ordinal').limit(101);
+  return {h,lines};
+ });return renderEstimatePdf(saved.h,saved.lines);}
+
 }

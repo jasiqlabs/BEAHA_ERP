@@ -43,8 +43,8 @@ function verify(files) {
       }
       const name = specifier.text;
       if (name.startsWith('node:') || external.has(name)) return;
-      // Restricted BE04/05 private decoder and BE13 controlled invoice SVG-to-PDF renderer; no global package exemption.
-      if (name === 'sharp' && ['platform/private-image.ts','modules/sales/sales-print.ts'].includes(file)) return;
+      // Restricted BE04/05 private decoder and controlled shared SVG-to-PDF renderer; no global package exemption.
+      if (name === 'sharp' && ['platform/private-image.ts','platform/document-pdf.ts'].includes(file)) return;
       if (!name.startsWith('.')) { findings.push(file + ': unapproved module alias/package ' + name); return; }
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       const destination = ownerOf(target);
@@ -116,8 +116,8 @@ test('attendance candidate accepts earlier public facades only, not reverse or p
  assert.ok(!findings.some(x=>x.includes('undelivered source owner')));
 });
 
-test('Sharp is restricted to the shared private image decoder and sales document renderer',()=>{
- assert.deepEqual(verify([['platform/private-image.ts',"import sharp from 'sharp';"],['modules/sales/sales-print.ts',"import sharp from 'sharp';"]]),[]);
+test('Sharp is restricted to the shared private image decoder and shared controlled document renderer',()=>{
+ assert.deepEqual(verify([['platform/private-image.ts',"import sharp from 'sharp';"],['platform/document-pdf.ts',"import sharp from 'sharp';"]]),[]);
  for(const file of ['modules/attendance/service.ts','modules/identity/owner.ts','modules/products/product-image-service.ts','platform/config.ts'])assert.ok(verify([[file,"import sharp from 'sharp';"]]).some(x=>x.includes('unapproved module alias/package sharp')));
 });
 
