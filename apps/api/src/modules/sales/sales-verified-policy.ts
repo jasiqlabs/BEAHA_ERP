@@ -74,7 +74,7 @@ async function resolveRetailFacts(tx:Args[0],seller:Args[2],input:Pick<Args[3],'
  const taxes:InclusiveTaxInput[]=snapshots.map(p=>p.classification==='LAWFUL_NON_GST'?{classification:'LAWFUL_NON_GST'}:mode==='INTRA_STATE'?{classification:'GST',supply:'INTRA_STATE',totalBps:p.rateBps,cgstBps:p.cgstBps,sgstBps:p.sgstBps,igstBps:0}:{classification:'GST',supply:'INTER_STATE',totalBps:p.rateBps,cgstBps:0,sgstBps:0,igstBps:p.igstBps});
  return {series,rule,classification,factsDigest,placeOfSupplyCode:place,placeOptions,
   calculate(discount:{lines:readonly {lineKey:string;grossMinor:string;itemDiscountMinor:string;billDiscountMinor:string}[]}){
-   const amounts=calculateRetailBill(input.lines.map((l,i)=>{const d=discount.lines.find(v=>v.lineKey===l.lineKey);if(!d)throw config();return {lineKey:l.lineKey,grossMinor:d.grossMinor,itemDiscountMinor:d.itemDiscountMinor,billDiscountMinor:d.billDiscountMinor,basis:snapshots[i]!.classification==='GST'?snapshots[i]!.basis:'INCLUSIVE',tax:taxes[i]!};}),policy);
+   const amounts=calculateRetailBill(input.lines.map((l,i)=>{const d=discount.lines.find(v=>v.lineKey===l.lineKey),p=snapshots[i]!;if(!d)throw config();return {lineKey:l.lineKey,grossMinor:d.grossMinor,itemDiscountMinor:d.itemDiscountMinor,billDiscountMinor:d.billDiscountMinor,basis:p.classification==='GST'?p.basis:'INCLUSIVE',tax:taxes[i]!};}),policy);
    return {...amounts,lineTaxSnapshots:snapshots.map((p,i)=>({...p,applied:taxes[i],placeOfSupplyCode:place})),policySnapshot:{strategyKey,policy,placeOfSupplyCode:place,documentPolicyRef:String(row.policy_ref),...(series?{templateRevision:series.templateRevision,allowUnpaid:rule.allowUnpaid}:{})}};
   }};
 }
