@@ -4,80 +4,80 @@
     "brd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "brd.md",
-      "sha256": "5babfb60a5209988545e24faf215f856aa3d5135dca4afe6ac7505ac20c43f21",
+      "sha256": "62ba0a40e812a7cca44b285709db2080bb802eec89aee382326ec57752b5d859",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
-      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+      "delegation_source": "initiative.approval_policy and explicit 29 November owner approval of generic finance provider requirement and official documentation",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/73d8f6a8e49806d279e97877161873e69d67cdb8",
+      "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "5babfb60a5209988545e24faf215f856aa3d5135dca4afe6ac7505ac20c43f21",
+        "artifact_sha256": "62ba0a40e812a7cca44b285709db2080bb802eec89aee382326ec57752b5d859",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
-        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/73d8f6a8e49806d279e97877161873e69d67cdb8",
+        "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "2e837dfcd72daf35d937c21ea913424dbda6d8dd501b468e4afcdfe8568677e3",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/47a386b174813281a169fdcea76cd3200e8df7c8"
+        "sha256": "5babfb60a5209988545e24faf215f856aa3d5135dca4afe6ac7505ac20c43f21",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0"
       },
-      "approved_at": "2026-11-28"
+      "approved_at": "2026-11-29"
     },
     "prd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "prd.md",
-      "sha256": "d869468c924fe29524cc1cca4844011a241a4d60642265d6cfc5a8d41b3dab1e",
+      "sha256": "0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
-      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+      "delegation_source": "initiative.approval_policy and explicit 29 November owner approval of generic finance provider requirement and official documentation",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/594c5fabb75b3d5b3b7a6cea5992a92148adeedd",
+      "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "d869468c924fe29524cc1cca4844011a241a4d60642265d6cfc5a8d41b3dab1e",
+        "artifact_sha256": "0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
-        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/594c5fabb75b3d5b3b7a6cea5992a92148adeedd",
+        "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "8af098d3b8282493ce4f22e614835b1606a0030a9fbd98e68fd2d099b1192419",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/68dacb615e2d3593c71eb09038082e31065fbe25"
+        "sha256": "d869468c924fe29524cc1cca4844011a241a4d60642265d6cfc5a8d41b3dab1e",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0"
       },
-      "approved_at": "2026-11-28"
+      "approved_at": "2026-11-29"
     },
     "hld": {
       "status": "DELEGATED_APPROVED",
       "artifact": "hld.md",
-      "sha256": "ed5a24d04ed3bc303875a130aa442e2083290c3fc32c714a2e558f48298383c9",
+      "sha256": "8d5150baa6da7f72485fbfb7802dd5f099485efce52bd3ec65ccc37aa57a6327",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "Existing initiative.approval_policy and owner instruction to complete recovered original requirement",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
-      "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+      "delegation_source": "initiative.approval_policy and explicit 29 November owner approval of generic finance provider requirement and official documentation",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b6e534cb975c494c514f91a57b684cf246b486b6",
+      "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "ed5a24d04ed3bc303875a130aa442e2083290c3fc32c714a2e558f48298383c9",
+        "artifact_sha256": "8d5150baa6da7f72485fbfb7802dd5f099485efce52bd3ec65ccc37aa57a6327",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0",
-        "note": "Scoped original payroll recovery / BE03 US004 only; PAY-D01, BE04 clock-out and financial source gates retained. Same-agent design review, not independent/runtime.",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b6e534cb975c494c514f91a57b684cf246b486b6",
+        "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "df60d5cb3aed77934e6c8deec512244563d9bd157de6cbc171c338d042c39edc",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b7c1d91065ef4821767d680a025477e30186cb92"
+        "sha256": "ed5a24d04ed3bc303875a130aa442e2083290c3fc32c714a2e558f48298383c9",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0"
       },
-      "approved_at": "2026-11-28"
+      "approved_at": "2026-11-29"
     },
     "dld/identity": {
       "status": "DELEGATED_APPROVED",
