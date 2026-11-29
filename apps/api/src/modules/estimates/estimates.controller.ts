@@ -2,6 +2,7 @@ import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req,Re
 import {IdentityAuthService,browserCookie,invalid,requireOrigin} from '../identity/public.ts';
 import type {EstimateCustomerLookup} from '../customers/public.ts';
 import {EstimateSaveService} from './estimate-save-service.ts';
+import {EstimateConversionService} from './estimate-conversion-service.ts';
 import {EstimateReadStore} from './estimate-read-store.ts';
 import {EstimateLookup,estimateLookupAction} from './estimate-lookup.ts';
 export const ESTIMATE_CUSTOMER_LOOKUP=Symbol('ESTIMATE_CUSTOMER_LOOKUP');
@@ -10,7 +11,7 @@ type JsonResponse={status:(code:number)=>JsonResponse;json:(value:unknown)=>unkn
 function queryFields(raw:unknown,fields:readonly string[]){if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==fields.length||fields.some(k=>!Object.hasOwn(raw,k)))throw invalid('request','Review the estimate request.');return raw as Record<string,unknown>;}
 @Controller('estimates')
 export class EstimatesController{
- constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(EstimateSaveService) private readonly saves:EstimateSaveService,@Inject(EstimateReadStore) private readonly reads:EstimateReadStore,@Inject(EstimateLookup) private readonly lookup:EstimateLookup,@Inject(ESTIMATE_CUSTOMER_LOOKUP) private readonly customers:EstimateCustomerLookup){}
+ constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(EstimateSaveService) private readonly saves:EstimateSaveService,@Inject(EstimateReadStore) private readonly reads:EstimateReadStore,@Inject(EstimateConversionService) private readonly conversions:EstimateConversionService,@Inject(EstimateLookup) private readonly lookup:EstimateLookup,@Inject(ESTIMATE_CUSTOMER_LOOKUP) private readonly customers:EstimateCustomerLookup){}
  private read(req:Request){return {token:browserCookie(req.headers)};}
  private write(req:Request){requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);return {...this.read(req),csrf:req.headers['x-csrf-token']};}
  @Get('products/search') @Header('Cache-Control','private, no-store')
@@ -25,8 +26,10 @@ export class EstimatesController{
  create(@Req() req:Request,@Body() body:unknown){return this.saves.create(this.write(req),body);}
  @Patch(':id') @HttpCode(200) @Header('Cache-Control','private, no-store')
  edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.saves.edit(this.write(req),id,body);}
+ @Post(':id/convert') @HttpCode(200) @Header('Cache-Control','private, no-store')
+ convert(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.conversions.convert(this.write(req),id,body);}
  @Get('operations/:key') @Header('Cache-Control','private, no-store')
- operation(@Req() req:Request,@Param('key') key:string,@Query() raw:unknown){return this.saves.operation(this.read(req),key,estimateLookupAction(queryFields(raw,['action']).action));}
+ operation(@Req() req:Request,@Param('key') key:string,@Query() raw:unknown){const action=queryFields(raw,['action']).action;return action==='estimates.convert'?this.conversions.status(this.read(req),key):this.saves.operation(this.read(req),key,estimateLookupAction(action));}
  @Get() @Header('Cache-Control','private, no-store')
  list(@Req() req:Request,@Query() q:unknown){return this.reads.list(this.read(req),q);}
  @Get(':id/pdf') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff')
