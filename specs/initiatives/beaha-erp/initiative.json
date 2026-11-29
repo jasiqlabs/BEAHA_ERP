@@ -1706,10 +1706,11 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
   },
   "next_stage": {
-    "stage": "PRD",
-    "status": "GAP_TRACKER_UPDATED_REQUIREMENTS_RECONCILIATION_PENDING",
-    "module": "BE-02/03/04/09/21",
-    "next": "Reconcile only newly confirmed workforce/reporting requirements with approved BRD/PRD, then HLD and affected exact designs; preserve approved BW-01/02. Implement dependency-ready location and workforce foundations then transfers and affected regression; BE21 remains in planned dependency order. Tracker-only turn; no source changes."
+    "stage": "DEVELOPMENT",
+    "module": "BE-02",
+    "story": "US-004",
+    "status": "APPROVED_STORY_BACKEND_ENTRY",
+    "next": "Implement approved association backend and review/execute affected tests before frontend; no formal source clearance."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5262,7 +5263,7 @@
     "supersedes": "Four-only scope and old current counts; historical sample/approval checkpoints retained."
   },
   "branch_warehouse_enhancement_20261129": {
-    "status": "GAPS_TRACKED_SCOPE_RECONCILIATION_PENDING",
+    "status": "BW01_EXACT_DESIGN_APPROVED",
     "owner_direction": "So let's create one feature branch from the main and if this is requirements so that we can enhance this",
     "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes",
     "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
@@ -5270,16 +5271,16 @@
     "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
     "batch3": "feature/beaha-batch-3-be16-be18-20261129 remains unchanged; align after separately authorized merge",
     "requirements": {
-      "br_addendum": "d8e7baced344f6c68b013d84e7ac4cd875515548",
+      "br_addendum": "295a289f22acc3601981d5162a5c61138ceda5d9",
       "brd": {
-        "revision": "f4f9814d17edb4d870048927fb7536a0a4c035ae",
-        "sha256": "9486ff99dff110327e5afd591030571c5c404b4e21e5451d8cd0050447ba21d3"
+        "revision": "4d19c63e2cc15121171fbd64095a3991ca29dc61",
+        "sha256": "6fd424e398f144e0b4fa39fe803bcfb40719c75f04c2324317d68c0d31a4902c"
       },
       "prd": {
-        "revision": "be18beab590df8ef89032f1fd1b9e5a28abccfb6",
-        "sha256": "07cf1df768490df23ac5b5a089db3b0273ea1a4b76497e7a25b372b1d940182b"
+        "revision": "3a44fedbebbd66d364a02078f39b08f1a805edd7",
+        "sha256": "7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f"
       },
-      "approval": "f65c489e53a3378c52b6b738338314ca26e49e10",
+      "approval": "82e058a3b109c035f13c9689d233d90a443ab86d",
       "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT; previous exact SHA256 matched, readback hash computed and abc test vector verified"
     },
     "owners": [
@@ -5297,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Reconcile only newly confirmed workforce/reporting requirements with approved BRD/PRD, then HLD and affected exact designs; preserve approved BW-01/02. Implement dependency-ready location and workforce foundations then transfers and affected regression; BE21 remains in planned dependency order. Tracker-only turn; no source changes.",
+    "next": "Implement approved association backend and review/execute affected tests before frontend; no formal source clearance.",
     "verification": {
       "source": "NOT_STARTED",
       "runtime": "NOT_RUN",
@@ -5354,7 +5355,7 @@
         "requirements": "FR-002/005; D02",
         "tracker": "modules/locations/tasks.md",
         "acceptance": "Zero or multiple links per endpoint; both endpoint scopes; audit link/unlink; no automatic grants, stock movement or GST change.",
-        "status": "APPROVED_SCOPE_PENDING_DESIGN",
+        "status": "APPROVED_STORY_BACKEND_ENTRY",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5368,7 +5369,7 @@
         "requirements": "FR-017; D03",
         "tracker": "modules/stock-transfers/tasks.md",
         "acceptance": "Distinct active endpoints; separate dispatch/receipt authority; full matching receipt; exact quantity and serial conservation; safe mismatch/retry; existing directions retained.",
-        "status": "APPROVED_SCOPE_PENDING_DESIGN",
+        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5382,7 +5383,7 @@
         "requirements": "FR-003/004/005; BR-001",
         "tracker": "modules/identity/tasks.md",
         "acceptance": "Central management sees all explicitly granted locations; single-location owner sees own only; multi-location manager sees assigned subset and totals; separate sensitive-data/action rights; no implicit new-location grants.",
-        "status": "OWNER_CONFIRMED_PENDING_SCOPE_RECONCILIATION",
+        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5396,7 +5397,7 @@
         "requirements": "FR-013; FR-PAY-001",
         "tracker": "modules/employees/tasks.md",
         "acceptance": "One employee profile with an explicitly authorized primary branch or warehouse; warehouse-only staff eligible; reassignment requires both scopes and retains historical attribution; no duplicate employee.",
-        "status": "OWNER_CONFIRMED_PENDING_PRD",
+        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5410,7 +5411,7 @@
         "requirements": "FR-014; D06",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse-specific settings, roster, marking and scoped history/summary; one mark per employee/date; no cross-location photo or record leak.",
-        "status": "OWNER_CONFIRMED_PENDING_PRD",
+        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5424,7 +5425,7 @@
         "requirements": "FR-PAY-001–006",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse staff use existing approved payroll rules; authorized location and period totals; separate salary permissions; own payslip; no duplicate payroll or change to calculation policy.",
-        "status": "OWNER_CONFIRMED_PENDING_PRD",
+        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5438,7 +5439,7 @@
         "requirements": "FR-006/031",
         "tracker": "modules/reporting/tasks.md",
         "acceptance": "All authorized locations, branch-only, warehouse-only and individual filters; applicable operational, people, attendance, inventory, finance and other agreed reports; sensitive/payroll details require explicit rights; accurate drill-down and totals; shared stock counted once. Deliver in BE21 after prerequisites.",
-        "status": "OWNER_CONFIRMED_PENDING_SCOPE_RECONCILIATION",
+        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5452,13 +5453,32 @@
         "requirements": "FR-004/005/006/031/034; BR-001",
         "tracker": "modules/identity/tasks.md",
         "acceptance": "A-only, W-only, multi-location, all-granted, root, denied and revoked-scope fixtures; check menu, nested routes, buttons, selectors, API, counts, reports/PDF and desktop/tablet/mobile; preserve branch-only POS and original return locations; fix actual gaps only.",
-        "status": "OWNER_CONFIRMED_PENDING_QA_PLAN",
+        "status": "APPROVED_REQUIREMENT_PENDING_QA_PLAN",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "EXISTING_SCOPE_REGRESSION"
       }
     ],
-    "gap_tracker_note": "Owner 29 Nov: add missing items to the same existing branch/warehouse enhancement tracker in this branch only before starting work. BW-01/02 index the existing approved gaps without duplicate scope; BW-03–08 are additional gap/regression tracking. Workforce and report scope refinements require exact BRD/PRD and affected HLD/Planning reconciliation. Gap IDs are coordination references, not replacements for original QA IDs. No second canonical tracker. No source or QA executed."
+    "gap_tracker_note": "Owner 29 Nov: add missing items to the same existing branch/warehouse enhancement tracker in this branch only before starting work. BW-01/02 index the existing approved gaps without duplicate scope; BW-03–08 are additional gap/regression tracking. Workforce and report scope refinements require exact BRD/PRD and affected HLD/Planning reconciliation. Gap IDs are coordination references, not replacements for original QA IDs. No second canonical tracker. No source or QA executed.",
+    "hld": {
+      "revision": "c110a47f497816d9144cd844c56957d617102ee9",
+      "sha256": "8692ebef08a774c6652981953a40fdfb94e5755976f8e505688ef3a4192c2b7f",
+      "approval": "8afb392623b9d9f127d14f7b917cd67de556463e"
+    },
+    "bw01": {
+      "story": "BE-02/US-004",
+      "qa": "US-004-QA01–08",
+      "approval": "3e7deb3fd805ebf13787fa0af1a91f49243cebc3",
+      "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "dld_sha256": "55ed05ba9499c45f585be18fea63636de91deec244ddf76ad956a06982821b68",
+      "uiux_sha256": "eb9bf2f238fb2a2ad2fff1bd8b3ae62df40da4f92f32b5109c2c0968f85be696",
+      "module_sha256": "d13c380c5cb0031cd03a55d3b3a216e9ab998d4ff0d6e49b8c9beb7ac2acdf1b",
+      "hash_check": "Actual SHA256 and previous exact approval matched; original task prefix preserved; atlas exact hash matched",
+      "resolver": "NOT_RUN",
+      "predecessor": "BE01/02 main source exists; 27 Nov earlier clean Node24 build and 128 backend/22 web units recorded in BE02 tracker; current enhancement not verified, no formal independent acceptance. Reuse established contracts, verify changed scope; do not promote old tests.",
+      "risk": "CRITICAL scope/schema",
+      "next": "Implement approved association backend and review/execute affected tests before frontend; no formal source clearance."
+    }
   }
 }
