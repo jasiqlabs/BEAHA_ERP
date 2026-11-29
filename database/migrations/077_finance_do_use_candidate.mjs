@@ -36,6 +36,7 @@ BEGIN
  RETURN NULL;
 END $$;
 CREATE CONSTRAINT TRIGGER finance_do_use_reconciled AFTER INSERT ON finance_do_use DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION finance_do_use_reconcile();
-REVOKE ALL ON TABLE finance_do_use FROM PUBLIC,beaha_app;
+REVOKE ALL ON TABLE finance_do_use FROM PUBLIC;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='beaha_app') THEN EXECUTE 'REVOKE ALL ON TABLE finance_do_use FROM beaha_app'; END IF; END $$;
 `);}
 export async function down(){throw new Error('Finance DO use rollback requires approved recovery.');}

@@ -8,11 +8,11 @@ BEGIN
  IF rules='{}'::jsonb THEN RETURN true; END IF;
  IF labels IS NULL OR jsonb_typeof(labels)<>'object' THEN RETURN false; END IF;
  FOR k,v IN SELECT key,value FROM jsonb_each(rules) LOOP
-  IF k NOT IN ('doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText') OR NOT (labels ? k) OR jsonb_typeof(v)<>'object' THEN RETURN false; END IF;
-  IF NOT (v ?& ARRAY['offset','allowIdenticalRepeat']) OR EXISTS(SELECT FROM jsonb_object_keys(v) AS x(key) WHERE x.key NOT IN ('offset','allowIdenticalRepeat','valueCount')) OR jsonb_typeof(v->'offset')<>'number' OR jsonb_typeof(v->'allowIdenticalRepeat')<>'boolean' OR (v->>'offset') !~ '^[1-4]$' THEN RETURN false; END IF;
+  IF k NOT IN ('doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText') OR NOT (labels \? k) OR jsonb_typeof(v)<>'object' THEN RETURN false; END IF;
+  IF NOT (v \?& ARRAY['offset','allowIdenticalRepeat']) OR EXISTS(SELECT FROM jsonb_object_keys(v) AS x(key) WHERE x.key NOT IN ('offset','allowIdenticalRepeat','valueCount')) OR jsonb_typeof(v->'offset')<>'number' OR jsonb_typeof(v->'allowIdenticalRepeat')<>'boolean' OR (v->>'offset') !~ '^[1-4]$' THEN RETURN false; END IF;
   off_n=(v->>'offset')::integer;
   money=k IN ('netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions');
-  IF v ? 'valueCount' THEN
+  IF v \? 'valueCount' THEN
    IF NOT money OR jsonb_typeof(v->'valueCount')<>'number' OR (v->>'valueCount') !~ '^[1-4]$' THEN RETURN false; END IF;
    count_n=(v->>'valueCount')::integer;
   ELSE count_n=1; END IF;

@@ -109,7 +109,8 @@ BEGIN
  RETURN NULL;
 END $$;
 CREATE TRIGGER finance_invoice_email_provider_changed AFTER INSERT ON finance_provider_revision FOR EACH ROW EXECUTE FUNCTION finance_invoice_email_provider_changed();
-REVOKE ALL ON finance_email_destination,finance_email_setting,finance_invoice_email_intent FROM PUBLIC,beaha_app;
+REVOKE ALL ON finance_email_destination,finance_email_setting,finance_invoice_email_intent FROM PUBLIC;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='beaha_app') THEN EXECUTE 'REVOKE ALL ON finance_email_destination,finance_email_setting,finance_invoice_email_intent FROM beaha_app'; END IF; END $$;
 REVOKE ALL ON FUNCTION finance_email_destination_guard(),finance_email_setting_guard(),finance_invoice_email_guard(),finance_invoice_email_create(),finance_invoice_email_setting_changed(),finance_invoice_email_destination_retired(),finance_invoice_email_provider_changed() FROM PUBLIC;
 `);}
 export async function down(){throw new Error('Finance invoice email recovery requires an approved forward fix or restore.');}

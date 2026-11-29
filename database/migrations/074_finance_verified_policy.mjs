@@ -4,7 +4,7 @@ export async function up(knex){await knex.raw(String.raw`
 CREATE FUNCTION finance_validity_policy_valid(rule jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog,public AS $$
 DECLARE k text; issue jsonb; dates text[]:=ARRAY['ISO_DATE','DMY_SLASH','DMY_DASH','DMY_MONTH_NAME'];
 BEGIN
- IF rule IS NULL OR jsonb_typeof(rule)<>'object' OR octet_length(rule::text)>2048 OR jsonb_typeof(rule->'kind') IS DISTINCT FROM 'string' OR NOT (rule ? 'issueDateFormat') THEN RETURN false; END IF;
+ IF rule IS NULL OR jsonb_typeof(rule)<>'object' OR octet_length(rule::text)>2048 OR jsonb_typeof(rule->'kind') IS DISTINCT FROM 'string' OR NOT (rule \? 'issueDateFormat') THEN RETURN false; END IF;
  k=rule->>'kind';issue=rule->'issueDateFormat';
  IF issue<>'null'::jsonb AND (jsonb_typeof(issue)<>'string' OR NOT ((rule->>'issueDateFormat')=ANY(dates))) THEN RETURN false; END IF;
  IF k='NO_STATED_EXPIRY' THEN RETURN (rule-'kind'-'issueDateFormat')='{}'::jsonb; END IF;

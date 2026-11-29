@@ -15,7 +15,7 @@ CREATE TABLE finance_do_evidence (
  request_key uuid NOT NULL,
  request_digest bytea NOT NULL CHECK(octet_length(request_digest)=32),
  do_number varchar(256) COLLATE "C" NOT NULL CHECK(length(do_number)>0 AND btrim(do_number)=do_number),
- fields jsonb NOT NULL CHECK(jsonb_typeof(fields)='object' AND fields ?& ARRAY['doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText','issueDate'] AND fields->>'doNumber'=do_number AND jsonb_typeof(fields->'doNumber')='string' AND jsonb_typeof(fields->'netDisbursement')='string'),
+ fields jsonb NOT NULL CHECK(jsonb_typeof(fields)='object' AND fields \?& ARRAY['doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText','issueDate'] AND fields->>'doNumber'=do_number AND jsonb_typeof(fields->'doNumber')='string' AND jsonb_typeof(fields->'netDisbursement')='string'),
  message_ref varchar(10) NOT NULL CHECK(message_ref~'^[1-9][0-9]{0,9}$' AND message_ref::bigint<=4294967295),
  source_revision varchar(21) NOT NULL CHECK(source_revision~'^[1-9][0-9]{0,9}:[1-9][0-9]{0,9}$' AND split_part(source_revision,':',2)=message_ref AND split_part(source_revision,':',1)::bigint<=4294967295),
  document_digest bytea NOT NULL CHECK(octet_length(document_digest)=32),

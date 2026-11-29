@@ -129,8 +129,9 @@ BEGIN
 END $$;
 CREATE CONSTRAINT TRIGGER estimates_header_reconcile AFTER INSERT OR UPDATE ON estimates_document DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION estimates_reconcile();
 CREATE CONSTRAINT TRIGGER estimates_line_reconcile AFTER INSERT OR DELETE ON estimates_line DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION estimates_reconcile();
-REVOKE ALL ON estimates_document,estimates_line,estimates_operation,estimates_audit FROM PUBLIC,beaha_app;
-REVOKE ALL ON SEQUENCE estimates_document_number_seq FROM PUBLIC,beaha_app;
+REVOKE ALL ON estimates_document,estimates_line,estimates_operation,estimates_audit FROM PUBLIC;
+REVOKE ALL ON SEQUENCE estimates_document_number_seq FROM PUBLIC;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='beaha_app') THEN EXECUTE 'REVOKE ALL ON estimates_document,estimates_line,estimates_operation,estimates_audit, SEQUENCE estimates_document_number_seq FROM beaha_app'; END IF; END $$;
 REVOKE ALL ON FUNCTION estimates_document_guard(),estimates_line_guard(),estimates_operation_guard(),estimates_audit_guard(),estimates_reconcile() FROM PUBLIC;
 `);}
 export async function down(){throw new Error('Estimate history recovery requires approved forward fix or restore.');}
