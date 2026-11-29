@@ -1,7 +1,7 @@
 import type {Knex} from 'knex';
 /** Technical candidate registration, not verified tax/document activation. */
 export async function estimateReady(db:Knex){
- const migrations=['082_estimates_document.mjs','083_estimates_save_actions.mjs','084_estimates_convert.mjs'],actions=['estimates.view','estimates.create','estimates.edit','estimates.print','estimates.convert'];
+ const migrations=['082_estimates_document.mjs','083_estimates_save_actions.mjs','084_estimates_convert.mjs','085_estimates_history.mjs'],actions=['estimates.view','estimates.create','estimates.edit','estimates.print','estimates.convert','estimates.history'];
  const installed=await db('knex_migrations').whereIn('name',migrations).pluck('name');if(!migrations.every(n=>installed.includes(n)))return false;
  const tables=['estimates_document','estimates_line','estimates_operation','estimates_audit'];
  const t=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);

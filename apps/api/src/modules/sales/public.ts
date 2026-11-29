@@ -8,3 +8,4 @@ export {verifyFinanceSaleQuote} from './sales-quote-service.ts';
 export type {FinanceSaleParticipant} from './sales-checkout-core.ts';
 export {financeSaleAccess,financeInvoiceSnapshot,renderFinanceInvoice} from './sales-finance-document.ts';
 export {estimateConversionOptions} from './sales-estimate-conversion-options.ts';
+export {estimateInvoiceLink} from './sales-estimate-invoice-link.ts';
