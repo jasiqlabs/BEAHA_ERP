@@ -18,5 +18,20 @@ export async function locationReady(db:Knex):Promise<boolean>{
  AND has_table_privilege('public.locations_user_grant','DELETE')
  AND has_column_privilege('public.locations_location','active','UPDATE') AS ready`);
  if(rights.rows?.[0]?.ready!==true)return false;
- const installed=await db('knex_migrations').whereIn('name',migrations).select('name');return migrations.every(name=>installed.some(row=>row.name===name));
+ const enhancement='086_locations_associations.mjs';
+ const installed=await db('knex_migrations').whereIn('name',[...migrations,enhancement]).select('name');
+ if(!migrations.every(name=>installed.some(row=>row.name===name)))return false;
+ // Earlier core prefixes remain valid; once the association migration exists, verify its effective privileges.
+ if(!installed.some(row=>row.name===enhancement))return true;
+ const schema=await db.raw("SELECT to_regclass('public.locations_warehouse_association') IS NOT NULL AS present");
+ if(schema.rows?.[0]?.present!==true)return false;
+ const enhanced=await db.raw(`SELECT has_table_privilege('public.locations_warehouse_association','SELECT')
+ AND has_column_privilege('public.locations_warehouse_association','branch_id','INSERT')
+ AND has_column_privilege('public.locations_warehouse_association','warehouse_id','INSERT')
+ AND has_column_privilege('public.locations_warehouse_association','linked','UPDATE')
+ AND NOT has_column_privilege('public.locations_warehouse_association','branch_id','UPDATE')
+ AND NOT has_column_privilege('public.locations_warehouse_association','warehouse_id','UPDATE')
+ AND NOT has_table_privilege('public.locations_warehouse_association','DELETE,TRUNCATE')
+ AND EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='locations_warehouse_association' AND NOT pg_has_role(tableowner,'MEMBER')) AS ready`);
+ return enhanced.rows?.[0]?.ready===true;
 }

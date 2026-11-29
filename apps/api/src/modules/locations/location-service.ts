@@ -6,7 +6,7 @@ import {grantReview,applyGrants,parseGrants,contextOptions} from './location-gra
 import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,bumpPolicy,id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {LocationInputError,parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix} from './location-input.ts';
+import {LocationInputError,parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix,parseLocationAssociation,associationPair,requireAssociationChange} from './location-input.ts';
 import {L,limitLocations,limitRegistrations,scopedLocation,visibleRegistration,registrationManageContext,currentGrantContext,locationView,registrationView} from './location-policy.ts';
 import type {LocationRow,RegistrationRow} from './location-policy.ts';
 
@@ -23,6 +23,7 @@ function mapWriteError(e:unknown):never{
 async function receiptAccess(tx:Tx,actor:AuthorizedIdentity,action:string,op:Receipt){
  if(!op.context_refs.length&&!actor.role.protected)throw denied();
  if(!actor.role.protected&&op.context_refs.length){const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',op.context_refs).pluck('location_id') as string[];if(granted.length!==op.context_refs.length)throw denied();}
+ if(action===L.associationManage)requireActions(actor,L.view,L.edit,L.associationManage);
  if(op.result_kind==='LOCATION'&&action===L.status)requireActions(actor,L.view,L.status);
  if(op.result_kind==='LOCATION'&&action!==L.create&&action!==L.status)requireActions(actor,L.view,L.edit);
  if(op.result_kind==='LOCATION'){requireActions(actor,L.view);return locationView(await scopedLocation(tx,actor,op.result_ref),actor);}
@@ -38,6 +39,7 @@ async function finish(tx:Tx,actor:AuthorizedIdentity,action:string,key:string,ha
  const policy=await bumpPolicy(tx);
  await tx('locations_audit').insert({id:randomUUID(),actor_id:actor.user.id,action_key:action,target_kind:kind,target_ref:ref,safe_changes:JSON.stringify(changes),policy_version:policy,request_key:key});
  await tx('locations_operation').insert({actor_id:actor.user.id,action_key:action,request_key:key,payload_digest:hash,result_kind:kind,result_ref:ref,result_version:version,context_refs:[...new Set(context)].sort()});
+ return policy;
 }
 export class LocationService{
  private readonly auth:IdentityAuthService;
@@ -60,6 +62,48 @@ export class LocationService{
  }
  async detail(req:Request,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>locationView(await scopedLocation(tx,actor,target),actor));
+ }
+ async associations(req:Request,value:unknown,input:unknown){
+  const target=id(value);
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>k!=='cursor'&&k!=='limit'))throw invalid('request','Review the related locations request.');
+  const x=validated(()=>parseDirectoryQuery(input,'locations')),key=requireAdminKeys(this.env).cursor;
+  return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
+   const row=await scopedLocation(tx,actor,target);
+   const binding=cursorBinding(key,actor,'location-associations',{target,limit:x.limit}),anchor=decodeCursor(key,binding,x.cursor);
+   const own=row.type==='BRANCH'?'a.branch_id':'a.warehouse_id',other=row.type==='BRANCH'?'a.warehouse_id':'a.branch_id';
+   const q=limitLocations(tx<LocationRow>('locations_location as l').join('locations_warehouse_association as a',other,'l.id').where(own,target).where('a.linked',true).select('l.id','l.name','l.type','l.active','l.version','l.name_key'),tx,actor);
+   if(anchor)q.whereRaw('(l.name_key,l.id) > (?,?::uuid)',anchor);
+   const rows=await q.orderBy('l.name_key').orderBy('l.id').limit(x.limit+1) as LocationRow[],last=rows.length>x.limit?rows[x.limit-1]:undefined;
+   return {items:rows.slice(0,x.limit).map(r=>({id:r.id,name:r.name,type:r.type,active:r.active,version:String(r.version)})),nextCursor:last?encodeCursor(key,binding,[last.name_key,last.id]):null};
+  });
+ }
+ async setAssociation(req:Request,value:unknown,otherValue:unknown,body:unknown){
+  const target=id(value),other=id(otherValue,'otherLocation'),x=validated(()=>parseLocationAssociation(body)),action=L.associationManage;
+  if(target===other)throw invalid('otherLocation','Choose a different location of the opposite type.');
+  const hash=changeDigest(requireAdminKeys(this.env).operation,action,target,{...x,other});
+  return this.auth.authorize(req.token,{actions:[L.view,L.edit,action],mutation:true,exclusive:true,csrf:req.csrf},async(tx,actor)=>{
+   const old=await previous(tx,actor,action,x.requestKey,hash);if(old)return receiptAccess(tx,actor,action,old);
+   await scopedLocation(tx,actor,target);await scopedLocation(tx,actor,other);
+   const rows=await tx<LocationRow>('locations_location').whereIn('id',[target,other].sort()).orderBy('id').forUpdate().select('*');
+   const a=rows.find(r=>r.id===target),z=rows.find(r=>r.id===other);if(!a||!z)throw absent();
+   if(String(a.version)!==x.expectedVersion||String(z.version)!==x.otherExpectedVersion)throw stale();
+   const pair=validated(()=>associationPair(a,z,x.linked));
+   const prior=await tx('locations_warehouse_association').where(pair).first('linked') as {linked:boolean}|undefined;
+   validated(()=>requireAssociationChange(prior?.linked===true,x.linked));
+   if(prior){const changed=await tx('locations_warehouse_association').where({...pair,linked:prior.linked}).update({linked:x.linked});if(changed!==1)throw stale();}
+   else await tx('locations_warehouse_association').insert({...pair,linked:true});
+   // Both endpoints are locked and versioned; concurrent reviews cannot silently overwrite a changed pair.
+   const updated=new Map<string,LocationRow>();
+   for(const row of rows){
+    const [saved]=await tx<LocationRow>('locations_location').where({id:row.id,version:row.version}).update({version:nextVersion(String(row.version)),updated_at:tx.fn.now()}).returning('*');
+    if(!saved)throw stale();updated.set(row.id,saved);
+   }
+   const result=updated.get(target)!;
+   const event=x.linked?'association_linked':'association_unlinked';
+   const policy=await finish(tx,actor,action,x.requestKey,hash,'LOCATION',target,String(result.version),[target,other],{event,relatedLocationRef:other});
+   await tx('locations_audit').insert({id:randomUUID(),actor_id:actor.user.id,action_key:action,target_kind:'LOCATION',target_ref:other,safe_changes:JSON.stringify({event,relatedLocationRef:target}),policy_version:policy,request_key:x.requestKey});
+   return locationView(result,actor);
+  });
  }
  async create(req:Request,body:unknown){
   const x=validated(()=>parseLocationCreate(body)),hash=changeDigest(requireAdminKeys(this.env).operation,L.create,null,x);
@@ -177,12 +221,13 @@ export class LocationService{
    await scopedLocation(tx,actor,target);
    const binding=cursorBinding(key,actor,'location-history',{target,limit}),anchor=decodeCursor(key,binding,x.cursor as string|undefined);
    const q=tx('locations_audit as a').where({'a.target_kind':'LOCATION','a.target_ref':target}).select('a.id','a.actor_id','a.occurred_at','a.safe_changes',tx.raw('a.occurred_at::text AS sort_at'));
+   if(!actor.role.protected)q.where(function(){this.whereNot('a.action_key',L.associationManage).orWhereExists(tx('locations_user_grant as g').select(tx.raw('1')).where('g.user_id',actor.user.id).whereRaw("g.location_id::text = (a.safe_changes->>'relatedLocationRef')"));});
    if(anchor)q.whereRaw('(a.occurred_at,a.id) < (?::timestamptz,?::uuid)',anchor);
    const rows=await q.orderBy('a.occurred_at','desc').orderBy('a.id','desc').limit(limit+1) as Array<{id:string;actor_id:string;occurred_at:Date;safe_changes:{event?:string;active?:{after:boolean};name?:{before?:string;after?:string}};sort_at:string}>;
    const labels=await actorLabels(tx,rows.slice(0,limit).map(r=>r.actor_id));
    const last=rows.length>limit?rows[limit-1]:undefined;
    const items=rows.slice(0,limit).map(r=>{
-    const e=r.safe_changes.event,actionLabel=e==='created'?'Location created':e==='edited'?'Location details updated':e==='registration_linked'?'Registration linked':e==='registration_unlinked'?'Registration unlinked':e==='status_changed'?'Location status changed':'Location information changed';
+    const e=r.safe_changes.event,actionLabel=e==='created'?'Location created':e==='edited'?'Location details updated':e==='registration_linked'?'Registration linked':e==='registration_unlinked'?'Registration unlinked':e==='status_changed'?'Location status changed':e==='association_linked'?'Related location linked':e==='association_unlinked'?'Related location unlinked':'Location information changed';
     const summary=e==='status_changed'?(r.safe_changes.active?.after?'Activated':'Deactivated'):e==='edited'&&typeof r.safe_changes.name?.before==='string'&&typeof r.safe_changes.name?.after==='string'&&r.safe_changes.name.before!==r.safe_changes.name.after?'Business name updated: '+r.safe_changes.name.before+' → '+r.safe_changes.name.after:actionLabel;
     return {at:new Date(r.occurred_at).toISOString(),actorDisplay:labels.get(r.actor_id)??'Authorized operator',actionLabel,summary};
    });
@@ -191,7 +236,7 @@ export class LocationService{
  }
  async operation(req:Request,keyValue:unknown,query:unknown){
   const key=id(keyValue,'requestKey'),q=validated(()=>{if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'action'))throw invalid('action','Choose the original operation.');return query as {action:unknown};});
-  if(typeof q.action!=='string'||!([L.create,L.edit,L.registrationManage,L.assign,L.status] as readonly string[]).includes(q.action))throw absent();
+  if(typeof q.action!=='string'||!([L.create,L.edit,L.registrationManage,L.assign,L.status,L.associationManage] as readonly string[]).includes(q.action))throw absent();
   const action=q.action;
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,actor)=>{
    const op=await tx<Receipt>('locations_operation').where({actor_id:actor.user.id,action_key:action,request_key:key}).first();if(!op)throw absent();

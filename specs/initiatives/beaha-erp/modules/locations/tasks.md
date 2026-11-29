@@ -72,7 +72,7 @@ Dependencies: Existing BE01 and BE02 US001–003 delivered owner source; retain 
 
 ## Execution progress
 
-| US-004 | BLOCKED | BW-01 new scoped story; exact revised design/task approval and real predecessor evidence required before source. All eight new QA NOT_RUN. |
+| US-004 | IN_PROGRESS | BW-01 backend candidate authored (migration/privileges, input, scoped read/write, audit/history, controller, generated contracts and unit cases). change_reason=approved BW01; impact=backend/DB/contracts; qa_delta=US-004-QA01–08:NOT_RUN→NOT_RUN (source candidate, not review); reviewed_head=b9caf93685590751721677eb77c6b6217b5a6c76; next_action=expert backend source review, actual feasible checks, fix/re-review before Web; closure_gate=SOURCE. Resolver NOT_RUN, exact artifact hashes and prior atlas checked. No independent/runtime acceptance. |
 
 
 **2026-11-27 local verification of global workspace modernization** — Node.js 24 (v24.21.0) clean verification on `feature/beaha-global-ui-modernization-20261127`. npm ci clean (0 vulnerabilities), npm run build (contracts:check, backend tsc, web tsc + vite build) passed. All 128 backend unit tests and 22 web unit tests passed. Refined DirectoryTable component and nested Pager inside DirectoryTable panel for consistent responsive layout across User, Role, Location, and Employee directories. State code marked numeric tabular in location directory. RBAC, branch/warehouse isolation, and security invariants verified; zero hardcoded business data or duplicate components. Integrated live DB/provider/browser and merge remain pending authorization.

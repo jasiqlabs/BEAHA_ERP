@@ -29,6 +29,10 @@ export class LocationController{
  status(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.status(this.write(req),id,body);}
  @Get(':id/history') @Header('Cache-Control','no-store')
  history(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.service.history(this.read(req),id,q);}
+ @Get(':id/associations') @Header('Cache-Control','no-store')
+ associations(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.service.associations(this.read(req),id,q);}
+ @Put(':id/associations/:otherId') @HttpCode(200) @Header('Cache-Control','no-store')
+ setAssociation(@Req() req:Request,@Param('id') id:string,@Param('otherId') otherId:string,@Body() body:unknown){return this.service.setAssociation(this.write(req),id,otherId,body);}
  @Put(':id/registration') @HttpCode(200) @Header('Cache-Control','no-store')
  link(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.link(this.write(req),id,body);}
 }

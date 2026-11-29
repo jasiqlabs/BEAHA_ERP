@@ -346,3 +346,6 @@ export type EstimateSavedLine = { ordinal: number; productLabel: string; qty: st
 export type EstimateDetail = { id: string; numberDisplay: string; customerName: string; branchName: string; date: string; state: "OPEN" | "CONVERTED"; totalMinor: string; version: string; allowedActions: Array<string>; notes: string | null; grossMinor: string; discountMinor: string; taxMinor: string; roundingMinor: string; lines: Array<EstimateSavedLine>; quoteInput?: EstimateQuoteInput; conversionContext?: EstimateConversionContext; linkedInvoice?: { id: string; invoiceDisplay: string; }; };
 export type EstimateConversionContext = { branchId: string; customer: CustomerMinimal; sourceLines: Array<{ skuId: string; unitId: string; qty: string; }>; products: Array<PosProduct>; };
 export type EstimateConversionInput = { expectedVersion: string; currentSaleQuoteInput: PosQuoteInput; reviewedSaleFingerprint: string; requestKey: string; };
+export type LocationAssociationOption = { id: string; name: string; type: "BRANCH" | "WAREHOUSE"; active: boolean; version: string; };
+export type LocationAssociationPage = { items: Array<LocationAssociationOption>; nextCursor: string | null; };
+export type LocationAssociationInput = { linked: boolean; expectedVersion: string; otherExpectedVersion: string; requestKey: string; };
