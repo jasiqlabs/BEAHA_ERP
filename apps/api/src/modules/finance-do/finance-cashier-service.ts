@@ -25,7 +25,7 @@ async function currentCashierProvider(tx:Tx,target:string,env:Env,authority:Cash
    const eligible=await readFinanceEligibleProvider(tx,target,env,async()=>policy.revision);if(!eligible?.sourceSetup||!eligible.format||!financeIdentityMappingMatches(identityRule,eligible.format.labels))return null;
    return {name:eligible.name,binding:parseFinanceSourceBinding({providerId:eligible.id,configurationRevision:eligible.revision,...eligible.sourceSetup}),format:eligible.format,layoutRules:eligible.layoutRules,validityPolicy,identityRule,policyRevision:policy.revision};
   }
-/** Unregistered owner composition; no activation, payment or sale posting. */
+/** Review-only owner composition; no activation, payment or sale posting. */
 export class FinanceCashierService{
  private readonly auth:IdentityAuthService;private readonly env:Env;private readonly policy:CashierFinancePolicyAuthority;
  constructor(auth:IdentityAuthService,env:Env,policy:CashierFinancePolicyAuthority=readApprovedFinancePolicy){this.auth=auth;this.env=env;this.policy=policy;}

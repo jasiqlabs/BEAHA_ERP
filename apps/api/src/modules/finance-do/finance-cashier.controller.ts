@@ -3,8 +3,7 @@ import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/publi
 import {FinanceCashierService} from './finance-cashier-service.ts';
 import {cashierDirectoryResponse,cashierLookupResponse} from './finance-cashier-http.ts';
 type Request={headers:Record<string,string|string[]|undefined>};
-/** Candidate only: deliberately absent from application registration until the
- * cashier composition gate is approved. No activation or sale posting route. */
+/** Nonproduction review-only candidate. No activation or sale posting route. */
 @Controller('finance-do/cashier')
 export class FinanceCashierController{
  constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(FinanceCashierService) private readonly service:FinanceCashierService){}
