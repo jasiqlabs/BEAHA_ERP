@@ -15,7 +15,7 @@ export class SalesController{
  list(@Req() req:Request,@Query() q:unknown){return this.history.list(this.read(req),q);}
  @Get(':id/invoice.pdf') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff')
  async invoicePdf(@Req() req:Request,@Param('id') id:string){return new StreamableFile(await this.history.print(this.read(req),id),{type:'application/pdf',disposition:'attachment; filename="invoice.pdf"'});}
- @Get(':id/receipts/:ref') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff')
+ @Get(':id/receipts/:ref.pdf') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff')
  async receiptPdf(@Req() req:Request,@Param('id') id:string,@Param('ref') ref:string){return new StreamableFile(await this.history.print(this.read(req),id,ref),{type:'application/pdf',disposition:'attachment; filename="receipt.pdf"'});}
  @Get(':id/receipts') @Header('Cache-Control','private, no-store')
  receipts(@Req() req:Request,@Param('id') id:string){return this.history.receipts(this.read(req),id);}
