@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-batch-2-be12-be15-20261128",
+  "authorized_branch": "feature/beaha-branch-warehouse-enhancement-20261129",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -1706,45 +1706,10 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
   },
   "next_stage": {
-    "stage": "DEVELOPMENT",
-    "module": "BE-15",
-    "story": "US-003",
-    "status": "IN_PROGRESS",
-    "source_checkpoint": "ce7064450eb7e9110c52d942b539ebd42c7271c5",
-    "tracker_checkpoint": "45d248cbbd473400aeb741be3181284695206dc8",
-    "batch_status": "BATCH_2_ALL_ORIGINAL_QA_SOURCE_DISPOSITIONS_RECORDED_ALIGNED_BUILD_VERIFICATION_PENDING",
-    "next": "Pre-merge developer build and unit verification on the aligned feature branch, preserving main OTP behavior; fix/retest build or unit failures. Retain draft/independent/design/actual integrated and remaining visual/configuration gates; no formal acceptance or main merge before applicable gates. Do not repeat unchanged focused checks.",
-    "main_alignment": {
-      "main": "eef1db46d0db6501018f039ce12087638f1d65ca",
-      "merge": "45d248cbbd473400aeb741be3181284695206dc8",
-      "behind": 0,
-      "source_delta_from_previous_feature": 13
-    },
-    "batch_2_evidence": {
-      "BE12": {
-        "qa_source_dispositions": 33,
-        "tracker": "modules/delivery/tasks.md",
-        "status": "CANDIDATE"
-      },
-      "BE13": {
-        "qa_source_dispositions": 43,
-        "tracker": "modules/sales/tasks.md",
-        "status": "CANDIDATE"
-      },
-      "BE14": {
-        "qa_source_dispositions": 48,
-        "tracker": "modules/finance-do/tasks.md",
-        "status": "DRAFT_SOURCE_ONLY"
-      },
-      "BE15": {
-        "qa_source_dispositions": 26,
-        "tracker": "modules/estimates/tasks.md",
-        "status": "CANDIDATE",
-        "latest_browser_assertions": 536,
-        "latest_web_unit_pass": 7
-      }
-    },
-    "remaining": "Full locked Node24 build, unit suites, source fixes if any, formal applicable D04/D05/finance module design/reference approvals, remaining actual integrated negatives/visual, authorized isolated DB and provider/legal facts, independent review. No production use; no main write or deployment. BE16–21 not started."
+    "stage": "HLD",
+    "status": "BRANCH_WAREHOUSE_ENHANCEMENT_REQUIREMENTS_APPROVED",
+    "module": "BE-02",
+    "next": "Review and approve affected HLD, then BE02/09 exact module/DLD/UIUX/task amendments with original and additive QA; no application source prior to exact design approval. Verify consumers and actual stock/permission behavior."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5295,5 +5260,92 @@
     "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
     "activation": "BLOCKED_UNVERIFIED_FINANCIAL_AND_INBOUND_FACTS",
     "supersedes": "Four-only scope and old current counts; historical sample/approval checkpoints retained."
+  },
+  "branch_warehouse_enhancement_20261129": {
+    "status": "REQUIREMENTS_DELEGATED_APPROVED_HLD_PENDING",
+    "owner_direction": "So let's create one feature branch from the main and if this is requirements so that we can enhance this",
+    "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes",
+    "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
+    "base": "eeadbdcc0fabafcc2b0dcbae4caf2b92df1a2f52",
+    "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "batch3": "feature/beaha-batch-3-be16-be18-20261129 remains unchanged; align after separately authorized merge",
+    "requirements": {
+      "br_addendum": "d8e7baced344f6c68b013d84e7ac4cd875515548",
+      "brd": {
+        "revision": "f4f9814d17edb4d870048927fb7536a0a4c035ae",
+        "sha256": "9486ff99dff110327e5afd591030571c5c404b4e21e5451d8cd0050447ba21d3"
+      },
+      "prd": {
+        "revision": "be18beab590df8ef89032f1fd1b9e5a28abccfb6",
+        "sha256": "07cf1df768490df23ac5b5a089db3b0273ea1a4b76497e7a25b372b1d940182b"
+      },
+      "approval": "f65c489e53a3378c52b6b738338314ca26e49e10",
+      "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT; previous exact SHA256 matched, readback hash computed and abc test vector verified"
+    },
+    "owners": [
+      "BE-02",
+      "BE-09"
+    ],
+    "regression_owners": [
+      "BE-01",
+      "BE-07",
+      "BE-08",
+      "BE-13",
+      "BE-16",
+      "BE-17",
+      "BE-21"
+    ],
+    "existing_gaps": [
+      "No relationship field or mapping in current location design",
+      "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
+    ],
+    "next": "Review and approve affected HLD, then BE02/09 exact module/DLD/UIUX/task amendments with original and additive QA; no application source prior to exact design approval. Verify consumers and actual stock/permission behavior.",
+    "verification": {
+      "source": "NOT_STARTED",
+      "runtime": "NOT_RUN",
+      "resolver": "NOT_RUN",
+      "independent": "NOT_RUN"
+    },
+    "previous_checkpoint": {
+      "stage": "DEVELOPMENT",
+      "module": "BE-15",
+      "story": "US-003",
+      "status": "IN_PROGRESS",
+      "source_checkpoint": "ce7064450eb7e9110c52d942b539ebd42c7271c5",
+      "tracker_checkpoint": "45d248cbbd473400aeb741be3181284695206dc8",
+      "batch_status": "BATCH_2_ALL_ORIGINAL_QA_SOURCE_DISPOSITIONS_RECORDED_ALIGNED_BUILD_VERIFICATION_PENDING",
+      "next": "Pre-merge developer build and unit verification on the aligned feature branch, preserving main OTP behavior; fix/retest build or unit failures. Retain draft/independent/design/actual integrated and remaining visual/configuration gates; no formal acceptance or main merge before applicable gates. Do not repeat unchanged focused checks.",
+      "main_alignment": {
+        "main": "eef1db46d0db6501018f039ce12087638f1d65ca",
+        "merge": "45d248cbbd473400aeb741be3181284695206dc8",
+        "behind": 0,
+        "source_delta_from_previous_feature": 13
+      },
+      "batch_2_evidence": {
+        "BE12": {
+          "qa_source_dispositions": 33,
+          "tracker": "modules/delivery/tasks.md",
+          "status": "CANDIDATE"
+        },
+        "BE13": {
+          "qa_source_dispositions": 43,
+          "tracker": "modules/sales/tasks.md",
+          "status": "CANDIDATE"
+        },
+        "BE14": {
+          "qa_source_dispositions": 48,
+          "tracker": "modules/finance-do/tasks.md",
+          "status": "DRAFT_SOURCE_ONLY"
+        },
+        "BE15": {
+          "qa_source_dispositions": 26,
+          "tracker": "modules/estimates/tasks.md",
+          "status": "CANDIDATE",
+          "latest_browser_assertions": 536,
+          "latest_web_unit_pass": 7
+        }
+      },
+      "remaining": "Full locked Node24 build, unit suites, source fixes if any, formal applicable D04/D05/finance module design/reference approvals, remaining actual integrated negatives/visual, authorized isolated DB and provider/legal facts, independent review. No production use; no main write or deployment. BE16–21 not started."
+    }
   }
 }
