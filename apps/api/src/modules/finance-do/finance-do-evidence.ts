@@ -32,10 +32,21 @@ type Plan=Extract<ReturnType<typeof planFinanceDoEvidence>,{status:'EVIDENCE_REA
  * DO but cannot consume it. Actual DO consumption belongs to sale completion. */
 export async function persistFinanceDoEvidence(tx:Tx,c:FinanceEvidenceContext,requestedDo:unknown,requestKey:string,plan:Plan,now:number){
  if(!uuid(requestKey)||!validContext(c)||plan.status!=='EVIDENCE_READY'||plan.requestDigest!==financeEvidenceRequestDigest(c,requestedDo)||plan.requestDigest!==financeEvidenceRequestDigest(plan.context,requestedDo)||!Number.isSafeInteger(now)||now<0||c.quoteExpiresAt<=now||plan.expiresAt<=now||plan.expiresAt>c.quoteExpiresAt)return {status:'STALE_REVIEW' as const};
- await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',[`finance-do-evidence:${c.actorId}:${requestKey}`]);
- const prior=await tx('finance_do_evidence').where({actor_id:c.actorId,request_key:requestKey}).first('id','request_digest','expires_at','fields');
- if(prior){if(!Buffer.isBuffer(prior.request_digest)||prior.request_digest.toString('hex')!==plan.requestDigest)return {status:'REQUEST_CONFLICT' as const};if(new Date(prior.expires_at).getTime()<=now)return {status:'STALE_REVIEW' as const};return {status:'EVIDENCE_RECORDED' as const,evidenceId:prior.id,expiresAt:new Date(prior.expires_at).toISOString(),fields:prior.fields};}
+ const recovered=await recoverFinanceDoEvidence(tx,c,requestedDo,requestKey,now);if(recovered)return recovered;
  const id=randomUUID();
  await tx('finance_do_evidence').insert({id,actor_id:c.actorId,branch_id:c.branchId,customer_id:c.customerId,provider_id:c.providerId,provider_revision:c.providerRevision,policy_revision:c.policyRevision,quote_digest:Buffer.from(c.quoteDigest,'hex'),quote_expires_at:new Date(c.quoteExpiresAt),request_key:requestKey,request_digest:Buffer.from(plan.requestDigest,'hex'),do_number:plan.fields.doNumber,fields:JSON.stringify(plan.fields),message_ref:plan.proof.messageRef,source_revision:plan.proof.sourceRevision,document_digest:Buffer.from(plan.proof.documentDigest,'hex'),expires_at:new Date(plan.expiresAt),source_expires_at:plan.sourceExpiresAt===null?null:new Date(plan.sourceExpiresAt)});
  return {status:'EVIDENCE_RECORDED' as const,evidenceId:id,expiresAt:new Date(plan.expiresAt).toISOString(),fields:plan.fields};
+}
+
+/** Recover a current logical request before opening a mailbox session. The caller
+ * must first revalidate current actor, branch, customer, quote and eligibility. */
+export async function recoverFinanceDoEvidence(tx:Tx,c:FinanceEvidenceContext,requestedDo:unknown,requestKey:string,now:number){
+ if(!uuid(requestKey)||!validContext(c)||!Number.isSafeInteger(now)||now<0||c.quoteExpiresAt<=now)return {status:'STALE_REVIEW' as const};
+ const expected=financeEvidenceRequestDigest(c,requestedDo);
+ await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',[`finance-do-evidence:${c.actorId}:${requestKey}`]);
+ const prior=await tx('finance_do_evidence').where({actor_id:c.actorId,request_key:requestKey}).first('id','request_digest','expires_at','fields');
+ if(!prior)return null;
+ if(!Buffer.isBuffer(prior.request_digest)||prior.request_digest.toString('hex')!==expected)return {status:'REQUEST_CONFLICT' as const};
+ const expiry=new Date(prior.expires_at).getTime();if(!Number.isSafeInteger(expiry)||expiry<=now||expiry>c.quoteExpiresAt)return {status:'STALE_REVIEW' as const};
+ try{return {status:'EVIDENCE_RECORDED' as const,evidenceId:prior.id,expiresAt:new Date(expiry).toISOString(),fields:normalizeFinanceExpectedFields(prior.fields,requestedDo)};}catch{return {status:'LOOKUP_UNAVAILABLE' as const};}
 }

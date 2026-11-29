@@ -105,6 +105,19 @@ export async function reviewWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,input:
  const signed=signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issue=unpaidReviewIssue(signed.payableMinor,signed.paidMinor,p.legal.allowUnpaid);
  return {status:'REVIEWED' as const,...signed,issues:issue?[issue]:[],allowedActions:!issue&&a.actions.includes('sales.pos.complete')?['sales.pos.complete']:[],placeOfSupplyCode:p.legal.placeOfSupplyCode,placeOptions:p.legal.placeOptions};
 }
+/** Purpose-bound receiving seam for finance lookup. No reservation, payment,
+ * posting or new quote token. Recalculate the actual current ordinary quote
+ * and validate its existing signature before exposing minimal owner facts. */
+export async function verifyReviewedSaleForFinance(tx:Tx,a:AuthorizedIdentity,raw:unknown,fingerprint:unknown,env:Env,resolveLegal:ResolveVerifiedSalePolicy){
+ if(typeof fingerprint!=='string'||!/^v1\.[1-9][0-9]{0,15}\.[0-9a-f]{64}$/.test(fingerprint))return null;
+ const expiresAt=Number(fingerprint.split('.')[1]),now=Date.now();
+ if(!Number.isSafeInteger(expiresAt)||expiresAt<=now||expiresAt-now>300000)return null;
+ const x=parseSaleQuote(raw);required(a,x,false);requireActions(a,'sales.pos.payment_record');
+ const seller=await saleQuoteLocation(tx,a,x.branchId),p=await prepare(tx,a,x,seller,resolveLegal);
+ if(p.kind!=='VERIFIED'||!matchesQuoteReview(fingerprint,p.prepared.context,Date.now(),requireAdminKeys(env).operation))return null;
+ return {branchId:x.branchId,customerId:x.customerId,expiresAt,quoteDigest:createHash('sha256').update(fingerprint).digest('hex'),payableMinor:p.prepared.quote.payableMinor};
+}
+
 /** Internal ordinary sale transaction composition. The actual authenticated
  * owner MUST own the outer Tx and never catch a rejected participant inside it.
  * The authenticated completion service supplies the actual protected resolver;

@@ -2,3 +2,5 @@
 export {priceQuote,verifyEstimatePriceQuote} from './sales-estimate-price.ts';
 export type {EstimatePriceAction} from './sales-estimate-price.ts';
 export {completeSale} from './sales-completion-service.ts';
+
+export {verifyFinanceSaleQuote} from './sales-quote-service.ts';
