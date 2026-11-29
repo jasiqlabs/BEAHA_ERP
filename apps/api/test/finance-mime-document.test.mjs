@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {selectFinanceMimeDocument as select} from '../src/modules/finance-do/finance-mime-document.ts';
+const part=(mediaType,bytes)=>({mediaType,bytes:Buffer.from(bytes)});
+const pdf=()=>part('application/pdf','%PDF-1.7\nsynthetic');
+const plain=()=>part('text/plain','DO ID   A01\nNet Amount   15184.077');
+const error=/Finance source document could not be selected safely/;
+test('single decoded PDF is selected and isolated from reader buffer mutation',()=>{const p=pdf(),d=select([p]);assert.equal(d.kind,'PDF');p.bytes.fill(0);assert.equal(d.content.toString(),'%PDF-1.7\nsynthetic');});
+test('strict UTF-8 plain text preserves exact source layout and precision',()=>{const p=plain();assert.deepEqual(select([p]),{kind:'LAYOUT_TEXT',content:p.bytes.toString()});});
+test('missing, mixed and duplicate parts fail closed without guessing precedence',()=>{for(const x of [null,[],[plain(),pdf()],[pdf(),pdf()],[plain(),plain()]])assert.throws(()=>select(x),error);});
+test('unsupported, malformed or mislabeled parts are rejected',()=>{for(const p of [part('text/html','<p>A01</p>'),part('application/pdf','not a PDF'),{...plain(),filename:'private'}, {mediaType:'text/plain',bytes:'raw'},null])assert.throws(()=>select([p]),error);});
+test('oversized, empty, invalid UTF-8 and hidden text marker inputs fail closed',()=>{for(const p of [part('application/pdf',Buffer.concat([Buffer.from('%PDF-1.7'),Buffer.alloc(5*1024*1024)])),part('text/plain',Buffer.alloc(256*1024+1,65)),part('text/plain',''),part('text/plain',Buffer.from([0xc0,0xaf])),part('text/plain','A\0B'),part('text/plain','\uFEFFA01')])assert.throws(()=>select([p]),error);});
+test('cancelled selection does not return a document',()=>{const c=new AbortController();c.abort();assert.throws(()=>select([pdf()],c.signal),error);});
