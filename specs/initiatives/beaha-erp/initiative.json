@@ -5265,7 +5265,7 @@
   "branch_warehouse_enhancement_20261129": {
     "status": "BW01_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
     "owner_direction": "So let's create one feature branch from the main and if this is requirements so that we can enhance this",
-    "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes",
+    "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes; owner-confirmed BW03–08 workforce and scoped reports/regression",
     "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
     "base": "eeadbdcc0fabafcc2b0dcbae4caf2b92df1a2f52",
     "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -5298,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Complete BW01 actual scoped service/PG and locked app build and responsive browser verification; then continue BW02 approved affected design and development without repeating unchanged tests.",
+    "next": "Backend correction, review and focused tests then Web",
     "verification": {
       "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
       "runtime": "NOT_RUN",
@@ -5369,7 +5369,7 @@
         "requirements": "FR-017; D03",
         "tracker": "modules/stock-transfers/tasks.md",
         "acceptance": "Distinct active endpoints; separate dispatch/receipt authority; full matching receipt; exact quantity and serial conservation; safe mismatch/retry; existing directions retained.",
-        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
+        "status": "EXACT_AFFECTED_DESIGN_APPROVED",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5534,6 +5534,13 @@
           "evidence": "exact Git blob matches, synthetic fetch boundary only; no browser or live HTTP"
         }
       }
+    },
+    "bw02": {
+      "story": "BE09/US001 amended QA01/02/05 + QA13/14; US002/003 regression",
+      "approval": "exact SHA256 current artifacts, delegated same-agent design review",
+      "predecessor": "BE02/05/07 merged current main; BW01 optional associations not consumed",
+      "resolver": "NOT_RUN",
+      "next": "Backend correction, review and focused tests then Web"
     }
   }
 }

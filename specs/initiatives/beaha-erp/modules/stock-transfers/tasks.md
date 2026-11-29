@@ -5,12 +5,12 @@ Version 1.0 | PLANNING_APPROVED_WAITING_DELIVERED_PREREQUISITES | Harness exact 
 ### US-001 — create and dispatch
 Outcome: One dispatch, source reduced, units only in transit.
 Requirements: FR-017, FR-034/035, applicable BR/NFR.
-Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Create allowed W1→A, B→C or A→W2 transfer and dispatch with eligible stock. No new scope.
-Acceptance: US-001-QA01 | Warehouse/Inventory Operator with independent dispatch/receive grants; authorized manager; authorized test fixture | Create allowed W1→A, B→C or A→W2 transfer and dispatch with eligible stock | Valid operation or review with business-readable confirmed state | One dispatch, source reduced, units only in transit | Desktop Web, Tablet Web, Mobile Web
-US-001-QA02 | Warehouse/Inventory Operator with independent dispatch/receive grants; authorized manager; invalid or conflicting test fixture | Same source/destination, W→W, missing source permission or stale quantity | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One dispatch, source reduced, units only in transit | Desktop Web, Tablet Web, Mobile Web
+Scope: backend owner contract and guards → expert review/fix → Web from accepted actual references → actual responsive inspection/fix → original integrated QA trace. Create allowed W1→A, B→C, A→W2 or W1→W2 transfer and dispatch with eligible stock. No new scope.
+Acceptance: US-001-QA01 | Warehouse/Inventory Operator with independent dispatch/receive grants; authorized manager; authorized test fixture | Create allowed W1→A, B→C, A→W2 or W1→W2 transfer and dispatch with eligible stock | Valid operation or review with business-readable confirmed state | One dispatch, source reduced, units only in transit | Desktop Web, Tablet Web, Mobile Web
+US-001-QA02 | Warehouse/Inventory Operator with independent dispatch/receive grants; authorized manager; invalid or conflicting test fixture | Same source/destination, inactive endpoints, missing source permission or stale quantity | Specific correction/denial, preserve valid input; no false success | No invalid mutation or unauthorized data; original state retained; One dispatch, source reduced, units only in transit | Desktop Web, Tablet Web, Mobile Web
 US-001-QA03 | View-only or wrong-location actor; same record/context | Attempt restricted write or direct unauthorized record/action; inspect allowed read | Only authorized view/actions; safe denied or unavailable | Server current role/action/scope guards enforce no forbidden write or leakage | Desktop Web, Tablet Web, Mobile Web
 US-001-QA04 | Authorized actor; pending or lost response / concurrent version change | Repeat logical action using same request key or refresh current read after failure | Truthful confirmed/unknown or stale state, safe next step | No duplicate write, no stale overwrite; bounded read/retry and audit consistent | Desktop Web, Tablet Web, Mobile Web
-US-001-QA05 | Operator; W1 and W2 selected | Create warehouse→warehouse STN | Choose supported direction | No unsupported transfer | Desktop Web, Tablet Web, Mobile Web
+US-001-QA05 | Operator; W1 and W2 selected | Create warehouse→warehouse STN | Valid draft with two distinct active warehouses | Same authorized STN lifecycle; no stock movement in draft | Desktop Web, Tablet Web, Mobile Web
 US-001-QA06 | Operator; identical source and destination | Create STN | Choose different locations | No invalid draft | Desktop Web, Tablet Web, Mobile Web
 US-001-QA07 | Actor has destination receive but lacks source dispatch | Dispatch | Dispatch permission required | No source deduction | Desktop Web, Tablet Web, Mobile Web
 US-001-QA08 | Root; actual STN dispatched between W1 and A | Try deactivating source and destination separately | Resolve outstanding transfer first | Registered BE-09 checker blocks BE-02 status change for both endpoints | Desktop Web, Tablet Web, Mobile Web
@@ -19,7 +19,9 @@ US-001-QA09 | Developer; isolated test database and delivered BE-09 prefix only 
 US-001-QA10 | Creator has source grant but destination grant revoked after form open | Attempt create or edit draft with previously permitted destination, and replay prior create key | Safe permission error; source/destination fixed on edit | No unauthorized draft mutation or replay disclosure; both endpoint grants rechecked | Desktop Web, Tablet Web, Mobile Web
 US-001-QA11 | Mixed draft includes duplicate selected unit or stale available quantity | Attempt dispatch after another authorized movement changes source availability | Review current eligible stock; no dispatch confirmed | All source and unit changes roll back; STN remains DRAFT; physical set unique across all lines | Desktop Web, Tablet Web, Mobile Web
 US-001-QA12 | Authorized source actor; DRAFT and stable operation key | Dispatch; retry same key with changed version or payload and inspect outcome | Original outcome or safe conflict; no second dispatch | Immutable original digest/result and current state separated; no second source deduction | Desktop Web, Tablet Web, Mobile Web
-Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/browser/scanner/visual tests and independent source closure later, NOT_RUN. Same source/destination, W→W, missing source permission or stale quantity specifically tested.
+US-001-QA13 | Authorized W1/W2 operators; serialized and aggregate stock | Create W1→W2 draft, dispatch then exact full receipt | Actual stock moves via transit, exact units received | Source reduction and destination increment once; no association required | Desktop Web, Tablet Web, Mobile Web
+US-001-QA14 | Source-only dispatch and destination-only receipt actors; revoked or stale/replayed request | Attempt wrong-leg action and exact/mismatched receipt; replay original operation | Only own leg succeeds, safe denial/mismatch/recovery | No unauthorized stock or duplicate mutation; current leg scope | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/browser/scanner/visual tests and independent source closure later, NOT_RUN. Same source/destination, inactive endpoints, missing source permission or stale quantity specifically tested.
 Dependencies: None.
 
 ### US-002 — receive exact transfer
@@ -58,6 +60,9 @@ Verification: trace original QA through UI, API, auth, owner persistence and app
 Dependencies: US-002.
 
 ## Execution progress
+
+BW-02: IN_PROGRESS design amended, original QA01/02/05 direction expectation superseded only by owner-approved scope; historic evidence of W/W rejection is not current PASS. New QA13/14 NOT_RUN. Existing BE02/05/07 owner contracts already merged; BW01 association independent, not a prerequisite. Next backend correction and focused checks; runtime/independent gates remain.
+
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Candidate source reviewed; latest targeted/visual evidence retained, unavailable remaining runtime/visual/independent checks deferred by explicit owner instruction. Candidate authoring of US002 permitted; no formal acceptance. |
