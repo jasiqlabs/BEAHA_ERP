@@ -1713,7 +1713,7 @@
     "source_checkpoint": "96b3416ba0427836e965c9579019cfb1ebfe2e8e",
     "tracker_checkpoint": "97287bff51b13f49970123dbf2a8b94b27b72a53",
     "batch_status": "BATCH_2_BE13_ORIGINAL_QA_SOURCE_TRACE_RECORDED_RUNTIME_PENDING",
-    "next": "BE14 US001 provider configuration now versioned with durable layout rules and protected sample preview, focused 50/50 and isolated 066/067 SQL evidence. Advance actual admin layout reference and authorized client/composition when exact gates satisfied; remaining activation/finance settlement and BE13 checkout prerequisite retained. No repeated unchanged checks or BE15 substitution.",
+    "next": "US001 provider master draft full client/backend candidate verified in bounded fixtures; only remaining real gates, no repeat of completed parser/config/UI tests. Trusted source retrieval/activation and actual approved route/role/contract composition required before formal US001 closure; US002/003 require actual verified finance/receipt policy and BE13 prerequisite. Do not fabricate acceptance or use draft as delivered dependency.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
@@ -1724,7 +1724,7 @@
       "module": "BE-14",
       "story": "US-001",
       "status": "DRAFT_SOURCE_IN_PROGRESS",
-      "tracker_checkpoint": "36f92dfa50e01a6db33de103a2e95d4598aa0083"
+      "tracker_checkpoint": "73608d7f712f4e5d9c87499c4181521ddb569464"
     }
   },
   "be01_planning": {
@@ -3806,13 +3806,15 @@
           "panels": 21,
           "status": "DRAFT_SOURCE_NOT_RENDERED",
           "provider_master": {
-            "asset": "specs/initiatives/beaha-erp/modules/finance-do/uiux-assets/provider-master-v1.html",
-            "sha256": "4d65e75dbaccd53f60efb27da43310b359c2e5caad61f13b3824b4b85d86b7e2",
-            "blob": "4864b680e90c64a194f614d207c1aa6150a9687f",
-            "revision": "c8d19914910156d3d998d691dc12de971bfe35c8",
+            "asset": "specs/initiatives/beaha-erp/modules/finance-do/uiux-assets/provider-master-v2.html",
+            "sha256": "6a61affadd7afb1e87874d50040c445b9706a41d78f4ce8e49eed8e11504b436",
+            "blob": "3fa82c497ef2c071ff516829520551b2cca81d14",
+            "revision": "baa22278ec27d29084b2f4f8b08aa05189a42e04",
             "states": 23,
             "panels": 184,
-            "status": "SCOPED_DRAFT_RENDERED_REVIEWED_NOT_FULL_UIUX_APPROVED"
+            "status": "SCOPED_REFERENCE_ACCEPTED_DRAFT_CLIENT_ONLY",
+            "component_report_sha256": "0a49d77c054070b1b4557edf3af628b9d2a7cca9c28894a74e9d8f5b53e2a0bc",
+            "component_assertions": 296
           }
         },
         "dld_review_round2": {
@@ -3957,13 +3959,13 @@
           "story": "US-001",
           "stage": "DRAFT_SOURCE_ONLY",
           "approval": "DRAFT_UNAPPROVED",
-          "source_checkpoint": "cd3fda7f4bba808389b8d31c757a706c9a0f6d04",
-          "tracker_checkpoint": "36f92dfa50e01a6db33de103a2e95d4598aa0083",
-          "design_checkpoint": "09701b33ab05d94c12b78d2a23d292469c77568f",
+          "source_checkpoint": "7c4edfdf79c617d235d277d1848ebe3fd8ca8aeb",
+          "tracker_checkpoint": "73608d7f712f4e5d9c87499c4181521ddb569464",
+          "design_checkpoint": "ad72e687546513ecc41d560de3c34c63351adb38",
           "owner_direction": "Admin-configurable provider master with initial four, additional providers, copy mapping into HDBFS draft, immutable code and retained history.",
-          "actual_tests": "50/50 Node22.16 focused tests PASS; strict isolated format/layout/lookup/policy TypeScript PASS; exact source/test blobs matched. Service synthetic identity/Tx; mailbox synthetic. Three protected PDFs checked: Bajaj/IDFC selected field preview matches; Samsung raw unsupported due to ETX and diagnostic-only normalization gives expected net. Actual Neon scratch migrations 066/067 and rollback-protected direct SQL constraints verified. Previous 184 static draft reference renders retained, new layout controls not yet in reference.",
-          "remaining": "Current DRAFT_SOURCE_ONLY: saved layout and draft admin service/controller complete for bounded config scope, no real registered route/grants or client UI. Review exact layout reference and scope approvals; verified document decoder/mailbox/activation, finance receipt/settlement/precision and BE13 checkout gate. US002/003 not started, all 48 integrated QA NOT_RUN, independent review pending.",
-          "uiux_checkpoint": "12005d7ca359ac1f08b64c2a505c4745823c4fca",
+          "actual_tests": "51/51 focused Node22 tests PASS; 296/296 real candidate React browser fixture assertions across 8 viewport/theme groups, exact source blobs; strict isolated Web TS PASS. 3/3 focused draft architecture verifier assertions PASS (5 local owner files, synthetic dependency fixtures, not full repository). Prior Neon 066/067 actual isolated SQL and three protected sample diagnostics retained. Simulated identity/Tx/HTTP transport and extracted shared components; no actual registered app/API/DB-role integrated pass.",
+          "remaining": "US001 bounded provider master candidate backend and actual frontend source authored, reviewed and locally verified. Exact full module approvals and real route/grant/schema composition not satisfied; authenticated mailbox retrieval/source activation, Samsung decoder and actual full app integration unresolved; US002/003 depend on verified finance allocation/receipt/settlement/precision and BE13 checkout gate. All 48 formal integrated QA NOT_RUN; independent review pending. No merge/deploy/activation.",
+          "uiux_checkpoint": "1a481e183cb3fb5ae07b555edbb72116c1ad9200",
           "module_checkpoint": "5f3adaf15a58278a9a386e62e94817f14b31c064"
         }
       },
