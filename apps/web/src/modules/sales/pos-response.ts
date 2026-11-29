@@ -33,7 +33,7 @@ export function parseQuote(v:unknown,keys:readonly string[]):PosQuoteResult{
   return {...parsePreview({...rest,status:'CONFIG_REQUIRED'},keys),status:'PLACE_REQUIRED',placeOptions:placeOptions(choices)};
  }
  const x=obj(v,['status','classification','lines','grossMinor','discountMinor','taxableMinor','cgstMinor','sgstMinor','igstMinor','taxMinor','roundingMinor','payableMinor','paidMinor','outstandingMinor','fingerprint','expiresAt','issues','allowedActions','placeOfSupplyCode','placeOptions']);
- if(x.status!=='REVIEWED'||x.classification!=='GST'&&x.classification!=='LAWFUL_NON_GST'||!Array.isArray(x.issues)||x.issues.length||!Array.isArray(x.allowedActions)||x.allowedActions.length>1||x.allowedActions.some(a=>a!=='sales.pos.complete'))return bad();
+ if(x.status!=='REVIEWED'||x.classification!=='GST'&&x.classification!=='LAWFUL_NON_GST'||!Array.isArray(x.issues)||x.issues.length>1||x.issues.some(v=>v!=='Record a payment before completing this bill.')||!Array.isArray(x.allowedActions)||x.allowedActions.length>1||x.allowedActions.some(a=>a!=='sales.pos.complete'))return bad();
  const lines=list(x.lines,100,v=>{
   const l=obj(v,['lineKey','productLabel','qty','unitLabel','baseQty','unitPriceMinor','grossMinor','itemDiscountMinor','billDiscountMinor','basis','postTaxDiscountMinor','taxableMinor','cgstMinor','sgstMinor','igstMinor','taxMinor','lineTotalMinor','serials']);
   if(l.basis!=='INCLUSIVE'&&l.basis!=='EXCLUSIVE')return bad();
@@ -46,10 +46,11 @@ export function parseQuote(v:unknown,keys:readonly string[]):PosQuoteResult{
  const grossMinor=minor(x.grossMinor),discountMinor=minor(x.discountMinor),taxableMinor=minor(x.taxableMinor),cgstMinor=minor(x.cgstMinor),sgstMinor=minor(x.sgstMinor),igstMinor=minor(x.igstMinor),taxMinor=minor(x.taxMinor),roundingMinor=rounding(x.roundingMinor),payableMinor=minor(x.payableMinor),paidMinor=minor(x.paidMinor),outstandingMinor=minor(x.outstandingMinor);
  const sum=(k:'grossMinor'|'itemDiscountMinor'|'billDiscountMinor'|'taxableMinor'|'cgstMinor'|'sgstMinor'|'igstMinor'|'taxMinor'|'lineTotalMinor')=>lines.reduce((n,l)=>n+BigInt(l[k]),0n);
  if(BigInt(grossMinor)!==sum('grossMinor')||BigInt(discountMinor)!==sum('itemDiscountMinor')+sum('billDiscountMinor')||BigInt(taxableMinor)!==sum('taxableMinor')||BigInt(cgstMinor)!==sum('cgstMinor')||BigInt(sgstMinor)!==sum('sgstMinor')||BigInt(igstMinor)!==sum('igstMinor')||BigInt(taxMinor)!==sum('taxMinor')||BigInt(payableMinor)!==sum('lineTotalMinor')+BigInt(roundingMinor)||BigInt(payableMinor)%100n!==0n||BigInt(paidMinor)+BigInt(outstandingMinor)!==BigInt(payableMinor))return bad();
+ if(x.issues.length&&(x.allowedActions.length||paidMinor!=='0'||payableMinor==='0'))return bad();
  const fingerprint=text(x.fingerprint,100),m=/^v1\.([1-9][0-9]{0,15})\.[0-9a-f]{64}$/.exec(fingerprint),expiresAt=text(x.expiresAt,40);
  if(!m||!Number.isSafeInteger(Number(m[1]))||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)!==Number(m[1]))return bad();
  const options=placeOptions(x.placeOptions),placeOfSupplyCode=text(x.placeOfSupplyCode,2);if(!options.some(p=>p.code===placeOfSupplyCode))return bad();
- return {status:'REVIEWED',classification:x.classification,lines,grossMinor,discountMinor,taxableMinor,cgstMinor,sgstMinor,igstMinor,taxMinor,roundingMinor,payableMinor,paidMinor,outstandingMinor,fingerprint,expiresAt,issues:[],allowedActions:x.allowedActions as Array<'sales.pos.complete'>,placeOfSupplyCode,placeOptions:options};
+ return {status:'REVIEWED',classification:x.classification,lines,grossMinor,discountMinor,taxableMinor,cgstMinor,sgstMinor,igstMinor,taxMinor,roundingMinor,payableMinor,paidMinor,outstandingMinor,fingerprint,expiresAt,issues:x.issues as string[],allowedActions:x.allowedActions as Array<'sales.pos.complete'>,placeOfSupplyCode,placeOptions:options};
 }
 export function displaySignedMinor(v:string){const n=BigInt(v);return n<0n?'−'+displayMinor(String(-n)):displayMinor(v);}
 
