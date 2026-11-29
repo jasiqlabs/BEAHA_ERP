@@ -84,6 +84,7 @@ async function resolveRetailFacts(tx:Args[0],seller:Args[2],input:Pick<Args[3],'
 export function resolveVerifiedEstimatePricing(tx:Args[0],seller:Args[2],input:Pick<Args[3],'branchId'|'placeOfSupplyCode'> & {lines:readonly {lineKey:string}[]},priced:readonly {taxClassId:string|null}[],businessDate:string){return resolveRetailFacts(tx,seller,input,priced,businessDate,'ESTIMATE');}
 export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,_a,seller,input,priced,businessDate)=>{
  const facts=await resolveRetailFacts(tx,seller,input,priced,businessDate,'SALE');if(!facts?.series)return null;
+ if(facts.classification==='GST'&&priced.some(p=>typeof p.hsn!=='string'||!p.hsn.trim()||p.hsn.length>16))throw new ApiFault(409,{code:'DOCUMENT_CONFIG_REQUIRED',message:'Complete the HSN/SAC information for the selected taxable items before reviewing the bill.'});
  const series=facts.series,rule=facts.rule;
  return {series,factsDigest:facts.factsDigest,allowUnpaid:rule.allowUnpaid,placeOfSupplyCode:facts.placeOfSupplyCode,placeOptions:facts.placeOptions,calculate:(_priced,discount)=>facts.calculate(discount),format:(counter,payments)=>verifiedDocumentNumbers(rule,series.prefix,counter,facts.classification,payments.length)};
 };
