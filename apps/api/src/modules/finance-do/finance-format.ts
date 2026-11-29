@@ -1,7 +1,7 @@
 import type {FinanceSourceProof} from './finance-source-proof.ts';
 /** Provisional BE14 literal mapping only. Transport authentication, source
  * validity, money policy and authorization are separate; a match is not approval. */
-export const FINANCE_FIELDS=['doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText'] as const;
+export const FINANCE_FIELDS=['doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText','issueDate'] as const;
 type Field=typeof FINANCE_FIELDS[number];
 type Mapping=Partial<Record<Field,string>>&{doNumber:string;netDisbursement:string};
 export type FormatDraft={providerId:string;labels:Mapping};

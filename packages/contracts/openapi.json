@@ -41873,6 +41873,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 120
+          },
+          "issueDate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
           }
         },
         "required": [
@@ -41936,6 +41941,9 @@
             "$ref": "#/components/schemas/FinanceProviderLayoutRule"
           },
           "validityText": {
+            "$ref": "#/components/schemas/FinanceProviderLayoutRule"
+          },
+          "issueDate": {
             "$ref": "#/components/schemas/FinanceProviderLayoutRule"
           }
         },
@@ -42525,6 +42533,18 @@
                 "type": "null"
               }
             ]
+          },
+          "issueDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -42537,7 +42557,8 @@
           "deductions",
           "applicationReference",
           "loanReference",
-          "validityText"
+          "validityText",
+          "issueDate"
         ]
       },
       "FinanceProviderPreview": {

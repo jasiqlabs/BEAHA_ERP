@@ -41874,6 +41874,11 @@ export const openApi ={
             "type": "string",
             "minLength": 1,
             "maxLength": 120
+          },
+          "issueDate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
           }
         },
         "required": [
@@ -41937,6 +41942,9 @@ export const openApi ={
             "$ref": "#/components/schemas/FinanceProviderLayoutRule"
           },
           "validityText": {
+            "$ref": "#/components/schemas/FinanceProviderLayoutRule"
+          },
+          "issueDate": {
             "$ref": "#/components/schemas/FinanceProviderLayoutRule"
           }
         },
@@ -42526,6 +42534,18 @@ export const openApi ={
                 "type": "null"
               }
             ]
+          },
+          "issueDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -42538,7 +42558,8 @@ export const openApi ={
           "deductions",
           "applicationReference",
           "loanReference",
-          "validityText"
+          "validityText",
+          "issueDate"
         ]
       },
       "FinanceProviderPreview": {

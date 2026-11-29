@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {normalizeFinanceExpectedFields,verifyFinanceSourceMatch,financeAccountFingerprint,financeConfigurationFingerprint} from '../src/modules/finance-do/finance-verification-policy.ts';
 import {createFinanceSourceProof} from '../src/modules/finance-do/finance-source-proof.ts';
 const providerId='10000000-0000-4000-8000-000000000099',sender='Finance@example.invalid',mailboxRef='finance-inbox';
-const expected={doNumber:'000-A',netDisbursement:'15184.077',financedAmount:'16000.00',lenderDownPayment:null,collectedDownPayment:'0',totalDownPayment:null,deductions:null,applicationReference:'APP-1',loanReference:null,validityText:'3 days'};
+const expected={doNumber:'000-A',netDisbursement:'15184.077',financedAmount:'16000.00',lenderDownPayment:null,collectedDownPayment:'0',totalDownPayment:null,deductions:null,applicationReference:'APP-1',loanReference:null,validityText:'3 days',issueDate:null};
 const sourceProof=createFinanceSourceProof('42','7:42',{kind:'LAYOUT_TEXT',content:'fixture'}),matched={status:'MATCHED_CANDIDATE',providerId,configurationRevision:'7',fields:expected,sourceProof};
 const account={host:'imap.example.invalid',username:'user@example.invalid',folder:'INBOX',authMode:'XOAUTH2',authservId:'mx.example.invalid',trustedIngress:true,searchMode:'SENDER_ONLY',secretEnv:'FINANCE_IMAP_SECRET_A'};
 const env=(a=account,secret='fixture')=>({FINANCE_IMAP_ACCOUNTS_JSON:JSON.stringify({[mailboxRef]:a}),FINANCE_IMAP_SECRET_A:secret});

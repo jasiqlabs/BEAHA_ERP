@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 const tables=['finance_provider','finance_provider_revision','finance_provider_operation','finance_provider_source_verification'];
-const migrations=['066_finance_provider_drafts.mjs','067_finance_provider_layout_rules.mjs','068_finance_provider_admin_actions.mjs','069_finance_provider_source_setup.mjs','070_finance_provider_source_verification.mjs','071_finance_provider_activation.mjs'];
+const migrations=['066_finance_provider_drafts.mjs','067_finance_provider_layout_rules.mjs','068_finance_provider_admin_actions.mjs','069_finance_provider_source_setup.mjs','070_finance_provider_source_verification.mjs','071_finance_provider_activation.mjs','072_finance_provider_issue_date.mjs'];
 const actions=[{action_key:'finance.providers.view',kind:'view',sensitive:false},{action_key:'finance.providers.manage',kind:'action',sensitive:true}];
 /** Only standalone provider configuration readiness; never lender activation. */
 export async function financeProviderReady(db:Knex){
