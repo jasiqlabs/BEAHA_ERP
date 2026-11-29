@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-batch-2-be12-be15-20261128",
+  "authorized_branch": "feature/beaha-batch-3-be16-be18-20261129",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -1707,44 +1707,84 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-15",
-    "story": "US-003",
-    "status": "IN_PROGRESS",
-    "source_checkpoint": "ce7064450eb7e9110c52d942b539ebd42c7271c5",
-    "tracker_checkpoint": "45d248cbbd473400aeb741be3181284695206dc8",
-    "batch_status": "BATCH_2_ALL_ORIGINAL_QA_SOURCE_DISPOSITIONS_RECORDED_ALIGNED_BUILD_VERIFICATION_PENDING",
-    "next": "Pre-merge developer build and unit verification on the aligned feature branch, preserving main OTP behavior; fix/retest build or unit failures. Retain draft/independent/design/actual integrated and remaining visual/configuration gates; no formal acceptance or main merge before applicable gates. Do not repeat unchanged focused checks.",
-    "main_alignment": {
-      "main": "eef1db46d0db6501018f039ce12087638f1d65ca",
-      "merge": "45d248cbbd473400aeb741be3181284695206dc8",
-      "behind": 0,
-      "source_delta_from_previous_feature": 13
-    },
-    "batch_2_evidence": {
-      "BE12": {
-        "qa_source_dispositions": 33,
-        "tracker": "modules/delivery/tasks.md",
-        "status": "CANDIDATE"
+    "module": "BE-16",
+    "story": "US-001",
+    "status": "ENTRY_REVIEW_PREDECESSOR_CONTRACT_RECONCILIATION_REQUIRED",
+    "source_checkpoint": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
+    "next": "Implement/review missing original-sale eligibility/lock and inventory return owner contracts under approved designs; verify applicable merged build/unit evidence and exact approvals before consuming them. Begin BE16 eligible read/review; no financial posting without verified return policy.",
+    "batch_3": {
+      "branch": "feature/beaha-batch-3-be16-be18-20261129",
+      "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "scope": [
+        "BE-16",
+        "BE-17",
+        "BE-18"
+      ],
+      "stories": 9,
+      "original_qa": 87,
+      "owner_direction": "2026-11-29 start next batch, similar development approach; three-module grouping inferred from prior batch practice",
+      "predecessor": {
+        "head": "582f4e629ff34c7e609c9e904c37f8808732d5c9",
+        "main": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
+        "ahead": 1,
+        "behind": 0,
+        "file_changes": 0,
+        "build_unit": "NOT_VERIFIED_IN_CANONICAL_CHECKPOINT",
+        "formal_acceptance": "PENDING",
+        "previous_checkpoint": {
+          "stage": "DEVELOPMENT",
+          "module": "BE-15",
+          "story": "US-003",
+          "status": "IN_PROGRESS",
+          "source_checkpoint": "ce7064450eb7e9110c52d942b539ebd42c7271c5",
+          "tracker_checkpoint": "45d248cbbd473400aeb741be3181284695206dc8",
+          "batch_status": "BATCH_2_ALL_ORIGINAL_QA_SOURCE_DISPOSITIONS_RECORDED_ALIGNED_BUILD_VERIFICATION_PENDING",
+          "next": "Pre-merge developer build and unit verification on the aligned feature branch, preserving main OTP behavior; fix/retest build or unit failures. Retain draft/independent/design/actual integrated and remaining visual/configuration gates; no formal acceptance or main merge before applicable gates. Do not repeat unchanged focused checks.",
+          "main_alignment": {
+            "main": "eef1db46d0db6501018f039ce12087638f1d65ca",
+            "merge": "45d248cbbd473400aeb741be3181284695206dc8",
+            "behind": 0,
+            "source_delta_from_previous_feature": 13
+          },
+          "batch_2_evidence": {
+            "BE12": {
+              "qa_source_dispositions": 33,
+              "tracker": "modules/delivery/tasks.md",
+              "status": "CANDIDATE"
+            },
+            "BE13": {
+              "qa_source_dispositions": 43,
+              "tracker": "modules/sales/tasks.md",
+              "status": "CANDIDATE"
+            },
+            "BE14": {
+              "qa_source_dispositions": 48,
+              "tracker": "modules/finance-do/tasks.md",
+              "status": "DRAFT_SOURCE_ONLY"
+            },
+            "BE15": {
+              "qa_source_dispositions": 26,
+              "tracker": "modules/estimates/tasks.md",
+              "status": "CANDIDATE",
+              "latest_browser_assertions": 536,
+              "latest_web_unit_pass": 7
+            }
+          },
+          "remaining": "Full locked Node24 build, unit suites, source fixes if any, formal applicable D04/D05/finance module design/reference approvals, remaining actual integrated negatives/visual, authorized isolated DB and provider/legal facts, independent review. No production use; no main write or deployment. BE16–21 not started."
+        }
       },
-      "BE13": {
-        "qa_source_dispositions": 43,
-        "tracker": "modules/sales/tasks.md",
-        "status": "CANDIDATE"
-      },
-      "BE14": {
-        "qa_source_dispositions": 48,
-        "tracker": "modules/finance-do/tasks.md",
-        "status": "DRAFT_SOURCE_ONLY"
-      },
-      "BE15": {
-        "qa_source_dispositions": 26,
-        "tracker": "modules/estimates/tasks.md",
-        "status": "CANDIDATE",
-        "latest_browser_assertions": 536,
-        "latest_web_unit_pass": 7
+      "entry": {
+        "review": "SAME_AGENT_CONTRACT_INSPECTION_NOT_INDEPENDENT",
+        "sales": "public.ts lacks original-sale eligibility/lock export",
+        "inventory": "public.ts lacks returnUnits export",
+        "wallet": "public.ts exports creditForReturn; actual acceptance pending",
+        "approval": "DELEGATED_APPROVAL_RECORDS_PRESENT; exact artifact hash and resolver not verified this turn",
+        "qa": "NOT_RUN",
+        "ui": "NOT_RUN",
+        "runtime": "NOT_RUN"
       }
-    },
-    "remaining": "Full locked Node24 build, unit suites, source fixes if any, formal applicable D04/D05/finance module design/reference approvals, remaining actual integrated negatives/visual, authorized isolated DB and provider/legal facts, independent review. No production use; no main write or deployment. BE16–21 not started."
+    }
   },
   "be01_planning": {
     "module": "BE-01",
