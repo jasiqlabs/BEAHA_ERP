@@ -20,7 +20,7 @@ type Subject = {subject_key:Buffer;current_challenge_id:string|null;subject_wind
 type Challenge = {id:string;subject_key:Buffer;user_id:string|null;user_security_version:string|null;provider:'aisensy'|'msg91';config_fingerprint:string;state:string;verifier_digest:Buffer|null;provider_ref_ciphertext:Buffer|null;expires_at:Date;resend_after:Date;attempt_count:number;send_claim_token:string|null;verify_claim_token:string|null;verify_claim_until:Date|null};
 type Session = {token_digest:Buffer;user_id:string;user_security_version:string;role_id:string;role_auth_epoch:string;issued_at:Date;expires_at:Date;last_seen_at:Date;revoked_at:Date|null};
 type Keys = {subject:Buffer;verifier:Buffer;reference:Buffer;rate:Buffer;csrf:Buffer};
-type Flow = {flowRef:string;expiresInSeconds:number;resendAfterSeconds:number;message:string};
+type Flow = {flowRef:string;expiresInSeconds:number;resendAfterSeconds:number;message:string;devCode?:string};
 type Self = {id:string;name:string;mobileDisplay:string;roleName:string;canUseOperations:boolean};
 type Login = {token:string;user:Self;csrfToken:string};
 type Decision<T> = {value:T}|{fault:ApiFault};
@@ -91,6 +91,7 @@ async function createSession(tx:Tx,a:Actor,c:Challenge,now:Date,k:Keys,oldToken:
 }
 export class IdentityAuthService {
   private readonly db:Knex;
+  private readonly env:Env;
   private readonly keys:Keys|undefined;
   private readonly provider:OtpProvider|undefined;
   private readonly sendUnavailable:(()=>Promise<boolean>)|undefined;
@@ -100,7 +101,7 @@ export class IdentityAuthService {
   private readonly portalCheck:PortalCheck|undefined;
   constructor(db:Knex,env:Env,portalCheck?:PortalCheck){
     this.portalCheck=portalCheck;
-    this.db=db;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
+    this.db=db;this.env=env;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
     this.sendUnavailable=this.provider&&env.AISENSY_API_KEY!=='local-dev'?createOtpAvailability(this.provider.kind):undefined;
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
     try {const u=new URL(candidate);const isLoopback=['localhost','127.0.0.1','[::1]'].includes(u.hostname);const validProtocol=u.protocol==='https:'||(isLoopback&&u.protocol==='http:');this.origin=validProtocol&&u.origin===candidate&&!u.username&&!u.password?candidate:'';}catch{this.origin='';}
@@ -194,7 +195,8 @@ export class IdentityAuthService {
     await neutralRelease(started);
     const n=await this.db.raw('SELECT clock_timestamp() AS current_time');
     const now=n.rows[0].current_time as Date;
-    return {flowRef:issue.id,expiresInSeconds:seconds(issue.expires,now),resendAfterSeconds:seconds(issue.resend,now),message:neutralMessage};
+    const devCode=this.env.AISENSY_API_KEY==='local-dev'&&issue.code?issue.code:undefined;
+    return {flowRef:issue.id,expiresInSeconds:seconds(issue.expires,now),resendAfterSeconds:seconds(issue.resend,now),message:neutralMessage,...(devCode?{devCode}:{})};
   }
   async verify(flowValue:unknown,codeValue:unknown,source:string,oldToken:unknown):Promise<Login>{
     const flow=requireFlow(flowValue),code=requireCode(codeValue),{k,p}=this.config();

@@ -1,5 +1,8 @@
 import 'reflect-metadata';
 import { isIP } from 'node:net';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { Inject, Injectable, Module } from '@nestjs/common';
 import type { INestApplication, OnApplicationShutdown } from '@nestjs/common';
 import { NestFactory, HttpAdapterHost } from '@nestjs/core';
@@ -77,7 +80,7 @@ async function main() {
     providers: [{ provide: DATABASE, useValue: db }, { provide: IdentityAuthService, useValue: new IdentityAuthService(db,process.env,async(tx,userId)=>!!await employeePortalSelf(tx,userId)) }, { provide: IdentityAdminService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new IdentityAdminService(auth,process.env,new EmployeePortalHook(process.env)) }, { provide: LocationService, inject:[IdentityAuthService], useFactory:(auth:IdentityAuthService)=>new LocationService(auth,process.env,[transferLocationObligation]) }, {provide:EmployeeService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new EmployeeService(auth,process.env)}, {provide:AttendanceSetupService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceSetupService(auth,process.env)}, {provide:AttendanceMarkService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new AttendanceMarkService(auth,process.env)}, {provide:AttendanceStageCleanup,inject:[AttendanceMarkService],useFactory:(mark:AttendanceMarkService)=>new AttendanceStageCleanup(db,mark.images)}, {provide:AttendanceHistoryService,inject:[IdentityAuthService,AttendanceMarkService],useFactory:(auth:IdentityAuthService,mark:AttendanceMarkService)=>new AttendanceHistoryService(auth,process.env,mark.images)}, {provide:PayrollPolicyService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new PayrollPolicyService(auth,process.env)}, {provide:PayrollReviewService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new PayrollReviewService(auth,process.env)}, {provide:PayslipService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new PayslipService(auth,process.env)}, {provide:ProductCatalogService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductCatalogService(auth,process.env,inventoryCatalogAvailability)}, {provide:ProductPricingService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductPricingService(auth,process.env)}, {provide:ProductMasterService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductMasterService(auth,process.env,inventoryIdentityChangeChecker)}, {provide:ProductImageService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new ProductImageService(auth,process.env)}, {provide:ProductImageCleanup,inject:[ProductImageService],useFactory:(images:ProductImageService)=>new ProductImageCleanup(db,images.images)}, {provide:DiscountUsageRead,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new DiscountUsageRead(auth,process.env)}, {provide:WalletHistory,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new WalletHistory(auth,process.env)}, {provide:WalletService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new WalletService(auth,process.env)}, {provide:DiscountService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new DiscountService(auth,process.env)}, {provide:TransferService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new TransferService(auth,process.env)}, {provide:TransferRead,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new TransferRead(auth,process.env)}, {provide:PurchaseCompletionService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new PurchaseCompletionService(auth,process.env)}, {provide:PurchaseDraftService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new PurchaseDraftService(auth,process.env)}, {provide:PurchaseDraftRead,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new PurchaseDraftRead(auth,process.env)}, {provide:CustomerService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new CustomerService(auth,process.env)}, {provide:InventoryPhotoService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new InventoryPhotoService(auth,process.env)}, {provide:InventoryInwardService,inject:[IdentityAuthService,InventoryPhotoService],useFactory:(auth:IdentityAuthService,photos:InventoryPhotoService)=>new InventoryInwardService(auth,process.env,photos.images)}, {provide:InventoryOutwardService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new InventoryOutwardService(auth,process.env)}, {provide:InventoryReadService,inject:[IdentityAuthService],useFactory:(auth:IdentityAuthService)=>new InventoryReadService(auth,process.env)}, {provide:InventorySerialService,inject:[IdentityAuthService,InventoryPhotoService],useFactory:(auth:IdentityAuthService,photos:InventoryPhotoService)=>new InventorySerialService(auth,process.env,photos.images)}, {provide:InventoryPhotoCleanup,inject:[InventoryPhotoService],useFactory:(photos:InventoryPhotoService)=>new InventoryPhotoCleanup(db,photos.images)}, DatabaseShutdown],
   })
   class ApplicationModule {}
-  let app: INestApplication | undefined;
+  let app: NestExpressApplication | undefined;
   try {
     app = await NestFactory.create<NestExpressApplication>(ApplicationModule, { logger: false, abortOnError: false });
     (app as NestExpressApplication).useBodyParser('raw',{type:['image/jpeg','image/png'],limit:'5mb',inflate:false});
@@ -101,6 +104,15 @@ async function main() {
     app.setGlobalPrefix('api/v1');
     app.useGlobalFilters(new SafeHttpErrorFilter(app.get(HttpAdapterHost)));
     app.enableShutdownHooks();
+    const webDist = fileURLToPath(new URL('../../../web/dist', import.meta.url));
+    if (existsSync(webDist)) {
+      app.useStaticAssets(webDist);
+      const indexHtml = path.join(webDist, 'index.html');
+      server.get('/{*path}', (req: { url?: string }, res: { sendFile(filePath: string): void }, next: () => void) => {
+        if (req.url && req.url.startsWith('/api/')) return next();
+        res.sendFile(indexHtml);
+      });
+    }
     await app.listen(config.port, config.host);
     console.info(JSON.stringify({ category: 'API_STARTED' }));
   } catch (error) {

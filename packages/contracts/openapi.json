@@ -24910,6 +24910,9 @@
           },
           "message": {
             "type": "string"
+          },
+          "devCode": {
+            "type": "string"
           }
         }
       },
