@@ -9,6 +9,11 @@ export class FinanceCashierController{
  constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(FinanceCashierService) private readonly service:FinanceCashierService){}
  @Get('providers') @Header('Cache-Control','private, no-store')
  async providers(@Req() req:Request,@Query() query:unknown){return cashierDirectoryResponse(await this.service.listEligible({token:browserCookie(req.headers)},query));}
+ @Post('complete') @HttpCode(200) @Header('Cache-Control','private, no-store')
+ async complete(@Req() req:Request,@Body() body:unknown){
+  requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);
+  return this.service.complete({token:browserCookie(req.headers),csrf:req.headers['x-csrf-token']},body);
+ }
  @Post('review') @HttpCode(200) @Header('Cache-Control','private, no-store')
  async review(@Req() req:Request,@Body() body:unknown){
   requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);

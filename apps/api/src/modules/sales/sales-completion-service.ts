@@ -1,6 +1,7 @@
 import {invalid} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {completeWithVerifiedPolicy} from './sales-checkout-core.ts';
+import type {FinanceSaleParticipant} from './sales-checkout-core.ts';
 import {resolveVerifiedSalePolicy} from './sales-verified-policy.ts';
 import {saleOperationStatus} from './sales-operation.ts';
 import {parseSaleCompletion} from './sales-completion-input.ts';
@@ -10,8 +11,8 @@ type Req={token:unknown;csrf?:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
 /** Ordinary sale owner receiving seam for a caller already holding the current
  * authorization guard and its own approved source lock. No finance participant. */
-export async function completeSale(actor:AuthorizedIdentity,raw:unknown,tx:Tx,env:Env=process.env){
- try{return await completeWithVerifiedPolicy(tx,actor,raw,env,resolveVerifiedSalePolicy);}
+export async function completeSale(actor:AuthorizedIdentity,raw:unknown,tx:Tx,env:Env=process.env,participant?:FinanceSaleParticipant){
+ try{return await completeWithVerifiedPolicy(tx,actor,raw,env,resolveVerifiedSalePolicy,participant);}
  catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);if(e instanceof SalesMoneyError)throw invalid('billing',e.message);throw e;}
 }
 export class SalesCompletionService{

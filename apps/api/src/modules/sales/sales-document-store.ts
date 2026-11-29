@@ -17,7 +17,8 @@ export type SaleStorageLine={id:string;lineKey:string;baseQty:string;numerator:s
 type Receipt={display:string;templateRevision:string};
 /** Internal receiving seam, no HTTP or active caller. Finance owner must hold
  * source locks and revalidate signed quote; deferred DB guards require its link. */
-export type SaleFinanceAssembly={source:SaleOperationSource;expectedFinanceMinor:string;assemble:(saleId:string,tx:Tx)=>Promise<void>};
+export type FinanceReceiptNumber={display:string;templateRevision:string};
+export type SaleFinanceAssembly={source:SaleOperationSource;expectedFinanceMinor:string;assemble:(saleId:string,tx:Tx)=>Promise<void>;receipt?:FinanceReceiptNumber};
 export type SaleStorageInput={saleId:string;requestKey:string;input:SaleQuoteInput;businessDate:string;customer:Snapshot;registration:Snapshot;policy:Snapshot;money:readonly VerifiedMoneyLine[];tie:RupeeTie;payableMinor:string;allowUnpaid:boolean;lines:readonly SaleStorageLine[];invoiceDisplay:string;receipts:readonly Receipt[]};
 function display(v:string,max=120){if(typeof v!=='string'||!v.trim()||v.trim()!==v||[...v].length>max||/[\u0000-\u001f\u007f]/u.test(v))throw invalid('billing','Review the verified document format.');return v;}
 function snapshot(v:Snapshot,empty=false){if(!v||typeof v!=='object'||Array.isArray(v)||(!empty&&!Object.keys(v).length))throw invalid('billing','Verified document details are required.');return JSON.stringify(v);}
@@ -56,11 +57,14 @@ export async function lockSaleDocumentWriter(tx:Tx,a:AuthorizedIdentity,expected
   });
   const receipts=input.payments.map((p,i)=>({id:randomUUID(),sale_id:saleId,ordinal:i+1,mode:p.mode,amount_minor:p.amountMinor,reference_display:p.reference??null,receipt_display:display(x.receipts[i]!.display),receipt_template_revision:display(x.receipts[i]!.templateRevision,160)}));
   if(new Set(receipts.map(r=>r.receipt_display)).size!==receipts.length)throw invalid('billing','Review distinct verified receipt numbers.');
+  const financeReceipt=finance?.receipt;
+  if(finance&&(!financeReceipt||receipts.length>=20||receipts.some(r=>r.receipt_display===financeReceipt.display)))throw invalid('billing','Complete the verified separate finance receipt setup.');
+  const financeDocument=financeReceipt?{finance_receipt_display:display(financeReceipt.display),finance_receipt_template_revision:display(financeReceipt.templateRevision,160)}:{};
   const invoice=display(x.invoiceDisplay),customer=snapshot(x.customer),registration=snapshot(x.registration),policy=snapshot(x.policy);
   const digest=saleOperationDigest(operationKey,input,requestKey,source);
   used=true;
   if(await tx('sales_series').where({id:actual.seriesRef,next_number:counter,version:actual.seriesVersion,active:true}).update({next_number:String(BigInt(counter)+1n)})!==1)throw stale();
-  await tx('sales_document').insert({id:saleId,branch_id:actual.branchId,customer_id:input.customerId,customer_snapshot:customer,registration_snapshot:registration,legal_scope_key:actual.registrationId,financial_year_key:actual.financialYearKey,classification:actual.classification,series_id:actual.seriesRef,series_key:actual.seriesKey,number_counter:counter,invoice_display:invoice,business_date:x.businessDate,completed_by:a.user.id,policy_snapshot:policy,template_revision:actual.templateRevision,gross_minor:totals.grossMinor,discount_minor:totals.discountMinor,tax_minor:totals.taxMinor,rounding_adjustment_minor:totals.roundingMinor,payable_minor:totals.payableMinor,paid_minor:payments.paidMinor,...(expectedFinanceMinor===undefined?{}:{expected_finance_minor:expectedFinanceMinor}),assembly_state:'ASSEMBLING'});
+  await tx('sales_document').insert({id:saleId,branch_id:actual.branchId,customer_id:input.customerId,customer_snapshot:customer,registration_snapshot:registration,legal_scope_key:actual.registrationId,financial_year_key:actual.financialYearKey,classification:actual.classification,series_id:actual.seriesRef,series_key:actual.seriesKey,number_counter:counter,invoice_display:invoice,business_date:x.businessDate,completed_by:a.user.id,policy_snapshot:policy,template_revision:actual.templateRevision,gross_minor:totals.grossMinor,discount_minor:totals.discountMinor,tax_minor:totals.taxMinor,rounding_adjustment_minor:totals.roundingMinor,payable_minor:totals.payableMinor,paid_minor:payments.paidMinor,...(expectedFinanceMinor===undefined?{}:{expected_finance_minor:expectedFinanceMinor,...financeDocument}),assembly_state:'ASSEMBLING'});
   await tx('sales_line').insert(lines);
   const units=input.lines.flatMap((q,i)=>q.serialUnitRefs.map(unit=>({sale_id:saleId,line_id:refs[i],sku_id:q.skuId,unit_id:unit})));
   if(units.length)await tx('sales_line_unit').insert(units);

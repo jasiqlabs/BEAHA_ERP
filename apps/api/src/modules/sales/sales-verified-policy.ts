@@ -86,5 +86,5 @@ export const resolveVerifiedSalePolicy:ResolveVerifiedSalePolicy=async(tx,_a,sel
  const facts=await resolveRetailFacts(tx,seller,input,priced,businessDate,'SALE');if(!facts?.series)return null;
  if(facts.classification==='GST'&&priced.some(p=>typeof p.hsn!=='string'||!p.hsn.trim()||p.hsn.length>16))throw new ApiFault(409,{code:'DOCUMENT_CONFIG_REQUIRED',message:'Complete the HSN/SAC information for the selected taxable items before reviewing the bill.'});
  const series=facts.series,rule=facts.rule;
- return {series,factsDigest:facts.factsDigest,allowUnpaid:rule.allowUnpaid,placeOfSupplyCode:facts.placeOfSupplyCode,placeOptions:facts.placeOptions,calculate:(_priced,discount)=>facts.calculate(discount),format:(counter,payments)=>verifiedDocumentNumbers(rule,series.prefix,counter,facts.classification,payments.length)};
+ return {series,factsDigest:facts.factsDigest,allowUnpaid:rule.allowUnpaid,placeOfSupplyCode:facts.placeOfSupplyCode,placeOptions:facts.placeOptions,calculate:(_priced,discount)=>facts.calculate(discount),format:(counter,payments,includeFinance)=>{const result=verifiedDocumentNumbers(rule,series.prefix,counter,facts.classification,payments.length+(includeFinance?1:0));return includeFinance?{invoiceDisplay:result.invoiceDisplay,receipts:result.receipts.slice(0,-1),financeReceipt:result.receipts.at(-1)!}:result;}};
 };
