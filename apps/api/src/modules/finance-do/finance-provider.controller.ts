@@ -14,5 +14,6 @@ export class FinanceProviderController{
  @Patch('providers/:id') @Header('Cache-Control','private, no-store') edit(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.edit(this.write(req),id,body);}
  @Post('providers/:id/copy-format') @HttpCode(200) @Header('Cache-Control','private, no-store') copy(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.copyFormat(this.write(req),id,body);}
  @Post('providers/:id/availability') @HttpCode(200) @Header('Cache-Control','private, no-store') availability(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.availability(this.write(req),id,body);}
+ @Post('providers/:id/test-format') @HttpCode(200) @Header('Cache-Control','private, no-store') testFormat(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.testFormat(this.write(req),id,body);}
  @Get('operations/:key') @Header('Cache-Control','private, no-store') operation(@Req() req:Request,@Param('key') key:string){return this.service.operation(this.read(req),key);}
 }
