@@ -5,6 +5,7 @@ import {saleDeliveryOutcome} from '../delivery/public.ts';
 import {saleMinor,parseSaleQuote} from './sales-quote-input.ts';
 import type {SaleQuoteInput} from './sales-quote-input.ts';
 import {SALE_COMPLETE as ACTION,saleOperationDigest} from './sales-operation-digest.ts';
+import type {SaleOperationSource} from './sales-operation-source.ts';
 type Operation={branch_id:string;sale_id:string;digest:Buffer};
 type Document={id:string;invoice_display:string;completed_at:Date;payable_minor:string;paid_minor:string};
 async function prior(tx:Tx,a:AuthorizedIdentity,key:string){
@@ -33,11 +34,12 @@ export async function saleOperationStatus(tx:Tx,a:AuthorizedIdentity,requestValu
  * product, coupon, wallet or stock locks. Serializes the same logical request.
  * Replays bypass expiry/current pricing only after exact input and current scope
  * authorization; new attempts still need a valid fresh reviewed fingerprint. */
-export async function lockSaleOperation(tx:Tx,a:AuthorizedIdentity,input:SaleQuoteInput,requestValue:unknown,operationKey:Buffer){
+export async function lockSaleOperation(tx:Tx,a:AuthorizedIdentity,input:SaleQuoteInput,requestValue:unknown,operationKey:Buffer,source?:SaleOperationSource){
  requireActions(a,'sales.pos.view','sales.pos.quote',ACTION);
+ if(source!==undefined)requireActions(a,'finance.do.lookup','sales.pos.payment_record');
  const x=parseSaleQuote(input),key=id(requestValue,'requestKey');
  const scope=await resolveScope(a,ACTION,x.branchId,'HISTORICAL_READ',tx);if(scope.type!=='BRANCH')throw denied();
- const digest=saleOperationDigest(operationKey,x,key);
+ const digest=saleOperationDigest(operationKey,x,key,source);
  await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['sales|'+a.user.id+'|'+ACTION+'|'+key]);
  const op=await prior(tx,a,key);
  if(op){
