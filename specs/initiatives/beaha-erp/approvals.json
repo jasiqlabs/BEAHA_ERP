@@ -104,27 +104,27 @@
     "dld/locations": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/locations/dld.md",
-      "sha256": "644ef3c96daab22a52d96067443858171dc528770cc9a13faf38c26f2e2e9e87",
+      "sha256": "55ed05ba9499c45f585be18fea63636de91deec244ddf76ad956a06982821b68",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
-      "approved_at": "2026-11-27T01:48:05Z",
-      "note": "Final scoped replacement clarification: preserve hidden grants; current manageable-set fingerprint, inactive grants and bounded registration query. Actual D04/client facts and runtime separate.",
+      "delegation_source": "initiative.approval_policy and BW01 owner direction",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/afda5816453d7f4a1112d767ce0bb426b2e0f96f",
+      "approved_at": "2026-11-29",
+      "note": "BW01 US004 exact scoped delegated review. Original definitions unchanged; current actual service/controller/constraints/privileges and location atlas bytes reviewed. Corrected dual-scope list and history, two endpoint versions, sorted locking, sensitive action, immutable pair, current-scope recovery and no ownership/grant change; eight explicit QA cases mapped to reused B5/B8/G1/G2/B11/S3 desktop/tablet/mobile patterns, existing asset previously rendered. No new visual target, runtime/independent/source acceptance. Resolver NOT_RUN; SHA256 checked via authenticated content and abc vector.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "644ef3c96daab22a52d96067443858171dc528770cc9a13faf38c26f2e2e9e87",
-        "rounds": 4,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "55ed05ba9499c45f585be18fea63636de91deec244ddf76ad956a06982821b68",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5"
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/afda5816453d7f4a1112d767ce0bb426b2e0f96f",
+        "note": "BW01 US004 exact scoped delegated review. Original definitions unchanged; current actual service/controller/constraints/privileges and location atlas bytes reviewed. Corrected dual-scope list and history, two endpoint versions, sorted locking, sensitive action, immutable pair, current-scope recovery and no ownership/grant change; eight explicit QA cases mapped to reused B5/B8/G1/G2/B11/S3 desktop/tablet/mobile patterns, existing asset previously rendered. No new visual target, runtime/independent/source acceptance. Resolver NOT_RUN; SHA256 checked via authenticated content and abc vector.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "686fcca19123a938b0507cd018f21fd4b64b92396d97f12954b53801f0d13edc",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb"
+        "sha256": "644ef3c96daab22a52d96067443858171dc528770cc9a13faf38c26f2e2e9e87",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5"
       }
     },
     "dld/customers": {
@@ -574,48 +574,57 @@
     "uiux/locations": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/locations/uiux.md",
-      "sha256": "7e06e9058bff1117f7b20a596b3a204bd7048c2d66e4c07446fe84c2161b04e2",
+      "sha256": "eb9bf2f238fb2a2ad2fff1bd8b3ae62df40da4f92f32b5109c2c0968f85be696",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
-      "approved_at": "2026-11-27T01:48:05Z",
-      "note": "26 state patterns × three clients × two palettes (156 actual static panels); exact bytes verified, common accepted BE-01 patterns; runtime not run.",
+      "delegation_source": "initiative.approval_policy and BW01 owner direction",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/fc57728266dc2bc9d151ef345f1fe48f426d514a",
+      "approved_at": "2026-11-29",
+      "note": "BW01 US004 exact scoped delegated review. Original definitions unchanged; current actual service/controller/constraints/privileges and location atlas bytes reviewed. Corrected dual-scope list and history, two endpoint versions, sorted locking, sensitive action, immutable pair, current-scope recovery and no ownership/grant change; eight explicit QA cases mapped to reused B5/B8/G1/G2/B11/S3 desktop/tablet/mobile patterns, existing asset previously rendered. No new visual target, runtime/independent/source acceptance. Resolver NOT_RUN; SHA256 checked via authenticated content and abc vector.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "7e06e9058bff1117f7b20a596b3a204bd7048c2d66e4c07446fe84c2161b04e2",
-        "rounds": 4,
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
+        "artifact_sha256": "eb9bf2f238fb2a2ad2fff1bd8b3ae62df40da4f92f32b5109c2c0968f85be696",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/fc57728266dc2bc9d151ef345f1fe48f426d514a",
+        "note": "BW01 US004 exact scoped delegated review. Original definitions unchanged; current actual service/controller/constraints/privileges and location atlas bytes reviewed. Corrected dual-scope list and history, two endpoint versions, sorted locking, sensitive action, immutable pair, current-scope recovery and no ownership/grant change; eight explicit QA cases mapped to reused B5/B8/G1/G2/B11/S3 desktop/tablet/mobile patterns, existing asset previously rendered. No new visual target, runtime/independent/source acceptance. Resolver NOT_RUN; SHA256 checked via authenticated content and abc vector.",
+        "open_critical": 0,
+        "open_major": 0,
+        "open_actionable": 0
+      },
+      "supersedes": {
+        "sha256": "7e06e9058bff1117f7b20a596b3a204bd7048c2d66e4c07446fe84c2161b04e2",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5"
       }
     },
     "planning/locations": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/locations/module.md",
-      "sha256": "b147fcb9cf9846103abb5e4d14d2c4935003ac690baa4a47af51be96b3e3df2c",
+      "sha256": "d13c380c5cb0031cd03a55d3b3a216e9ab998d4ff0d6e49b8c9beb7ac2acdf1b",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
-      "approved_at": "2026-11-27T01:48:05Z",
-      "note": "3 stories, 28 QA, 81 original UI case/client pairs plus common-state references; actual BE-01 prerequisite not yet delivered. No source readiness until it is.",
+      "delegation_source": "initiative.approval_policy and BW01 owner direction",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/a6c20199603d23abc40bb1e64cb12fa26550d9ee",
+      "approved_at": "2026-11-29",
+      "note": "BW01 US004 exact scoped delegated review. Original definitions unchanged; current actual service/controller/constraints/privileges and location atlas bytes reviewed. Corrected dual-scope list and history, two endpoint versions, sorted locking, sensitive action, immutable pair, current-scope recovery and no ownership/grant change; eight explicit QA cases mapped to reused B5/B8/G1/G2/B11/S3 desktop/tablet/mobile patterns, existing asset previously rendered. No new visual target, runtime/independent/source acceptance. Resolver NOT_RUN; SHA256 checked via authenticated content and abc vector.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "b147fcb9cf9846103abb5e4d14d2c4935003ac690baa4a47af51be96b3e3df2c",
-        "rounds": 4,
+        "artifact_sha256": "d13c380c5cb0031cd03a55d3b3a216e9ab998d4ff0d6e49b8c9beb7ac2acdf1b",
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+        "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/a6c20199603d23abc40bb1e64cb12fa26550d9ee",
+        "note": "BW01 US004 exact scoped delegated review. Original definitions unchanged; current actual service/controller/constraints/privileges and location atlas bytes reviewed. Corrected dual-scope list and history, two endpoint versions, sorted locking, sensitive action, immutable pair, current-scope recovery and no ownership/grant change; eight explicit QA cases mapped to reused B5/B8/G1/G2/B11/S3 desktop/tablet/mobile patterns, existing asset previously rendered. No new visual target, runtime/independent/source acceptance. Resolver NOT_RUN; SHA256 checked via authenticated content and abc vector.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
-        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
-        "reviewer": "ChatGPT (GPT-6.2)",
+        "task_definitions_sha256": "c2a2993e611386cac293a9c8ba48db2b16854e2bcd67a798ebbb066f1c97a0d8"
+      },
+      "task_definitions_sha256": "c2a2993e611386cac293a9c8ba48db2b16854e2bcd67a798ebbb066f1c97a0d8",
+      "supersedes": {
+        "sha256": "b147fcb9cf9846103abb5e4d14d2c4935003ac690baa4a47af51be96b3e3df2c",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/ae031316a6e09915a019f8215b2c148735e103f5",
         "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947"
-      },
-      "task_definitions_sha256": "c7efa2e89d6ebca5c50273a621ae6972a042a919ca8c9f7e6c8091676d772947"
+      }
     },
     "uiux/employees": {
       "status": "DELEGATED_APPROVED",
