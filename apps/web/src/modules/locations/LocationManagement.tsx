@@ -118,7 +118,7 @@ function AssociationForm({row,me,onNavigate,onUnauthorized,onRefresh}:{row:Locat
  return <><main className="workspace-content"><Title title={'Manage related '+(row.type==='BRANCH'?'warehouses':'branches')} subtitle={row.name} back={mutation.locked?undefined:()=>onNavigate(back)}/>
  <Alert value={mutation.error}/><p className="workspace-note">Associations are optional. Linking or unlinking does not change stock, registration or user permissions.</p>
  {mutation.locked?<>{mutation.state==='pending'&&<Busy/>}<UnknownActions mutation={mutation}/></>:stale?<RefreshRecord error={mutation.error} onRefresh={onRefresh}/>:selection?<section className="workspace-card admin-form"><h2>{selection.linked?'Confirm link':'Confirm unlink'}</h2><ReadField label={label(row.type)} value={row.name}/><ReadField label={label(selection.other.type)} value={selection.other.name+' · '+(selection.other.active?'Active':'Inactive')}/><p>{selection.linked?'Create this association?':'Remove only this association? Other links and historical records remain unchanged.'}</p></section>:<>
- <div className="admin-actions">{row.active&&<button className="primary-button" onClick={()=>{mutation.clearError();setChoices(true);}}>Link a {kind}</button>}{choices&&<button className="secondary-button" onClick={()=>setChoices(false)}>Back to related locations</button>}</div>
+ <div className="admin-actions">{row.active&&!choices&&<button className="primary-button" onClick={()=>{mutation.clearError();setChoices(true);}}>Link a {kind}</button>}{choices&&<button className="secondary-button" onClick={()=>setChoices(false)}>Back to related locations</button>}</div>
  <AssociationPage key={String(choices)} row={row} choices={choices} disabled={false} onChoose={choose} onUnauthorized={onUnauthorized}/>
  </>}
  </main>{!mutation.locked&&<Footer>{selection&&!stale&&<button className="primary-button" onClick={()=>mutation.submit({otherId:selection.other.id,linked:selection.linked,expectedVersion:row.version,otherExpectedVersion:selection.other.version})}>{selection.linked?'Confirm link':'Confirm unlink'}</button>}<button className="secondary-button" onClick={()=>{if(selection&&!stale){setSelection(null);mutation.clearError();}else onNavigate(back);}}>Cancel</button></Footer>}</>;
@@ -127,7 +127,7 @@ function LocationDetail({id,type,mode,me,onNavigate,onUnauthorized}:{id:string;t
  const base=baseFor(type),p=useLoad(()=>locationApi.detail(id),id,onUnauthorized);
  if(p.busy||!p.data)return <main className="workspace-content"><Title title={label(type)} back={()=>onNavigate(base)}/><Alert value={p.error}/>{p.busy?<Busy/>:<button className="secondary-button" onClick={p.reload}>Refresh</button>}</main>;
  const row=p.data,actual=baseFor(row.type);
- if(row.type!==type)return <main className="workspace-content"><Title title="Location unavailable" back={()=>onNavigate(base)}/></main>;
+ if(row.id!==id||row.type!==type)return <main className="workspace-content"><Title title="Location unavailable" back={()=>onNavigate(base)}/></main>;
  if(mode==='edit'&&row.allowedActions.includes(L.edit))return <LocationForm row={row} type={type} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onRefresh={p.reload}/>;
  if(mode==='status'&&row.allowedActions.includes(L.status))return <StatusForm row={row} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onRefresh={p.reload}/>;
  if(mode==='history'&&row.allowedActions.includes(L.history))return <LocationHistory row={row} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>;
@@ -148,7 +148,7 @@ export function LocationManagement(props:Props){
  const {path,me}=props,[tab,target,mode='']=path.slice(root.length).split('/').filter(Boolean);
  const locationAccess=me.deliveredActions.some(a=>a===L.view||a===L.create),registrationAccess=me.deliveredActions.some(a=>a===L.registrationView||a===L.registrationManage);
  if(tab==='registrations'&&registrationAccess){if(!target)return <Directory {...props} type="REGISTRATION"/>;if(target==='new'&&me.deliveredActions.includes(L.registrationManage))return <RegistrationForm {...props}/>;if(target!=='new')return <RegistrationDetail {...props} id={target} mode={mode}/>;}
- if(locationAccess&&(!tab||tab==='branches'||tab==='warehouses')){const type=tab==='warehouses'?'WAREHOUSE':'BRANCH';if(!target)return <Directory {...props} type={type}/>;if(target==='new')return <LocationForm {...props} type={type}/>;if(me.deliveredActions.includes(L.view))return <LocationDetail {...props} type={type} id={target} mode={mode}/>;}
+ if(locationAccess&&(!tab||tab==='branches'||tab==='warehouses')){const type=tab==='warehouses'?'WAREHOUSE':'BRANCH';if(!target)return <Directory {...props} type={type}/>;if(target==='new')return <LocationForm {...props} type={type}/>;if(me.deliveredActions.includes(L.view))return <LocationDetail key={me.user.id+'|'+me.policyVersion+'|'+target+'|'+mode} {...props} type={type} id={target} mode={mode}/>;}
  if(!tab&&registrationAccess)return <Directory {...props} type="REGISTRATION"/>;
  return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate('/home')}/><p role="alert">This action is unavailable with your current access.</p></main>;
 }
