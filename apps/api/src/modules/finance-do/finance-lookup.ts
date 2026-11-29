@@ -3,6 +3,7 @@ import type {Candidate,FormatDraft} from './finance-format.ts';
 /** Provisional internal adapter. Only a current authorized owner may supply
  * server-verified setup; never pass HTTP input as setup or trust a From header. */
 export type LookupSetup={state:'UNAVAILABLE'}|{state:'VERIFIED';providerId:string;revision:string;format:FormatDraft;sender:string;mailboxRef:string};
+export type DraftReviewSetup=Omit<Extract<LookupSetup,{state:'VERIFIED'}>,'state'>&{state:'DRAFT_REVIEW'};
 export type MailboxSearch={providerId:string;configurationRevision:string;mailboxRef:string;sender:string;doNumber:string;limit:20;signal:AbortSignal};
 /** Transport must authenticate the envelope and bound actual retrieval bytes,
  * parse supported content inertly, and accurately indicate search completeness. */
@@ -19,6 +20,14 @@ function sourceCandidates(raw:unknown):Candidate[]|null{
 }
 export async function lookupFinanceCandidate(setup:LookupSetup|null,requestedDo:unknown,transport:FinanceMailboxTransport,callerSignal?:AbortSignal){
  if(setup?.state!=='VERIFIED')return {status:'CONFIG_REQUIRED' as const};
+ return lookupSourceCandidate(setup,requestedDo,transport,callerSignal);
+}
+/** Separate protected admin preview entry point; never changes eligibility. */
+export async function lookupDraftFinanceCandidate(setup:DraftReviewSetup|null,requestedDo:unknown,transport:FinanceMailboxTransport,callerSignal?:AbortSignal){
+ if(setup?.state!=='DRAFT_REVIEW')return {status:'CONFIG_REQUIRED' as const};
+ return lookupSourceCandidate(setup,requestedDo,transport,callerSignal);
+}
+async function lookupSourceCandidate(setup:Extract<LookupSetup,{state:'VERIFIED'}>|DraftReviewSetup,requestedDo:unknown,transport:FinanceMailboxTransport,callerSignal?:AbortSignal){
  let format:FormatDraft,sender:string,doNumber:string,revision:string,mailboxRef:string;
  try{format=parseFormatDraft(setup.format);sender=normalizeFinanceSender(setup.sender);
   if(format.providerId!==setup.providerId||typeof setup.revision!=='string'||!/^[1-9][0-9]{0,18}$/.test(setup.revision)||BigInt(setup.revision)>MAX_REVISION||typeof setup.mailboxRef!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(setup.mailboxRef))throw Error('invalid setup');

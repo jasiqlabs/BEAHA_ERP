@@ -1,4 +1,4 @@
-// Explicit isolated runtime test; requires patched /usr/bin/pdftotext.
+// Explicit isolated runtime test; requires patched non-setuid /usr/bin/bwrap, /usr/bin/prlimit, /usr/bin/pdftotext and compatible Linux user namespaces.
 import test from 'node:test';import assert from 'node:assert/strict';
 import {decodeFinancePdf,extractFinancePdfRows,FinancePdfError} from '../src/modules/finance-do/finance-pdf-decoder.ts';
 const format={providerId:'10000000-0000-4000-8000-000000000001',labels:{doNumber:'DO ID',netDisbursement:'Net Amount'}};

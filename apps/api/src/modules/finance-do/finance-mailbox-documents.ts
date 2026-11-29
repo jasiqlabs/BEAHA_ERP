@@ -1,5 +1,5 @@
-import {lookupFinanceCandidate} from './finance-lookup.ts';
-import type {LookupSetup,MailboxSearch} from './finance-lookup.ts';
+import {lookupFinanceCandidate,lookupDraftFinanceCandidate} from './finance-lookup.ts';
+import type {LookupSetup,DraftReviewSetup,MailboxSearch} from './finance-lookup.ts';
 import {normalizeFinanceSender,parseFormatDraft} from './finance-format.ts';
 import {extractFinanceLayoutRows,normalizeFinanceLayoutRules} from './finance-layout-text.ts';
 /** Server-owned capabilities only. The reader must authenticate the envelope,
@@ -17,9 +17,17 @@ function checkedPdf(v:unknown):Buffer{if(!Buffer.isBuffer(v)||v.length<8||v.leng
  * candidate cannot be used to post a sale. No actual reader is configured here. */
 export async function lookupFinanceDocuments(setup:LookupSetup|null,rawRules:unknown,requestedDo:unknown,reader:AuthorizedMailboxReader,decoder:IsolatedPdfDecoder,signal?:AbortSignal){
  if(setup?.state!=='VERIFIED')return {status:'CONFIG_REQUIRED' as const};
- let rules:ReturnType<typeof normalizeFinanceLayoutRules>,snapshot:Extract<LookupSetup,{state:'VERIFIED'}>;
+ return readFinanceDocuments(setup,rawRules,requestedDo,reader,decoder,signal);
+}
+/** Unregistered admin verification candidate: the ordinary lookup never accepts drafts. */
+export async function previewDraftFinanceDocuments(setup:DraftReviewSetup|null,rawRules:unknown,requestedDo:unknown,reader:AuthorizedMailboxReader,decoder:IsolatedPdfDecoder,signal?:AbortSignal){
+ if(setup?.state!=='DRAFT_REVIEW')return {status:'CONFIG_REQUIRED' as const};
+ return readFinanceDocuments(setup,rawRules,requestedDo,reader,decoder,signal);
+}
+async function readFinanceDocuments(setup:Extract<LookupSetup,{state:'VERIFIED'}>|DraftReviewSetup,rawRules:unknown,requestedDo:unknown,reader:AuthorizedMailboxReader,decoder:IsolatedPdfDecoder,signal?:AbortSignal){
+ let rules:ReturnType<typeof normalizeFinanceLayoutRules>,snapshot:typeof setup;
  try{const format=parseFormatDraft(setup.format);rules=normalizeFinanceLayoutRules(format,rawRules);snapshot={...setup,format};}catch{return {status:'CONFIG_REQUIRED' as const};}
- return lookupFinanceCandidate(snapshot,requestedDo,{async search(request){
+ const transport={async search(request:MailboxSearch){
   const response=exact(await reader.read(request),['complete','messages']);
   if(request.signal.aborted||response.complete!==true||!Array.isArray(response.messages)||response.messages.length>request.limit)return fail();
   const pending:Array<{sender:string;kind:'LAYOUT_TEXT'|'PDF';content:string|Buffer}>=[];let total=0;
@@ -45,5 +53,6 @@ export async function lookupFinanceDocuments(setup:LookupSetup|null,rawRules:unk
    candidates.push({authenticatedSender:m.sender,rows:extractFinanceLayoutRows(snapshot.format,rules,source)});
   }
   return {complete:true,candidates};
- }},signal);
+ }};
+ return snapshot.state==='DRAFT_REVIEW'?lookupDraftFinanceCandidate(snapshot,requestedDo,transport,signal):lookupFinanceCandidate(snapshot,requestedDo,transport,signal);
 }
