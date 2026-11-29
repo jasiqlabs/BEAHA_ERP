@@ -1,5 +1,5 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {createHmac} from 'node:crypto';
+import {createHmac,timingSafeEqual} from 'node:crypto';
 import {denied,invalid,requireActions,requireAdminKeys} from '../identity/public.ts';
 import {estimatePricingLocation} from '../locations/public.ts';
 import {customerSnapshot} from '../customers/public.ts';
@@ -26,7 +26,8 @@ export function parseEstimatePriceInput(v:unknown){
 /** BE13 receiving price envelope. Only an authorized estimate caller may use it in
  * its current owner transaction. No stock, serial, coupon, wallet, payment, numbering,
  * booking or sale mutation; no estimate action is registered by this source. */
-export async function priceQuote(actor:AuthorizedIdentity,purpose:'ESTIMATE',action:EstimatePriceAction,raw:unknown,tx:Tx,env:Readonly<Record<string,string|undefined>>=process.env){
+type Env=Readonly<Record<string,string|undefined>>;
+async function quoteEstimatePrice(actor:AuthorizedIdentity,purpose:'ESTIMATE',action:EstimatePriceAction,raw:unknown,tx:Tx,env:Env,expires:number){
  if(purpose!=='ESTIMATE'||action!=='estimates.create'&&action!=='estimates.edit')throw denied();
  requireActions(actor,action,'customers.lookup','products.pricing.view');
  let x:ReturnType<typeof parseEstimatePriceInput>;try{x=parseEstimatePriceInput(raw);}catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);throw e;}
@@ -45,7 +46,18 @@ export async function priceQuote(actor:AuthorizedIdentity,purpose:'ESTIMATE',act
  if(!legal){const common={lines:preview.lines.map(({serials:_,...line})=>line),grossMinor:preview.grossMinor,discountMinor:preview.discountMinor,netInclusiveMinor:preview.netInclusiveMinor,allowedActions:[] as string[]};return place?{...common,status:'PLACE_REQUIRED' as const,message:place.message,placeOptions:place.options}:{...common,status:'CONFIG_REQUIRED' as const,message:'Verified tax and document setup is required before saving or printing this estimate.'};}
  let amounts:ReturnType<typeof legal.calculate>;try{amounts=legal.calculate(discounts);}catch(e){if(e instanceof SalesMoneyError)throw invalid('quote',e.message);throw e;}
  const lines=commercial.map(({serials:_,...l},i)=>{const m=amounts.money[i]!;return {...l,basis:m.basis,taxableMinor:m.taxableMinor,postTaxDiscountMinor:m.postTaxDiscountMinor,cgstMinor:m.cgstMinor,sgstMinor:m.sgstMinor,igstMinor:m.igstMinor,taxMinor:String(BigInt(m.cgstMinor)+BigInt(m.sgstMinor)+BigInt(m.igstMinor)),lineTotalMinor:m.linePayableMinor};});
- const expires=Date.now()+300000;
  const digest=createHmac('sha256',requireAdminKeys(env).operation).update(JSON.stringify(['BE13_ESTIMATE_REVIEW_V1',actor.user.id,actor.role.id,action,x,date,customer.version,legal.factsDigest,priced.map(p=>[p.skuId,p.skuVersion,p.familyVersion,p.priceVersion,p.numerator,p.denominator]),discounts.revisionFingerprint,amounts.money,amounts.totals,expires])).digest('hex');
  return {status:'REVIEWED' as const,lines,...amounts.totals,placeOfSupplyCode:legal.placeOfSupplyCode,placeOptions:legal.placeOptions,fingerprint:'v1.'+expires+'.'+digest,expiresAt:new Date(expires).toISOString(),allowedActions:[] as string[]};
+}
+
+export function priceQuote(actor:AuthorizedIdentity,purpose:'ESTIMATE',action:EstimatePriceAction,raw:unknown,tx:Tx,env:Env=process.env){return quoteEstimatePrice(actor,purpose,action,raw,tx,env,Date.now()+300000);}
+/** BE15 save owner must invoke inside its same authorized transaction. The
+ * reviewed token is evidence only; all current facts are recalculated. */
+export async function verifyEstimatePriceQuote(actor:AuthorizedIdentity,action:EstimatePriceAction,raw:unknown,token:unknown,tx:Tx,env:Env=process.env){
+ const stale=()=>new ApiFault(409,{code:'ESTIMATE_REVIEW_REQUIRED',message:'The estimate changed or the review expired. Review the current estimate again.'});
+ const m=typeof token==='string'?/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(token):null,now=Date.now();
+ if(!m)throw stale();const expiry=Number(m[1]);if(!Number.isSafeInteger(expiry)||expiry<=now||expiry-now>300000)throw stale();
+ const q=await quoteEstimatePrice(actor,'ESTIMATE',action,raw,tx,env,expiry);
+ if(q.status!=='REVIEWED'||Date.now()>=expiry||!timingSafeEqual(Buffer.from(q.fingerprint.split('.')[2]!,'hex'),Buffer.from(m[2]!,'hex')))throw stale();
+ return q;
 }
