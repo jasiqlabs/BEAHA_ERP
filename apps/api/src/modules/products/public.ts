@@ -71,7 +71,7 @@ async function prepareOperationalLines(lines:readonly {skuId:string;unitId:strin
  const hints=await tx('products_sku').whereIn('id',ids).select('id','family_id') as {id:string;family_id:string}[];
  if(hints.length!==ids.length)throw invalid('product','Select an available product.');
  const families=[...new Set(hints.map(h=>h.family_id))].sort();
- const lockedFamilies=await tx('products_family').whereIn('id',families).orderBy('id').forShare().select('id','name','kind','serialized','base_unit_id','active','version') as {id:string;name:string;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;active:boolean;version:string}[];
+ const lockedFamilies=await tx('products_family').whereIn('id',families).orderBy('id').forShare().select('id','name','kind','serialized','base_unit_id','active','version','hsn') as {hsn:string|null;id:string;name:string;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;active:boolean;version:string}[];
  const lockedSkus=await tx('products_sku').whereIn('id',ids).orderBy('id').forShare().select('id','family_id','item_code','active','version') as {id:string;family_id:string;item_code:string;active:boolean;version:string}[];
  if(lockedFamilies.length!==families.length||lockedSkus.length!==ids.length)throw invalid('product','Select an available product.');
  const fm=new Map(lockedFamilies.map(f=>[f.id,f])),sm=new Map(lockedSkus.map(s=>[s.id,s]));
@@ -88,7 +88,7 @@ async function prepareOperationalLines(lines:readonly {skuId:string;unitId:strin
   if(!ratio||!unitLabel)throw invalid('unitId','Choose an available unit for this product.');
   const numerator=String(ratio.numerator),denominator=String(ratio.denominator);
   try{return {skuId:sku.id,familyId:family.id,kind:family.kind,active:true,serialized:family.serialized,
-   skuName:family.name+' · '+sku.item_code,unitLabel,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
+   skuName:family.name+' · '+sku.item_code,itemCode:sku.item_code,hsn:family.hsn,unitLabel,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
    numerator,denominator,skuVersion:String(sku.version),familyVersion:String(family.version)};}
   catch(e){if(e instanceof ProductInputError)throw invalid(e.field,e.message);throw e;}
  });
