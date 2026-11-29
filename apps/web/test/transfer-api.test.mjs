@@ -16,9 +16,9 @@ test('exact quantity conversion rejects precision loss and overflow',()=>{
  assert.equal(baseQuantity('999999999999.999999','2','1'),null);
  for(const qty of ['0','-1','1e2','1.0000001','NaN'])assert.equal(baseQuantity(qty,'1','1'),null);
 });
-test('summary rejects wrong directions, malformed revision and mismatched state',()=>{
+test('summary rejects same endpoint, invalid type, malformed revision and mismatched state',()=>{
  assert.equal(transferSummary(summary).numberDisplay,'STN-42');
- for(const x of [{destinationType:'WAREHOUSE'},{destinationId:summary.sourceId},{version:'0'},{state:'IN_TRANSIT'},{allowedActions:[T.dispatch]}])invalid(()=>transferSummary({...summary,...x}));
+ for(const x of [{destinationType:'STORE'},{destinationId:summary.sourceId},{version:'0'},{state:'IN_TRANSIT'},{allowedActions:[T.dispatch]}])invalid(()=>transferSummary({...summary,...x}));
  assert.deepEqual(transferSummary({...summary,state:'IN_TRANSIT',dispatchAt:now}).allowedActions,[T.view]);
 });
 test('physical units are unique across lines and match exact base quantity',()=>{
@@ -55,4 +55,15 @@ test('transfer history is a bounded read-only event projection; unexpected field
    globalThis.fetch=async()=>Response.json(bad);await assert.rejects(transferApi.history(summary.id,null));
   }
  }finally{globalThis.fetch=old;}
+});
+
+// BW02: same owner DTO/state machine for all four distinct location combinations.
+test('warehouse-to-warehouse summaries retain full lifecycle and independent leg actions',()=>{
+ const draft={...summary,destinationType:'WAREHOUSE',destinationName:'Warehouse B'};
+ assert.equal(transferSummary(draft).destinationType,'WAREHOUSE');
+ const transit={...draft,state:'IN_TRANSIT',dispatchAt:now,allowedActions:[T.view,T.receive]};
+ assert.deepEqual(transferSummary(transit).allowedActions,[T.view,T.receive]);
+ const received={...transit,state:'RECEIVED',receiveAt:now,allowedActions:[T.view,T.history]};
+ assert.equal(transferSummary(received).state,'RECEIVED');
+ invalid(()=>transferSummary({...draft,destinationId:draft.sourceId}));
 });
