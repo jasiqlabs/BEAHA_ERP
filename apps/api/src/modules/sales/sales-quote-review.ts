@@ -31,3 +31,6 @@ export function reviewPayments(payableMinor:string,payments:readonly SalePayment
  if(paid===0n&&payable>0n&&!allowUnpaid)throw new SalesInputError('payments','Review the required payment before continuing.');
  return {payableMinor:String(payable),paidMinor:String(paid),outstandingMinor:String(payable-paid),walletDebitMinor:String(wallet)};
 }
+
+/** A payable quote is still readable before payment is entered, but must not advertise completion when verified policy forbids an entirely unpaid bill. */
+export function unpaidReviewIssue(payableMinor:string,paidMinor:string,allowUnpaid:boolean){return !allowUnpaid&&BigInt(saleMinor(payableMinor,'payableMinor'))>0n&&saleMinor(paidMinor,'paidMinor')==='0'?'Record a payment before completing this bill.':null;}
