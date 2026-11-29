@@ -16,7 +16,7 @@ function useRead<T>(load:()=>Promise<T>,key:string,unauthorized:()=>void){
  return {...(state.key===readKey?state:{data:null,error:null,busy:true}),refresh:()=>setRevision(v=>v+1)};
 }
 function ErrorRead({error,retry}:{error:Notice;retry:()=>void}){return <section className="workspace-card finance-panel"><Alert value={error}/><button type="button" className="secondary-button" onClick={retry}>Refresh</button></section>;}
-function Directory(p:Props&{choose?:(value:Summary)=>void;exclude?:string;open?:(id:string)=>void;add?:()=>void;cancel?:()=>void}){
+function Directory(p:Props&{choose?:(value:Summary)=>void;exclude?:string;open?:(id:string,canManage:boolean)=>void;add?:()=>void;cancel?:()=>void}){
  const [term,setTerm]=useState(''),[filter,setFilter]=useState({search:'',includeArchived:false}),[cursors,setCursors]=useState<(string|null)[]>([null]);
  const cursor=cursors.at(-1)??null;
  const r=useRead<Page>(()=>api.list({...filter,cursor,limit:25}),JSON.stringify([filter,cursor]),p.onUnauthorized);
@@ -28,7 +28,7 @@ function Directory(p:Props&{choose?:(value:Summary)=>void;exclude?:string;open?:
  <Field id="finance-search" label="Search name or code"><input id="finance-search" className="admin-input" maxLength={100} value={term} onChange={e=>setTerm(e.target.value)}/></Field>
  {!p.choose&&<label className="admin-check"><input type="checkbox" checked={filter.includeArchived} onChange={e=>{setFilter(v=>({...v,includeArchived:e.target.checked}));setCursors([null]);}}/> Include archived</label>}
  <button type="submit" className="secondary-button">Search</button></form>
- {r.busy?<Busy message="Loading finance providers…"/>:r.error?<ErrorRead error={r.error} retry={r.refresh}/>:r.data?<>{items.length===0?<p className="finance-muted">{p.choose?'No eligible saved mappings on this page. Search or browse other pages.':'No matching finance providers.'}</p>:<div className="admin-list">{items.map(x=><article className="admin-row finance-row" key={x.id}><div><strong>{x.name}</strong><p>{x.code} · {x.mappingConfigured?'Mapping saved':'Not configured'}</p><span className="finance-state">{status(x.status)}</span></div><button className="secondary-button" type="button" onClick={()=>p.choose?p.choose(x):p.open?.(x.id)}>{p.choose?'Choose':'Open'}</button></article>)}</div>}
+ {r.busy?<Busy message="Loading finance providers…"/>:r.error?<ErrorRead error={r.error} retry={r.refresh}/>:r.data?<>{items.length===0?<p className="finance-muted">{p.choose?'No eligible saved mappings on this page. Search or browse other pages.':'No matching finance providers.'}</p>:<div className="admin-list">{items.map(x=><article className="admin-row finance-row" key={x.id}><div><strong>{x.name}</strong><p>{x.code} · {x.mappingConfigured?'Mapping saved':'Not configured'}</p><span className="finance-state">{status(x.status)}</span></div><button className="secondary-button" type="button" onClick={()=>p.choose?p.choose(x):p.open?.(x.id,allowed)}>{p.choose?'Choose':'Open'}</button></article>)}</div>}
  <Pager count={r.data.items.length} previous={cursors.length>1} next={!!r.data.nextCursor} busy={r.busy} onPrevious={()=>setCursors(v=>v.slice(0,-1))} onNext={()=>{if(r.data?.nextCursor)setCursors(v=>[...v,r.data!.nextCursor]);}}/></>:null}</section></>;
 }
 type Mut=ReturnType<typeof useLogicalMutation<Change>>;
@@ -65,13 +65,19 @@ function RecordView(p:Props&{target:string|null;close:()=>void;confirmed:(id:str
  const [mode,setMode]=useState<'detail'|'edit'|'copy'|'preview'|'disable'|'archive'>(target?'detail':'edit'),[source,setSource]=useState<Summary|null>(null);
  const allowed=has(p,F.manage)&&(target?!!r.data?.allowedActions.includes(F.manage):p.canCreate);
  const m=useLogicalMutation<Change>(F.manage,v=>api.change(target,v,p.me.csrfToken),p.confirmed,p.onUnauthorized,p.me.user.id,target??'new',(key)=>api.operation(key,target));
- if(r.busy)return <Busy message="Loading provider…"/>;
+ const needCapability=m.locked&&!allowed&&has(p,F.manage)||!target&&has(p,F.manage)&&!p.canCreate;
+ const capability=useRead(()=>needCapability?api.list({limit:1}):Promise.resolve(null),String(needCapability),p.onUnauthorized);
+ const serverManage=has(p,F.manage)&&!!capability.data?.allowedActions.includes(F.manage);
+ if(r.busy||needCapability&&capability.busy)return <Busy message="Loading provider…"/>;
+ if(needCapability&&capability.error)return <ErrorRead error={capability.error} retry={capability.refresh}/>;
  if(r.error)return <ErrorRead error={r.error} retry={r.refresh}/>;
  const o=r.data;
- if(m.locked&&allowed)return <><Title title={o?.name??'Finance provider'}/><Recovery m={m}/></>;
- if(!target)return allowed?<Editor original={null} save={m.submit} cancel={p.close} error={m.error}/>:<Alert value={{message:'You do not have permission to add finance providers.'}}/>;
+ if(m.locked&&(allowed||serverManage))return <><Title title={o?.name??'Finance provider'}/><Recovery m={m}/></>;
+ if(m.locked)return <><Title title="Change unavailable" back={p.close}/><Alert value={{message:'Your current permissions do not allow recovery of this change. Contact your administrator.'}}/></>;
+ if(!target)return (allowed||serverManage)?<Editor original={null} save={m.submit} cancel={p.close} error={m.error}/>:<Alert value={{message:'You do not have permission to add finance providers.'}}/>;
  if(!o)return <Alert value={{message:'This finance provider is unavailable.'}}/>;
  const detail=()=>{setMode('detail');setSource(null);m.clearError();};
+ if(m.error?.code==='STALE_RECORD')return <><Title title="Provider changed" subtitle={o.name}/><Alert value={m.error}/><Footer><button className="secondary-button" onClick={p.close}>Back</button><button className="primary-button" onClick={()=>{detail();r.refresh();}}>Refresh record</button></Footer></>;
  if(allowed&&mode==='edit')return <Editor key={o.version} original={o} save={m.submit} cancel={detail} error={m.error}/>;
  if(allowed&&mode==='preview'&&o.mappingConfigured)return <Sample {...p} original={o} cancel={detail}/>;
  if(allowed&&mode==='copy')return source?<><Title title="Copy field mapping" subtitle={o.name} back={()=>setSource(null)}/><section className="workspace-card finance-panel"><ReadField label="Source provider" value={source.name+' · Revision '+source.version}/><p>Copy labels and column rules only. Sender, recipient, credentials and verification are not copied.</p><Alert value={m.error}/><Footer><button className="secondary-button" onClick={detail}>Cancel</button><button className="primary-button" onClick={()=>m.submit({command:'copy',expectedVersion:o.version,sourceProviderId:source.id,sourceExpectedVersion:source.version})}>Copy draft mapping</button></Footer></section></>:<Directory {...p} exclude={o.id} choose={setSource} cancel={detail}/>;
@@ -80,7 +86,7 @@ function RecordView(p:Props&{target:string|null;close:()=>void;confirmed:(id:str
 }
 function Workspace(p:Props){
  const [target,setTarget]=useState<string|null|undefined>(()=>hasLogicalOperation(p.me.user.id,F.manage,'new')?null:undefined),[serial,setSerial]=useState(0),[canCreate,setCanCreate]=useState(false);
- return target===undefined?<Directory {...p} key={serial} open={setTarget} add={()=>{setCanCreate(true);setTarget(null);}}/>:<RecordView key={(target??'new')+'|'+serial} {...p} target={target} canCreate={canCreate||hasLogicalOperation(p.me.user.id,F.manage,'new')} close={()=>setTarget(undefined)} confirmed={id=>{setTarget(id);setSerial(s=>s+1);}}/>;
+ return target===undefined?<Directory {...p} key={serial} open={(id,manage)=>{setCanCreate(manage);setTarget(id);}} add={()=>{setCanCreate(true);setTarget(null);}}/>:<RecordView key={(target??'new')+'|'+serial} {...p} target={target} canCreate={canCreate} close={()=>setTarget(undefined)} confirmed={id=>{setTarget(id);setSerial(s=>s+1);}}/>;
 }
 /** Draft client; intentionally not registered until exact module approval. */
 export function FinanceProviders(p:Props){return <main className="workspace-content finance-provider-page">{has(p,F.view)?<Workspace {...p} key={p.me.user.id+'|'+p.me.policyVersion}/>:<><Title title="Finance providers unavailable" back={p.onBack}/><Alert value={{message:'You do not have permission to access finance providers.'}}/></>}</main>;}
