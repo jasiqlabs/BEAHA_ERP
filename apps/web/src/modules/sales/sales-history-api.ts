@@ -1,4 +1,5 @@
 import type {SaleSummary,SaleHistoryPage,SaleInvoiceDetail,SaleInvoiceLine,SaleReceipts,SaleReceipt} from '@beaha/contracts';
+import {RequestFault} from '../../shared/api.ts';
 import {read,params,segment} from '../identity/admin-api.ts';
 import {PosResponseError,saleAmounts,saleActions} from './pos-response.ts';
 const fail=():never=>{throw new PosResponseError();};
@@ -19,6 +20,16 @@ export function parseSaleInvoice(v:unknown,id:string):SaleInvoiceDetail{const x=
  if(!/^-?(0|[1-9][0-9]?)$/.test(roundingMinor)||BigInt(roundingMinor)<-50n||BigInt(roundingMinor)>50n||lines.reduce((n,l)=>n+BigInt(l.grossMinor),0n)!==BigInt(grossMinor)||lines.reduce((n,l)=>n+BigInt(l.itemDiscountMinor)+BigInt(l.billDiscountMinor),0n)!==BigInt(discountMinor)||lines.reduce((n,l)=>n+BigInt(l.cgstMinor)+BigInt(l.sgstMinor)+BigInt(l.igstMinor),0n)!==BigInt(taxMinor)||lines.reduce((n,l)=>n+BigInt(l.lineTotalMinor),0n)+BigInt(roundingMinor)!==BigInt(h.payableMinor))return fail();
  return {...h,grossMinor,discountMinor,taxMinor,roundingMinor,lines};}
 export function parseSaleReceipts(v:unknown,id:string):SaleReceipts{const x=object(v,['sale','items']),sale=header(object(x.sale,headerKeys));if(sale.id!==id||!Array.isArray(x.items)||x.items.length>20)return fail();const items:SaleReceipt[]=x.items.map((v,i)=>{const l=object(v,['id','ordinal','mode','amountMinor','receiptDisplay','recordedAt']);if(l.mode!=='CASH'&&l.mode!=='CARD'&&l.mode!=='UPI'&&l.mode!=='WALLET'||ordinal(l.ordinal,20)!==i+1)return fail();const amountMinor=money(l.amountMinor);if(amountMinor==='0')return fail();return {id:ref(l.id),ordinal:i+1,mode:l.mode,amountMinor,receiptDisplay:text(l.receiptDisplay,160),recordedAt:time(l.recordedAt)};});if(new Set(items.map(i=>i.id)).size!==items.length||new Set(items.map(i=>i.receiptDisplay)).size!==items.length||items.reduce((n,i)=>n+BigInt(i.amountMinor),0n)!==BigInt(sale.paidMinor))return fail();return {sale,items};}
+export async function downloadSaleDocument(id:string,receiptId?:string){
+ const path='/api/v1/sales/'+segment(id)+(receiptId===undefined?'/invoice.pdf':'/receipts/'+segment(receiptId));
+ let response:Response;try{response=await fetch(path,{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/pdf'},signal:AbortSignal.timeout(60000)});}catch{throw new RequestFault(0,{code:'NETWORK',message:'The document could not be downloaded. Try again.'});}
+ if(!response.ok)throw new RequestFault(response.status,{code:'DOCUMENT_UNAVAILABLE',message:response.status===409?'The recorded document does not have a supported verified print format. Contact your administrator.':'The recorded document is unavailable. Try again.'});
+ if(response.headers.get('Content-Type')!=='application/pdf'||!response.body)return fail();
+ const max=32*1024*1024,reader=response.body.getReader(),chunks:ArrayBuffer[]=[];let n=0;
+ try{for(;;){const part=await reader.read();if(part.done)break;n+=part.value.byteLength;if(n>max){await reader.cancel();return fail();}chunks.push(Uint8Array.from(part.value).buffer);}}finally{reader.releaseLock();}
+ const blob=new Blob(chunks,{type:'application/pdf'});if(n<8||await blob.slice(0,5).text()!=='%PDF-')return fail();
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=receiptId===undefined?'invoice.pdf':'receipt.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 export const salesHistoryApi={
  list(q:{branchIds?:string;from?:string;to?:string;invoiceSearch?:string;customerId?:string;cursor?:string}){return read('/sales'+params({...q,limit:25})).then(parseSaleHistory);},
  invoice(id:string){return read('/sales/'+segment(id)).then(v=>parseSaleInvoice(v,id));},
