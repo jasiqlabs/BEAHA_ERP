@@ -321,3 +321,5 @@ export type FinanceCashierProvider = { id: string; name: string; };
 export type FinanceCashierProviderPage = { status: "AVAILABLE"; items: Array<FinanceCashierProvider>; nextCursor: string | null; };
 export type FinanceCashierProviderFailure = { status: "INVALID_INPUT" | "LOOKUP_UNAVAILABLE"; };
 export type FinanceCashierProviderResult = FinanceCashierProviderPage | FinanceCashierProviderFailure;
+export type FinanceEmailSettingsView = { enabled: boolean; version: string; canManage: boolean; canEnable: boolean; destinationDisplay: string | null; requiresReview: boolean; };
+export type FinanceEmailSettingsInput = { enabled: boolean; expectedVersion: string; requestKey: string; };

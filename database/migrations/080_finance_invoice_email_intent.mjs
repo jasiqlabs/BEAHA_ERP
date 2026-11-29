@@ -100,7 +100,16 @@ BEGIN
  RETURN NULL;
 END $$;
 CREATE TRIGGER finance_invoice_email_destination_retired AFTER UPDATE ON finance_email_destination FOR EACH ROW EXECUTE FUNCTION finance_invoice_email_destination_retired();
+CREATE FUNCTION finance_invoice_email_provider_changed() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+BEGIN
+ IF NEW.status<>'ENABLED' THEN
+  UPDATE public.finance_invoice_email_intent SET state=CASE WHEN NEW.status IN ('DISABLED','ARCHIVED') THEN 'SUPPRESSED' ELSE 'REVIEW_REQUIRED' END
+  WHERE provider_id=NEW.provider_id AND state IN ('PENDING','FAILED_NOT_SENT');
+ END IF;
+ RETURN NULL;
+END $$;
+CREATE TRIGGER finance_invoice_email_provider_changed AFTER INSERT ON finance_provider_revision FOR EACH ROW EXECUTE FUNCTION finance_invoice_email_provider_changed();
 REVOKE ALL ON finance_email_destination,finance_email_setting,finance_invoice_email_intent FROM PUBLIC,beaha_app;
-REVOKE ALL ON FUNCTION finance_email_destination_guard(),finance_email_setting_guard(),finance_invoice_email_guard(),finance_invoice_email_create(),finance_invoice_email_setting_changed(),finance_invoice_email_destination_retired() FROM PUBLIC;
+REVOKE ALL ON FUNCTION finance_email_destination_guard(),finance_email_setting_guard(),finance_invoice_email_guard(),finance_invoice_email_create(),finance_invoice_email_setting_changed(),finance_invoice_email_destination_retired(),finance_invoice_email_provider_changed() FROM PUBLIC;
 `);}
 export async function down(){throw new Error('Finance invoice email recovery requires an approved forward fix or restore.');}

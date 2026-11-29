@@ -20,5 +20,8 @@ export class FinanceProviderController{
  @Post('providers/:id/source-review') @HttpCode(200) @Header('Cache-Control','private, no-store') verifySource(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.verification.verify(this.write(req),id,body);}
  @Get('providers/:id/source-review/operations/:key') @Header('Cache-Control','private, no-store') sourceOperation(@Req() req:Request,@Param('id') id:string,@Param('key') key:string){return this.verification.operation(this.read(req),id,key);}
  @Post('providers/:id/enable') @HttpCode(200) @Header('Cache-Control','private, no-store') enable(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.enableVerified(this.write(req),id,body);}
+ @Get('providers/:id/invoice-email') @Header('Cache-Control','private, no-store') emailDetail(@Req() req:Request,@Param('id') id:string){return this.service.emailDetail(this.read(req),id);}
+ @Post('providers/:id/invoice-email') @HttpCode(200) @Header('Cache-Control','private, no-store') emailSave(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){return this.service.emailSave(this.write(req),id,body);}
+ @Get('providers/:id/invoice-email/operations/:key') @Header('Cache-Control','private, no-store') emailOperation(@Req() req:Request,@Param('id') id:string,@Param('key') key:string){return this.service.emailOperation(this.read(req),id,key);}
  @Get('operations/:key') @Header('Cache-Control','private, no-store') operation(@Req() req:Request,@Param('key') key:string){return this.service.operation(this.read(req),key);}
 }
