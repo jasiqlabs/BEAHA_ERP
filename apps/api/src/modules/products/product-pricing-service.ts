@@ -3,12 +3,13 @@ import {absent,denied,id,invalid,stale,nextVersion,requireActions,requireAdminKe
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {P} from './product-master-service.ts';
+import {verifiedTaxSnapshot} from './product-verified-tax.ts';
 import {ProductInputError} from './product-identity.ts';
 import {RATE_ACTION as A,RATE_FIELDS,EMPTY_RATE,rateFields,rateWriteActions,parseRatePatch,mergeRate,projectRate,parseTaxCreate,parseTaxPatch} from './product-pricing-policy.ts';
 import type {RateField,RateValues,TaxDraft} from './product-pricing-policy.ts';
 type Req={token:unknown;csrf?:unknown};
 type RateRow={sku_id:string;purchase_minor:string|null;sale_minor:string|null;minimum_minor:string|null;mrp_minor:string|null;discount_applicable:boolean|null;tax_class_id:string|null;version:string};
-type TaxClass={id:string;name:string;name_key:string;classification:'UNCONFIGURED';active:false;version:string;current_policy_id:string|null};
+type TaxClass={id:string;name:string;name_key:string;classification:TaxDraft['classification'];active:boolean;version:string;current_policy_id:string|null};
 type TaxRow={id:string;class_id:string;revision:string;classification:TaxDraft['classification'];effective_from:string|null;effective_to:string|null;rate_bps:number|null;cgst_bps:number|null;sgst_bps:number|null;igst_bps:number|null;basis:TaxDraft['basis']};
 type Receipt={actor_id:string;action_key:string;request_key:string;context_id:string|null;digest:Buffer;target_kind:string;target_ref:string;target_version:string};
 type Work={ref:string;version:string;fields:readonly string[]};
@@ -75,8 +76,10 @@ export class ProductPricingService{
    if(!a.actions.includes(A.view)&&!a.actions.includes(A.costView))throw denied();
    const {family,sku}=await lockSku(tx,skuId,false);
    const row=await tx<RateRow>('products_rate').where({sku_id:skuId}).forShare().first(),v=rateValues(row);
-   const tax=a.actions.includes(A.view)&&a.actions.includes(A.taxView)&&v.taxClassId?await tx('products_tax_class').where({id:v.taxClassId}).first('name'):undefined;
-   return {skuId,itemCode:String(sku.item_code),productName:String(family.name),version:row?String(row.version):'0',...projectRate(v,a.actions),...(a.actions.includes(A.view)?{taxConfigured:false}:{}),...(a.actions.includes(A.view)&&a.actions.includes(A.taxView)?{taxClassName:tax?.name??null}:{}),allowedActions:[A.view,A.edit,A.minimum,A.costView,A.costEdit,A.taxView].filter(k=>a.actions.includes(k))};
+   const tax=a.actions.includes(A.view)&&v.taxClassId?await tx<TaxClass>('products_tax_class').where({id:v.taxClassId}).forShare().first():undefined;
+   let taxConfigured=false;
+   if(tax?.active&&tax.current_policy_id){const policy=await tx('products_tax_policy').where({id:tax.current_policy_id,class_id:tax.id}).select('id','class_id','revision','classification','active','rate_bps','cgst_bps','sgst_bps','igst_bps','basis','rounding_strategy_key','legal_basis_ref','verification_ref',tx.raw("to_char(effective_from,'YYYY-MM-DD') AS effective_from"),tx.raw("to_char(effective_to,'YYYY-MM-DD') AS effective_to")).first();const clock=await tx.raw("SELECT to_char(clock_timestamp() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS business_date");taxConfigured=verifiedTaxSnapshot(tax,policy,String(clock.rows[0].business_date))!==null;}
+   return {skuId,itemCode:String(sku.item_code),productName:String(family.name),version:row?String(row.version):'0',...projectRate(v,a.actions),...(a.actions.includes(A.view)?{taxConfigured}:{}),...(a.actions.includes(A.view)&&a.actions.includes(A.taxView)?{taxClassName:tax?.name??null}:{}),allowedActions:[A.view,A.edit,A.minimum,A.costView,A.costEdit,A.taxView].filter(k=>a.actions.includes(k))};
   });
  }
  async patchRate(req:Req,skuValue:unknown,body:unknown){
@@ -106,7 +109,7 @@ export class ProductPricingService{
  async tax(req:Req,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{actions:[A.taxView],interactive:true},async(tx,a)=>{
    const row=await tx<TaxClass>('products_tax_class').where({id:target}).forShare().first();if(!row)throw absent();
-   return {id:row.id,name:row.name,classification:row.classification,active:row.active,version:String(row.version),draft:await draft(tx,row),activationAvailable:false,allowedActions:[A.taxView,...(a.actions.includes(A.taxManage)?[A.taxManage]:[])]};
+   return {id:row.id,name:row.name,classification:row.classification,active:row.active,version:String(row.version),draft:await draft(tx,row),activationAvailable:false,allowedActions:[A.taxView,...(!row.active&&a.actions.includes(A.taxManage)?[A.taxManage]:[])]};
   });
  }
  async createTax(req:Req,body:unknown){
@@ -122,6 +125,7 @@ export class ProductPricingService{
   return this.write(req,A.taxManage,[A.taxView,A.taxManage],'tax_class',target,key,body,async(tx)=>{
    const x=parse(()=>parseTaxPatch(body));
    const row=await tx<TaxClass>('products_tax_class').where({id:target}).forUpdate().first();if(!row)throw absent();if(String(row.version)!==x.expectedVersion)throw stale();
+   if(row.active)throw new ApiFault(409,{code:'VERIFIED_POLICY_PROTECTED',message:'This verified tax policy is protected. Ask an authorized administrator to review a replacement revision.'});
    const version=nextVersion(String(row.version)),policy=x.draft?await appendDraft(tx,target,version,x.draft):undefined;
    await tx('products_tax_class').where({id:target}).update({...(x.name!==undefined?{name:x.name}:{}),...(policy?{current_policy_id:policy}:{}),version,updated_at:tx.fn.now()});
    return {ref:target,version,fields:[...(x.name!==undefined?['name']:[]),...(policy?['draft']:[]),...(x.active===false?['active']:[])]};
