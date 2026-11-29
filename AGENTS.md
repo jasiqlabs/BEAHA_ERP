@@ -1,5 +1,8 @@
 # BEAHA ERP — product engineering contract
 
+## US002 scoped read-only review composition — 29 November 2026
+Under latest owner direction to continue and finish BE14 and existing delegated technical design authority, compose the existing internal current-quote finance review as a nonproduction read-only calculation on the registered cashier controller/dialog, same branch, entry e8baf57c001795565fa8d366574ebb4b8314e5a4 and unchanged reviewed Harness e9790436c302eb4b18a610dd6647b9b995244ccb. Existing session, origin, CSRF, all six lookup grants plus sales.pos.complete, actor/evidence/location and verified policy/quote checks mandatory. No new grant or completion route, sale, receipt, migration execution, live provider activation, external call, merge or deploy. Same-agent scoped review and existing cashier reference pattern adaptation only, no full module acceptance.
+
 ## Owner continuation — US002 inactive source candidate (29 November 2026)
 After the prior response explicitly identified the remaining transaction design/authorization gate, owner directs 'Continue and finish'. Interpret this with existing delegated technical authority as scoped nonproduction draft preparation of the concrete US002 DO-use constraint/lock and receiving transaction design on the same Batch 2 feature branch, entry ddf20caa1566a6b3d79833883767c8ca6dcdef33, unchanged reviewed Harness e9790436c302eb4b18a610dd6647b9b995244ccb. No actual database migration, financial posting, receipt issuance, provider activation, app posting grant or public completion route authorized by this interpretation. Preserve all actual critical policy and exact design/predecessor/visual/independent gates. No main writes, deployment, merge or CI. Same-agent review is not independent.
 

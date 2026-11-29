@@ -37,3 +37,23 @@ export function displaySourceAmount(v:string){const [whole,decimal]=amount(v).sp
 export function displayReviewedMinor(v:string){if(!/^(0|[1-9][0-9]{0,18})$/.test(v))return bad();const n=BigInt(v);return '₹'+(n/100n).toLocaleString('en-IN')+'.'+String(n%100n).padStart(2,'0');}
 export function cashierAllowed(actions:readonly string[]){return cashierActions.every(a=>actions.includes(a));}
 export function lookupRequestKey(previous:{providerId:string;doNumber:string;requestKey:string}|null,providerId:string,doNumber:string,newKey:()=>string){const normalized=normalizeDo(doNumber);return previous&&previous.providerId===providerId&&previous.doNumber===normalized?previous:{providerId,doNumber:normalized,requestKey:newKey()};}
+
+export const financeReviewFailures=['INVALID_INPUT','LOOKUP_UNAVAILABLE','CONFIG_REQUIRED','STALE_REVIEW','AMOUNT_MISMATCH','PAYMENT_EXCEEDS_DOWN_PAYMENT'] as const;
+export type FinanceReviewFailure=typeof financeReviewFailures[number];
+export type FinanceReview={status:'REVIEW_READY';evidenceId:string;expiresAt:string;payableMinor:string;rawNetDisbursement:string;rawCustomerDownPayment:string;expectedFinanceMinor:string;customerDownPaymentDueMinor:string;proposedCustomerPaymentMinor:string;remainingCustomerDownPaymentMinor:string};
+const reviewKeys=['status','evidenceId','expiresAt','payableMinor','rawNetDisbursement','rawCustomerDownPayment','expectedFinanceMinor','customerDownPaymentDueMinor','proposedCustomerPaymentMinor','remainingCustomerDownPaymentMinor'] as const;
+function minor(v:unknown){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(v)||BigInt(v)>9223372036854775807n)return bad();return v;}
+function rawDueMatches(payable:string,net:string,due:string){
+ const [whole,decimal='']=net.split('.'),scale=Math.max(2,decimal.length),factor=10n**BigInt(scale-2),units=BigInt(whole!)*10n**BigInt(scale)+BigInt(decimal.padEnd(scale,'0')),difference=BigInt(payable)*factor-units;
+ if(units<=0n||difference<0n)return false;
+ const digits=difference.toString().padStart(scale+1,'0');return due===digits.slice(0,-scale)+'.'+digits.slice(-scale);
+}
+export function parseFinanceReview(v:unknown,evidence:LookupEvidence,payableMinor:string,proposedMinor:string,now=Date.now()):FinanceReview|{status:FinanceReviewFailure}{
+ if(!v||typeof v!=='object'||!('status'in v))return bad();if(v.status!=='REVIEW_READY'){const status=financeReviewFailures.find(k=>k===v.status);if(!status)return bad();exact(v,['status']);return {status};}
+ const x=exact(v,reviewKeys),evidenceId=uuid(x.evidenceId),expiresAt=text(x.expiresAt,24),expiry=Date.parse(expiresAt);
+ if(evidenceId!==evidence.evidenceId||expiresAt!==evidence.expiresAt||!Number.isFinite(expiry)||new Date(expiry).toISOString()!==expiresAt)return bad();
+ const payable=minor(x.payableMinor),rawNetDisbursement=amount(x.rawNetDisbursement),rawCustomerDownPayment=amount(x.rawCustomerDownPayment),expectedFinanceMinor=minor(x.expectedFinanceMinor),customerDownPaymentDueMinor=minor(x.customerDownPaymentDueMinor),proposedCustomerPaymentMinor=minor(x.proposedCustomerPaymentMinor),remainingCustomerDownPaymentMinor=minor(x.remainingCustomerDownPaymentMinor);
+ if(payable!==payableMinor||rawNetDisbursement!==evidence.fields.netDisbursement||proposedCustomerPaymentMinor!==proposedMinor||!rawDueMatches(payable,rawNetDisbursement,rawCustomerDownPayment)||BigInt(expectedFinanceMinor)<=0n||BigInt(expectedFinanceMinor)+BigInt(customerDownPaymentDueMinor)!==BigInt(payable)||BigInt(proposedCustomerPaymentMinor)+BigInt(remainingCustomerDownPaymentMinor)!==BigInt(customerDownPaymentDueMinor))return bad();
+ if(expiry<=now)return {status:'STALE_REVIEW'};
+ return {status:'REVIEW_READY',evidenceId,expiresAt,payableMinor:payable,rawNetDisbursement,rawCustomerDownPayment,expectedFinanceMinor,customerDownPaymentDueMinor,proposedCustomerPaymentMinor,remainingCustomerDownPaymentMinor};
+}
