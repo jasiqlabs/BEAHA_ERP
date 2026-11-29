@@ -16,7 +16,7 @@ import type {SaleQuoteInput} from './sales-quote-input.ts';
 import {parseSaleCompletion} from './sales-completion-input.ts';
 import {prepareReviewedSale,signPreparedSale} from './sales-reviewed-quote.ts';
 import type {VerifiedReviewFacts} from './sales-reviewed-quote.ts';
-import {matchesQuoteReview,reviewPayments} from './sales-quote-review.ts';
+import {matchesQuoteReview,reviewPayments,unpaidReviewIssue} from './sales-quote-review.ts';
 import {lockSaleOperation,saleOperationStatus} from './sales-operation.ts';
 import {lockSaleDocumentWriter} from './sales-document-store.ts';
 import {reconcileSaleMoney} from './sales-money-reconcile.ts';
@@ -102,7 +102,8 @@ export async function reviewWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,input:
  const x=parseSaleQuote(input);required(a,x,false);
  const seller=await saleQuoteLocation(tx,a,x.branchId),p=await prepare(tx,a,x,seller,resolveLegal);
  if(p.kind==='UNCONFIGURED')return p.preview;
- return {status:'REVIEWED' as const,...signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issues:[] as string[],allowedActions:a.actions.includes('sales.pos.complete')?['sales.pos.complete']:[],placeOfSupplyCode:p.legal.placeOfSupplyCode,placeOptions:p.legal.placeOptions};
+ const signed=signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issue=unpaidReviewIssue(signed.payableMinor,signed.paidMinor,p.legal.allowUnpaid);
+ return {status:'REVIEWED' as const,...signed,issues:issue?[issue]:[],allowedActions:!issue&&a.actions.includes('sales.pos.complete')?['sales.pos.complete']:[],placeOfSupplyCode:p.legal.placeOfSupplyCode,placeOptions:p.legal.placeOptions};
 }
 /** Internal ordinary sale transaction composition. The actual authenticated
  * owner MUST own the outer Tx and never catch a rejected participant inside it.
