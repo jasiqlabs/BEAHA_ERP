@@ -6,6 +6,13 @@ export async function downloadSaleDocument(id:string,receiptId:string|undefined,
  const valid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
  if(!valid(id)||receiptId!==undefined&&!valid(receiptId))throw new RequestFault(404,{code:'NOT_FOUND',message:'The recorded document is unavailable.'});
  const path='/api/v1/sales/'+id+(receiptId===undefined?'/invoice.pdf':'/receipts/'+receiptId+'.pdf');
+ return downloadRecordedPdf(path,receiptId===undefined?'invoice.pdf':'receipt.pdf',lifecycle);
+}
+export async function downloadEstimateDocument(id:string,lifecycle:AbortSignal){
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))throw new RequestFault(404,{code:'NOT_FOUND',message:'The estimate is unavailable.'});
+ return downloadRecordedPdf('/api/v1/estimates/'+id+'/pdf','estimate.pdf',lifecycle);
+}
+async function downloadRecordedPdf(path:string,filename:string,lifecycle:AbortSignal){
  const signal=AbortSignal.any([lifecycle,AbortSignal.timeout(60000)]);
  signal.throwIfAborted();
  let response:Response;
@@ -25,6 +32,6 @@ export async function downloadSaleDocument(id:string,receiptId:string|undefined,
  // No await between the final lifecycle check and the browser download.
  signal.throwIfAborted();
  const url=URL.createObjectURL(blob),a=document.createElement('a');
- try{a.href=url;a.download=receiptId===undefined?'invoice.pdf':'receipt.pdf';document.body.append(a);a.click();}
+ try{a.href=url;a.download=filename;document.body.append(a);a.click();}
  finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 }

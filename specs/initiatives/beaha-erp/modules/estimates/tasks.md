@@ -106,3 +106,7 @@ Added estimate-owned strict DTO schemas and ten registered HTTP operations to au
 
 ### 2026-11-29 — US001 estimate Web response and request candidate
 Added estimate-specific strict response parsers and API client against actual registered paths/generated contract. Reused POS common exact validation primitives (same existing logic extracted; ordinary POS projections unchanged) and customer/discount parsers. Estimate product parser excludes stock, quote parser verifies current line keys, commercial/tax components, pre-round/round-off/total and expiry, no sale/payment claims; saved detail validates revision/aggregate and edit-input scope; confirmed response malformed or mismatched target treated as uncertain, not successful. Source review only: no claim of actual compile, component or integrated runtime. Next actual workspace form/detail/list, download, shared same-key recovery and visual regression. US001 IN_PROGRESS, US002/003 pending.
+
+
+### 2026-11-29 — US001 shared UI receiving seams
+Reused existing discount picker through optional purpose-specific loader (ordinary POS default unchanged), shared bounded same-origin document downloader with explicit estimate path and filename, and shared pending mutation owner with estimate-specific dependent permission revocation. Reviewed actual parser line basis typing, no synthetic stock/payment fields. Same-agent source review only; actual UI route and responsive/runtime checks next, no integrated PASS. All earlier tests preserved; no unchanged retests claimed. No conversion or history registration.
