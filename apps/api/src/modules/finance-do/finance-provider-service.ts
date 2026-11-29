@@ -9,6 +9,7 @@ import {normalizeFinanceLayoutRules,normalizeFinanceLayoutRuleInput,previewFinan
 import {parseFinanceSourceDraft} from './finance-source-draft.ts';
 import {prepareFinanceProviderActivation,readFinanceProviderEligibility} from './finance-provider-eligibility.ts';
 import type {ActivationRecord,FinancePolicyAuthority} from './finance-provider-eligibility.ts';
+import {approvedFinancePolicyRevision} from './finance-approved-policy.ts';
 const VIEW='finance.providers.view',MANAGE='finance.providers.manage';
 type Req={token:unknown;csrf?:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
@@ -49,7 +50,7 @@ async function persist(tx:Tx,a:AuthorizedIdentity,p:Provider,old:Provider|null,e
 export class FinanceProviderService{
  private readonly auth:IdentityAuthService;private readonly env:Env;
  private readonly activationPolicy?:FinancePolicyAuthority;
- constructor(auth:IdentityAuthService,env:Env,activationPolicy?:FinancePolicyAuthority){this.auth=auth;this.env=env;this.activationPolicy=activationPolicy;}
+ constructor(auth:IdentityAuthService,env:Env,activationPolicy:FinancePolicyAuthority=approvedFinancePolicyRevision){this.auth=auth;this.env=env;this.activationPolicy=activationPolicy;}
  list(req:Req,raw:unknown){const {q,limit,cursor}=pageInput(raw,['search','includeArchived']),search=searchText(q.search),includeArchived=q.includeArchived??'false';if(includeArchived!=='true'&&includeArchived!=='false')throw invalid('includeArchived','Choose a valid provider filter.');const key=requireAdminKeys(this.env).cursor;
   return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},async(tx,a)=>{const b=query(tx);if(includeArchived==='false')b.whereNot('r.status','ARCHIVED');if(search)b.where(function(){this.whereRaw("p.code LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(r.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);});const bind=cursorBinding(key,a,'finance-providers',{search,includeArchived,limit}),anchor=decodeCursor(key,bind,cursor);if(anchor)b.whereRaw('(p.code,p.id) > (?,?::uuid)',anchor);const rows=await b.orderBy('p.code').orderBy('p.id').limit(limit+1) as Row[],page=rows.slice(0,limit),last=page.at(-1);return {allowedActions:actions(a),items:page.map(r=>view(model(r),a)),nextCursor:rows.length>limit&&last?encodeCursor(key,bind,[last.code,last.id]):null};});
  }

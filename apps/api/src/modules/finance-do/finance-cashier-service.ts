@@ -9,6 +9,7 @@ import {createFinanceCashierLookup} from './finance-cashier-lookup.ts';
 import type {CashierLookupInput,CashierSource} from './finance-cashier-lookup.ts';
 import {financeEvidenceRequestDigest,recoverFinanceDoEvidence,persistFinanceDoEvidence} from './finance-do-evidence.ts';
 import {parseFinanceValidityPolicy} from './finance-document-validity.ts';
+import {readApprovedFinancePolicy} from './finance-approved-policy.ts';
 const ACTIONS=['finance.do.lookup','sales.pos.view','sales.pos.quote','sales.pos.payment_record','products.pricing.view','customers.lookup'] as const;
 type Env=Readonly<Record<string,string|undefined>>;
 type Req={token:unknown;csrf?:unknown};
@@ -19,7 +20,7 @@ const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{
 /** Unregistered owner composition; no activation, payment or sale posting. */
 export class FinanceCashierService{
  private readonly auth:IdentityAuthService;private readonly env:Env;private readonly policy:CashierFinancePolicyAuthority;
- constructor(auth:IdentityAuthService,env:Env,policy:CashierFinancePolicyAuthority){this.auth=auth;this.env=env;this.policy=policy;}
+ constructor(auth:IdentityAuthService,env:Env,policy:CashierFinancePolicyAuthority=readApprovedFinancePolicy){this.auth=auth;this.env=env;this.policy=policy;}
  lookup(req:Req,raw:unknown,callerSignal?:AbortSignal){
   const {token,csrf}=req,env=this.env,authority=this.policy,auth=this.auth;
   let actor:{id:string;roleId:string;policyVersion:string}|undefined;
