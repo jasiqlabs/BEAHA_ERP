@@ -1725,9 +1725,9 @@
       "story": "US-002",
       "status": "DRAFT_SOURCE_PREPARATION_IN_PROGRESS",
       "predecessor": "US001 application wiring implemented; actual runtime/full design/independent acceptance pending",
-      "source_checkpoint": "4dd8efd3f427882a0c4dfe4964c4062abf773a34",
+      "source_checkpoint": "ddf20caa1566a6b3d79833883767c8ca6dcdef33",
       "tracker": "modules/finance-do/tasks.md",
-      "remaining": "Current verified quote internal payment review and isolated service checks complete for affected source; cross-owner finance allocation/receipt/operation and DO-use design candidate pending exact approval and authorized implementation; no public review/complete route or actual posting."
+      "remaining": "Inactive DO-use migration and lock/link helpers authored; actual sales receiving composition, bound idempotent operation, receipt contract, permission/readiness, UI and independent/integrated verification pending."
     }
   },
   "be01_planning": {
@@ -3999,6 +3999,17 @@
           "approval": "DRAFT_UNAPPROVED",
           "review": "SAME_AGENT_NOT_INDEPENDENT",
           "qa_integrated": "NOT_RUN"
+        },
+        "us002_do_use_candidate": {
+          "entry": "ddf20caa1566a6b3d79833883767c8ca6dcdef33",
+          "status": "DRAFT_SOURCE_ONLY",
+          "source_blob": "2fa6f876e67c09c92b721b099553004eea1fee95",
+          "test_blob": "aaca54087391ff0ac24f8bef011a53c9234cda3d",
+          "migration_blob": "274b49025afa085ad676252885ffd6089cbfaa37",
+          "targeted_pass": 5,
+          "db": "NOT_RUN",
+          "application_grant": "ABSENT",
+          "review": "SAME_AGENT_NOT_INDEPENDENT"
         }
       },
       {
