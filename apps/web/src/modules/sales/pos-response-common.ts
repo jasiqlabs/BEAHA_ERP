@@ -6,5 +6,5 @@ export function text(v:unknown,max=500){if(typeof v!=='string'||!v.trim()||v.len
 export function ref(v:unknown){const s=text(v,36);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(s))return bad();return s;}
 export function minor(v:unknown){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(v)||BigInt(v)>MAX)return bad();return v;}
 export function quantity(v:unknown,positive=false){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(v)||positive&&/^0(?:\.0+)?$/.test(v))return bad();return v;}
-function list<T>(v:unknown,max:number,parse:(x:unknown)=>T){if(!Array.isArray(v)||v.length>max)return bad();return v.map(parse);}
+export function list<T>(v:unknown,max:number,parse:(x:unknown)=>T){if(!Array.isArray(v)||v.length>max)return bad();return v.map(parse);}
 export function unique(a:readonly string[]){if(new Set(a).size!==a.length)return bad();}
