@@ -1,3 +1,4 @@
+import type {FinanceSourceProof} from './finance-source-proof.ts';
 /** Provisional BE14 literal mapping only. Transport authentication, source
  * validity, money policy and authorization are separate; a match is not approval. */
 export const FINANCE_FIELDS=['doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText'] as const;
@@ -5,7 +6,7 @@ type Field=typeof FINANCE_FIELDS[number];
 type Mapping=Partial<Record<Field,string>>&{doNumber:string;netDisbursement:string};
 export type FormatDraft={providerId:string;labels:Mapping};
 export type ExtractedRow={label:string;value:string};
-export type Candidate={authenticatedSender:string;rows:readonly ExtractedRow[]};
+export type Candidate={authenticatedSender:string;rows:readonly ExtractedRow[];sourceProof?:FinanceSourceProof};
 export class FinanceFormatError extends Error{}
 const invalid=()=>new FinanceFormatError('Review the lender format and required field labels.');
 function object(v:unknown):Record<string,unknown>{if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw invalid();return v as Record<string,unknown>;}
@@ -31,10 +32,10 @@ function readFields(mapping:Mapping,rows:Map<string,string[]>){const out:Partial
 export function matchFinanceEvidence(format:unknown,expectedSender:unknown,requestedDo:unknown,candidates:readonly Candidate[]){
  const d=parseFormatDraft(format),from=normalizeFinanceSender(expectedSender),ref=normalizeFinanceDo(requestedDo);
  if(!Array.isArray(candidates)||candidates.length>20)return {status:'UNSUPPORTED_FORMAT' as const};
- const matches:Map<string,string[]>[]=[];
- try{for(const c of candidates){if(normalizeFinanceSender(c.authenticatedSender)!==from)continue;const rows=index(c.rows),ids=rows.get(d.labels.doNumber);if(!ids)throw invalid();if(ids.length!==1)throw invalid();if(ids[0]===ref)matches.push(rows);}}catch{return {status:'UNSUPPORTED_FORMAT' as const};}
+ const matches:Array<{rows:Map<string,string[]>;sourceProof?:FinanceSourceProof}>=[];
+ try{for(const c of candidates){if(normalizeFinanceSender(c.authenticatedSender)!==from)continue;const rows=index(c.rows),ids=rows.get(d.labels.doNumber);if(!ids)throw invalid();if(ids.length!==1)throw invalid();if(ids[0]===ref)matches.push({rows,...(c.sourceProof?{sourceProof:c.sourceProof}:{})});}}catch{return {status:'UNSUPPORTED_FORMAT' as const};}
  if(matches.length>1)return {status:'AMBIGUOUS' as const};if(!matches.length)return {status:'NO_MATCH' as const};
- try{return {status:'MATCHED_CANDIDATE' as const,providerId:d.providerId,fields:readFields(d.labels,matches[0]!)};}catch{return {status:'UNSUPPORTED_FORMAT' as const};}
+ try{return {status:'MATCHED_CANDIDATE' as const,providerId:d.providerId,fields:readFields(d.labels,matches[0]!.rows),...(matches[0]!.sourceProof?{sourceProof:matches[0]!.sourceProof}:{})};}catch{return {status:'UNSUPPORTED_FORMAT' as const};}
 }
 
 /** Admin-only untrusted sample preview. No sender, provenance or verified evidence. */

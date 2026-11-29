@@ -1,5 +1,6 @@
 import {parseFormatDraft,normalizeFinanceSender,normalizeFinanceDo,matchFinanceEvidence} from './finance-format.ts';
 import type {Candidate,FormatDraft} from './finance-format.ts';
+import {parseFinanceSourceProof} from './finance-source-proof.ts';
 /** Provisional internal adapter. Only a current authorized owner may supply
  * server-verified setup; never pass HTTP input as setup or trust a From header. */
 export type LookupSetup={state:'UNAVAILABLE'}|{state:'VERIFIED';providerId:string;revision:string;format:FormatDraft;sender:string;mailboxRef:string};
@@ -15,8 +16,8 @@ function exact(v:unknown,keys:readonly string[]){const x=record(v);if(Object.key
 function sourceCandidates(raw:unknown):Candidate[]|null{
  const x=exact(raw,['complete','candidates']);if(x.complete!==true)return null;
  if(!Array.isArray(x.candidates)||x.candidates.length>20)throw Error('invalid source result');
- return x.candidates.map((item:unknown)=>{const c=exact(item,['authenticatedSender','rows']);if(typeof c.authenticatedSender!=='string'||!Array.isArray(c.rows)||c.rows.length>200)throw Error('invalid source result');
-  return {authenticatedSender:c.authenticatedSender,rows:c.rows.map((item:unknown)=>{const row=exact(item,['label','value']);if(typeof row.label!=='string'||typeof row.value!=='string'||row.label.length>120||row.value.length>256)throw Error('invalid source row');return {label:row.label,value:row.value};})};});
+ return x.candidates.map((item:unknown)=>{const shape=record(item),proof=Object.hasOwn(shape,'sourceProof'),c=exact(shape,proof?['authenticatedSender','rows','sourceProof']:['authenticatedSender','rows']);if(typeof c.authenticatedSender!=='string'||!Array.isArray(c.rows)||c.rows.length>200)throw Error('invalid source result');
+  return {authenticatedSender:c.authenticatedSender,...(proof?{sourceProof:parseFinanceSourceProof(c.sourceProof)}:{}),rows:c.rows.map((item:unknown)=>{const row=exact(item,['label','value']);if(typeof row.label!=='string'||typeof row.value!=='string'||row.label.length>120||row.value.length>256)throw Error('invalid source row');return {label:row.label,value:row.value};})};});
 }
 export async function lookupFinanceCandidate(setup:LookupSetup|null,requestedDo:unknown,transport:FinanceMailboxTransport,callerSignal?:AbortSignal){
  if(setup?.state!=='VERIFIED')return {status:'CONFIG_REQUIRED' as const};

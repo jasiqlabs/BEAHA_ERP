@@ -52,7 +52,7 @@ export function createFinanceProviderSourceReview(auth:Pick<IdentityAuthService,
   const reader=createFinanceMailboxReader(createFinanceSourceResolver(async(providerId,inner)=>{
    if(providerId!==target||inner.aborted||signal.aborted)throw unavailable();
    const fresh=await current();if(inner.aborted||!same(initial.binding,fresh.binding))throw unavailable();return fresh.binding;
-  },openSession));
+  },openSession),true);
   let used=false;
   return {state:'DRAFT_REVIEW' as const,configuration:structuredClone(initial),reader:{async read(q:MailboxSearch){
    if(used||signal.aborted||q.signal.aborted||q.providerId!==target||q.configurationRevision!==expected||q.mailboxRef!==initial.binding.mailboxRef||q.sender!==initial.binding.sender)throw unavailable();

@@ -2,6 +2,8 @@ import {normalizeFinanceSender,normalizeFinanceDo} from './finance-format.ts';
 import {selectFinanceMimeDocument} from './finance-mime-document.ts';
 import type {FinanceMimeSelection,FinanceMimeDocument} from './finance-mime-document.ts';
 import type {MailboxSearch} from './finance-lookup.ts';
+import {createFinanceSourceProof} from './finance-source-proof.ts';
+import type {FinanceSourceProof} from './finance-source-proof.ts';
 /** Vendor adapters must authorize the actual read-only account and establish
  * sender authenticity independently of caller-controlled mail headers. These
  * are protected server capabilities, not HTTP DTOs or provider credentials. */
@@ -18,7 +20,7 @@ function partsBytes(parts:unknown,budget:number){if(!Array.isArray(parts)||parts
 /** Compose complete, bounded search with document selection. No provider I/O
  * after cancellation, no read of a rejected/wrong sender, no truncated search
  * reported as no match. An adapter must also bound bytes before returning. */
-export function createFinanceMailboxReader(resolve:ResolveFinanceMailbox){
+export function createFinanceMailboxReader(resolve:ResolveFinanceMailbox,includeProvenance=false){
  return {async read(request:MailboxSearch){
   try{
    const {mailboxRef,sender,doNumber,signal,providerId,configurationRevision}=request;check(signal);
@@ -38,13 +40,14 @@ export function createFinanceMailboxReader(resolve:ResolveFinanceMailbox){
     cursor=opaque(result.nextCursor,2048);if(cursors.has(cursor)||result.messages.length===0)return unavailable();cursors.add(cursor);
    }
    if(!complete)return unavailable();
-   const messages:Array<{authentication:'AUTHENTICATED';authenticatedSender:string;document:FinanceMimeDocument}>=[];let budget=MAX_TOTAL;
+   const messages:Array<{authentication:'AUTHENTICATED';authenticatedSender:string;document:FinanceMimeDocument;sourceProof?:FinanceSourceProof}>=[];let budget=MAX_TOTAL;
    for(const e of candidates){
     check(signal);if(budget<=0)return unavailable();const raw=await session.readMessage({messageId:e.messageId,revision:e.revision,maxBytes:budget,signal});check(signal);
     const result=record(raw,['envelope','parts']),current=envelope(result.envelope);
     if(current.messageId!==e.messageId||current.revision!==e.revision||current.sender!==sender)return unavailable();
     budget-=partsBytes(result.parts,budget);
-    messages.push({authentication:'AUTHENTICATED',authenticatedSender:sender,document:selectFinanceMimeDocument(result.parts,signal,selection)});
+    const document=selectFinanceMimeDocument(result.parts,signal,selection);
+    messages.push({authentication:'AUTHENTICATED',authenticatedSender:sender,document,...(includeProvenance?{sourceProof:createFinanceSourceProof(e.messageId,e.revision,document)}:{})});
    }
    check(signal);return {complete:true,messages};
   }catch{return unavailable();}
