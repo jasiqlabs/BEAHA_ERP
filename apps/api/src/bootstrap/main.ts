@@ -110,6 +110,10 @@ async function main() {
   }
 }
 main().catch((error: unknown) => {
-  console.error(error instanceof ConfigError ? error.message : 'API startup failed. Check the protected configuration and runtime.');
+  if (error && typeof error === 'object' && 'code' in error && (error as { code: string }).code === 'EADDRINUSE') {
+    console.error('Port is already in use by another process. Stop the existing process or change BEAHA_PORT.');
+  } else {
+    console.error(error instanceof ConfigError ? error.message : 'API startup failed. Check the protected configuration and runtime.');
+  }
   process.exitCode = 1;
 });

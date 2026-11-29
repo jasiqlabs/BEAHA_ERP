@@ -72,7 +72,7 @@ export class AttendanceMarkService{
  private readonly env:Readonly<Record<string,string|undefined>>;
  readonly images:AttendancePrivateImages;
  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,images=new AttendancePrivateImages(env)){this.auth=auth;this.env=env;this.images=images;}
- private async available(){try{await this.images.directory();return true;}catch(e){if(e instanceof ImageFault)return false;throw e;}}
+ private async available(){try{await this.images.ready();return true;}catch(e){if(e instanceof ImageFault)return false;throw e;}}
  async context(req:Request){
   const available=await this.available();
   return this.auth.authorize(req.token,{actions:ACTIONS,interactive:true},async(tx,a)=>{
