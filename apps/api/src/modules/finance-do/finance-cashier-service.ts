@@ -10,6 +10,8 @@ import type {CashierLookupInput,CashierSource} from './finance-cashier-lookup.ts
 import {financeEvidenceRequestDigest,recoverFinanceDoEvidence,persistFinanceDoEvidence} from './finance-do-evidence.ts';
 import {parseFinanceValidityPolicy} from './finance-document-validity.ts';
 import {readApprovedFinancePolicy} from './finance-approved-policy.ts';
+import {calculateFinanceReview} from './finance-review-amounts.ts';
+import {normalizeFinanceEvidenceFields} from './finance-verification-policy.ts';
 import {parseFinanceIdentityRule,financeIdentityMappingMatches} from './finance-source-identity.ts';
 import type {FinanceIdentityRule} from './finance-source-identity.ts';
 const ACTIONS=['finance.do.lookup','sales.pos.view','sales.pos.quote','sales.pos.payment_record','products.pricing.view','customers.lookup'] as const;
@@ -49,6 +51,41 @@ export class FinanceCashierService{
     items.push({id:candidate.id,name:p.name});
    }
    return {status:'AVAILABLE' as const,items,nextCursor:candidates.length>50?candidates[49]!.id:null};
+  });
+ }
+ /** US002 internal review preparation only. Never a sale participant, public
+  * route, DO reservation, receipt or payment. Browser cannot supply amounts. */
+ async prepareReview(req:Req,raw:unknown){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw)))return {status:'INVALID_INPUT' as const};
+  const x=raw as Record<string,unknown>;if(Object.keys(x).length!==3||!['evidenceId','quoteInput','reviewedFingerprint'].every(k=>Object.hasOwn(x,k))||!uuid(x.evidenceId)||!x.quoteInput||typeof x.quoteInput!=='object'||Array.isArray(x.quoteInput)||typeof x.reviewedFingerprint!=='string'||!/^v1\.[1-9][0-9]{0,15}\.[0-9a-f]{64}$/.test(x.reviewedFingerprint))return {status:'INVALID_INPUT' as const};
+  const branch=(x.quoteInput as Record<string,unknown>).branchId;if(!uuid(branch))return {status:'INVALID_INPUT' as const};
+  const evidenceId=x.evidenceId.toLowerCase(),quoteInput=structuredClone(x.quoteInput),fingerprint=x.reviewedFingerprint;
+  const actions=[...ACTIONS,'sales.pos.complete'];
+  const stale=()=>({status:'STALE_REVIEW' as const});
+  return this.auth.authorize(req.token,{actions,mutation:true,csrf:req.csrf},async(tx,a)=>{
+   if(!actions.every(k=>a.actions.includes(k)))return stale();
+   const scope=await resolveScope(a,'finance.do.lookup',branch.toLowerCase(),'ACTIVE_WRITE',tx);if(scope.type!=='BRANCH'||scope.id!==branch.toLowerCase())return stale();
+   // Read only an immutable row belonging to the authenticated actor and branch.
+   const row=await tx('finance_do_evidence').where({id:evidenceId,actor_id:a.user.id,branch_id:scope.id}).first('provider_id','provider_revision','policy_revision','customer_id','quote_digest','quote_expires_at','request_digest','do_number','fields','expires_at');
+   if(!row||!uuid(row.provider_id))return stale();
+   // Same provider-before-quote order as existing DO evidence lookup.
+   if(!await tx('finance_provider').where({id:row.provider_id}).forShare().first('id'))return stale();
+   const policy=await readApprovedFinancePolicy(tx,row.provider_id);
+   if(!policy||policy.revision!==row.policy_revision)return {status:'CONFIG_REQUIRED' as const};
+   const provider=await currentCashierProvider(tx,row.provider_id,this.env,async()=>policy);
+   if(!provider||provider.binding.configurationRevision!==String(row.provider_revision))return stale();
+   const quote=await verifyFinanceSaleQuote(tx,a,quoteInput,fingerprint,this.env);
+   if(!quote||quote.branchId!==scope.id||quote.customerId!==row.customer_id)return stale();
+   const expiry=new Date(row.expires_at).getTime(),quoteExpiry=new Date(row.quote_expires_at).getTime(),now=Date.now();
+   if(!Number.isSafeInteger(expiry)||expiry<=now||expiry>quote.expiresAt||quoteExpiry!==quote.expiresAt||!Buffer.isBuffer(row.quote_digest)||row.quote_digest.toString('hex')!==quote.quoteDigest)return stale();
+   const context={actorId:a.user.id,branchId:scope.id,customerId:quote.customerId,providerId:row.provider_id,providerRevision:provider.binding.configurationRevision,policyRevision:policy.revision,quoteDigest:quote.quoteDigest,quoteExpiresAt:quote.expiresAt};
+   try{
+    if(!Buffer.isBuffer(row.request_digest)||row.request_digest.toString('hex')!==financeEvidenceRequestDigest(context,row.do_number))return stale();
+    const fields=normalizeFinanceEvidenceFields(row.fields,row.do_number);
+    const amounts=calculateFinanceReview(quote.payableMinor,fields.netDisbursement,policy);
+    if(amounts.status!=='REVIEW_READY')return amounts;
+    return {status:'REVIEW_READY' as const,evidenceId,expiresAt:new Date(expiry).toISOString(),providerName:provider.name,sourceFields:fields,amounts};
+   }catch{return {status:'LOOKUP_UNAVAILABLE' as const};}
   });
  }
  lookup(req:Req,raw:unknown,callerSignal?:AbortSignal){

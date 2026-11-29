@@ -1723,11 +1723,11 @@
     "requested_successor": {
       "module": "BE-14",
       "story": "US-002",
-      "status": "DRAFT_PREPARATION_ONLY",
-      "predecessor": "US001 administrator/cashier source composition candidate; no formal acceptance",
-      "source_checkpoint": "f5d81cf0fd33f5fead2431c70b1498d76d6061ed",
+      "status": "DRAFT_SOURCE_PREPARATION_IN_PROGRESS",
+      "predecessor": "US001 application wiring implemented; actual runtime/full design/independent acceptance pending",
+      "source_checkpoint": "6c023eedca03aa050078c5002a9c115442dbda2e",
       "tracker": "modules/finance-do/tasks.md",
-      "remaining": "US001 current runtime/actual provider/independent/full design verification; US002 verified policy arithmetic and receiving contract preparation only"
+      "remaining": "Typed BE13 finance participant, durable DO use and separate receipt design and exact approvals; no posting on ordinary payment modes."
     }
   },
   "be01_planning": {
