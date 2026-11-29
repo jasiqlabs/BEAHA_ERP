@@ -30846,6 +30846,557 @@ export const openApi ={
           }
         ]
       }
+    },
+    "/finance-do/cashier/lookup": {
+      "post": {
+        "operationId": "lookupFinanceCashierDo",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceCashierLookupResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceCashierLookupInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/finance-do/cashier/review": {
+      "post": {
+        "operationId": "reviewFinanceCashierAmounts",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceCashierReviewResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceCashierReviewInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/finance-do/cashier/complete": {
+      "post": {
+        "operationId": "completeFinanceSale",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleConfirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceSaleCompletionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/finance-do/cashier/providers": {
+      "get": {
+        "operationId": "listFinanceCashierProviders",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceCashierProviderResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -41451,6 +42002,17 @@ export const openApi ={
               ]
             },
             "maxItems": 4
+          },
+          "expectedFinanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "customerOutstandingMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "financeReceiptDisplay": {
+            "type": "string"
           }
         },
         "required": [
@@ -41546,6 +42108,14 @@ export const openApi ={
               ]
             },
             "maxItems": 4
+          },
+          "expectedFinanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "customerOutstandingMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           }
         },
         "required": [
@@ -41739,6 +42309,14 @@ export const openApi ={
               "$ref": "#/components/schemas/SaleInvoiceLine"
             },
             "maxItems": 100
+          },
+          "expectedFinanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "customerOutstandingMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           }
         },
         "required": [
@@ -41814,6 +42392,9 @@ export const openApi ={
               "$ref": "#/components/schemas/SaleReceipt"
             },
             "maxItems": 20
+          },
+          "financeReceipt": {
+            "$ref": "#/components/schemas/FinanceAllocationReceipt"
           }
         },
         "required": [
@@ -42718,6 +43299,429 @@ export const openApi ={
           "selection"
         ],
         "description": "Draft metadata only. The server checks canonical sender, configured mailbox name and document mode; this is never account authorization."
+      },
+      "FinanceAllocationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptDisplay": {
+            "type": "string"
+          },
+          "expectedFinanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "receiptDisplay",
+          "expectedFinanceMinor",
+          "recordedAt"
+        ]
+      },
+      "FinanceSaleCompletionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quoteInput": {
+            "$ref": "#/components/schemas/PosQuoteInput"
+          },
+          "reviewedFingerprint": {
+            "type": "string",
+            "pattern": "^v1\\.[1-9][0-9]{0,15}\\.[0-9a-f]{64}$"
+          },
+          "requestKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "quoteInput",
+          "reviewedFingerprint",
+          "requestKey",
+          "evidenceId"
+        ]
+      },
+      "FinanceCashierReviewInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteInput": {
+            "$ref": "#/components/schemas/PosQuoteInput"
+          },
+          "reviewedFingerprint": {
+            "type": "string",
+            "pattern": "^v1\\.[1-9][0-9]{0,15}\\.[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "evidenceId",
+          "quoteInput",
+          "reviewedFingerprint"
+        ]
+      },
+      "FinanceCashierReviewReady": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "REVIEW_READY"
+            ]
+          },
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "rawNetDisbursement": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "rawCustomerDownPayment": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "expectedFinanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "customerDownPaymentDueMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "proposedCustomerPaymentMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "remainingCustomerDownPaymentMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          }
+        },
+        "required": [
+          "status",
+          "evidenceId",
+          "expiresAt",
+          "payableMinor",
+          "rawNetDisbursement",
+          "rawCustomerDownPayment",
+          "expectedFinanceMinor",
+          "customerDownPaymentDueMinor",
+          "proposedCustomerPaymentMinor",
+          "remainingCustomerDownPaymentMinor"
+        ]
+      },
+      "FinanceCashierReviewFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVALID_INPUT",
+              "LOOKUP_UNAVAILABLE",
+              "CONFIG_REQUIRED",
+              "STALE_REVIEW",
+              "AMOUNT_MISMATCH",
+              "PAYMENT_EXCEEDS_DOWN_PAYMENT"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "FinanceCashierReviewResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FinanceCashierReviewReady"
+          },
+          {
+            "$ref": "#/components/schemas/FinanceCashierReviewFailure"
+          }
+        ]
+      },
+      "FinanceCashierLookupInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "providerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "doNumber": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "requestKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteInput": {
+            "$ref": "#/components/schemas/PosQuoteInput"
+          },
+          "reviewedFingerprint": {
+            "type": "string",
+            "pattern": "^v1\\.[1-9][0-9]{0,15}\\.[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "providerId",
+          "doNumber",
+          "requestKey",
+          "quoteInput",
+          "reviewedFingerprint"
+        ]
+      },
+      "FinanceCashierEvidenceFields": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "doNumber": {
+            "type": "string"
+          },
+          "netDisbursement": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "financedAmount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "lenderDownPayment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "collectedDownPayment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "totalDownPayment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "deductions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,6})?$"
+          },
+          "applicationReference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loanReference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "validityText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issueDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "doNumber",
+          "netDisbursement",
+          "financedAmount",
+          "lenderDownPayment",
+          "collectedDownPayment",
+          "totalDownPayment",
+          "deductions",
+          "applicationReference",
+          "loanReference",
+          "validityText",
+          "issueDate"
+        ]
+      },
+      "FinanceCashierEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "EVIDENCE_RECORDED"
+            ]
+          },
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/FinanceCashierEvidenceFields"
+          }
+        },
+        "required": [
+          "status",
+          "evidenceId",
+          "expiresAt",
+          "fields"
+        ]
+      },
+      "FinanceCashierLookupFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVALID_INPUT",
+              "LOOKUP_UNAVAILABLE",
+              "CONFIG_REQUIRED",
+              "LOOKUP_PENDING",
+              "NO_MATCH",
+              "AMBIGUOUS",
+              "UNSUPPORTED_FORMAT",
+              "STALE_QUOTE",
+              "STALE_REVIEW",
+              "EXPIRED",
+              "IDENTITY_MISMATCH",
+              "CONTEXT_REQUIRED",
+              "REQUEST_CONFLICT"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "FinanceCashierLookupResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FinanceCashierEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/FinanceCashierLookupFailure"
+          }
+        ]
+      },
+      "FinanceCashierProvider": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "FinanceCashierProviderPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinanceCashierProvider"
+            },
+            "maxItems": 50
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "status",
+          "items",
+          "nextCursor"
+        ]
+      },
+      "FinanceCashierProviderFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVALID_INPUT",
+              "LOOKUP_UNAVAILABLE"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "FinanceCashierProviderResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FinanceCashierProviderPage"
+          },
+          {
+            "$ref": "#/components/schemas/FinanceCashierProviderFailure"
+          }
+        ]
       }
     },
     "securitySchemes": {
