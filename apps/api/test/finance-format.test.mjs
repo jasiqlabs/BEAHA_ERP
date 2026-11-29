@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {parseFormatDraft,copyFormatDraft,matchFinanceEvidence,rawAmount,FinanceFormatError} from '../src/modules/finance-do/finance-format.ts';
+import {parseFormatDraft,copyFormatDraft,matchFinanceEvidence,previewFinanceFormat,rawAmount,FinanceFormatError} from '../src/modules/finance-do/finance-format.ts';
 const provider=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const format={providerId:provider(1),labels:{doNumber:'DO ID',netDisbursement:'Net Disbursement',lenderDownPayment:'DP from Customer',deductions:'Total Deductions'}};
 const from='lender@example.invalid',ref='000-DO-A';
@@ -16,3 +16,7 @@ test('duplicate candidate and duplicate identifiers fail closed',()=>{assert.equ
 test('missing and malformed required amounts fail closed, never substitute zero',()=>{assert.equal(match([candidate(rows.filter(r=>r.label!=='Net Disbursement'))]).status,'UNSUPPORTED_FORMAT');for(const v of ['','-1','1e3','1,000','NaN','1.1234567','1000000000000000',0])assert.throws(()=>rawAmount(v),FinanceFormatError);});
 test('resource limits and invalid row data reject safely',()=>{assert.equal(match(Array.from({length:21},()=>candidate())).status,'UNSUPPORTED_FORMAT');assert.equal(match([candidate(Array.from({length:201},()=>rows[0]))]).status,'UNSUPPORTED_FORMAT');assert.equal(match([candidate([...rows,{label:'X',value:'a'.repeat(257)}])]).status,'UNSUPPORTED_FORMAT');});
 test('new provider identity uses the same extraction engine without adding code keys',()=>{const draft=copyFormatDraft(format,provider(99));const r=match(undefined,draft);assert.equal(r.status,'MATCHED_CANDIDATE');assert.equal(r.providerId,provider(99));assert.equal(r.fields.netDisbursement,'11617.00');});
+
+test('untrusted preview returns distinct candidate state and preserves raw amounts',()=>{const r=previewFinanceFormat(format,ref,rows);assert.equal(r.status,'PREVIEW_MATCH');assert.equal(r.fields.netDisbursement,'11617.00');assert.equal(r.fields.lenderDownPayment,'619');assert.equal('providerId' in r,false);assert.equal('authenticatedSender' in r,false);});
+test('sample preview refuses wrong DO, duplicate references and missing amount',()=>{assert.equal(previewFinanceFormat(format,'wrong',rows).status,'NO_MATCH');assert.equal(previewFinanceFormat(format,ref,[...rows,rows[0]]).status,'UNSUPPORTED_FORMAT');assert.equal(previewFinanceFormat(format,ref,rows.filter(r=>r.label!=='Net Disbursement')).status,'UNSUPPORTED_FORMAT');});
+test('sample preview rejects extra row keys, unsafe values and oversize payload',()=>{for(const r of [[],Array.from({length:201},()=>rows[0]),[{...rows[0],verified:true}],[{label:'DO ID',value:'bad\n'}],[{label:'X',value:'a'.repeat(257)}]])assert.throws(()=>previewFinanceFormat(format,ref,r),FinanceFormatError);});
