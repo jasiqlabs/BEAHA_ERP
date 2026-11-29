@@ -7,5 +7,5 @@ END $$;
 REVOKE ALL ON finance_do_use FROM PUBLIC,beaha_app;
 GRANT SELECT ON finance_do_use TO beaha_app;
 GRANT INSERT(sale_id,evidence_id,provider_id,do_number,expected_finance_minor) ON finance_do_use TO beaha_app;
-GRANT INSERT(expected_finance_minor,finance_receipt_display,finance_receipt_template_revision) ON sales_document TO beaha_app;
+GRANT INSERT(expected_finance_minor,finance_receipt_ref,finance_receipt_display,finance_receipt_template_revision) ON sales_document TO beaha_app;
 COMMIT;

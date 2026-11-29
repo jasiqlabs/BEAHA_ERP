@@ -18,12 +18,14 @@ function xml(s:string){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 function wrap(s:string,max=76){const out:string[]=[];for(const part of s.split(/\r?\n/)){let line='';for(const word of part.split(/\s+/u)){for(let i=0,chars=[...word];i<chars.length;i+=max){const chunk=chars.slice(i,i+max).join('');if(line&&[...line+' '+chunk].length>max){out.push(line);line='';}line+=(line?' ':'')+chunk;}}if(line)out.push(line);}return out.length?out:[''];}
 type Entry={text:string;bold?:boolean;fill?:boolean};
 export function saleDocumentPages(h:Row,lines:readonly Row[],allocations:readonly Row[],receiptId?:string):string[]{
+ const financeReceipt=receiptId!==undefined&&h.finance_receipt_ref===receiptId;
  const receipt=receiptId===undefined?undefined:allocations.find(a=>a.id===receiptId);
- if(receiptId!==undefined&&!receipt)return printConfig();
+ if(receiptId!==undefined&&!receipt&&!financeReceipt||financeReceipt&&receipt)return printConfig();
  const gst=h.classification==='GST';
  if(!supportsInvoice(h.classification,h.template_revision)||receipt&&receipt.receipt_template_revision!==RECEIPT_TEMPLATE)return printConfig();
- const reg=obj(h.registration_snapshot),customer=obj(h.customer_snapshot),policy=obj(h.policy_snapshot),payable=amount(h.payable_minor),paid=amount(h.paid_minor);
- if(!lines.length||lines.length>100||allocations.length>20||paid>payable)return printConfig();
+ const reg=obj(h.registration_snapshot),customer=obj(h.customer_snapshot),policy=obj(h.policy_snapshot),payable=amount(h.payable_minor),paid=amount(h.paid_minor),expected=amount(h.expected_finance_minor??'0');
+ if(!lines.length||lines.length>100||allocations.length+(expected>0n?1:0)>20||paid+expected>payable)return printConfig();
+ if(expected>0n){if(!h.finance_receipt_ref||h.finance_receipt_template_revision!==RECEIPT_TEMPLATE||!h.finance_receipt_display||allocations.some(a=>a.id===h.finance_receipt_ref||a.receipt_display===h.finance_receipt_display))return printConfig();}else if(financeReceipt||h.finance_receipt_ref||h.finance_receipt_display||h.finance_receipt_template_revision)return printConfig();
  const mode=(v:unknown)=>{if(v==='CASH')return 'Cash';if(v==='CARD')return 'Card';if(v==='UPI')return 'UPI';if(v==='WALLET')return 'Customer wallet';return printConfig();};
  const paymentTotal=allocations.reduce((n,a)=>{mode(a.mode);const v=amount(a.amount_minor);if(v<=0n)return printConfig();return n+v;},0n);
  if(paymentTotal!==paid)return printConfig();
@@ -43,7 +45,7 @@ export function saleDocumentPages(h:Row,lines:readonly Row[],allocations:readonl
   const p=obj(l.product_snapshot),t=obj(l.tax_snapshot),g=amount(l.pre_discount_minor),d=amount(l.item_discount_minor)+amount(l.bill_discount_minor),c=amount(l.cgst_minor),s=amount(l.sgst_minor),it=amount(l.igst_minor),base=amount(l.taxable_minor),total=amount(l.line_payable_minor),post=amount(l.post_tax_discount_minor);
   if(l.ordinal!==i+1||d>g||post>d||base+c+s+it-post!==total||!gst&&(c+s+it!==0n)||it>0n&&(c>0n||s>0n))return printConfig();
   gross+=g;discount+=d;tax+=c+s+it;taxable+=base;net+=total;cgst+=c;sgst+=s;igst+=it;
-  if(receipt)continue;
+  if(receipt||financeReceipt)continue;
   add(String(i+1)+'. '+label(p.name,false,320),true,true);
   add('Item code: '+label(p.itemCode,false,80)+(gst?'   |   HSN/SAC: '+label(p.hsn,false,16):''));
   add('Qty: '+label(l.entered_qty,false,32)+' '+label(p.unitLabel,false,80)+'   |   Rate: INR '+rupees(amount(l.unit_price_minor))+' per base unit');
@@ -54,11 +56,12 @@ export function saleDocumentPages(h:Row,lines:readonly Row[],allocations:readonl
  }
  const rounding=amount(h.rounding_adjustment_minor,true);
  if(rounding< -50n||rounding>50n||gross!==amount(h.gross_minor)||discount!==amount(h.discount_minor)||tax!==amount(h.tax_minor)||net+rounding!==payable)return printConfig();
- if(receipt){const a=amount(receipt.amount_minor);add('Receipt no. '+label(receipt.receipt_display,false,160),true,true);const recorded=new Date(String(receipt.recorded_at));if(!Number.isFinite(+recorded))return printConfig();add('Receipt date: '+new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(recorded));add('Payment mode: '+mode(receipt.mode));if(receipt.reference_display)add('Reference: '+label(receipt.reference_display,false,160));add('Invoice total: INR '+rupees(payable));add('Amount received: INR '+rupees(a),true,true);add(amountWords(a),true);add('Total recorded against invoice: INR '+rupees(paid));add('Outstanding on recorded invoice: INR '+rupees(payable-paid));}
- else {add('Invoice totals (INR)',true,true);add('Gross '+rupees(gross)+'   |   Discount '+rupees(discount));if(gst){add('Taxable '+rupees(taxable)+'   |   GST '+rupees(tax));add('CGST '+rupees(cgst)+'   |   SGST '+rupees(sgst)+'   |   IGST '+rupees(igst));}add('Round-off: '+rupees(rounding));add('Grand total: INR '+rupees(payable),true,true);add(amountWords(payable),true);for(const a of allocations)add(mode(a.mode)+': INR '+rupees(amount(a.amount_minor))+'   |   Receipt '+label(a.receipt_display,false,160));add('Paid: INR '+rupees(paid)+'   |   Outstanding: INR '+rupees(payable-paid),true);}
+ if(financeReceipt){add('Finance allocation receipt no. '+label(h.finance_receipt_display,false,160),true,true);add('Invoice total: INR '+rupees(payable));add('Expected lender allocation: INR '+rupees(expected),true,true);add(amountWords(expected),true);add('Customer down payment due: INR '+rupees(payable-expected));add('Recorded customer collection: INR '+rupees(paid));add('Remaining customer amount: INR '+rupees(payable-expected-paid));add('Expected finance allocation only. Lender disbursement is not confirmed.',true);}
+ else if(receipt){const a=amount(receipt.amount_minor);add('Receipt no. '+label(receipt.receipt_display,false,160),true,true);const recorded=new Date(String(receipt.recorded_at));if(!Number.isFinite(+recorded))return printConfig();add('Receipt date: '+new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(recorded));add('Payment mode: '+mode(receipt.mode));if(receipt.reference_display)add('Reference: '+label(receipt.reference_display,false,160));add('Invoice total: INR '+rupees(payable));add('Amount received: INR '+rupees(a),true,true);add(amountWords(a),true);add('Total recorded against invoice: INR '+rupees(paid));add('Outstanding on recorded invoice: INR '+rupees(payable-paid));if(expected>0n){add('Expected lender allocation: INR '+rupees(expected));add('Remaining customer amount: INR '+rupees(payable-paid-expected));}}
+ else {add('Invoice totals (INR)',true,true);add('Gross '+rupees(gross)+'   |   Discount '+rupees(discount));if(gst){add('Taxable '+rupees(taxable)+'   |   GST '+rupees(tax));add('CGST '+rupees(cgst)+'   |   SGST '+rupees(sgst)+'   |   IGST '+rupees(igst));}add('Round-off: '+rupees(rounding));add('Grand total: INR '+rupees(payable),true,true);add(amountWords(payable),true);for(const a of allocations)add(mode(a.mode)+': INR '+rupees(amount(a.amount_minor))+'   |   Receipt '+label(a.receipt_display,false,160));add('Paid: INR '+rupees(paid)+'   |   Outstanding: INR '+rupees(payable-paid),true);if(expected>0n){add('Expected finance allocation: INR '+rupees(expected)+'   |   Receipt '+label(h.finance_receipt_display,false,160));add('Remaining customer amount: INR '+rupees(payable-paid-expected));add('Expected finance is not confirmed lender disbursement.');}}
  const seller=label(reg.legalName,false,200),address=label(reg.registeredAddress,false,1000);
  const head=[...wrap(seller,40),...wrap(address,53),...(gst?['GSTIN: '+label(reg.gstin,false,16)]:[])];
- const title=receipt?'PAYMENT RECEIPT':gst?'TAX INVOICE':'BILL OF SUPPLY',accent=receipt?'#9a4c16':gst?'#194c88':'#a32424',pale=receipt?'#fff0df':gst?'#e7effa':'#fbe9e9';
+ const title=financeReceipt?'FINANCE ALLOCATION RECEIPT':receipt?'PAYMENT RECEIPT':gst?'TAX INVOICE':'BILL OF SUPPLY',accent=receipt||financeReceipt?'#9a4c16':gst?'#194c88':'#a32424',pale=receipt||financeReceipt?'#fff0df':gst?'#e7effa':'#fbe9e9';
  const top=90+head.length*14,capacity=Math.floor((758-top)/14);
  if(capacity<20||body.length>capacity*80)return printConfig();
  const count=Math.max(1,Math.ceil(body.length/capacity)),pages:string[]=[];
@@ -69,7 +72,7 @@ export function saleDocumentPages(h:Row,lines:readonly Row[],allocations:readonl
   head.forEach((s,j)=>{svg+=text(s,297.5,62+j*14,j===0?12:9,j===0,'#18212a',true);});
   svg+='<path d="M32 '+(top-16)+'H563" stroke="'+accent+'"/>';
   body.slice(i*capacity,(i+1)*capacity).forEach((row,j)=>{const y=top+j*14;if(row.fill)svg+='<rect x="32" y="'+(y-11)+'" width="531" height="14" fill="'+pale+'"/>';svg+=text(row.text,38,y,9,row.bold);});
-  if(i===count-1){svg+='<path d="M38 775H210 M385 775H555" stroke="#8b9299"/>';svg+=text("Receiver's signature",38,787,8,false)+text('Authorized signature',385,787,8,false);}
+  if(i===count-1){svg+='<path d="M38 775H210 M385 775H555" stroke="#8b9299"/>';svg+=text(financeReceipt?'Reviewed by':"Receiver's signature",38,787,8,false)+text('Authorized signature',385,787,8,false);}
   svg+=text('Computer-generated document  |  Page '+(i+1)+' of '+count,297.5,808,8,false,'#58616c',true)+'</g></svg>';pages.push(svg);
  }
  return pages;

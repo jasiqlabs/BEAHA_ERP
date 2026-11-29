@@ -59,7 +59,7 @@ export async function lockSaleDocumentWriter(tx:Tx,a:AuthorizedIdentity,expected
   if(new Set(receipts.map(r=>r.receipt_display)).size!==receipts.length)throw invalid('billing','Review distinct verified receipt numbers.');
   const financeReceipt=finance?.receipt;
   if(finance&&(!financeReceipt||receipts.length>=20||receipts.some(r=>r.receipt_display===financeReceipt.display)))throw invalid('billing','Complete the verified separate finance receipt setup.');
-  const financeDocument=financeReceipt?{finance_receipt_display:display(financeReceipt.display),finance_receipt_template_revision:display(financeReceipt.templateRevision,160)}:{};
+  const financeDocument=financeReceipt?{finance_receipt_ref:randomUUID(),finance_receipt_display:display(financeReceipt.display),finance_receipt_template_revision:display(financeReceipt.templateRevision,160)}:{};
   const invoice=display(x.invoiceDisplay),customer=snapshot(x.customer),registration=snapshot(x.registration),policy=snapshot(x.policy);
   const digest=saleOperationDigest(operationKey,input,requestKey,source);
   used=true;

@@ -71,8 +71,7 @@ export class FinanceCashierService{
    return {status:'AVAILABLE' as const,items,nextCursor:candidates.length>50?candidates[49]!.id:null};
   });
  }
- /** US002 internal review preparation only. Never a sale participant, public
-  * route, DO reservation, receipt or payment. Browser cannot supply amounts. */
+ /** Read-only finance review. Browser cannot supply authoritative amounts. */
  async prepareReview(req:Req,raw:unknown){
   if(!raw||typeof raw!=='object'||Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw)))return {status:'INVALID_INPUT' as const};
   const x=raw as Record<string,unknown>;if(Object.keys(x).length!==3||!['evidenceId','quoteInput','reviewedFingerprint'].every(k=>Object.hasOwn(x,k))||!uuid(x.evidenceId)||!x.quoteInput||typeof x.quoteInput!=='object'||Array.isArray(x.quoteInput)||typeof x.reviewedFingerprint!=='string'||!/^v1\.[1-9][0-9]{0,15}\.[0-9a-f]{64}$/.test(x.reviewedFingerprint))return {status:'INVALID_INPUT' as const};
@@ -120,7 +119,7 @@ export class FinanceCashierService{
     if(row.customer_id!==input.customerId||!Number.isSafeInteger(expiry)||expiry<=Date.now()||expiry>quoteExpiry||new Date(row.quote_expires_at).getTime()!==quoteExpiry||!Buffer.isBuffer(row.quote_digest)||row.quote_digest.toString('hex')!==quoteDigest)throw stale();
     const context={actorId:actor.user.id,branchId:scope.id,customerId:input.customerId,providerId:row.provider_id,providerRevision:provider.binding.configurationRevision,policyRevision:policy.revision,quoteDigest,quoteExpiresAt:quoteExpiry};
     if(!Buffer.isBuffer(row.request_digest)||row.request_digest.toString('hex')!==financeEvidenceRequestDigest(context,row.do_number))throw stale();
-    const fields=normalizeFinanceEvidenceFields(row.fields,row.do_number);
+    let fields:ReturnType<typeof normalizeFinanceEvidenceFields>;try{fields=normalizeFinanceEvidenceFields(row.fields,row.do_number);}catch{throw stale();}
     if((await lockFinanceDoUse(tx,{providerId:row.provider_id,doNumber:row.do_number})).status!=='DO_AVAILABLE')throw financeFailure('DO_ALREADY_USED','This finance DO has already been used for a sale.');
     return {evaluate:(payableMinor,proposedMinor)=>{
      if(expiry<=Date.now())throw stale();

@@ -4,6 +4,7 @@ const url=new URL('../src/modules/finance-do/finance-cashier-service.ts',import.
 const digest=(c,ref)=>createHash('sha256').update(JSON.stringify(['BE14_DO_EVIDENCE_V1',c.actorId,c.branchId,c.customerId,c.providerId,c.providerRevision,c.policyRevision,c.quoteDigest,c.quoteExpiresAt,ref])).digest('hex');
 const stub=`import {createHash} from 'node:crypto';const f=()=>globalThis[Symbol.for(${JSON.stringify(sym)})];
 export async function resolveScope(a,action,id,mode){f().calls.push('scope');if(!f().scope||action!=='finance.do.lookup'||mode!=='ACTIVE_WRITE'||id!==f().branch)throw Error('denied');return {id,type:f().branchType};}
+export async function completeSale(){throw Error('not a completion fixture');}
 export async function verifyFinanceSaleQuote(tx,a,input,fingerprint){f().calls.push('quote');return f().quote&&input.branchId===f().branch&&input.customerId===f().customer&&fingerprint===f().fingerprint?{branchId:f().branch,customerId:f().customer,quoteDigest:f().quoteDigest,expiresAt:f().expires,payableMinor:'1884800',proposedOrdinaryMinor:f().proposed}:null;}
 export async function readFinanceEligibleProvider(tx,id,env,authority){f().calls.push('eligibility');return f().eligible&&id===f().provider.id&&await authority(tx,id)===f().policy?.revision?f().provider:null;}
 export function parseFinanceSourceBinding(v){return v;}
