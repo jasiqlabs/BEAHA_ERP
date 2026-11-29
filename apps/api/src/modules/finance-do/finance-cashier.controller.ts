@@ -1,9 +1,9 @@
-import {Body,Controller,Get,Header,HttpCode,Inject,Post,Query,Req} from '@nestjs/common';
+import {Body,Controller,Get,Header,HttpCode,Inject,Param,Post,Query,Req} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
 import {FinanceCashierService} from './finance-cashier-service.ts';
 import {cashierDirectoryResponse,cashierLookupResponse,cashierReviewResponse} from './finance-cashier-http.ts';
 type Request={headers:Record<string,string|string[]|undefined>};
-/** Nonproduction review-only candidate. No activation or sale posting route. */
+/** Finance completion and protected post-commit history/recovery. */
 @Controller('finance-do/cashier')
 export class FinanceCashierController{
  constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(FinanceCashierService) private readonly service:FinanceCashierService){}
@@ -12,7 +12,17 @@ export class FinanceCashierController{
  @Post('complete') @HttpCode(200) @Header('Cache-Control','private, no-store')
  async complete(@Req() req:Request,@Body() body:unknown){
   requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);
-  return this.service.complete({token:browserCookie(req.headers),csrf:req.headers['x-csrf-token']},body);
+  const context={token:browserCookie(req.headers),csrf:req.headers['x-csrf-token']};
+  const result=await this.service.complete(context,body);
+  if(result.state==='CONFIRMED')await this.service.submitCommittedInvoice(context,result.saleRef);
+  return result;
+ }
+ @Get('sales/:id/history') @Header('Cache-Control','private, no-store')
+ async history(@Req() req:Request,@Param('id') id:string){return this.service.financeHistory({token:browserCookie(req.headers)},id);}
+ @Post('sales/:id/invoice-email') @HttpCode(200) @Header('Cache-Control','private, no-store')
+ async invoiceEmail(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){
+  requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);
+  return this.service.recoverInvoiceEmail({token:browserCookie(req.headers),csrf:req.headers['x-csrf-token']},id,body);
  }
  @Post('review') @HttpCode(200) @Header('Cache-Control','private, no-store')
  async review(@Req() req:Request,@Body() body:unknown){

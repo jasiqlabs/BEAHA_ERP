@@ -132,6 +132,16 @@ export class FinanceCashierService{
    return completeSale(a,command,tx,this.env,participant);
   });
  }
+ /** Post-commit submission is separate from the financial result. */
+ async submitCommittedInvoice(req:Req,saleId:string){
+  try{const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');await new FinanceEmailDispatch(this.auth,this.env).process(req,saleId,'AUTO');}
+  catch{console.error(JSON.stringify({severity:'error',category:'FINANCE_INVOICE_EMAIL_POST_COMMIT'}));}
+ }
+ async financeHistory(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).history(req,saleId);}
+ async recoverInvoiceEmail(req:Req,saleId:unknown,raw:unknown){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==0)throw financeFailure('INVALID_INPUT','Review the invoice email status before continuing.');
+  const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).process(req,saleId,'RETRY');
+ }
  lookup(req:Req,raw:unknown,callerSignal?:AbortSignal){
   const {token,csrf}=req,env=this.env,authority=this.policy,auth=this.auth;
   let actor:{id:string;roleId:string;policyVersion:string}|undefined;

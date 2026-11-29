@@ -6,3 +6,4 @@ export {completeSale} from './sales-completion-service.ts';
 export {verifyFinanceSaleQuote} from './sales-quote-service.ts';
 
 export type {FinanceSaleParticipant} from './sales-checkout-core.ts';
+export {financeSaleAccess,financeInvoiceSnapshot,renderFinanceInvoice} from './sales-finance-document.ts';
