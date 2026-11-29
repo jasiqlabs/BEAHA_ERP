@@ -1722,9 +1722,12 @@
     },
     "requested_successor": {
       "module": "BE-14",
-      "story": "US-001",
-      "status": "DRAFT_SOURCE_IN_PROGRESS",
-      "tracker_checkpoint": "ae693c1413c6c613a3e514019607ca740b131549"
+      "story": "US-002",
+      "status": "DRAFT_PREPARATION_ONLY",
+      "predecessor": "US001 administrator/cashier source composition candidate; no formal acceptance",
+      "source_checkpoint": "f5d81cf0fd33f5fead2431c70b1498d76d6061ed",
+      "tracker": "modules/finance-do/tasks.md",
+      "remaining": "US001 current runtime/actual provider/independent/full design verification; US002 verified policy arithmetic and receiving contract preparation only"
     }
   },
   "be01_planning": {
