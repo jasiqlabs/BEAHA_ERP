@@ -11,13 +11,13 @@ function date(v:unknown,field:string){if(v===undefined)return undefined;if(typeo
 function branches(v:unknown){if(v===undefined)return undefined;if(typeof v!=='string'||v.length>3700)throw invalid('branchIds','Choose up to 100 assigned branches.');const list=v.split(',').map(x=>id(x,'branchIds'));if(!list.length||list.length>100||new Set(list).size!==list.length)throw invalid('branchIds','Choose distinct assigned branches.');return list.sort();}
 function summary(h:Header,a:AuthorizedIdentity){
  const payable=BigInt(saleMinor(String(h.payable_minor),'payableMinor')),paid=BigInt(saleMinor(String(h.paid_minor),'paidMinor'));
- if(paid>payable)throw invalid('sale','The recorded bill totals could not be confirmed.');
+ if(paid>payable||!h.branch_name||!h.customer_name)throw invalid('sale','The recorded bill totals could not be confirmed.');
  return {id:h.id,branchName:h.branch_name,invoiceDisplay:h.invoice_display,businessDate:h.business_date,completedAt:new Date(h.completed_at).toISOString(),customerName:h.customer_name,classification:h.classification,payableMinor:String(payable),paidMinor:String(paid),outstandingMinor:String(payable-paid),allowedActions:[INVOICE,'sales.invoice.print',RECEIPT,'sales.receipt.print'].filter(k=>a.actions.includes(k))};
 }
 function headerQuery(tx:Tx,a:AuthorizedIdentity,action:typeof HISTORY|typeof INVOICE|typeof RECEIPT){
  return tx('sales_document as s').join(saleReadBranches(tx,a,action).as('b'),'b.id','s.branch_id').where('s.assembly_state','COMPLETED')
-  .select('s.id','s.branch_id','b.name as branch_name','s.invoice_display','s.classification','s.completed_at','s.payable_minor','s.paid_minor','s.gross_minor','s.discount_minor','s.tax_minor','s.rounding_adjustment_minor')
-  .select(tx.raw("to_char(s.business_date,'YYYY-MM-DD') AS business_date"),tx.raw("s.customer_snapshot->>'name' AS customer_name"),tx.raw("to_char(s.completed_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS anchor"));
+  .select('s.id','s.branch_id','s.invoice_display','s.classification','s.completed_at','s.payable_minor','s.paid_minor','s.gross_minor','s.discount_minor','s.tax_minor','s.rounding_adjustment_minor')
+  .select(tx.raw("to_char(s.business_date,'YYYY-MM-DD') AS business_date"),tx.raw("s.registration_snapshot->>'branchName' AS branch_name"),tx.raw("s.customer_snapshot->>'name' AS customer_name"),tx.raw("to_char(s.completed_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS anchor"));
 }
 function receiptView(r:Receipt){return {id:r.id,ordinal:r.ordinal,mode:r.mode,amountMinor:String(r.amount_minor),receiptDisplay:r.receipt_display,recordedAt:new Date(r.recorded_at).toISOString()};}
 /** Only immutable committed records; scope is part of the SQL query before rows,
