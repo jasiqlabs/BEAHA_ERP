@@ -4,52 +4,52 @@
     "brd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "brd.md",
-      "sha256": "62ba0a40e812a7cca44b285709db2080bb802eec89aee382326ec57752b5d859",
+      "sha256": "9486ff99dff110327e5afd591030571c5c404b4e21e5451d8cd0050447ba21d3",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.approval_policy and explicit 29 November owner approval of generic finance provider requirement and official documentation",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/73d8f6a8e49806d279e97877161873e69d67cdb8",
-      "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
+      "delegation_source": "initiative.approval_policy; owner 29 Nov 2026 direction to enhance identified warehouse/branch scope in separate branch",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f4f9814d17edb4d870048927fb7536a0a4c035ae",
+      "note": "Scoped owner-delegated requirements review for optional nonexclusive branch/warehouse service relationships and direct warehouse-to-warehouse STN. Actual current source/DB/UI restrictions previously inspected. Reconciled FR-002/005/017/031 and D02/D03; reviewed duplicate links, endpoint scope, no implicit grants, standalone locations, actual location ownership, no stock double count, serialized lineage, dispatch/receipt mismatch/retry, no automatic fulfillment or warehouse POS, existing statutory gates. Original agreement and other approved requirements preserved. HLD and affected module DLD/UIUX/Planning must be renewed; no source, runtime, independent or client commercial acceptance.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "62ba0a40e812a7cca44b285709db2080bb802eec89aee382326ec57752b5d859",
+        "artifact_sha256": "9486ff99dff110327e5afd591030571c5c404b4e21e5451d8cd0050447ba21d3",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/73d8f6a8e49806d279e97877161873e69d67cdb8",
-        "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f4f9814d17edb4d870048927fb7536a0a4c035ae",
+        "note": "Scoped owner-delegated requirements review for optional nonexclusive branch/warehouse service relationships and direct warehouse-to-warehouse STN. Actual current source/DB/UI restrictions previously inspected. Reconciled FR-002/005/017/031 and D02/D03; reviewed duplicate links, endpoint scope, no implicit grants, standalone locations, actual location ownership, no stock double count, serialized lineage, dispatch/receipt mismatch/retry, no automatic fulfillment or warehouse POS, existing statutory gates. Original agreement and other approved requirements preserved. HLD and affected module DLD/UIUX/Planning must be renewed; no source, runtime, independent or client commercial acceptance.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "5babfb60a5209988545e24faf215f856aa3d5135dca4afe6ac7505ac20c43f21",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0"
+        "sha256": "62ba0a40e812a7cca44b285709db2080bb802eec89aee382326ec57752b5d859",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/73d8f6a8e49806d279e97877161873e69d67cdb8"
       },
       "approved_at": "2026-11-29"
     },
     "prd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "prd.md",
-      "sha256": "0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197",
+      "sha256": "07cf1df768490df23ac5b5a089db3b0273ea1a4b76497e7a25b372b1d940182b",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.approval_policy and explicit 29 November owner approval of generic finance provider requirement and official documentation",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/594c5fabb75b3d5b3b7a6cea5992a92148adeedd",
-      "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
+      "delegation_source": "initiative.approval_policy; owner 29 Nov 2026 direction to enhance identified warehouse/branch scope in separate branch",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/be18beab590df8ef89032f1fd1b9e5a28abccfb6",
+      "note": "Scoped owner-delegated requirements review for optional nonexclusive branch/warehouse service relationships and direct warehouse-to-warehouse STN. Actual current source/DB/UI restrictions previously inspected. Reconciled FR-002/005/017/031 and D02/D03; reviewed duplicate links, endpoint scope, no implicit grants, standalone locations, actual location ownership, no stock double count, serialized lineage, dispatch/receipt mismatch/retry, no automatic fulfillment or warehouse POS, existing statutory gates. Original agreement and other approved requirements preserved. HLD and affected module DLD/UIUX/Planning must be renewed; no source, runtime, independent or client commercial acceptance.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197",
+        "artifact_sha256": "07cf1df768490df23ac5b5a089db3b0273ea1a4b76497e7a25b372b1d940182b",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/594c5fabb75b3d5b3b7a6cea5992a92148adeedd",
-        "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/be18beab590df8ef89032f1fd1b9e5a28abccfb6",
+        "note": "Scoped owner-delegated requirements review for optional nonexclusive branch/warehouse service relationships and direct warehouse-to-warehouse STN. Actual current source/DB/UI restrictions previously inspected. Reconciled FR-002/005/017/031 and D02/D03; reviewed duplicate links, endpoint scope, no implicit grants, standalone locations, actual location ownership, no stock double count, serialized lineage, dispatch/receipt mismatch/retry, no automatic fulfillment or warehouse POS, existing statutory gates. Original agreement and other approved requirements preserved. HLD and affected module DLD/UIUX/Planning must be renewed; no source, runtime, independent or client commercial acceptance.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "d869468c924fe29524cc1cca4844011a241a4d60642265d6cfc5a8d41b3dab1e",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0"
+        "sha256": "0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/594c5fabb75b3d5b3b7a6cea5992a92148adeedd"
       },
       "approved_at": "2026-11-29"
     },
