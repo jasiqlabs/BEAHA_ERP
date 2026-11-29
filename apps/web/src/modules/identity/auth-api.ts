@@ -9,7 +9,8 @@ function self(v:unknown):Self{
 }
 function flow(v:unknown):OtpFlow{
   if(!obj(v)||typeof v.flowRef!=='string'||typeof v.message!=='string'||typeof v.expiresInSeconds!=='number'||typeof v.resendAfterSeconds!=='number'||!Number.isInteger(v.expiresInSeconds)||!Number.isInteger(v.resendAfterSeconds)||v.expiresInSeconds<0||v.expiresInSeconds>300||v.resendAfterSeconds<0||v.resendAfterSeconds>60)return invalid();
-  return {flowRef:v.flowRef,message:v.message,expiresInSeconds:v.expiresInSeconds,resendAfterSeconds:v.resendAfterSeconds};
+  const devCode=typeof v.devCode==='string'&&/^[0-9]{6}$/.test(v.devCode)?v.devCode:undefined;
+  return {flowRef:v.flowRef,message:v.message,expiresInSeconds:v.expiresInSeconds,resendAfterSeconds:v.resendAfterSeconds,...(devCode?{devCode}:{})};
 }
 function authResult(v:unknown):AuthResult{
   if(!obj(v)||typeof v.csrfToken!=='string')return invalid();

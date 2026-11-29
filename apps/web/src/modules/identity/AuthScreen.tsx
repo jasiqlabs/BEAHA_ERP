@@ -51,7 +51,7 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
   }
   function acceptFlow(next:OtpFlow){
     const t=Date.now();setFlow(next);setDeadline({resendAt:t+next.resendAfterSeconds*1000,expiresAt:t+next.expiresInSeconds*1000});
-    setNow(t);setCode('');setError(null);setPhase('code');
+    setNow(t);setCode(next.devCode??'');setError(null);setPhase('code');
     history.replaceState(null,'','/verify');
   }
   async function run(action:NonNullable<typeof pendingAction>,task:()=>Promise<void>){
@@ -110,7 +110,12 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
     </form>}
     {phase==='code'&&<form className="auth-verify" onSubmit={verify} noValidate>
       <div className="auth-card"><span className="field-label">Registered mobile</span><div className="readonly-value">+91 ••••••{mobile.slice(-4)}</div>
-        <label htmlFor="code">Verification code</label><div className={'auth-input-group'+(error?.field==='code'?' invalid':'')}><input ref={input} id="code" aria-invalid={error?.field==='code'} aria-describedby="code-guidance" autoComplete="one-time-code" inputMode="numeric" type="text" maxLength={6} placeholder="Enter 6-digit code" value={code} onChange={e=>setCode(e.target.value)} disabled={pending}/></div>
+        <label htmlFor="code">Verification code</label>
+        {flow?.devCode&&<div style={{margin:'6px 0 10px 0',padding:'8px 12px',background:'#e0e7ff',border:'1px solid #c7d2fe',borderRadius:'6px',display:'flex',alignItems:'center',justifyContent:'space-between',color:'#3730a3',fontSize:'13px'}}>
+          <span>Test OTP: <strong style={{letterSpacing:'1px'}}>{flow.devCode}</strong></span>
+          <button type="button" onClick={()=>setCode(flow.devCode!)} style={{background:'none',border:'none',color:'#4338ca',fontWeight:600,cursor:'pointer',textDecoration:'underline'}}>Auto-fill</button>
+        </div>}
+        <div className={'auth-input-group'+(error?.field==='code'?' invalid':'')}><input ref={input} id="code" aria-invalid={error?.field==='code'} aria-describedby="code-guidance" autoComplete="one-time-code" inputMode="numeric" type="text" maxLength={6} placeholder="Enter 6-digit code" value={code} onChange={e=>setCode(e.target.value)} disabled={pending}/></div>
       </div>
       <div className="auth-feedback" id="code-guidance">{error&&<p role="alert">{error.message}</p>}{pending&&<p role="status">Please wait. Do not submit again.</p>}{!expiresLeft?<p>This code has expired. Request a fresh code from sign in.</p>:<p>{resendLeft?'Resend in '+timeLabel(resendLeft):'Resend available'} · Change number</p>}{waitLeft>0&&<p>Try again in {timeLabel(waitLeft)}.</p>}</div>
       <div className="auth-secondary"><button type="button" className="text-button" disabled={pending||resendLeft>0||waitLeft>0||!expiresLeft} onClick={resend}><LoadingLabel active={pendingAction==='resend'}>{pendingAction==='resend'?'Resending…':resendLeft?'Resend unavailable':'Resend code'}</LoadingLabel></button><button type="button" className="text-button" disabled={pending} onClick={changeNumber}>Change number</button></div>

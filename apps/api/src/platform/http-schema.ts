@@ -34151,6 +34151,9 @@ export const openApi ={
           },
           "message": {
             "type": "string"
+          },
+          "devCode": {
+            "type": "string"
           }
         }
       },

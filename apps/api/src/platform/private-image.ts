@@ -41,16 +41,19 @@ export interface PrivateImageStore {
 export class PrivateImages implements PrivateImageStore {
  private readonly configuredDir:string|undefined;
  private readonly enabled:boolean;
- constructor(configuredDir:string|undefined,enabled:boolean){
+ private readonly allowWindows:boolean;
+ constructor(configuredDir:string|undefined,enabled:boolean,allowWindows=false){
   this.configuredDir=configuredDir;
   this.enabled=enabled;
+  this.allowWindows=allowWindows;
  }
  async directory():Promise<string>{
   const dir=this.configuredDir;
   if(!this.enabled||!dir||!isAbsolute(dir))throw new ImageFault('UNAVAILABLE');
   try{
    const canonical=await realpath(dir),info=await stat(canonical);
-   if(canonical!==resolve(dir)||!info.isDirectory()||process.platform==='win32'||(info.mode&0o077)!==0||process.getuid?.()!==info.uid)throw new Error('unsafe directory');
+   if(canonical!==resolve(dir)||!info.isDirectory())throw new Error('unsafe directory');
+   if(!this.allowWindows&&(process.platform==='win32'||(info.mode&0o077)!==0||process.getuid?.()!==info.uid))throw new Error('unsafe directory');
    return canonical;
   }catch{throw new ImageFault('UNAVAILABLE');}
  }
@@ -64,7 +67,7 @@ export class PrivateImages implements PrivateImageStore {
   try{
    const file=await open(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);created=true;
    try{await file.writeFile(bytes);await file.sync();}finally{await file.close();}
-   const dir=await open(await this.directory(),constants.O_RDONLY|constants.O_DIRECTORY);try{await dir.sync();}finally{await dir.close();}
+   if(process.platform!=='win32'){const dir=await open(await this.directory(),constants.O_RDONLY|constants.O_DIRECTORY);try{await dir.sync();}finally{await dir.close();}}
   }catch{
    // Never remove a pre-existing file after O_EXCL fails. Only clean up the file this call created.
    if(created)try{await unlink(path);}catch{/* expired reservation cleanup remains the fallback */}
@@ -76,7 +79,7 @@ export class PrivateImages implements PrivateImageStore {
   try{
    const file=await open(await this.path(ref),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
    try{
-    const info=await file.stat();if(!info.isFile()||info.size!==size||(info.mode&0o077)!==0)throw new Error('unsafe file');
+    const info=await file.stat();if(!info.isFile()||info.size!==size||(!this.allowWindows&&(info.mode&0o077)!==0))throw new Error('unsafe file');
     const bytes=Buffer.alloc(size+1);let n=0;
     while(n<bytes.length){const part=await file.read(bytes,n,bytes.length-n,n);if(!part.bytesRead)break;n+=part.bytesRead;}
     const data=bytes.subarray(0,n);if(n!==size||!createHash('sha256').update(data).digest().equals(hash))throw new Error('invalid file');return data;
