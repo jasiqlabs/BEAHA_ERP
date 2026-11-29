@@ -1713,7 +1713,7 @@
     "source_checkpoint": "96b3416ba0427836e965c9579019cfb1ebfe2e8e",
     "tracker_checkpoint": "97287bff51b13f49970123dbf2a8b94b27b72a53",
     "batch_status": "BATCH_2_BE13_ORIGINAL_QA_SOURCE_TRACE_RECORDED_RUNTIME_PENDING",
-    "next": "Complete outstanding BE13 checkout verification/actual handoff candidate gate; owner requests BE14 next. BE14 draft readiness recheck recorded; source blocked on critical facts and exact approvals. Do not silently substitute BE15; previously authorized BE15 remains next eligible in prior batch scope.",
+    "next": "BE13 earlier checkout/handoff verification remains pending. BE14 authorized bounded US001 draft source active; provider-neutral extraction tested, reconcile additional-provider scope and exact approvals before CRUD/UI/activation. No BE15 substitution.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
@@ -1722,8 +1722,8 @@
     },
     "requested_successor": {
       "module": "BE-14",
-      "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
-      "tracker_checkpoint": "b69b6373f6137365001ef41ff419760a6cac328e"
+      "status": "DRAFT_SOURCE_IN_PROGRESS",
+      "tracker_checkpoint": "00cdffeaa5089a6e6c9126d4ade479df3539ea9e"
     }
   },
   "be01_planning": {
@@ -3797,7 +3797,7 @@
         "stories": 3,
         "qa": 39,
         "risk": "CRITICAL",
-        "status": "BLOCKED_REQUIRED_CLIENT_FACTS",
+        "status": "DRAFT_SOURCE_IN_PROGRESS",
         "visual_draft": {
           "asset": "specs/initiatives/beaha-erp/modules/finance-do/uiux-assets/responsive-draft.svg",
           "sha256": "c350be79569ea3f18a405350bee96f77a8296f1607208f1692ccf8dbd10f10e8",
@@ -3942,6 +3942,18 @@
           "qa": "39 NOT_RUN",
           "development": "NOT_STARTED",
           "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+        },
+        "execution_checkpoint": {
+          "story": "US-001",
+          "stage": "DRAFT_SOURCE_ONLY",
+          "approval": "DRAFT_UNAPPROVED",
+          "source_checkpoint": "66378a12c2a366fefc0012a9e7a32e5a1b806d49",
+          "tracker_checkpoint": "00cdffeaa5089a6e6c9126d4ade479df3539ea9e",
+          "design_checkpoint": "a647c9f2c405223b63699b01aab484fc42e6cc3a",
+          "uiux_checkpoint": "bf3036bba06b284490ee5c9c8b3b485c218c4740",
+          "owner_direction": "Admin-configurable extensible finance provider master; four original lenders as initial records, HDBFS copy draft only, no hardcoded provider enum.",
+          "actual_tests": "Node22.16 10/10 targeted tests PASS, exact source/test blob match; strict isolated TypeScript check PASS. Synthetic normalized rows, no live transport, API, DB or UI.",
+          "remaining": "Reconcile owner-requested provider master scope with exact PRD/HLD/DLD/UIUX/Planning approvals. Provider CRUD, protected sample test, authenticated mailbox and verified activation not implemented; finance receipt/settlement policy and participant, optional email and all 39 integrated QA remain pending. No independent clearance."
         }
       },
       {
