@@ -1725,9 +1725,9 @@
       "story": "US-002",
       "status": "DRAFT_SOURCE_PREPARATION_IN_PROGRESS",
       "predecessor": "US001 application wiring implemented; actual runtime/full design/independent acceptance pending",
-      "source_checkpoint": "6c023eedca03aa050078c5002a9c115442dbda2e",
+      "source_checkpoint": "709752a775bd07e16b02b0eb10e6d70d87997727",
       "tracker": "modules/finance-do/tasks.md",
-      "remaining": "Typed BE13 finance participant, durable DO use and separate receipt design and exact approvals; no posting on ordinary payment modes."
+      "remaining": "Proposed customer payment reconciliation against same verified signed quote implemented; exact finance receiving transaction/DO consumption and receipt contract, current runtime/visual and approval gates pending."
     }
   },
   "be01_planning": {
@@ -3970,6 +3970,24 @@
           "remaining": "Registered standalone provider master, real PDF extraction and mailbox document normalization candidates authored. Actual authorized inbox/reader, trusted sender and MIME source verification, isolated decoder execution configuration, provider activation and actual full app boot/HTTP/independent QA remain. All 48 formal integrated cases NOT_RUN. US002/003 not started; BE13 and exact finance allocation/receipt/precision dependency retained.",
           "uiux_checkpoint": "1a481e183cb3fb5ae07b555edbb72116c1ad9200",
           "module_checkpoint": "5f3adaf15a58278a9a386e62e94817f14b31c064"
+        },
+        "us002_payment_reconciliation": {
+          "entry": "709752a775bd07e16b02b0eb10e6d70d87997727",
+          "status": "DRAFT_SOURCE_ONLY",
+          "qa": [
+            "US-002-QA01",
+            "US-002-QA02",
+            "US-002-QA05",
+            "US-002-QA06",
+            "US-002-QA10"
+          ],
+          "helper_blob": "952739ca8295d36cc8103d18b1363c4a5ed2a4e8",
+          "test_blob": "1dbf5ad3cb4c65f03e2f5e31c9e91041a739ffc7",
+          "targeted_new_pass": 6,
+          "affected_regression_pass": 6,
+          "strict_helper_typecheck": "PASS",
+          "full_integration": "NOT_RUN",
+          "review": "SAME_AGENT_NOT_INDEPENDENT"
         }
       },
       {

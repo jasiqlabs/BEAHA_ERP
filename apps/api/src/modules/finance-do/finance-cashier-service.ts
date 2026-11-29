@@ -10,7 +10,7 @@ import type {CashierLookupInput,CashierSource} from './finance-cashier-lookup.ts
 import {financeEvidenceRequestDigest,recoverFinanceDoEvidence,persistFinanceDoEvidence} from './finance-do-evidence.ts';
 import {parseFinanceValidityPolicy} from './finance-document-validity.ts';
 import {readApprovedFinancePolicy} from './finance-approved-policy.ts';
-import {calculateFinanceReview} from './finance-review-amounts.ts';
+import {calculateFinanceReview,reconcileFinanceReviewPayments} from './finance-review-amounts.ts';
 import {normalizeFinanceEvidenceFields} from './finance-verification-policy.ts';
 import {parseFinanceIdentityRule,financeIdentityMappingMatches} from './finance-source-identity.ts';
 import type {FinanceIdentityRule} from './finance-source-identity.ts';
@@ -82,7 +82,7 @@ export class FinanceCashierService{
    try{
     if(!Buffer.isBuffer(row.request_digest)||row.request_digest.toString('hex')!==financeEvidenceRequestDigest(context,row.do_number))return stale();
     const fields=normalizeFinanceEvidenceFields(row.fields,row.do_number);
-    const amounts=calculateFinanceReview(quote.payableMinor,fields.netDisbursement,policy);
+    const amounts=reconcileFinanceReviewPayments(calculateFinanceReview(quote.payableMinor,fields.netDisbursement,policy),quote.proposedOrdinaryMinor);
     if(amounts.status!=='REVIEW_READY')return amounts;
     return {status:'REVIEW_READY' as const,evidenceId,expiresAt:new Date(expiry).toISOString(),providerName:provider.name,sourceFields:fields,amounts};
    }catch{return {status:'LOOKUP_UNAVAILABLE' as const};}

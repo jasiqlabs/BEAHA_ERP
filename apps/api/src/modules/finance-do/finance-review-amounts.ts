@@ -27,3 +27,14 @@ export function calculateFinanceReview(payableMinor:unknown,rawNetDisbursement:u
  // The quantized DP is the balancing due, never a claim of customer collection.
  return {status:'REVIEW_READY' as const,...raw,policyRevision:p.revision,expectedFinanceMinor:netMinor.toString(),customerDownPaymentDueMinor:(payable-netMinor).toString()};
 }
+
+/** Reconcile only the ordinary payment total from the same server-verified
+ * signed sale quote. These are proposed allocations, not actual collections.
+ * The finance allocation is distinct; never add it to an ordinary payment mode. */
+export function reconcileFinanceReviewPayments(review:ReturnType<typeof calculateFinanceReview>,proposedOrdinaryMinor:unknown){
+ if(review.status!=='REVIEW_READY')return review;
+ if(typeof proposedOrdinaryMinor!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(proposedOrdinaryMinor)||BigInt(proposedOrdinaryMinor)>MAX)return {status:'AMOUNT_MISMATCH' as const};
+ const proposed=BigInt(proposedOrdinaryMinor),due=BigInt(review.customerDownPaymentDueMinor);
+ if(proposed>due)return {status:'PAYMENT_EXCEEDS_DOWN_PAYMENT' as const};
+ return {...review,proposedCustomerPaymentMinor:proposed.toString(),remainingCustomerDownPaymentMinor:(due-proposed).toString()};
+}
