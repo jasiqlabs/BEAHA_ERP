@@ -3,3 +3,5 @@
 @media(max-width:767px){.pos-preview-line{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}.pos-preview-line strong{justify-self:end;overflow-wrap:anywhere}.pos-heading .pos-mobile-cart{margin-top:2px}}
 
 .pos-discount,.pos-discount-options,.pos-discount-options form{display:grid;gap:8px;min-width:0}.pos-discount-options{border:1px solid var(--border);border-radius:8px;padding:8px}.pos-discount-options button[aria-pressed=true]{border-color:var(--action);background:var(--action-soft);color:var(--text)}.pos-discount .pos-selected{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+.pos-workspace{border:0;padding:0;margin:0;min-width:0;display:grid;gap:16px}.pos-checkout{display:grid;gap:16px;min-width:0;padding-top:12px;border-top:1px solid var(--border)}.pos-checkout>section+section{padding-top:12px;border-top:1px solid var(--border)}.pos-register-list{display:grid;gap:12px}.pos-register-actions{display:flex;gap:8px;flex-wrap:wrap}.pos-register-filters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}.pos-register-filters .admin-input{width:100%;min-width:0}
