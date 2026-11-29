@@ -43,21 +43,31 @@ async function quoteEstimatePrice(actor:AuthorizedIdentity,purpose:'ESTIMATE',ac
  if(discounts.status!=='OK')throw new ApiFault(discounts.status==='DENIED'?403:409,{code:'DISCOUNT_'+discounts.status,message:discounts.message});
  const commercialAmounts=new Map(discounts.lines.map(l=>[l.lineKey,l]));const commercial=x.lines.map((l,i)=>{const p=priced[i]!,a=commercialAmounts.get(l.lineKey)!;return {lineKey:l.lineKey,productLabel:p.skuName,qty:l.qty,unitLabel:p.unitLabel,baseQty:p.baseQty,unitPriceMinor:p.unitPriceMinor,grossMinor:a.grossMinor,itemDiscountMinor:a.itemDiscountMinor,billDiscountMinor:a.billDiscountMinor,netInclusiveMinor:a.netInclusiveMinor,serials:[]};});
  const preview=unconfiguredQuote(commercial,discounts,branch.registration!==null);
- if(!legal){const common={lines:preview.lines.map(({serials:_,...line})=>line),grossMinor:preview.grossMinor,discountMinor:preview.discountMinor,netInclusiveMinor:preview.netInclusiveMinor,allowedActions:[] as string[]};return place?{...common,status:'PLACE_REQUIRED' as const,message:place.message,placeOptions:place.options}:{...common,status:'CONFIG_REQUIRED' as const,message:'Verified tax and document setup is required before saving or printing this estimate.'};}
+ if(!legal){const common={lines:preview.lines.map(({serials:_,...line})=>line),grossMinor:preview.grossMinor,discountMinor:preview.discountMinor,netInclusiveMinor:preview.netInclusiveMinor,allowedActions:[] as string[]};return {quote:place?{...common,status:'PLACE_REQUIRED' as const,message:place.message,placeOptions:place.options}:{...common,status:'CONFIG_REQUIRED' as const,message:'Verified tax and document setup is required before saving or printing this estimate.'},snapshot:null};}
  let amounts:ReturnType<typeof legal.calculate>;try{amounts=legal.calculate(discounts);}catch(e){if(e instanceof SalesMoneyError)throw invalid('quote',e.message);throw e;}
  const lines=commercial.map(({serials:_,netInclusiveMinor:_commercialNet,...l},i)=>{const m=amounts.money[i]!;return {...l,basis:m.basis,taxableMinor:m.taxableMinor,postTaxDiscountMinor:m.postTaxDiscountMinor,cgstMinor:m.cgstMinor,sgstMinor:m.sgstMinor,igstMinor:m.igstMinor,taxMinor:String(BigInt(m.cgstMinor)+BigInt(m.sgstMinor)+BigInt(m.igstMinor)),lineTotalMinor:m.linePayableMinor};});
  const digest=createHmac('sha256',requireAdminKeys(env).operation).update(JSON.stringify(['BE13_ESTIMATE_REVIEW_V1',actor.user.id,actor.role.id,action,x,date,customer.version,legal.factsDigest,priced.map(p=>[p.skuId,p.skuVersion,p.familyVersion,p.priceVersion,p.numerator,p.denominator]),discounts.revisionFingerprint,amounts.money,amounts.totals,expires])).digest('hex');
- return {status:'REVIEWED' as const,lines,...amounts.totals,placeOfSupplyCode:legal.placeOfSupplyCode,placeOptions:legal.placeOptions,fingerprint:'v1.'+expires+'.'+digest,expiresAt:new Date(expires).toISOString(),allowedActions:[] as string[]};
+ const quote={status:'REVIEWED' as const,lines,...amounts.totals,placeOfSupplyCode:legal.placeOfSupplyCode,placeOptions:legal.placeOptions,fingerprint:'v1.'+expires+'.'+digest,expiresAt:new Date(expires).toISOString(),allowedActions:[] as string[]};
+ // Internal save facts from the same locked owner reads and calculation. No
+ // minimum price, cost, stock, raw rule configuration or receipt data.
+ const snapshot={input:x,customer:{id:customer.id,name:customer.name,mobile:customer.mobile,address:customer.address,version:customer.version},branch:{id:branch.id,name:branch.name,registration:branch.registration},businessDate:date,policy:amounts.policySnapshot,legalFactsDigest:legal.factsDigest,
+  lines:priced.map((p,i)=>({lineKey:x.lines[i]!.lineKey,skuId:p.skuId,unitId:x.lines[i]!.unitId,numerator:p.numerator,denominator:p.denominator,product:{label:p.skuName,itemCode:p.itemCode,hsn:p.hsn,unitLabel:p.unitLabel},rate:{skuVersion:p.skuVersion,familyVersion:p.familyVersion,priceVersion:p.priceVersion},tax:amounts.lineTaxSnapshots[i]!,discount:{itemRuleRef:x.lines[i]!.itemRuleRef??null,billRuleRef:x.billRuleRef??null,revisionFingerprint:discounts.revisionFingerprint}}))};
+ return {quote,snapshot};
 }
 
-export function priceQuote(actor:AuthorizedIdentity,purpose:'ESTIMATE',action:EstimatePriceAction,raw:unknown,tx:Tx,env:Env=process.env){return quoteEstimatePrice(actor,purpose,action,raw,tx,env,Date.now()+300000);}
+export async function priceQuote(actor:AuthorizedIdentity,purpose:'ESTIMATE',action:EstimatePriceAction,raw:unknown,tx:Tx,env:Env=process.env){return (await quoteEstimatePrice(actor,purpose,action,raw,tx,env,Date.now()+300000)).quote;}
 /** BE15 save owner must invoke inside its same authorized transaction. The
  * reviewed token is evidence only; all current facts are recalculated. */
-export async function verifyEstimatePriceQuote(actor:AuthorizedIdentity,action:EstimatePriceAction,raw:unknown,token:unknown,tx:Tx,env:Env=process.env){
+export async function verifyEstimatePriceSnapshot(actor:AuthorizedIdentity,action:EstimatePriceAction,raw:unknown,token:unknown,tx:Tx,env:Env=process.env){
  const stale=()=>new ApiFault(409,{code:'ESTIMATE_REVIEW_REQUIRED',message:'The estimate changed or the review expired. Review the current estimate again.'});
  const m=typeof token==='string'?/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(token):null,now=Date.now();
  if(!m)throw stale();const expiry=Number(m[1]);if(!Number.isSafeInteger(expiry)||expiry<=now||expiry-now>300000)throw stale();
- const q=await quoteEstimatePrice(actor,'ESTIMATE',action,raw,tx,env,expiry);
- if(q.status!=='REVIEWED'||Date.now()>=expiry||!timingSafeEqual(Buffer.from(q.fingerprint.split('.')[2]!,'hex'),Buffer.from(m[2]!,'hex')))throw stale();
- return q;
+ const result=await quoteEstimatePrice(actor,'ESTIMATE',action,raw,tx,env,expiry),q=result.quote;
+ if(q.status!=='REVIEWED'||!result.snapshot||Date.now()>=expiry||!timingSafeEqual(Buffer.from(q.fingerprint.split('.')[2]!,'hex'),Buffer.from(m[2]!,'hex')))throw stale();
+ return {quote:q,snapshot:result.snapshot};
+}
+
+/** Compatibility projection: private persistence facts never enter the quote response. */
+export async function verifyEstimatePriceQuote(actor:AuthorizedIdentity,action:EstimatePriceAction,raw:unknown,token:unknown,tx:Tx,env:Env=process.env){
+ return (await verifyEstimatePriceSnapshot(actor,action,raw,token,tx,env)).quote;
 }
