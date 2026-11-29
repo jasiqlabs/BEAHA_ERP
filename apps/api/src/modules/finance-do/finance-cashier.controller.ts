@@ -17,6 +17,8 @@ export class FinanceCashierController{
   if(result.state==='CONFIRMED')await this.service.submitCommittedInvoice(context,result.saleRef);
   return result;
  }
+ @Get('sales/:id/invoice-email/status') @Header('Cache-Control','private, no-store')
+ async completionEmailStatus(@Req() req:Request,@Param('id') id:string){return this.service.completionEmailStatus({token:browserCookie(req.headers)},id);}
  @Get('sales/:id/history') @Header('Cache-Control','private, no-store')
  async history(@Req() req:Request,@Param('id') id:string){return this.service.financeHistory({token:browserCookie(req.headers)},id);}
  @Post('sales/:id/invoice-email') @HttpCode(200) @Header('Cache-Control','private, no-store')

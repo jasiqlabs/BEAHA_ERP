@@ -326,3 +326,4 @@ export type FinanceEmailSettingsInput = { enabled: boolean; expectedVersion: str
 export type FinanceSaleHistoryDetail = { providerName: string; doNumber: string; rawNetDisbursement: string; expectedFinanceMinor: string; actualCustomerMinor: string; remainingCustomerMinor: string; emailStatus: "NOT_REQUIRED" | "PENDING" | "IN_FLIGHT" | "ACKNOWLEDGED" | "FAILED_NOT_SENT" | "UNKNOWN" | "SUPPRESSED" | "REVIEW_REQUIRED"; canRetry: boolean; };
 export type FinanceEmailProcessResult = { status: "NOT_REQUIRED" | "PENDING" | "IN_FLIGHT" | "ACKNOWLEDGED" | "FAILED_NOT_SENT" | "UNKNOWN" | "SUPPRESSED" | "REVIEW_REQUIRED" | "DOCUMENT_UNAVAILABLE"; };
 export type FinanceEmailProcessInput = {  };
+export type FinanceCompletionEmailStatus = { status: "NOT_REQUIRED" | "PENDING" | "IN_FLIGHT" | "ACKNOWLEDGED" | "FAILED_NOT_SENT" | "UNKNOWN" | "SUPPRESSED" | "REVIEW_REQUIRED"; };

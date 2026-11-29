@@ -137,6 +137,7 @@ export class FinanceCashierService{
   try{const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');await new FinanceEmailDispatch(this.auth,this.env).process(req,saleId,'AUTO');}
   catch{console.error(JSON.stringify({severity:'error',category:'FINANCE_INVOICE_EMAIL_POST_COMMIT'}));}
  }
+ async completionEmailStatus(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).completionStatus(req,saleId);}
  async financeHistory(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).history(req,saleId);}
  async recoverInvoiceEmail(req:Req,saleId:unknown,raw:unknown){
   if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==0)throw financeFailure('INVALID_INPUT','Review the invoice email status before continuing.');

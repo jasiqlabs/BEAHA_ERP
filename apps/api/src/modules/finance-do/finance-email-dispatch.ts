@@ -23,6 +23,10 @@ export class FinanceEmailDispatch {
  private readonly auth:IdentityAuthService;private readonly env:Env;private readonly sender:Sender;
  constructor(auth:IdentityAuthService,env:Env,sender:Sender=runFinanceSmtp){this.auth=auth;this.env=env;this.sender=sender;}
  private authorize<T>(req:Req,purpose:Purpose,work:(tx:Tx,a:AuthorizedIdentity)=>Promise<T>){return this.auth.authorize(req.token,{actions:purpose==='AUTO'?autoActions:retryActions,mutation:true,csrf:req.csrf},work);}
+ /** Minimal read-only status for the original authorized cashier; no history or retry grant. */
+ async completionStatus(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:autoActions,interactive:true},async(tx,a)=>{
+  await financeSaleAccess(tx,a,saleId,'AUTO');const row=await tx<Row>('finance_invoice_email_intent').where({sale_id:saleId}).first('state');return {status:row?.state??'NOT_REQUIRED' as const};
+ });}
  async history(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:historyActions,interactive:true},async(tx,a)=>{
   const sale=await financeSaleAccess(tx,a,saleId,'HISTORY');
   const f=await tx('finance_do_use as u').join('finance_do_evidence as e','e.id','u.evidence_id').join('finance_provider_revision as r',function(){this.on('r.provider_id','=','e.provider_id').andOn('r.revision','=','e.provider_revision');}).where('u.sale_id',saleId).select('u.do_number','r.name',tx.raw("e.fields->>'netDisbursement' AS raw_net")).first();
