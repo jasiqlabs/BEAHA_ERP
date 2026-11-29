@@ -1,7 +1,7 @@
 /** Existing BE05 policy owner projection. No tax policy can be created by a
  * receiving module or a browser. A protected verified revision is required. */
-export type TaxStrategyKey='INCL_REDUCING_UP_CGST_UP'|'INCL_REDUCING_UP_SGST_UP'|'INCL_REDUCING_UP_CGST_DOWN'|'INCL_REDUCING_UP_SGST_DOWN'|'INCL_NONREDUCING_UP_CGST_UP'|'INCL_NONREDUCING_UP_SGST_UP'|'INCL_NONREDUCING_UP_CGST_DOWN'|'INCL_NONREDUCING_UP_SGST_DOWN';
-export const RETAIL_STRATEGIES:readonly TaxStrategyKey[]=Object.freeze(['INCL_REDUCING_UP_CGST_UP','INCL_REDUCING_UP_SGST_UP','INCL_REDUCING_UP_CGST_DOWN','INCL_REDUCING_UP_SGST_DOWN','INCL_NONREDUCING_UP_CGST_UP','INCL_NONREDUCING_UP_SGST_UP','INCL_NONREDUCING_UP_CGST_DOWN','INCL_NONREDUCING_UP_SGST_DOWN']);
+export type TaxStrategyKey='INCL_REDUCING_UP_CGST_UP'|'INCL_REDUCING_UP_SGST_UP'|'INCL_REDUCING_UP_CGST_DOWN'|'INCL_REDUCING_UP_SGST_DOWN'|'INCL_NONREDUCING_UP_CGST_UP'|'INCL_NONREDUCING_UP_SGST_UP'|'INCL_NONREDUCING_UP_CGST_DOWN'|'INCL_NONREDUCING_UP_SGST_DOWN'|'EXCL_REDUCING_UP_CGST_UP'|'EXCL_REDUCING_UP_SGST_UP'|'EXCL_REDUCING_UP_CGST_DOWN'|'EXCL_REDUCING_UP_SGST_DOWN'|'EXCL_NONREDUCING_UP_CGST_UP'|'EXCL_NONREDUCING_UP_SGST_UP'|'EXCL_NONREDUCING_UP_CGST_DOWN'|'EXCL_NONREDUCING_UP_SGST_DOWN';
+export const RETAIL_STRATEGIES:readonly TaxStrategyKey[]=Object.freeze(['INCL_REDUCING_UP_CGST_UP','INCL_REDUCING_UP_SGST_UP','INCL_REDUCING_UP_CGST_DOWN','INCL_REDUCING_UP_SGST_DOWN','INCL_NONREDUCING_UP_CGST_UP','INCL_NONREDUCING_UP_SGST_UP','INCL_NONREDUCING_UP_CGST_DOWN','INCL_NONREDUCING_UP_SGST_DOWN','EXCL_REDUCING_UP_CGST_UP','EXCL_REDUCING_UP_SGST_UP','EXCL_REDUCING_UP_CGST_DOWN','EXCL_REDUCING_UP_SGST_DOWN','EXCL_NONREDUCING_UP_CGST_UP','EXCL_NONREDUCING_UP_SGST_UP','EXCL_NONREDUCING_UP_CGST_DOWN','EXCL_NONREDUCING_UP_SGST_DOWN']);
 type PolicyRow={id:string;class_id:string;revision:unknown;classification:unknown;active:unknown;effective_from:unknown;effective_to:unknown;rate_bps:unknown;cgst_bps:unknown;sgst_bps:unknown;igst_bps:unknown;basis:unknown;rounding_strategy_key:unknown;legal_basis_ref:unknown;verification_ref:unknown};
 type ClassRow={id:string;version:unknown;classification:unknown;active:unknown;current_policy_id:unknown};
 function bps(x:unknown):x is number{return typeof x==='number'&&Number.isInteger(x)&&x>=0&&x<=10000;}
@@ -15,6 +15,6 @@ export function verifiedTaxSnapshot(c:ClassRow|undefined,p:PolicyRow|undefined,b
   if([p.rate_bps,p.cgst_bps,p.sgst_bps,p.igst_bps,p.basis].some(x=>x!==null))return null;
   return {...common,classification:'LAWFUL_NON_GST' as const};
  }
- if(p.classification!=='GST'||p.basis!=='INCLUSIVE'||!bps(p.rate_bps)||!bps(p.cgst_bps)||!bps(p.sgst_bps)||!bps(p.igst_bps)||p.cgst_bps+p.sgst_bps!==p.rate_bps||p.cgst_bps!==p.sgst_bps||p.igst_bps!==p.rate_bps)return null;
- return {...common,classification:'GST' as const,basis:'INCLUSIVE' as const,rateBps:p.rate_bps,cgstBps:p.cgst_bps,sgstBps:p.sgst_bps,igstBps:p.igst_bps};
+ if(p.classification!=='GST'||(p.basis!=='INCLUSIVE'&&p.basis!=='EXCLUSIVE')||!common.strategyKey.startsWith(p.basis==='INCLUSIVE'?'INCL_':'EXCL_')||!bps(p.rate_bps)||!bps(p.cgst_bps)||!bps(p.sgst_bps)||!bps(p.igst_bps)||p.cgst_bps+p.sgst_bps!==p.rate_bps||p.cgst_bps!==p.sgst_bps||p.igst_bps!==p.rate_bps)return null;
+ return {...common,classification:'GST' as const,basis:p.basis,rateBps:p.rate_bps,cgstBps:p.cgst_bps,sgstBps:p.sgst_bps,igstBps:p.igst_bps};
 }
