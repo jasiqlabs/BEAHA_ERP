@@ -31,7 +31,7 @@ export class DeliveryRead{
   const {q,limit,cursor}=pageInput(raw,['search','active']),search=searchText(q.search),requested=queryActive(q.active),key=requireAdminKeys(this.env).cursor;
   return this.auth.authorize(req.token,{interactive:true},async(tx,a)=>{
    const full=a.actions.includes(D.typeView);
-   if(!full&&!(requested===true&&(a.actions.includes(D.create)||a.actions.includes(D.edit))))throw denied();
+   if(!full&&!(requested===true&&(a.actions.includes(D.create)||a.actions.includes(D.edit)||a.actions.includes('sales.pos.complete')&&a.actions.includes('sales.pos.quote'))))throw denied();
    const b=tx('delivery_type').select('id','name','active','version','name_key');
    if(requested!==undefined)b.where('active',requested);
    if(search)b.whereRaw("name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
