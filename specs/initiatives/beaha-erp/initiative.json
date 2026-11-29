@@ -1710,7 +1710,7 @@
     "module": "BE-02",
     "story": "US-004",
     "status": "BACKEND_CANDIDATE_IN_PROGRESS",
-    "next": "Review actual backend candidate, run feasible parser/schema/service tests, fix and re-review before frontend"
+    "next": "Run readiness and scoped service fixtures where feasible; verify actual DB/runtime or record unavailability; then frontend from approved reference"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5478,7 +5478,7 @@
       "resolver": "NOT_RUN",
       "predecessor": "BE01/02 main source exists; 27 Nov earlier clean Node24 build and 128 backend/22 web units recorded in BE02 tracker; current enhancement not verified, no formal independent acceptance. Reuse established contracts, verify changed scope; do not promote old tests.",
       "risk": "CRITICAL scope/schema",
-      "next": "Review actual backend candidate, run feasible parser/schema/service tests, fix and re-review before frontend",
+      "next": "Run readiness and scoped service fixtures where feasible; verify actual DB/runtime or record unavailability; then frontend from approved reference",
       "source_parent": "b9caf93685590751721677eb77c6b6217b5a6c76",
       "backend_candidate_paths": [
         "apps/api/src/modules/locations/location-input.ts",
@@ -5492,7 +5492,22 @@
         "packages/contracts/src/index.ts",
         "database/migrations/086_locations_associations.mjs",
         "database/privileges/086_locations_associations.sql"
-      ]
+      ],
+      "backend_review": {
+        "revision": "54de6c4973ad6ecaf1be918c869a5dcb88082158",
+        "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "finding": "Existing readiness fixture expected old four migration array; updated fixture and new association privilege checks; additional actual service authorization/dual-scope/version/replay cases authored",
+        "input_test": {
+          "runtime": "Node22.16.0 --experimental-strip-types",
+          "pass": 14,
+          "fail": 0,
+          "source_blob": "6efd30abab832e2ff14cb17d40ccb294283edb0b",
+          "test_blob": "a5baed5ccd3aed6debdd21d5e9ed3c4676ad21d8",
+          "evidence": "local exact Git blob hashes matched, test executed; not full product Node24 build or PG/HTTP/QA"
+        },
+        "readiness_service_test": "NOT_RUN",
+        "independent": "UNAVAILABLE"
+      }
     }
   }
 }
