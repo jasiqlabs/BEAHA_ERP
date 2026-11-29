@@ -9,7 +9,7 @@ export type Candidate={authenticatedSender:string;rows:readonly ExtractedRow[]};
 export class FinanceFormatError extends Error{}
 const invalid=()=>new FinanceFormatError('Review the lender format and required field labels.');
 function object(v:unknown):Record<string,unknown>{if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw invalid();return v as Record<string,unknown>;}
-function text(v:unknown,max:number):string{if(typeof v!=='string'||v.length>max||/[\p{Cc}\p{Cf}\p{Cs}]/u.test(v)||!v.trim())throw invalid();return v.trim();}
+function text(v:unknown,max:number):string{if(typeof v!=='string'||v.length>max||/[\p{Cc}\p{Cf}\p{Cs}\uFFFD]/u.test(v)||!v.trim())throw invalid();return v.trim();}
 function label(v:unknown){return text(v,120).replace(/ +/g,' ').toLowerCase();}
 function providerId(v:unknown):string{if(typeof v!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v))throw invalid();return v.toLowerCase();}
 export function parseFormatDraft(raw:unknown):FormatDraft{
