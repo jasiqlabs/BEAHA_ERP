@@ -55,7 +55,25 @@ Disposition for US-003-QA06: DEFERRED_TO_OWNER stock-transfers/US-001 — origin
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/visual tests and delegated expert source review required for nonproduction acceptance; independent formal release closure later, NOT_RUN. Actual in-transit transfer only at receiving BE-09; isolated current-owner CLEAR/BLOCKED/UNKNOWN checker tests planned. NOT_RUN.
 Dependencies: US-002.
 
+### US-004 — Associate branches and warehouses without changing access or stock
+Outcome: Authorized management can view and configure optional service associations between actual branches and warehouses; standalone locations remain usable.
+Requirements: FR-002/005, D02, BR-001, FR-034/035, BW-01.
+Scope: existing BE02 owner schema/typed routes/authorization and original history/receipt machinery → expert review/fix/retest → Web location detail and link/unlink from approved B5/B8/G1/G2/B11/S3 patterns → responsive render/interaction and QA-source traces; no stock or user-grant change, no dependency on later owners.
+Acceptance: US-004-QA01 | Master Admin; A,B,W1,W2 active and standalone | Link A-W1,A-W2,B-W1, then open both endpoints | Correct linked names in both directions; standalone location remains usable | Unique typed pairs; no stock/grant/registration changes | Desktop Web, Tablet Web, Mobile Web
+US-004-QA02 | View-only A+W1 user and A-only/W-only users | Inspect detail, try direct mutation and request hidden counterpart | Read authorized pairs only; no forbidden controls, names or counts | Current action and both grants required; no hidden relationship/audit disclosure | Desktop Web, Tablet Web, Mobile Web
+US-004-QA03 | Authorized manager; inactive endpoint, same type, same ID or duplicate link | Submit invalid association | Clear specific correction, no false success | Active/distinct/opposite-type guards and uniqueness; no invalid write | Desktop Web, Tablet Web, Mobile Web
+US-004-QA04 | Authorized manager; A-W1 and B-W1 linked | Confirm unlink A-W1 | A-W1 removed only; B-W1 retained; old history shown only with both current grants | Retained pair state, exact scope, audit and versions; no change in grants/stock | Desktop Web, Tablet Web, Mobile Web
+US-004-QA05 | Authorized manager; review open, other endpoint changes/revoked or deactivated | Confirm stale link | Safe refresh or denied, no silent reassignment | Both version and active checks under exclusive guard; no forbidden write | Desktop Web, Tablet Web, Mobile Web
+US-004-QA06 | Authorized manager; response lost after commit or concurrent submit | Recover/retry same key, then reuse with altered payload | Confirm original operation once; changed input rejected, stale refresh | One audit pair and operation receipt; no repeated mutation; current both grants checked | Desktop Web, Tablet Web, Mobile Web
+US-004-QA07 | Authorized manager; linked inactive counterpart and authorized grant | Unlink inactive counterpart; inspect history and link choices | Unlink allowed; no new inactive choice; real names, safe history | Existing history retained; no new link to inactive endpoint | Desktop Web, Tablet Web, Mobile Web
+US-004-QA08 | Authorized manager; no links, list/error/pending states, large permitted directory | Open related location section, page/search and change scope during review | Truthful empty/error/pending; bounded scoped choices; mobile parity | Scoped cursor, current permissions; core location edit and standalone still work; no future dependencies | Desktop Web, Tablet Web, Mobile Web
+Verification: Trace each QA ID through actual Web/API/identity/location/transaction/storage/audit and resulting UI; execute parser/negative tests, isolated real schema/privilege/rollback/replay/concurrency tests and actual affected responsive screens including all states. Original 28 cases preserved; prior unchanged evidence reused, affected location scope/history and core boot regression verified. All new QA NOT_RUN until executed.
+Dependencies: Existing BE01 and BE02 US001–003 delivered owner source; retain original unresolved independent and runtime acceptance. No BE07/09/21 runtime requirement for association.
+
 ## Execution progress
+
+| US-004 | BLOCKED | BW-01 new scoped story; exact revised design/task approval and real predecessor evidence required before source. All eight new QA NOT_RUN. |
+
 
 **2026-11-27 local verification of global workspace modernization** — Node.js 24 (v24.21.0) clean verification on `feature/beaha-global-ui-modernization-20261127`. npm ci clean (0 vulnerabilities), npm run build (contracts:check, backend tsc, web tsc + vite build) passed. All 128 backend unit tests and 22 web unit tests passed. Refined DirectoryTable component and nested Pager inside DirectoryTable panel for consistent responsive layout across User, Role, Location, and Employee directories. State code marked numeric tabular in location directory. RBAC, branch/warehouse isolation, and security invariants verified; zero hardcoded business data or duplicate components. Integrated live DB/provider/browser and merge remain pending authorization.
 
