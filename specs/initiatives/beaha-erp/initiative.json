@@ -5263,7 +5263,7 @@
     "supersedes": "Four-only scope and old current counts; historical sample/approval checkpoints retained."
   },
   "branch_warehouse_enhancement_20261129": {
-    "status": "BW01_EXACT_DESIGN_APPROVED",
+    "status": "BW01_BACKEND_WEB_CANDIDATE_IN_PROGRESS",
     "owner_direction": "So let's create one feature branch from the main and if this is requirements so that we can enhance this",
     "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes",
     "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
@@ -5298,9 +5298,9 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Review actual backend candidate, run feasible parser/schema/service tests, fix and re-review before frontend",
+    "next": "Execute changed Web contract tests and review source; actual responsive and DB gates remain",
     "verification": {
-      "source": "NOT_STARTED",
+      "source": "CANDIDATE_IN_PROGRESS",
       "runtime": "NOT_RUN",
       "resolver": "NOT_RUN",
       "independent": "NOT_RUN"
@@ -5355,8 +5355,8 @@
         "requirements": "FR-002/005; D02",
         "tracker": "modules/locations/tasks.md",
         "acceptance": "Zero or multiple links per endpoint; both endpoint scopes; audit link/unlink; no automatic grants, stock movement or GST change.",
-        "status": "BACKEND_CANDIDATE_IN_PROGRESS",
-        "implementation": "BACKEND_SOURCE_AUTHORED",
+        "status": "FRONTEND_CANDIDATE_IN_PROGRESS",
+        "implementation": "BACKEND_WEB_SOURCE_AUTHORED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "MATERIAL_SCOPE_EXTENSION"
@@ -5478,7 +5478,7 @@
       "resolver": "NOT_RUN",
       "predecessor": "BE01/02 main source exists; 27 Nov earlier clean Node24 build and 128 backend/22 web units recorded in BE02 tracker; current enhancement not verified, no formal independent acceptance. Reuse established contracts, verify changed scope; do not promote old tests.",
       "risk": "CRITICAL scope/schema",
-      "next": "Run readiness and scoped service fixtures where feasible; verify actual DB/runtime or record unavailability; then frontend from approved reference",
+      "next": "Execute changed Web contract tests and review source; actual responsive and DB gates remain",
       "source_parent": "b9caf93685590751721677eb77c6b6217b5a6c76",
       "backend_candidate_paths": [
         "apps/api/src/modules/locations/location-input.ts",
@@ -5505,8 +5505,19 @@
           "test_blob": "a5baed5ccd3aed6debdd21d5e9ed3c4676ad21d8",
           "evidence": "local exact Git blob hashes matched, test executed; not full product Node24 build or PG/HTTP/QA"
         },
-        "readiness_service_test": "NOT_RUN",
+        "readiness_service_test": "Readiness 5/5 PASS Node22.16 strip types on exact blobs d1c3282481690a464d83c61140760c30d71c3ebc and 0b53b792654ed6d776202d718a07bb9c81df1a82; actual service tests authored, NOT_RUN.",
         "independent": "UNAVAILABLE"
+      },
+      "web_candidate": {
+        "parent": "54954b1045b31d40b132f8a8d5a724d776431dab",
+        "paths": [
+          "apps/web/src/modules/locations/LocationManagement.tsx",
+          "apps/web/src/modules/locations/location-api.ts",
+          "apps/web/src/modules/locations/locations.css",
+          "apps/web/test/location-api.test.mjs"
+        ],
+        "method": "Existing approved B5/B8/G1/G2/B11/S3 patterns, current row/action guards, shared useLoad/Pager/UnknownActions and server-authorized directory; candidate only.",
+        "runtime": "NOT_RUN"
       }
     }
   }

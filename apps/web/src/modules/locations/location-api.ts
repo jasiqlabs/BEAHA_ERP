@@ -1,6 +1,6 @@
-import type {LocationView,LocationPage,LocationCreate,LocationPatch,RegistrationView,RegistrationPage,RegistrationCreate,RegistrationPatch,RegistrationLink,LocationOperationReceipt,GrantView,GrantInput,GrantResult,LocationContext,LocationOption,GrantOption,LocationStatus,LocationHistoryPage} from '@beaha/contracts';
+import type {LocationView,LocationPage,LocationCreate,LocationPatch,RegistrationView,RegistrationPage,RegistrationCreate,RegistrationPatch,RegistrationLink,LocationOperationReceipt,GrantView,GrantInput,GrantResult,LocationContext,LocationOption,GrantOption,LocationStatus,LocationHistoryPage,LocationAssociationOption,LocationAssociationPage,LocationAssociationInput} from '@beaha/contracts';
 import {record,string,boolean,array,page,params,segment,read,write,bad,auditSummary} from '../identity/admin-api.ts';
-export const L={view:'locations.view',create:'locations.create',edit:'locations.edit',registrationView:'locations.registration.view',registrationManage:'locations.registration.manage',assign:'locations.assign_scope',context:'locations.context',status:'locations.change_status',history:'locations.history'} as const;
+export const L={view:'locations.view',create:'locations.create',edit:'locations.edit',registrationView:'locations.registration.view',registrationManage:'locations.registration.manage',assign:'locations.assign_scope',context:'locations.context',status:'locations.change_status',history:'locations.history',associationManage:'locations.associations.manage'} as const;
 const nullable=(v:unknown)=>v===null?null:string(v);
 function locationView(v:unknown):LocationView{
  const x=record(v);if(x.type!=='BRANCH'&&x.type!=='WAREHOUSE')return bad();
@@ -8,6 +8,8 @@ function locationView(v:unknown):LocationView{
 }
 function registrationView(v:unknown):RegistrationView{const x=record(v);return {id:string(x.id),gstin:nullable(x.gstin),legalName:string(x.legalName),registeredAddress:string(x.registeredAddress),stateCode:string(x.stateCode),active:boolean(x.active),version:string(x.version),...(Object.hasOwn(x,'allowedActions')?{allowedActions:array(x.allowedActions,string)}:{})};}
 function option(v:unknown):LocationOption{const x=record(v);if(x.type!=='BRANCH'&&x.type!=='WAREHOUSE')return bad();return {id:string(x.id),name:string(x.name),type:x.type,active:boolean(x.active)};}
+function associationOption(v:unknown):LocationAssociationOption{const x=record(v),version=string(x.version);if(!/^[1-9][0-9]{0,18}$/.test(version)||BigInt(version)>9223372036854775807n)return bad();return {...option(v),version};}
+export function canManageAssociations(row:Pick<LocationView,'allowedActions'>,actions:readonly string[]):boolean{return [L.view,L.edit,L.associationManage].every(a=>row.allowedActions.includes(a)&&actions.includes(a));}
 function grantOption(v:unknown):GrantOption{const x=record(v);return {...option(v),assigned:boolean(x.assigned)};}
 function grouped<T extends LocationOption>(branches:T[],warehouses:T[]){const all=[...branches,...warehouses];if(branches.some(x=>x.type!=='BRANCH')||warehouses.some(x=>x.type!=='WAREHOUSE')||new Set(all.map(x=>x.id)).size!==all.length||all.length>1000)return bad();return all;}
 /** A denied or removed record must not remain displayed in a scope-bound form. */
@@ -20,6 +22,8 @@ type Query=Record<string,string|number|boolean|undefined|null>;
 export const locationApi={
  async list(q:Query):Promise<LocationPage>{return page(await read('/locations'+params(q)),locationView);},
  async detail(id:string){return locationView(await read('/locations/'+segment(id)));},
+ async associations(id:string,type:LocationView['type'],cursor:string|null):Promise<LocationAssociationPage>{const result=page(await read('/locations/'+segment(id)+'/associations'+params({cursor})),associationOption);if(result.items.some(x=>x.type===type||x.id===id)||new Set(result.items.map(x=>x.id)).size!==result.items.length)return bad();return result;},
+ async setAssociation(id:string,otherId:string,body:LocationAssociationInput,csrf:string):Promise<LocationView>{const result=locationView(await write('/locations/'+segment(id)+'/associations/'+segment(otherId),'PUT',body,csrf));if(result.id!==id)return bad();return result;},
  async create(body:LocationCreate,csrf:string){return locationView(await write('/locations','POST',body,csrf));},
  async edit(id:string,body:LocationPatch,csrf:string){return locationView(await write('/locations/'+segment(id),'PATCH',body,csrf));},
  async registrations(q:Query):Promise<RegistrationPage>{return page(await read('/locations/registrations'+params(q)),registrationView);},
