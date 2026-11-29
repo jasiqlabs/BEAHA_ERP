@@ -1725,9 +1725,9 @@
       "story": "US-002",
       "status": "DRAFT_SOURCE_PREPARATION_IN_PROGRESS",
       "predecessor": "US001 application wiring implemented; actual runtime/full design/independent acceptance pending",
-      "source_checkpoint": "709752a775bd07e16b02b0eb10e6d70d87997727",
+      "source_checkpoint": "4dd8efd3f427882a0c4dfe4964c4062abf773a34",
       "tracker": "modules/finance-do/tasks.md",
-      "remaining": "Proposed customer payment reconciliation against same verified signed quote implemented; exact finance receiving transaction/DO consumption and receipt contract, current runtime/visual and approval gates pending."
+      "remaining": "Current verified quote internal payment review and isolated service checks complete for affected source; cross-owner finance allocation/receipt/operation and DO-use design candidate pending exact approval and authorized implementation; no public review/complete route or actual posting."
     }
   },
   "be01_planning": {
@@ -3988,6 +3988,17 @@
           "strict_helper_typecheck": "PASS",
           "full_integration": "NOT_RUN",
           "review": "SAME_AGENT_NOT_INDEPENDENT"
+        },
+        "us002_review_service_fixture": {
+          "entry": "4dd8efd3f427882a0c4dfe4964c4062abf773a34",
+          "service_blob": "3003f2ba0542326ddf07f562f57a469a8ec6f715",
+          "helper_blob": "952739ca8295d36cc8103d18b1363c4a5ed2a4e8",
+          "test_blob": "592f4cd42a1434f7db31072050b6fbec98f80b5a",
+          "pass": 4,
+          "scope": "ISOLATED_ACTUAL_SERVICE_STUBBED_OWNER_AND_DATABASE_BOUNDARIES",
+          "approval": "DRAFT_UNAPPROVED",
+          "review": "SAME_AGENT_NOT_INDEPENDENT",
+          "qa_integrated": "NOT_RUN"
         }
       },
       {
