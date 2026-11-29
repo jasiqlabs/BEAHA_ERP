@@ -91,5 +91,5 @@ function Workspace(p:Props){
  const [target,setTarget]=useState<string|null|undefined>(()=>hasLogicalOperation(p.me.user.id,F.manage,'new')?null:undefined),[serial,setSerial]=useState(0),[canCreate,setCanCreate]=useState(false);
  return target===undefined?<Directory {...p} key={serial} open={(id,manage)=>{setCanCreate(manage);setTarget(id);}} add={()=>{setCanCreate(true);setTarget(null);}}/>:<RecordView key={(target??'new')+'|'+serial} {...p} target={target} canCreate={canCreate} close={()=>setTarget(undefined)} confirmed={id=>{setTarget(id);setSerial(s=>s+1);}}/>;
 }
-/** Draft client; intentionally not registered until exact module approval. */
+/** Standalone nonproduction draft master; no active finance use. */
 export function FinanceProviders(p:Props){return <main className="workspace-content finance-provider-page">{has(p,F.view)?<Workspace {...p} key={p.me.user.id+'|'+p.me.policyVersion}/>:<><Title title="Finance providers unavailable" back={p.onBack}/><Alert value={{message:'You do not have permission to access finance providers.'}}/></>}</main>;}
