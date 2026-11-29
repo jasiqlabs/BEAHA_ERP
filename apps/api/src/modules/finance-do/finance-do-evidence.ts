@@ -1,7 +1,9 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {normalizeFinanceDo} from './finance-format.ts';
-import {normalizeFinanceExpectedFields,verifyFinanceSourceMatch} from './finance-verification-policy.ts';
+import {normalizeFinanceExpectedFields,verifyFinanceSourceMatch,financeEvidenceFields,normalizeFinanceEvidenceFields} from './finance-verification-policy.ts';
 import {evaluateFinanceDocumentValidity} from './finance-document-validity.ts';
+import {verifyFinanceSourceIdentity} from './finance-source-identity.ts';
+import type {FinanceIdentityFacts} from './finance-source-identity.ts';
 import type {Tx} from '../identity/public.ts';
 /** Internal owner context, constructed only after current actor, branch, customer,
  * signed quote and provider/policy verification. Never deserialize from a DTO. */
@@ -15,15 +17,16 @@ export function financeEvidenceRequestDigest(c:FinanceEvidenceContext,requestedD
  return createHash('sha256').update(JSON.stringify(['BE14_DO_EVIDENCE_V1',c.actorId,c.branchId,c.customerId,c.providerId,c.providerRevision,c.policyRevision,c.quoteDigest,c.quoteExpiresAt,normalizeFinanceDo(requestedDo)])).digest('hex');
 }
 /** A match is not payment approval or DO consumption. No receipt, sale or stock write. */
-export function planFinanceDoEvidence(c:FinanceEvidenceContext,requestedDo:unknown,matched:unknown,validityPolicy:unknown,now:number){
+export function planFinanceDoEvidence(c:FinanceEvidenceContext,requestedDo:unknown,matched:unknown,validityPolicy:unknown,now:number,identityRule:unknown,identityFacts:FinanceIdentityFacts){
  if(!validContext(c))return {status:'CONTEXT_REQUIRED' as const};
  if(!matched||typeof matched!=='object')return {status:'UNSUPPORTED_FORMAT' as const};
  const m=matched as Record<string,unknown>;
  try{
   const fields=normalizeFinanceExpectedFields(m.fields,requestedDo),proof=verifyFinanceSourceMatch(m,c.providerId,c.providerRevision,fields);
   if(!proof||!/^([1-9][0-9]{0,9})$/.test(proof.messageRef)||Number(proof.messageRef)>4294967295||!/^([1-9][0-9]{0,9}):([1-9][0-9]{0,9})$/.test(proof.sourceRevision)||proof.sourceRevision.split(':')[1]!==proof.messageRef||Number(proof.sourceRevision.split(':')[0])>4294967295)return {status:'UNSUPPORTED_FORMAT' as const};
+  if(!verifyFinanceSourceIdentity(identityRule,identityFacts,fields))return {status:'IDENTITY_MISMATCH' as const};
   const validity=evaluateFinanceDocumentValidity(validityPolicy,fields,now,c.quoteExpiresAt);if(validity.status!=='VALID')return validity;
-  return {status:'EVIDENCE_READY' as const,context:{...c},requestDigest:financeEvidenceRequestDigest(c,requestedDo),fields,proof,expiresAt:validity.expiresAt,sourceExpiresAt:validity.sourceExpiresAt};
+  return {status:'EVIDENCE_READY' as const,context:{...c},requestDigest:financeEvidenceRequestDigest(c,requestedDo),fields:financeEvidenceFields(fields),proof,expiresAt:validity.expiresAt,sourceExpiresAt:validity.sourceExpiresAt};
  }catch{return {status:'UNSUPPORTED_FORMAT' as const};}
 }
 type Plan=Extract<ReturnType<typeof planFinanceDoEvidence>,{status:'EVIDENCE_READY'}>;
@@ -48,5 +51,5 @@ export async function recoverFinanceDoEvidence(tx:Tx,c:FinanceEvidenceContext,re
  if(!prior)return null;
  if(!Buffer.isBuffer(prior.request_digest)||prior.request_digest.toString('hex')!==expected)return {status:'REQUEST_CONFLICT' as const};
  const expiry=new Date(prior.expires_at).getTime();if(!Number.isSafeInteger(expiry)||expiry<=now||expiry>c.quoteExpiresAt)return {status:'STALE_REVIEW' as const};
- try{return {status:'EVIDENCE_RECORDED' as const,evidenceId:prior.id,expiresAt:new Date(expiry).toISOString(),fields:normalizeFinanceExpectedFields(prior.fields,requestedDo)};}catch{return {status:'LOOKUP_UNAVAILABLE' as const};}
+ try{return {status:'EVIDENCE_RECORDED' as const,evidenceId:prior.id,expiresAt:new Date(expiry).toISOString(),fields:normalizeFinanceEvidenceFields(prior.fields,requestedDo)};}catch{return {status:'LOOKUP_UNAVAILABLE' as const};}
 }

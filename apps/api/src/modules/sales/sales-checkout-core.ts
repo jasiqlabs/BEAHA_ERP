@@ -115,7 +115,7 @@ export async function verifyReviewedSaleForFinance(tx:Tx,a:AuthorizedIdentity,ra
  const x=parseSaleQuote(raw);required(a,x,false);requireActions(a,'sales.pos.payment_record');
  const seller=await saleQuoteLocation(tx,a,x.branchId),p=await prepare(tx,a,x,seller,resolveLegal);
  if(p.kind!=='VERIFIED'||!matchesQuoteReview(fingerprint,p.prepared.context,Date.now(),requireAdminKeys(env).operation))return null;
- return {branchId:x.branchId,customerId:x.customerId,expiresAt,quoteDigest:createHash('sha256').update(fingerprint).digest('hex'),payableMinor:p.prepared.quote.payableMinor};
+ return {branchId:x.branchId,customerId:x.customerId,expiresAt,quoteDigest:createHash('sha256').update(fingerprint).digest('hex'),payableMinor:p.prepared.quote.payableMinor,identityFacts:{customerMobile:p.customer.mobile,serializedDevices:p.commercial.flatMap(l=>l.serials.map(u=>[...u.imeis]))}};
 }
 
 /** Internal ordinary sale transaction composition. The actual authenticated

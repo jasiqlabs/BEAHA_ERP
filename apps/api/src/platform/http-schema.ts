@@ -41879,6 +41879,16 @@ export const openApi ={
             "type": "string",
             "minLength": 1,
             "maxLength": 120
+          },
+          "customerMobile": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "deviceIMEI": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
           }
         },
         "required": [
@@ -41945,6 +41955,12 @@ export const openApi ={
             "$ref": "#/components/schemas/FinanceProviderLayoutRule"
           },
           "issueDate": {
+            "$ref": "#/components/schemas/FinanceProviderLayoutRule"
+          },
+          "customerMobile": {
+            "$ref": "#/components/schemas/FinanceProviderLayoutRule"
+          },
+          "deviceIMEI": {
             "$ref": "#/components/schemas/FinanceProviderLayoutRule"
           }
         },
@@ -42546,6 +42562,30 @@ export const openApi ={
                 "type": "null"
               }
             ]
+          },
+          "customerMobile": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deviceIMEI": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -42559,7 +42599,9 @@ export const openApi ={
           "applicationReference",
           "loanReference",
           "validityText",
-          "issueDate"
+          "issueDate",
+          "customerMobile",
+          "deviceIMEI"
         ]
       },
       "FinanceProviderPreview": {

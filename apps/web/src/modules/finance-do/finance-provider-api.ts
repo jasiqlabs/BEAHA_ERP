@@ -3,7 +3,7 @@ import {RequestFault} from '../../shared/api.ts';
 import {parseFinanceSourceProjection} from './finance-source-ui.ts';
 import type {FinanceSourceSetup} from './finance-source-ui.ts';
 export const F={view:'finance.providers.view',manage:'finance.providers.manage'} as const;
-export const fields=[['doNumber','DO number'],['netDisbursement','Net disbursement'],['financedAmount','Financed amount'],['lenderDownPayment','Lender-stated down payment'],['collectedDownPayment','Collected down payment'],['totalDownPayment','Total down payment'],['deductions','Deductions'],['applicationReference','Application reference'],['loanReference','Loan reference'],['validityText','Validity'],['issueDate','Issue date']] as const;
+export const fields=[['doNumber','DO number'],['netDisbursement','Net disbursement'],['financedAmount','Financed amount'],['lenderDownPayment','Lender-stated down payment'],['collectedDownPayment','Collected down payment'],['totalDownPayment','Total down payment'],['deductions','Deductions'],['applicationReference','Application reference'],['loanReference','Loan reference'],['validityText','Validity'],['issueDate','Issue date'],['customerMobile','Customer mobile (source match)'],['deviceIMEI','Device IMEI (source match)']] as const;
 export type FieldKey=typeof fields[number][0];
 export const money=(key:string)=>fields.slice(1,7).some(([k])=>k===key);
 const keys=new Set<string>(fields.map(([k])=>k));

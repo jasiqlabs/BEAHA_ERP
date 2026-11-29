@@ -2,7 +2,8 @@ import type {FinanceSourceProof} from './finance-source-proof.ts';
 /** Provisional BE14 literal mapping only. Transport authentication, source
  * validity, money policy and authorization are separate; a match is not approval. */
 export const FINANCE_FIELDS=['doNumber','netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions','applicationReference','loanReference','validityText','issueDate'] as const;
-type Field=typeof FINANCE_FIELDS[number];
+export const FINANCE_SOURCE_FIELDS=[...FINANCE_FIELDS,'customerMobile','deviceIMEI'] as const;
+type Field=typeof FINANCE_SOURCE_FIELDS[number];
 type Mapping=Partial<Record<Field,string>>&{doNumber:string;netDisbursement:string};
 export type FormatDraft={providerId:string;labels:Mapping};
 export type ExtractedRow={label:string;value:string};
@@ -16,7 +17,7 @@ function providerId(v:unknown):string{if(typeof v!=='string'||!/^[0-9a-f]{8}-[0-
 export function parseFormatDraft(raw:unknown):FormatDraft{
  const x=object(raw);if(Object.keys(x).some(k=>k!=='providerId'&&k!=='labels'))throw invalid();
  const fields=object(x.labels),values:Partial<Record<Field,string>>={},used=new Set<string>();
- for(const [k,v] of Object.entries(fields)){if(!FINANCE_FIELDS.includes(k as Field))throw invalid();const n=label(v);if(used.has(n))throw invalid();used.add(n);values[k as Field]=n;}
+ for(const [k,v] of Object.entries(fields)){if(!FINANCE_SOURCE_FIELDS.includes(k as Field))throw invalid();const n=label(v);if(used.has(n))throw invalid();used.add(n);values[k as Field]=n;}
  if(!values.doNumber||!values.netDisbursement)throw invalid();return {providerId:providerId(x.providerId),labels:values as Mapping};
 }
 /** Copy literal labels only, never credentials, verification or enablement. */
@@ -26,7 +27,7 @@ export function normalizeFinanceSender(v:unknown){const s=text(v,254);if(!/^[A-Z
 export function normalizeFinanceDo(v:unknown){return text(v,256);}
 function index(rows:readonly ExtractedRow[]){if(!Array.isArray(rows)||rows.length>200)throw invalid();const out=new Map<string,string[]>();for(const r of rows){const k=label(r.label),v=text(r.value,256),values=out.get(k)??[];values.push(v);out.set(k,values);}return out;}
 const AMOUNTS=new Set<Field>(['netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions']);
-function readFields(mapping:Mapping,rows:Map<string,string[]>){const out:Partial<Record<Field,string|null>>={};for(const k of FINANCE_FIELDS){const l=mapping[k];if(!l){out[k]=null;continue;}const v=rows.get(l);if(!v){if(k==='doNumber'||k==='netDisbursement')throw invalid();out[k]=null;continue;}if(v.length!==1)throw invalid();out[k]=AMOUNTS.has(k)?rawAmount(v[0]):v[0]!;}return out;}
+function readFields(mapping:Mapping,rows:Map<string,string[]>){const out:Partial<Record<Field,string|null>>={};for(const k of FINANCE_SOURCE_FIELDS){const l=mapping[k];if(!l){out[k]=null;continue;}const v=rows.get(l);if(!v){if(k==='doNumber'||k==='netDisbursement')throw invalid();out[k]=null;continue;}if(v.length!==1)throw invalid();out[k]=AMOUNTS.has(k)?rawAmount(v[0]):v[0]!;}return out;}
 /** Only called with authenticated envelope identities from a trusted transport.
  * Candidate rows must be produced by a separately verified bounded extractor. */
 export function matchFinanceEvidence(format:unknown,expectedSender:unknown,requestedDo:unknown,candidates:readonly Candidate[]){

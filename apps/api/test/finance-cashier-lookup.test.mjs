@@ -4,7 +4,7 @@ import {recoverFinanceDoEvidence,persistFinanceDoEvidence} from '../src/modules/
 const id=n=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 function fixture(){
  const context={actorId:id(1),branchId:id(2),customerId:id(3),providerId:id(4),providerRevision:'7',policyRevision:'approved-1',quoteDigest:'a'.repeat(64),quoteExpiresAt:Date.now()+240000};
- const binding={providerId:id(4),configurationRevision:'7',mailboxRef:'account-a',sender:'Finance@example.invalid',selection:'SINGLE_LEAF'},source={context,binding,format:{providerId:id(4),labels:{doNumber:'DO ID',netDisbursement:'Net Amount'}},layoutRules:{},validityPolicy:{kind:'NO_STATED_EXPIRY',issueDateFormat:null}};
+ const binding={providerId:id(4),configurationRevision:'7',mailboxRef:'account-a',sender:'Finance@example.invalid',selection:'SINGLE_LEAF'},source={context,binding,format:{providerId:id(4),labels:{doNumber:'DO ID',netDisbursement:'Net Amount'}},layoutRules:{},validityPolicy:{kind:'NO_STATED_EXPIRY',issueDateFormat:null},identityRule:{customerMobile:'NOT_PRESENT',deviceIMEI:'NOT_PRESENT'},identityFacts:{customerMobile:null,serializedDevices:[]}};
  const input={providerId:id(4),doNumber:'000-A',requestKey:id(9),quoteInput:{branchId:id(2)},reviewedFingerprint:`v1.${context.quoteExpiresAt}.${'a'.repeat(64)}`};
  const envelope={messageId:'42',revision:'11:42',authentication:'AUTHENTICATED',authenticatedSender:binding.sender};const rows=[];let opens=0,records=0,current=binding,available=true,finalAllowed=true,hold=null;
  const tx=table=>({where:q=>({first:async()=>rows.find(r=>Object.entries(q).every(([k,v])=>r[k]===v))}),insert:async row=>{assert.equal(table,'finance_do_evidence');rows.push({...row,fields:JSON.parse(row.fields)});}});tx.raw=async()=>{};

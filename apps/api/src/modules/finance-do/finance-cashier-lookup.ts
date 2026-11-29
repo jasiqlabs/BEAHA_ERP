@@ -8,9 +8,11 @@ import type {IsolatedPdfDecoder} from './finance-mailbox-documents.ts';
 import type {FormatDraft} from './finance-format.ts';
 import type {LayoutRules} from './finance-layout-text.ts';
 import {financeEvidenceRequestDigest,planFinanceDoEvidence,persistFinanceDoEvidence,recoverFinanceDoEvidence} from './finance-do-evidence.ts';
+import {financeIdentityMappingMatches} from './finance-source-identity.ts';
+import type {FinanceIdentityRule,FinanceIdentityFacts} from './finance-source-identity.ts';
 import type {FinanceEvidenceContext} from './finance-do-evidence.ts';
 export type CashierLookupInput={providerId:string;doNumber:string;requestKey:string;quoteInput:unknown;reviewedFingerprint:string};
-export type CashierSource={context:FinanceEvidenceContext;binding:SourceBinding;format:FormatDraft;layoutRules:LayoutRules;validityPolicy:unknown};
+export type CashierSource={context:FinanceEvidenceContext;binding:SourceBinding;format:FormatDraft;layoutRules:LayoutRules;validityPolicy:unknown;identityRule:FinanceIdentityRule;identityFacts:FinanceIdentityFacts};
 type Plan=Extract<ReturnType<typeof planFinanceDoEvidence>,{status:'EVIDENCE_READY'}>;
 type Recovery=Awaited<ReturnType<typeof recoverFinanceDoEvidence>>;
 /** All three capabilities are supplied by the authenticated owner, never an HTTP request. */
@@ -38,7 +40,7 @@ export function createFinanceCashierLookup(owner:CashierLookupOwner,open:(alias:
     if(signal.aborted)return unavailable();const prepared=await owner.prepare(input,signal);
     if(signal.aborted)return unavailable();if(!prepared)return {status:'CONFIG_REQUIRED' as const};
     const {source,replay}=prepared,c=source.context,b=source.binding;
-    if(c.providerId!==input.providerId||b.providerId!==input.providerId||b.configurationRevision!==c.providerRevision||source.format.providerId!==input.providerId)return unavailable();
+    if(c.providerId!==input.providerId||b.providerId!==input.providerId||b.configurationRevision!==c.providerRevision||source.format.providerId!==input.providerId||!financeIdentityMappingMatches(source.identityRule,source.format.labels))return unavailable();
     financeEvidenceRequestDigest(c,input.doNumber);
     if(replay)return replay;
     const logicalKey=c.actorId+':'+input.requestKey;if(activeKeys.has(logicalKey))return {status:'LOOKUP_PENDING' as const};key=logicalKey;activeKeys.add(key);
@@ -48,7 +50,7 @@ export function createFinanceCashierLookup(owner:CashierLookupOwner,open:(alias:
     },open),true);
     const candidate=await lookupFinanceDocuments({state:'VERIFIED',providerId:b.providerId,revision:b.configurationRevision,format:source.format,sender:b.sender,mailboxRef:b.mailboxRef},source.layoutRules,input.doNumber,reader,decoder,signal);
     if(signal.aborted)return unavailable();if(candidate.status!=='MATCHED_CANDIDATE')return candidate;
-    const plan=planFinanceDoEvidence(c,input.doNumber,candidate,source.validityPolicy,Date.now());if(plan.status!=='EVIDENCE_READY')return plan;
+    const plan=planFinanceDoEvidence(c,input.doNumber,candidate,source.validityPolicy,Date.now(),source.identityRule,source.identityFacts);if(plan.status!=='EVIDENCE_READY')return plan;
     return await owner.record(input,source,plan,signal);
    }finally{if(key)activeKeys.delete(key);active--;}
   };

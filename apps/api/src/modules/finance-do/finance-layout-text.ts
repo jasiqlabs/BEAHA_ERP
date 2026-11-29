@@ -1,4 +1,4 @@
-import {parseFormatDraft,rawAmount,previewFinanceFormat,FINANCE_FIELDS} from './finance-format.ts';
+import {parseFormatDraft,rawAmount,previewFinanceFormat,FINANCE_SOURCE_FIELDS} from './finance-format.ts';
 import type {ExtractedRow} from './finance-format.ts';
 /** Draft extraction from bounded, already-decoded layout text; never authenticates a source. */
 const MONEY=new Set(['netDisbursement','financedAmount','lenderDownPayment','collectedDownPayment','totalDownPayment','deductions']);
@@ -14,7 +14,7 @@ function rules(raw:unknown,fields:ReadonlySet<string>){const x=record(raw),out=n
 export function normalizeFinanceLayoutRules(format:unknown,raw:unknown):LayoutRules{
  const d=parseFormatDraft(format);return canonicalRules(rules(raw,new Set(Object.keys(d.labels))));
 }
-export function normalizeFinanceLayoutRuleInput(raw:unknown):LayoutRules{return canonicalRules(rules(raw,new Set(FINANCE_FIELDS)));}
+export function normalizeFinanceLayoutRuleInput(raw:unknown):LayoutRules{return canonicalRules(rules(raw,new Set(FINANCE_SOURCE_FIELDS)));}
 function canonicalRules(selected:Map<string,Rule>):LayoutRules{const out:LayoutRules={};
  for(const [k,v] of [...selected.entries()].sort(([a],[b])=>a.localeCompare(b)))out[k]={offset:v.offset,allowIdenticalRepeat:v.allowIdenticalRepeat,...(MONEY.has(k)?{valueCount:v.valueCount}:{})};
  return out;
