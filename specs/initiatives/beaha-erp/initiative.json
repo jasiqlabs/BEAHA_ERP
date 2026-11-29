@@ -3766,18 +3766,18 @@
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
         },
         "execution_checkpoint": {
-          "story": "US-001",
-          "stage": "IN_PROGRESS",
-          "candidate_checkpoint": "ab61a002fb9407552b47ecc13a1d4605d57cf5bf",
+          "story": "US-001–US-003",
+          "stage": "IN_PROGRESS_CHECKOUT_REGISTER_SOURCE_CANDIDATE",
+          "candidate_checkpoint": "8771fae6e785c145a7c4fb97092fee3e5496b56b",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
           "actual_targeted_new_unit_tests": "2/2 PASS",
-          "actual_current_component_browser": "12/12 viewport/theme groups, 48/48 focused quote scenarios PASS; actual component/parser with synthetic API/shell/customer adapters; React19.3.0 not exact lock",
-          "remaining": "US001 original QA and estimate facade; exact protected configuration review/activation, product tax setup/read model and exclusive case; checkout API/UI, history and invoice/receipt PDFs, full locked build, actual HTTP/DB E2E and independent QA; US002/003 and BE15 not closed.",
+          "actual_current_component_browser": "Prior 12/12 viewport/theme and 48/48 quote scenarios only; new payment/delivery/checkout/register NOT_RUN",
+          "remaining": "Approved invoice/receipt PDF rendering and print permissions, exact immutable print fields and legal template evidence/activation, estimate facade test execution, checkout/history browser tests and application role/HTTP/DB transaction/replay/concurrency, full locked build, original QA and independent review. BE13 not closed; BE15 not started.",
           "actual_new_backend_tests": "19/19 targeted PASS (core 4, reviewed quote 3, arithmetic 6, quote service 6), synthetic owner boundaries, Node22.16; not live HTTP/DB",
-          "source_progress": "Real protected tax/registration/series/place resolver and reviewed quote API integrated with actual POS component. Migration 062 candidate, no actual legal activation. Completion core present; public checkout still absent.",
-          "actual_isolated_database": "Migration 061 earlier evidence retained; migration 062 17 DDL statements applied, synthetic verified-policy fixture plus four negative guards and replacement passed; all fixtures rolled back; isolated Neon PG18.7 not PG17",
-          "actual_new_calculation_tests": "6/6 PASS plus 3/3 checkout regression rerun using actual calculator, synthetic owner adapters; strict pure TypeScript check PASS"
+          "source_progress": "Estimate price/verify facade, protected inclusive/exclusive basis, verified product tax readiness, scoped ordinary completion and recovery, payment/delivery checkout, sales register and invoice/receipt read views implemented as candidate; migrations 063/064 and generated contracts added.",
+          "actual_isolated_database": "Prior 061/062 evidence retained; 063 basis DDL and 064 four action inserts applied on isolated PG18.7 scratch; 064 location-scope action projection verified; no users/sales/policies before 064; full restricted app role and HTTP/DB E2E NOT_RUN",
+          "actual_new_calculation_tests": "7/7 exact-source Node22.16 tests PASS; strict calculator TypeScript check PASS; no complete application build"
         }
       },
       {
