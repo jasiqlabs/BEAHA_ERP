@@ -36,3 +36,25 @@ export function financeProviderEligible(p:Provider,activation:ActivationRecord|n
  if(p.status!=='ENABLED'||!revision(p.revision)||p.verifiedRevision!==p.revision||!activation||!revision(activation.reviewedRevision)||BigInt(activation.reviewedRevision)+1n!==BigInt(p.revision)||!policyRevision(approvedPolicy)||activation.policyRevision!==approvedPolicy)return false;
  return sourceMatches(p,review,activation.reviewedRevision,env);
 }
+
+import type {Tx} from '../identity/public.ts';
+/** Only the server-side finance-policy owner resolves the approved policy
+ * under the same transaction. Absence of that owner is CONFIG_REQUIRED. */
+export type FinancePolicyAuthority=(tx:Tx,providerId:string)=>Promise<string|null>;
+async function readReview(tx:Tx,providerId:string,reviewedRevision:string):Promise<ReviewRecord|null>{
+ const row=await tx<ReviewRecord>('finance_provider_source_verification').where({provider_id:providerId,revision:reviewedRevision}).first('provider_id','revision','configuration_digest','account_digest');
+ return row??null;
+}
+/** Caller holds the current provider row lock and protected manage authority. */
+export async function prepareFinanceProviderActivation(tx:Tx,p:Provider,expectedVersion:string,env:Env,authority?:FinancePolicyAuthority){
+ if(!authority||p.revision!==expectedVersion||!['DRAFT','DISABLED'].includes(p.status)||!revision(p.revision))return null;
+ const proof=await readReview(tx,p.id,p.revision);if(!sourceMatches(p,proof,p.revision,env))return null;
+ return planFinanceProviderActivation(p,expectedVersion,proof,env,await authority(tx,p.id));
+}
+/** Caller reads the current revision and has already enforced actor/branch
+ * authorization. Recheck on each protected use, not just during enablement. */
+export async function readFinanceProviderEligibility(tx:Tx,p:Provider,activation:ActivationRecord|null,env:Env,authority?:FinancePolicyAuthority){
+ if(!authority||p.status!=='ENABLED'||!activation||!revision(activation.reviewedRevision))return false;
+ const proof=await readReview(tx,p.id,activation.reviewedRevision);if(!sourceMatches(p,proof,activation.reviewedRevision,env))return false;
+ return financeProviderEligible(p,activation,proof,env,await authority(tx,p.id));
+}

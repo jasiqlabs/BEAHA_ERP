@@ -7,19 +7,27 @@ import {FinanceProviderError,createProviderDraft,copyProviderDraft,editProviderD
 import type {Provider} from './finance-provider-policy.ts';
 import {normalizeFinanceLayoutRules,normalizeFinanceLayoutRuleInput,previewFinanceLayout} from './finance-layout-text.ts';
 import {parseFinanceSourceDraft} from './finance-source-draft.ts';
+import {prepareFinanceProviderActivation,readFinanceProviderEligibility} from './finance-provider-eligibility.ts';
+import type {ActivationRecord,FinancePolicyAuthority} from './finance-provider-eligibility.ts';
 const VIEW='finance.providers.view',MANAGE='finance.providers.manage';
 type Req={token:unknown;csrf?:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
-type Event='CREATE'|'COPY'|'EDIT'|'DISABLE'|'ARCHIVE';
-type Row={id:string;code:string;current_revision:string;name:string;status:'DRAFT'|'DISABLED'|'ARCHIVED';format_labels:unknown;layout_rules:unknown;source_setup:unknown};
+type Event='CREATE'|'COPY'|'EDIT'|'DISABLE'|'ARCHIVE'|'ENABLE';
+type Row={id:string;code:string;current_revision:string;name:string;status:'DRAFT'|'DISABLED'|'ARCHIVED'|'ENABLED';format_labels:unknown;layout_rules:unknown;source_setup:unknown;source_review_revision:string|null;finance_policy_revision:string|null};
 type Operation={provider_id:string;result_revision:string;payload_digest:Buffer};
 function fields(v:unknown,required:readonly string[],optional:readonly string[]=[]){if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw invalid('provider','Review the finance provider details.');const x=v as Record<string,unknown>;if(required.some(k=>!Object.hasOwn(x,k))||Object.keys(x).some(k=>!required.includes(k)&&!optional.includes(k)))throw invalid('provider','Review the finance provider details.');return x;}
 function revision(v:unknown){if(typeof v!=='string'||!/^[1-9][0-9]{0,18}$/.test(v)||BigInt(v)>9223372036854775807n)throw invalid('expectedVersion','Refresh the provider before saving.');return v;}
 function checked<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof FinanceFormatError)throw invalid('labels',e.message);if(e instanceof FinanceProviderError){if(e.reason==='STALE')throw stale();if(e.reason==='INVALID')throw invalid('provider',e.message);throw new ApiFault(409,{code:'FINANCE_'+e.reason,message:e.message});}throw e;}}
 function assertManager(a:AuthorizedIdentity){requireActions(a,VIEW,MANAGE);if(!a.role.protected)throw denied();}
 function actions(a:AuthorizedIdentity){return [VIEW,...(a.role.protected&&a.actions.includes(MANAGE)?[MANAGE]:[])];}
-function query(tx:Tx){return tx('finance_provider as p').join('finance_provider_revision as r',function(){this.on('r.provider_id','=','p.id').andOn('r.revision','=','p.current_revision');}).select('p.id','p.code','p.current_revision','r.name','r.status','r.format_labels','r.layout_rules','r.source_setup');}
-function model(r:Row):Provider{try{const format=r.format_labels===null?null:parseFormatDraft({providerId:r.id,labels:r.format_labels});const layoutRules=format?normalizeFinanceLayoutRules(format,r.layout_rules):emptyLayout(r.layout_rules);return {id:r.id,code:r.code,name:r.name,revision:String(r.current_revision),status:r.status,format,layoutRules,sourceSetup:r.source_setup===null?null:parseFinanceSourceDraft(r.source_setup),verifiedRevision:null,autoEmailEnabled:false};}catch{throw new ApiFault(503,{code:'FINANCE_CONFIG_UNAVAILABLE',message:'The provider setup is unavailable. Contact your administrator.'});}}
+function query(tx:Tx){return tx('finance_provider as p').join('finance_provider_revision as r',function(){this.on('r.provider_id','=','p.id').andOn('r.revision','=','p.current_revision');}).select('p.id','p.code','p.current_revision','r.name','r.status','r.format_labels','r.layout_rules','r.source_setup','r.source_review_revision','r.finance_policy_revision');}
+function model(r:Row):Provider{try{const format=r.format_labels===null?null:parseFormatDraft({providerId:r.id,labels:r.format_labels});const layoutRules=format?normalizeFinanceLayoutRules(format,r.layout_rules):emptyLayout(r.layout_rules);return {id:r.id,code:r.code,name:r.name,revision:String(r.current_revision),status:r.status,format,layoutRules,sourceSetup:r.source_setup===null?null:parseFinanceSourceDraft(r.source_setup),verifiedRevision:r.status==='ENABLED'&&activationRecord(r)?String(r.current_revision):null,autoEmailEnabled:false};}catch{throw new ApiFault(503,{code:'FINANCE_CONFIG_UNAVAILABLE',message:'The provider setup is unavailable. Contact your administrator.'});}}
+function activationRecord(r:Row):ActivationRecord|null{if(r.status!=='ENABLED'||r.source_review_revision===null||r.source_review_revision===undefined||typeof r.finance_policy_revision!=='string')return null;return {reviewedRevision:String(r.source_review_revision),policyRevision:r.finance_policy_revision};}
+/** Internal owner read; caller must first enforce actual branch/action scope.
+ * No HTTP exposure, no default policy, no eligibility from status alone. */
+export async function readFinanceEligibleProvider(tx:Tx,target:string,env:Env,authority?:FinancePolicyAuthority){
+ const r=await query(tx).where('p.id',target).first() as Row|undefined;if(!r||r.status!=='ENABLED')return null;const p=model(r);return await readFinanceProviderEligibility(tx,p,activationRecord(r),env,authority)?p:null;
+}
 function emptyLayout(v:unknown){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length)throw Error('invalid layout');return {}; }
 function view(p:Provider,a:AuthorizedIdentity,detail=false){return {id:p.id,code:p.code,name:p.name,version:p.revision,status:p.status,mappingConfigured:p.format!==null,autoEmailEnabled:false,allowedActions:p.status==='ARCHIVED'?[VIEW]:actions(a),...(detail?{labels:p.format?.labels??null,layoutRules:p.layoutRules,sourceConfigured:p.sourceSetup!==null,sourceSetup:a.role.protected&&a.actions.includes(MANAGE)?p.sourceSetup:null}:{})};}
 async function current(tx:Tx,target:string,lock=false){if(lock&&!await tx('finance_provider').where({id:target}).forUpdate().first('id'))throw absent();const r=await query(tx).where('p.id',target).first() as Row|undefined;if(!r)throw absent();return model(r);}
@@ -29,17 +37,19 @@ function normalizeLabels(value:unknown,provider:string){const d=checked(()=>pars
 function normalizeRuleInput(value:unknown){try{return normalizeFinanceLayoutRuleInput(value);}catch{throw invalid('layoutRules','Review the configured source columns.');}}
 function normalizeSourceSetup(value:unknown){if(value===null)return null;try{return parseFinanceSourceDraft(value);}catch{throw invalid('sourceSetup','Enter a valid mailbox name, sender email and document selection.');}}
 function commandName(value:unknown){if(typeof value!=='string'||!value.trim()||value.length>100||/[\p{Cc}\p{Cf}\p{Cs}]/u.test(value))throw invalid('name','Enter a provider name of up to 100 characters.');return value.trim();}
-async function persist(tx:Tx,a:AuthorizedIdentity,p:Provider,old:Provider|null,event:Event,key:string,digest:Buffer){
+async function persist(tx:Tx,a:AuthorizedIdentity,p:Provider,old:Provider|null,event:Event,key:string,digest:Buffer,activation?:ActivationRecord){
+ if((event==='ENABLE')!==!!activation||(p.status==='ENABLED')!==!!activation)throw new ApiFault(409,{code:'FINANCE_CONFIG_REQUIRED',message:'Verify the provider source and finance policy before enabling it.'});
  if(old){if(await tx('finance_provider').where({id:p.id,current_revision:old.revision}).update({current_revision:p.revision})!==1)throw stale();}
  else await tx('finance_provider').insert({id:p.id,code:p.code,current_revision:p.revision});
- await tx('finance_provider_revision').insert({provider_id:p.id,revision:p.revision,name:p.name,status:p.status,format_labels:p.format?JSON.stringify(p.format.labels):null,layout_rules:JSON.stringify(p.layoutRules),source_setup:p.sourceSetup?JSON.stringify(p.sourceSetup):null,created_by:a.user.id});
+ await tx('finance_provider_revision').insert({provider_id:p.id,revision:p.revision,name:p.name,status:p.status,format_labels:p.format?JSON.stringify(p.format.labels):null,layout_rules:JSON.stringify(p.layoutRules),source_setup:p.sourceSetup?JSON.stringify(p.sourceSetup):null,...(activation?{source_review_revision:activation.reviewedRevision,finance_policy_revision:activation.policyRevision}:{}),created_by:a.user.id});
  const row={actor_id:a.user.id,action_key:MANAGE,request_key:key,provider_id:p.id,result_revision:p.revision,payload_digest:digest,event};
  await tx('finance_provider_operation').insert(row);return confirmed(row);
 }
-/** Candidate draft-only configuration owner; no enabled finance path or mailbox authority. */
+/** Provider configuration owner; enableVerified remains an unregistered internal candidate. */
 export class FinanceProviderService{
  private readonly auth:IdentityAuthService;private readonly env:Env;
- constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.env=env;}
+ private readonly activationPolicy?:FinancePolicyAuthority;
+ constructor(auth:IdentityAuthService,env:Env,activationPolicy?:FinancePolicyAuthority){this.auth=auth;this.env=env;this.activationPolicy=activationPolicy;}
  list(req:Req,raw:unknown){const {q,limit,cursor}=pageInput(raw,['search','includeArchived']),search=searchText(q.search),includeArchived=q.includeArchived??'false';if(includeArchived!=='true'&&includeArchived!=='false')throw invalid('includeArchived','Choose a valid provider filter.');const key=requireAdminKeys(this.env).cursor;
   return this.auth.authorize(req.token,{actions:[VIEW],interactive:true},async(tx,a)=>{const b=query(tx);if(includeArchived==='false')b.whereNot('r.status','ARCHIVED');if(search)b.where(function(){this.whereRaw("p.code LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(r.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);});const bind=cursorBinding(key,a,'finance-providers',{search,includeArchived,limit}),anchor=decodeCursor(key,bind,cursor);if(anchor)b.whereRaw('(p.code,p.id) > (?,?::uuid)',anchor);const rows=await b.orderBy('p.code').orderBy('p.id').limit(limit+1) as Row[],page=rows.slice(0,limit),last=page.at(-1);return {allowedActions:actions(a),items:page.map(r=>view(model(r),a)),nextCursor:rows.length>limit&&last?encodeCursor(key,bind,[last.code,last.id]):null};});
  }
@@ -49,6 +59,17 @@ export class FinanceProviderService{
  edit(req:Req,value:unknown,raw:unknown){const target=id(value,'providerId'),x=fields(raw,['expectedVersion','requestKey'],['name','labels','layoutRules','sourceSetup']),key=id(x.requestKey,'requestKey');if(!Object.hasOwn(x,'name')&&!Object.hasOwn(x,'labels')&&!Object.hasOwn(x,'layoutRules')&&!Object.hasOwn(x,'sourceSetup'))throw invalid('provider','Enter the changes to save.');const body={expectedVersion:revision(x.expectedVersion),...(Object.hasOwn(x,'name')?{name:commandName(x.name)}:{}),...(Object.hasOwn(x,'labels')?{labels:x.labels===null?null:normalizeLabels(x.labels,target)}:{}),...(Object.hasOwn(x,'layoutRules')?{layoutRules:normalizeRuleInput(x.layoutRules)}:{}),...(Object.hasOwn(x,'sourceSetup')?{sourceSetup:normalizeSourceSetup(x.sourceSetup)}:{})};return this.mutate(req,target,key,{command:'EDIT',...body},async(tx,a,digest)=>{const old=await current(tx,target,true),p=checked(()=>editProviderDraft(old,body));return persist(tx,a,p,old,'EDIT',key,digest);});}
  copyFormat(req:Req,value:unknown,raw:unknown){const target=id(value,'providerId'),x=fields(raw,['expectedVersion','sourceProviderId','sourceExpectedVersion','requestKey']),key=id(x.requestKey,'requestKey'),source=id(x.sourceProviderId,'sourceProviderId'),expectedVersion=revision(x.expectedVersion),sourceVersion=revision(x.sourceExpectedVersion);if(source===target)throw invalid('sourceProviderId','Choose a different provider.');return this.mutate(req,target,key,{command:'COPY_FORMAT',source,sourceVersion,expectedVersion},async(tx,a,digest)=>{const old=await current(tx,target,true),s=await current(tx,source);if(s.revision!==sourceVersion)throw stale();if(!s.format)throw invalid('sourceProviderId','Choose a provider with a saved mapping.');const p=checked(()=>editProviderDraft(old,{expectedVersion,labels:s.format!.labels,layoutRules:s.layoutRules}));return persist(tx,a,p,old,'EDIT',key,digest);});}
  availability(req:Req,value:unknown,raw:unknown){const target=id(value,'providerId'),x=fields(raw,['expectedVersion','command','requestKey']),key=id(x.requestKey,'requestKey'),command=x.command;if(command!=='DISABLE'&&command!=='ARCHIVE')throw invalid('command','Choose disable or archive.');const body={expectedVersion:revision(x.expectedVersion),command};return this.mutate(req,target,key,body,async(tx,a,digest)=>{const old=await current(tx,target,true),p=checked(()=>changeProviderAvailability(old,body));return persist(tx,a,p,old,command,key,digest);});}
+ /** Protected internal enablement candidate. No caller-supplied policy or proof.
+  * Existing controller deliberately has no route to this method. */
+ enableVerified(req:Req,value:unknown,raw:unknown){
+  const target=id(value,'providerId'),x=fields(raw,['expectedVersion','requestKey']),key=id(x.requestKey,'requestKey'),expectedVersion=revision(x.expectedVersion);
+  return this.mutate(req,target,key,{command:'ENABLE',expectedVersion},async(tx,a,digest)=>{
+   const old=await current(tx,target,true);if(old.revision!==expectedVersion)throw stale();
+   const planned=await prepareFinanceProviderActivation(tx,old,expectedVersion,this.env,this.activationPolicy);
+   if(!planned)throw new ApiFault(409,{code:'FINANCE_CONFIG_REQUIRED',message:'Verify the provider source and finance policy before enabling it.'});
+   return persist(tx,a,planned.provider,old,'ENABLE',key,digest,planned.activation);
+  });
+ }
  testFormat(req:Req,value:unknown,raw:unknown){const target=id(value,'providerId'),x=fields(raw,['expectedVersion','requestedDo'],['sampleRows','sampleText']),expected=revision(x.expectedVersion);if(Object.hasOwn(x,'sampleRows')===Object.hasOwn(x,'sampleText'))throw invalid('sample','Choose either sample rows or source text.');
   return this.auth.authorize(req.token,{actions:[VIEW,MANAGE],mutation:true,csrf:req.csrf},async(tx,a)=>{assertManager(a);const p=await current(tx,target);if(p.revision!==expected)throw stale();if(p.status==='ARCHIVED'||!p.format)throw new ApiFault(409,{code:'FINANCE_CONFIG_REQUIRED',message:'Choose a current provider with a saved mapping.'});return Object.hasOwn(x,'sampleText')?previewFinanceLayout(p.format,p.layoutRules,x.requestedDo,x.sampleText):checked(()=>previewFinanceFormat(p.format,x.requestedDo,x.sampleRows));});
  }
