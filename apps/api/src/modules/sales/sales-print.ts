@@ -29,7 +29,7 @@ export function saleDocumentPages(h:Row,lines:readonly Row[],allocations:readonl
  if(paymentTotal!==paid)return printConfig();
  let gross=0n,discount=0n,tax=0n,taxable=0n,net=0n,cgst=0n,sgst=0n,igst=0n,serialCount=0;
  const body:Entry[]=[];
- const add=(text:string,bold=false,fill=false)=>{for(const line of wrap(text,bold?67:76))body.push({text:line,bold,fill});};
+ const add=(text:string,bold=false,fill=false)=>{for(const line of wrap(text,bold?53:53))body.push({text:line,bold,fill});};
  const invoice=label(h.invoice_display,false,160),date=label(h.business_date,false,10);
  add('Invoice no. '+invoice+'    |    Date '+date,true,true);
  add('Branch: '+label(reg.branchName,false,160));
@@ -54,12 +54,12 @@ export function saleDocumentPages(h:Row,lines:readonly Row[],allocations:readonl
  }
  const rounding=amount(h.rounding_adjustment_minor,true);
  if(rounding< -50n||rounding>50n||gross!==amount(h.gross_minor)||discount!==amount(h.discount_minor)||tax!==amount(h.tax_minor)||net+rounding!==payable)return printConfig();
- if(receipt){const a=amount(receipt.amount_minor);add('Receipt no. '+label(receipt.receipt_display,false,160),true,true);add('Payment mode: '+mode(receipt.mode));if(receipt.reference_display)add('Reference: '+label(receipt.reference_display,false,160));add('Invoice total: INR '+rupees(payable));add('Amount received: INR '+rupees(a),true,true);add(amountWords(a),true);add('Total recorded against invoice: INR '+rupees(paid));add('Outstanding on recorded invoice: INR '+rupees(payable-paid));}
+ if(receipt){const a=amount(receipt.amount_minor);add('Receipt no. '+label(receipt.receipt_display,false,160),true,true);const recorded=new Date(String(receipt.recorded_at));if(!Number.isFinite(+recorded))return printConfig();add('Receipt date: '+new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(recorded));add('Payment mode: '+mode(receipt.mode));if(receipt.reference_display)add('Reference: '+label(receipt.reference_display,false,160));add('Invoice total: INR '+rupees(payable));add('Amount received: INR '+rupees(a),true,true);add(amountWords(a),true);add('Total recorded against invoice: INR '+rupees(paid));add('Outstanding on recorded invoice: INR '+rupees(payable-paid));}
  else {add('Invoice totals (INR)',true,true);add('Gross '+rupees(gross)+'   |   Discount '+rupees(discount));if(gst){add('Taxable '+rupees(taxable)+'   |   GST '+rupees(tax));add('CGST '+rupees(cgst)+'   |   SGST '+rupees(sgst)+'   |   IGST '+rupees(igst));}add('Round-off: '+rupees(rounding));add('Grand total: INR '+rupees(payable),true,true);add(amountWords(payable),true);for(const a of allocations)add(mode(a.mode)+': INR '+rupees(amount(a.amount_minor))+'   |   Receipt '+label(a.receipt_display,false,160));add('Paid: INR '+rupees(paid)+'   |   Outstanding: INR '+rupees(payable-paid),true);}
  const seller=label(reg.legalName,false,200),address=label(reg.registeredAddress,false,1000);
- const head=[...wrap(seller,48),...wrap(address,76),...(gst?['GSTIN: '+label(reg.gstin,false,16)]:[])];
+ const head=[...wrap(seller,40),...wrap(address,53),...(gst?['GSTIN: '+label(reg.gstin,false,16)]:[])];
  const title=receipt?'PAYMENT RECEIPT':gst?'TAX INVOICE':'BILL OF SUPPLY',accent=receipt?'#9a4c16':gst?'#194c88':'#a32424',pale=receipt?'#fff0df':gst?'#e7effa':'#fbe9e9';
- const top=90+head.length*14,capacity=Math.floor((786-top)/14);
+ const top=90+head.length*14,capacity=Math.floor((758-top)/14);
  if(capacity<20||body.length>capacity*80)return printConfig();
  const count=Math.max(1,Math.ceil(body.length/capacity)),pages:string[]=[];
  for(let i=0;i<count;i++){
@@ -69,7 +69,8 @@ export function saleDocumentPages(h:Row,lines:readonly Row[],allocations:readonl
   head.forEach((s,j)=>{svg+=text(s,297.5,62+j*14,j===0?12:9,j===0,'#18212a',true);});
   svg+='<path d="M32 '+(top-16)+'H563" stroke="'+accent+'"/>';
   body.slice(i*capacity,(i+1)*capacity).forEach((row,j)=>{const y=top+j*14;if(row.fill)svg+='<rect x="32" y="'+(y-11)+'" width="531" height="14" fill="'+pale+'"/>';svg+=text(row.text,38,y,9,row.bold);});
-  svg+=text('Computer-generated document  |  '+invoice+'  |  Page '+(i+1)+' of '+count,297.5,808,8,false,'#58616c',true)+'</g></svg>';pages.push(svg);
+  if(i===count-1){svg+='<path d="M38 775H210 M385 775H555" stroke="#8b9299"/>';svg+=text("Receiver's signature",38,787,8,false)+text('Authorized signature',385,787,8,false);}
+  svg+=text('Computer-generated document  |  Page '+(i+1)+' of '+count,297.5,808,8,false,'#58616c',true)+'</g></svg>';pages.push(svg);
  }
  return pages;
 }
