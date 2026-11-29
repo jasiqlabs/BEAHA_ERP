@@ -16,5 +16,5 @@ export function verifiedTaxSnapshot(c:ClassRow|undefined,p:PolicyRow|undefined,b
   return {...common,classification:'LAWFUL_NON_GST' as const};
  }
  if(p.classification!=='GST'||(p.basis!=='INCLUSIVE'&&p.basis!=='EXCLUSIVE')||!common.strategyKey.startsWith(p.basis==='INCLUSIVE'?'INCL_':'EXCL_')||!bps(p.rate_bps)||!bps(p.cgst_bps)||!bps(p.sgst_bps)||!bps(p.igst_bps)||p.cgst_bps+p.sgst_bps!==p.rate_bps||p.cgst_bps!==p.sgst_bps||p.igst_bps!==p.rate_bps)return null;
- return {...common,classification:'GST' as const,basis:p.basis,rateBps:p.rate_bps,cgstBps:p.cgst_bps,sgstBps:p.sgst_bps,igstBps:p.igst_bps};
+ return {...common,classification:'GST' as const,basis:p.basis as 'INCLUSIVE'|'EXCLUSIVE',rateBps:p.rate_bps,cgstBps:p.cgst_bps,sgstBps:p.sgst_bps,igstBps:p.igst_bps};
 }
