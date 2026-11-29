@@ -3767,17 +3767,19 @@
         },
         "execution_checkpoint": {
           "story": "US-001–US-003",
-          "stage": "IN_PROGRESS_CHECKOUT_REGISTER_SOURCE_CANDIDATE",
-          "candidate_checkpoint": "8771fae6e785c145a7c4fb97092fee3e5496b56b",
+          "stage": "IN_PROGRESS_DOCUMENT_CHECKOUT_SOURCE_CANDIDATE",
+          "candidate_checkpoint": "f671ef974423d3781d538afe8e9d906f3a447397",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
           "actual_targeted_new_unit_tests": "2/2 PASS",
           "actual_current_component_browser": "Prior 12/12 viewport/theme and 48/48 quote scenarios only; new payment/delivery/checkout/register NOT_RUN",
-          "remaining": "Approved invoice/receipt PDF rendering and print permissions, exact immutable print fields and legal template evidence/activation, estimate facade test execution, checkout/history browser tests and application role/HTTP/DB transaction/replay/concurrency, full locked build, original QA and independent review. BE13 not closed; BE15 not started.",
+          "remaining": "Individual source QA and receiving traces, checkout/history actual responsive checks, whole locked build/contract/architecture, isolated app-role sale concurrency/rollback/replay and independent review; real D04 activation validation remains gated. BE13 not closed, BE15 not started.",
           "actual_new_backend_tests": "19/19 targeted PASS (core 4, reviewed quote 3, arithmetic 6, quote service 6), synthetic owner boundaries, Node22.16; not live HTTP/DB",
-          "source_progress": "Estimate price/verify facade, protected inclusive/exclusive basis, verified product tax readiness, scoped ordinary completion and recovery, payment/delivery checkout, sales register and invoice/receipt read views implemented as candidate; migrations 063/064 and generated contracts added.",
-          "actual_isolated_database": "Prior 061/062 evidence retained; 063 basis DDL and 064 four action inserts applied on isolated PG18.7 scratch; 064 location-scope action projection verified; no users/sales/policies before 064; full restricted app role and HTTP/DB E2E NOT_RUN",
-          "actual_new_calculation_tests": "7/7 exact-source Node22.16 tests PASS; strict calculator TypeScript check PASS; no complete application build"
+          "source_progress": "Checkout/recovery, register, immutable invoice/receipt PDF and scoped download routes/actions, purpose-bound estimate quote and verifier; unpaid policy and customer filter corrections",
+          "actual_isolated_database": "Prior 061–064 evidence retained; migration 065 two print actions applied and verified on isolated empty PG18.7 scratch; full owner prefix and app-role E2E NOT_RUN",
+          "actual_new_calculation_tests": "7/7 exact-source Node22.16 tests PASS; strict calculator TypeScript check PASS; no complete application build",
+          "actual_targeted_latest_regressions": "21/21 PASS: 7 calculation, 5 estimate, 5 PDF, 4 quote/payment; Node22.16 exact local sources; not full product suite",
+          "actual_documents": "3/3 original reference hashes verified; 3/3 synthetic A4 PDFs opened; no real statutory activation"
         }
       },
       {
