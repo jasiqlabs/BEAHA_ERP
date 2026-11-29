@@ -29352,10 +29352,10 @@
     },
     "/sales/{id}/invoice.pdf": {
       "get": {
-        "operationId": "saleInvoicePdf",
+        "operationId": "downloadSaleInvoice",
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Immutable recorded document",
             "content": {
               "application/pdf": {
                 "schema": {
@@ -29406,16 +29406,6 @@
             }
           },
           "409": {
-            "description": "Safe error response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
             "description": "Safe error response",
             "content": {
               "application/json": {
@@ -29494,12 +29484,12 @@
         ]
       }
     },
-    "/sales/{id}/receipts/{ref}": {
+    "/sales/{id}/receipts/{ref}.pdf": {
       "get": {
-        "operationId": "saleReceiptPdf",
+        "operationId": "downloadSaleReceipt",
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Immutable recorded document",
             "content": {
               "application/pdf": {
                 "schema": {
@@ -29550,16 +29540,6 @@
             }
           },
           "409": {
-            "description": "Safe error response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
             "description": "Safe error response",
             "content": {
               "application/json": {
