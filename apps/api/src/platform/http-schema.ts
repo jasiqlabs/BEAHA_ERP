@@ -32705,7 +32705,9 @@ export const openApi ={
           "classification": {
             "type": "string",
             "enum": [
-              "UNCONFIGURED"
+              "UNCONFIGURED",
+              "GST",
+              "LAWFUL_NON_GST"
             ]
           },
           "active": {
@@ -32760,7 +32762,9 @@ export const openApi ={
           "classification": {
             "type": "string",
             "enum": [
-              "UNCONFIGURED"
+              "UNCONFIGURED",
+              "GST",
+              "LAWFUL_NON_GST"
             ]
           },
           "active": {
@@ -38606,7 +38610,8 @@ export const openApi ={
           "status": {
             "type": "string",
             "enum": [
-              "CONFIG_REQUIRED"
+              "CONFIG_REQUIRED",
+              "CONFIGURED"
             ]
           },
           "items": {
