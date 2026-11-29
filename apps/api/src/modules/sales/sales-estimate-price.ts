@@ -1,12 +1,16 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {denied,invalid,requireActions} from '../identity/public.ts';
-import {resolveScope} from '../locations/public.ts';
+import {createHmac} from 'node:crypto';
+import {denied,invalid,requireActions,requireAdminKeys} from '../identity/public.ts';
+import {estimatePricingLocation} from '../locations/public.ts';
 import {customerSnapshot} from '../customers/public.ts';
-import {prepareEstimatePriceLines,estimateTaxReadiness} from '../products/public.ts';
+import {prepareEstimatePriceLines} from '../products/public.ts';
 import {quoteEstimateDiscount} from '../discounts/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {parseSaleQuote,SalesInputError} from './sales-quote-input.ts';
 import {unconfiguredQuote} from './sales-unconfigured-quote.ts';
+import {resolveVerifiedEstimatePricing} from './sales-verified-policy.ts';
+import {SalePlaceRequired} from './sales-place-choice.ts';
+import {SalesMoneyError} from './sales-money-reconcile.ts';
 export type EstimatePriceAction='estimates.create'|'estimates.edit';
 function fields(v:unknown,allowed:readonly string[],field:string){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!allowed.includes(k)))throw new SalesInputError(field,'Review the estimate details; checkout fields are not supported.');return v as Record<string,unknown>;}
 export function parseEstimatePriceInput(v:unknown){
@@ -22,19 +26,26 @@ export function parseEstimatePriceInput(v:unknown){
 /** BE13 receiving price envelope. Only an authorized estimate caller may use it in
  * its current owner transaction. No stock, serial, coupon, wallet, payment, numbering,
  * booking or sale mutation; no estimate action is registered by this source. */
-export async function priceQuote(actor:AuthorizedIdentity,purpose:'ESTIMATE',action:EstimatePriceAction,raw:unknown,tx:Tx){
+export async function priceQuote(actor:AuthorizedIdentity,purpose:'ESTIMATE',action:EstimatePriceAction,raw:unknown,tx:Tx,env:Readonly<Record<string,string|undefined>>=process.env){
  if(purpose!=='ESTIMATE'||action!=='estimates.create'&&action!=='estimates.edit')throw denied();
  requireActions(actor,action,'customers.lookup','products.pricing.view');
  let x:ReturnType<typeof parseEstimatePriceInput>;try{x=parseEstimatePriceInput(raw);}catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);throw e;}
- const branch=await resolveScope(actor,action,x.branchId,'CURRENT_READ',tx);if(branch.type!=='BRANCH')throw denied();
- await customerSnapshot(actor,x.branchId,x.customerId,tx,action);
+ const branch=await estimatePricingLocation(tx,actor,x.branchId,action);
+ const customer=await customerSnapshot(actor,x.branchId,x.customerId,tx,action);
  const priced=await prepareEstimatePriceLines(actor,action,x.branchId,x.lines,tx);
  if(!priced)throw new ApiFault(409,{code:'PRICE_CONFIG_REQUIRED',message:'Complete the selling price setup for the selected items.'});
  const clock=await tx.raw("SELECT to_char(clock_timestamp() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS business_date");
- await estimateTaxReadiness(actor,action,x.branchId,priced.map(p=>p.taxClassId),String(clock.rows[0].business_date),tx);
+ const date=String(clock.rows[0].business_date);
+ let legal:Awaited<ReturnType<typeof resolveVerifiedEstimatePricing>>=null,place:SalePlaceRequired|undefined;
+ try{legal=await resolveVerifiedEstimatePricing(tx,branch,x,priced,date);}catch(e){if(e instanceof SalePlaceRequired)place=e;else throw e;}
  const discounts=await quoteEstimateDiscount(actor,action,x.branchId,{lines:x.lines.map(l=>({lineKey:l.lineKey,skuId:l.skuId,unitId:l.unitId,qty:l.qty,selectedItemRuleRef:l.itemRuleRef,requestedUnitPriceMinor:l.requestedUnitPriceMinor})),selectedBillRuleRef:x.billRuleRef},tx);
  if(discounts.status!=='OK')throw new ApiFault(discounts.status==='DENIED'?403:409,{code:'DISCOUNT_'+discounts.status,message:discounts.message});
  const amounts=new Map(discounts.lines.map(l=>[l.lineKey,l]));const commercial=x.lines.map((l,i)=>{const p=priced[i]!,a=amounts.get(l.lineKey)!;return {lineKey:l.lineKey,productLabel:p.skuName,qty:l.qty,unitLabel:p.unitLabel,baseQty:p.baseQty,unitPriceMinor:p.unitPriceMinor,grossMinor:a.grossMinor,itemDiscountMinor:a.itemDiscountMinor,billDiscountMinor:a.billDiscountMinor,netInclusiveMinor:a.netInclusiveMinor,serials:[]};});
  const preview=unconfiguredQuote(commercial,discounts,branch.registration!==null);
- return {status:preview.status,message:'Verified tax and document setup is required before saving or printing this estimate.',lines:preview.lines.map(({serials:_,...line})=>line),grossMinor:preview.grossMinor,discountMinor:preview.discountMinor,netInclusiveMinor:preview.netInclusiveMinor,allowedActions:[] as string[]};
+ if(!legal){const common={lines:preview.lines.map(({serials:_,...line})=>line),grossMinor:preview.grossMinor,discountMinor:preview.discountMinor,netInclusiveMinor:preview.netInclusiveMinor,allowedActions:[] as string[]};return place?{...common,status:'PLACE_REQUIRED' as const,message:place.message,placeOptions:place.options}:{...common,status:'CONFIG_REQUIRED' as const,message:'Verified tax and document setup is required before saving or printing this estimate.'};}
+ let amounts:ReturnType<typeof legal.calculate>;try{amounts=legal.calculate(discounts);}catch(e){if(e instanceof SalesMoneyError)throw invalid('quote',e.message);throw e;}
+ const lines=commercial.map(({serials:_,...l},i)=>{const m=amounts.money[i]!;return {...l,basis:m.basis,taxableMinor:m.taxableMinor,postTaxDiscountMinor:m.postTaxDiscountMinor,cgstMinor:m.cgstMinor,sgstMinor:m.sgstMinor,igstMinor:m.igstMinor,taxMinor:String(BigInt(m.cgstMinor)+BigInt(m.sgstMinor)+BigInt(m.igstMinor)),lineTotalMinor:m.linePayableMinor};});
+ const expires=Date.now()+300000;
+ const digest=createHmac('sha256',requireAdminKeys(env).operation).update(JSON.stringify(['BE13_ESTIMATE_REVIEW_V1',actor.user.id,actor.role.id,action,x,date,customer.version,legal.factsDigest,priced.map(p=>[p.skuId,p.skuVersion,p.familyVersion,p.priceVersion,p.numerator,p.denominator]),discounts.revisionFingerprint,amounts.money,amounts.totals,expires])).digest('hex');
+ return {status:'REVIEWED' as const,lines,...amounts.totals,placeOfSupplyCode:legal.placeOfSupplyCode,placeOptions:legal.placeOptions,fingerprint:'v1.'+expires+'.'+digest,expiresAt:new Date(expires).toISOString(),allowedActions:[] as string[]};
 }
