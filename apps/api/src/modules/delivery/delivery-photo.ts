@@ -27,7 +27,7 @@ export function deliveryPhotoStorage(env:Env):PrivateImageStore{
  return new PrivateImages(dir,!!dir&&!other.some(v=>nested(v,dir)||nested(dir,v)));
 }
 async function stageScope(tx:Tx,a:AuthorizedIdentity,branch:string){
- if(!a.actions.includes(D.create)&&!a.actions.includes(D.edit))throw denied();
+ if(!a.actions.includes(D.create)&&!a.actions.includes(D.edit)&&!(a.actions.includes('sales.pos.complete')&&a.actions.includes('sales.pos.quote')))throw denied();
  await deliveryBranch(tx,a,D.photoUpload,branch,true);
 }
 export class DeliveryPhotoService{
