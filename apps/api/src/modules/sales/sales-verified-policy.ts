@@ -6,6 +6,7 @@ import {calculateRetailBill} from './sales-inclusive-calculation.ts';
 import type {InclusiveRetailPolicy,InclusiveTaxInput} from './sales-inclusive-calculation.ts';
 import {SalePlaceRequired} from './sales-place-choice.ts';
 import {saleMinor} from './sales-quote-input.ts';
+import {supportsInvoice,RECEIPT_TEMPLATE} from './sales-print-template.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 type Configured=Extract<Awaited<ReturnType<typeof getTaxPolicy>>,{state:'CONFIGURED'}>;
 type CheckoutRule={invoiceFormat:'PREFIX_COUNTER';counterWidth:number;receiptFormat:'INVOICE_ORDINAL';receiptPrefix:string;receiptSeparator:'-'|'/';receiptTemplateRevision:string;allowUnpaid:boolean;placeModes:Record<string,'INTRA_STATE'|'INTER_STATE'|'LAWFUL_NON_GST'>;placeLabels:Record<string,string>;defaultPlaceCode?:string};
@@ -60,7 +61,7 @@ async function resolveRetailFacts(tx:Args[0],seller:Args[2],input:Pick<Args[3],'
  const row=candidates.rows[0],rule=parseVerifiedCheckoutRule(row.checkout_rule);
  if(!rule)return null;
  const series=purpose==='SALE'?await currentSaleSeries(tx,{branchId:seller.id,registrationId:reg.id,registrationVersion:reg.version,financialYearKey:String(row.financial_year_key),classification}):null;
- if(purpose==='SALE'&&(!series||series.documentPolicyRef!==row.policy_ref))return null;
+ if(purpose==='SALE'&&(!series||series.documentPolicyRef!==row.policy_ref||!supportsInvoice(classification,series.templateRevision)||rule.receiptTemplateRevision!==RECEIPT_TEMPLATE))return null;
  const placeOptions=Object.entries(rule.placeLabels).sort(([a],[b])=>a.localeCompare(b)).map(([code,label])=>({code,label}));
  const place=input.placeOfSupplyCode??rule.defaultPlaceCode;
  if(!place||!Object.hasOwn(rule.placeModes,place))throw new SalePlaceRequired(placeOptions);
@@ -75,7 +76,7 @@ async function resolveRetailFacts(tx:Args[0],seller:Args[2],input:Pick<Args[3],'
  return {series,rule,classification,factsDigest,placeOfSupplyCode:place,placeOptions,
   calculate(discount:{lines:readonly {lineKey:string;grossMinor:string;itemDiscountMinor:string;billDiscountMinor:string}[]}){
    const amounts=calculateRetailBill(input.lines.map((l,i)=>{const d=discount.lines.find(v=>v.lineKey===l.lineKey),p=snapshots[i]!;if(!d)throw config();return {lineKey:l.lineKey,grossMinor:d.grossMinor,itemDiscountMinor:d.itemDiscountMinor,billDiscountMinor:d.billDiscountMinor,basis:p.classification==='GST'?p.basis:'INCLUSIVE',tax:taxes[i]!};}),policy);
-   return {...amounts,lineTaxSnapshots:snapshots.map((p,i)=>({...p,applied:taxes[i],placeOfSupplyCode:place})),policySnapshot:{strategyKey,policy,placeOfSupplyCode:place,documentPolicyRef:String(row.policy_ref),...(series?{templateRevision:series.templateRevision,allowUnpaid:rule.allowUnpaid}:{})}};
+   return {...amounts,lineTaxSnapshots:snapshots.map((p,i)=>({...p,applied:taxes[i],placeOfSupplyCode:place})),policySnapshot:{strategyKey,policy,placeOfSupplyCode:place,placeOfSupplyLabel:rule.placeLabels[place],documentPolicyRef:String(row.policy_ref),...(series?{templateRevision:series.templateRevision,allowUnpaid:rule.allowUnpaid}:{})}};
   }};
 }
 
