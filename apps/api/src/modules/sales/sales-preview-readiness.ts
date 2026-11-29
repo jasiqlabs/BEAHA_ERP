@@ -1,8 +1,8 @@
 import type {Knex} from 'knex';
-const actions=['sales.pos.view','sales.pos.quote','sales.pos.price_override','sales.pos.discount_apply','sales.pos.payment_record','sales.billing.manage','sales.pos.complete','sales.history.view','sales.invoice.view','sales.receipt.view'];
+const actions=['sales.pos.view','sales.pos.quote','sales.pos.price_override','sales.pos.discount_apply','sales.pos.payment_record','sales.billing.manage','sales.pos.complete','sales.history.view','sales.invoice.view','sales.receipt.view','sales.invoice.print','sales.receipt.print'];
 /** Technical preview readiness is not statutory billing activation. */
 export async function salesPreviewReady(db:Knex){
- const migrations=['058_sales_preview.mjs','059_sales_billing_series.mjs','060_sales_verified_series_policy.mjs','061_sales_document_aggregate.mjs','062_verified_retail_policy_contract.mjs','063_verified_price_basis.mjs','064_sales_completion_actions.mjs'];
+ const migrations=['058_sales_preview.mjs','059_sales_billing_series.mjs','060_sales_verified_series_policy.mjs','061_sales_document_aggregate.mjs','062_verified_retail_policy_contract.mjs','063_verified_price_basis.mjs','064_sales_completion_actions.mjs','065_sales_print_actions.mjs'];
  const installed=await db('knex_migrations').whereIn('name',migrations).pluck('name');if(!migrations.every(n=>installed.includes(n)))return false;
  const tables=['sales_verified_series_policy','sales_series','sales_series_binding','sales_billing_operation','sales_billing_audit','sales_document','sales_line','sales_line_unit','sales_allocation','sales_operation','sales_audit'];
  const t=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'DELETE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);
