@@ -43330,10 +43330,7 @@
             "type": "boolean"
           },
           "autoEmailEnabled": {
-            "type": "boolean",
-            "enum": [
-              false
-            ]
+            "type": "boolean"
           },
           "allowedActions": {
             "type": "array",
@@ -43393,10 +43390,7 @@
             "type": "boolean"
           },
           "autoEmailEnabled": {
-            "type": "boolean",
-            "enum": [
-              false
-            ]
+            "type": "boolean"
           },
           "allowedActions": {
             "type": "array",

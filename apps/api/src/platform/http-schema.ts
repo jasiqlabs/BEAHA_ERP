@@ -43331,10 +43331,7 @@ export const openApi ={
             "type": "boolean"
           },
           "autoEmailEnabled": {
-            "type": "boolean",
-            "enum": [
-              false
-            ]
+            "type": "boolean"
           },
           "allowedActions": {
             "type": "array",
@@ -43394,10 +43391,7 @@ export const openApi ={
             "type": "boolean"
           },
           "autoEmailEnabled": {
-            "type": "boolean",
-            "enum": [
-              false
-            ]
+            "type": "boolean"
           },
           "allowedActions": {
             "type": "array",
