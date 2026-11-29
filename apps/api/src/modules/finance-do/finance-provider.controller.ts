@@ -2,7 +2,7 @@ import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req} f
 import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
 import {FinanceProviderService} from './finance-provider-service.ts';
 type Request={headers:Record<string,string|string[]|undefined>};
-/** Draft-only candidate, not registered until reviewed module composition. */
+/** Standalone draft master only. No lender activation or finance transaction route. */
 @Controller('finance-do')
 export class FinanceProviderController{
  constructor(@Inject(IdentityAuthService) private readonly auth:IdentityAuthService,@Inject(FinanceProviderService) private readonly service:FinanceProviderService){}
