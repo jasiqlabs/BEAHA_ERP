@@ -35,5 +35,5 @@ export class EstimatesController{
  @Get(':id/pdf') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff')
  async pdf(@Req() req:Request,@Param('id') id:string){return new StreamableFile(await this.reads.print(this.read(req),id),{type:'application/pdf',disposition:'attachment; filename="estimate.pdf"'});}
  @Get(':id') @Header('Cache-Control','private, no-store')
- detail(@Req() req:Request,@Param('id') id:string){return this.reads.detail(this.read(req),id);}
+ detail(@Req() req:Request,@Param('id') id:string,@Query() q:Record<string,unknown>){if(Object.keys(q).some(k=>k!=='purpose'))throw invalid('query','Review the estimate view request.');return this.reads.detail(this.read(req),id,q.purpose);}
 }
