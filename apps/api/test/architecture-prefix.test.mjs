@@ -12,7 +12,7 @@ import ts from 'typescript';
 // BE-05 is an authorized source candidate; no permission/route registration yet.
 const delivered = new Set(['identity','locations','employees','attendance','products','customers','inventory','purchases','stock-transfers','discounts','wallet','delivery','sales']);
 // BE14 scoped admin and review-only cashier composition; no reverse finance dependency.
-const draft = new Set(['finance-do']);
+const draft = new Set(['finance-do','estimates']);
 const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts','modules/products/public.ts','modules/inventory/public.ts','modules/discounts/public.ts','modules/customers/public.ts','modules/wallet/public.ts','modules/delivery/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
@@ -51,8 +51,9 @@ function verify(files) {
       if (!known.has(target)) findings.push(file + ': missing or future target ' + target);
       const draftComposition=(file==='bootstrap/main.ts'&&['modules/finance-do/finance-provider.controller.ts','modules/finance-do/finance-provider-service.ts','modules/finance-do/finance-provider-verification-service.ts','modules/finance-do/finance-cashier.controller.ts','modules/finance-do/finance-cashier-service.ts'].includes(target))||(file==='bootstrap/health.controller.ts'&&target==='modules/finance-do/finance-provider-readiness.ts');
       const cashierPredecessor=(file==='modules/finance-do/finance-cashier-service.ts'&&['modules/locations/public.ts','modules/sales/public.ts'].includes(target))||(file==='modules/finance-do/finance-email-dispatch.ts'&&target==='modules/sales/public.ts');
+      const estimatePredecessor=file==='modules/estimates/estimate-save-service.ts'&&['modules/locations/public.ts','modules/sales/public.ts'].includes(target);
       if (draft.has(destination) && owner !== destination && !draftComposition) findings.push(file + ': unauthorized draft dependency ' + target);
-      if (draft.has(owner) && destination !== owner && destination !== 'platform' && !(destination === 'identity' && target === 'modules/identity/public.ts') && !cashierPredecessor) findings.push(file + ': forbidden draft owner dependency ' + target);
+      if (draft.has(owner) && destination !== owner && destination !== 'platform' && !(destination === 'identity' && target === 'modules/identity/public.ts') && !cashierPredecessor && !estimatePredecessor) findings.push(file + ': forbidden draft owner dependency ' + target);
       if (owner === 'platform' && destination !== 'platform') findings.push(file + ': reverse platform dependency ' + target);
       if (delivered.has(owner) && destination !== owner && destination !== 'platform' && !(((owner === 'locations' && destination === 'identity') || (owner === 'employees' && ['identity','locations'].includes(destination)) || (owner === 'attendance' && ['identity','locations','employees'].includes(destination)) || (owner === 'products' && ['identity','locations'].includes(destination)) || (owner === 'customers' && ['identity','locations'].includes(destination)) || (owner === 'inventory' && ['identity','locations','products'].includes(destination)) || (owner === 'purchases' && ['identity','locations','products','inventory'].includes(destination)) || (owner === 'stock-transfers' && ['identity','locations','products','inventory'].includes(destination)) || (owner === 'discounts' && ['identity','locations','products'].includes(destination)) || (owner === 'wallet' && ['identity','locations','customers'].includes(destination)) || (owner === 'delivery' && ['identity','locations','customers'].includes(destination)) || (owner === 'sales' && ['identity','locations','products','customers','inventory','discounts','wallet','delivery'].includes(destination))) && allowedPublic.has(target))) findings.push(file + ': forbidden owner dependency ' + target);
     }
@@ -195,4 +196,12 @@ test('finance invoice dispatch uses only its exact sales public facade, never pr
  assert.equal(bad.filter(x=>x.includes('forbidden draft owner dependency')).length,3);
  assert.equal(bad.filter(x=>x.includes('unauthorized draft dependency')).length,1);
  assert.equal(bad.filter(x=>x.includes('unapproved module alias/package sharp')).length,1);
+});
+
+test('BE15 save candidate consumes only the named public location and sales owners',()=>{
+ const files=[['modules/estimates/estimate-save-service.ts',"import '../identity/public.ts'; import '../locations/public.ts'; import '../sales/public.ts';"],['modules/identity/public.ts','export const identity=1;'],['modules/locations/public.ts','export const location=1;'],['modules/sales/public.ts','export const sales=1;']];
+ assert.deepEqual(verify(files),[]);
+ const bad=verify([...files,['modules/estimates/other.ts',"import '../sales/public.ts'; import '../locations/private.ts';"],['modules/locations/private.ts','export const x=1;'],['modules/sales/receive.ts',"import '../estimates/estimate-save-service.ts';"],['bootstrap/main.ts',"import '../modules/estimates/estimate-save-service.ts';"]]);
+ assert.equal(bad.filter(x=>x.includes('forbidden draft owner dependency')).length,2);
+ assert.equal(bad.filter(x=>x.includes('unauthorized draft dependency')).length,2);
 });
