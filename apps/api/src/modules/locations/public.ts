@@ -341,3 +341,10 @@ async function saleLocationFacts(tx:Tx,a:AuthorizedIdentity,branchId:string,acti
  const r=branch.registration_id?await tx('locations_registration').where({id:branch.registration_id,active:true}).forShare().first('id','version','gstin','legal_name','registered_address','state_code'):undefined;
  return {id:branch.id,name:branch.name,active:branch.active,registration:r?{id:String(r.id),version:String(r.version),gstin:r.gstin as string|null,legalName:String(r.legal_name),registeredAddress:String(r.registered_address),stateCode:String(r.state_code)}:null};
 }
+
+/** BE15 scope for historical estimate-owned read and print. No warehouse or unrelated records. */
+export function estimateReadBranches(tx:Tx,a:AuthorizedIdentity,action:'estimates.view'|'estimates.print'|'estimates.history'){
+ if(!['estimates.view','estimates.print','estimates.history'].includes(action))throw denied();
+ requireActions(a,action);
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+}
