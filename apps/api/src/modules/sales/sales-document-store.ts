@@ -74,7 +74,7 @@ export async function lockSaleDocumentWriter(tx:Tx,a:AuthorizedIdentity,expected
   // No external work and no caught failure. Candidate link must be inserted while ASSEMBLING.
   if(finance)await finance.assemble(saleId,tx);
   await tx('sales_operation').insert({actor_id:a.user.id,action_key:'sales.pos.complete',request_key:requestKey,branch_id:actual.branchId,sale_id:saleId,digest});
-  await tx('sales_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:'sales.pos.complete',request_key:requestKey,safe_changes:JSON.stringify({event:'sale_assembled',lines:lines.length,allocations:receipts.length,physicalUnits:units.length})});
+  await tx('sales_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:'sales.pos.complete',request_key:requestKey,safe_changes:JSON.stringify({event:'sale_assembled',lines:lines.length,allocations:receipts.length,physicalUnits:units.length,...(source?.kind==='ESTIMATE'?{estimateSource:source}:{})})});
   if(await tx('sales_document').where({id:saleId,assembly_state:'ASSEMBLING'}).update({assembly_state:'COMPLETED'})!==1)throw stale();
   // Internal prepared result, never an HTTP confirmation before the outer Tx commits.
   return {saleRef:saleId,invoiceDisplay:invoice,payableMinor:totals.payableMinor,paidMinor:payments.paidMinor,outstandingMinor:payments.outstandingMinor,receiptDisplays:receipts.map(r=>r.receipt_display),...(expectedFinanceMinor===undefined?{}:{expectedFinanceMinor,customerOutstandingMinor:String(BigInt(payments.outstandingMinor)-BigInt(expectedFinanceMinor))})};
