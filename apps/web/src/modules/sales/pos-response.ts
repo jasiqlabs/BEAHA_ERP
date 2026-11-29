@@ -1,4 +1,4 @@
-import type {CustomerMinimal,PosProduct,PosSearchPage,PosCommercialPreview,PosCommercialLine,PosDiscountPage,PosPlaceOption,PosReviewedLine,PosQuoteResult} from '@beaha/contracts';
+import type {CustomerMinimal,PosProduct,PosSearchPage,PosCommercialPreview,PosCommercialLine,PosDiscountPage,PosPlaceOption,PosReviewedLine,PosQuoteResult,SaleConfirmed,SaleOperationResult} from '@beaha/contracts';
 const MAX=9223372036854775807n;
 export class PosResponseError extends Error{constructor(){super('The sales response could not be confirmed. Refresh and try again.');}}
 function bad():never{throw new PosResponseError();}
@@ -33,7 +33,7 @@ export function parseQuote(v:unknown,keys:readonly string[]):PosQuoteResult{
   return {...parsePreview({...rest,status:'CONFIG_REQUIRED'},keys),status:'PLACE_REQUIRED',placeOptions:placeOptions(choices)};
  }
  const x=obj(v,['status','classification','lines','grossMinor','discountMinor','taxableMinor','cgstMinor','sgstMinor','igstMinor','taxMinor','roundingMinor','payableMinor','paidMinor','outstandingMinor','fingerprint','expiresAt','issues','allowedActions','placeOfSupplyCode','placeOptions']);
- if(x.status!=='REVIEWED'||x.classification!=='GST'&&x.classification!=='LAWFUL_NON_GST'||!Array.isArray(x.issues)||x.issues.length||!Array.isArray(x.allowedActions)||x.allowedActions.length)return bad();
+ if(x.status!=='REVIEWED'||x.classification!=='GST'&&x.classification!=='LAWFUL_NON_GST'||!Array.isArray(x.issues)||x.issues.length||!Array.isArray(x.allowedActions)||x.allowedActions.length>1||x.allowedActions.some(a=>a!=='sales.pos.complete'))return bad();
  const lines=list(x.lines,100,v=>{
   const l=obj(v,['lineKey','productLabel','qty','unitLabel','baseQty','unitPriceMinor','grossMinor','itemDiscountMinor','billDiscountMinor','basis','postTaxDiscountMinor','taxableMinor','cgstMinor','sgstMinor','igstMinor','taxMinor','lineTotalMinor','serials']);
   if(l.basis!=='INCLUSIVE'&&l.basis!=='EXCLUSIVE')return bad();
@@ -49,6 +49,20 @@ export function parseQuote(v:unknown,keys:readonly string[]):PosQuoteResult{
  const fingerprint=text(x.fingerprint,100),m=/^v1\.([1-9][0-9]{0,15})\.[0-9a-f]{64}$/.exec(fingerprint),expiresAt=text(x.expiresAt,40);
  if(!m||!Number.isSafeInteger(Number(m[1]))||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)!==Number(m[1]))return bad();
  const options=placeOptions(x.placeOptions),placeOfSupplyCode=text(x.placeOfSupplyCode,2);if(!options.some(p=>p.code===placeOfSupplyCode))return bad();
- return {status:'REVIEWED',classification:x.classification,lines,grossMinor,discountMinor,taxableMinor,cgstMinor,sgstMinor,igstMinor,taxMinor,roundingMinor,payableMinor,paidMinor,outstandingMinor,fingerprint,expiresAt,issues:[],allowedActions:[],placeOfSupplyCode,placeOptions:options};
+ return {status:'REVIEWED',classification:x.classification,lines,grossMinor,discountMinor,taxableMinor,cgstMinor,sgstMinor,igstMinor,taxMinor,roundingMinor,payableMinor,paidMinor,outstandingMinor,fingerprint,expiresAt,issues:[],allowedActions:x.allowedActions as Array<'sales.pos.complete'>,placeOfSupplyCode,placeOptions:options};
 }
 export function displaySignedMinor(v:string){const n=BigInt(v);return n<0n?'−'+displayMinor(String(-n)):displayMinor(v);}
+
+export function saleActions(v:unknown):SaleConfirmed['allowedActions']{
+ const a=list(v,4,v=>text(v,40));unique(a);if(a.some(k=>!['sales.invoice.view','sales.invoice.print','sales.receipt.view','sales.receipt.print'].includes(k)))return bad();return a as SaleConfirmed['allowedActions'];
+}
+export function saleAmounts(x:Record<string,unknown>){
+ const payableMinor=minor(x.payableMinor),paidMinor=minor(x.paidMinor),outstandingMinor=minor(x.outstandingMinor);if(BigInt(paidMinor)+BigInt(outstandingMinor)!==BigInt(payableMinor))return bad();return {payableMinor,paidMinor,outstandingMinor};
+}
+export function parseSaleOperation(v:unknown):SaleOperationResult{
+ if(v&&typeof v==='object'&&!Array.isArray(v)&&(v as Record<string,unknown>).state==='UNKNOWN'){obj(v,['state']);return {state:'UNKNOWN'};}
+ const x=obj(v,['state','saleRef','invoiceDisplay','completedAt','payableMinor','paidMinor','outstandingMinor','receiptDisplays','deliveryOutcome','allowedActions']);if(x.state!=='CONFIRMED'||x.deliveryOutcome!==undefined&&x.deliveryOutcome!=='CONFIRMED')return bad();
+ const completedAt=text(x.completedAt,40);if(!Number.isFinite(Date.parse(completedAt)))return bad();
+ const receiptDisplays=list(x.receiptDisplays,20,v=>text(v,160));unique(receiptDisplays);const amounts=saleAmounts(x);if((amounts.paidMinor==='0')!==(!receiptDisplays.length))return bad();
+ return {state:'CONFIRMED',saleRef:ref(x.saleRef),invoiceDisplay:text(x.invoiceDisplay,160),completedAt,...amounts,receiptDisplays,...(x.deliveryOutcome==='CONFIRMED'?{deliveryOutcome:'CONFIRMED' as const}:{}),allowedActions:saleActions(x.allowedActions)};
+}
