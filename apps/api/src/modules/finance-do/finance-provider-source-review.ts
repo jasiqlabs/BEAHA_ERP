@@ -20,7 +20,7 @@ type Env=Readonly<Record<string,string|undefined>>;
 type SessionFactory=(mailboxRef:string,signal:AbortSignal)=>Promise<FinanceMailboxSession|null>;
 /** Read only the current immutable revision. This path prepares an admin
  * verification candidate, never an enabled/verified cashier configuration. */
-async function readDraft(tx:Tx,target:string,expected:string):Promise<Snapshot>{
+export async function readFinanceDraftSnapshot(tx:Tx,target:string,expected:string):Promise<Snapshot>{
  const row=await tx('finance_provider as p').join('finance_provider_revision as r',function(){this.on('r.provider_id','=','p.id').andOn('r.revision','=','p.current_revision');}).where('p.id',target).where('p.current_revision',expected).whereIn('r.status',['DRAFT','DISABLED']).first('p.id','p.current_revision','r.status','r.format_labels','r.layout_rules','r.source_setup');
  if(!row||row.id!==target||String(row.current_revision)!==expected||!['DRAFT','DISABLED'].includes(row.status))throw unavailable();
  const binding=parseFinanceSourceBinding({providerId:row.id,configurationRevision:String(row.current_revision),...parseFinanceSourceDraft(row.source_setup)});
@@ -43,7 +43,7 @@ export function createFinanceProviderSourceReview(auth:Pick<IdentityAuthService,
    const value=await auth.authorize(token,{actions:ACTIONS,mutation:true,csrf},async(tx,a)=>{
     if(!a.role.protected||!ACTIONS.every(k=>a.actions.includes(k)))throw unavailable();
     if(actorId!==undefined&&(actorId!==a.user.id||policyVersion!==a.policyVersion))throw unavailable();
-    return {snapshot:await readDraft(tx,target,expected),actorId:a.user.id,policyVersion:a.policyVersion};
+    return {snapshot:await readFinanceDraftSnapshot(tx,target,expected),actorId:a.user.id,policyVersion:a.policyVersion};
    });
    if(signal.aborted)throw unavailable();
    actorId=value.actorId;policyVersion=value.policyVersion;return value.snapshot;
