@@ -11,7 +11,7 @@ const A='sales.billing.manage';
 type Req={token:unknown;csrf?:unknown};
 type Row={id:string;legal_scope_key:string;financial_year_key:string;classification:BillingClass;series_key:string;prefix:string;next_number:string;active:boolean;version:string;approved_document_policy_ref:string};
 type Binding={location_id:string;legal_scope_key:string;financial_year_key:string;classification:BillingClass;series_id:string;version:string};
-type Receipt={actor_id:string;request_key:string;branch_id:string;legal_scope_key:string;target_kind:'SERIES'|'BINDING';series_id:string;result_version:string;payload_digest:Buffer};
+type Receipt={actor_id:string;action_key?:string;request_key:string;branch_id:string;legal_scope_key:string;target_kind:'SERIES'|'BINDING';series_id:string;result_version:string;payload_digest:Buffer};
 function fields(v:unknown,required:readonly string[],optional:readonly string[]=[]){if(!v||typeof v!=='object'||Array.isArray(v))throw invalid('billing','Review the billing setup details.');const x=v as Record<string,unknown>;if(required.some(k=>!Object.hasOwn(x,k))||Object.keys(x).some(k=>!required.includes(k)&&!optional.includes(k)))throw invalid('billing','Review the billing setup details.');return x;}
 function checked<T>(fn:()=>T){try{return fn();}catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);throw e;}}
 function version(v:unknown){return checked(()=>saleMinor(v,'expectedVersion',true));}

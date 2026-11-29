@@ -4,8 +4,8 @@ import {ApiFault} from '../../platform/http-fault.ts';
 import {resolveFinanceEmailDestination,maskedFinanceEmail} from './finance-email-destination.ts';
 const VIEW='finance.providers.view',MANAGE='finance.providers.manage';
 type Env=Readonly<Record<string,string|undefined>>;type Req={token:unknown;csrf?:unknown};
-type Setting={provider_id:string;revision:string;enabled:boolean;destination_revision:string|null;payload_digest:Buffer};
-type Verified={revision:string;recipient_digest:string;transport_digest:string};
+type Setting={provider_id:string;revision:string;enabled:boolean;destination_revision:string|null;payload_digest:Buffer;actor_id?:string;request_key?:string};
+type Verified={revision:string;recipient_digest:string;transport_digest:string;provider_id?:string;active?:boolean};
 const max=9223372036854775807n;
 const revision=(v:unknown)=>{if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(v)||BigInt(v)>max)throw invalid('expectedVersion','Refresh the email settings before saving.');return v;};
 function manager(a:AuthorizedIdentity){requireActions(a,VIEW,MANAGE);if(!a.role.protected)throw denied();}

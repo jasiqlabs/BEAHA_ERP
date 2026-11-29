@@ -7,8 +7,8 @@ import {ApiFault} from '../../platform/http-fault.ts';
 import {InventoryInputError,quantityScaled,quantityText} from './inventory-input.ts';
 import {SaleStockSelectionError,saleStockDemand} from './inventory-sale-demand.ts';
 export type SaleStockSelection={skuId:string;unitId:string;qty:string;serialUnitRefs:readonly string[]};
-type Balance={sku_id:string;available_qty:string;version:string};
-type Unit={id:string;sku_id:string;version:string;serial_display:string};
+type Balance={sku_id:string;available_qty:string;version:string;location_id?:string};
+type Unit={id:string;sku_id:string;version:string;serial_display:string;location_id?:string;state?:string};
 const insufficient=()=>new ApiFault(409,{code:'INSUFFICIENT_STOCK',field:'quantity',message:'Not enough available stock. Refresh the selection and review the bill.'});
 const unavailable=()=>new ApiFault(409,{code:'STOCK_UNIT_UNAVAILABLE',field:'serialUnitRefs',message:'A selected physical item is unavailable for sale. Refresh the selection.'});
 /** Quote-only, no writes or reservation. Caller holds current identity policy guard.
@@ -23,7 +23,7 @@ async function lockStock(tx:Tx,a:AuthorizedIdentity,branchValue:string,selection
  let count=0;
  const normalized=selection.map(l=>{
   if(!Array.isArray(l.serialUnitRefs)||(count+=l.serialUnitRefs.length)>500)throw invalid('serialUnitRefs','Select up to 500 physical items per bill.');
-  return {skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,serialUnitRefs:l.serialUnitRefs.map(x=>id(x,'serialUnitRefs')).sort()};
+  return {skuId:id(l.skuId,'skuId'),unitId:id(l.unitId,'unitId'),qty:l.qty,serialUnitRefs:l.serialUnitRefs.map((x:string)=>id(x,'serialUnitRefs')).sort()};
  });
  try{
   const products=await prepareSaleStockLines(a,branchId,normalized,tx);

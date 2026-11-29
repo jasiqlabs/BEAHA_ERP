@@ -8,7 +8,7 @@ import {EstimateSaveInputError,parseEstimateSaveInput} from './estimate-save-inp
 export const ESTIMATE_TEMPLATE='estimate-v1';
 type Req={token:unknown;csrf?:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
-type Operation={branch_id:string;result_ref:string;result_version:string;digest:Buffer};
+type Operation={branch_id:string;result_ref:string;result_version:string;digest:Buffer;actor_id?:string;action_key?:EstimatePriceAction;request_key?:string};
 type Verified=Awaited<ReturnType<typeof verifyEstimatePriceSnapshot>>;
 const grants=(action:EstimatePriceAction)=>['estimates.view',action,'customers.lookup','products.pricing.view'];
 function actionValue(v:unknown):EstimatePriceAction{if(v!=='estimates.create'&&v!=='estimates.edit')throw invalid('action','Choose a valid estimate action.');return v;}

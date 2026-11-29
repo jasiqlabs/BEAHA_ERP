@@ -146,7 +146,7 @@ async function discoverDiscounts(actor:AuthorizedIdentity,eligible:readonly stri
   .where({'r.active':true,'v.application':application})
   .whereRaw('v.valid_from <= statement_timestamp() AND (v.valid_to IS NULL OR v.valid_to > statement_timestamp())')
   .whereRaw('(v.all_roles OR EXISTS (SELECT 1 FROM discounts_rule_role rr WHERE rr.rule_id=r.id AND rr.revision=v.revision AND rr.role_id=?::uuid))',[actor.role.id])
-  .whereRaw('(v.all_skus OR EXISTS (SELECT 1 FROM discounts_rule_sku rs WHERE rs.rule_id=r.id AND rs.revision=v.revision AND rs.sku_id=ANY(?::uuid[])))',[eligible]);
+  .whereRaw('(v.all_skus OR EXISTS (SELECT 1 FROM discounts_rule_sku rs WHERE rs.rule_id=r.id AND rs.revision=v.revision AND rs.sku_id=ANY(?::uuid[])))',[eligible as any]);
  if(search)q.whereRaw("lower(r.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
  if(anchor)q.whereRaw('(lower(r.name),r.id) > (?,?::uuid)',anchor);
  const rows=await q.select('r.id','r.name',tx.raw('lower(r.name) as name_key')).orderByRaw('lower(r.name),r.id').limit(limit+1) as {id:string;name:string;name_key:string}[];

@@ -6,8 +6,8 @@ import {saleMinor,parseSaleQuote} from './sales-quote-input.ts';
 import type {SaleQuoteInput} from './sales-quote-input.ts';
 import {SALE_COMPLETE as ACTION,saleOperationDigest} from './sales-operation-digest.ts';
 import type {SaleOperationSource} from './sales-operation-source.ts';
-type Operation={branch_id:string;sale_id:string;digest:Buffer};
-type Document={id:string;invoice_display:string;completed_at:Date;payable_minor:string;paid_minor:string;expected_finance_minor?:string;finance_receipt_display?:string|null};
+type Operation={branch_id:string;sale_id:string;digest:Buffer;actor_id?:string;action_key?:string;request_key?:string};
+type Document={id:string;invoice_display:string;completed_at:Date;payable_minor:string;paid_minor:string;expected_finance_minor?:string;finance_receipt_display?:string|null;branch_id?:string;completed_by?:string;assembly_state?:string};
 async function prior(tx:Tx,a:AuthorizedIdentity,key:string){
  return tx<Operation>('sales_operation').where({actor_id:a.user.id,action_key:ACTION,request_key:key}).first('branch_id','sale_id','digest');
 }

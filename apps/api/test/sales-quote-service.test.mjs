@@ -30,10 +30,10 @@ const {SalesQuoteService}=await import(urls[0]);hook.deregister();
 const id=n=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const line={lineKey:'one',skuId:id(3),unitId:id(4),qty:'1',serialUnitRefs:[id(5)]};
 const body={branchId:id(1),customerId:id(2),lines:[line],deliveryRequired:false,payments:[]};
-const rule={invoiceFormat:'PREFIX_COUNTER',counterWidth:0,receiptFormat:'INVOICE_ORDINAL',receiptPrefix:'R-',receiptSeparator:'-',receiptTemplateRevision:'test-receipt',allowUnpaid:true,placeModes:{'27':'INTRA_STATE','29':'INTER_STATE'},placeLabels:{'27':'Synthetic local','29':'Synthetic other'},defaultPlaceCode:'27'};
+const rule={invoiceFormat:'PREFIX_COUNTER',counterWidth:0,receiptFormat:'INVOICE_ORDINAL',receiptPrefix:'R-',receiptSeparator:'-',receiptTemplateRevision:'BE13_RECEIPT_A4_V1',allowUnpaid:true,placeModes:{'27':'INTRA_STATE','29':'INTER_STATE'},placeLabels:{'27':'Synthetic local','29':'Synthetic other'},defaultPlaceCode:'27'};
 const registration={id:id(9),version:'1',gstin:'27ABCDE1234F1Z5',stateCode:'27',legalName:'Synthetic seller',registeredAddress:'Synthetic address'};
 const configured={state:'CONFIGURED',classification:'GST',classId:id(10),policyId:id(11),classVersion:'1',revision:'1',basis:'INCLUSIVE',rateBps:1800,cgstBps:900,sgstBps:900,igstBps:1800,strategyKey:'INCL_REDUCING_UP_CGST_UP',effectiveFrom:'2026-04-01',effectiveTo:'2027-04-01'};
-const priced={skuId:id(3),skuName:'Synthetic phone',unitLabel:'Piece',baseQty:'1',unitPriceMinor:'11800',taxClassId:id(10),minimumPriceMinor:'7500',skuVersion:'1',familyVersion:'1',numerator:'1',denominator:'1',priceVersion:'1'};
+const priced={skuId:id(3),skuName:'Synthetic phone',hsn:'8517',unitLabel:'Piece',baseQty:'1',unitPriceMinor:'11800',taxClassId:id(10),minimumPriceMinor:'7500',skuVersion:'1',familyVersion:'1',numerator:'1',denominator:'1',priceVersion:'1'};
 const discount={status:'OK',lines:[{lineKey:'one',grossMinor:'11800',itemDiscountMinor:'1180',billDiscountMinor:'0',netInclusiveMinor:'10620'}],totalGrossMinor:'11800',totalDiscountMinor:'1180',totalNetInclusiveMinor:'10620',revisionFingerprint:'a'.repeat(64)};
 const grants=['sales.pos.view','sales.pos.quote','products.pricing.view','customers.lookup','sales.pos.payment_record'];
 function setup(overrides={}){
@@ -42,7 +42,7 @@ function setup(overrides={}){
  const tx={async raw(sql,params){
   if(sql.includes('business_date')){f.calls.push('clock');return {rows:[{business_date:'2026-11-28'}]};}
   if(sql.includes('p.checkout_rule')){f.calls.push('rule');assert.deepEqual(params,[id(1),id(9),'1','GST','2026-11-28','2026-11-28']);return {rows:f.rule?[{policy_ref:'synthetic-policy',financial_year_key:'TEST',checkout_rule:f.rule}]:[]};}
-  if(sql.includes('series_id')){f.calls.push('series');return {rows:[{series_id:id(12),series_key:'TEST',prefix:'TEST/',series_version:'1',binding_version:'1',policy_ref:'synthetic-policy',template_revision:'test-invoice'}]};}
+  if(sql.includes('series_id')){f.calls.push('series');return {rows:[{series_id:id(12),series_key:'TEST',prefix:'TEST/',series_version:'1',binding_version:'1',policy_ref:'synthetic-policy',template_revision:'BE13_GST_A4_V1'}]};}
   throw Error('Unexpected SQL');
  }};
  const auth={async authorize(token,options,work){f.calls.push('auth');assert.equal(token,'session');assert.equal(options.csrf,'csrf');assert.equal(options.mutation,true);assert.deepEqual(options.actions,grants.slice(0,4));return work(tx,{user:{id:id(13)},role:{id:id(14)},actions:f.grants??grants});}};

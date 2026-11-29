@@ -9,7 +9,7 @@ type Env=Readonly<Record<string,string|undefined>>;
 const action='estimates.convert';
 const grants=['estimates.view',action,'sales.pos.view','sales.pos.quote','sales.pos.complete','products.pricing.view','customers.lookup'];
 const extra=['sales.pos.payment_record','sales.pos.price_override','sales.pos.discount_apply','discounts.apply','wallet.balance_view','delivery.bookings.photo_upload'];
-type Operation={branch_id:string;result_ref:string;result_version:string;digest:Buffer};
+type Operation={branch_id:string;result_ref:string;result_version:string;digest:Buffer;actor_id?:string;action_key?:string;request_key?:string};
 type Header={id:string;branch_id:string;customer_id:string;state:'OPEN'|'CONVERTED';version:string;completed_sale_ref:string|null};
 function command(raw:unknown){
  const fields=['expectedVersion','currentSaleQuoteInput','reviewedSaleFingerprint','requestKey'];

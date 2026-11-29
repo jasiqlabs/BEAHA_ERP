@@ -16,7 +16,7 @@ type Req={token:unknown;csrf?:unknown};
 type Env=Readonly<Record<string,string|undefined>>;
 type Event='CREATE'|'COPY'|'EDIT'|'DISABLE'|'ARCHIVE'|'ENABLE';
 type Row={id:string;code:string;current_revision:string;name:string;status:'DRAFT'|'DISABLED'|'ARCHIVED'|'ENABLED';format_labels:unknown;layout_rules:unknown;source_setup:unknown;source_review_revision:string|null;finance_policy_revision:string|null;auto_email_enabled?:boolean};
-type Operation={provider_id:string;result_revision:string;payload_digest:Buffer};
+type Operation={provider_id:string;result_revision:string;payload_digest:Buffer;actor_id?:string;action_key?:string;request_key?:string};
 function fields(v:unknown,required:readonly string[],optional:readonly string[]=[]){if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw invalid('provider','Review the finance provider details.');const x=v as Record<string,unknown>;if(required.some(k=>!Object.hasOwn(x,k))||Object.keys(x).some(k=>!required.includes(k)&&!optional.includes(k)))throw invalid('provider','Review the finance provider details.');return x;}
 function revision(v:unknown){if(typeof v!=='string'||!/^[1-9][0-9]{0,18}$/.test(v)||BigInt(v)>9223372036854775807n)throw invalid('expectedVersion','Refresh the provider before saving.');return v;}
 function checked<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof FinanceFormatError)throw invalid('labels',e.message);if(e instanceof FinanceProviderError){if(e.reason==='STALE')throw stale();if(e.reason==='INVALID')throw invalid('provider',e.message);throw new ApiFault(409,{code:'FINANCE_'+e.reason,message:e.message});}throw e;}}

@@ -36,7 +36,7 @@ export function requireActiveType(type:{active:boolean}|undefined){if(!type?.act
 export function assertSelectedIdentity(name:string,mobile:string,snapshot:{name:string;mobile:string}){
  if(name!==snapshot.name||mobile!==snapshot.mobile)return invalid('customerId','Selected customer details have changed. Choose the customer again.');
 }
-export type DeliveryStage={actor_id:string;branch_id:string;stored_at:Date|null;bound_at:Date|null;bound_booking_id:string|null;deletion_claimed_at:Date|null;deleted_at:Date|null;expires_at:Date};
+export type DeliveryStage={id?:string;actor_id:string;branch_id:string;stored_at:Date|null;bound_at:Date|null;bound_booking_id:string|null;deletion_claimed_at:Date|null;deleted_at:Date|null;expires_at:Date};
 export function usableDeliveryStage(row:DeliveryStage|undefined,actor:string,branch:string,now:Date):boolean{
  return !!row&&row.actor_id===actor&&row.branch_id===branch&&row.stored_at!==null&&row.bound_at===null&&row.bound_booking_id===null&&row.deletion_claimed_at===null&&row.deleted_at===null&&row.expires_at>now;
 }
