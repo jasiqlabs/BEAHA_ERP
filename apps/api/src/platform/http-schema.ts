@@ -42068,6 +42068,19 @@ export const openApi ={
           },
           "layoutRules": {
             "$ref": "#/components/schemas/FinanceProviderLayoutRules"
+          },
+          "sourceConfigured": {
+            "type": "boolean"
+          },
+          "sourceSetup": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FinanceProviderSourceDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -42080,7 +42093,9 @@ export const openApi ={
           "autoEmailEnabled",
           "allowedActions",
           "labels",
-          "layoutRules"
+          "layoutRules",
+          "sourceConfigured",
+          "sourceSetup"
         ]
       },
       "FinanceProviderPage": {
@@ -42151,6 +42166,16 @@ export const openApi ={
               },
               "layoutRules": {
                 "$ref": "#/components/schemas/FinanceProviderLayoutRules"
+              },
+              "sourceSetup": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/FinanceProviderSourceDraft"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -42232,6 +42257,16 @@ export const openApi ={
           },
           "layoutRules": {
             "$ref": "#/components/schemas/FinanceProviderLayoutRules"
+          },
+          "sourceSetup": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FinanceProviderSourceDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -42592,6 +42627,34 @@ export const openApi ={
             ]
           }
         ]
+      },
+      "FinanceProviderSourceDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mailboxRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "sender": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "selection": {
+            "type": "string",
+            "enum": [
+              "SINGLE_LEAF",
+              "PDF_WITH_OPTIONAL_TEXT_BODY"
+            ]
+          }
+        },
+        "required": [
+          "mailboxRef",
+          "sender",
+          "selection"
+        ],
+        "description": "Draft metadata only. The server checks canonical sender, configured mailbox name and document mode; this is never account authorization."
       }
     },
     "securitySchemes": {

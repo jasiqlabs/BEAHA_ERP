@@ -1,4 +1,4 @@
-import {normalizeFinanceSender} from './finance-format.ts';
+import {parseFinanceSourceDraft} from './finance-source-draft.ts';
 import type {FinanceMimeSelection} from './finance-mime-document.ts';
 import type {FinanceMailboxSession,ResolveFinanceMailbox} from './finance-mailbox-reader.ts';
 /** Deployment-owned bindings, never accepted from cashier or master DTOs.
@@ -12,9 +12,8 @@ const invalid=()=>new Error('Finance source configuration is unavailable.');
 function record(v:unknown){if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw invalid();const x=v as Record<string,unknown>;if(Object.keys(x).length!==5||!['providerId','configurationRevision','mailboxRef','sender','selection'].every(k=>Object.hasOwn(x,k)))throw invalid();return x;}
 export function parseFinanceSourceBinding(raw:unknown):SourceBinding{
  const v=record(raw);
- if(typeof v.providerId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v.providerId)||typeof v.configurationRevision!=='string'||!/^[1-9][0-9]{0,18}$/.test(v.configurationRevision)||BigInt(v.configurationRevision)>MAX_REVISION||typeof v.mailboxRef!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(v.mailboxRef)||v.selection!=='SINGLE_LEAF'&&v.selection!=='PDF_WITH_OPTIONAL_TEXT_BODY')throw invalid();
- let sender:string;try{sender=normalizeFinanceSender(v.sender);}catch{throw invalid();}
- return {providerId:v.providerId,configurationRevision:v.configurationRevision,mailboxRef:v.mailboxRef,sender,selection:v.selection};
+ if(typeof v.providerId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v.providerId)||typeof v.configurationRevision!=='string'||!/^[1-9][0-9]{0,18}$/.test(v.configurationRevision)||BigInt(v.configurationRevision)>MAX_REVISION)throw invalid();
+ try{return {providerId:v.providerId,configurationRevision:v.configurationRevision,...parseFinanceSourceDraft({mailboxRef:v.mailboxRef,sender:v.sender,selection:v.selection})};}catch{throw invalid();}
 }
 /** Check current protected binding before opening any session and again after
  * asynchronous account authorization. The caller supplies an authoritative

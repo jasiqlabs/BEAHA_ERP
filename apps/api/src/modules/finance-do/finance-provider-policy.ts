@@ -2,10 +2,12 @@ import {parseFormatDraft,copyFormatDraft} from './finance-format.ts';
 import type {FormatDraft} from './finance-format.ts';
 import {normalizeFinanceLayoutRules} from './finance-layout-text.ts';
 import type {LayoutRules} from './finance-layout-text.ts';
+import {parseFinanceSourceDraft} from './finance-source-draft.ts';
+import type {FinanceSourceDraft} from './finance-source-draft.ts';
 /** Draft provider master only. Activation, trusted sender and financial
  * authority are separate protected owner contracts, never caller input. */
 export type ProviderState='DRAFT'|'DISABLED'|'ENABLED'|'ARCHIVED';
-export type Provider={id:string;code:string;name:string;revision:string;status:ProviderState;format:FormatDraft|null;layoutRules:LayoutRules;verifiedRevision:string|null;autoEmailEnabled:boolean};
+export type Provider={id:string;code:string;name:string;revision:string;status:ProviderState;format:FormatDraft|null;layoutRules:LayoutRules;sourceSetup:FinanceSourceDraft|null;verifiedRevision:string|null;autoEmailEnabled:boolean};
 export class FinanceProviderError extends Error{
  readonly reason:'INVALID'|'STALE'|'ARCHIVED'|'UNCONFIGURED';
  constructor(reason:'INVALID'|'STALE'|'ARCHIVED'|'UNCONFIGURED',message:string){super(message);this.reason=reason;this.name='FinanceProviderError';}
@@ -22,19 +24,20 @@ function layout(format:FormatDraft|null,raw:unknown):LayoutRules{
  if(!format){if(raw===undefined)return {};throw invalid();}
  try{return normalizeFinanceLayoutRules(format,raw===undefined?{}:raw);}catch{throw invalid();}
 }
+function sourceSetup(raw:unknown):FinanceSourceDraft|null{if(raw===null)return null;try{return parseFinanceSourceDraft(raw);}catch{throw new FinanceProviderError('INVALID','Enter a valid mailbox name, sender email and document selection.');}}
 export function createProviderDraft(newId:unknown,raw:unknown):Provider{
- const x=fields(raw,['code','name'],['labels','layoutRules']),ref=id(newId),format=x.labels===undefined?null:parseFormatDraft({providerId:ref,labels:x.labels});
- return {id:ref,code:code(x.code),name:name(x.name),revision:'1',status:'DRAFT',format,layoutRules:layout(format,x.layoutRules),verifiedRevision:null,autoEmailEnabled:false};
+ const x=fields(raw,['code','name'],['labels','layoutRules','sourceSetup']),ref=id(newId),format=x.labels===undefined?null:parseFormatDraft({providerId:ref,labels:x.labels});
+ return {id:ref,code:code(x.code),name:name(x.name),revision:'1',status:'DRAFT',format,layoutRules:layout(format,x.layoutRules),sourceSetup:x.sourceSetup===undefined?null:sourceSetup(x.sourceSetup),verifiedRevision:null,autoEmailEnabled:false};
 }
 export function copyProviderDraft(newId:unknown,raw:unknown,source:Provider):Provider{
  const x=fields(raw,['code','name']);if(!source.format||source.format.providerId!==source.id)throw new FinanceProviderError('UNCONFIGURED','Choose a provider with a saved field mapping.');
  const p=createProviderDraft(newId,x);if(p.id===source.id||p.code===source.code)throw invalid();const format=copyFormatDraft(source.format,p.id);return {...p,format,layoutRules:layout(format,source.layoutRules)};
 }
 export function editProviderDraft(current:Provider,raw:unknown):Provider{
- const x=fields(raw,['expectedVersion'],['name','labels','layoutRules']);if(!Object.hasOwn(x,'name')&&!Object.hasOwn(x,'labels')&&!Object.hasOwn(x,'layoutRules'))throw invalid();const revision=checkedVersion(current,x.expectedVersion);
+ const x=fields(raw,['expectedVersion'],['name','labels','layoutRules','sourceSetup']);if(!Object.hasOwn(x,'name')&&!Object.hasOwn(x,'labels')&&!Object.hasOwn(x,'layoutRules')&&!Object.hasOwn(x,'sourceSetup'))throw invalid();const revision=checkedVersion(current,x.expectedVersion);
  const format=Object.hasOwn(x,'labels')?(x.labels===null?null:parseFormatDraft({providerId:current.id,labels:x.labels})):current.format;
  const layoutRules=Object.hasOwn(x,'layoutRules')?layout(format,x.layoutRules):Object.hasOwn(x,'labels')?{}:layout(format,format?current.layoutRules:undefined);
- return {...current,revision,name:x.name===undefined?current.name:name(x.name),format,layoutRules,status:'DRAFT',verifiedRevision:null,autoEmailEnabled:false};
+ return {...current,revision,name:x.name===undefined?current.name:name(x.name),format,layoutRules,sourceSetup:Object.hasOwn(x,'sourceSetup')?sourceSetup(x.sourceSetup):current.sourceSetup,status:'DRAFT',verifiedRevision:null,autoEmailEnabled:false};
 }
 /** Actual persistence must also suppress eligible unsent jobs atomically when
  * applicable. The pure transition does not claim any provider call was cancelled. */
