@@ -102,12 +102,12 @@ export async function reviewWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,input:
  const x=parseSaleQuote(input);required(a,x,false);
  const seller=await saleQuoteLocation(tx,a,x.branchId),p=await prepare(tx,a,x,seller,resolveLegal);
  if(p.kind==='UNCONFIGURED')return p.preview;
- return {status:'REVIEWED' as const,...signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issues:[] as string[],allowedActions:[] as string[],placeOfSupplyCode:p.legal.placeOfSupplyCode,placeOptions:p.legal.placeOptions};
+ return {status:'REVIEWED' as const,...signPreparedSale(p.prepared,Date.now(),requireAdminKeys(env).operation),issues:[] as string[],allowedActions:a.actions.includes('sales.pos.complete')?['sales.pos.complete']:[],placeOfSupplyCode:p.legal.placeOfSupplyCode,placeOptions:p.legal.placeOptions};
 }
 /** Internal ordinary sale transaction composition. The actual authenticated
  * owner MUST own the outer Tx and never catch a rejected participant inside it.
- * Do not register an HTTP completion route/action until the real verified D04
- * owner strategy and complete integrated/visual/source gates are available. */
+ * The authenticated completion service supplies the actual protected resolver;
+ * no bill can post without verified effective configuration. */
 export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Env,resolveLegal:ResolveVerifiedSalePolicy){
  const command=parseSaleCompletion(raw),x=command.quoteInput;required(a,x,true);
  const key=requireAdminKeys(env).operation;
