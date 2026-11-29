@@ -60,12 +60,17 @@ export class CustomerService{
   }
   async lookup(req:Request,input:unknown,source:unknown){return this.lookupScoped(req,input,source,false);}
   async lookupForSale(req:Request,input:unknown,source:unknown){return this.lookupScoped(req,input,source,true);}
-  private async lookupScoped(req:Request,input:unknown,source:unknown,sale:boolean){
+  async lookupForEstimate(req:Request,input:unknown,source:unknown,action:'estimates.create'|'estimates.edit'){
+    if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+    return this.lookupScoped(req,input,source,false,action);
+  }
+  private async lookupScoped(req:Request,input:unknown,source:unknown,sale:boolean,estimateAction?:'estimates.create'|'estimates.edit'){
     const x=parse(()=>parseCustomerLookup(input)),keys=requireAdminKeys(this.env);
     const bucket=customerSourceBucket(keys.operation,source),cap=sourceLimit(this.env.CUSTOMER_LOOKUP_SOURCE_PER_MINUTE);
-    const result=await this.auth.authorize(req.token,{actions:[A.lookup,...(sale?['sales.pos.view','sales.pos.quote']:[])],interactive:true},async(tx,a)=>{
+    const result=await this.auth.authorize(req.token,{actions:[A.lookup,...(sale?['sales.pos.view','sales.pos.quote']:[]),...(estimateAction?['estimates.view',estimateAction,'products.pricing.view']:[])],interactive:true},async(tx,a)=>{
       await branch(tx,a,A.lookup,x.locationId);
       if(sale)await branch(tx,a,'sales.pos.quote',x.locationId);
+      if(estimateAction)await branch(tx,a,estimateAction,x.locationId);
       if(!await admitCustomerLookup(tx,a.user.id,bucket,cap))return {allowed:false as const};
       const row=await tx<Pick<CustomerRow,'id'|'name'|'mobile_e164'>>('customers_customer').where({mobile_e164:x.mobile}).select('id','name','mobile_e164').first();
       return {allowed:true as const,item:row?minimalCustomer(row):null};

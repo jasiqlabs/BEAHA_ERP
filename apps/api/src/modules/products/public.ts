@@ -306,6 +306,20 @@ async function projectSaleOptions(tx:Tx,rows:SaleOptionRow[]){
 /** Product owner search and exact item-code/barcode matches independently of the page. */
 export async function saleProductOptions(tx:Tx,a:AuthorizedIdentity,branchId:string,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
  await saleOptionsScope(tx,a,branchId);
+ return findProductOptions(tx,search,categoryId,limit,anchor);
+}
+async function estimateOptionsScope(tx:Tx,a:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ requireActions(a,'estimates.view',action,'customers.lookup',RATE_ACTION.view);
+ const scope=await resolveScope(a,action,id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+}
+/** Estimate catalog selection uses the same product owner query without stock access. */
+export async function estimateProductOptions(tx:Tx,a:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
+ await estimateOptionsScope(tx,a,action,branchId);
+ return findProductOptions(tx,search,categoryId,limit,anchor);
+}
+async function findProductOptions(tx:Tx,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
  if(!Number.isInteger(limit)||limit<1||limit>50)throw invalid('limit','Choose up to 50 products.');
  const q=saleOptionsQuery(tx,categoryId);
  if(search){const pattern=prefixPattern(search);q.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("s.barcode_key LIKE ? ESCAPE '!'",[pattern]);});}
@@ -346,6 +360,15 @@ export async function estimateTaxReadiness(actor:AuthorizedIdentity,action:'esti
 export async function saleDiscountEligibleSkuRefs(tx:Tx,a:AuthorizedIdentity,branchId:string,skuIds:readonly string[]){
  await saleOptionsScope(tx,a,branchId);
  requireActions(a,'sales.pos.discount_apply','discounts.apply');
+ return eligibleDiscountSkuRefs(tx,skuIds);
+}
+/** Estimate discovery needs only estimate and discount grants, not checkout. */
+export async function estimateDiscountEligibleSkuRefs(tx:Tx,a:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,skuIds:readonly string[]){
+ await estimateOptionsScope(tx,a,action,branchId);
+ requireActions(a,'discounts.apply');
+ return eligibleDiscountSkuRefs(tx,skuIds);
+}
+async function eligibleDiscountSkuRefs(tx:Tx,skuIds:readonly string[]){
  if(!skuIds.length||skuIds.length>100)throw invalid('skuIds','Choose between 1 and 100 products.');
  const ids=[...new Set(skuIds.map(x=>id(x,'skuId')))];
  const rows=await saleOptionsQuery(tx).clearSelect().whereIn('s.id',ids).where('r.discount_applicable',true).whereNotNull('r.minimum_minor').where('r.sale_minor','>',0).select('s.id as skuId') as {skuId:string}[];

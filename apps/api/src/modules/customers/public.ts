@@ -54,3 +54,4 @@ export {normalizeCustomerMobile,CustomerInputError} from './customer-input.ts';
 
 import type {CustomerService} from './customer-service.ts';
 export type SaleCustomerLookup=Pick<CustomerService,'lookupForSale'>;
+export type EstimateCustomerLookup=Pick<CustomerService,'lookupForEstimate'>;

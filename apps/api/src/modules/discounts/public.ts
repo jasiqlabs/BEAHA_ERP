@@ -4,7 +4,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {id,requireActions,denied,invalid,prefixPattern} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
-import {prepareDiscountPriceLines,prepareSalePriceLines,prepareEstimatePriceLines,saleDiscountEligibleSkuRefs} from '../products/public.ts';
+import {prepareDiscountPriceLines,prepareSalePriceLines,prepareEstimatePriceLines,saleDiscountEligibleSkuRefs,estimateDiscountEligibleSkuRefs} from '../products/public.ts';
 import {APPLY,normalizeCoupon,positive} from './discount-input.ts';
 import {evaluateDiscountQuote} from './discount-quote.ts';
 import type {QuoteInput,QuoteRule,QuoteCoupon,QuoteResult} from './discount-quote.ts';
@@ -123,8 +123,24 @@ export async function saleDiscountOptions(actor:AuthorizedIdentity,branchId:stri
  requireActions(actor,'sales.pos.view','sales.pos.quote','products.pricing.view','sales.pos.discount_apply',APPLY);
  const scope=await resolveScope(actor,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
  if(scope.type!=='BRANCH')throw denied();
- if((application!=='ITEM'&&application!=='BILL')||!Number.isInteger(limit)||limit<1||limit>50||!skuIds.length||skuIds.length>100||(application==='ITEM'&&skuIds.length!==1))throw invalid('skuIds','Review the selected cart products.');
+ validateDiscovery(application,limit,skuIds);
  const eligible=await saleDiscountEligibleSkuRefs(tx,actor,branchId,skuIds);
+ return discoverDiscounts(actor,eligible,application,search,limit,anchor,tx);
+}
+/** Estimate-only advisory discovery. Coupon and checkout grants are not inferred. */
+export async function estimateDiscountOptions(actor:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,skuIds:readonly string[],application:'ITEM'|'BILL',search:string,limit:number,anchor:[string,string]|undefined,tx:Tx){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ requireActions(actor,'estimates.view',action,'customers.lookup','products.pricing.view',APPLY);
+ const scope=await resolveScope(actor,action,id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ validateDiscovery(application,limit,skuIds);
+ const eligible=await estimateDiscountEligibleSkuRefs(tx,actor,action,branchId,skuIds);
+ return discoverDiscounts(actor,eligible,application,search,limit,anchor,tx);
+}
+function validateDiscovery(application:'ITEM'|'BILL',limit:number,skuIds:readonly string[]){
+ if((application!=='ITEM'&&application!=='BILL')||!Number.isInteger(limit)||limit<1||limit>50||!skuIds.length||skuIds.length>100||(application==='ITEM'&&skuIds.length!==1))throw invalid('skuIds','Review the selected cart products.');
+}
+async function discoverDiscounts(actor:AuthorizedIdentity,eligible:readonly string[],application:'ITEM'|'BILL',search:string,limit:number,anchor:[string,string]|undefined,tx:Tx){
  if(!eligible.length)return {items:[],nextAnchor:null};
  const q=tx('discounts_rule as r').join('discounts_rule_revision as v',function(){this.on('v.rule_id','=','r.id').andOn('v.revision','=','r.current_revision');})
   .where({'r.active':true,'v.application':application})
