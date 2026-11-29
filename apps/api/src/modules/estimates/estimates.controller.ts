@@ -1,4 +1,4 @@
-import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req,StreamableFile} from '@nestjs/common';
+import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req,Res,StreamableFile} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,invalid,requireOrigin} from '../identity/public.ts';
 import type {EstimateCustomerLookup} from '../customers/public.ts';
 import {EstimateSaveService} from './estimate-save-service.ts';
@@ -6,6 +6,7 @@ import {EstimateReadStore} from './estimate-read-store.ts';
 import {EstimateLookup,estimateLookupAction} from './estimate-lookup.ts';
 export const ESTIMATE_CUSTOMER_LOOKUP=Symbol('ESTIMATE_CUSTOMER_LOOKUP');
 type Request={headers:Record<string,string|string[]|undefined>;ip?:string;socket:{remoteAddress?:string}};
+type JsonResponse={status:(code:number)=>JsonResponse;json:(value:unknown)=>unknown};
 function queryFields(raw:unknown,fields:readonly string[]){if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==fields.length||fields.some(k=>!Object.hasOwn(raw,k)))throw invalid('request','Review the estimate request.');return raw as Record<string,unknown>;}
 @Controller('estimates')
 export class EstimatesController{
@@ -17,7 +18,7 @@ export class EstimatesController{
  @Get('discount-options') @Header('Cache-Control','private, no-store')
  discounts(@Req() req:Request,@Query() q:unknown){return this.lookup.discounts(this.read(req),q);}
  @Get('customer-lookup') @Header('Cache-Control','private, no-store')
- customer(@Req() req:Request,@Query() raw:unknown){const q=queryFields(raw,['branchId','mobile','action']);return this.customers.lookupForEstimate(this.read(req),{locationId:q.branchId,mobile:q.mobile},req.ip??req.socket.remoteAddress,estimateLookupAction(q.action));}
+ async customer(@Req() req:Request,@Query() raw:unknown,@Res() res:JsonResponse){const q=queryFields(raw,['branchId','mobile','action']);const result=await this.customers.lookupForEstimate(this.read(req),{locationId:q.branchId,mobile:q.mobile},req.ip??req.socket.remoteAddress,estimateLookupAction(q.action));res.status(200).json(result);}
  @Post('quote') @HttpCode(200) @Header('Cache-Control','private, no-store')
  quote(@Req() req:Request,@Query() raw:unknown,@Body() body:unknown){return this.saves.quote(this.write(req),body,estimateLookupAction(queryFields(raw,['action']).action));}
  @Post() @HttpCode(200) @Header('Cache-Control','private, no-store')
