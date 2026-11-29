@@ -26,3 +26,9 @@ export function replacementRole(draft:string,current:string):string|undefined{
 
 /** A rejected stale record or membership cannot be confirmed again until a fresh review. */
 export function reviewNeedsRefresh(error:{code?:string}|null):boolean{return error?.code==='STALE_RECORD'||error?.code==='STALE_MEMBERSHIP';}
+
+/** Finance completion shares the ordinary sale request owner but requires both
+ * finance lookup and payment-record access, even when customer collection is zero. */
+export function financeSaleRecoveryRevoked(action:string,payload:Record<string,unknown>,actions:readonly string[]):boolean{
+  return action==='sales.pos.complete'&&Object.hasOwn(payload,'financeEvidenceId')&&(!actions.includes('finance.do.lookup')||!actions.includes('sales.pos.payment_record'));
+}
