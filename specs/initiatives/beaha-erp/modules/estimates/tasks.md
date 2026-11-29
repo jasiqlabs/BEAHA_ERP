@@ -110,3 +110,7 @@ Added estimate-specific strict response parsers and API client against actual re
 
 ### 2026-11-29 — US001 shared UI receiving seams
 Reused existing discount picker through optional purpose-specific loader (ordinary POS default unchanged), shared bounded same-origin document downloader with explicit estimate path and filename, and shared pending mutation owner with estimate-specific dependent permission revocation. Reviewed actual parser line basis typing, no synthetic stock/payment fields. Same-agent source review only; actual UI route and responsive/runtime checks next, no integrated PASS. All earlier tests preserved; no unchanged retests claimed. No conversion or history registration.
+
+
+### 2026-11-29 — US001 responsive workspace source candidate
+Added actual /estimates workspace navigation, directory/create/edit/detail/preview routes, working-branch guard, normalized customer lookup, product/unit/quantity and permitted rate/rule selection, authoritative quote/place/config states, original request mutation recovery, saved totals and PDF download. Reused shared discount and document/recovery owners. No stock/payment/coupon control, no conversion UI or permission yet. E01–E06 reference exact atlas reused (visible copy/states reviewed), E07–E10 additional receiving conversion/history work remains. Actual source candidate only; full compilation, responsive browser inspection, component interactions, role/HTTP and original-case source trace remain NOT_RUN; no formal completion. Same-agent implementation/review, no independent clearance.
