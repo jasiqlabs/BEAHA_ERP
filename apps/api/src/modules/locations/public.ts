@@ -250,7 +250,6 @@ export async function transferEndpoints(tx:Tx,a:AuthorizedIdentity,action:Transf
  const rows=await tx('locations_location').whereIn('id',[sourceId,destinationId].sort()).orderBy('id').forShare().select('id','name','type','active') as {id:string;name:string;type:'BRANCH'|'WAREHOUSE';active:boolean}[];
  const source=rows.find(x=>x.id===sourceId),destination=rows.find(x=>x.id===destinationId);
  if(!source||!destination||!source.active||!destination.active)throw invalid('destinationId','Choose active transfer locations.');
- if(source.type==='WAREHOUSE'&&destination.type==='WAREHOUSE')throw invalid('destinationId','Choose a branch for a warehouse transfer.');
  return {source,destination};
 }
 

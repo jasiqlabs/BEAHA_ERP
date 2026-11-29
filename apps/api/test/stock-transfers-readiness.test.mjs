@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stockTransfersReady} from '../src/modules/stock-transfers/transfer-readiness.ts';
 
-const migrations=['044_stock_transfers.mjs','045_stock_transfers_dispatch_actions.mjs','046_stock_transfers_receive_action.mjs','047_stock_transfers_history_action.mjs'];
+const migrations=['044_stock_transfers.mjs','045_stock_transfers_dispatch_actions.mjs','046_stock_transfers_receive_action.mjs','047_stock_transfers_history_action.mjs','087_stock_transfers_four_directions.mjs'];
 const actions=['stock_transfers.view','stock_transfers.create','stock_transfers.edit','stock_transfers.dispatch','stock_transfers.receive','stock_transfers.history'];
 function fixture(over={}){
  const calls=[];

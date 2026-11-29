@@ -61,7 +61,7 @@ Dependencies: US-002.
 
 ## Execution progress
 
-BW-02: IN_PROGRESS design amended, original QA01/02/05 direction expectation superseded only by owner-approved scope; historic evidence of W/W rejection is not current PASS. New QA13/14 NOT_RUN. Existing BE02/05/07 owner contracts already merged; BW01 association independent, not a prerequisite. Next backend correction and focused checks; runtime/independent gates remain.
+BW-02: IN_PROGRESS design amended, original QA01/02/05 direction expectation superseded only by owner-approved scope; historic evidence of W/W rejection is not current PASS. New QA13/14 NOT_RUN. Existing BE02/05/07 owner contracts already merged; BW01 association independent, not a prerequisite. Backend source authored: public transferEndpoints retains current leg grants, distinct active endpoints and sorted locks; destination lookup retains scope and same-ID exclusion. Additive migration 087 widens only direction constraint, readiness and test expectations updated. Backend review and execution pending; no runtime/independent acceptance.
 
 | Story | State | Evidence / next |
 | --- | --- | --- |
