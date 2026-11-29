@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {selectFinanceMimeDocument as select} from '../src/modules/finance-do/finance-mime-document.ts';
+const pdf=()=>({mediaType:'application/pdf',bytes:Buffer.from('%PDF-1.7\nfixture')});
+const body=()=>({mediaType:'text/plain',bytes:Buffer.from('Attached delivery order.')});
+const mode='PDF_WITH_OPTIONAL_TEXT_BODY';
+const error=/Finance source document could not be selected safely/;
+test('explicit PDF policy accepts one PDF with or without a plain body, in either order',()=>{for(const parts of [[pdf()],[pdf(),body()],[body(),pdf()]])assert.equal(select(parts,undefined,mode).kind,'PDF');});
+test('default remains strict, no silent change for existing consumers',()=>{assert.throws(()=>select([pdf(),body()]),error);assert.equal(select([body()]).kind,'LAYOUT_TEXT');});
+test('PDF policy rejects no PDF, duplicates, unknown media and excess leaves',()=>{for(const parts of [[],[body()],[pdf(),pdf()],[pdf(),{mediaType:'text/html',bytes:Buffer.from('<p>body</p>')}],[pdf(),body(),body()],[pdf(),,]])assert.throws(()=>select(parts,undefined,mode),error);});
+test('ignored text body is still validated, bounded and cannot conceal a malformed part',()=>{for(const bytes of [Buffer.alloc(256*1024+1,65),Buffer.from([0xc0,0xaf]),Buffer.from('x\0y')])assert.throws(()=>select([pdf(),{mediaType:'text/plain',bytes}],undefined,mode),error);});
+test('invalid runtime policy and cancellation fail closed',()=>{assert.throws(()=>select([pdf()],undefined,'AUTO'),error);const c=new AbortController();c.abort();assert.throws(()=>select([pdf(),body()],c.signal,mode),error);});

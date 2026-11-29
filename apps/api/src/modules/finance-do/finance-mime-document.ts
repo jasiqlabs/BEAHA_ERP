@@ -1,13 +1,12 @@
-/** Draft MIME selection for an authenticated reader. Inputs are decoded leaf
- * parts, not raw MIME, HTML, sender proof or a caller-controlled HTTP payload.
- * Until a provider-specific selection rule is verified, require exactly one
- * supported leaf; never silently skip an unsupported or ambiguous document. */
+/** Select already decoded MIME leaves from a server-owned authenticated reader.
+ * Never infer sender trust, parse HTML or accept a client-controlled policy.
+ * A mapping may explicitly select a PDF with an optional plain-text body;
+ * unknown or ambiguous leaves still fail closed. */
 const MAX_PDF=5*1024*1024,MAX_TEXT=256*1024,MAX_TOTAL=10*1024*1024;
 export type FinanceMimeDocument={kind:'PDF';content:Buffer}|{kind:'LAYOUT_TEXT';content:string};
+export type FinanceMimeSelection='SINGLE_LEAF'|'PDF_WITH_OPTIONAL_TEXT_BODY';
 function invalid():never{throw Error('Finance source document could not be selected safely.');}
-export function selectFinanceMimeDocument(parts:unknown,signal?:AbortSignal):FinanceMimeDocument{
- if(signal?.aborted||!Array.isArray(parts)||parts.length!==1)return invalid();
- const raw:unknown=parts[0];
+function decodeLeaf(raw:unknown):FinanceMimeDocument{
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw)))return invalid();
  const part=raw as Record<string,unknown>;
  if(Object.keys(part).length!==2||!Object.hasOwn(part,'mediaType')||!Object.hasOwn(part,'bytes')||!Buffer.isBuffer(part.bytes))return invalid();
@@ -25,4 +24,12 @@ export function selectFinanceMimeDocument(parts:unknown,signal?:AbortSignal):Fin
   return {kind:'LAYOUT_TEXT',content};
  }
  return invalid();
+}
+export function selectFinanceMimeDocument(parts:unknown,signal?:AbortSignal,selection:FinanceMimeSelection='SINGLE_LEAF'):FinanceMimeDocument{
+ if(signal?.aborted||!Array.isArray(parts))return invalid();
+ if(selection==='SINGLE_LEAF')return parts.length===1?decodeLeaf(parts[0]):invalid();
+ if(selection!=='PDF_WITH_OPTIONAL_TEXT_BODY'||parts.length<1||parts.length>2)return invalid();
+ const decoded=Array.from(parts,decodeLeaf),pdfs=decoded.filter(d=>d.kind==='PDF');
+ if(pdfs.length!==1||signal?.aborted)return invalid();
+ return pdfs[0]!;
 }
