@@ -1710,10 +1710,10 @@
     "module": "BE-13",
     "story": "US-001",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "c8e292d349581bc548dd2ff123954f73c3e7587d",
-    "tracker_checkpoint": "75192df45a1502a91869b41bcef70d2c9f2557fc",
+    "source_checkpoint": "dd5691dba08122b39e1a646e321ff1331c5176dc",
+    "tracker_checkpoint": "cca0b66c8486d1b37804ad9360da865ea79d164d",
     "batch_status": "BATCH_2_BE13_US001_US003_CANDIDATE_QA_IN_PROGRESS",
-    "next": "Resume earliest incomplete US001 original-case trace, preserve authored US002/003 and actual tests, complete all source reviews and feasible checkout/history component checks; D04 remains fail-closed, BE15 only after named batch source gate.",
+    "next": "Finish BE13 individual QA traces and checkout verification. Owner now directs BE14 after BE13; BE14 remains fact/design-blocked; do not silently substitute BE15 or start unapproved finance source.",
     "main_alignment": {
       "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
       "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
@@ -3768,20 +3768,20 @@
         "execution_checkpoint": {
           "story": "US-001–US-003",
           "stage": "IN_PROGRESS_DOCUMENT_PRIVACY_REVIEW_AND_QA",
-          "candidate_checkpoint": "c8e292d349581bc548dd2ff123954f73c3e7587d",
+          "candidate_checkpoint": "dd5691dba08122b39e1a646e321ff1331c5176dc",
           "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
           "evidence": "specs/initiatives/beaha-erp/modules/sales/tasks.md",
           "actual_targeted_new_unit_tests": "2/2 PASS",
-          "actual_current_component_browser": "Prior 12/12 viewport/theme and 48/48 quote scenarios retained; recovered offline pilot, actual Chromium React PrintButton fixture 12/12 focused lifecycle assertions across 3 viewport runs; full checkout/history UIUX and live HTTP NOT_RUN",
-          "remaining": "Original case walkthroughs and receiving traces, actual checkout/history React browser inspection, full locked build/contract/architecture, isolated app-role sale concurrency/rollback/replay, independent review; D04 document appendix and real statutory activation remain gated. BE13 not closed; BE15 not started.",
+          "actual_current_component_browser": "Prior quote and print lifecycle results retained; full SalesRegister React component + current CSS: 96/96 focused scenario groups across 8 viewport/theme groups, synthetic transport/shell, register/invoice/receipt inspected; checkout/live HTTP NOT_RUN",
+          "remaining": "Original case and receiving traces, actual POS checkout browser verification, full locked build and real isolated app-role HTTP/DB transaction checks, independent review; real D04 statutory activation pending.",
           "actual_new_backend_tests": "19/19 targeted PASS (core 4, reviewed quote 3, arithmetic 6, quote service 6), synthetic owner boundaries, Node22.16; not live HTTP/DB",
           "source_progress": "Checkout/recovery, register, immutable invoice/receipt PDF and scoped download routes/actions, purpose-bound estimate quote and verifier; unpaid policy and customer filter corrections",
           "actual_isolated_database": "Prior 061–064 evidence retained; migration 065 two print actions applied and verified on isolated empty PG18.7 scratch; full owner prefix and app-role E2E NOT_RUN",
           "actual_new_calculation_tests": "7/7 exact-source Node22.16 tests PASS; strict calculator TypeScript check PASS; no complete application build",
           "actual_targeted_latest_regressions": "21/21 PASS: 7 calculation, 5 estimate, 5 PDF, 4 quote/payment; Node22.16 exact local sources; not full product suite",
           "actual_documents": "3/3 original reference hashes verified; 3/3 synthetic A4 PDFs opened; no real statutory activation",
-          "tracker_checkpoint": "75192df45a1502a91869b41bcef70d2c9f2557fc",
-          "actual_new_web_tests": "6/6 PASS on exact source Node22.16 with synthetic fetch/DOM adapters; cancellation before response/during stream/before download, authorized/denied/malformed route"
+          "tracker_checkpoint": "cca0b66c8486d1b37804ad9360da865ea79d164d",
+          "actual_new_web_tests": "11/11 combined PASS (5 filter, 6 PDF) exact-source Node22.16; strict filter TS check PASS"
         }
       },
       {
