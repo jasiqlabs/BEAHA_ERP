@@ -12,7 +12,7 @@ export function verifiedTaxSnapshot(c:ClassRow|undefined,p:PolicyRow|undefined,b
  if(!c||!p||c.active!==true||p.active!==true||c.id!==p.class_id||c.current_policy_id!==p.id||c.classification!==p.classification||!revision(c.version)||!revision(p.revision)||!day(businessDate)||!day(p.effective_from)||p.effective_from>businessDate||p.effective_to!==null&&(!day(p.effective_to)||p.effective_to<=businessDate)||!present(p.legal_basis_ref)||!present(p.verification_ref)||!RETAIL_STRATEGIES.some(k=>k===p.rounding_strategy_key))return null;
  const common={policyId:p.id,classId:c.id,classVersion:String(c.version),revision:String(p.revision),strategyKey:p.rounding_strategy_key as TaxStrategyKey,effectiveFrom:p.effective_from,effectiveTo:p.effective_to as string|null};
  if(p.classification==='LAWFUL_NON_GST'){
-  if([p.rate_bps,p.cgst_bps,p.sgst_bps,p.igst_bps,p.basis].some(x=>x!==null))return null;
+  if(!common.strategyKey.startsWith('INCL_')||[p.rate_bps,p.cgst_bps,p.sgst_bps,p.igst_bps,p.basis].some(x=>x!==null))return null;
   return {...common,classification:'LAWFUL_NON_GST' as const};
  }
  if(p.classification!=='GST'||(p.basis!=='INCLUSIVE'&&p.basis!=='EXCLUSIVE')||!common.strategyKey.startsWith(p.basis==='INCLUSIVE'?'INCL_':'EXCL_')||!bps(p.rate_bps)||!bps(p.cgst_bps)||!bps(p.sgst_bps)||!bps(p.igst_bps)||p.cgst_bps+p.sgst_bps!==p.rate_bps||p.cgst_bps!==p.sgst_bps||p.igst_bps!==p.rate_bps)return null;
