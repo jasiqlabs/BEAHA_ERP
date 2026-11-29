@@ -58,7 +58,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-001 | BLOCKED | Batch 3 entry reviewed: original-sale eligibility/lock and inventory return public owner contracts not exported; verify actual predecessor build/unit evidence and repair/review owners before consuming. All 9 QA NOT_RUN. |
 | US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 
@@ -68,3 +68,8 @@ Dependencies: US-002.
 
 ### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
 Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Revalidate return calculations against stored original invoice/rounding, no recomputation against new rate. Original cases: US-002-QA10, US-003-QA05. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
+
+### Batch 3 entry — 29 November 2026 (execution metadata only)
+- Authorized feature branch: `feature/beaha-batch-3-be16-be18-20261129`; merged main baseline `0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a`; reviewed Harness `e9790436c302eb4b18a610dd6647b9b995244ccb` (actual central main identical). Original approval revision `2643dc670695648e728035b29efb0867ad12906e`; exact DLD/module/UIUX/reference Git blob matches and immutable task-definition byte comparison: dld.md=true; module.md=true; uiux.md=true; tasks.md=true; uiux-assets/sales-returns-v1.svg=true. Resolver and independent SHA-256 guard NOT_RUN.
+- Actual source inspection: BE13 `sales/public.ts` lacks original-sale eligibility and lock facade; BE07 `inventory/public.ts` lacks `returnUnits`; BE11 `wallet/public.ts` exposes `creditForReturn`. Reconcile actual owners, no direct private reads/writes. Batch 2 branch merged, no merge file changes; recorded full build/unit success not established. No independent acceptance inferred.
+- Next: owner-contract reconciliation with original sale/location/line/serial lineage and cumulative eligibility; then US001 read/review, no stock or wallet mutation. Keep actual D04 refund/credit/tax policy gate for affected posting. All 29 original QA and two receiving assignments preserved; execution NOT_RUN; no frontend/source implementation, main write, deployment or merge.
