@@ -56,26 +56,26 @@
     "hld": {
       "status": "DELEGATED_APPROVED",
       "artifact": "hld.md",
-      "sha256": "8d5150baa6da7f72485fbfb7802dd5f099485efce52bd3ec65ccc37aa57a6327",
+      "sha256": "8692ebef08a774c6652981953a40fdfb94e5755976f8e505688ef3a4192c2b7f",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.approval_policy and explicit 29 November owner approval of generic finance provider requirement and official documentation",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b6e534cb975c494c514f91a57b684cf246b486b6",
-      "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
+      "delegation_source": "initiative.approval_policy and current owner-confirmed BW01–08",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/c110a47f497816d9144cd844c56957d617102ee9",
+      "note": "Scoped delegated architecture review BW01–08 against approved PRD 7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f, existing source and approved monolith. No architecture expansion; typed location association, current scope independent, workforce owner and recorded workplace, exact existing payroll and stock transactions, all four STN directions, scoped owner reporting and legacy compatibility. Actual branch diff confined to initiative docs; central unchanged; no runtime or independent clearance. Exact UTF8 SHA checked with abc vector and previous approval matched.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "8d5150baa6da7f72485fbfb7802dd5f099485efce52bd3ec65ccc37aa57a6327",
+        "artifact_sha256": "8692ebef08a774c6652981953a40fdfb94e5755976f8e505688ef3a4192c2b7f",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b6e534cb975c494c514f91a57b684cf246b486b6",
-        "note": "Scoped owner-delegated review of 29 November FR024 extensible provider amendment; original four initial records, versioned configuration, verified activation, archive/history, ordinary POS and optional email OFF retained. Compared current pre-amendment baseline against prior approved 0ac73c2 revision: intervening owner-approved PAY-D01 configurable payroll clarification and approval-status corrections preserved unchanged; actual prior payroll developer verification recorded in initiative. No unrelated requirement changed or new runtime/independent acceptance. Exact current SHA256 computed over authenticated UTF-8 contents (algorithm checked against abc SHA256 vector). HLD's original PRD reference is historical, current amendment binds revised PRD SHA256 0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197. Module DLD/UIUX/Planning, exact financial settlement and activation remain pending.",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/c110a47f497816d9144cd844c56957d617102ee9",
+        "note": "Scoped delegated architecture review BW01–08 against approved PRD 7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f, existing source and approved monolith. No architecture expansion; typed location association, current scope independent, workforce owner and recorded workplace, exact existing payroll and stock transactions, all four STN directions, scoped owner reporting and legacy compatibility. Actual branch diff confined to initiative docs; central unchanged; no runtime or independent clearance. Exact UTF8 SHA checked with abc vector and previous approval matched.",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0
       },
       "supersedes": {
-        "sha256": "ed5a24d04ed3bc303875a130aa442e2083290c3fc32c714a2e558f48298383c9",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0ac73c230b9f0cfed7e2267df63a743acb86ffc0"
+        "sha256": "8d5150baa6da7f72485fbfb7802dd5f099485efce52bd3ec65ccc37aa57a6327",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/b6e534cb975c494c514f91a57b684cf246b486b6"
       },
       "approved_at": "2026-11-29"
     },
