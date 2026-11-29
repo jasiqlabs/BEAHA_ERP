@@ -208,3 +208,6 @@ Candidate development re-review and all feasible targeted checks passed; no unre
   - Customer web transport, component parsing, and regression checks verified.
 - Status: Local developer verification complete. Clean regression across Modules 1–5. Merge to main held pending batch resolution of Module 8 D04 tax activation and explicit owner merge authorization.
 
+
+### 29 November 2026 — BE13 receiving evidence for original US-003-QA05
+Source contribution implemented on authorized BE13 branch at 96b3416ba0427836e965c9579019cfb1ebfe2e8e: view-permitted customer detail exposes optional root-composed sales history link; BE13 register locks customer filter and checks current sales/customer view, branch-scoped sales history queries retain owner-side authorization. Actual complete SalesRegister component 56/56 customer-filter/permission browser scenario groups, 8 viewport/theme groups, synthetic API/navigation shell; report SHA256 60c210742b672ad8ef8ea878e346cfc5efdbcc6b8777097271a76ed5df2a2707. See [receiving sales tracker](../sales/tasks.md), source QA trace commit 97287bff51b13f49970123dbf2a8b94b27b72a53. Actual app-root/profile link and cross-branch app-role HTTP/DB assertions NOT_RUN; original case remains deferred-to-owner for integrated acceptance, not PASS. No changes to original definitions or BE06 approval.

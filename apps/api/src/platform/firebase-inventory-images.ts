@@ -11,8 +11,9 @@ const unavailable=()=>new ImageFault('UNAVAILABLE');
 type Env=Readonly<Record<string,string|undefined>>;
 type Credential={email:string;key:KeyObject;bucket:string};
 type Access={token:string;until:number};
-function settings(env:Env,bucketKey='BEAHA_INVENTORY_STORAGE_BUCKET'):Credential|undefined{
- const email=env.FIREBASE_CLIENT_EMAIL,bucket=env[bucketKey]??env.FIREBASE_STORAGE_BUCKET??env.BEAHA_INVENTORY_STORAGE_BUCKET,pem=env.FIREBASE_PRIVATE_KEY;
+type ImageNamespace='inventory'|'delivery'|'attendance';
+function settings(env:Env,namespace:ImageNamespace):Credential|undefined{
+ const email=env.FIREBASE_CLIENT_EMAIL,bucket=namespace==='delivery'?env.BEAHA_DELIVERY_STORAGE_BUCKET:namespace==='attendance'?(env.BEAHA_ATTENDANCE_STORAGE_BUCKET??env.FIREBASE_STORAGE_BUCKET??env.BEAHA_INVENTORY_STORAGE_BUCKET):(env.BEAHA_INVENTORY_STORAGE_BUCKET??env.FIREBASE_STORAGE_BUCKET),pem=env.FIREBASE_PRIVATE_KEY;
  if(!email||!email.endsWith('.iam.gserviceaccount.com')||!/^[a-z0-9._%+-]+@[a-z0-9.-]+$/i.test(email)||!bucket||bucket.length>222||!/^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/.test(bucket)||!pem)return;
  try{const key=createPrivateKey(pem.replace(/\\n/g,'\n'));if(key.asymmetricKeyType!=='rsa'||(key.asymmetricKeyDetails?.modulusLength??0)<2048)return;return {email,key,bucket};}catch{return;}
 }
@@ -31,20 +32,16 @@ async function bounded(response:Response,max:number):Promise<Buffer>{
  * No SDK lockfile change; Node crypto implements the documented RS256 service-account assertion.
  */
 export class FirebaseInventoryImages implements PrivateImageStore {
- protected readonly config:Credential|undefined;
- protected readonly fetcher:typeof fetch;
- protected readonly prefix:string;
+ private readonly config:Credential|undefined;
+ private readonly fetcher:typeof fetch;
  private access:Access|undefined;
  private renewing:Promise<Access>|undefined;
  private active=0;
- constructor(env:Env,fetcher:typeof fetch=fetch,prefix='inventory/',bucketKey='BEAHA_INVENTORY_STORAGE_BUCKET'){
-  this.config=settings(env,bucketKey);
-  this.fetcher=fetcher;
-  this.prefix=prefix;
- }
+ private readonly namespace:ImageNamespace;
+ constructor(env:Env,fetcher:typeof fetch=fetch,namespace:ImageNamespace='inventory'){this.namespace=namespace;this.config=settings(env,namespace);this.fetcher=fetcher;}
  async ready(){if(!this.config)throw unavailable();}
  newRef(){return randomUUID();}
- private name(ref:string){if(!REF.test(ref))throw unavailable();return this.prefix+ref;}
+ private name(ref:string){if(!REF.test(ref))throw unavailable();return this.namespace+'/'+ref;}
  private async refresh():Promise<Access>{
   const c=this.config;if(!c)throw unavailable();
   const now=Math.floor(Date.now()/1000);
@@ -99,8 +96,7 @@ export class FirebaseInventoryImages implements PrivateImageStore {
   });
  }
 }
+
 export class FirebaseAttendanceImages extends FirebaseInventoryImages {
- constructor(env:Env,fetcher:typeof fetch=fetch){
-  super(env,fetcher,'attendance/','BEAHA_ATTENDANCE_STORAGE_BUCKET');
- }
+ constructor(env:Env,fetcher:typeof fetch=fetch){super(env,fetcher,'attendance');}
 }

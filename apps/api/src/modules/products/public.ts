@@ -38,11 +38,17 @@ export async function getPricingSnapshot(actor:AuthorizedIdentity,purpose:'SELL'
  const common={state:'CONFIGURED' as const,rateVersion:String(row.version),taxClassId:v.taxClassId,costVisible:actor.actions.includes(RATE_ACTION.costView)};
  return purpose==='SELL'?{...common,purpose,saleMinor:v.saleMinor!,minimumMinor:v.minimumMinor!,discountApplicable:v.discountApplicable}:{...common,purpose,purchaseMinor:v.purchaseMinor!};
 }
-/** No verified calculation strategy has been delivered. Persisted drafts cannot activate.
- * Returning CONFIG_REQUIRED here is intentional, not a zero-tax calculation. */
+import {verifiedTaxSnapshot} from './product-verified-tax.ts';
+/** Product-owner current effective policy. Drafts and incomplete evidence
+ * remain CONFIG_REQUIRED; no missing tax is ever interpreted as exempt. */
 export async function getTaxPolicy(classId:string|null,businessDate:string,tx:Tx){
- if(classId){await tx('products_tax_class').where({id:id(classId)}).forShare().first('id','classification','active','current_policy_id');}
- return {state:'CONFIG_REQUIRED' as const,message:'Applicable tax policy is not verified.',businessDate};
+ const missing={state:'CONFIG_REQUIRED' as const,message:'Applicable tax policy is not verified.',businessDate};
+ if(!classId)return missing;
+ const c=await tx('products_tax_class').where({id:id(classId)}).forShare().first('id','classification','active','current_policy_id','version');
+ if(!c?.active||!c.current_policy_id)return missing;
+ const p=await tx('products_tax_policy').where({id:c.current_policy_id,class_id:c.id}).select('id','class_id','revision','classification','active','rate_bps','cgst_bps','sgst_bps','igst_bps','basis','rounding_strategy_key','legal_basis_ref','verification_ref',tx.raw("to_char(effective_from,'YYYY-MM-DD') AS effective_from"),tx.raw("to_char(effective_to,'YYYY-MM-DD') AS effective_to")).first();
+ const snapshot=verifiedTaxSnapshot(c,p,businessDate);
+ return snapshot?{state:'CONFIGURED' as const,...snapshot}:missing;
 }
 
 /** BE07: lock all product families, then all SKUs, in deterministic order before stock locks.
@@ -65,7 +71,7 @@ async function prepareOperationalLines(lines:readonly {skuId:string;unitId:strin
  const hints=await tx('products_sku').whereIn('id',ids).select('id','family_id') as {id:string;family_id:string}[];
  if(hints.length!==ids.length)throw invalid('product','Select an available product.');
  const families=[...new Set(hints.map(h=>h.family_id))].sort();
- const lockedFamilies=await tx('products_family').whereIn('id',families).orderBy('id').forShare().select('id','name','kind','serialized','base_unit_id','active','version') as {id:string;name:string;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;active:boolean;version:string}[];
+ const lockedFamilies=await tx('products_family').whereIn('id',families).orderBy('id').forShare().select('id','name','kind','serialized','base_unit_id','active','version','hsn') as {hsn:string|null;id:string;name:string;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;active:boolean;version:string}[];
  const lockedSkus=await tx('products_sku').whereIn('id',ids).orderBy('id').forShare().select('id','family_id','item_code','active','version') as {id:string;family_id:string;item_code:string;active:boolean;version:string}[];
  if(lockedFamilies.length!==families.length||lockedSkus.length!==ids.length)throw invalid('product','Select an available product.');
  const fm=new Map(lockedFamilies.map(f=>[f.id,f])),sm=new Map(lockedSkus.map(s=>[s.id,s]));
@@ -82,7 +88,7 @@ async function prepareOperationalLines(lines:readonly {skuId:string;unitId:strin
   if(!ratio||!unitLabel)throw invalid('unitId','Choose an available unit for this product.');
   const numerator=String(ratio.numerator),denominator=String(ratio.denominator);
   try{return {skuId:sku.id,familyId:family.id,kind:family.kind,active:true,serialized:family.serialized,
-   skuName:family.name+' · '+sku.item_code,unitLabel,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
+   skuName:family.name+' · '+sku.item_code,itemCode:sku.item_code,hsn:family.hsn,unitLabel,baseQty:baseQuantity(line.qty,numerator,denominator,family.serialized),
    numerator,denominator,skuVersion:String(sku.version),familyVersion:String(family.version)};}
   catch(e){if(e instanceof ProductInputError)throw invalid(e.field,e.message);throw e;}
  });
@@ -224,4 +230,147 @@ export async function prepareDiscountPriceLines(actor:AuthorizedIdentity,branchI
   result.push({skuId:line.skuId,baseQty:line.baseQty,unitPriceMinor:v.saleMinor,minimumPriceMinor:v.minimumMinor,discountApplicable:v.discountApplicable,priceVersion:String(row.version)});
  }
  return result;
+}
+
+/** POS read-only conversion, no price, cost, or stock reservation. Current branch and
+ * permission checked before any product identity is resolved. */
+export async function prepareSaleStockLines(actor:AuthorizedIdentity,branchId:string,lines:readonly {skuId:string;unitId:string;qty:string}[],tx:Tx){
+ requireActions(actor,'sales.pos.view','sales.pos.quote');
+ const scope=await resolveScope(actor,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ return prepareOperationalLines(lines,tx,true);
+}
+
+import {SalePriceError,selectSalePrice} from './product-sale-price.ts';
+import {ApiFault} from '../../platform/http-fault.ts';
+/** Sale-specific rate/conversion facts. These are protected internal facts, not
+ * an HTTP projection. No cost, private product row, tax calculation or mutation. */
+export async function prepareSalePriceLines(actor:AuthorizedIdentity,branchId:string,lines:readonly {skuId:string;unitId:string;qty:string;requestedUnitPriceMinor?:string}[],tx:Tx){
+ requireActions(actor,'sales.pos.view','sales.pos.quote',RATE_ACTION.view);
+ const converted=await prepareSaleStockLines(actor,branchId,lines,tx);
+ return pricesForConverted(actor,lines,converted,tx);
+}
+/** Estimate purpose uses exact product conversion/rate owner, never stock or sale-completion authority.
+ * A requested override still requires the explicitly granted existing price-override action. */
+export async function prepareEstimatePriceLines(actor:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,lines:readonly {skuId:string;unitId:string;qty:string;requestedUnitPriceMinor?:string}[],tx:Tx){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ requireActions(actor,action,RATE_ACTION.view);
+ const scope=await resolveScope(actor,action,id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ return pricesForConverted(actor,lines,await prepareOperationalLines(lines,tx,true),tx);
+}
+async function pricesForConverted(actor:AuthorizedIdentity,lines:readonly {requestedUnitPriceMinor?:string}[],converted:Awaited<ReturnType<typeof prepareOperationalLines>>,tx:Tx){
+ const ids=[...new Set(converted.map(x=>x.skuId))].sort();
+ const rows=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare();
+ const bySku=new Map(rows.map(r=>[String(r.sku_id),r]));
+ const result=[];
+ for(const [i,line] of converted.entries()){
+  const row=bySku.get(line.skuId),v=rateValues(row);
+  if(!row||v.saleMinor===null||v.minimumMinor===null||v.discountApplicable===null)return null;
+  const requested=lines[i]!.requestedUnitPriceMinor;
+  try{
+   const price=selectSalePrice(v.saleMinor,v.minimumMinor,requested,actor.actions.includes('sales.pos.price_override'));
+   result.push({...line,unitPriceMinor:price,minimumPriceMinor:v.minimumMinor,discountApplicable:v.discountApplicable,priceVersion:String(row.version),taxClassId:v.taxClassId});
+  }catch(e){
+   if(e instanceof SalePriceError){
+    if(e.reason==='DENIED')throw denied();
+    if(e.reason==='BELOW_MINIMUM')throw new ApiFault(409,{code:'BELOW_MINIMUM',field:'requestedUnitPriceMinor',message:e.message});
+    throw invalid('requestedUnitPriceMinor',e.message);
+   }
+   throw e;
+  }
+ }
+ return result;
+}
+
+import {prefixPattern} from '../identity/public.ts';
+type SaleOptionRow={sku_id:string;family_id:string;product_name:string;item_code:string;item_code_key:string;barcode:string|null;category_id:string|null;category_name:string|null;kind:'GOODS'|'SERVICE';serialized:boolean;base_unit_id:string;sale_minor:string|null};
+async function saleOptionsScope(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ requireActions(a,'sales.pos.view','sales.pos.quote',RATE_ACTION.view);
+ const scope=await resolveScope(a,'sales.pos.quote',id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+}
+function saleOptionsQuery(tx:Tx,categoryId?:string){
+ const q=tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id')
+ .leftJoin('products_category as c','c.id','f.category_id').leftJoin('products_rate as r','r.sku_id','s.id')
+ .where({'s.active':true,'f.active':true,'u.active':true})
+ .select('s.id as sku_id','s.family_id','f.name as product_name','s.item_code','s.item_code_key','s.barcode','f.category_id','c.name as category_name','f.kind','f.serialized','f.base_unit_id','r.sale_minor');
+ if(categoryId)q.where('f.category_id',id(categoryId,'categoryId'));return q;
+}
+async function projectSaleOptions(tx:Tx,rows:SaleOptionRow[]){
+ const options=await operationalUnits(tx,[...new Set(rows.map(x=>x.family_id))]);
+ const byFamily=new Map<string,{unitId:string;name:string;numerator:string;denominator:string}[]>();
+ for(const u of options){const list=byFamily.get(u.family_id)??[];list.push({unitId:u.unit_id,name:u.name,numerator:String(u.numerator),denominator:String(u.denominator)});byFamily.set(u.family_id,list);}
+ return rows.map(x=>({skuId:x.sku_id,productName:x.product_name+' · '+x.item_code,itemCode:x.item_code,barcode:x.barcode,categoryId:x.category_id,categoryName:x.category_name,kind:x.kind,serialized:x.serialized,baseUnitId:x.base_unit_id,units:byFamily.get(x.family_id)??[],sellingPriceMinor:x.sale_minor!==null&&BigInt(x.sale_minor)>0n?String(x.sale_minor):null}));
+}
+/** Product owner search and exact item-code/barcode matches independently of the page. */
+export async function saleProductOptions(tx:Tx,a:AuthorizedIdentity,branchId:string,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
+ await saleOptionsScope(tx,a,branchId);
+ return findProductOptions(tx,search,categoryId,limit,anchor);
+}
+async function estimateOptionsScope(tx:Tx,a:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ requireActions(a,'estimates.view',action,'customers.lookup',RATE_ACTION.view);
+ const scope=await resolveScope(a,action,id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+}
+/** Estimate catalog selection uses the same product owner query without stock access. */
+export async function estimateProductOptions(tx:Tx,a:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
+ await estimateOptionsScope(tx,a,action,branchId);
+ return findProductOptions(tx,search,categoryId,limit,anchor);
+}
+async function findProductOptions(tx:Tx,search:string,categoryId:string|undefined,limit:number,anchor:[string,string]|undefined){
+ if(!Number.isInteger(limit)||limit<1||limit>50)throw invalid('limit','Choose up to 50 products.');
+ const q=saleOptionsQuery(tx,categoryId);
+ if(search){const pattern=prefixPattern(search);q.where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[pattern]).orWhereRaw("s.barcode_key LIKE ? ESCAPE '!'",[pattern]);});}
+ if(anchor)q.whereRaw('(s.item_code_key,s.id) > (?,?::uuid)',anchor);
+ const rows=await q.orderBy('s.item_code_key').orderBy('s.id').limit(limit+1) as SaleOptionRow[];
+ const exact=search?await saleOptionsQuery(tx,categoryId).where(function(){this.whereRaw('s.item_code_key=lower(?)',[search]).orWhere('s.barcode_key',search);}).orderBy('s.item_code_key').orderBy('s.id').limit(51) as SaleOptionRow[]:[];
+ const page=rows.slice(0,limit),last=page.at(-1);
+ return {items:await projectSaleOptions(tx,page),exact:await projectSaleOptions(tx,exact.slice(0,50)),exactTruncated:exact.length>50,nextAnchor:rows.length>limit&&last?[last.item_code_key,last.sku_id] as [string,string]:null};
+}
+/** Only bounded SKU references selected by inventory's scoped scanner. */
+export async function saleProductScanLabels(tx:Tx,a:AuthorizedIdentity,branchId:string,skuIds:readonly string[],categoryId?:string){
+ await saleOptionsScope(tx,a,branchId);if(skuIds.length>50)throw invalid('search','Use a more specific product identifier.');
+ if(!skuIds.length)return [];
+ const rows=await saleOptionsQuery(tx,categoryId).whereIn('s.id',[...new Set(skuIds.map(x=>id(x,'skuId')))]).orderBy('s.id') as SaleOptionRow[];
+ return projectSaleOptions(tx,rows);
+}
+
+/** D04 remains unconfigured. Never interpret a draft tax class as a verified policy. */
+export async function saleTaxReadiness(actor:AuthorizedIdentity,branchId:string,classIds:readonly (string|null)[],businessDate:string,tx:Tx){
+ await saleOptionsScope(tx,actor,branchId);
+ if(!classIds.length||classIds.length>100)throw invalid('lines','Review the bill items.');
+ for(const c of [...new Set(classIds.filter((v):v is string=>v!==null))].sort())await getTaxPolicy(c,businessDate,tx);
+ return {status:'CONFIG_REQUIRED' as const};
+}
+
+/** Estimate-specific tax readiness, no inferred sale grant or tax rule. */
+export async function estimateTaxReadiness(actor:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,classIds:readonly (string|null)[],businessDate:string,tx:Tx){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ requireActions(actor,action,RATE_ACTION.view);
+ const scope=await resolveScope(actor,action,id(branchId,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ if(!classIds.length||classIds.length>100)throw invalid('lines','Review the estimate items.');
+ for(const c of [...new Set(classIds.filter((v):v is string=>v!==null))].sort())await getTaxPolicy(c,businessDate,tx);
+ return {status:'CONFIG_REQUIRED' as const};
+}
+
+/** POS discount discovery receives only the bounded SKU set already in the cart. */
+export async function saleDiscountEligibleSkuRefs(tx:Tx,a:AuthorizedIdentity,branchId:string,skuIds:readonly string[]){
+ await saleOptionsScope(tx,a,branchId);
+ requireActions(a,'sales.pos.discount_apply','discounts.apply');
+ return eligibleDiscountSkuRefs(tx,skuIds);
+}
+/** Estimate discovery needs only estimate and discount grants, not checkout. */
+export async function estimateDiscountEligibleSkuRefs(tx:Tx,a:AuthorizedIdentity,action:'estimates.create'|'estimates.edit',branchId:string,skuIds:readonly string[]){
+ await estimateOptionsScope(tx,a,action,branchId);
+ requireActions(a,'discounts.apply');
+ return eligibleDiscountSkuRefs(tx,skuIds);
+}
+async function eligibleDiscountSkuRefs(tx:Tx,skuIds:readonly string[]){
+ if(!skuIds.length||skuIds.length>100)throw invalid('skuIds','Choose between 1 and 100 products.');
+ const ids=[...new Set(skuIds.map(x=>id(x,'skuId')))];
+ const rows=await saleOptionsQuery(tx).clearSelect().whereIn('s.id',ids).where('r.discount_applicable',true).whereNotNull('r.minimum_minor').where('r.sale_minor','>',0).select('s.id as skuId') as {skuId:string}[];
+ return rows.map(row=>row.skuId);
 }

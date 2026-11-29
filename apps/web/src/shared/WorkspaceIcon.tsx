@@ -15,8 +15,12 @@ export function WorkspaceIcon({name}:{name:IconName}){return <svg className="wor
 const metadata:Record<string,{icon:IconName;description:string}>={
  '/administration/users':{icon:'users',description:'Manage authorized accounts'},
  '/administration/roles':{icon:'shield',description:'Manage delivered permissions'},
+ '/administration/finance-providers':{icon:'building',description:'Manage draft finance provider settings and document mappings'},
  '/administration/locations':{icon:'building',description:'Manage branches and warehouses'},
  '/employees':{icon:'employee',description:'Manage authorized employee profiles'},
+ '/billing/series':{icon:'shield',description:'Review verified billing series and branch bindings'},
+ '/pos':{icon:'grid',description:'Review a sales cart in your authorized retail branch'},
+ '/delivery':{icon:'location',description:'Manage authorized delivery bookings'},
  '/wallet':{icon:'grid',description:'Find and manage authorized customer store credit'},
  '/discounts':{icon:'grid',description:'Configure authorized discount rules'},
  '/coupons':{icon:'grid',description:'Configure and review coupons'},

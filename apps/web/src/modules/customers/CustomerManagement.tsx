@@ -6,7 +6,7 @@ import {L,locationApi} from '../locations/location-api.ts';
 import {C,customerApi,validMobile} from './customer-api.ts';
 import {CustomerRecord} from './CustomerDetail.tsx';
 import './customers.css';
-type Props={me:AuthMe;path:string;workingLocation?:LocationOption;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+type Props={me:AuthMe;path:string;workingLocation?:LocationOption;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onInvoiceHistory?:(customerId:string)=>void};
 type Scope=Props&{branch:LocationOption};
 type Mode='directory'|'lookup'|'create';
 const has=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
@@ -47,14 +47,14 @@ function Directory({branch,me,onUnauthorized,onNavigate,open}:{scope?:never}&Sco
  {!current?<Busy message="Loading customers…"/>:current.error?<section className="workspace-card customer-card"><Alert value={current.error}/><button className="secondary-button" onClick={()=>apply(q)}>Refresh</button></section>:current.data&&<>{current.data.items.length?<section className="workspace-card admin-list customer-list" aria-label="Customer directory">{current.data.items.map(r=><div className="admin-row" key={r.id}><div><strong>{r.name}</strong><p>{r.mobileDisplay}</p></div><button className="secondary-button" onClick={()=>open(r)}>Open</button></div>)}</section>:<section className="workspace-card admin-empty"><h2>No matching customers</h2><p>Try another name or exact mobile number.</p></section>}<Pager count={current.data.items.length} previous={stack.length>1} next={!!current.data.nextCursor} busy={false} onPrevious={()=>setStack(s=>s.length>1?s.slice(0,-1):s)} onNext={()=>{const next=current.data?.nextCursor;if(next)setStack(s=>[...s,next]);}}/></>}</>;
 }
 type Draft={name:string;mobile:string;address:string;locationId:string};
-function Create({me,branch,onUnauthorized,onNavigate,mobile,onCancel,onLookup,onDone}:{scope?:never}&Scope&{mobile:string;onCancel:()=>void;onLookup:(mobile:string)=>void;onDone:()=>void}){
+export function CustomerCreateForm({me,branch,onUnauthorized,onNavigate,mobile,onCancel,onLookup,onDone}:{scope?:never}&Scope&{mobile:string;onCancel:()=>void;onLookup:(mobile:string)=>void;onDone:(item:CustomerMinimal|null)=>void}){
  const [name,setName]=useState(''),[number,setNumber]=useState(mobile),[address,setAddress]=useState(''),[local,setLocal]=useState<Notice|null>(null);
  const [confirmation,setConfirmation]=useState<{item:CustomerMinimal|null}|null>(null);
  const received=useRef<CustomerMinimal|null>(null);
  const mutation=useLogicalMutation<Draft>(C.create,async p=>{received.current=null;const r=await customerApi.create(p,me.csrfToken);received.current=r.customer;return r;},()=>setConfirmation({item:received.current}),onUnauthorized,me.user.id,branch.id,async(key,action)=>{received.current=null;return customerApi.operation(key,action);});
  const error=local??mutation.error;
  function submit(){setLocal(null);mutation.clearError();if(!name.trim()){setLocal({field:'name',message:'Enter a customer name.'});return;}if(!validMobile(number)){setLocal({field:'mobile',message:'Enter a valid 10-digit Indian mobile number.'});return;}mutation.submit({name,mobile:number,address,locationId:branch.id});}
- if(confirmation)return <Result item={confirmation.item} title="Customer created" note={!has(me,C.view)?'No directory or edit permission is implied.':undefined} done={onDone}/>;
+ if(confirmation)return <Result item={confirmation.item} title="Customer created" note={!has(me,C.view)?'No directory or edit permission is implied.':undefined} done={()=>onDone(confirmation.item)}/>;
  if(error?.code==='ACCESS_DENIED'||error?.status===403)return <section className="workspace-card customer-card"><h2>Original request unavailable</h2><p role="alert">Your authorization for this action has changed. Do not repeat the change from another branch.</p><button className="secondary-button" onClick={()=>onNavigate('/home')}>Return home</button></section>;
  return <><form className="workspace-card admin-form customer-form" aria-label="Create customer" onSubmit={e=>{e.preventDefault();submit();}}><fieldset disabled={mutation.locked}>
  <Field id="name" label="Name" error={error}><input id="name" className="admin-input" maxLength={120} autoComplete="off" value={name} aria-invalid={error?.field==='name'} onChange={e=>{setName(e.target.value);setLocal(null);mutation.clearError();}}/></Field>
@@ -70,7 +70,7 @@ function CustomerArea(props:Scope){
  const title=mode==='directory'?'Customer directory':mode==='lookup'?'Find customer':'Create customer';
  return <><Title title={title} subtitle={'Working branch: '+branch.name} action={mode!=='create'&&has(me,C.create)?<button className={mode==='directory'?'primary-button':'secondary-button'} onClick={()=>{setMobile('');go('create');}}>New customer</button>:undefined}/>
  {mode!=='create'&&<nav className="customer-tabs" aria-label="Customer actions">{has(me,C.view)&&<button className="secondary-button" aria-pressed={mode==='directory'} onClick={()=>go('directory')}>Directory</button>}{has(me,C.lookup)&&<button className="secondary-button" aria-pressed={mode==='lookup'} onClick={()=>go('lookup')}>Find by mobile</button>}</nav>}
- {mode==='directory'&&has(me,C.view)?selected?<Result item={selected} title="Customer found" done={()=>setSelected(null)}/>:<Directory {...props} open={r=>onNavigate('/customers/'+r.id)}/>:mode==='lookup'&&has(me,C.lookup)?<Lookup {...props} mobile={mobile} setMobile={setMobile} create={()=>go('create')}/>:mode==='create'&&has(me,C.create)?<Create {...props} mobile={mobile} onCancel={()=>{setMobile('');if(initial(me)==='create')onNavigate('/home');else go(initial(me));}} onLookup={v=>{setMobile(v);go('lookup');}} onDone={()=>{setMobile('');if(initial(me)==='create')onNavigate('/home');else go(initial(me));}}/>:<Unavailable onHome={()=>onNavigate('/home')}/>}</>;
+ {mode==='directory'&&has(me,C.view)?selected?<Result item={selected} title="Customer found" done={()=>setSelected(null)}/>:<Directory {...props} open={r=>onNavigate('/customers/'+r.id)}/>:mode==='lookup'&&has(me,C.lookup)?<Lookup {...props} mobile={mobile} setMobile={setMobile} create={()=>go('create')}/>:mode==='create'&&has(me,C.create)?<CustomerCreateForm {...props} mobile={mobile} onCancel={()=>{setMobile('');if(initial(me)==='create')onNavigate('/home');else go(initial(me));}} onLookup={v=>{setMobile(v);go('lookup');}} onDone={()=>{setMobile('');if(initial(me)==='create')onNavigate('/home');else go(initial(me));}}/>:<Unavailable onHome={()=>onNavigate('/home')}/>}</>;
 }
 export function CustomerManagement(props:Props){
  const {me,workingLocation,onNavigate,onUnauthorized,path}=props;

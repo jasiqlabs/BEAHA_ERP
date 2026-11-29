@@ -110,7 +110,7 @@ export class LocationService{
    let row:RegistrationRow,context:string[];
    if(target){
     context=await registrationManageContext(tx,actor,target);
-    const current=await visibleRegistration(tx,actor,target);if(String(current.version)!==x.expectedVersion)throw stale();
+    const current=await visibleRegistration(tx,actor,target);if(String(current.version)!==x.expectedVersion)throw stale();if(current.active)throw invalid('active','Verified legal registrations cannot be changed through draft editing.');
     const [updated]=await tx<RegistrationRow>('locations_registration').where({id:target,version:current.version}).update({...values,version:nextVersion(String(current.version))}).returning('*');if(!updated)throw stale();row=updated;
    }else{context=await currentGrantContext(tx,actor);const [created]=await tx<RegistrationRow>('locations_registration').insert({id:randomUUID(),...values}).returning('*');row=created;}
    await finish(tx,actor,L.registrationManage,x.requestKey,hash,'REGISTRATION',row.id,String(row.version),context,{event:target?'edited':'created',legalName:row.legal_name,active:false});return registrationView(row);

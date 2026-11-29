@@ -13,3 +13,9 @@ export {transferDocumentUnits} from './inventory-transfer-stock.ts';
 export {transferStockOptions,transferUnitOptions} from './inventory-transfer-stock.ts';
 
 export {canonicalTransferReceipt,receiveTransferStock} from './inventory-transfer-receipt.ts';
+
+/** BE13 cart eligibility and internal same-transaction completion participant. */
+export {reviewSaleStock,lockSaleStockForCompletion} from './inventory-sale-stock.ts';
+export type {SaleStockSelection} from './inventory-sale-stock.ts';
+
+export {saleAvailability,salePhysicalMatches} from './inventory-sale-search.ts';

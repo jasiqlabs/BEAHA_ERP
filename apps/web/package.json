@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "dev:qa": "node --env-file=.env.qa test/qa-web.mjs",
-    "test:unit": "node --test test/location-api.test.mjs test/identity-form-review.test.mjs test/shared-response-recovery.test.mjs test/product-api.test.mjs test/pricing-api.test.mjs test/catalog-api.test.mjs test/customer-api.test.mjs test/inventory-draft.test.mjs test/purchase-money.test.mjs test/salary-settings.test.mjs test/payroll-api.test.mjs test/transfer-api.test.mjs test/discount-api.test.mjs test/wallet-api.test.mjs"
+    "test:unit": "node --test test/location-api.test.mjs test/identity-form-review.test.mjs test/shared-response-recovery.test.mjs test/product-api.test.mjs test/pricing-api.test.mjs test/catalog-api.test.mjs test/customer-api.test.mjs test/inventory-draft.test.mjs test/purchase-money.test.mjs test/salary-settings.test.mjs test/payroll-api.test.mjs test/transfer-api.test.mjs test/discount-api.test.mjs test/wallet-api.test.mjs test/delivery-api.test.mjs test/pos-response.test.mjs test/pos-session.test.mjs test/billing-response.test.mjs test/sales-document-download.test.mjs test/sales-register-filter.test.mjs test/finance-source-ui.test.mjs test/finance-cashier-response.test.mjs test/finance-review-input.test.mjs test/finance-cashier-review-response.test.mjs test/finance-sale-result.test.mjs test/finance-receipt-history.test.mjs test/finance-email-response.test.mjs test/estimate-response.test.mjs test/pos-estimate-cart.test.mjs"
   },
   "dependencies": {
     "@beaha/contracts": "0.0.0",

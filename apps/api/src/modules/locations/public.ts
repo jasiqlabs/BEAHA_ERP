@@ -282,3 +282,69 @@ export function walletHistoryBranches(tx:Tx,actor:AuthorizedIdentity){
  requireActions(actor,'wallet.history_view','customers.lookup');
  return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,actor);
 }
+
+/** BE12 owner-only branch projection. No registration or unrelated scope data. */
+export function deliveryBranches(tx:Tx,a:AuthorizedIdentity,action:string,activeOnly=false){
+ if(!['delivery.bookings.view','delivery.bookings.create','delivery.bookings.edit','delivery.bookings.dispatch','delivery.bookings.deliver','delivery.bookings.history','delivery.bookings.photo_view','delivery.bookings.photo_upload','delivery.dashboard.view','sales.pos.complete'].includes(action))throw denied();
+ requireActions(a,action);
+ const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ if(activeOnly)q.where('l.active',true);return q;
+}
+/** The caller holds the current identity policy guard. Lock active branch before owner rows. */
+export async function deliveryBranch(tx:Tx,a:AuthorizedIdentity,action:string,branchId:string,write=false){
+ const q=deliveryBranches(tx,a,action,write).where('l.id',branchId);
+ const row=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
+
+/** Billing owner receives only current branch/active registration identity.
+ * Shared registration series changes require every linked retail branch grant. */
+export async function salesBillingScope(tx:Tx,a:AuthorizedIdentity,branchId:string,sharedWrite=false){
+ requireActions(a,'sales.billing.manage');
+ const scope=await resolveScopeForPurchaseOwner(a,'sales.billing.manage',branchId,'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ if(!scope.registration)return {id:scope.id,name:scope.name,registration:null};
+ const reg=await tx('locations_registration').where({id:scope.registration.id,active:true}).forShare().first('id','legal_name','version');
+ if(!reg)return {id:scope.id,name:scope.name,registration:null};
+ if(sharedWrite&&!a.role.protected){
+  const linked=await tx('locations_location').where({registration_id:reg.id,type:'BRANCH'}).orderBy('id').limit(1001).pluck('id') as string[];
+  if(linked.length>1000)throw denied();
+  const granted=await tx('locations_user_grant').where({user_id:a.user.id}).whereIn('location_id',linked).pluck('location_id');
+  if(granted.length!==linked.length)throw denied();
+ }
+ return {id:scope.id,name:scope.name,registration:{key:String(reg.id),name:String(reg.legal_name),version:String(reg.version)}};
+}
+
+/** Historical sales document scope; no warehouse or implicit organization-wide
+ * access. Only the actual current sales history/document permission may use it. */
+export function saleReadBranches(tx:Tx,a:AuthorizedIdentity,action:'sales.history.view'|'sales.invoice.view'|'sales.invoice.print'|'sales.receipt.view'|'sales.receipt.print'){
+ if(!['sales.history.view','sales.invoice.view','sales.invoice.print','sales.receipt.view','sales.receipt.print'].includes(action))throw denied();
+ requireActions(a,action);
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,a);
+}
+
+/** BE13 current seller facts under the existing identity policy guard.
+ * Read the branch and registration in canonical order before customer/product
+ * locks. No cashier billing-configuration permission is inferred. */
+export function saleCompletionLocation(tx:Tx,a:AuthorizedIdentity,branchId:string,historical=false){return saleLocationFacts(tx,a,branchId,'sales.pos.complete',historical);}
+export function saleQuoteLocation(tx:Tx,a:AuthorizedIdentity,branchId:string){return saleLocationFacts(tx,a,branchId,'sales.pos.quote',false);}
+export function estimatePricingLocation(tx:Tx,a:AuthorizedIdentity,branchId:string,action:'estimates.create'|'estimates.edit'){
+ if(action!=='estimates.create'&&action!=='estimates.edit')throw denied();
+ return saleLocationFacts(tx,a,branchId,action,false);
+}
+async function saleLocationFacts(tx:Tx,a:AuthorizedIdentity,branchId:string,action:'sales.pos.complete'|'sales.pos.quote'|'estimates.create'|'estimates.edit',historical:boolean){
+ requireActions(a,action);
+ const q=limitLocations(tx('locations_location as l').where({'l.id':branchId,'l.type':'BRANCH'}).select('l.id','l.name','l.registration_id','l.active'),tx,a);
+ if(!historical)q.where('l.active',true);
+ const branch=await q.forShare().first() as {id:string;name:string;registration_id:string|null;active:boolean}|undefined;
+ if(!branch)throw denied();
+ const r=branch.registration_id?await tx('locations_registration').where({id:branch.registration_id,active:true}).forShare().first('id','version','gstin','legal_name','registered_address','state_code'):undefined;
+ return {id:branch.id,name:branch.name,active:branch.active,registration:r?{id:String(r.id),version:String(r.version),gstin:r.gstin as string|null,legalName:String(r.legal_name),registeredAddress:String(r.registered_address),stateCode:String(r.state_code)}:null};
+}
+
+/** BE15 scope for historical estimate-owned read and print. No warehouse or unrelated records. */
+export function estimateReadBranches(tx:Tx,a:AuthorizedIdentity,action:'estimates.view'|'estimates.print'|'estimates.history'){
+ if(!['estimates.view','estimates.print','estimates.history'].includes(action))throw denied();
+ requireActions(a,action);
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rebaseField,rebaseGrants,accessUnavailable,uncertainOtpRequest,eligibleRoleChoices,replacementRole,reviewNeedsRefresh} from '../src/modules/identity/form-review.ts';
+import {rebaseField,rebaseGrants,accessUnavailable,uncertainOtpRequest,eligibleRoleChoices,replacementRole,reviewNeedsRefresh,financeSaleRecoveryRevoked} from '../src/modules/identity/form-review.ts';
 test('US-004-QA06: stale refresh preserves intentional fields, not old untouched values',()=>{
   assert.equal(rebaseField('old','old','new'),'new');
   assert.equal(rebaseField('old','intentional','new'),'intentional');
@@ -36,4 +36,14 @@ test('US-006-QA09 / US-007-QA02 and BE-02 stale mutations require a fresh review
   for(const code of ['STALE_RECORD','STALE_MEMBERSHIP'])assert.equal(reviewNeedsRefresh({code}),true);
   for(const code of ['VALIDATION','NAME_IN_USE','CHECK_STATUS','ACCESS_DENIED'])assert.equal(reviewNeedsRefresh({code}),false);
   assert.equal(reviewNeedsRefresh(null),false);
+});
+
+test('BE14 US002-QA03/04/09: revoked finance or payment access discards only finance sale recovery',()=>{
+  const finance={financeEvidenceId:'fixture-evidence',quoteInput:{payments:[]}},ordinary={quoteInput:{payments:[]}};
+  assert.equal(financeSaleRecoveryRevoked('sales.pos.complete',finance,['finance.do.lookup','sales.pos.payment_record']),false);
+  for(const actions of [[],['finance.do.lookup'],['sales.pos.payment_record']]){
+    assert.equal(financeSaleRecoveryRevoked('sales.pos.complete',finance,actions),true);
+    assert.equal(financeSaleRecoveryRevoked('sales.pos.complete',ordinary,actions),false);
+  }
+  assert.equal(financeSaleRecoveryRevoked('finance.providers.manage',finance,[]),false);
 });

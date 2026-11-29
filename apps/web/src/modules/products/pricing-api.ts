@@ -22,8 +22,8 @@ function rate(v:unknown,grants:readonly string[]):ProductRateView{
  return {skuId:ref(x.skuId),itemCode:string(x.itemCode),productName:string(x.productName),version:rev(x.version,true),saleMinor:sale,minimumMinor:minimum,purchaseMinor:cost,mrpMinor:mrp,discountApplicable:discount,taxClassId,taxClassName,priceConfigured,taxConfigured,allowedActions:array(x.allowedActions,string).filter(a=>grants.includes(a))};
 }
 function summary(v:unknown):ProductTaxSummary{
- const x=record(v);if(x.classification!=='UNCONFIGURED'||x.active!==false)return bad();
- return {id:ref(x.id),name:string(x.name),classification:x.classification,active:false,version:rev(x.version)};
+ const x=record(v);if(typeof x.active!=='boolean'||(x.active?x.classification!=='GST'&&x.classification!=='LAWFUL_NON_GST':x.classification!=='UNCONFIGURED'))return bad();
+ return {id:ref(x.id),name:string(x.name),classification:x.classification as ProductTaxSummary['classification'],active:x.active,version:rev(x.version)};
 }
 function date(v:unknown){if(v===null)return null;const s=string(v),n=Date.parse(s+'T00:00:00Z');if(!/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/.test(s)||!Number.isFinite(n)||new Date(n).toISOString().slice(0,10)!==s)return bad();return s;}
 function bps(v:unknown){if(v===null)return null;const n=number(v);if(n>10000)return bad();return n;}
