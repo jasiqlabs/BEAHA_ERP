@@ -1707,28 +1707,44 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-13",
+    "module": "BE-15",
     "story": "US-003",
     "status": "IN_PROGRESS",
-    "source_checkpoint": "96b3416ba0427836e965c9579019cfb1ebfe2e8e",
-    "tracker_checkpoint": "97287bff51b13f49970123dbf2a8b94b27b72a53",
-    "batch_status": "BATCH_2_BE13_ORIGINAL_QA_SOURCE_TRACE_RECORDED_RUNTIME_PENDING",
-    "next": "US001 registered admin and mailbox document normalization source recorded; 9 new focused tests pass. Actual authorized inbox/source authentication and secure decoder capability remain necessary, along with exact full approval and actual integrated verification. No repeating unchanged tests or fabricated activation.",
+    "source_checkpoint": "ce7064450eb7e9110c52d942b539ebd42c7271c5",
+    "tracker_checkpoint": "45d248cbbd473400aeb741be3181284695206dc8",
+    "batch_status": "BATCH_2_ALL_ORIGINAL_QA_SOURCE_DISPOSITIONS_RECORDED_ALIGNED_BUILD_VERIFICATION_PENDING",
+    "next": "Pre-merge developer build and unit verification on the aligned feature branch, preserving main OTP behavior; fix/retest build or unit failures. Retain draft/independent/design/actual integrated and remaining visual/configuration gates; no formal acceptance or main merge before applicable gates. Do not repeat unchanged focused checks.",
     "main_alignment": {
-      "main": "11ec303f8f43a1e2c4a3a43248392bf627760ee1",
-      "merge": "870b102eb711d53a0ea049b1d6c122a2530feaf6",
+      "main": "eef1db46d0db6501018f039ce12087638f1d65ca",
+      "merge": "45d248cbbd473400aeb741be3181284695206dc8",
       "behind": 0,
-      "source_delta_from_previous_feature": 0
+      "source_delta_from_previous_feature": 13
     },
-    "requested_successor": {
-      "module": "BE-14",
-      "story": "US-002",
-      "status": "DRAFT_SOURCE_PREPARATION_IN_PROGRESS",
-      "predecessor": "US001 application wiring implemented; actual runtime/full design/independent acceptance pending",
-      "source_checkpoint": "700691f2e04fb19c74eadcf2fe55e08e8705bdca",
-      "tracker": "modules/finance-do/tasks.md",
-      "remaining": "Checkout/DO-use/receipt/recovery/backend/Web composition and focused QA. Latest pure invoice email policy tested, actual ON configuration, durable intent, dispatch/recovery/status/reporting not yet composed. Full locked build, integrated DB/HTTP/visual/independent/configuration acceptance pending."
-    }
+    "batch_2_evidence": {
+      "BE12": {
+        "qa_source_dispositions": 33,
+        "tracker": "modules/delivery/tasks.md",
+        "status": "CANDIDATE"
+      },
+      "BE13": {
+        "qa_source_dispositions": 43,
+        "tracker": "modules/sales/tasks.md",
+        "status": "CANDIDATE"
+      },
+      "BE14": {
+        "qa_source_dispositions": 48,
+        "tracker": "modules/finance-do/tasks.md",
+        "status": "DRAFT_SOURCE_ONLY"
+      },
+      "BE15": {
+        "qa_source_dispositions": 26,
+        "tracker": "modules/estimates/tasks.md",
+        "status": "CANDIDATE",
+        "latest_browser_assertions": 536,
+        "latest_web_unit_pass": 7
+      }
+    },
+    "remaining": "Full locked Node24 build, unit suites, source fixes if any, formal applicable D04/D05/finance module design/reference approvals, remaining actual integrated negatives/visual, authorized isolated DB and provider/legal facts, independent review. No production use; no main write or deployment. BE16–21 not started."
   },
   "be01_planning": {
     "module": "BE-01",
