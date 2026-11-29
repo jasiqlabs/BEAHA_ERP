@@ -47387,6 +47387,25 @@ export const openApi ={
           },
           "conversionContext": {
             "$ref": "#/components/schemas/EstimateConversionContext"
+          },
+          "linkedInvoice": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "invoiceDisplay": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "id",
+              "invoiceDisplay"
+            ]
           }
         },
         "required": [
