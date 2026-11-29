@@ -6,7 +6,7 @@ import {L,locationApi} from '../locations/location-api.ts';
 import {C,customerApi,validMobile} from './customer-api.ts';
 import {CustomerRecord} from './CustomerDetail.tsx';
 import './customers.css';
-type Props={me:AuthMe;path:string;workingLocation?:LocationOption;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+type Props={me:AuthMe;path:string;workingLocation?:LocationOption;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onInvoiceHistory?:(customerId:string)=>void};
 type Scope=Props&{branch:LocationOption};
 type Mode='directory'|'lookup'|'create';
 const has=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
