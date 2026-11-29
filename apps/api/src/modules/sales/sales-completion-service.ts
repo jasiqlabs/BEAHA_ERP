@@ -2,6 +2,8 @@ import {invalid} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {completeWithVerifiedPolicy} from './sales-checkout-core.ts';
 import type {FinanceSaleParticipant} from './sales-checkout-core.ts';
+import {canonicalSaleOperationSource} from './sales-operation-source.ts';
+import type {EstimateOperationSource} from './sales-operation-source.ts';
 import {resolveVerifiedSalePolicy} from './sales-verified-policy.ts';
 import {saleOperationStatus} from './sales-operation.ts';
 import {parseSaleCompletion} from './sales-completion-input.ts';
@@ -15,6 +17,15 @@ export async function completeSale(actor:AuthorizedIdentity,raw:unknown,tx:Tx,en
  try{return await completeWithVerifiedPolicy(tx,actor,raw,env,resolveVerifiedSalePolicy,participant);}
  catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);if(e instanceof SalesMoneyError)throw invalid('billing',e.message);throw e;}
 }
+/** Estimate owner has locked and authorized its exact original branch/customer and revision.
+ * Only a new sale may be assembled here; estimate owner handles replay and link in the same Tx. */
+export async function completeEstimateSale(actor:AuthorizedIdentity,raw:unknown,source:EstimateOperationSource,tx:Tx,env:Env=process.env){
+ const binding=canonicalSaleOperationSource(source);if(binding?.kind!=='ESTIMATE')throw invalid('estimate','Review the original estimate conversion.');
+ try{return await completeWithVerifiedPolicy(tx,actor,raw,env,resolveVerifiedSalePolicy,undefined,binding);}
+ catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);if(e instanceof SalesMoneyError)throw invalid('billing',e.message);throw e;}
+}
+export {saleOperationStatus as estimateSaleOperationStatus};
+export function parseEstimateSaleCompletion(raw:unknown){try{return parseSaleCompletion(raw);}catch(e){if(e instanceof SalesInputError)throw invalid(e.field,e.message);throw e;}}
 export class SalesCompletionService{
  private readonly auth:IdentityAuthService;private readonly env:Env;
  constructor(auth:IdentityAuthService,env:Env){this.auth=auth;this.env=env;}

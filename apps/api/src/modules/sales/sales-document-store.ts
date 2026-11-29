@@ -10,7 +10,7 @@ import type {VerifiedMoneyLine,RupeeTie} from './sales-money-reconcile.ts';
 import {reviewPayments} from './sales-quote-review.ts';
 import {saleOperationDigest} from './sales-operation-digest.ts';
 import {canonicalSaleOperationSource} from './sales-operation-source.ts';
-import type {SaleOperationSource} from './sales-operation-source.ts';
+import type {FinanceOperationSource,EstimateOperationSource} from './sales-operation-source.ts';
 type Series=NonNullable<Awaited<ReturnType<typeof currentSaleSeries>>>;
 type Snapshot=Readonly<Record<string,unknown>>;
 export type SaleStorageLine={id:string;lineKey:string;baseQty:string;numerator:string;denominator:string;unitPriceMinor:string;product:Snapshot;rate:Snapshot;tax:Snapshot;discount:Snapshot};
@@ -18,7 +18,7 @@ type Receipt={display:string;templateRevision:string};
 /** Internal receiving seam, no HTTP or active caller. Finance owner must hold
  * source locks and revalidate signed quote; deferred DB guards require its link. */
 export type FinanceReceiptNumber={display:string;templateRevision:string};
-export type SaleFinanceAssembly={source:SaleOperationSource;expectedFinanceMinor:string;assemble:(saleId:string,tx:Tx)=>Promise<void>;receipt?:FinanceReceiptNumber};
+export type SaleFinanceAssembly={source:FinanceOperationSource;expectedFinanceMinor:string;assemble:(saleId:string,tx:Tx)=>Promise<void>;receipt?:FinanceReceiptNumber};
 export type SaleStorageInput={saleId:string;requestKey:string;input:SaleQuoteInput;businessDate:string;customer:Snapshot;registration:Snapshot;policy:Snapshot;money:readonly VerifiedMoneyLine[];tie:RupeeTie;payableMinor:string;allowUnpaid:boolean;lines:readonly SaleStorageLine[];invoiceDisplay:string;receipts:readonly Receipt[]};
 function display(v:string,max=120){if(typeof v!=='string'||!v.trim()||v.trim()!==v||[...v].length>max||/[\u0000-\u001f\u007f]/u.test(v))throw invalid('billing','Review the verified document format.');return v;}
 function snapshot(v:Snapshot,empty=false){if(!v||typeof v!=='object'||Array.isArray(v)||(!empty&&!Object.keys(v).length))throw invalid('billing','Verified document details are required.');return JSON.stringify(v);}
@@ -38,7 +38,7 @@ export async function lockSaleDocumentWriter(tx:Tx,a:AuthorizedIdentity,expected
  const counter=saleMinor(String(series.next_number),'invoiceNumber',true);
  if(BigInt(counter)>=9223372036854775807n)throw invalid('billing','The billing series has reached its supported limit.');
  let used=false;
- return {counter,async write(x:SaleStorageInput,operationKey:Buffer,finance?:SaleFinanceAssembly){
+ return {counter,async write(x:SaleStorageInput,operationKey:Buffer,finance?:SaleFinanceAssembly,estimateSource?:EstimateOperationSource){
   requireActions(a,'sales.pos.complete');
   if(used||operationKey.length<32||typeof x.allowUnpaid!=='boolean')throw invalid('billing','Review the current sale before completing.');
   const input=parseSaleQuote(x.input),saleId=id(x.saleId,'sale'),requestKey=id(x.requestKey,'requestKey');
@@ -47,9 +47,11 @@ export async function lockSaleDocumentWriter(tx:Tx,a:AuthorizedIdentity,expected
   const totals=reconcileSaleMoney(x.money,x.tie,x.payableMinor);
   if(totals.classification!==actual.classification)throw invalid('billing','Review the bill classification.');
   const payments=reviewPayments(totals.payableMinor,input.payments,a.actions.includes('sales.pos.payment_record'),x.allowUnpaid);
-  const source=canonicalSaleOperationSource(finance?.source);
+  if(estimateSource){requireActions(a,'estimates.view','estimates.convert');if(finance)throw denied();}
+  const source=canonicalSaleOperationSource(estimateSource??finance?.source);
+  if(estimateSource&&source?.kind!=='ESTIMATE')throw denied();
   let expectedFinanceMinor:string|undefined;
-  if(finance!==undefined){requireActions(a,'finance.do.lookup','sales.pos.payment_record');if(!source||typeof finance.assemble!=='function')throw invalid('billing','Review the current finance allocation.');expectedFinanceMinor=saleMinor(finance.expectedFinanceMinor,'finance',true);if(BigInt(expectedFinanceMinor)+BigInt(payments.paidMinor)>BigInt(totals.payableMinor))throw invalid('payments','The customer payment exceeds the finance down payment.');}
+  if(finance!==undefined){requireActions(a,'finance.do.lookup','sales.pos.payment_record');if(source?.kind!=='FINANCE_DO'||typeof finance.assemble!=='function')throw invalid('billing','Review the current finance allocation.');expectedFinanceMinor=saleMinor(finance.expectedFinanceMinor,'finance',true);if(BigInt(expectedFinanceMinor)+BigInt(payments.paidMinor)>BigInt(totals.payableMinor))throw invalid('payments','The customer payment exceeds the finance down payment.');}
   const refs=x.lines.map(l=>id(l.id,'lineRef'));if(new Set(refs).size!==refs.length)throw invalid('lines','Review distinct bill items.');
   const lines=x.lines.map((l,i)=>{
    const q=input.lines[i]!,m=x.money[i]!;if(q.lineKey!==l.lineKey||q.lineKey!==m.lineKey)throw invalid('lines','Review the verified bill items.');

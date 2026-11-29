@@ -38,7 +38,8 @@ export async function saleOperationStatus(tx:Tx,a:AuthorizedIdentity,requestValu
  * authorization; new attempts still need a valid fresh reviewed fingerprint. */
 export async function lockSaleOperation(tx:Tx,a:AuthorizedIdentity,input:SaleQuoteInput,requestValue:unknown,operationKey:Buffer,source?:SaleOperationSource){
  requireActions(a,'sales.pos.view','sales.pos.quote',ACTION);
- if(source!==undefined)requireActions(a,'finance.do.lookup','sales.pos.payment_record');
+ if(source?.kind==='FINANCE_DO')requireActions(a,'finance.do.lookup','sales.pos.payment_record');
+ if(source?.kind==='ESTIMATE')requireActions(a,'estimates.view','estimates.convert');
  const x=parseSaleQuote(input),key=id(requestValue,'requestKey');
  const scope=await resolveScope(a,ACTION,x.branchId,'HISTORICAL_READ',tx);if(scope.type!=='BRANCH')throw denied();
  const digest=saleOperationDigest(operationKey,x,key,source);

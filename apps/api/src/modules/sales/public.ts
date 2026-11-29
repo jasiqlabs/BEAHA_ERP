@@ -1,7 +1,7 @@
 /** Purpose-bound receiving contract; no sales posting authority. */
 export {priceQuote,verifyEstimatePriceQuote,verifyEstimatePriceSnapshot} from './sales-estimate-price.ts';
 export type {EstimatePriceAction} from './sales-estimate-price.ts';
-export {completeSale} from './sales-completion-service.ts';
+export {completeSale,completeEstimateSale,estimateSaleOperationStatus,parseEstimateSaleCompletion} from './sales-completion-service.ts';
 
 export {verifyFinanceSaleQuote} from './sales-quote-service.ts';
 

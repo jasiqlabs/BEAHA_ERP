@@ -20,7 +20,7 @@ import {matchesQuoteReview,reviewPayments,unpaidReviewIssue} from './sales-quote
 import {lockSaleOperation,saleOperationStatus} from './sales-operation.ts';
 import {lockSaleDocumentWriter} from './sales-document-store.ts';
 import type {SaleFinanceAssembly,FinanceReceiptNumber} from './sales-document-store.ts';
-import type {SaleOperationSource} from './sales-operation-source.ts';
+import type {FinanceOperationSource,EstimateOperationSource} from './sales-operation-source.ts';
 import {reconcileSaleMoney} from './sales-money-reconcile.ts';
 import {SalePlaceRequired} from './sales-place-choice.ts';
 import type {SalePlaceOption} from './sales-place-choice.ts';
@@ -51,7 +51,7 @@ function required(a:AuthorizedIdentity,x:SaleQuoteInput,complete:boolean){
  if(x.payments.length)requireActions(a,'sales.pos.payment_record');
 }
 /** The later finance owner supplies this only inside the current authorized sales transaction. */
-export type FinanceSaleParticipant={source:SaleOperationSource;lock:(tx:Tx,a:AuthorizedIdentity,input:SaleQuoteInput,fingerprint:string)=>Promise<{evaluate:(payableMinor:string,proposedMinor:string)=>SaleFinanceAssembly}>};
+export type FinanceSaleParticipant={source:FinanceOperationSource;lock:(tx:Tx,a:AuthorizedIdentity,input:SaleQuoteInput,fingerprint:string)=>Promise<{evaluate:(payableMinor:string,proposedMinor:string)=>SaleFinanceAssembly}>};
 type Completion={saleRef:string;requestKey:string;env:Env;finance?:Awaited<ReturnType<FinanceSaleParticipant['lock']>>};
 /** Reuses real owner APIs in canonical order. A completion may write coupon and
  * wallet within this Tx before the final stock review check; ANY failure MUST
@@ -128,12 +128,13 @@ export async function verifyReviewedSaleForFinance(tx:Tx,a:AuthorizedIdentity,ra
  * owner MUST own the outer Tx and never catch a rejected participant inside it.
  * The authenticated completion service supplies the actual protected resolver;
  * no bill can post without verified effective configuration. */
-export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Env,resolveLegal:ResolveVerifiedSalePolicy,participant?:FinanceSaleParticipant){
+export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Env,resolveLegal:ResolveVerifiedSalePolicy,participant?:FinanceSaleParticipant,estimateSource?:EstimateOperationSource){
  const command=parseSaleCompletion(raw),x=command.quoteInput;required(a,x,true);
+ if(estimateSource){requireActions(a,'estimates.view','estimates.convert');if(participant)throw denied();}
  const key=requireAdminKeys(env).operation;
  const seller=await saleCompletionLocation(tx,a,x.branchId,true);
- const operation=await lockSaleOperation(tx,a,x,command.requestKey,key,participant?.source);
- if(operation.kind==='REPLAY')return operation.result;
+ const operation=await lockSaleOperation(tx,a,x,command.requestKey,key,estimateSource??participant?.source);
+ if(operation.kind==='REPLAY'){if(estimateSource)throw stale();return operation.result;}
  // Replays remain valid after expiry; a new logical attempt must not acquire
  // later owner locks for an already expired or implausibly future review.
  const now=Date.now(),expires=Number(command.reviewedFingerprint.split('.')[1]);
@@ -148,7 +149,7 @@ export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:
  const writer=await lockSaleDocumentWriter(tx,a,p.legal.series);
  const documents=p.legal.format(writer.counter,x.payments,Boolean(p.finance));
  if(p.finance&&!documents.financeReceipt)throw missing();
- await writer.write({saleId:saleRef,requestKey:command.requestKey,input:x,businessDate:p.businessDate,customer:p.customer,registration:{...seller.registration,branchName:seller.name},policy:{...p.amounts.policySnapshot,operatorName:a.user.display_name,deliveryAddress:x.deliveryRequired?x.deliveryDetails?.address??null:null},money:p.amounts.money,tie:p.amounts.tie,payableMinor:p.amounts.payableMinor,allowUnpaid:p.legal.allowUnpaid||Boolean(p.finance&&p.finance.expectedFinanceMinor===p.amounts.payableMinor),invoiceDisplay:documents.invoiceDisplay,receipts:documents.receipts,lines:p.priced.map((v,i)=>({id:lineRefs[i]!,lineKey:x.lines[i]!.lineKey,baseQty:v.baseQty,numerator:v.numerator,denominator:v.denominator,unitPriceMinor:v.unitPriceMinor,product:{name:v.skuName,itemCode:v.itemCode,hsn:v.hsn,unitLabel:v.unitLabel,kind:v.kind,serialized:v.serialized,skuVersion:v.skuVersion,familyVersion:v.familyVersion,serials:p.commercial[i]!.serials},rate:{version:v.priceVersion,unitPriceMinor:v.unitPriceMinor},tax:p.amounts.lineTaxSnapshots[i]!,discount:{revisionFingerprint:p.discount.revisionFingerprint,itemRuleRef:x.lines[i]!.itemRuleRef??null,billRuleRef:x.billRuleRef??null,couponRef:p.discount.couponRef,couponRuleRevision:p.discount.couponRuleRevision}}))},key,p.finance?{...p.finance,receipt:documents.financeReceipt}:undefined);
+ await writer.write({saleId:saleRef,requestKey:command.requestKey,input:x,businessDate:p.businessDate,customer:p.customer,registration:{...seller.registration,branchName:seller.name},policy:{...p.amounts.policySnapshot,operatorName:a.user.display_name,deliveryAddress:x.deliveryRequired?x.deliveryDetails?.address??null:null},money:p.amounts.money,tie:p.amounts.tie,payableMinor:p.amounts.payableMinor,allowUnpaid:p.legal.allowUnpaid||Boolean(p.finance&&p.finance.expectedFinanceMinor===p.amounts.payableMinor),invoiceDisplay:documents.invoiceDisplay,receipts:documents.receipts,lines:p.priced.map((v,i)=>({id:lineRefs[i]!,lineKey:x.lines[i]!.lineKey,baseQty:v.baseQty,numerator:v.numerator,denominator:v.denominator,unitPriceMinor:v.unitPriceMinor,product:{name:v.skuName,itemCode:v.itemCode,hsn:v.hsn,unitLabel:v.unitLabel,kind:v.kind,serialized:v.serialized,skuVersion:v.skuVersion,familyVersion:v.familyVersion,serials:p.commercial[i]!.serials},rate:{version:v.priceVersion,unitPriceMinor:v.unitPriceMinor},tax:p.amounts.lineTaxSnapshots[i]!,discount:{revisionFingerprint:p.discount.revisionFingerprint,itemRuleRef:x.lines[i]!.itemRuleRef??null,billRuleRef:x.billRuleRef??null,couponRef:p.discount.couponRef,couponRuleRevision:p.discount.couponRuleRevision}}))},key,p.finance?{...p.finance,receipt:documents.financeReceipt}:undefined,estimateSource);
  if(p.delivery)await createForSale(p.delivery,tx);
  const result=await saleOperationStatus(tx,a,command.requestKey);
  if(result.state!=='CONFIRMED'||(x.deliveryRequired&&result.deliveryOutcome!=='CONFIRMED'))throw stale();
