@@ -33423,6 +33423,17 @@ export const openApi ={
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "conversion"
+              ]
+            }
           }
         ]
       },
@@ -33578,7 +33589,14 @@ export const openApi ={
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EstimateConfirmed"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/EstimateConfirmed"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SaleConfirmed"
+                    }
+                  ]
                 }
               }
             }
@@ -33707,7 +33725,8 @@ export const openApi ={
               "type": "string",
               "enum": [
                 "estimates.create",
-                "estimates.edit"
+                "estimates.edit",
+                "estimates.convert"
               ]
             }
           }
@@ -33835,6 +33854,150 @@ export const openApi ={
             "sessionCookie": []
           }
         ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/estimates/{id}/convert": {
+      "post": {
+        "operationId": "convertEstimate",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleConfirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateConversionInput"
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "name": "id",
@@ -47221,6 +47384,9 @@ export const openApi ={
           },
           "quoteInput": {
             "$ref": "#/components/schemas/EstimateQuoteInput"
+          },
+          "conversionContext": {
+            "$ref": "#/components/schemas/EstimateConversionContext"
           }
         },
         "required": [
@@ -47239,6 +47405,87 @@ export const openApi ={
           "taxMinor",
           "roundingMinor",
           "lines"
+        ]
+      },
+      "EstimateConversionContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerMinimal"
+          },
+          "sourceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "skuId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unitId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "qty": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
+                }
+              },
+              "required": [
+                "skuId",
+                "unitId",
+                "qty"
+              ]
+            },
+            "maxItems": 100,
+            "minItems": 1
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PosProduct"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "branchId",
+          "customer",
+          "sourceLines",
+          "products"
+        ]
+      },
+      "EstimateConversionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "currentSaleQuoteInput": {
+            "$ref": "#/components/schemas/PosQuoteInput"
+          },
+          "reviewedSaleFingerprint": {
+            "type": "string",
+            "pattern": "^v1\\.[1-9][0-9]{0,15}\\.[0-9a-f]{64}$"
+          },
+          "requestKey": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "currentSaleQuoteInput",
+          "reviewedSaleFingerprint",
+          "requestKey"
         ]
       }
     },
