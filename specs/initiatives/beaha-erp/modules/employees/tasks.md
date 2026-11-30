@@ -58,7 +58,21 @@ US-004-QA04 | Authorized synthetic or negative actor as specified | View-only or
 US-004-QA05 | Authorized synthetic or negative actor as specified | Existing employee without settings, portal and role/branch lifecycle | Still works, no fake salary/default; unauthorized employee sees no salary settings | Still works, no fake salary/default; unauthorized employee sees no salary settings | Desktop Web, Tablet Web, Mobile Web
 US-004-QA06 | Authorized synthetic or negative actor as specified | Concurrent same-key create/edit and late settings/audit failure | Atomic rollback, one profile and revision, no unauthorized role or branch change; backend-only | Atomic rollback, one profile and revision, no unauthorized role or branch change; backend-only | Backend/API/DB only
 
+
+### US-005 — Branch or warehouse employee workplace
+Scope: BW04 and BE03 salary portion of BW06; same owner, one profile, explicit grants; no new salary rules.
+US-005-QA01 | Warehouse-only account and authorized HR | Create W1 profile with salary settings | One profile, existing sensitive salary rights, W1 only | Desktop Web, Tablet Web, Mobile Web
+US-005-QA02 | HR and employee granted A and W1 | Reassign A to W1 | Both scopes, past recorded location unchanged | Desktop Web, Tablet Web, Mobile Web
+US-005-QA03 | A-only HR or view-only HR | Forge W1 create/edit/replay or salary read | Denied, no unrelated names or mutation | Desktop Web, Tablet Web, Mobile Web
+US-005-QA04 | Eligible portal role and W1 initial assignment | Review, grant and revoke portal | Explicit atomic grant, one profile, revoke denies | Desktop Web, Tablet Web, Mobile Web
+US-005-QA05 | Duplicate or inactive or stale assignment | Attempt invalid save/replay | Safe correction, no duplicate | Desktop Web, Tablet Web, Mobile Web
+US-005-QA06 | Branch-only operational consumer | Lookup warehouse employee for retail operation | Warehouse excluded; existing branch lookup remains | Desktop Web, Tablet Web, Mobile Web
+Verification: trace original and new cases through current scope, migration/FK, portal and responsive UI; NOT_RUN until actual checks. Dependencies: existing merged BE01/02 contracts, no BW01 association dependency.
+
 ## Execution progress
+
+US-005 IN_PROGRESS: renewed exact design approval, no source yet; six new cases NOT_RUN. Existing earlier evidence retained.
+
 
 **2026-11-27 owner-authorized UI refinement (branch `feature/beaha-premium-ui-shared-loading-20261127`, source `e15985ff21332486c45e101b43176c121e993e72`):** US-001–003: existing directory/picker, profile save, assignment and status actions reuse shared loading; existing permission gates and mutation handlers unchanged in diff. Actual employee/portal page regression pending. Shared loader isolated Chromium coverage 12/12 groups including reduced-motion, active/idle label and status semantics. Existing historical QA evidence retained; current original-case integrated regressions, pinned full build/unit and independent acceptance NOT RUN. No story status promotion or backend/DB changes.
 

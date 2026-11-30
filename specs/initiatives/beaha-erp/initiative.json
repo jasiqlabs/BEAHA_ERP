@@ -1707,10 +1707,10 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-01/02",
-    "story": "BW03",
-    "status": "REVIEW_EXISTING_SCOPE",
-    "next": "BW03 manager scope regression; then BW04–06 affected workforce design and implementation"
+    "module": "BE-03",
+    "story": "US-005",
+    "status": "EXACT_AFFECTED_DESIGN_APPROVED",
+    "next": "Backend migration and scoped workplace facades; expert review, feasible checks, Web, QA"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5298,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "BW03 manager scope regression; then BW04–06 affected workforce design and implementation",
+    "next": "Backend migration and scoped workplace facades; expert review, feasible checks, Web, QA",
     "verification": {
       "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
       "runtime": "NOT_RUN",
@@ -5383,8 +5383,8 @@
         "requirements": "FR-003/004/005; BR-001",
         "tracker": "modules/identity/tasks.md",
         "acceptance": "Central management sees all explicitly granted locations; single-location owner sees own only; multi-location manager sees assigned subset and totals; separate sensitive-data/action rights; no implicit new-location grants.",
-        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
-        "implementation": "NOT_STARTED",
+        "status": "EXISTING_SCOPE_SOURCE_REVIEWED_RUNTIME_PENDING",
+        "implementation": "EXISTING_EXPLICIT_GRANTS_REUSED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "EXISTING_SCOPE_REGRESSION"
@@ -5397,7 +5397,7 @@
         "requirements": "FR-013; FR-PAY-001",
         "tracker": "modules/employees/tasks.md",
         "acceptance": "One employee profile with an explicitly authorized primary branch or warehouse; warehouse-only staff eligible; reassignment requires both scopes and retains historical attribution; no duplicate employee.",
-        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
+        "status": "EXACT_AFFECTED_DESIGN_APPROVED",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5553,6 +5553,17 @@
         "focused": "10/10 Web API tests PASS, exact Git blobs, TAP e1ae5c53b429dd2b630d8c7700578c4ee607e3438067dd973fd37fe8ec3936ef; total BW02 14/14",
         "runtime": "PG/HTTP/browser/locked build NOT_RUN"
       }
+    },
+    "bw03": {
+      "reviewed": "c4d038f8c13eb4fbc249030f3f4556d9b7b295cd",
+      "findings": "Existing limitLocations, bounded grant review/apply and WorkingLocation current policy checks cover explicit single/multiple/all-granted scopes, protected root exception only. No new grant or template. Organization-level identity rights remain separate. Application-wide runtime regression pending.",
+      "runtime": "NOT_RUN"
+    },
+    "bw04": {
+      "story": "BE03/US005 QA01–06",
+      "next": "Backend migration and scoped workplace facades; expert review, feasible checks, Web, QA",
+      "resolver": "NOT_RUN",
+      "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
     }
   }
 }
