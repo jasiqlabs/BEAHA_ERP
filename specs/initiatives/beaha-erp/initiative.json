@@ -5483,6 +5483,15 @@
       "approval": "8afb392623b9d9f127d14f7b917cd67de556463e"
     },
     "bw01": {
+      "isolated_086_sql_verification": {
+        "revision": "27eea6e8aeedea88fa7d6950412d9bbd0e7b93fd",
+        "migration_blob": "57694e71450c54aceb0b3bbcdfa87516e32222f7",
+        "privileges_blob": "5557f444db66bd6f70eebbac83eceef864055dbd",
+        "environment": "Neon qa-payroll-20261128 / neondb, PostgreSQL 18.7; empty diagnostic fixture, no Knex ledger; beaha_migrator and beaha_app role switch",
+        "result": "PASS: rollback-contained exact 086 DDL/privileges, migration action and policy bump, 3 many-to-many pairs, duplicate/type/self rejection, forged type insert/update denied, endpoint/delete/truncate privileges denied, unlink retains row, relink, no grants or registration changes, post-rollback readback clean",
+        "case_mapping": "US-004-QA01/03/04 database portions; QA02 restricted-column privileges only, not service or actor scope",
+        "limitation": "First attempt failed fixture isolation inspection as beaha_app because diagnostic baseline grants absent; transaction rolled back. Corrected inspection to migrator; did not change baseline rights. Not full migration ledger, application role readiness, service/HTTP, concurrent transactions, browser or independent acceptance."
+      },
       "story": "BE-02/US-004",
       "qa": "US-004-QA01–08",
       "approval": "3e7deb3fd805ebf13787fa0af1a91f49243cebc3",
