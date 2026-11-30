@@ -55,3 +55,12 @@ test('stock report links to the real family and SKU only with master view permis
   assert.equal(row.detailPath,'/products/'+familyId+'/skus/'+id);assert.ok(!JSON.stringify(row.cells).includes(familyId));
  }
 });
+
+test('workforce and issued payroll aggregates expose only approved summary fields',()=>{
+ const staff=presentReport('WORKFORCE',{...common,actions:['reports.workforce.view'],rows:[{id,location:'Warehouse 1',count:'2',employeeName:'Private Name',salary:'999'}],totals:{total:'2'}},false);
+ assert.equal(staff.totals[0].label,'Eligible employees');assert.ok(!JSON.stringify(staff).includes('Private Name'));assert.ok(!JSON.stringify(staff).includes('999'));
+ const payroll={...common,rows:[{id,location:'Warehouse 1',count:'2',gross:'900',deduction:'100',net:'800',employeeName:'Private Name'}],totals:{total:'2',gross:'900',deduction:'100',net:'800'}};
+ for(const actions of [[],['reports.issued_payroll.view'],['attendance.payroll.view']])assert.throws(()=>presentReport('ISSUED_PAYROLL',{...payroll,actions},false));
+ const result=presentReport('ISSUED_PAYROLL',{...payroll,actions:['reports.issued_payroll.view','attendance.payroll.view']},false);
+ assert.equal(result.totals.find(t=>t.key==='net').value,'800');assert.ok(!JSON.stringify(result).includes('Private Name'));assert.equal(result.rows[0].detailPath,undefined);
+});
