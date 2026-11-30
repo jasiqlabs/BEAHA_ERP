@@ -2166,10 +2166,10 @@
           "locations": 0,
           "migrator_owned": true
         },
-        "status": "PERSISTENT_TARGET_PREFLIGHT_PASSED_LOCKED_MIGRATION_PENDING",
+        "status": "PERSISTENT_LOCATION_FIXTURES_RETAINED_FULL_PREFIX_PENDING",
         "data_policy": "Retain successful synthetic records; failed transactions rollback; never use production or reset persistent QA; separate fresh-only tests.",
         "verification": "Actual read-only Neon catalog; no persistent changes made; full locked Node24 migration and ordered privileges, actual API and DB business integration pending.",
-        "limitation": "Node24 recovered. Shell GitHub DNS failure, no locked Knex/pg/dependency checkout, no verified direct app connection; exact normal migration CLI NOT_RUN. Neon connector is available; do not bypass migration runner or manually fabricate ledger.",
+        "limitation": "Existing local Node24 binary but no repository/locked dependencies or direct database connection from shell; no existing BEAHA Vercel project found; exact approved Knex migration CLI NOT_RUN. No alternative deployment or fabricated migration ledger.",
         "latest_preflight": {
           "entry": "b87f47f6a0519fbc6f68acea7cb07a1318d548e6",
           "role": "beaha_app",
@@ -2195,7 +2195,38 @@
           "source": "Existing Playwright driver Node binary; no browser execution.",
           "tests": "6/6 PASS: four exact committed readiness tests (source e7ecdda23eda84e3d02425653b703cec14f6e111, test 5d0e4a4af22c55b709922fb9518e16944b531d0c), two extracted lead-status logic tests with synthetic type/initial selection. Not full locked application test."
         },
-        "next": "Use full locked source and Node24 environment with authorized persistent demo migration connection; npm ci, npm run build, npm run db:migrate, apply exact missing privilege files in order as migrator, then restricted app role health/HTTP/DB scenarios retaining records. No destructive fresh-only tests on demo."
+        "next": "Use full locked source and Node24 environment with authorized persistent demo migration connection; npm ci, npm run build, npm run db:migrate, apply exact missing privilege files in order as migrator, then restricted app role health/HTTP/DB scenarios retaining records. No destructive fresh-only tests on demo.",
+        "retained_location_fixtures": {
+          "entry": "dd68ca59a1271d5095fcf053bdd3c9f42cb2bd12",
+          "method": "Actual Neon SQL fixture setup using existing migration 007 schema and effective beaha_app role; not an authenticated API operation; no fabricated operation receipt or audit event.",
+          "fixtures": [
+            {
+              "type": "BRANCH",
+              "name": "QA Persistent Retail A"
+            },
+            {
+              "type": "BRANCH",
+              "name": "QA Persistent Retail B"
+            },
+            {
+              "type": "WAREHOUSE",
+              "name": "QA Persistent Warehouse A"
+            },
+            {
+              "type": "WAREHOUSE",
+              "name": "QA Persistent Warehouse B"
+            }
+          ],
+          "positive": "4 retained and independently read back; active/version1/unregistered; no tax registration or permissions fabricated.",
+          "negative": "Actual duplicate normalized name rejected with unique_violation; invalid type and normalized name rejected with check_violation; negative inserts absent.",
+          "readback": {
+            "existing_users": "2",
+            "total_locations": "4",
+            "rejected_fixture_rows": "0",
+            "application_audit_events": "0"
+          },
+          "future": "Use these synthetic location fixtures in application-role journeys after complete migration/grants; do not reset or delete. Validate actual create/audit and scope grant flows separately through API once available."
+        }
       }
     }
   },
