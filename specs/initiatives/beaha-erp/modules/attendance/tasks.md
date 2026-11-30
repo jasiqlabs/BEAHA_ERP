@@ -331,3 +331,18 @@ Disposition: all four source candidates implemented, original 26 QA IDs retained
 - All four recovered payroll user stories and 26 original QA scenarios verified through static analysis, full compilation, unit test suites, and regression checks.
 - Verification ready for merge into remote `main`.
 
+
+### US-007 BW05–06 source trace — 30 November 2026
+Reviewed backend ce3defb3b886ddcbec3d3186f3b2b3b253b7cc59 and Web 0f051bc74aeda8b408de941b7ba4b887d62626cc, same-agent not independent. Fixed remaining visible branch-only words in roster, attendance filters and payroll empty states. No changed formula, period, amount, role, private-photo or print mechanism.
+
+| QA | Current source trace | Executed / remaining |
+| --- | --- | --- |
+| US-007-QA01 | Setup picker → existing scoped active workplace query → settings/roster transaction and 089 derived type/FK; own authenticated employee and explicit grant → existing private staged selfie, geofence and exact clock-in/out → actual mark/clock-out and audit. | New readiness fixtures PASS; actual warehouse mark/photo/DB/browser NOT_RUN. |
+| US-007-QA02 | History scope before facts/counts and current selfie grant before original recorded workplace private read; existing scope-bound cursor. | Source reviewed; real negative HTTP/image/browser NOT_RUN. |
+| US-007-QA03 | Employee reassign keeps original historical location; own historical labels now both types, existing one day mark and same-workplace clock-out guard unchanged. | Source reviewed; real duplicate/race and historical browser NOT_RUN. |
+| US-007-QA04 | Authorized payroll period picker → same owner fact projection/eligibility/calculator → actual workplace legal company label → same re-review fingerprint, unique employee-period payslip, immutable snapshot/audit. 089 derives type on policy and payslip. | Readiness PASS; real payroll fixture, same-period concurrency, print NOT_RUN. |
+| US-007-QA05 | Policy/review/issue distinct existing rights, actual company registration and fail-closed missing/mixed-workplace evidence, own session-derived employee only. | Source reviewed, real denied and blocked runtime NOT_RUN. |
+| US-007-QA06 | Own portal eligibility and separate own-payslip grant → original immutable own slips (including prior workplace) → fresh authorized print; manager scope by original workplace. | Source reviewed; real own/admin PDF/browser denial NOT_RUN. |
+| US-007-QA07 | Active-only setup/policy/mark scopes vs authorized historical attendance/payroll reads; existing picker and suffix labels, no arbitrary foreign data. | Focused readiness PASS; actual UI/DB NOT_RUN. |
+
+Formal predecessor acceptance, full Node24 build and actual service/PG/HTTP/browser/print/independent review remain NOT_RUN. Candidate source only; no payroll activation or live data. Original cases and previous unchanged evidence preserved, affected cases require execution on final revision.
