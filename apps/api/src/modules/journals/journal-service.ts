@@ -172,7 +172,7 @@ export async function postJournal(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:
 /** No automatic reversal. Original is immutable, same branch, and current correction grant is required. */
 async function lockCorrectionSource(tx:Tx,a:AuthorizedIdentity,branch:string,source:string){
  requireActions(a,'journals.correct');
- const original=await tx('journals_document').where({id:source,branch_id:branch,state:'POSTED'}).forShare().first('id');
+ const original=await directory(tx,a).where({'j.id':source,'j.branch_id':branch,'j.state':'POSTED'}).select('j.id').forShare('j').first();
  if(!original)throw invalid('correctionOf','Choose a permitted posted journal from the same branch.');
 }
 async function lockDraftAndOriginal(tx:Tx,a:AuthorizedIdentity,branch:string,ref:string,source:string|null){

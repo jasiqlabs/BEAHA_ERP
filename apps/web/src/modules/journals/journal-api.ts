@@ -36,7 +36,7 @@ export function draftAmounts(lines:readonly {debit:string;credit:string}[]){
 }
 function confirmed(v:unknown,target?:{id:string;version:string}):OperationResult{const r=record(v);if(r.state!=='CONFIRMED')return bad();const resultRef=uuid(r.resultRef),resultVersion=int(r.resultVersion,true);if(target?(resultRef!==target.id||BigInt(resultVersion)!==BigInt(target.version)+1n):resultVersion!=='1')return bad();return {state:'CONFIRMED',resultRef,resultVersion};}
 export function parseJournalHistory(v:unknown):JournalHistoryPage{
- const r=record(v),items=array(r.items,q=>{const x=record(q),action=x.action;if(action!=='journals.create'&&action!=='journals.edit'&&action!=='journals.post')return bad();const at=string(x.at);if(!Number.isFinite(Date.parse(at)))return bad();return {action,at,version:int(x.version,true),actorDisplay:label(x.actorDisplay,120)};});
+ const r=record(v),items=array(r.items,(q):JournalHistoryPage['items'][number]=>{const x=record(q),action=x.action;if(action!=='journals.create'&&action!=='journals.edit'&&action!=='journals.post')return bad();const at=string(x.at);if(!Number.isFinite(Date.parse(at)))return bad();return {action,at,version:int(x.version,true),actorDisplay:label(x.actorDisplay,120)};});
  if(items.length>50||items.some((x,i)=>i>0&&BigInt(items[i-1]!.version)<=BigInt(x.version)))return bad();
  return {items,nextCursor:cursor(r.nextCursor)};
 }
