@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-003",
-    "status": "BE18_US003_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+    "status": "BE18_MODULE_CANDIDATE_VERIFICATION_RECORDED_BATCH3_HANDOFF_NEXT",
     "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
-    "next": "BE18 US003 affected verification and eight original dual traces, BE18 module and Batch3 handoff review. No live React/Chromium; full locked app-role/independent gates retained.",
+    "next": "Reconcile earlier BE16 dual source traces once, consolidate BE16–18 batch handoff and record actual remaining integration/authority/independent gates; no main merge/deployment.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2071,12 +2071,21 @@
         "neon": "Actual 100/101 isolated lifecycle/eligibility/negative/rollback PASS SQL 8839fcdcb6e9d179f0cdd18658c5c960a3050ee9"
       },
       "be18_us003_checkpoint": {
-        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
         "entry": "9cbb9b4aa9b9e8633b6a13821169ac5bcd012e26",
-        "qa": "NOT_RUN",
+        "qa": "8 original dual source dispositions",
         "visual": "NOT_RUN_OWNER_DIRECTED",
         "independent": "NOT_PERFORMED",
-        "next": "BE18 US003 affected verification and eight original dual traces, BE18 module and Batch3 handoff review. No live React/Chromium; full locked app-role/independent gates retained."
+        "next": "Reconcile earlier BE16 dual source traces once, consolidate BE16–18 batch handoff and record actual remaining integration/authority/independent gates; no main merge/deployment.",
+        "source_revision": "2a74af7a49874cfbedd9937c2617167e1ca1c40c",
+        "input_web_tests": "13/13 PASS Node22.16 exact hashes; synthetic adapters",
+        "neon": "Actual isolated 100–102 upgrade/edit/lifecycle/rollback PASS 621aadc4445a7a54a6dddd3c95909e30e533fb51; extra sales count denied"
+      },
+      "be18_module_verification": {
+        "status": "SOURCE_CANDIDATE_CHECKS_RECORDED_NOT_FORMALLY_CLEARED",
+        "qa": "29 original IDs dual source dispositions",
+        "evidence_path": "specs/initiatives/beaha-erp/modules/leads/qa.md",
+        "pending": "Locked build, full prior app-role grants, authenticated HTTP/concurrency, independent review and owner acceptance. Visual owner excluded."
       }
     }
   },
