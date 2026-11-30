@@ -33,6 +33,11 @@ export function requireNode24(version: string): void {
   if (!/^24\.[0-9]+\.[0-9]+$/.test(version)) throw new ConfigError('Use the approved Node.js 24 runtime.');
 }
 
+/** Use the server-reported effective role, not the connection string's username. */
+export function requireMigrationRole(role: unknown): void {
+  if (role !== 'beaha_migrator') throw new ConfigError('Use only the authorized migration database role.');
+}
+
 export function loadApiConfig(env: Readonly<Record<string, string | undefined>>) {
   if (env.BEAHA_MIGRATION_DATABASE_URL || env.BEAHA_OPERATOR_DATABASE_URL) {
     throw new ConfigError('Use a separate restricted database connection for the API.');

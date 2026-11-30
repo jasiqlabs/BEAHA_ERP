@@ -2226,6 +2226,13 @@
             "application_audit_events": "0"
           },
           "future": "Use these synthetic location fixtures in application-role journeys after complete migration/grants; do not reset or delete. Validate actual create/audit and scope grant flows separately through API once available."
+        },
+        "migration_role_guard": {
+          "entry": "506f41f94ad1ef479c465863fcfddc0befa5b47c",
+          "finding": "Existing migration CLI checked server version but did not check effective database role before DDL, risking incorrect object ownership.",
+          "repair": "Require server-reported beaha_migrator before invoking existing Knex migrations; safe error, no credentials or role value echoed. Existing separate connections, migration ordering and privileges unchanged.",
+          "tests": "Actual Node24.11.1 config.test.mjs 6/6 PASS (5 existing config tests and new authorized role/8 negative inputs); local source and test Git blob IDs 58aaf10a8a4800f0633c0518f005b63836dbc4a1 / fc8640802d9043896ad50193d9e7adccaa80894c. Actual read-only Neon role query returned beaha_migrator, beaha_app, beaha_operator. Full compiled migration CLI and locked application still NOT_RUN.",
+          "limitation": "Shell git ls-remote failed DNS; no cached Knex or pg; no existing BEAHA Vercel/Render environment located. No new infrastructure or alternate ledger."
         }
       },
       "main_sync": {
