@@ -25,6 +25,17 @@ export function parseCatalog(v:unknown,actions:readonly string[],policy:string):
  return {reports,locations:unique(bounded(r.locations,1000,location),l=>l.id),scopeRevision:integer(r.scopeRevision),policyVersion};
 }
 const detailPrefixes:Partial<Record<ReportKey,{prefix:string;actions:string[]}>>={SALES:{prefix:'/sales/',actions:['sales.invoice.view']},CUSTOMER_SALES:{prefix:'/reports/SALES/',actions:['reports.sales.view']},SUPPLIER_PURCHASE:{prefix:'/reports/PURCHASE/',actions:['reports.purchase.view']},PURCHASE:{prefix:'/purchases/',actions:['purchases.view','locations.context']},SALES_RETURN:{prefix:'/sales-returns/history/',actions:['sales_returns.view','sales_returns.history']},PURCHASE_RETURN:{prefix:'/purchase-returns/history/',actions:['purchase_returns.view','purchase_returns.history']},STOCK_TRANSFER:{prefix:'/stock-transfers/',actions:['stock_transfers.view']},ESTIMATE:{prefix:'/estimates/',actions:['estimates.view','locations.context']},DELIVERY:{prefix:'/delivery/',actions:['delivery.bookings.view']},LEADS:{prefix:'/leads/',actions:['leads.view']},COMPLAINTS:{prefix:'/complaints/',actions:['complaints.view']}};
+/** Group drill-down is a fresh authorized owner report, never a broad customer or supplier directory. */
+export function groupReportDrilldown(source:ReportKey,path:string,applied:Filters){
+ const target=source==='CUSTOMER_SALES'?{key:'SALES' as const,field:'customerId'}:source==='SUPPLIER_PURCHASE'?{key:'PURCHASE' as const,field:'supplierId'}:null;
+ if(!target)return null;
+ const prefix='/reports/'+target.key+'/';
+ if(!path.startsWith(prefix))return bad();
+ const selected=uuid(path.slice(prefix.length));
+ const original=applied[target.field];
+ if(original!==undefined&&original!==selected)return bad();
+ return {key:target.key,filter:{locationIds:applied.locationIds,from:applied.from,to:applied.to,skuId:applied.skuId,[target.field]:selected} as Filters};
+}
 function cell(v:unknown,c:ReportColumn):ReportCell{
  const r=record(v);if(r.key!==c.key)return bad();
  if(c.kind==='COMPONENTS')return {key:c.key,components:r.components===null?null:bounded(r.components,600,x=>{const p=record(x);return {label:text(p.label),amount:integer(p.amount)};})};
