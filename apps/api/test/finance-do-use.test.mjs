@@ -9,7 +9,7 @@ test('unconsumed DO is available and write is limited to durable link',async()=>
 test('invalid and failed insertion propagate rather than returning false success',async()=>{let writes=0;const tx=()=>({insert:async()=>{writes++;throw Error('unique violation');}});await assert.rejects(insertFinanceDoUse(tx,{...c,expectedFinanceMinor:'0'},id(9)));assert.equal(writes,0);await assert.rejects(insertFinanceDoUse(tx,c,id(9)),/unique violation/);assert.equal(writes,1);});
 
 test('BE21 receiving candidate separates expected finance, actual collections and balance, not lender settlement',async()=>{
- const {financeReportAmounts}=await import('../src/modules/finance-do/finance-report.ts');
+ const {financeReportAmounts}=await import('../src/modules/finance-do/finance-review-amounts.ts');
  assert.deepEqual(financeReportAmounts('1884800','1518408','316200'),{invoicePayable:'1884800',expectedNet:'1518408',customerDue:'366392',actualCustomer:'316200',remainingCustomer:'50192'});
  assert.equal(financeReportAmounts('10000','10000','0').remainingCustomer,'0');
  for(const values of [['10000','10001','0'],['10000','9000','1001'],['10000','0','0'],['10000','5000.5','0'],['10000','5000','-1'],['9223372036854775808','5000','0']])assert.throws(()=>financeReportAmounts(...values));
