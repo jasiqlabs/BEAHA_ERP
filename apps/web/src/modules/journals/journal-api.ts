@@ -1,12 +1,14 @@
 import type {JournalAccount,JournalAccountCreate,JournalAccountEdit,JournalAccountOption,JournalAccountOptions,JournalAccountPage,JournalBranchOptions,JournalCreate,JournalDetail,JournalEdit,JournalPost,JournalHistoryPage,JournalPage,JournalSummary,JournalLine,OperationResult} from '@beaha/contracts';
+import {RequestFault} from '../../shared/api.ts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 const MAX=9223372036854775807n;
+function accessChanged():never{throw new RequestFault(409,{code:'WORKSPACE_ACCESS_CHANGED',message:'Your journal access changed. Refresh your permissions.'});}
 function uuid(v:unknown){const s=string(v);return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)?s.toLowerCase():bad();}
 function label(v:unknown,max:number){const s=string(v);return s.trim()&&[...s].length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(s)?s:bad();}
 function int(v:unknown,positive=false,signed=false){const s=string(v);return (signed?/^(0|-?[1-9][0-9]{0,18})$/:positive?/^[1-9][0-9]{0,18}$/:/^(0|[1-9][0-9]{0,18})$/).test(s)&&BigInt(s)<=MAX&&BigInt(s)>=-MAX?s:bad();}
 function date(v:unknown){const s=string(v),d=new Date(s+'T00:00:00Z');return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!s.startsWith('0000-')&&Number.isFinite(+d)&&d.toISOString().slice(0,10)===s?s:bad();}
 function cursor(v:unknown){if(v===null)return null;const s=string(v);return s.length<=4096&&/^[A-Za-z0-9_-]+$/.test(s)?s:bad();}
-function allowed(v:unknown,actions:readonly string[],view:string,keys:readonly string[]){const a=array(v,string);if(!a.includes(view)||new Set(a).size!==a.length||a.some(k=>!keys.includes(k)||!actions.includes(k)))return bad();return a;}
+function allowed(v:unknown,actions:readonly string[],view:string,keys:readonly string[]){const a=array(v,string);if(!a.includes(view)||new Set(a).size!==a.length||a.some(k=>!keys.includes(k)))return bad();if(a.some(k=>!actions.includes(k)))return accessChanged();return a;}
 function option(v:unknown):JournalAccountOption{const r=record(v);return {id:uuid(r.id),code:label(r.code,40),name:label(r.name,120)};}
 export function parseAccount(v:unknown,actions:readonly string[]):JournalAccount{const r=record(v);return {...option(r),active:boolean(r.active),version:int(r.version,true),allowedActions:allowed(r.allowedActions,actions,'journals.accounts.view',['journals.accounts.view','journals.accounts.edit','journals.accounts.change_status'])};}
 function page<T extends {id:string}>(v:unknown,parse:(v:unknown)=>T){const r=record(v),items=array(r.items,parse);if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length)return bad();return {items,nextCursor:cursor(r.nextCursor)};}
@@ -42,11 +44,11 @@ export function parseJournalHistory(v:unknown):JournalHistoryPage{
 }
 export type JournalFilters={search?:string;branchIds?:string;from?:string;to?:string;state?:'DRAFT'|'POSTED'};
 export const journalApi={
- async accounts(search:string,active:boolean|undefined,next:string|undefined,actions:readonly string[]):Promise<JournalAccountPage>{return page(await read('/journals/accounts'+params({search,active,cursor:next})),v=>parseAccount(v,actions));},
+ async accounts(search:string,active:boolean|undefined,next:string|undefined,actions:readonly string[]):Promise<JournalAccountPage>{if(!actions.includes('journals.accounts.view'))return accessChanged();return page(await read('/journals/accounts'+params({search,active,cursor:next})),v=>parseAccount(v,actions));},
  async account(id:string,actions:readonly string[]){const r=parseAccount(await read('/journals/accounts/'+segment(id)),actions);return r.id===id?r:bad();},
  async accountOptions(branchId:string,action:'journals.create'|'journals.edit',search:string):Promise<JournalAccountOptions>{const r=record(await read('/journals/options/accounts'+params({branchId,action,search}))),items=array(r.items,option);if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length)return bad();return {items};},
  async branches(search:string,action:'journals.view'|'journals.create'):Promise<JournalBranchOptions>{const r=record(await read('/journals/options/branches'+params({search,action}))),items=array(r.items,v=>{const x=record(v);return {id:uuid(x.id),name:label(x.name,500),active:boolean(x.active)};});if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length||action==='journals.create'&&items.some(i=>!i.active))return bad();return {items};},
- async list(filters:JournalFilters,next:string|undefined,actions:readonly string[]):Promise<JournalPage>{return page(await read('/journals'+params({...filters,cursor:next})),v=>parseJournal(v,actions));},
+ async list(filters:JournalFilters,next:string|undefined,actions:readonly string[]):Promise<JournalPage>{if(!actions.includes('journals.view'))return accessChanged();return page(await read('/journals'+params({...filters,cursor:next})),v=>parseJournal(v,actions));},
  async detail(id:string,actions:readonly string[]){return parseJournalDetail(await read('/journals/'+segment(id)),id,actions);},
  async createAccount(body:JournalAccountCreate,csrf:string){return confirmed(await write('/journals/accounts','POST',body,csrf));},
  async editAccount(id:string,body:JournalAccountEdit,csrf:string){return confirmed(await write('/journals/accounts/'+segment(id),'PATCH',body,csrf),{id,version:body.expectedVersion});},
