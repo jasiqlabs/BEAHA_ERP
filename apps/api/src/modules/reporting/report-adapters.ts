@@ -2,6 +2,9 @@ import {salesReport} from '../sales/public.ts';
 import {purchaseReport} from '../purchases/public.ts';
 import {deliveryReport} from '../delivery/public.ts';
 import {leadReport} from '../leads/public.ts';
+import {salesReturnReport} from '../sales-returns/public.ts';
+import {purchaseReturnReport} from '../purchase-returns/public.ts';
+import {estimateReport} from '../estimates/public.ts';
 import {complaintReport} from '../complaints/public.ts';
 import {denied} from '../identity/public.ts';
 import type {ReportRead} from './scoped-report-reader.ts';
@@ -15,6 +18,9 @@ const adapters:Partial<Record<ReportKey,ReportRead>>={
  SUPPLIER_PURCHASE:(tx,a,refs,i,c)=>purchaseReport(tx,a,'SUPPLIER_PURCHASE',refs,{...dated(i),supplierId:i.dimensions.supplierId,skuId:i.dimensions.skuId},i.limit,c),
  DELIVERY:(tx,a,refs,i,c)=>deliveryReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId,deliveryType:i.dimensions.deliveryType,status:i.dimensions.status},i.limit,c),
  LEADS:(tx,a,refs,i,c)=>leadReport(tx,a,refs,{...dated(i),employeeId:i.dimensions.employeeId,product:i.dimensions.product,status:i.dimensions.status},i.limit,c),
+ SALES_RETURN:(tx,a,refs,i,c)=>salesReturnReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId,skuId:i.dimensions.skuId},i.limit,c),
+ PURCHASE_RETURN:(tx,a,refs,i,c)=>purchaseReturnReport(tx,a,refs,{...dated(i),supplierId:i.dimensions.supplierId,skuId:i.dimensions.skuId},i.limit,c),
+ ESTIMATE:(tx,a,refs,i,c)=>estimateReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId,skuId:i.dimensions.skuId,status:i.dimensions.status},i.limit,c),
  COMPLAINTS:(tx,a,refs,i,c)=>complaintReport(tx,a,refs,{...dated(i),status:i.dimensions.status,skuId:i.dimensions.skuId,product:i.dimensions.product,brand:i.dimensions.brand},i.limit,c)
 };
 export function availableReportAdapter(key:ReportKey):ReportRead|undefined{return Object.hasOwn(adapters,key)?adapters[key]:undefined;}

@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_US001_SEVEN_PRIVATE_OWNER_REPORT_ADAPTERS",
-    "source_checkpoint": "f3b37c2c10132f35ad08ef52b3283299375d7939",
-    "next": "Complete remaining purpose-specific projections and approved receiving review, permission catalog, separate read pool, exact typed API and responsive Web; then dual original QA. Private adapters only, no route activated. Finance and BW07 approval retained.",
+    "status": "BE21_US001_TEN_PRIVATE_OWNER_REPORT_ADAPTERS",
+    "source_checkpoint": "cea6759df767b1a1241aad2e8693b7cb32a81e0a",
+    "next": "Finish private inventory, stock transfers, payment mode, wallet, GST/non-GST, attendance and verified finance receiving contract; finalize exact permission catalog, API/Web and dual QA. No reporting route activated.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",

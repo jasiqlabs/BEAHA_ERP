@@ -22,8 +22,9 @@ export async function salesReport(tx:Tx,a:AuthorizedIdentity,kind:'SALES'|'CUSTO
  if(!baseTotals)throw new Error('Sales report totals invariant');
  if(kind==='CUSTOMER_SALES'){
   // One group per immutable customer identity; pick the latest scoped snapshot label.
-  const groups=q.clone().groupBy('s.customer_id').select('s.customer_id as id',tx.raw("(array_agg(s.customer_snapshot->>'name' ORDER BY s.business_date DESC,s.id DESC))[1] AS label"),tx.raw('count(*)::text AS count,sum('+amount+')::text AS amount'));
-  const groupQuery=tx.from(groups.as('g')).select('g.*');if(anchor)groupQuery.where('g.id','>',anchor[1]);
+  const groups=q.clone().groupBy('s.customer_id').select('s.customer_id as id',tx.raw('count(*)::text AS count,sum('+amount+')::text AS amount'));
+  const labels=q.clone().distinctOn('s.customer_id').select('s.customer_id as id',tx.raw("s.customer_snapshot->>'name' AS label")).orderBy('s.customer_id').orderBy('s.business_date','desc').orderBy('s.id','desc');
+  const groupQuery=tx.from(groups.as('g')).join(labels.as('n'),'n.id','g.id').select('g.*','n.label');if(anchor)groupQuery.where('g.id','>',anchor[1]);
   const rows=await groupQuery.orderBy('g.id').limit(limit+1) as Group[],page=rows.slice(0,limit),last=page.at(-1);
   return {rows:page,totals:{total:baseTotals.total,amount:baseTotals.amount},amountMeaning:sku?'MATCHING_LINES':'POSTED_PAYABLE',nextAnchor:rows.length>limit&&last?['customer',last.id] as [string,string]:undefined};
  }
