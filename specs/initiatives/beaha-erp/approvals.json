@@ -4,54 +4,56 @@
     "brd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "brd.md",
-      "sha256": "6fd424e398f144e0b4fa39fe803bcfb40719c75f04c2324317d68c0d31a4902c",
+      "sha256": "e4699d2221d734211f59942beefc3967409cddb9cf982f573cc89ca44e7942fd",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.approval_policy and 29 November owner-confirmed BW03–08",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/4d19c63e2cc15121171fbd64095a3991ca29dc61",
-      "note": "Owner-confirmed BW03–08; actual prior employee BRANCH restrictions and planned BE21 reviewed. Existing BW01/02 preserved; primary workplace may be either location type, independent grants and sensitive fields, one profile/day/period, historical attribution, no change in approved payroll or legal rules, scoped consolidated reports and negative RBAC checks. Same-agent requirements review, no independent or runtime clearance. Exact UTF8 SHA verified against prior and abc vector.",
+      "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "6fd424e398f144e0b4fa39fe803bcfb40719c75f04c2324317d68c0d31a4902c",
+        "artifact_sha256": "e4699d2221d734211f59942beefc3967409cddb9cf982f573cc89ca44e7942fd",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/4d19c63e2cc15121171fbd64095a3991ca29dc61",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
         "note": "Owner-confirmed BW03–08; actual prior employee BRANCH restrictions and planned BE21 reviewed. Existing BW01/02 preserved; primary workplace may be either location type, independent grants and sensitive fields, one profile/day/period, historical attribution, no change in approved payroll or legal rules, scoped consolidated reports and negative RBAC checks. Same-agent requirements review, no independent or runtime clearance. Exact UTF8 SHA verified against prior and abc vector.",
         "open_critical": 0,
         "open_major": 0,
-        "open_actionable": 0
+        "open_actionable": 0,
+        "rounds": 1
       },
       "supersedes": {
-        "sha256": "9486ff99dff110327e5afd591030571c5c404b4e21e5451d8cd0050447ba21d3",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/f4f9814d17edb4d870048927fb7536a0a4c035ae"
+        "sha256": "6fd424e398f144e0b4fa39fe803bcfb40719c75f04c2324317d68c0d31a4902c",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/4d19c63e2cc15121171fbd64095a3991ca29dc61"
       },
-      "approved_at": "2026-11-29"
+      "approved_at": "2026-11-30"
     },
     "prd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "prd.md",
-      "sha256": "7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f",
+      "sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.approval_policy and 29 November owner-confirmed BW03–08",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3a44fedbebbd66d364a02078f39b08f1a805edd7",
-      "note": "Owner-confirmed BW03–08; actual prior employee BRANCH restrictions and planned BE21 reviewed. Existing BW01/02 preserved; primary workplace may be either location type, independent grants and sensitive fields, one profile/day/period, historical attribution, no change in approved payroll or legal rules, scoped consolidated reports and negative RBAC checks. Same-agent requirements review, no independent or runtime clearance. Exact UTF8 SHA verified against prior and abc vector.",
+      "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f",
+        "artifact_sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3a44fedbebbd66d364a02078f39b08f1a805edd7",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
         "note": "Owner-confirmed BW03–08; actual prior employee BRANCH restrictions and planned BE21 reviewed. Existing BW01/02 preserved; primary workplace may be either location type, independent grants and sensitive fields, one profile/day/period, historical attribution, no change in approved payroll or legal rules, scoped consolidated reports and negative RBAC checks. Same-agent requirements review, no independent or runtime clearance. Exact UTF8 SHA verified against prior and abc vector.",
         "open_critical": 0,
         "open_major": 0,
-        "open_actionable": 0
+        "open_actionable": 0,
+        "rounds": 1
       },
       "supersedes": {
-        "sha256": "07cf1df768490df23ac5b5a089db3b0273ea1a4b76497e7a25b372b1d940182b",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/be18beab590df8ef89032f1fd1b9e5a28abccfb6"
+        "sha256": "7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3a44fedbebbd66d364a02078f39b08f1a805edd7"
       },
-      "approved_at": "2026-11-29"
+      "approved_at": "2026-11-30"
     },
     "hld": {
       "status": "DELEGATED_APPROVED",
@@ -428,21 +430,26 @@
     "dld/sales-returns": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/sales-returns/dld.md",
-      "sha256": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6",
+      "sha256": "30f5f41598850e412981d6b1d6f582f45ad138d0cf4a16d7c2e6431cb42536fe",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated approval",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e",
-      "approved_at": "2026-11-27",
-      "note": "Supersedes 108be645a88830e0f224bbe25572dc68d1847d0443d209463366bc8626ea0556; legal activation separate.",
+      "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "approved_at": "2026-11-30",
+      "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6",
+        "artifact_sha256": "30f5f41598850e412981d6b1d6f582f45ad138d0cf4a16d7c2e6431cb42536fe",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+        "rounds": 1
+      },
+      "supersedes": {
+        "sha256": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e"
       }
     },
@@ -1227,46 +1234,58 @@
     "uiux/sales-returns": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/sales-returns/uiux.md",
-      "sha256": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003",
+      "sha256": "4f402ca10558fad239ce54d7e16b68ab098d214ce449af7db4dd275473da13ac",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated approval",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e",
-      "approved_at": "2026-11-27",
-      "note": "12 states; 72 rendered static panels.",
+      "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "approved_at": "2026-11-30",
+      "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003",
+        "artifact_sha256": "4f402ca10558fad239ce54d7e16b68ab098d214ce449af7db4dd275473da13ac",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+        "rounds": 1
+      },
+      "supersedes": {
+        "sha256": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003",
         "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e"
       }
     },
     "planning/sales-returns": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/sales-returns/module.md",
-      "sha256": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e",
+      "sha256": "fcf73300b2bb22e2aa65847cc02321bccf0c7ea3bce7a148b3f257f65fa71182",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit sequential delegated approval",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e",
-      "approved_at": "2026-11-27",
-      "note": "29 QA; 81 pairs.",
+      "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "approved_at": "2026-11-30",
+      "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN. Prior task definitions identical to approved revision; previous recorded task digest differs from current resolver convention, corrected on amendment.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e",
+        "artifact_sha256": "fcf73300b2bb22e2aa65847cc02321bccf0c7ea3bce7a148b3f257f65fa71182",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e",
-        "task_definitions_sha256": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a"
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+        "task_definitions_sha256": "f045656f2ecceec0d477f531c924c28e04a8603ece9a7f56b7a093ab704c0aff",
+        "rounds": 1
       },
-      "task_definitions_sha256": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a"
+      "task_definitions_sha256": "f045656f2ecceec0d477f531c924c28e04a8603ece9a7f56b7a093ab704c0aff",
+      "supersedes": {
+        "sha256": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e",
+        "task_definitions_sha256": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+        "actual_prior_definitions_sha256": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d"
+      }
     },
     "uiux/purchase-returns": {
       "status": "DELEGATED_APPROVED",

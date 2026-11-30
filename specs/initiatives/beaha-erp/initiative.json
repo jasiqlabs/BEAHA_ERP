@@ -1248,8 +1248,8 @@
   "prd_review": {
     "status": "DELEGATED_APPROVED",
     "artifact": "prd.md",
-    "sha256": "0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197",
-    "revision": "594c5fabb75b3d5b3b7a6cea5992a92148adeedd",
+    "sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
+    "revision": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
     "reviewer": "ChatGPT (GPT-6.2)",
     "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW_AND_DETERMINISTIC_READBACK",
     "review_date": "2026-11-26",
@@ -1615,7 +1615,40 @@
         "workflow": "At every module entry, read latest client evidence and existing module/task QA mapping, reopen exact protected reference for relevant visual/field mapping, inspect and reuse. If historical question marked pending but new answer exists, reconcile stale status before asking. If source unavailable, search existing Project/Library/authorized records before requesting reupload. Record new information in same canonical record and affected original QA progress; don't add alternate backlog or alter approved task definition without renewed approval."
       }
     },
-    "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
+    "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129",
+    "sales_return_policy_approval_20261130": {
+      "status": "OWNER_APPROVED_DELEGATED_DESIGN_AND_QA",
+      "date": "2026-11-30",
+      "authority": "Explicit owner approval of preceding proposed business rules; delegated spec/design/QA review",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "scope": "BE16 FR-028 D04; agreement §8.12",
+      "ordinary_product_rule": "APPROVED",
+      "live_statutory_finance": "VERIFIED_APPLICABLE_POLICY_REQUIRED",
+      "rules": [
+        "full original eligible value",
+        "partial original components",
+        "cumulative rounding and exact conservation",
+        "fully paid authorized settlement",
+        "partial paid verified received cap less prior",
+        "unpaid zero",
+        "finance linked verified policy",
+        "resalable available, damaged unavailable, service no stock",
+        "immutable original, no silent outstanding adjustment or gateway"
+      ],
+      "qa": {
+        "original_ids": 29,
+        "stories": 3,
+        "amended_fixtures": "modules/sales-returns/tasks.md",
+        "execution": "NOT_RUN"
+      },
+      "review": "SAME_AGENT_DELEGATED_DESIGN_NOT_INDEPENDENT",
+      "resolver": "NOT_RUN",
+      "prior_task_digest_discrepancy": {
+        "recorded": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+        "actual": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d",
+        "definitions_identical_to_approved_revision": true
+      }
+    }
   },
   "hld_review": {
     "status": "DELEGATED_APPROVED",
@@ -1709,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_ELIGIBILITY_AND_FINANCIAL_REVIEW_SOURCE_CANDIDATE_ASSEMBLED_APPROVAL_REQUIRED",
-    "source_checkpoint": "7bdb427c976b3ae2549693517025bbafcc82d4e9",
-    "next": "US001 backend/Web financial review candidate assembled; actual lawful D04 policy and protected resolver registration remain the genuine functional gate; do not iterate speculative variants or repeat unchanged evidence. Continue only approved dependency-ready work; full locked app/independent acceptance pending.",
+    "status": "US001_PRODUCT_POLICY_APPROVED_RESOLVER_INTEGRATION_READY_CANDIDATE",
+    "source_checkpoint": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+    "next": "Implement protected ordinary authority resolver and reviewed API using approved BE16 rules and explicit synthetic fixtures; retain actual legal/finance activation gates, consolidate affected Web/backend verification. No repeated unchanged tests; dependent posting gates unchanged.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1808,8 +1841,8 @@
         "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
       },
       "be16_us001_checkpoint": {
-        "revision": "7bdb427c976b3ae2549693517025bbafcc82d4e9",
-        "status": "ELIGIBILITY_AND_FINANCIAL_REVIEW_CANDIDATE_ASSEMBLED_NOT_FORMAL_STORY_COMPLETE",
+        "revision": "fc2f24b40bcce99ed7e6fc81e5a397861c26e174",
+        "status": "PRODUCT_POLICY_APPROVED_IMPLEMENTATION_RESUME",
         "targeted": {
           "eligibility": 9,
           "service_adapter": 9,
@@ -1830,7 +1863,40 @@
         },
         "source_trace": "9 original cases individually dispositioned in sales-returns/tasks.md; all integrated NOT_RUN",
         "financial_policy": "Trusted resolver seam, actual prior money assembly and review fingerprint candidate implemented. Current HTTP controller unregistered resolver and CONFIG_REQUIRED; no approval or settlement activation.",
-        "remaining": "Actual D04/CA lawful return policy and approved protected resolver, full locked compile, integrated actual app/role/DB, reference visual parity and independent acceptance. No speculative further changes; no dependent posting."
+        "remaining": "Protected resolver integration and amended ordinary QA, actual statutory and finance applicability, full integrated and independent acceptance.",
+        "policy_approval": {
+          "status": "OWNER_APPROVED_DELEGATED_DESIGN_AND_QA",
+          "date": "2026-11-30",
+          "authority": "Explicit owner approval of preceding proposed business rules; delegated spec/design/QA review",
+          "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "scope": "BE16 FR-028 D04; agreement §8.12",
+          "ordinary_product_rule": "APPROVED",
+          "live_statutory_finance": "VERIFIED_APPLICABLE_POLICY_REQUIRED",
+          "rules": [
+            "full original eligible value",
+            "partial original components",
+            "cumulative rounding and exact conservation",
+            "fully paid authorized settlement",
+            "partial paid verified received cap less prior",
+            "unpaid zero",
+            "finance linked verified policy",
+            "resalable available, damaged unavailable, service no stock",
+            "immutable original, no silent outstanding adjustment or gateway"
+          ],
+          "qa": {
+            "original_ids": 29,
+            "stories": 3,
+            "amended_fixtures": "modules/sales-returns/tasks.md",
+            "execution": "NOT_RUN"
+          },
+          "review": "SAME_AGENT_DELEGATED_DESIGN_NOT_INDEPENDENT",
+          "resolver": "NOT_RUN",
+          "prior_task_digest_discrepancy": {
+            "recorded": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+            "actual": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d",
+            "definitions_identical_to_approved_revision": true
+          }
+        }
       },
       "execution_strategy": {
         "status": "OWNER_APPROVED_LEAN_EXECUTION",
@@ -4290,13 +4356,14 @@
         },
         "uiux_review_checkpoint": {
           "status": "DELEGATED_APPROVED",
-          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
-          "sha256": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003",
+          "reviewed_head": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "sha256": "4f402ca10558fad239ce54d7e16b68ab098d214ce449af7db4dd275473da13ac",
           "states": 12,
           "rendered_static_panels": 72,
           "qa_case_client_bindings": 81,
           "reference_lines": 168,
-          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "supersedes": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003"
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -4319,22 +4386,23 @@
         },
         "dld_final": {
           "status": "DELEGATED_APPROVED",
-          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
-          "sha256": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6",
-          "supersedes": "108be645a88830e0f224bbe25572dc68d1847d0443d209463366bc8626ea0556"
+          "reviewed_head": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "sha256": "30f5f41598850e412981d6b1d6f582f45ad138d0cf4a16d7c2e6431cb42536fe",
+          "supersedes": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6"
         },
         "planning_approval": {
           "status": "DELEGATED_APPROVED",
-          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
-          "sha256": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e",
-          "task_definitions_sha256": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+          "reviewed_head": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "sha256": "fcf73300b2bb22e2aa65847cc02321bccf0c7ea3bce7a148b3f257f65fa71182",
+          "task_definitions_sha256": "f045656f2ecceec0d477f531c924c28e04a8603ece9a7f56b7a093ab704c0aff",
           "ready_stories": [],
           "blocked_stories": [
             "US-001",
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS_CANDIDATE_NOT_ACCEPTED",
+          "supersedes": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/sales-returns/uiux-assets/sales-returns-v1.svg",
@@ -4354,6 +4422,39 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "sales_return_policy_approval_20261130": {
+          "status": "OWNER_APPROVED_DELEGATED_DESIGN_AND_QA",
+          "date": "2026-11-30",
+          "authority": "Explicit owner approval of preceding proposed business rules; delegated spec/design/QA review",
+          "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "scope": "BE16 FR-028 D04; agreement §8.12",
+          "ordinary_product_rule": "APPROVED",
+          "live_statutory_finance": "VERIFIED_APPLICABLE_POLICY_REQUIRED",
+          "rules": [
+            "full original eligible value",
+            "partial original components",
+            "cumulative rounding and exact conservation",
+            "fully paid authorized settlement",
+            "partial paid verified received cap less prior",
+            "unpaid zero",
+            "finance linked verified policy",
+            "resalable available, damaged unavailable, service no stock",
+            "immutable original, no silent outstanding adjustment or gateway"
+          ],
+          "qa": {
+            "original_ids": 29,
+            "stories": 3,
+            "amended_fixtures": "modules/sales-returns/tasks.md",
+            "execution": "NOT_RUN"
+          },
+          "review": "SAME_AGENT_DELEGATED_DESIGN_NOT_INDEPENDENT",
+          "resolver": "NOT_RUN",
+          "prior_task_digest_discrepancy": {
+            "recorded": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+            "actual": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d",
+            "definitions_identical_to_approved_revision": true
+          }
         }
       },
       {
