@@ -1,5 +1,7 @@
 import type {ComplaintCreate,ComplaintEdit,ComplaintResolve,ComplaintSummary,ComplaintDetail,ComplaintPage,ComplaintCounts,ComplaintLookupCandidate,ComplaintHistoryPage,ComplaintBranchOptions,OperationResult} from '@beaha/contracts';
+import {RequestFault} from '../../shared/api.ts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
+function accessChanged():never{throw new RequestFault(409,{code:'WORKSPACE_ACCESS_CHANGED',message:'Your complaint access changed. Refresh your permissions.'});}
 function uuid(v:unknown){const s=string(v);return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)?s.toLowerCase():bad();}
 function label(v:unknown,max=500){const s=string(v);return s.trim()&&[...s].length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(s)?s:bad();}
 function nullable(v:unknown,max=500){return v===null?null:label(v,max);}
@@ -12,14 +14,16 @@ const kind=(v:unknown)=>v==='WARRANTY'||v==='SERVICE'?v:bad();
 const state=(v:unknown)=>v==='PENDING'||v==='RESOLVED'?v:bad();
 function summary(v:unknown,actions:readonly string[]):ComplaintSummary{
  const x=record(v),numberDisplay=string(x.numberDisplay),mobileDisplay=string(x.mobileDisplay),allowedActions=array(x.allowedActions,string);
- if(!/^CMP-[1-9][0-9]{0,18}$/.test(numberDisplay)||!/^\+91 •{6}[0-9]{4}$/.test(mobileDisplay)||!allowedActions.includes('complaints.view')||new Set(allowedActions).size!==allowedActions.length||allowedActions.some(k=>!actions.includes(k)||!['complaints.view','complaints.history','complaints.edit','complaints.resolve'].includes(k)))return bad();
+ if(allowedActions.some(k=>!actions.includes(k)))return accessChanged();
+ if(!/^CMP-[1-9][0-9]{0,18}$/.test(numberDisplay)||!/^\+91 •{6}[0-9]{4}$/.test(mobileDisplay)||!allowedActions.includes('complaints.view')||new Set(allowedActions).size!==allowedActions.length||allowedActions.some(k=>!['complaints.view','complaints.history','complaints.edit','complaints.resolve'].includes(k)))return bad();
  return {id:uuid(x.id),numberDisplay,branchId:uuid(x.branchId),branchName:label(x.branchName),customerName:label(x.customerName,120),mobileDisplay,productName:label(x.productName,160),kind:kind(x.kind),state:state(x.state),version:version(x.version),createdAt:instant(x.createdAt),allowedActions};
 }
 function count(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
 export function parseComplaintCounts(v:unknown):ComplaintCounts{const x=record(v),total=count(x.total),pending=count(x.pending),resolved=count(x.resolved);if(BigInt(total)!==BigInt(pending)+BigInt(resolved))return bad();return {total,pending,resolved};}
 export function parseComplaintPage(v:unknown,actions:readonly string[]):ComplaintPage{
+ if(!actions.includes('complaints.view'))return accessChanged();
  const x=record(v),items=array(x.items,v=>summary(v,actions));if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length)return bad();
- const canCount=actions.includes('complaints.dashboard.view');if(canCount!==(x.counts!==undefined))return bad();
+ const canCount=actions.includes('complaints.dashboard.view');if(canCount!==(x.counts!==undefined))return accessChanged();
  const counts=canCount?parseComplaintCounts(x.counts):undefined;
  if(counts&&BigInt(items.length)>BigInt(counts.total))return bad();
  return {items,nextCursor:cursor(x.nextCursor),...(counts?{counts}:{})};
