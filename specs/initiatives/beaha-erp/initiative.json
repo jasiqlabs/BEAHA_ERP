@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-001",
-    "status": "BE17_US001_CUMULATIVE_POLICY_IMPLEMENTED_PARTIAL",
+    "status": "BE17_US001_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
     "source_checkpoint": "77740020aa89adfa7c838bc7dbeca719b156c516",
-    "next": "Wire immutable return history schema/privileges and receiving service, guarded API, responsive Web and all ten original cases twice; affected checks. No live React/Chromium.",
+    "next": "Consolidated BE17 US001 affected type/unit/API/contract/architecture and dual original-case traces; fix actual gaps; then US002; no live React/Chromium.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1929,7 +1929,8 @@
         "prevention": "Early strict targeted types, actual SQL/Knex compatibility and ordered migration numbers, contract generation check, only affected regressions, no duplicate trackers or unnecessary screenshots.",
         "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy.",
         "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain.",
-        "owner_refinement_source_trace_20261130": "Superseded: skip live React/Chromium only; retain feasible type/unit/API/contract and isolated Neon checks. Two distinct individual QA traces (forward functional and reverse adversarial/integrity), third cross-layer self-review, fix and retrace affected cases, no repeated unchanged tests. Prior actual evidence retained; reconcile missing second trace once before handoff."
+        "owner_refinement_source_trace_20261130": "Superseded: skip live React/Chromium only; retain feasible type/unit/API/contract and isolated Neon checks. Two distinct individual QA traces (forward functional and reverse adversarial/integrity), third cross-layer self-review, fix and retrace affected cases, no repeated unchanged tests. Prior actual evidence retained; reconcile missing second trace once before handoff.",
+        "owner_refinement_story_test_timing_20261130": "Owner requests source-first full story before consolidated tests and QA traces, module integration at module completion; reuse unchanged evidence, minimum necessary defect-specific checks only; retain Harness review/gates and prior explicit visual execution exclusion."
       },
       "be16_us002_checkpoint": {
         "status": "COMPLETION_CANDIDATE_AFFECTED_CHECKS_RECORDED",
@@ -1975,7 +1976,7 @@
         "next": "BE17 Purchase Returns US001: exact approved scope and actual purchase/inventory owner dependency delta, source-first candidate authoring and original QA code traces only under current owner direction; no live Chromium/runtime repetition. Formal BE16 and batch verification gates retained."
       },
       "be17_us001_checkpoint": {
-        "status": "CUMULATIVE_POLICY_IMPLEMENTED_TESTED_PARTIAL",
+        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
         "entry": "68ded585100bfbfb34c26a423ba913f650bb76ab",
         "source_revision": "77740020aa89adfa7c838bc7dbeca719b156c516",
         "purchase_blob": "872a124fa9492d683a8f982cc0f365cf6945ebfd",
@@ -1987,10 +1988,14 @@
         "qa": "Owner-level two review passes only, full ten-case dual trace pending",
         "visual": "NOT_RUN_OWNER_DIRECTED",
         "independent": "NOT_PERFORMED",
-        "next": "Wire immutable return history schema/privileges and receiving service, guarded API, responsive Web and all ten original cases twice; affected checks. No live React/Chromium.",
+        "next": "Consolidated BE17 US001 affected type/unit/API/contract/architecture and dual original-case traces; fix actual gaps; then US002; no live React/Chromium.",
         "cumulative_policy_blob": "c9e0ee3c9a9160fa1f6d96abfbb88438a9500612",
         "cumulative_test_blob": "22e921b87ef09d616b10f963a3eef54dceeec1be",
-        "cumulative_tests": "7/7 PASS Node22.16 exact source/test blobs; strict tsc PASS pure policy"
+        "cumulative_tests": "Prior reported 7/7/strict types require exact executable evidence confirmation in consolidated run",
+        "schema": "096/097 and SELECT-only grants: actual rollback-contained Neon SQL/action/privilege/trigger assertions passed; not full prefix/runtime",
+        "api": "Lookup/detail/read-only quote registered; CONFIG_REQUIRED; no posting",
+        "web": "Responsive source candidate; live React/Chromium NOT_RUN_OWNER_DIRECTED",
+        "contracts": "Generated using exact generator logic; baseline source and artifacts matched; actual npm command pending"
       }
     }
   },
