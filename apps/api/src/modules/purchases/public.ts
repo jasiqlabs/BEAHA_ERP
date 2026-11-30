@@ -2,3 +2,5 @@
 export {originalPurchaseCandidates,originalPurchaseEligibility} from './purchase-return-source.ts';
 
 export {purchaseReport} from './purchase-report.ts';
+
+export {purchasePaymentReport} from './purchase-payment-report.ts';

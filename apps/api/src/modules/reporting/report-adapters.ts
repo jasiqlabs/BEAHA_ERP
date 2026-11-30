@@ -9,6 +9,7 @@ import {inventoryReport} from '../inventory/public.ts';
 import {stockTransferReport} from '../stock-transfers/public.ts';
 import {walletReport} from '../wallet/public.ts';
 import {complaintReport} from '../complaints/public.ts';
+import {paymentReport} from './payment-report.ts';
 import {denied} from '../identity/public.ts';
 import type {ReportRead} from './scoped-report-reader.ts';
 import type {ReportKey} from './report-policy.ts';
@@ -29,6 +30,7 @@ const adapters:Partial<Record<ReportKey,ReportRead>>={
  WAREHOUSE_STOCK:(tx,a,refs,i,c)=>inventoryReport(tx,a,'WAREHOUSE_STOCK',refs,{skuId:i.dimensions.skuId,product:i.dimensions.product},i.limit,c),
  STOCK_TRANSFER:(tx,a,refs,i,c)=>stockTransferReport(tx,a,refs,{...dated(i),skuId:i.dimensions.skuId,state:i.dimensions.state},i.limit,c),
  WALLET:(tx,a,refs,i,c)=>walletReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId},i.limit,c),
+ PAYMENT_MODE:paymentReport,
  COMPLAINTS:(tx,a,refs,i,c)=>complaintReport(tx,a,refs,{...dated(i),status:i.dimensions.status,skuId:i.dimensions.skuId,product:i.dimensions.product,brand:i.dimensions.brand},i.limit,c)
 };
 export function availableReportAdapter(key:ReportKey):ReportRead|undefined{return Object.hasOwn(adapters,key)?adapters[key]:undefined;}

@@ -28,7 +28,7 @@ export async function inventoryReport(tx:Tx,a:AuthorizedIdentity,kind:Key,refs:r
   UNION ALL
   SELECT m.location_id,m.sku_id,0::numeric,0::numeric,sum(m.base_qty) FROM inventory_movement m JOIN scope l ON l.id=m.location_id JOIN products p ON p.sku_id=m.sku_id WHERE m.source_kind='STN_DISPATCH' AND NOT EXISTS(SELECT 1 FROM inventory_movement r WHERE r.source_kind='STN_RECEIPT' AND r.source_ref=m.source_ref AND r.line_ref=m.line_ref AND r.unit_id IS NOT DISTINCT FROM m.unit_id) GROUP BY m.location_id,m.sku_id
  ), grouped AS (SELECT location_id,sku_id,sum(available) AS available,sum(damaged) AS damaged,sum(transit) AS transit FROM facts GROUP BY location_id,sku_id),
- totals AS (SELECT count(*)::text AS total,coalesce(sum(available),0)::text AS available,coalesce(sum(damaged),0)::text AS damaged,coalesce(sum(transit),0)::text AS transit FROM grouped),
+ totals AS (SELECT count(*)::text AS total${sku?',coalesce(sum(available),0)::text AS available,coalesce(sum(damaged),0)::text AS damaged,coalesce(sum(transit),0)::text AS transit':''} FROM grouped),
  page AS (SELECT g.location_id,g.sku_id,p.item_code,p.product_name,p.unit_label,g.available::text AS available,g.damaged::text AS damaged,g.transit::text AS transit FROM grouped g JOIN products p ON p.sku_id=g.sku_id WHERE (?::uuid IS NULL OR (g.location_id,g.sku_id) > (?::uuid,?::uuid)) ORDER BY g.location_id,g.sku_id LIMIT ?)
  SELECT totals.*,coalesce((SELECT jsonb_agg(to_jsonb(page) ORDER BY location_id,sku_id) FROM page),'[]'::jsonb) AS rows FROM totals
  `,[...products.bindings,[...refs],anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
