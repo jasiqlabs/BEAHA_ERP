@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {groupReportDrilldown,parseReport} from '../src/modules/reporting/report-api.ts';
+import {groupReportDrilldown,parseReport,parseCatalog} from '../src/modules/reporting/report-api.ts';
 const id='c974c7c1-715b-45c9-9800-b4bc65ea0a4e',family='e64483c1-9dae-4b05-9b18-39b99695dc4d',branch='7c5c2156-1f92-426f-b6c0-05f127df8a08';
 const applied={locationIds:branch,from:'2026-11-01',to:'2026-11-30',skuId:family};
 test('customer and supplier invoice links retain the exact applied filters',()=>{
@@ -28,4 +28,12 @@ test('empty result with continuation cursor is rejected',()=>{
  const item={key:'COMPLAINTS',columns:[]};
  const result={key:item.key,columns:[],rows:[],totals:[{key:'total',label:'Total',kind:'COUNT',value:'0'}],scopeLabel:'A',snapshotAt:'2026-11-30T00:00:00Z',empty:true,nextCursor:'unexpected',amountMeaning:null};
  assert.throws(()=>parseReport(result,item,[]));
+});
+
+test('issued payroll is rejected without both explicit grants, including catalog responses',()=>{
+ const actions=['reports.issued_payroll.view','attendance.payroll.view'],item={key:'ISSUED_PAYROLL',label:'Issued payroll',locationType:'ANY',dated:true,dimensions:[],columns:[],available:true};
+ const catalog={reports:[item],locations:[],scopeRevision:'1',policyVersion:'1'};
+ const result={key:item.key,columns:[],rows:[],totals:[{key:'total',label:'Issued payslips',kind:'COUNT',value:'0'}],scopeLabel:'A',snapshotAt:'2026-11-30T00:00:00Z',empty:true,nextCursor:null,amountMeaning:null};
+ for(const missing of [[],[actions[0]],[actions[1]]]){assert.throws(()=>parseCatalog(catalog,missing,'1'));assert.throws(()=>parseReport(result,item,missing));}
+ assert.equal(parseCatalog(catalog,actions,'1').reports[0].key,item.key);assert.equal(parseReport(result,item,actions).empty,true);
 });
