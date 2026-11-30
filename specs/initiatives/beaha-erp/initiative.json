@@ -1740,11 +1740,11 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-18",
-    "story": "US-003",
-    "status": "BATCH_3_SYNCED_ROLE_AUDIT_REPAIR_VERIFICATION_PENDING",
-    "source_checkpoint": "c46e8a9008f4c23e0ee51b77627633048668ef2e",
-    "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment.",
+    "module": "BE-19",
+    "story": "US-001",
+    "status": "IN_PROGRESS_SUCCESSOR_SOURCE_PREPARATION",
+    "source_checkpoint": "cf18ddf19c59c138f83f98109bc6e909dd929e58",
+    "next": "Complete minimal complaint owner lookup seams, schema and transaction service, then approved Web and original QA; no enabled linked write before source consistency and scope checks.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2252,6 +2252,24 @@
         "actual": "Read-only Neon selection on 12 templates: six candidate pairs, current ledger 10 and lead actions 0, 2 users and 4 locations retained",
         "remaining": "Full locked migrations and privileges, role-by-role authenticated Web/API/DB tests, independent security and financial review. Public source archive download attempt unavailable in shell; no replacement migration ledger."
       }
+    },
+    "batch_4": {
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "base": "cf18ddf19c59c138f83f98109bc6e909dd929e58",
+      "main": "dd604748e2a1fd975bf7767efd8992969d1904f5",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "scope": [
+        "BE-19"
+      ],
+      "planned_following": [
+        "BE-20",
+        "BE-21"
+      ],
+      "predecessor_acceptance": "PENDING",
+      "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
+      "story": "US-001",
+      "progress": "Private strict input boundary and targeted regression suite authored; not executed; no exposed endpoint or DB migration.",
+      "remaining": "Customer-mobile/serial/sale minimal projections, linkage validation, complaint schema/service/API, Web, complete QA and independent review."
     }
   },
   "be01_planning": {

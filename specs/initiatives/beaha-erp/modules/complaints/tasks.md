@@ -59,3 +59,7 @@ Dependencies: US-002.
 | US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 | US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+
+## Execution progress — successor source preparation
+
+- US-001 IN_PROGRESS; entry cf18ddf19c59c138f83f98109bc6e909dd929e58; current successor branch feature/beaha-batch-4-be19-be21-20261130; exact reviewed Harness pin e9790436c302eb4b18a610dd6647b9b995244ccb. Original cases unchanged. Private complaint input boundary and focused tests authored; manual registration no required link, strict permitted fields, kind, bounded text, shared contact normalization, typed lookup, immutable branch edit envelope and version. QA01/02/05/08/11/12 partial input source only; no end-to-end disposition. Missing owner lookup/proof, DB, service, API, Web and all dual traces remain. No runtime test claim; independent unavailable; no approval of predecessor; next complete owner projections and backend transaction. 
