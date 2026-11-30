@@ -31,7 +31,7 @@ function ReturnWorkspace(p:Props&{location:LocationOption}){
  type CompletionPayload=Omit<PurchaseReturnCompleteInput,'requestKey'>&{expected:{invoiceDisplay:string;totalMinor:string;refundMinor:string;creditMinor:string}};
  const mutation=useLogicalMutation<CompletionPayload>('purchase_returns.complete',async payload=>{
   const {expected,...input}=payload;const result=await purchaseReturnApi.complete(input,p.me.csrfToken,expected);resultRef.current=result;return {resultRef:result.returnRef};
- },()=>{const result=resultRef.current;if(!result)return;setConfirmed(result);resetDetail();setMatches(null);setInvoice('');setError(null);},p.onUnauthorized,p.me.user.id,p.location.id,async key=>{const result=await purchaseReturnApi.operation(key);resultRef.current=result;return {resultRef:result.returnRef};});
+ },()=>{const result=resultRef.current;if(!result)return;setConfirmed(result);resetDetail();setMatches(null);setInvoice('');setError(null);},p.onUnauthorized,p.me.user.id,p.location.id,async (key,_action,payload)=>{const result=await purchaseReturnApi.operation(key,payload.expected);resultRef.current=result;return {resultRef:result.returnRef};});
  const busy=lookupBusy||mutation.locked;
  const seq=useRef(0),active=useRef(false);
  useEffect(()=>()=>{seq.current++;active.current=false;},[]);

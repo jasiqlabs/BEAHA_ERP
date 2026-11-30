@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-003",
-    "status": "BE17_US003_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+    "status": "BE17_MODULE_SOURCE_CANDIDATE_VERIFICATION_RECORDED_BE18_NEXT",
     "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
-    "next": "Consolidated BE17 US003 checks, seven original dual source traces, then module-end integration and next eligible BE18 candidate; retain full locked app and legal posting gates.",
+    "next": "BE18 Leads candidate entry after verifying actual prerequisites and exact approvals; retain BE17 full locked app-role integration, concurrency, independent and legal authority gates for formal closure. No live React/Chromium.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2019,16 +2019,30 @@
         "review": "Same-agent, pending independent"
       },
       "be17_us003_checkpoint": {
-        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
         "entry": "484b20634d779f7364b86ecc3a765c0f99d8164e",
         "history_blob": "5d3b03b29dbd6edc84352321f541f0d1595da644",
         "migration_blob": "76caa64de3ad70dbf12fced6d1ee39836ff3c165",
         "web_blob": "4f04dbabb4a3e2b31aa04667599402ee751878a2",
         "api_parser_blob": "b66273cce411f3a9b57a5dfe776564cb919a89a5",
-        "qa": "NOT_RUN",
+        "qa": "7 original forward/reverse source traces recorded in qa.md; integrated NOT_RUN",
         "visual": "NOT_RUN_OWNER_DIRECTED",
         "independent": "NOT_PERFORMED",
-        "next": "Consolidated BE17 US003 checks, seven original dual source traces, then module-end integration and next eligible BE18 candidate; retain full locked app and legal posting gates."
+        "next": "BE18 Leads candidate entry after verifying actual prerequisites and exact approvals; retain BE17 full locked app-role integration, concurrency, independent and legal authority gates for formal closure. No live React/Chromium.",
+        "source_revision": "854fb935c858b4d5d1186563839ec06c39e44bb7",
+        "history_tests": "6 new + 6 affected PASS Node22.16 exact source and test, synthetic boundary",
+        "history_test_blob": "96668d4d4366abf3641b404fec702ea9e4af637f",
+        "final_parser_blob": "27792497a89a2885b6a1ee349a43023c465498f5",
+        "neon": "Actual contained synthetic completed purchase/serialized+service return/settlement/immutable+duplicate+FK+late failure rollback PASS as migrator; exact combined SQL 04ad1dc8d8f68ca49c561c8881fe920746aa1607"
+      },
+      "be17_module_verification": {
+        "status": "SOURCE_CANDIDATE_CHECKS_RECORDED_NOT_FORMALLY_CLEARED",
+        "entry": "854fb935c858b4d5d1186563839ec06c39e44bb7",
+        "qa": "29 original IDs dual source dispositions; no integrated pass",
+        "evidence_path": "specs/initiatives/beaha-erp/modules/purchase-returns/qa.md",
+        "actual_current": "12/12 affected Node tests, contract structural equality, isolated Neon business fixture and rollback PASS",
+        "pending": "Locked full build/unit/architecture/resolver/db_guard, full prior prefix/app role grants, real authenticated HTTP and concurrent transaction tests, independent qualified reviewer, legal posting authority, UAT/release; visual owner excluded.",
+        "next": "BE18 Leads candidate entry after verifying actual prerequisites and exact approvals; retain BE17 full locked app-role integration, concurrency, independent and legal authority gates for formal closure. No live React/Chromium."
       }
     }
   },

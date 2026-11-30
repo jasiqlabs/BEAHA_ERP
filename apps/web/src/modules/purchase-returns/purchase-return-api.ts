@@ -42,24 +42,25 @@ export function parsePurchaseReturnReview(v:unknown,input:PurchaseReturnReviewIn
  if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((n,a)=>n+BigInt(a.amounts.payableMinor),0n)!==BigInt(returnMinor))return bad();
  return {status:x.status,invoiceDisplay,selection:selected,returnMinor,maximumSettlementMinor,refundMinor,creditMinor,allocations,message:label(x.message),fingerprint,expiresAt};
 }
-export function parsePurchaseReturnOperation(v:unknown):PurchaseReturnOperationResult{
+type ExpectedPurchaseReturn={invoiceDisplay:string;totalMinor:string;refundMinor:string;creditMinor:string};
+export function parsePurchaseReturnOperation(v:unknown,expected?:ExpectedPurchaseReturn):PurchaseReturnOperationResult{
  const x=record(v);if(x.state==='UNKNOWN')return {state:'UNKNOWN'};if(x.state!=='CONFIRMED')return bad();
  const returnNumber=minor(x.returnNumber),totalMinor=minor(x.totalMinor),refundMinor=minor(x.refundMinor),creditMinor=minor(x.creditMinor),completedAt=string(x.completedAt);
  if(returnNumber==='0'||!Number.isFinite(Date.parse(completedAt))||BigInt(refundMinor)+BigInt(creditMinor)>BigInt(totalMinor))return bad();
- return {state:'CONFIRMED',returnRef:uuid(x.returnRef),returnNumber,originalInvoiceDisplay:label(x.originalInvoiceDisplay,120),completedAt,totalMinor,refundMinor,creditMinor};
+ const result:PurchaseReturnConfirmed={state:'CONFIRMED',returnRef:uuid(x.returnRef),returnNumber,originalInvoiceDisplay:label(x.originalInvoiceDisplay,120),completedAt,totalMinor,refundMinor,creditMinor};
+ if(expected&&(result.originalInvoiceDisplay!==expected.invoiceDisplay||result.totalMinor!==expected.totalMinor||result.refundMinor!==expected.refundMinor||result.creditMinor!==expected.creditMinor))return bad();
+ return result;
 }
-function confirmed(v:unknown):PurchaseReturnConfirmed{const x=parsePurchaseReturnOperation(v);if(x.state!=='CONFIRMED')return bad();return x;}
+function confirmed(v:unknown,expected:ExpectedPurchaseReturn):PurchaseReturnConfirmed{const x=parsePurchaseReturnOperation(v,expected);if(x.state!=='CONFIRMED')return bad();return x;}
 export const purchaseReturnApi={
  async candidates(locationId:string,invoiceSearch:string,cost:boolean){return parsePurchaseReturnCandidates(await read('/purchase-returns/eligible'+params({locationId,invoiceSearch})),cost);},
  async detail(locationId:string,purchaseRef:string,cost:boolean){return parsePurchaseReturnDetail(await read('/purchase-returns/eligible/'+segment(purchaseRef)+params({locationId})),locationId,purchaseRef,cost);},
  async review(input:PurchaseReturnReviewInput,invoiceDisplay:string,csrf:string){return parsePurchaseReturnReview(await write('/purchase-returns/quote','POST',input,csrf),input,invoiceDisplay);},
- async complete(input:PurchaseReturnCompleteInput,csrf:string,expected:{invoiceDisplay:string;totalMinor:string;refundMinor:string;creditMinor:string}){
-  const result=confirmed(await write('/purchase-returns/complete','POST',input,csrf));
-  if(result.originalInvoiceDisplay!==expected.invoiceDisplay||result.totalMinor!==expected.totalMinor||result.refundMinor!==expected.refundMinor||result.creditMinor!==expected.creditMinor)return bad();
-  return result;
+ async complete(input:PurchaseReturnCompleteInput,csrf:string,expected:ExpectedPurchaseReturn){
+  return confirmed(await write('/purchase-returns/complete','POST',input,csrf),expected);
  },
- async operation(key:string){
-  const result=parsePurchaseReturnOperation(await read('/purchase-returns/operations/'+segment(key)+params({action:'purchase_returns.complete'})));
+ async operation(key:string,expected:ExpectedPurchaseReturn){
+  const result=parsePurchaseReturnOperation(await read('/purchase-returns/operations/'+segment(key)+params({action:'purchase_returns.complete'})),expected);
   if(result.state==='UNKNOWN')throw new RequestFault(404,{code:'RETURN_NOT_CONFIRMED',message:'The purchase return is not confirmed yet. Check again or retry the same request.'});
   return result;
  }
