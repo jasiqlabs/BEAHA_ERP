@@ -1,27 +1,28 @@
 import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {absent,denied,id,invalid,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
+import {absent,denied,id,invalid,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,stale,nextVersion} from '../identity/public.ts';
 import {complaintBranch,complaintBranches} from '../locations/public.ts';
 import {complaintCustomerMatches,admitComplaintLookup,customerSnapshot} from '../customers/public.ts';
 import {complaintPhysicalMatches} from '../inventory/public.ts';
 import {complaintProductIdentity} from '../products/public.ts';
 import {complaintSaleIdentity} from '../sales/public.ts';
-import {complaintContact,complaintLookup} from './complaint-input.ts';
+import {complaintContact,complaintLookup,complaintResolution} from './complaint-input.ts';
 import {verifyComplaintContact} from './complaint-linkage.ts';
 type Op={branch_id:string;result_ref:string;result_version:string;payload_digest:Buffer;lookup_required:boolean;customer_lookup_required:boolean};
 type Row={id:string;number:string;branch_id:string;branch_name:string;branch_active:boolean;customer_id:string|null;customer_name:string;mobile_e164:string;address:string;sku_id:string|null;product_name:string;brand_name:string|null;company_name:string|null;category_name:string|null;unit_id:string|null;serial_display:string|null;imei_display:string|null;source_sale_id:string|null;complaint_kind:'WARRANTY'|'SERVICE';state:'PENDING'|'RESOLVED';description:string;version:string;created_at:Date;cursor_at:string};
 const action='complaints.create' as const;
+type ComplaintAction='complaints.create'|'complaints.edit'|'complaints.resolve';
 function receipt(o:Pick<Op,'result_ref'|'result_version'>){return {state:'CONFIRMED' as const,resultRef:o.result_ref,resultVersion:String(o.result_version)};}
-async function operation(tx:Tx,a:AuthorizedIdentity,key:string){return tx<Op>('complaints_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();}
-async function currentReceipt(tx:Tx,a:AuthorizedIdentity,o:Op){
- await complaintBranch(tx,a,'complaints.view',o.branch_id);await complaintBranch(tx,a,action,o.branch_id);
+async function operation(tx:Tx,a:AuthorizedIdentity,key:string,command:ComplaintAction=action){return tx<Op>('complaints_operation').where({actor_id:a.user.id,action_key:command,request_key:key}).first();}
+async function currentReceipt(tx:Tx,a:AuthorizedIdentity,o:Op,command:ComplaintAction=action){
+ await complaintBranch(tx,a,'complaints.view',o.branch_id);await complaintBranch(tx,a,command,o.branch_id);
  if(o.lookup_required)requireActions(a,'complaints.lookup');if(o.customer_lookup_required)requireActions(a,'customers.lookup');
  return receipt(o);
 }
 export async function complaintOperationStatus(tx:Tx,a:AuthorizedIdentity,key:unknown,raw:unknown){
- const {q}=pageInput(raw,['action']);if(q.action!==action||Object.keys(q).length!==1)throw invalid('action','Choose the original complaint action.');
- requireActions(a,'complaints.view',action);
- const o=await operation(tx,a,id(key,'requestKey'));if(!o)throw absent();return currentReceipt(tx,a,o);
+ const {q}=pageInput(raw,['action']);const command=q.action;if((command!=='complaints.create'&&command!=='complaints.edit'&&command!=='complaints.resolve')||Object.keys(q).length!==1)throw invalid('action','Choose the original complaint action.');
+ requireActions(a,'complaints.view',command);
+ const o=await operation(tx,a,id(key,'requestKey'),command);if(!o)throw absent();return currentReceipt(tx,a,o,command);
 }
 /** Atomic registration. The enclosing identity owner owns the transaction and bounded retry. */
 export async function createComplaint(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
@@ -50,7 +51,12 @@ async function detailRow(tx:Tx,a:AuthorizedIdentity,target:string){
 }
 export async function complaintDetail(tx:Tx,a:AuthorizedIdentity,target:unknown){
  const r=await detailRow(tx,a,id(target,'complaintId'));
- return {...summary(r,a),mobile:r.mobile_e164,address:r.address,brandName:r.brand_name,companyName:r.company_name,categoryName:r.category_name,serial:r.serial_display,imei:r.imei_display,description:r.description,verifiedDevice:Boolean(r.unit_id),verifiedSale:Boolean(r.source_sale_id)};
+ const result=summary(r,a),pending=r.state==='PENDING'&&r.branch_active,linked=Boolean(r.customer_id||r.sku_id||r.unit_id||r.source_sale_id),customerLinked=Boolean(r.customer_id||r.source_sale_id);
+ const canEdit=pending&&a.actions.includes('complaints.edit')&&(!linked||a.actions.includes('complaints.lookup'))&&(!customerLinked||a.actions.includes('customers.lookup'));
+ if(canEdit)result.allowedActions.push('complaints.edit');if(pending&&a.actions.includes('complaints.resolve'))result.allowedActions.push('complaints.resolve');
+ const resolution=r.state==='RESOLVED'?await tx('complaints_resolution').where({complaint_id:r.id,branch_id:r.branch_id}).first('notes','resolved_at') as {notes:string;resolved_at:Date}|undefined:null;
+ if(r.state==='RESOLVED'&&!resolution)throw new Error('Complaint resolution invariant');
+ return {...result,mobile:r.mobile_e164,address:r.address,brandName:r.brand_name,companyName:r.company_name,categoryName:r.category_name,serial:r.serial_display,imei:r.imei_display,description:r.description,verifiedDevice:Boolean(r.unit_id),verifiedSale:Boolean(r.source_sale_id),resolution:resolution?{notes:resolution.notes,at:new Date(resolution.resolved_at).toISOString()}:null,...(canEdit?{editSource:{customerId:r.customer_id,skuId:r.sku_id,unitId:r.unit_id,sourceSaleId:r.source_sale_id}}:{})};
 }
 export async function complaintHistory(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
  requireActions(a,'complaints.view','complaints.history');const r=await detailRow(tx,a,id(target,'complaintId'));const {limit,cursor}=pageInput(raw),key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'complaint-history',{id:r.id,limit}),anchor=decodeCursor(key,binding,cursor);
@@ -88,4 +94,36 @@ export async function lookupComplaint(tx:Tx,a:AuthorizedIdentity,raw:unknown,sou
   items.push({...product,unitId:u.unitRef,serial:u.serialDisplay,imeis:u.imeis,sourceSaleId:sale?.saleRef??null,sourceInvoiceLabel:sale?.invoiceLabel??null,...(customer?{customerId:customer.id,name:customer.name,mobile:customer.mobile,address:customer.address}:{})});
  }
  return {allowed:true as const,items};
+}
+
+/** The identity owner provides the same transaction for the mutation, audit and durable receipt. */
+export async function changeComplaint(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:unknown,command:'complaints.edit'|'complaints.resolve',env:Readonly<Record<string,string|undefined>>=process.env){
+ if(command!=='complaints.edit'&&command!=='complaints.resolve')throw denied();
+ requireActions(a,'complaints.view',command);
+ const ref=id(target,'complaintId'),edit=command==='complaints.edit'?complaintContact(raw,false):null,resolve=command==='complaints.resolve'?complaintResolution(raw):null;
+ const x=edit??resolve!;
+ const hint=await detailRow(tx,a,ref),branchId=hint.branch_id;
+ await complaintBranch(tx,a,command,branchId);
+ const lookupRequired=!!(edit&&(edit.customerId||edit.skuId||edit.unitId||edit.sourceSaleId)),customerLookupRequired=!!(edit&&(edit.customerId||edit.sourceSaleId));
+ if(lookupRequired)requireActions(a,'complaints.lookup');if(customerLookupRequired)requireActions(a,'customers.lookup');
+ const digest=changeDigest(requireAdminKeys(env).operation,command,ref,x);
+ await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['complaints|'+a.user.id+'|'+command+'|'+x.requestKey]);
+ const old=await operation(tx,a,x.requestKey,command);
+ if(old){if(old.result_ref!==ref||old.branch_id!==branchId)throw denied();const result=await currentReceipt(tx,a,old,command);assertSamePayload(old.payload_digest,digest);return result;}
+ await complaintBranch(tx,a,command,branchId,true);
+ // Resolve only the complaint; revalidate linked owner facts for edits before taking the complaint row lock.
+ // Retaining or replacing a verified link needs current lookup authority; removing it is an explicit manual edit.
+ if(edit&&(hint.customer_id||hint.sku_id||hint.unit_id||hint.source_sale_id)){
+  requireActions(a,'complaints.lookup');if(hint.customer_id||hint.source_sale_id)requireActions(a,'customers.lookup');
+ }
+ const data=edit?await verifyComplaintContact(tx,a,branchId,edit,'complaints.edit'):{state:'RESOLVED'};
+ const row=await tx<Row>('complaints_record').where({id:ref,branch_id:branchId}).forUpdate().first();
+ if(!row||row.state!=='PENDING'||String(row.version)!==x.expectedVersion)throw stale();
+ const version=nextVersion(String(row.version));
+ const changed=await tx('complaints_record').where({id:ref,branch_id:branchId,state:'PENDING',version:x.expectedVersion}).update({...data,version,updated_at:tx.raw('clock_timestamp()')});
+ if(changed!==1)throw stale();
+ if(resolve)await tx('complaints_resolution').insert({complaint_id:ref,branch_id:branchId,notes:resolve.notes,resolved_by:a.user.id});
+ await tx('complaints_history').insert({id:randomUUID(),complaint_id:ref,branch_id:branchId,actor_id:a.user.id,action:edit?'EDIT':'RESOLVE',version,request_key:x.requestKey,safe_changes:JSON.stringify({fields:edit?['contact','product','device','kind','description']:['state','resolution'],policyVersion:a.policyVersion})});
+ await tx('complaints_operation').insert({actor_id:a.user.id,action_key:command,request_key:x.requestKey,branch_id:branchId,payload_digest:digest,result_ref:ref,result_version:version,lookup_required:lookupRequired,customer_lookup_required:customerLookupRequired});
+ return receipt({result_ref:ref,result_version:version});
 }

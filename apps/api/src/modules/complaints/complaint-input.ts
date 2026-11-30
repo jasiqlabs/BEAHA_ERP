@@ -7,7 +7,7 @@ function fields(raw:unknown,required:readonly string[],optional:readonly string[
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw))||required.some(k=>!Object.hasOwn(raw,k))||Object.keys(raw).some(k=>!required.includes(k)&&!optional.includes(k)))throw invalid('request','Review the complaint details.');
  return raw as Record<string,unknown>;
 }
-const fieldLabels:Readonly<Record<string,string>>={name:'customer name',address:'address',productName:'product name',brandName:'brand',companyName:'company',categoryName:'category',serial:'serial number',imei:'IMEI',description:'complaint description',identifier:'device identifier'};
+const fieldLabels:Readonly<Record<string,string>>={name:'customer name',address:'address',productName:'product name',brandName:'brand',companyName:'company',categoryName:'category',serial:'serial number',imei:'IMEI',description:'complaint description',identifier:'device identifier',notes:'resolution notes'};
 function text(v:unknown,field:string,max:number,optional=false,multi=false){
  const label=fieldLabels[field]??'complaint details';
  if(optional&&(v===undefined||v===null||v===''))return null;
@@ -35,4 +35,9 @@ export function complaintLookup(raw:unknown){
  if(x.type==='CUSTOMER_MOBILE')return {branchId,type:x.type,identifier:mobile(x.identifier)} as const;
  if(x.type==='SERIAL_OR_IMEI')return {branchId,type:x.type,identifier:text(x.identifier,'identifier',120)!} as const;
  throw invalid('type','Choose customer mobile or serial / IMEI lookup.');
+}
+
+export function complaintResolution(raw:unknown){
+ const x=fields(raw,['notes','expectedVersion','requestKey']);
+ return {notes:text(x.notes,'notes',2000,false,true)!,expectedVersion:complaintVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
 }
