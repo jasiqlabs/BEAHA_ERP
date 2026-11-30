@@ -180,7 +180,7 @@ export class EmployeeService{
    const labels=await actorLabels(tx,rows.slice(0,limit).map(r=>r.actor_id));
    const items=rows.slice(0,limit).map(r=>{
     const x=r.redacted_changes,branch=typeof x.branch==='string'?x.branch:typeof x.branch?.after==='string'?x.branch.after:r.current_branch_name;
-    const actionLabel=r.event_key===E.create?'Employee profile created':r.event_key===E.edit?(x.event==='profile_updated'?'Employee profile updated':'Employee branch reassigned'):r.event_key===E.status?(x.active?.after?'Employee profile activated':'Employee profile deactivated'):r.event_key==='employees.portal.access'?'Employee portal access granted':r.event_key==='employees.portal.revoked'?'Employee portal access revoked':'Employee profile changed';
+    const actionLabel=r.event_key===E.create?'Employee profile created':r.event_key===E.edit?(x.event==='profile_updated'?'Employee profile updated':'Employee workplace reassigned'):r.event_key===E.status?(x.active?.after?'Employee profile activated':'Employee profile deactivated'):r.event_key==='employees.portal.access'?'Employee portal access granted':r.event_key==='employees.portal.revoked'?'Employee portal access revoked':'Employee profile changed';
     // Do not expose old branch names from a reassignment outside current actor scope, raw audit JSON or IDs.
     return {at:new Date(r.occurred_at).toISOString(),actorDisplay:labels.get(r.actor_id)??'Authorized operator',actionLabel,summary:branch};
    });
