@@ -1,4 +1,4 @@
-import type {ComplaintCreate,ComplaintEdit,ComplaintResolve,ComplaintSummary,ComplaintDetail,ComplaintPage,ComplaintLookupCandidate,ComplaintHistoryPage,ComplaintBranchOptions,OperationResult} from '@beaha/contracts';
+import type {ComplaintCreate,ComplaintEdit,ComplaintResolve,ComplaintSummary,ComplaintDetail,ComplaintPage,ComplaintCounts,ComplaintLookupCandidate,ComplaintHistoryPage,ComplaintBranchOptions,OperationResult} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 function uuid(v:unknown){const s=string(v);return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)?s.toLowerCase():bad();}
 function label(v:unknown,max=500){const s=string(v);return s.trim()&&[...s].length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(s)?s:bad();}
@@ -15,8 +15,14 @@ function summary(v:unknown,actions:readonly string[]):ComplaintSummary{
  if(!/^CMP-[1-9][0-9]{0,18}$/.test(numberDisplay)||!/^\+91 •{6}[0-9]{4}$/.test(mobileDisplay)||!allowedActions.includes('complaints.view')||new Set(allowedActions).size!==allowedActions.length||allowedActions.some(k=>!actions.includes(k)||!['complaints.view','complaints.history','complaints.edit','complaints.resolve'].includes(k)))return bad();
  return {id:uuid(x.id),numberDisplay,branchId:uuid(x.branchId),branchName:label(x.branchName),customerName:label(x.customerName,120),mobileDisplay,productName:label(x.productName,160),kind:kind(x.kind),state:state(x.state),version:version(x.version),createdAt:instant(x.createdAt),allowedActions};
 }
+function count(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
+export function parseComplaintCounts(v:unknown):ComplaintCounts{const x=record(v),total=count(x.total),pending=count(x.pending),resolved=count(x.resolved);if(BigInt(total)!==BigInt(pending)+BigInt(resolved))return bad();return {total,pending,resolved};}
 export function parseComplaintPage(v:unknown,actions:readonly string[]):ComplaintPage{
- const x=record(v),items=array(x.items,v=>summary(v,actions));if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length)return bad();return {items,nextCursor:cursor(x.nextCursor)};
+ const x=record(v),items=array(x.items,v=>summary(v,actions));if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length)return bad();
+ const canCount=actions.includes('complaints.dashboard.view');if(canCount!==(x.counts!==undefined))return bad();
+ const counts=canCount?parseComplaintCounts(x.counts):undefined;
+ if(counts&&BigInt(items.length)>BigInt(counts.total))return bad();
+ return {items,nextCursor:cursor(x.nextCursor),...(counts?{counts}:{})};
 }
 export function parseComplaintDetail(v:unknown,id:string,actions:readonly string[]):ComplaintDetail{
  const x=record(v),r=summary(x,actions),m=mobile(x.mobile),serial=nullable(x.serial,120),verifiedDevice=boolean(x.verifiedDevice);
@@ -30,7 +36,8 @@ export function parseComplaintDetail(v:unknown,id:string,actions:readonly string
   editSource={customerId:optionalId(e.customerId),skuId:optionalId(e.skuId),unitId:optionalId(e.unitId),sourceSaleId:optionalId(e.sourceSaleId)};
   if(Boolean(editSource.unitId)!==verifiedDevice||Boolean(editSource.sourceSaleId)!==verifiedSale||editSource.unitId&&!editSource.skuId||editSource.sourceSaleId&&(!editSource.customerId||!editSource.skuId)||Object.values(editSource).some(Boolean)&&!actions.includes('complaints.lookup')||(editSource.customerId||editSource.sourceSaleId)&&!actions.includes('customers.lookup'))return bad();
  }else if(x.editSource!==undefined)return bad();
- return {...r,mobile:m,address:label(x.address,500),brandName:nullable(x.brandName,120),companyName:nullable(x.companyName,120),categoryName:nullable(x.categoryName,120),serial,imei:x.imei===null?null:imei(x.imei),description:label(x.description,2000),verifiedDevice,verifiedSale,resolution,...(editSource?{editSource}:{})};
+ let sourceInvoice:ComplaintDetail['sourceInvoice'];if(x.sourceInvoice!==undefined){if(!verifiedSale||!actions.includes('sales.invoice.view'))return bad();const q=record(x.sourceInvoice);if(Object.keys(q).some(k=>!['id','label'].includes(k)))return bad();sourceInvoice={id:uuid(q.id),label:label(q.label,120)};}
+ return {...r,mobile:m,address:label(x.address,500),brandName:nullable(x.brandName,120),companyName:nullable(x.companyName,120),categoryName:nullable(x.categoryName,120),serial,imei:x.imei===null?null:imei(x.imei),description:label(x.description,2000),verifiedDevice,verifiedSale,resolution,...(editSource?{editSource}:{}),...(sourceInvoice?{sourceInvoice}:{})};
 }
 export function parseComplaintLookup(v:unknown,type:'CUSTOMER_MOBILE'|'SERIAL_OR_IMEI'):ComplaintLookupCandidate[]{
  const x=record(v);
@@ -48,10 +55,12 @@ export function parseComplaintLookup(v:unknown,type:'CUSTOMER_MOBILE'|'SERIAL_OR
 function confirmed(v:unknown):OperationResult{const r=record(v);if(r.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:uuid(r.resultRef),resultVersion:version(r.resultVersion)};}
 function registration(v:unknown){const r=confirmed(v);if(r.resultVersion!=='1')return bad();return r;}
 function changed(v:unknown,id:string,expectedVersion:string){const r=confirmed(v);if(r.resultRef!==id||BigInt(r.resultVersion)!==BigInt(version(expectedVersion))+1n)return bad();return r;}
+export type ComplaintFilters={branchIds?:string;from?:string;to?:string;state?:'PENDING'|'RESOLVED';search?:string;skuId?:string;product?:string;brand?:string;category?:string};
 export const complaintApi={
- async list(search:string,cursorValue:string|undefined,actions:readonly string[]){return parseComplaintPage(await read('/complaints'+params({search,cursor:cursorValue})),actions);},
+ async list(filters:ComplaintFilters,cursorValue:string|undefined,actions:readonly string[]){return parseComplaintPage(await read('/complaints'+params({...filters,cursor:cursorValue})),actions);},
+ async dashboard(filters:ComplaintFilters){return parseComplaintCounts(await read('/complaints/dashboard'+params(filters)));},
  async detail(id:string,actions:readonly string[]){return parseComplaintDetail(await read('/complaints/'+segment(id)),id,actions);},
- async branches(search:string):Promise<ComplaintBranchOptions>{const r=record(await read('/complaints/options/branches'+params({search}))),items=array(r.items,v=>{const x=record(v);return {id:uuid(x.id),name:label(x.name),active:boolean(x.active)};});if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length||items.some(i=>!i.active))return bad();return {items};},
+ async branches(search:string,action:'complaints.create'|'complaints.view'='complaints.create'):Promise<ComplaintBranchOptions>{const r=record(await read('/complaints/options/branches'+params({search,action}))),items=array(r.items,v=>{const x=record(v);return {id:uuid(x.id),name:label(x.name),active:boolean(x.active)};});if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length||(action==='complaints.create'&&items.some(i=>!i.active)))return bad();return {items};},
  async lookup(branchId:string,type:'CUSTOMER_MOBILE'|'SERIAL_OR_IMEI',identifier:string){return parseComplaintLookup(await read('/complaints/lookup'+params({branchId,type,identifier})),type);},
  async create(body:ComplaintCreate,csrf:string){return registration(await write('/complaints','POST',body,csrf));},
  async edit(id:string,body:ComplaintEdit,csrf:string){return changed(await write('/complaints/'+segment(id),'PATCH',body,csrf),id,body.expectedVersion);},
