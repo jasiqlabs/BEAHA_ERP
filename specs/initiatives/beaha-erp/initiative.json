@@ -3,7 +3,7 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-branch-warehouse-enhancement-20261129",
+  "authorized_branch": "feature/beaha-batch-3-be16-be18-20261129",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
     "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
@@ -1707,10 +1707,144 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-02/03/04/09",
-    "story": "BW01–08",
-    "status": "CANDIDATE_RUNTIME_VERIFICATION_PENDING_REPORTING_DEPENDENCIES",
-    "next": "Complete actual required isolated migration/service/HTTP, locked Node24 build/unit, desktop/tablet/mobile component execution, independent review; BE21 remains dependency-gated by actual BE16–20. Continue source repair only for actual findings; no redundant test runs."
+    "module": "BE-16",
+    "story": "US-001",
+    "status": "US001_ELIGIBILITY_CANDIDATE_VERIFIED_FINANCIAL_POLICY_AND_FULL_QA_PENDING",
+    "source_checkpoint": "7474357a9885d6a40421fc609a8033ce617b1429",
+    "next": "US001 eligible read/selection candidate implemented, 17 focused tests, 6 final component viewport/theme groups and 090/091 isolated SQL verified; complete lawful return calculation/review policy when verified, plus actual full app and independent gates. Do not start dependent posting based on unverified entitlement.",
+    "batch_3": {
+      "branch": "feature/beaha-batch-3-be16-be18-20261129",
+      "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "scope": [
+        "BE-16",
+        "BE-17",
+        "BE-18"
+      ],
+      "stories": 9,
+      "original_qa": 87,
+      "owner_direction": "2026-11-29 start next batch, similar development approach; three-module grouping inferred from prior batch practice",
+      "predecessor": {
+        "head": "582f4e629ff34c7e609c9e904c37f8808732d5c9",
+        "main": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
+        "ahead": 1,
+        "behind": 0,
+        "file_changes": 0,
+        "build_unit": "NOT_VERIFIED_IN_CANONICAL_CHECKPOINT",
+        "formal_acceptance": "PENDING",
+        "previous_checkpoint": {
+          "stage": "DEVELOPMENT",
+          "module": "BE-15",
+          "story": "US-003",
+          "status": "IN_PROGRESS",
+          "source_checkpoint": "ce7064450eb7e9110c52d942b539ebd42c7271c5",
+          "tracker_checkpoint": "45d248cbbd473400aeb741be3181284695206dc8",
+          "batch_status": "BATCH_2_ALL_ORIGINAL_QA_SOURCE_DISPOSITIONS_RECORDED_ALIGNED_BUILD_VERIFICATION_PENDING",
+          "next": "Pre-merge developer build and unit verification on the aligned feature branch, preserving main OTP behavior; fix/retest build or unit failures. Retain draft/independent/design/actual integrated and remaining visual/configuration gates; no formal acceptance or main merge before applicable gates. Do not repeat unchanged focused checks.",
+          "main_alignment": {
+            "main": "eef1db46d0db6501018f039ce12087638f1d65ca",
+            "merge": "45d248cbbd473400aeb741be3181284695206dc8",
+            "behind": 0,
+            "source_delta_from_previous_feature": 13
+          },
+          "batch_2_evidence": {
+            "BE12": {
+              "qa_source_dispositions": 33,
+              "tracker": "modules/delivery/tasks.md",
+              "status": "CANDIDATE"
+            },
+            "BE13": {
+              "qa_source_dispositions": 43,
+              "tracker": "modules/sales/tasks.md",
+              "status": "CANDIDATE"
+            },
+            "BE14": {
+              "qa_source_dispositions": 48,
+              "tracker": "modules/finance-do/tasks.md",
+              "status": "DRAFT_SOURCE_ONLY"
+            },
+            "BE15": {
+              "qa_source_dispositions": 26,
+              "tracker": "modules/estimates/tasks.md",
+              "status": "CANDIDATE",
+              "latest_browser_assertions": 536,
+              "latest_web_unit_pass": 7
+            }
+          },
+          "remaining": "Full locked Node24 build, unit suites, source fixes if any, formal applicable D04/D05/finance module design/reference approvals, remaining actual integrated negatives/visual, authorized isolated DB and provider/legal facts, independent review. No production use; no main write or deployment. BE16–21 not started."
+        }
+      },
+      "entry": {
+        "review": "SAME_AGENT_CONTRACT_INSPECTION_NOT_INDEPENDENT",
+        "sales": "public.ts lacks original-sale eligibility/lock export",
+        "inventory": "public.ts lacks returnUnits export",
+        "wallet": "public.ts exports creditForReturn; actual acceptance pending",
+        "approval": "DELEGATED_APPROVAL_RECORDS_PRESENT; exact artifact hash and resolver not verified this turn",
+        "qa": "NOT_RUN",
+        "ui": "NOT_RUN",
+        "runtime": "NOT_RUN"
+      },
+      "alignment": {
+        "method": "TWO_PARENT_FEATURE_ALIGNMENT_NO_FORCE",
+        "prior_batch_head": "1421adb92ff29ef55145c465fdb5952885cc5aa3",
+        "warehouse_head": "7474357a9885d6a40421fc609a8033ce617b1429",
+        "observed_main": "eeadbdcc0fabafcc2b0dcbae4caf2b92df1a2f52",
+        "common_ancestor": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
+        "warehouse_branch": "feature/beaha-branch-warehouse-enhancement-20261129",
+        "warehouse_ancestor": true,
+        "main_ancestor": true,
+        "scope": "All warehouse source, approved artifacts, QA evidence and main migration fixes preserved; Batch3 entry task and both AGENTS histories retained. Only AGENTS/initiative reconciled; no application source edits.",
+        "warehouse_previous_next_stage": {
+          "stage": "DEVELOPMENT",
+          "module": "BE-02/03/04/09",
+          "story": "BW01–08",
+          "status": "CANDIDATE_RUNTIME_VERIFICATION_PENDING_REPORTING_DEPENDENCIES",
+          "next": "Complete actual required isolated migration/service/HTTP, locked Node24 build/unit, desktop/tablet/mobile component execution, independent review; BE21 remains dependency-gated by actual BE16–20. Continue source repair only for actual findings; no redundant test runs."
+        },
+        "warehouse_handoff": "CANDIDATE_NOT_RELEASE_CLEARED",
+        "migration_highest_existing": "089",
+        "next_migration_minimum": "090",
+        "future_sync": "On warehouse/main developer changes compare exact incoming diff and preserve fixes; re-review/retest only affected owner contracts. Do not merge main without separate authority.",
+        "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
+      },
+      "be16_us001_checkpoint": {
+        "revision": "88be6f8f00defca4e18c5ff94cb0cad4ebc062d5",
+        "status": "ELIGIBILITY_CANDIDATE_TESTED_PARTIALLY_NOT_FORMAL_STORY_COMPLETE",
+        "targeted": {
+          "eligibility": 9,
+          "service_adapter": 8,
+          "component_viewport_theme": 6,
+          "isolated_sql_migrations": [
+            "090",
+            "091"
+          ],
+          "web_isolated_typecheck": "PASS_PRODUCT_MODE"
+        },
+        "source_trace": "9 original cases individually dispositioned in sales-returns/tasks.md; all integrated NOT_RUN",
+        "financial_policy": "CONFIG_REQUIRED; no refund/credit entitlement or posting",
+        "remaining": "Lawful return calculation/review policy verification, full locked build, actual app-role HTTP/DB and reference parity, independent review; no claim of SOURCE_COMPLETE."
+      },
+      "execution_strategy": {
+        "status": "OWNER_APPROVED_LEAN_EXECUTION",
+        "scope": [
+          "BE16",
+          "BE17",
+          "BE18"
+        ],
+        "stories": 9,
+        "original_qa": 87,
+        "checkpoints": [
+          "Exact current story/approved contract and dependency delta",
+          "Backend implement/review/fix/re-review/targeted checks",
+          "Approved responsive Web implement/review/fix/Chromium",
+          "Individual original QA source and actual runtime trace",
+          "Canonical story checkpoint and continue next eligible"
+        ],
+        "reuse": "Existing owner facades, shared UI/security, 12-part verified offline bundle, exact unchanged approval/review/test evidence; no repeat without affected delta.",
+        "prevention": "Early strict targeted types, actual SQL/Knex compatibility and ordered migration numbers, contract generation check, only affected regressions, no duplicate trackers or unnecessary screenshots.",
+        "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy."
+      }
+    }
   },
   "be01_planning": {
     "module": "BE-01",

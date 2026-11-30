@@ -19,3 +19,7 @@ export {reviewSaleStock,lockSaleStockForCompletion} from './inventory-sale-stock
 export type {SaleStockSelection} from './inventory-sale-stock.ts';
 
 export {saleAvailability,salePhysicalMatches} from './inventory-sale-search.ts';
+
+/** BE16 original sold unit read seam; no stock posting authority. */
+export {eligibleSoldReturnUnits} from './inventory-return-source.ts';
+export type {OriginalSoldUnit} from './inventory-return-source.ts';
