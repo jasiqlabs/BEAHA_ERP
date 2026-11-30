@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-002",
-    "status": "BE18_US001_CANDIDATE_CHECKS_RECORDED_US002_NEXT",
+    "status": "BE18_US002_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
     "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
-    "next": "BE18 US002 employee assignment and explicit follow-up vertical source, one consolidated story check and 12 original dual walkthroughs; no live React/Chromium. Full app-role integration and independent verification retained.",
+    "next": "BE18 US002 consolidated affected input/service/contract/Neon and 12 dual QA source walkthroughs, then US003 edit and filters.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2057,6 +2057,15 @@
         "input_test_blob": "5ab37d301febc9d4146bf2175e6ffab89bbecdcf",
         "contracts": "Exact structural generated OpenAPI and TS equality; actual npm command NOT_RUN",
         "neon": "Actual isolated migration/grants/manual inquiry, duplicate/invalid/immutable/branch/missing operation negative and rollback PASS as migrator; SQL 6b32410617c088fbf58a3dfa58fa0ad94cee3ebb"
+      },
+      "be18_us002_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "entry": "fa8d53b26ae719a94cacabf7265770e2cd7c0c06",
+        "source": "Assignment/followup/status shared transition core; UI and API",
+        "qa": "NOT_RUN",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "BE18 US002 consolidated affected input/service/contract/Neon and 12 dual QA source walkthroughs, then US003 edit and filters."
       }
     }
   },

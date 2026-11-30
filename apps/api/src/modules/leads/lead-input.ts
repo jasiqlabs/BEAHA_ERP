@@ -27,3 +27,23 @@ export function leadContact(raw:unknown,create:boolean){
  if(Boolean(interestSkuId)===Boolean(interestText))throw invalid('interestText','Select one verified product or enter manual product interest, not both.');
  return {name:label(x.name,'name',120)!,mobile:mobile(x.mobile,'mobile')!,alternateMobile:mobile(x.alternateMobile,'alternateMobile',true),inquiryDate:leadDate(x.inquiryDate),expectedTimeline:label(x.expectedTimeline,'expectedTimeline',120)!,notes:label(x.notes,'notes',2000,true,true),customerId:x.customerId==null?null:id(x.customerId,'customerId'),interestSkuId,interestText,requestKey:id(x.requestKey,'requestKey'),...(create?{branchId:id(x.branchId,'branchId')}:{expectedVersion:leadVersion(x.expectedVersion)})};
 }
+
+export function leadAssignment(raw:unknown){
+ const x=leadFields(raw,['employeeId','expectedVersion','requestKey']);
+ return {employeeId:x.employeeId===null?null:id(x.employeeId,'employeeId'),expectedVersion:leadVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
+}
+export function leadAppointment(value:unknown){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.test(value))throw invalid('followupAt','Choose a valid follow-up date and time.');
+ leadDate(value.slice(0,10),'followupAt');
+ const d=new Date(value);if(!Number.isFinite(+d)||d.getUTCFullYear()<1||d.getUTCFullYear()>9999)throw invalid('followupAt','Choose a valid follow-up date and time.');
+ return d.toISOString();
+}
+export function leadFollowup(raw:unknown){
+ const x=leadFields(raw,['followupAt','expectedVersion','requestKey']);return {followupAt:leadAppointment(x.followupAt),expectedVersion:leadVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
+}
+export function leadStatusChange(raw:unknown){
+ const x=leadFields(raw,['status','expectedVersion','requestKey']);
+ if(!LEAD_STATES.some(s=>s===x.status))throw invalid('status','Choose a valid inquiry status.');
+ if(x.status==='FOLLOW_UP_SCHEDULED')throw invalid('followupAt','Enter a new follow-up date and time using Schedule follow-up.');
+ return {status:x.status as Exclude<LeadStatus,'FOLLOW_UP_SCHEDULED'>,expectedVersion:leadVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
+}

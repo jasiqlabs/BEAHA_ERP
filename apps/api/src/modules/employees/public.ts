@@ -108,3 +108,26 @@ export async function employeePayrollSelf(tx:Tx,actor:AuthorizedIdentity){
  if(actor.role.protected)throw denied();
  const profile=await employeePortalSelf(tx,actor.user.id);if(!profile)throw denied();return {employeeId:profile.profileId};
 }
+
+import {leadEligibleAccounts} from '../identity/public.ts';
+import {leadEligibleBranchUsers,leadAssignmentBranch} from '../locations/public.ts';
+/** Current profile, account, explicit branch and lead permissions; no HR fields. */
+function eligibleLeadProfiles(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ const accounts=leadEligibleAccounts(tx,a,leadEligibleBranchUsers(tx,a,branchId));
+ return tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').where({'p.branch_id':branchId,'p.active':true}).select('p.id','u.name');
+}
+export async function leadAssignmentOptions(tx:Tx,a:AuthorizedIdentity,branchId:string,search:string){
+ requireActions(a,'leads.view','leads.assign');await leadAssignmentBranch(tx,a,branchId);
+ const q=eligibleLeadProfiles(tx,a,branchId);
+ if(search)q.whereRaw("lower(u.name) LIKE lower(?) ESCAPE '!'",[search.replace(/[!%_]/g,'!$&')+'%']);
+ return q.orderBy('u.name').orderBy('p.id').limit(50) as PromiseLike<{id:string;name:string}[]>;
+}
+export async function leadAssignmentTarget(tx:Tx,a:AuthorizedIdentity,branchId:string,employeeId:string){
+ requireActions(a,'leads.view','leads.assign');await leadAssignmentBranch(tx,a,branchId);
+ const row=await eligibleLeadProfiles(tx,a,branchId).where('p.id',employeeId).forShare('p').first() as {id:string;name:string}|undefined;
+ return row??null;
+}
+/** Only a previously scope-checked stored lead assignee, not a public employee directory. */
+export async function leadAssigneeActive(tx:Tx,a:AuthorizedIdentity,branchId:string,employeeId:string){
+ requireActions(a,'leads.view');return !!await eligibleLeadProfiles(tx,a,branchId).where('p.id',employeeId).first();
+}

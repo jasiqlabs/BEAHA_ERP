@@ -368,3 +368,14 @@ export function purchaseReturnReadLocations(tx:Tx,a:AuthorizedIdentity){
 export function leadReadBranches(tx:Tx,a:AuthorizedIdentity){
  requireActions(a,'leads.view');return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
 }
+
+/** Explicit current target grants; caller holds shared policy guard. */
+export async function leadAssignmentBranch(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ requireActions(a,'leads.view','leads.assign');
+ const row=await leadReadBranches(tx,a).where({'l.id':branchId,'l.active':true}).forShare().first();
+ if(!row)throw denied();
+}
+export function leadEligibleBranchUsers(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ requireActions(a,'leads.view');
+ return tx('locations_user_grant as g').join(leadReadBranches(tx,a).where({'l.id':branchId,'l.active':true}).as('b'),'b.id','g.location_id').select('g.user_id');
+}
