@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-003",
-    "status": "BE17_US002_CANDIDATE_CHECKS_RECORDED_US003_NEXT",
+    "status": "BE17_US003_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
     "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
-    "next": "BE17 US003 scoped immutable return history list/detail, replay recovery Web, story verification then module integration; retain actual posting authority gate and visual exclusion.",
+    "next": "Consolidated BE17 US003 checks, seven original dual source traces, then module-end integration and next eligible BE18 candidate; retain full locked app and legal posting gates.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2017,6 +2017,18 @@
         "receiving_parser_tests": "6/6 PASS exact changed service/parser/test with synthetic boundary",
         "neon": "Actual 096–098 schema/action/privilege/trigger assertions and rollback passed on isolated branch; no business posting or concurrency",
         "review": "Same-agent, pending independent"
+      },
+      "be17_us003_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "entry": "484b20634d779f7364b86ecc3a765c0f99d8164e",
+        "history_blob": "5d3b03b29dbd6edc84352321f541f0d1595da644",
+        "migration_blob": "76caa64de3ad70dbf12fced6d1ee39836ff3c165",
+        "web_blob": "4f04dbabb4a3e2b31aa04667599402ee751878a2",
+        "api_parser_blob": "b66273cce411f3a9b57a5dfe776564cb919a89a5",
+        "qa": "NOT_RUN",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "Consolidated BE17 US003 checks, seven original dual source traces, then module-end integration and next eligible BE18 candidate; retain full locked app and legal posting gates."
       }
     }
   },

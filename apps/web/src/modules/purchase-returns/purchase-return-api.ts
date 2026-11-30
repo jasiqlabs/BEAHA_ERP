@@ -1,4 +1,4 @@
-import type {PurchaseReturnInvoiceCandidate,PurchaseReturnInvoiceCandidates,PurchaseReturnEligibleUnit,PurchaseReturnEligibleLine,PurchaseReturnEligibleDetail,PurchaseReturnSelection,PurchaseReturnReviewInput,PurchaseReturnReviewResult,PurchaseReturnAllocation,PurchaseReturnCompleteInput,PurchaseReturnConfirmed,PurchaseReturnOperationResult} from '@beaha/contracts';
+import type {PurchaseReturnInvoiceCandidate,PurchaseReturnInvoiceCandidates,PurchaseReturnEligibleUnit,PurchaseReturnEligibleLine,PurchaseReturnEligibleDetail,PurchaseReturnSelection,PurchaseReturnReviewInput,PurchaseReturnReviewResult,PurchaseReturnAllocation,PurchaseReturnCompleteInput,PurchaseReturnConfirmed,PurchaseReturnOperationResult,PurchaseReturnHistorySummary,PurchaseReturnHistoryPage,PurchaseReturnHistoryDetail,PurchaseReturnHistoryLine,PurchaseReturnHistorySettlement} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 import {RequestFault} from '../../shared/api.ts';
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s.toLowerCase();}
@@ -63,4 +63,43 @@ export const purchaseReturnApi={
   if(result.state==='UNKNOWN')throw new RequestFault(404,{code:'RETURN_NOT_CONFIRMED',message:'The purchase return is not confirmed yet. Check again or retry the same request.'});
   return result;
  }
+};
+
+function historySummary(v:unknown,cost:boolean,sourceLink:boolean):PurchaseReturnHistorySummary{
+ const x=record(v),locationType=x.locationType,returnNumber=minor(x.returnNumber),completedAt=string(x.completedAt);
+ if(locationType!=='BRANCH'&&locationType!=='WAREHOUSE'||returnNumber==='0'||!Number.isFinite(Date.parse(completedAt))||['totalMinor','refundMinor','creditMinor'].some(k=>(x[k]!==undefined)!==cost)||(x.originalPurchaseRef!==undefined)!==sourceLink)return bad();
+ const amounts=cost?{totalMinor:minor(x.totalMinor),refundMinor:minor(x.refundMinor),creditMinor:minor(x.creditMinor)}:undefined;
+ if(amounts&&BigInt(amounts.refundMinor)+BigInt(amounts.creditMinor)>BigInt(amounts.totalMinor))return bad();
+ return {returnRef:uuid(x.returnRef),returnNumber,locationName:label(x.locationName),locationType,businessDate:day(x.businessDate),completedAt,originalInvoiceDisplay:label(x.originalInvoiceDisplay,120),supplierName:label(x.supplierName,120),...amounts,...(sourceLink?{originalPurchaseRef:uuid(x.originalPurchaseRef)}:{})};
+}
+export function parsePurchaseReturnHistoryPage(v:unknown,cost:boolean,sourceLink:boolean):PurchaseReturnHistoryPage{
+ const x=record(v),items=array(x.items,v=>historySummary(v,cost,sourceLink)),nextCursor=x.nextCursor===null?null:string(x.nextCursor);
+ if(items.length>50||!distinct(items.map(i=>i.returnRef))||nextCursor&&(!items.length||nextCursor.length>4096||!/^[A-Za-z0-9_-]+$/.test(nextCursor))||nextCursor==='')return bad();
+ return {items,nextCursor};
+}
+export function parsePurchaseReturnHistoryDetail(v:unknown,ref:string,cost:boolean,sourceLink:boolean):PurchaseReturnHistoryDetail{
+ const x=record(v),head=historySummary(v,cost,sourceLink),reason=string(x.reason);
+ if(head.returnRef!==ref||!reason.trim()||[...reason.trim()].length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(reason)||['originalPayableMinor','originalPaidMinor','settlements'].some(k=>(x[k]!==undefined)!==cost))return bad();
+ const lines=array(x.lines,(v):PurchaseReturnHistoryLine=>{const l=record(v),ordinal=l.ordinal,kind=l.kind,serialized=boolean(l.serialized),originalBaseQty=qty(l.originalBaseQty,true),baseQty=qty(l.baseQty,true);
+  if(typeof ordinal!=='number'||!Number.isInteger(ordinal)||ordinal<1||ordinal>600||kind!=='GOODS'&&kind!=='SERVICE'||kind==='SERVICE'&&serialized||serialized&&baseQty!=='1'||scaledQuantity(baseQty)!>scaledQuantity(originalBaseQty)!||(l.amounts!==undefined)!==cost)return bad();
+  const core={ordinal,kind,serialized,productName:label(l.productName),unitLabel:label(l.unitLabel,80),baseQty,originalBaseQty};
+  if(!cost)return core;
+  const a=record(l.amounts),grossMinor=minor(a.grossMinor),discountMinor=minor(a.discountMinor),taxableMinor=minor(a.taxableMinor),taxMinor=minor(a.taxMinor),payableMinor=minor(a.payableMinor),components=array(a.components,v=>{const z=record(v);return {label:label(z.label,80),amountMinor:minor(z.amountMinor)};});
+  if(components.length>16||components.reduce((n,z)=>n+BigInt(z.amountMinor),0n)!==BigInt(taxMinor)||BigInt(taxableMinor)+BigInt(taxMinor)!==BigInt(payableMinor)||![BigInt(taxableMinor)+BigInt(discountMinor),BigInt(payableMinor)+BigInt(discountMinor)].includes(BigInt(grossMinor)))return bad();
+  return {...core,amounts:{grossMinor,discountMinor,taxableMinor,taxMinor,payableMinor,components}};
+ });
+ if(!lines.length||lines.length>600||lines.some((l,i)=>l.ordinal!==i+1))return bad();
+ const core={...head,reason,originalInvoiceDate:day(x.originalInvoiceDate),lines};
+ if(!cost)return core;
+ const originalPayableMinor=minor(x.originalPayableMinor),originalPaidMinor=minor(x.originalPaidMinor);
+ const settlements=array(x.settlements,(v):PurchaseReturnHistorySettlement=>{const z=record(v),ordinal=z.ordinal,kind=z.kind,amountMinor=minor(z.amountMinor);
+  if(typeof ordinal!=='number'||!Number.isInteger(ordinal)||ordinal<1||ordinal>20||kind!=='SUPPLIER_REFUND'&&kind!=='SUPPLIER_CREDIT'||amountMinor==='0')return bad();
+  return {ordinal,kind,amountMinor,...(z.modeLabel!==undefined?{modeLabel:label(z.modeLabel,120)}:{}),...(z.reference!==undefined?{reference:label(z.reference,160)}:{})};
+ });
+ if(settlements.length>20||settlements.some((s,i)=>s.ordinal!==i+1)||BigInt(originalPaidMinor)>BigInt(originalPayableMinor)||BigInt(head.totalMinor!)>BigInt(originalPayableMinor)||lines.reduce((n,l)=>n+BigInt(l.amounts!.payableMinor),0n)!==BigInt(head.totalMinor!)||settlements.filter(s=>s.kind==='SUPPLIER_REFUND').reduce((n,s)=>n+BigInt(s.amountMinor),0n)!==BigInt(head.refundMinor!)||settlements.filter(s=>s.kind==='SUPPLIER_CREDIT').reduce((n,s)=>n+BigInt(s.amountMinor),0n)!==BigInt(head.creditMinor!))return bad();
+ return {...core,originalPayableMinor,originalPaidMinor,settlements};
+}
+export const purchaseReturnHistoryApi={
+ async list(filters:{locationIds?:string;from?:string;to?:string;numberSearch?:string;cursor?:string;limit?:number},cost:boolean,sourceLink:boolean){return parsePurchaseReturnHistoryPage(await read('/purchase-returns'+params(filters)),cost,sourceLink);},
+ async detail(ref:string,cost:boolean,sourceLink:boolean){return parsePurchaseReturnHistoryDetail(await read('/purchase-returns/'+segment(ref)+'/history/detail'),ref,cost,sourceLink);}
 };

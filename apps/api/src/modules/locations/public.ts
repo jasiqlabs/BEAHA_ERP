@@ -357,3 +357,9 @@ export function returnReadBranches(tx:Tx,a:AuthorizedIdentity){
  requireActions(a,'sales_returns.view','sales_returns.history');
  return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,a);
 }
+
+/** BE17 historical branch and warehouse scope. Association metadata never grants access. */
+export function purchaseReturnReadLocations(tx:Tx,a:AuthorizedIdentity){
+ requireActions(a,'purchase_returns.view','purchase_returns.history');
+ return limitLocations(tx('locations_location as l').whereIn('l.type',['BRANCH','WAREHOUSE']).select('l.id','l.name','l.type'),tx,a);
+}
