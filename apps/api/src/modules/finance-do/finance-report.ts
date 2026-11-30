@@ -2,20 +2,14 @@ import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {id,invalid,requireActions} from '../identity/public.ts';
 import {financeReportSaleFacts} from '../sales/public.ts';
 import {validReportDate} from '../../platform/report-input.ts';
+import {financeReportAmounts} from './finance-review-amounts.ts';
 
 /** BE14 private receiving candidate for BE21 Q28. Read-only, with one row per
  * committed DO use, no provider calls, no live settlement inference, no
  * private sales table access. The existing report remains unavailable until
  * exact receiving/reference approval and verified BE14 facts. */
 type Input={from:string;to:string;customerId?:string;lender?:string};
-const max=9223372036854775807n;
-function minor(v:unknown){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(v)||BigInt(v)>max)throw new Error('Finance report stored amount invariant');return BigInt(v);}
 const states=['NOT_REQUIRED','PENDING','IN_FLIGHT','ACKNOWLEDGED','FAILED_NOT_SENT','UNKNOWN','SUPPRESSED','REVIEW_REQUIRED'];
-export function financeReportAmounts(payableValue:unknown,expectedValue:unknown,actualValue:unknown){
- const payable=minor(payableValue),expected=minor(expectedValue),actual=minor(actualValue);
- if(expected<=0n||expected+actual>payable)throw new Error('Finance report amount conservation invariant');
- return {invoicePayable:String(payable),expectedNet:String(expected),customerDue:String(payable-expected),actualCustomer:String(actual),remainingCustomer:String(payable-expected-actual)};
-}
 function text(v:unknown,maxLength:number){if(typeof v!=='string'||!v.trim()||[...v].length>maxLength||/[\u0000-\u001f\u007f-\u009f]/u.test(v))throw new Error('Finance report historical label invariant');return v;}
 export async function financeDoReport(tx:Tx,a:AuthorizedIdentity,refs:readonly string[],input:Input,limit:number,anchor?:readonly [string,string]){
  requireActions(a,'reports.finance_do.view');
