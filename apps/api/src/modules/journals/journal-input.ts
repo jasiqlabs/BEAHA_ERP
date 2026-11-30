@@ -36,6 +36,10 @@ export function accountEdit(raw:unknown){
  if(Object.hasOwn(x,'active')&&typeof x.active!=='boolean')throw invalid('active','Choose a valid account status.');
  return {...(Object.hasOwn(x,'code')?{code:label(x.code,'code',40)}:{}),...(Object.hasOwn(x,'name')?{name:label(x.name,'name',120)}:{}),...(Object.hasOwn(x,'active')?{active:x.active as boolean}:{}),expectedVersion:journalVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
 }
+/** A status command must represent an actual transition, not an audit-only update. */
+export function validateAccountStatusChange(current:boolean,requested:boolean|undefined){
+ if(requested!==undefined&&requested===current)throw invalid('active','This account already has the selected status. Refresh the account before making another change.');
+}
 export function journalCreate(raw:unknown){
  const x=fields(raw,['branchId','referenceDate','narration','lines','requestKey'],['correctionOf']);return {branchId:id(x.branchId,'branchId'),referenceDate:journalDate(x.referenceDate),narration:label(x.narration,'narration',1000,true),lines:journalLines(x.lines),correctionOf:x.correctionOf==null?null:id(x.correctionOf,'correctionOf'),requestKey:id(x.requestKey,'requestKey')};
 }
