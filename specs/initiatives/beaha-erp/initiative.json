@@ -1743,7 +1743,7 @@
     "module": "BE-19",
     "story": "US-001",
     "status": "IN_PROGRESS_SUCCESSOR_SOURCE_PREPARATION",
-    "source_checkpoint": "cf18ddf19c59c138f83f98109bc6e909dd929e58",
+    "source_checkpoint": "bcaf7fbb58314bf97710835e9258b29e5f7bc47f",
     "next": "Complete minimal complaint owner lookup seams, schema and transaction service, then approved Web and original QA; no enabled linked write before source consistency and scope checks.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
@@ -2268,8 +2268,9 @@
       "predecessor_acceptance": "PENDING",
       "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
       "story": "US-001",
-      "progress": "Private strict input boundary and targeted regression suite authored; not executed; no exposed endpoint or DB migration.",
-      "remaining": "Customer-mobile/serial/sale minimal projections, linkage validation, complaint schema/service/API, Web, complete QA and independent review."
+      "progress": "Private strict complaint registration and lookup input boundary; five exact-file Node24 adapter tests PASS. US001 remains IN_PROGRESS; no exposed endpoint or database migration.",
+      "remaining": "Customer-mobile/serial/sale minimal projections, linkage validation, complaint schema/service/API, Web, complete QA and independent review.",
+      "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun."
     }
   },
   "be01_planning": {
