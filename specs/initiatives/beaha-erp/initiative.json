@@ -1762,7 +1762,7 @@
     "module": "BE-21",
     "story": "US-001",
     "status": "BE21_REPORT_WORKSPACE_SOURCE_CANDIDATE_READER_REGRESSION_PASS",
-    "source_checkpoint": "44074b84e8c85c64ac2ddcb2c5d53def67d32172",
+    "source_checkpoint": "be3a3b5c7b47ad2b28f9b4c9d2996118d8f3daaa",
     "next": "Finish consolidated actual full source review, exact build/unit and database migration/application-role evidence, original dual case traces and independent QA. Finance DO verified receiving and BW07 draft remain pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
@@ -2289,13 +2289,13 @@
       "predecessor_acceptance": "PENDING",
       "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
       "story": "US-001",
-      "progress": "BE19/20 story source candidates; BE21 twenty private handlers (nineteen data projection candidates, one finance unavailable); routes, permissions, Web and integrated QA incomplete.",
-      "remaining": "BE21 Central Dashboards & Reports; integrated verification and formal acceptance remain pending.",
+      "progress": "BE19/20 source candidates; BE21 19 owner data projections, 1 unavailable finance category, read-only API/permissions and responsive Web candidate present. Affected source fixes and focused DTO checks recorded; grouped/product drilldown and individual QA traces incomplete.",
+      "remaining": "Complete same-scope grouped and stock drilldown, original QA dual traces, exact locked build, actual migration/grants and app-role SQL/HTTP integration, independent QA and performance. Finance verified receiving source and BW07 draft remain pending; owner-directed visual deferral.",
       "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun.",
       "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable).",
       "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
       "current_module": "BE-21",
-      "source_checkpoint": "c1c3002ad38e366a746547684f3985dca417d79a",
+      "source_checkpoint": "be3a3b5c7b47ad2b28f9b4c9d2996118d8f3daaa",
       "us001_review": {
         "revision": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
@@ -2411,6 +2411,25 @@
         "review": "SAME_AGENT_NOT_INDEPENDENT",
         "status": "PRIVATE_SOURCE_PREPARATION",
         "remaining": "Actual owner-specific projections, independent current authorization and repeatable read, bounded query wiring, catalog/dashboard/report API and Web, 48 original QA and 4 draft BW07 cases; finance receiving gate, full integration/independent/visual."
+      },
+      "be21_affected_review": {
+        "status": "IN_PROGRESS",
+        "revision": "be3a3b5c7b47ad2b28f9b4c9d2996118d8f3daaa",
+        "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+        "focused_tests": {
+          "node": "22.16.0",
+          "command": "node --experimental-strip-types --test apps/api/test/report-presentation.test.mjs",
+          "pass": 7,
+          "fail": 0,
+          "source_blob": "65529c4a9bf50d2baa52f1edb833637ae220ec8a",
+          "test_blob": "e46983bf71422e2f13b91da016bc4c290c720fb0",
+          "scope": "Exact source/test pure DTO; not actual HTTP or SQL"
+        },
+        "original_integrated_qa": "0/48 executed",
+        "source_evidence": "Grouped source observations recorded, not individual dual trace completion",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "tasks_revision": "6f728e8f836f3fbdbcffd1d20a01067a2373033f",
+        "remaining": "Complete same-scope grouped and stock drilldown, original QA dual traces, exact locked build, actual migration/grants and app-role SQL/HTTP integration, independent QA and performance. Finance verified receiving source and BW07 draft remain pending; owner-directed visual deferral."
       }
     }
   },
