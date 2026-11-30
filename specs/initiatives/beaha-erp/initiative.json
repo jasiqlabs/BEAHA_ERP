@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-003",
-    "status": "BE21_BW07_SOURCE_CANDIDATE_VERIFIED_FOCUSED_HANDOFF_PENDING_FORMAL_QA_AND_FINANCE_RECEIVING",
-    "source_checkpoint": "66497baa9800aaf3c82d3587e171609c5ba62aaa",
-    "next": "Consolidated Batch 3/4 developer verification handoff: exact Node24 locked full build/units/architecture/resolver/db_guard, actual ordered migrations/grants 011–112 on authorized persistent QA (preserve fixtures), app-role integrated 52 BE21 cases, performance and independent responsive/reference verification; fix/retest before any authorized merge. Finance DO verified BE14 receiving and Q28 approval remain conditional, unavailable until verified. No repeated unchanged work.",
+    "status": "BATCH4_ROLE_WORKFLOW_SOURCE_AUDIT_REPAIRED_FOCUSED_PASS_RUNTIME_PENDING",
+    "source_checkpoint": "ac16b01db94b641ae4d09064688085b150113aeb",
+    "next": "Consolidated Batch 3/4 developer verification: exact Node24 locked build/full units/contracts/architecture/resolver/db_guard; actual migrations/grants 011–112 preserving authorized persistent QA fixtures; app-role HTTP/SQL and cross-module verification of all 113 Batch 4 original/approved-added cases, race/rollback, mixed-load performance, independent and responsive/reference QA. Fix/retest actual failures. Finance DO remains fail-closed until verified BE14 owner facts and Q28 approval. No unauthorized merge/deployment; no repeating unchanged source checks.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2295,7 +2295,7 @@
       "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable).",
       "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
       "current_module": "BE-21",
-      "source_checkpoint": "66497baa9800aaf3c82d3587e171609c5ba62aaa",
+      "source_checkpoint": "ac16b01db94b641ae4d09064688085b150113aeb",
       "us001_review": {
         "revision": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
@@ -2559,11 +2559,11 @@
         "build": "NOT_RUN_FULL_LOCKED_ENVIRONMENT_UNAVAILABLE"
       },
       "consolidated_handoff": {
-        "status": "DEVELOPER_VERIFICATION_HANDOFF_CANDIDATE_NOT_FORMALLY_ACCEPTED",
+        "status": "DEVELOPER_VERIFICATION_HANDOFF_CANDIDATE_ROLE_AUDIT_REPAIRED_NOT_FORMALLY_ACCEPTED",
         "scope": "Stacked Batch 3 + Batch 4",
         "branch": "feature/beaha-batch-4-be19-be21-20261130",
-        "source_revision": "66497baa9800aaf3c82d3587e171609c5ba62aaa",
-        "tasks_revision": "23778b95e6a786c786f9b805740b639cf6926146",
+        "source_revision": "ac16b01db94b641ae4d09064688085b150113aeb",
+        "tasks_revision": "0e564d819eadb0fa89517b837c56bd8401f46a47",
         "original_and_added_qa": {
           "total": 52,
           "path": 45,
@@ -2571,7 +2571,7 @@
           "integrated_pass": 0,
           "integrated": "NOT_RUN"
         },
-        "next": "Consolidated Batch 3/4 developer verification handoff: exact Node24 locked full build/units/architecture/resolver/db_guard, actual ordered migrations/grants 011–112 on authorized persistent QA (preserve fixtures), app-role integrated 52 BE21 cases, performance and independent responsive/reference verification; fix/retest before any authorized merge. Finance DO verified BE14 receiving and Q28 approval remain conditional, unavailable until verified. No repeated unchanged work.",
+        "next": "Consolidated Batch 3/4 developer verification: exact Node24 locked build/full units/contracts/architecture/resolver/db_guard; actual migrations/grants 011–112 preserving authorized persistent QA fixtures; app-role HTTP/SQL and cross-module verification of all 113 Batch 4 original/approved-added cases, race/rollback, mixed-load performance, independent and responsive/reference QA. Fix/retest actual failures. Finance DO remains fail-closed until verified BE14 owner facts and Q28 approval. No unauthorized merge/deployment; no repeating unchanged source checks.",
         "main_comparison": {
           "at_source_revision": "66497baa9800aaf3c82d3587e171609c5ba62aaa",
           "ahead": 141,
@@ -2579,7 +2579,70 @@
         },
         "merge": "NOT_AUTHORIZED",
         "deployment": "NOT_AUTHORIZED",
-        "neon": "Previous exact persistent preflight retained; migrations 001–010 only, 4 locations/2 users, no report actions; no mutation this session"
+        "neon": "Actual current read-only preflight through 010; 4 locations, 2 users, zero final-batch actions, no complaint/journal/payslip tables; no mutation",
+        "batch4_qa": {
+          "total": 113,
+          "source_reviewed": 103,
+          "partial": 10,
+          "integrated": "NOT_RUN"
+        }
+      },
+      "role_workflow_audit": {
+        "entry": "6fd4e4e078525280ba69e0244b64ac5e56e3020e",
+        "source_revision": "ac16b01db94b641ae4d09064688085b150113aeb",
+        "review": "SAME_AGENT_SOURCE_ONLY",
+        "role_templates_reviewed": 12,
+        "custom_role_scope": "Explicit current actions and assigned locations; no implicit title grants",
+        "fixes": [
+          "BE19 stale action/count and empty-list grant validation plus identity refresh",
+          "BE20 same-status command rejection before mutation; journal stale-action and empty-list grant checks plus identity refresh",
+          "BE21 stale policy typed error, explicit view grant on every result, identity refresh and safe invalid nested route"
+        ],
+        "affected_tests": {
+          "backend_journal_input": {
+            "pass": 10
+          },
+          "web_journal_api": {
+            "pass": 6
+          },
+          "web_complaint_api": {
+            "pass": 7
+          },
+          "web_report_api": {
+            "pass": 5
+          },
+          "total_pass": 28,
+          "fail": 0,
+          "node": "22.16.0",
+          "scope": "Exact changed source/test blobs, focused local boundary doubles/extracted helpers/mocked or synthetic transport; no actual role login, full build or integrated DB"
+        },
+        "qa_retained": {
+          "total": 113,
+          "source_reviewed": 103,
+          "partial": 10,
+          "integrated": "NOT_RUN"
+        },
+        "neon": {
+          "database": "beaha_test_manual_demo",
+          "branch": "qa-be13-series-20261128",
+          "role": "beaha_app",
+          "server": "18.7",
+          "migration_count": 10,
+          "latest": "010_locations_lifecycle_actions.mjs",
+          "locations": 4,
+          "users": 2,
+          "batch4_actions": 0,
+          "complaint_journal_payslip_schema": "ABSENT",
+          "mutation": false
+        },
+        "tasks_revisions": {
+          "complaints": "88d6a2eb73d966de1678fd22ae0dcdbb877bb38d",
+          "journals": "f4ed34315f29400f8610ee5e085d23e0c392f69b",
+          "reporting": "0e564d819eadb0fa89517b837c56bd8401f46a47"
+        },
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_RUN",
+        "next": "Consolidated Batch 3/4 developer verification: exact Node24 locked build/full units/contracts/architecture/resolver/db_guard; actual migrations/grants 011–112 preserving authorized persistent QA fixtures; app-role HTTP/SQL and cross-module verification of all 113 Batch 4 original/approved-added cases, race/rollback, mixed-load performance, independent and responsive/reference QA. Fix/retest actual failures. Finance DO remains fail-closed until verified BE14 owner facts and Q28 approval. No unauthorized merge/deployment; no repeating unchanged source checks."
       }
     }
   },
