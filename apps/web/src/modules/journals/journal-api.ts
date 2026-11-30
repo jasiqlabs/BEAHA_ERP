@@ -1,4 +1,4 @@
-import type {JournalAccount,JournalAccountCreate,JournalAccountEdit,JournalAccountOption,JournalAccountOptions,JournalAccountPage,JournalBranchOptions,JournalCreate,JournalDetail,JournalEdit,JournalPost,JournalPage,JournalSummary,JournalLine,OperationResult} from '@beaha/contracts';
+import type {JournalAccount,JournalAccountCreate,JournalAccountEdit,JournalAccountOption,JournalAccountOptions,JournalAccountPage,JournalBranchOptions,JournalCreate,JournalDetail,JournalEdit,JournalPost,JournalHistoryPage,JournalPage,JournalSummary,JournalLine,OperationResult} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 const MAX=9223372036854775807n;
 function uuid(v:unknown){const s=string(v);return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)?s.toLowerCase():bad();}
@@ -13,15 +13,17 @@ function page<T extends {id:string}>(v:unknown,parse:(v:unknown)=>T){const r=rec
 export function parseJournal(v:unknown,actions:readonly string[]):JournalSummary{
  const r=record(v),state=r.state;if(state!=='DRAFT'&&state!=='POSTED')return bad();
  const debitMinor=int(r.debitMinor),creditMinor=int(r.creditMinor),differenceMinor=int(r.differenceMinor,false,true);
- const a=allowed(r.allowedActions,actions,'journals.view',['journals.view','journals.edit','journals.post']);
- if(BigInt(debitMinor)-BigInt(creditMinor)!==BigInt(differenceMinor)||state==='DRAFT'&&r.numberDisplay!==undefined||state==='POSTED'&&((a.includes('journals.edit')||a.includes('journals.post'))||!/^JV-[1-9][0-9]{0,18}$/.test(string(r.numberDisplay))||debitMinor==='0'||differenceMinor!=='0'))return bad();
+ const a=allowed(r.allowedActions,actions,'journals.view',['journals.view','journals.edit','journals.post','journals.correct','journals.history']);
+ if(BigInt(debitMinor)-BigInt(creditMinor)!==BigInt(differenceMinor)||state==='DRAFT'&&(r.numberDisplay!==undefined||a.includes('journals.correct'))||state==='POSTED'&&((a.includes('journals.edit')||a.includes('journals.post'))||!/^JV-[1-9][0-9]{0,18}$/.test(string(r.numberDisplay))||debitMinor==='0'||differenceMinor!=='0'))return bad();
  return {id:uuid(r.id),branchId:uuid(r.branchId),branchName:label(r.branchName,500),referenceDate:date(r.referenceDate),state,...(state==='POSTED'?{numberDisplay:string(r.numberDisplay)}:{}),debitMinor,creditMinor,differenceMinor,version:int(r.version,true),allowedActions:a};
 }
 export function parseJournalDetail(v:unknown,id:string,actions:readonly string[]):JournalDetail{
  const r=record(v),s=parseJournal(r,actions);if(s.id!==id)return bad();
  const lines=array(r.lines,(v):JournalLine=>{const l=record(v),debitMinor=int(l.debitMinor),creditMinor=int(l.creditMinor),ordinal=l.ordinal;if(typeof ordinal!=='number'||!Number.isSafeInteger(ordinal)||ordinal<1||ordinal>100||(debitMinor==='0')===(creditMinor==='0'))return bad();return {ordinal,accountId:uuid(l.accountId),code:label(l.code,40),name:label(l.name,120),active:boolean(l.active),debitMinor,creditMinor,tag:l.tag===null?null:label(l.tag,120)};});
  if(!lines.length||lines.length>100||lines.some((l,i)=>l.ordinal!==i+1)||lines.reduce((n,l)=>n+BigInt(l.debitMinor),0n)!==BigInt(s.debitMinor)||lines.reduce((n,l)=>n+BigInt(l.creditMinor),0n)!==BigInt(s.creditMinor))return bad();
- return {...s,narration:label(r.narration,1000),lines};
+ let correctionSource:JournalDetail['correctionSource'];
+ if(r.correctionSource!==undefined){const q=record(r.correctionSource),source=uuid(q.id),numberDisplay=string(q.numberDisplay);if(source===id||!/^JV-[1-9][0-9]{0,18}$/.test(numberDisplay)||Object.keys(q).some(k=>!['id','numberDisplay'].includes(k)))return bad();if(!actions.includes('journals.correct')&&s.allowedActions.some(k=>k==='journals.edit'||k==='journals.post'))return bad();correctionSource={id:source,numberDisplay};}
+ return {...s,narration:label(r.narration,1000),lines,...(correctionSource?{correctionSource}:{})};
 }
 export function amountMinor(v:string):string|null{
  const s=v.trim();if(!s)return '0';if(!/^(?:0|[1-9][0-9]{0,16})(?:\.[0-9]{1,2})?$/.test(s))return null;
@@ -33,6 +35,11 @@ export function draftAmounts(lines:readonly {debit:string;credit:string}[]){
  if(!lines.length||lines.length>100||debit>MAX||credit>MAX)return null;return {debitMinor:String(debit),creditMinor:String(credit),differenceMinor:String(debit-credit)};
 }
 function confirmed(v:unknown,target?:{id:string;version:string}):OperationResult{const r=record(v);if(r.state!=='CONFIRMED')return bad();const resultRef=uuid(r.resultRef),resultVersion=int(r.resultVersion,true);if(target?(resultRef!==target.id||BigInt(resultVersion)!==BigInt(target.version)+1n):resultVersion!=='1')return bad();return {state:'CONFIRMED',resultRef,resultVersion};}
+export function parseJournalHistory(v:unknown):JournalHistoryPage{
+ const r=record(v),items=array(r.items,q=>{const x=record(q),action=x.action;if(action!=='journals.create'&&action!=='journals.edit'&&action!=='journals.post')return bad();const at=string(x.at);if(!Number.isFinite(Date.parse(at)))return bad();return {action,at,version:int(x.version,true),actorDisplay:label(x.actorDisplay,120)};});
+ if(items.length>50||items.some((x,i)=>i>0&&BigInt(items[i-1]!.version)<=BigInt(x.version)))return bad();
+ return {items,nextCursor:cursor(r.nextCursor)};
+}
 export type JournalFilters={search?:string;branchIds?:string;from?:string;to?:string;state?:'DRAFT'|'POSTED'};
 export const journalApi={
  async accounts(search:string,active:boolean|undefined,next:string|undefined,actions:readonly string[]):Promise<JournalAccountPage>{return page(await read('/journals/accounts'+params({search,active,cursor:next})),v=>parseAccount(v,actions));},
@@ -45,6 +52,7 @@ export const journalApi={
  async editAccount(id:string,body:JournalAccountEdit,csrf:string){return confirmed(await write('/journals/accounts/'+segment(id),'PATCH',body,csrf),{id,version:body.expectedVersion});},
  async create(body:JournalCreate,csrf:string){return confirmed(await write('/journals','POST',body,csrf));},
  async edit(id:string,body:JournalEdit,csrf:string){return confirmed(await write('/journals/'+segment(id),'PATCH',body,csrf),{id,version:body.expectedVersion});},
+ async history(id:string,next:string|undefined){return parseJournalHistory(await read('/journals/'+segment(id)+'/history'+params({cursor:next})));},
  async post(id:string,body:JournalPost,csrf:string){return confirmed(await write('/journals/'+segment(id)+'/post','POST',body,csrf),{id,version:body.expectedVersion});},
  async operation(key:string,action:string,target?:{id:string;version:string}){if(!['journals.accounts.create','journals.accounts.edit','journals.accounts.change_status','journals.create','journals.edit','journals.post'].includes(action))return bad();return confirmed(await read('/journals/operations/'+segment(key)+params({action})),target);}
 };
