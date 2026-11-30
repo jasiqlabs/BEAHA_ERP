@@ -430,27 +430,27 @@
     "dld/sales-returns": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/sales-returns/dld.md",
-      "sha256": "30f5f41598850e412981d6b1d6f582f45ad138d0cf4a16d7c2e6431cb42536fe",
+      "sha256": "e945b6b9773396f3c2b15de3e174d662d0b51c6bd6c64cded3d7799eb88c9ded",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "delegation_source": "30 November owner-delegated technical/design and Sales Return policy approval; continuation from cae0c407",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/cae0c407b318fac69d78cba6f7c83b8386cc3b4f",
       "approved_at": "2026-11-30",
-      "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN.",
+      "note": "Scoped exact protected ordinary authority implementation refinement. Reviewed minimum storage vs absent authority, scope/FKs, immutable history, role privileges, lock ordering, no seed or posting, recovery and negative cases. Actual statutory/finance, signed rounding, full DB and independent gates remain.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "30f5f41598850e412981d6b1d6f582f45ad138d0cf4a16d7c2e6431cb42536fe",
+        "artifact_sha256": "e945b6b9773396f3c2b15de3e174d662d0b51c6bd6c64cded3d7799eb88c9ded",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
-        "rounds": 1
+        "evidence": "Entry cae0c407b318fac69d78cba6f7c83b8386cc3b4f; exact appended design and digest",
+        "rounds": 2
       },
       "supersedes": {
-        "sha256": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/2643dc670695648e728035b29efb0867ad12906e"
+        "sha256": "30f5f41598850e412981d6b1d6f582f45ad138d0cf4a16d7c2e6431cb42536fe",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635"
       }
     },
     "dld/purchase-returns": {
