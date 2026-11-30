@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 export async function salesReturnReady(db:Knex){
- const migrations=['090_sales_returns_eligibility.mjs','091_sales_returns_review_actions.mjs','092_sales_returns_verified_authority.mjs','093_sales_returns_completion_aggregate.mjs','094_sales_returns_posting_authority.mjs','095_sales_returns_history_action.mjs'];
+ const migrations=['090_sales_returns_eligibility.mjs','091_sales_returns_review_actions.mjs','092_sales_returns_verified_authority.mjs','093_sales_returns_completion_aggregate.mjs','094_sales_returns_posting_authority.mjs','095_sales_returns_history_action.mjs','103_sales_returns_reconcile_authority.mjs'];
  const installed=await db('knex_migrations').whereIn('name',migrations).pluck('name');if(!migrations.every(n=>installed.includes(n)))return false;
  const tables=['sales_returns_document','sales_returns_line','sales_returns_settlement','sales_returns_operation','sales_returns_audit','sales_returns_verified_authority','sales_returns_posting_authority'];
  const r=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE,DELETE,INSERT,UPDATE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);

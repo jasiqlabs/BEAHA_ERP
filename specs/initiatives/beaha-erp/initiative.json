@@ -1743,7 +1743,7 @@
     "module": "BE-18",
     "story": "US-003",
     "status": "BATCH_3_RULE_AUDIT_REPAIR_VERIFICATION_PENDING",
-    "source_checkpoint": "7703a471dd8a50ec8ea311647f15d61788be4d5f",
+    "source_checkpoint": "c46e8a9008f4c23e0ee51b77627633048668ef2e",
     "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
@@ -2140,7 +2140,16 @@
         "finding": "BE16 stale eligibility-only readiness checker rejects correct completed schema",
         "source_test": "4/4 Node22.16 isolated catalog adapter tests PASS; exact blob IDs to be checked",
         "database": "QA branch PG18.7 has no Knex ledger or BE16–18 tables; no mutations",
-        "pending": "BE16 DB active/actor/template/source identity reconciliation hardening review; full prefix, app-role HTTP/concurrency, locked build and independent gates"
+        "pending": "Complete locked Node24 build, full prefix and least privilege app role, authenticated HTTP and concurrency; CRITICAL independent review and legal authority, owner UAT. No claim of full QA PASS.",
+        "readiness_repair": {
+          "source_revision": "c46e8a9008f4c23e0ee51b77627633048668ef2e",
+          "tests": "4/4 PASS exact committed source/test hashes"
+        },
+        "database_authority": {
+          "entry": "c46e8a9008f4c23e0ee51b77627633048668ef2e",
+          "change": "Forward migration 103, exact existing deferred aggregate guard strengthened; readiness requires migration",
+          "test": "Actual Neon PG18.7 synthetic temporary SQL trigger component: 1 positive + 8 check_violation negatives; rollback and unchanged public catalog verified. Full migration/app role/concurrency NOT_RUN."
+        }
       }
     }
   },

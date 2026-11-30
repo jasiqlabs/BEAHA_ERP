@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {salesReturnReady} from '../src/modules/sales-returns/return-readiness.ts';
-const migrations=['090_sales_returns_eligibility.mjs','091_sales_returns_review_actions.mjs','092_sales_returns_verified_authority.mjs','093_sales_returns_completion_aggregate.mjs','094_sales_returns_posting_authority.mjs','095_sales_returns_history_action.mjs'];
+const migrations=['090_sales_returns_eligibility.mjs','091_sales_returns_review_actions.mjs','092_sales_returns_verified_authority.mjs','093_sales_returns_completion_aggregate.mjs','094_sales_returns_posting_authority.mjs','095_sales_returns_history_action.mjs','103_sales_returns_reconcile_authority.mjs'];
 const actions=['sales_returns.view','sales_returns.lookup','sales_returns.quote','sales_returns.complete','sales_returns.refund_record','sales_returns.credit_record','sales_returns.history'];
 const tables=['sales_returns_document','sales_returns_line','sales_returns_settlement','sales_returns_operation','sales_returns_audit','sales_returns_verified_authority','sales_returns_posting_authority'];
 const triggers=['sales_returns_document_protect','sales_returns_line_protect','sales_returns_settlement_protect','sales_returns_operation_protect','sales_returns_audit_protect','sales_returns_reconciled','sales_returns_verified_authority_guard','sales_returns_posting_authority_guard'];
