@@ -1759,11 +1759,11 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-19",
-    "story": "US-003",
-    "status": "IN_PROGRESS_US002_VERTICAL_SOURCE_CANDIDATE",
-    "source_checkpoint": "d2507a1ccbe12a0af7a23a65447cda5a8d92cc96",
-    "next": "BE19 US003 approved scoped dashboard/list filters, history pagination and authorized original invoice link; retain all unresolved integrated checks.",
+    "module": "BE-20",
+    "story": "US-001",
+    "status": "BE19_SOURCE_CANDIDATE_REVIEWED_BE20_ENTRY_PENDING",
+    "source_checkpoint": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
+    "next": "Review exact approved BE20 Basic Accounts & Manual Journals (FR-033) planning/DLD/UIUX and actual BE01/02 owner contracts; then sequential eligible source candidate stories. BE21 requires real read facades; preserve all formal gates.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2288,14 +2288,14 @@
       ],
       "predecessor_acceptance": "PENDING",
       "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
-      "story": "US-003",
-      "progress": "US001 registration and US002 pending edit/resolution vertical source candidate reviewed; US003 remaining.",
-      "remaining": "Actual feasible architecture/contract/type and migration/grants prefix when available; US002 then US003; BE20/21 dependency-ready only. Full locked build, integrated responsive role/DB and independent review pending.",
+      "story": "US-001",
+      "progress": "BE19 three vertical source candidates authored and 29 original cases dispositioned; 28 source reviewed, QA10 partial. BE20 Basic Accounts & Manual Journals next.",
+      "remaining": "BE20 Basic Accounts & Manual Journals, BE21 Central Dashboards & Reports; all actual integrated/final verification pending.",
       "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun.",
       "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable).",
       "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
-      "current_module": "BE-19",
-      "source_checkpoint": "d2507a1ccbe12a0af7a23a65447cda5a8d92cc96",
+      "current_module": "BE-20",
+      "source_checkpoint": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
       "us001_review": {
         "revision": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
@@ -2328,6 +2328,26 @@
         "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
         "integrated": "NOT_RUN",
         "remaining": "Locked build/units/architecture/resolver/db_guard; actual migration/grants, app-role HTTP, race/replay and rollback, independent QA; US003 source next."
+      },
+      "us003": {
+        "revision": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "original_qa": 8,
+        "dual_source_reviewed": 8,
+        "backend": "8/8 exact input tests PASS, synthetic owner adapters",
+        "web_api": "6/6 exact Web adapter tests PASS, synthetic fetch",
+        "contracts": "Exact structural schema/JSON/TS equality",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "integrated": "NOT_RUN"
+      },
+      "be19_module": {
+        "status": "SOURCE_CANDIDATE_CHECKS_RECORDED_NOT_FORMALLY_CLEARED",
+        "stories": 3,
+        "original_qa": 29,
+        "source_reviewed": 28,
+        "partial_source": 1,
+        "source_revision": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
+        "remaining": "Full locked build/units, actual migration/grants 011–107, app role HTTP/DB/race/replay/rollback, D07, architecture/resolver/db_guard, actual responsive visual and independent QA."
       }
     }
   },
