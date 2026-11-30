@@ -1741,10 +1741,10 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-17",
-    "story": "US-001",
-    "status": "BE17_US001_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
-    "source_checkpoint": "77740020aa89adfa7c838bc7dbeca719b156c516",
-    "next": "Consolidated BE17 US001 affected type/unit/API/contract/architecture and dual original-case traces; fix actual gaps; then US002; no live React/Chromium.",
+    "story": "US-002",
+    "status": "BE17_US001_SOURCE_CANDIDATE_CHECKS_RECORDED_US002_NEXT",
+    "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
+    "next": "BE17 US002 full completion candidate: verified policy/fail-closed calculation, BE07 stock owner and atomic settlement/operation, guarded API/approved Web; story-level affected verification then US003; module-end integrated locked prefix/privileges/build/HTTP/DB; no live React/Chromium.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1976,26 +1976,29 @@
         "next": "BE17 Purchase Returns US001: exact approved scope and actual purchase/inventory owner dependency delta, source-first candidate authoring and original QA code traces only under current owner direction; no live Chromium/runtime repetition. Formal BE16 and batch verification gates retained."
       },
       "be17_us001_checkpoint": {
-        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
         "entry": "68ded585100bfbfb34c26a423ba913f650bb76ab",
-        "source_revision": "77740020aa89adfa7c838bc7dbeca719b156c516",
+        "source_revision": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
         "purchase_blob": "872a124fa9492d683a8f982cc0f365cf6945ebfd",
         "inventory_blob": "e90b560073cfbbe6815a18982d492b20d086c3a5",
         "test_blob": "e5de4b75d6799fa6e791eab65504a931d1dd33de",
         "focused": "6/6 PASS Node22.16 synthetic boundaries; affected changed inventory 3/3 PASS",
         "types": "Isolated strict tsc synthetic declarations initially TS7006; fixed and PASS; full locked NOT_RUN",
         "database": "Actual rollback-contained Neon acquisition/current availability and unique constraint fixture PASS, no persisted changes; integrated app-role and full prefix NOT_RUN",
-        "qa": "Owner-level two review passes only, full ten-case dual trace pending",
+        "qa": "10 original IDs have separate forward/reverse source dispositions, QA09 prefix/architecture runtime NOT_RUN, all integrated NOT_RUN",
         "visual": "NOT_RUN_OWNER_DIRECTED",
         "independent": "NOT_PERFORMED",
-        "next": "Consolidated BE17 US001 affected type/unit/API/contract/architecture and dual original-case traces; fix actual gaps; then US002; no live React/Chromium.",
+        "next": "BE17 US002 full completion candidate: verified policy/fail-closed calculation, BE07 stock owner and atomic settlement/operation, guarded API/approved Web; story-level affected verification then US003; module-end integrated locked prefix/privileges/build/HTTP/DB; no live React/Chromium.",
         "cumulative_policy_blob": "c9e0ee3c9a9160fa1f6d96abfbb88438a9500612",
         "cumulative_test_blob": "22e921b87ef09d616b10f963a3eef54dceeec1be",
-        "cumulative_tests": "Prior reported 7/7/strict types require exact executable evidence confirmation in consolidated run",
+        "cumulative_tests": "7/7 PASS exact source/test git hashes, Node22.16; isolated pure-policy strict tsc5.8.3 PASS",
         "schema": "096/097 and SELECT-only grants: actual rollback-contained Neon SQL/action/privilege/trigger assertions passed; not full prefix/runtime",
         "api": "Lookup/detail/read-only quote registered; CONFIG_REQUIRED; no posting",
         "web": "Responsive source candidate; live React/Chromium NOT_RUN_OWNER_DIRECTED",
-        "contracts": "Generated using exact generator logic; baseline source and artifacts matched; actual npm command pending"
+        "contracts": "Committed exact OpenAPI and generated TS equal existing generator logic; actual npm invocation NOT_RUN",
+        "receiving_tests": "4/4 PASS exact service/parser blobs, synthetic earlier-owner/HTTP boundaries",
+        "receiving_test_blob": "ae473270eabe8562df9f024762a251f652e4e6ff",
+        "app_role": "QA branch beaha_app lacks prior purchase/inventory grants; actual integration pending authorized full prefix/privilege setup at module end; no persisted changes"
       }
     }
   },
