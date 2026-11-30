@@ -5,6 +5,7 @@ export type TaxInput={from:string;to:string;partyId?:string;skuId?:string};
 export type TaxRow={id:string;reference:string;date:string;location:string;legalScope:string;taxable?:string;tax?:string;amount?:string;components?:readonly {label:string;amount:string}[]};
 type Group={id:string;reference:string;date:string;location_id:string;legal_scope:string;taxable?:string;tax?:string;amount?:string};
 export async function taxPage(tx:Knex.Transaction,lines:Knex.QueryBuilder,locations:ReadonlyMap<string,{name:string}>,money:boolean,limit:number,anchor?:readonly [string,string]){
+ const missing=await tx.from(lines.clone().as('f')).whereNull('legal_scope').first('id');if(missing)throw new Error('Tax report historical legal scope unavailable');
  const groups=tx.from(lines.clone().as('f')).groupBy('id','reference','date','location_id','legal_scope').select('id','reference','date','location_id','legal_scope');
  if(money)groups.select(tx.raw('sum(taxable)::text AS taxable,sum(tax)::text AS tax,sum(amount)::text AS amount'));
  const totals=await tx.from(groups.clone().as('g')).select(tx.raw('count(*)::text AS total'+(money?',coalesce(sum(taxable::numeric),0)::text AS taxable,coalesce(sum(tax::numeric),0)::text AS tax,coalesce(sum(amount::numeric),0)::text AS amount':''))).first() as Record<string,string>|undefined;

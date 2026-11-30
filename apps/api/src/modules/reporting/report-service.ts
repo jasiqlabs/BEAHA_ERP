@@ -40,13 +40,13 @@ export class ReportService{
   // Bounded first four relevant tiles, in approved reference priority order. Each tile has its own exact read snapshot.
   const priority:ReportKey[]=['SALES','DELIVERY','COMPLAINTS','ATTENDANCE','PRODUCT_INVENTORY','STOCK_TRANSFER','PURCHASE','SALES_RETURN','PURCHASE_RETURN','LEADS','ESTIMATE','WALLET','PAYMENT_MODE','GST','NON_GST','FINANCE_DO','CUSTOMER_SALES','SUPPLIER_PURCHASE','BRANCH_STOCK','WAREHOUSE_STOCK'];
   const selected=priority.filter(k=>catalog.reports.some(r=>r.key===k)).filter(k=>scopedLocations(k,catalog.locations).some(l=>!ids||ids.includes(l.id))).slice(0,4);
-  const tiles=[];for(const key of selected){
+  const tiles=[];const deadline=Date.now()+8000;for(const key of selected){
    const eligible=scopedLocations(key,catalog.locations).filter(l=>!ids||ids.includes(l.id));
    const filter={...(ids?{locationIds:eligible.map(l=>l.id).join(',')}:{}),...(REPORTS[key].dated?range:{}),limit:'1'};
-   try{const result=await this.read(token,key,filter);const metric=key==='DELIVERY'?'pending':key==='COMPLAINTS'?'pending':key==='ATTENDANCE'?'present':'total';
+   try{if(Date.now()>=deadline)throw new ApiFault(503,{code:'REPORT_TIMEOUT',message:'The dashboard took too long. Open the report directly.'});const result=await this.read(token,key,filter);const metric=key==='DELIVERY'?'pending':key==='COMPLAINTS'?'pending':key==='ATTENDANCE'?'present':'total';
     const count=result.totals.find(t=>t.key===metric)?.value;if(count===undefined)throw new Error('Dashboard count unavailable');
-    tiles.push({key,label:key==='DELIVERY'?'Pending deliveries':key==='COMPLAINTS'?'Pending complaints':key==='ATTENDANCE'?'Attendance marked':key==='SALES'?'Sales invoices':REPORTS[key].label,status:count==='0'?'EMPTY' as const:'READY' as const,actualCount:count,asOf:result.snapshotAt,sourceFilter:{...filter,...(key==='DELIVERY'||key==='COMPLAINTS'?{status:'PENDING'}:key==='ATTENDANCE'?{status:'PRESENT'}:{})}});
-   }catch(e){if(e instanceof ApiFault&&[401,403,409].includes(e.status))throw e;tiles.push({key,label:REPORTS[key].label,status:'UNAVAILABLE' as const,asOf:new Date().toISOString(),sourceFilter:filter});}
+    tiles.push({key,label:key==='DELIVERY'?'Pending deliveries':key==='COMPLAINTS'?'Pending complaints':key==='ATTENDANCE'?'Attendance marked':key==='SALES'?'Sales invoices':REPORTS[key].label,status:count==='0'?'EMPTY' as const:'READY' as const,actualCount:count,asOf:result.snapshotAt,sourceFilter:{...(ids?{locationIds:eligible.map(l=>l.id).join(',')}:{}),...(REPORTS[key].dated?range:{}),...(key==='DELIVERY'||key==='COMPLAINTS'?{status:'PENDING'}:key==='ATTENDANCE'?{status:'PRESENT'}:{})}});
+   }catch(e){if(e instanceof ApiFault&&[401,403,409].includes(e.status))throw e;tiles.push({key,label:REPORTS[key].label,status:'UNAVAILABLE' as const,asOf:new Date().toISOString(),sourceFilter:{...(ids?{locationIds:eligible.map(l=>l.id).join(',')}:{}),...(REPORTS[key].dated?range:{})}});}
   }
   const fresh=await this.catalog(token);
   if(JSON.stringify(catalog)!==JSON.stringify(fresh))throw new ApiFault(409,{code:'REPORT_ACCESS_CHANGED',message:'Your report access changed. Refresh and choose your permitted locations again.'});

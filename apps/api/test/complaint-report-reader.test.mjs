@@ -21,7 +21,7 @@ function setup(){
  fixture.scope=async()=>({locations:state.locations,scopeRevision:state.revision});
  fixture.owner=async(_tx,_actor,locations,input,limit,anchor)=>{state.ownerCalls++;assert.deepEqual(locations,['A']);assert.equal(input.from,day);assert.equal(limit,25);state.anchor=anchor;state.onOwner?.();if(state.ownerError)throw state.ownerError;return state.ownerResult;};
  const auth={async authorize(_token,options,work){state.authCalls++;if(options.actions.some(k=>!actor.actions.includes(k)))throw Object.assign(new Error('Denied'),{status:403});return work({},actor);}};
- const db={async transaction(work,options){state.transactions++;assert.deepEqual(options,{isolationLevel:'repeatable read',readOnly:true});return work({raw:async(sql)=>assert.equal(sql,"SET LOCAL statement_timeout = '8s'")});}};
+ const db={async transaction(work,options){state.transactions++;assert.deepEqual(options,{isolationLevel:'repeatable read',readOnly:true});return work({raw:async(sql)=>{if(sql==='SELECT transaction_timestamp() AS at')return {rows:[{at:new Date(day+'T00:00:00Z')}]};assert.equal(sql,"SET LOCAL statement_timeout = '8s'");}});}};
  return {state,reader:new ComplaintReportReader(auth,db,{})};
 }
 test('authorized query uses scoped snapshot and fresh authorization; cursor is bound to filter',async()=>{const {state,reader}=setup();const out=await reader.read('token',{},day);assert.equal(state.authCalls,2);assert.equal(state.transactions,1);assert.equal(out.empty,false);assert.ok(out.nextCursor);await reader.read('token',{cursor:out.nextCursor},day);assert.deepEqual(state.anchor,['date','id']);await assert.rejects(reader.read('token',{cursor:out.nextCursor,status:'RESOLVED'},day),{status:403});});

@@ -37,7 +37,8 @@ export class ScopedReportReader{
     requireActions(pre.actor,action);
     const scope=await authorizedReportLocations(tx,pre.actor,action);
     if(signature(pre.actor,scope)!==pre.signature)throw changed();
-    const snapshotAt=new Date().toISOString();
+    const stamp=await tx.raw('SELECT transaction_timestamp() AS at');
+    const snapshotAt=new Date(stamp.rows[0].at).toISOString();
     return {data:await ownerRead(tx,pre.actor,pre.selected,input,anchor),snapshotAt};
    },{isolationLevel:'repeatable read',readOnly:true});
    // Fresh authorization outside the read snapshot; never return stale rows on revocation.

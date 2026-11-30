@@ -59,9 +59,8 @@ export function presentReport(key:ReportKey,result:{rows:readonly object[];total
  const cost=result.actions.includes('purchases.cost_view'),cols=reportColumns(key,result.actions,sku);
  const d=detail[key],canOpen=!!d&&d.actions.every(a=>result.actions.includes(a));
  const rows=result.rows.map((v,i)=>{const r=object(v),id=refId(r.id);
-  const cells=cols.map(c=>({key:c.key,...(c.kind==='COMPONENTS'?{components:cell(c.kind,r[c.key]) as {label:string;amount:string}[]|null}:c.kind==='QUANTITIES'?{quantities:cell(c.kind,r[c.key]) as {product:string;sku:string;unit:string;quantity:string;transit:string}[]|null}:{value:cell(c.kind,r[c.key]) as string|null})}));
-  // A cost-hidden mixed report row keeps the field null, never zero.
-  if(!cost&&((key==='PAYMENT_MODE'&&r.direction==='PURCHASE')||((key==='GST'||key==='NON_GST')&&r.direction==='PURCHASE')))for(const c of cells)if(cols.find(x=>x.key===c.key)?.kind==='MINOR'||c.key==='components'){if('value'in c)c.value=null;if('components'in c)c.components=null;}
+  const restricted=!cost&&((key==='PAYMENT_MODE'&&r.direction==='PURCHASE')||((key==='GST'||key==='NON_GST')&&r.direction==='PURCHASE'));
+  const cells=cols.map(c=>({key:c.key,...(c.kind==='COMPONENTS'?{components:cell(c.kind,restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key]) as {label:string;amount:string}[]|null}:c.kind==='QUANTITIES'?{quantities:cell(c.kind,restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key]) as {product:string;sku:string;unit:string;quantity:string;transit:string}[]|null}:{value:cell(c.kind,restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key]) as string|null})}));
   return {rowKey:String(i+1),cells,...(canOpen&&d?{detailPath:d.path+id}:{})};
  });
  const totals=[{key:'total',label:key==='PAYMENT_MODE'?'Total allocations':key==='ATTENDANCE'?'Employee-day records':quantityKeys.has(key)?'Location / SKU records':'Total records',kind:'COUNT' as const,value:integer(result.totals.total)}];

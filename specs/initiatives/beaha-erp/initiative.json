@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_US001_TYPED_REPORT_SERVICE_CONTROLLER_CANDIDATE",
-    "source_checkpoint": "9732c14e89faec62214d241ced6ba9542f55d606",
-    "next": "Complete candidate service/DTO and legal label review, approved action catalog and actual bootstrap integration, typed contract generation and responsive Web; verify original QA and feasible checks. Finance unavailable, BW07 draft; no production or merge.",
+    "status": "BE21_US001_REPORT_API_SOURCE_CANDIDATE",
+    "source_checkpoint": "fac127e33c1096fa141a0515e235b9bfa47bbb02",
+    "next": "Finish responsive report Web, filter selector usability and actual feasible tests/reviews. Migration 111 not executed; full locked build, role/SQL/QA traces and independent validation pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
