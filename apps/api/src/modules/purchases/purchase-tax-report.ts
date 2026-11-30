@@ -17,7 +17,14 @@ export async function purchaseTaxReport(tx:Tx,a:AuthorizedIdentity,classificatio
  // Missing classification is not a lawful non-GST transaction. Fail closed instead of showing false zero.
  const missing=await q.clone().whereRaw("((l.classification) IS NULL OR (l.classification) NOT IN ('GST','LAWFUL_NON_GST'))").first('d.id');
  if(missing)throw new Error('Posted tax classification unavailable');
- q.whereRaw("l.classification = ?",[classification]).select('d.id','d.location_id as location_id',tx.raw('d.supplier_invoice_display AS reference'),tx.raw('d.invoice_date::text AS date'));
+ q.whereRaw("l.classification = ?",[classification]).select('d.id','d.location_id as location_id',tx.raw('d.supplier_invoice_display AS reference'),tx.raw('d.invoice_date::text AS date'),tx.raw("CASE WHEN d.legal_scope_key LIKE 'registration:%' THEN nullif(concat_ws(' · ',nullif(d.registration_snapshot->'registration'->>'legalName',''),nullif(d.registration_snapshot->'registration'->>'gstin','')),'') WHEN d.legal_scope_key LIKE 'location:%' THEN nullif(d.registration_snapshot->>'locationName','') END AS legal_scope"));
  if(money)q.select(tx.raw("(l.price_tax_snapshot->>'taxableMinor')::numeric AS taxable"),tx.raw("l.tax_minor AS tax"),tx.raw("l.payable_minor AS amount"),tx.raw("l.price_tax_snapshot->'components' AS components"));
  return taxPage(tx,q,allowed,money,limit,anchor);
+}
+
+/** Immutable legal label for a previously scoped return report's original document. */
+export async function purchaseTaxSourceLabels(tx:Tx,a:AuthorizedIdentity,classification:TaxClass,refs:readonly string[]){
+ if(classification!=='GST'&&classification!=='LAWFUL_NON_GST')throw denied();
+ await reportLocationSelection(tx,a,classification==='GST'?'reports.gst.view':'reports.non_gst.view',refs,false);
+ return {query:tx('purchases_document as d').where('d.state','COMPLETED').whereIn('d.location_id',[...refs]).select('d.id as original_ref','d.location_id as original_location',tx.raw("CASE WHEN d.legal_scope_key LIKE 'registration:%' THEN nullif(concat_ws(' · ',nullif(d.registration_snapshot->'registration'->>'legalName',''),nullif(d.registration_snapshot->'registration'->>'gstin','')),'') WHEN d.legal_scope_key LIKE 'location:%' THEN nullif(d.registration_snapshot->>'locationName','') END AS legal_scope"))};
 }

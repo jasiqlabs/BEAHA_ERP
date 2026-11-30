@@ -24,7 +24,7 @@ export class ScopedReportReader{
   const pre=await this.auth.authorize(token,{actions:[action],interactive:true},async(tx,a)=>{
    const scope=await authorizedReportLocations(tx,a,action);
    const selected=scopedLocations(kind,scope.locations,input.locationIds);
-   return {actor:a,signature:signature(a,scope),selected:selected.map(l=>l.id)};
+   return {actor:a,signature:signature(a,scope),selected:selected.map(l=>l.id),scopeLabel:selected.length===1?selected[0]!.name:selected.length===0?'No authorized locations':String(selected.length)+' authorized locations'};
   });
   const release=this.admission.tryAcquire(pre.actor.user.id);
   if(!release)throw new ApiFault(429,{code:'REPORT_BUSY',message:'Reports are busy. Wait briefly and try again.'});
@@ -37,13 +37,15 @@ export class ScopedReportReader{
     requireActions(pre.actor,action);
     const scope=await authorizedReportLocations(tx,pre.actor,action);
     if(signature(pre.actor,scope)!==pre.signature)throw changed();
-    return ownerRead(tx,pre.actor,pre.selected,input,anchor);
+    const snapshotAt=new Date().toISOString();
+    return {data:await ownerRead(tx,pre.actor,pre.selected,input,anchor),snapshotAt};
    },{isolationLevel:'repeatable read',readOnly:true});
    // Fresh authorization outside the read snapshot; never return stale rows on revocation.
    await this.auth.authorize(token,{actions:[action]},async(tx,a)=>{
     if(signature(a,await authorizedReportLocations(tx,a,action))!==pre.signature)throw changed();
    });
-   return {rows:result.rows,totals:result.totals,...(result.amountMeaning!==undefined?{amountMeaning:result.amountMeaning}:{}),empty:result.totals.total==='0',nextCursor:result.nextAnchor?encodeCursor(key,binding,result.nextAnchor):null};
+   const data=result.data;
+   return {rows:data.rows,totals:data.totals,...(data.amountMeaning!==undefined?{amountMeaning:data.amountMeaning}:{}),empty:data.totals.total==='0',nextCursor:data.nextAnchor?encodeCursor(key,binding,data.nextAnchor):null,scopeLabel:pre.scopeLabel,snapshotAt:result.snapshotAt,actions:pre.actor.actions};
   }finally{release();}
  }
 }
