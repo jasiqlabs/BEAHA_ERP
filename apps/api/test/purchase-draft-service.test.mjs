@@ -44,3 +44,19 @@ test('completed purchase recovery after location deactivation reauthorizes exact
  const i=fixture([committed,inactive,audit],{...completeActor,actions:completeActor.actions.filter(k=>k!=='purchases.payment_record')});await assert.rejects(i.completion.complete(req,target,x),error(403,'ACCESS_DENIED'));i.done();i.noWrites();
  const j=fixture([committed],completeActor);await assert.rejects(j.completion.complete(req,ref(99),x),error(403,'ACCESS_DENIED'));j.done();j.noWrites();
 });
+
+test('QA04/08 operation status recovers historical draft and supplier receipts without reopening inactive locations',async()=>{
+ const admin={...actor,role:{protected:true}},committed=['purchases_operation','first',{location_id:loc,result_ref:target,result_version:'2'}],inactive=['locations_location as l','first',{...scope[2],active:false}],audit=['purchases_audit','first',{safe_changes:{paymentPermissionRequired:true}}],expected={state:'CONFIRMED',resultRef:target,resultVersion:'2'};
+ for(const action of ['purchases.create','purchases.edit']){
+  const f=fixture([committed,inactive,audit],admin);assert.deepEqual(await f.service.operationStatus(req,key,{action}),expected);f.noWrites();f.done();
+  const g=fixture([committed,inactive,audit],{...admin,actions:admin.actions.filter(k=>k!=='purchases.payment_record')});await assert.rejects(g.service.operationStatus(req,key,{action}),error(403,'ACCESS_DENIED'));g.noWrites();g.done();
+  const h=fixture([committed,['locations_location as l','first',undefined]],admin);await assert.rejects(h.service.operationStatus(req,key,{action}),error(404,'NOT_FOUND'));h.noWrites();h.done();
+ }
+ for(const action of ['suppliers.create','suppliers.edit','suppliers.status']){
+  const f=fixture([committed,inactive],admin);assert.deepEqual(await f.service.operationStatus(req,key,{action}),expected);f.noWrites();f.done();
+  const g=fixture([committed,['locations_location as l','first',undefined]],admin);await assert.rejects(g.service.operationStatus(req,key,{action}),error(404,'NOT_FOUND'));g.noWrites();g.done();
+ }
+ const org=['purchases_operation','first',{location_id:null,result_ref:target,result_version:'2'}];
+ const f=fixture([org],admin);assert.deepEqual(await f.service.operationStatus(req,key,{action:'suppliers.create'}),expected);f.noWrites();f.done();
+ const g=fixture([org],actor);await assert.rejects(g.service.operationStatus(req,key,{action:'suppliers.create'}),error(403,'ACCESS_DENIED'));g.noWrites();g.done();
+});
