@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US002_INVENTORY_PARTICIPANT_CANDIDATE",
+    "status": "US002_LOCKED_FINANCIAL_PREFLIGHT_CANDIDATE",
     "source_checkpoint": "5a8a6aaf05b6e8ad05ef5912fcc1505dcf6787a4",
-    "next": "US002 atomic completion candidate: original sale exclusive lock, review fingerprint/current protected financial authority, exact persisted allocation, authorized wallet credit, inventory returnUnits, durable return/settlement/audit/operation and scoped recovery; no live activation. Then approved responsive Web and consolidated actual feasible QA.",
+    "next": "US002 durable settlement/operation/audit schema and atomic owner composition with actual verified posting authority, scoped same-key recovery. No live posting or public completion activation while acceptance gates pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1931,8 +1931,8 @@
         "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain."
       },
       "be16_us002_checkpoint": {
-        "status": "INVENTORY_PARTICIPANT_CANDIDATE",
-        "entry": "db4e2a59cd63a0084c5f05afead8cebfb57286df",
+        "status": "LOCKED_FINANCIAL_PREFLIGHT_CANDIDATE",
+        "entry": "0aece7cc43b39466c3d77e43e0dcc7a52e315635",
         "inventory_source_blob": "0fa22dc4922625d043aea6d14ffe3b87bb9c7a90",
         "inventory_test_blob": "c48f84729e6b708d57ad0a47418b92a177a26aa0",
         "inventory_tests": "6/6 PASS synthetic boundaries Node22.16",
@@ -1941,7 +1941,13 @@
         "full_typecheck": "NOT_RUN",
         "integrated_qa": "NOT_RUN",
         "formal_predecessor": "PENDING",
-        "next": "US002 atomic completion candidate: original sale exclusive lock, review fingerprint/current protected financial authority, exact persisted allocation, authorized wallet credit, inventory returnUnits, durable return/settlement/audit/operation and scoped recovery; no live activation. Then approved responsive Web and consolidated actual feasible QA."
+        "next": "US002 durable settlement/operation/audit schema and atomic owner composition with actual verified posting authority, scoped same-key recovery. No live posting or public completion activation while acceptance gates pending.",
+        "financial_source_blob": "52cb670f8334109ecc3eccd9cb0c9cf90f261d25",
+        "plan_blob": "5cbde8a9b19c530d78ce0c18758589f22f55e12b",
+        "plan_test_blob": "c542b93b9d1f21f25b500199054d79d18af5ae0a",
+        "affected_tests": "15/15 PASS (5 new; 10 regression) Node22.16",
+        "locked_composition": "SOURCE_ONLY_NOT_RUN",
+        "posting": "NOT_ACTIVATED"
       }
     }
   },

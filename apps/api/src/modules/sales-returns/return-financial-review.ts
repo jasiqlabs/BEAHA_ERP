@@ -50,3 +50,26 @@ export function prepareFinancialReturn(s:ReturnReviewSource,history:ReturnFinanc
 function signature(context:string,expires:number,key:Buffer){if(key.length<32)return reject();return createHmac('sha256',key).update(JSON.stringify([context,expires])).digest();}
 export function signFinancialReturn(prepared:ReturnType<typeof prepareFinancialReturn>,now:number,key:Buffer){if(!Number.isSafeInteger(now)||now<0||now>8640000000000000-TTL)return reject();const expires=now+TTL;return {...prepared.result,fingerprint:'v1.'+expires+'.'+signature(prepared.context,expires,key).toString('hex'),expiresAt:new Date(expires).toISOString()};}
 export function matchesFinancialReturn(fingerprint:unknown,prepared:ReturnType<typeof prepareFinancialReturn>,now:number,key:Buffer){if(typeof fingerprint!=='string'||!Number.isSafeInteger(now)||now<0)return false;const m=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(fingerprint);if(!m)return false;const expires=Number(m[1]);if(!Number.isSafeInteger(expires)||expires<=now||expires-now>TTL)return false;try{return timingSafeEqual(Buffer.from(m[2]!,'hex'),signature(prepared.context,expires,key));}catch{return false;}}
+
+/** Expand a verified aggregate review into the exact rows that will be retained
+ * for each condition and each original serialized physical item. Use the same
+ * cumulative allocation over actual prior quantities, not a second pro-rata
+ * split of the reviewed increment. No persistence or settlement authority. */
+export function prepareReturnPostingLines(s:ReturnReviewSource,history:ReturnFinancialHistory,selection:Selection,reason:string,policy:VerifiedReturnAuthority,actor:ReviewActor){
+ const prepared=prepareFinancialReturn(s,history,selection,reason,policy,actor);
+ const original=new Map(s.lines.map(l=>[l.sourceLineId,sourceMoney(s,l)]));
+ const prior=new Map(history.lines.map(l=>[l.sourceLineId,l]));
+ const running=new Map<string,AllocatedMoney>(),totals=new Map<string,AllocatedMoney>();
+ const add=(a:AllocatedMoney,b:AllocatedMoney):AllocatedMoney=>({baseQty:quantity(qty(a.baseQty)+qty(b.baseQty)),grossMinor:String(money(a.grossMinor)+money(b.grossMinor)),discountMinor:String(money(a.discountMinor)+money(b.discountMinor)),preTaxDiscountMinor:String(money(a.preTaxDiscountMinor)+money(b.preTaxDiscountMinor)),postTaxDiscountMinor:String(money(a.postTaxDiscountMinor)+money(b.postTaxDiscountMinor)),taxableMinor:String(money(a.taxableMinor)+money(b.taxableMinor)),cgstMinor:String(money(a.cgstMinor)+money(b.cgstMinor)),sgstMinor:String(money(a.sgstMinor)+money(b.sgstMinor)),igstMinor:String(money(a.igstMinor)+money(b.igstMinor)),linePayableMinor:String(money(a.linePayableMinor)+money(b.linePayableMinor))});
+ const rows:{sourceLineId:string;unitRef:string|null;condition:Selection[number]['condition'];amounts:AllocatedMoney}[]=[],units=new Set<string>();
+ for(const l of selection){const o=original.get(l.sourceLineId);if(!o)return reject();
+  if(l.unitRefs.length&&qty(l.baseQty)!==BigInt(l.unitRefs.length)*1000000n)return reject();
+  const parts=l.unitRefs.length?[...l.unitRefs].sort():[null];
+  for(const unitRef of parts){if(rows.length>=500||unitRef!==null&&units.has(unitRef))return reject();if(unitRef!==null)units.add(unitRef);
+   const p=running.get(l.sourceLineId)??priorMoney(prior.get(l.sourceLineId),o.basis),amounts=allocateReturnLine(o,p,unitRef===null?l.baseQty:'1',policy.allocationRule);
+   running.set(l.sourceLineId,add(p,amounts));totals.set(l.sourceLineId,add(totals.get(l.sourceLineId)??ZERO,amounts));rows.push({sourceLineId:l.sourceLineId,unitRef,condition:l.condition,amounts});
+  }
+ }
+ for(const a of prepared.result.allocations){const sum=totals.get(a.sourceLineId);if(!sum||Object.keys(ZERO).some(k=>sum[k as keyof AllocatedMoney]!==a.amounts[k as keyof AllocatedMoney]))return reject();}
+ return {prepared,rows};
+}
