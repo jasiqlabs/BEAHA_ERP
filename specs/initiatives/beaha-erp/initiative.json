@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_PRODUCT_POLICY_APPROVED_RESOLVER_INTEGRATION_READY_CANDIDATE",
-    "source_checkpoint": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
-    "next": "Implement protected ordinary authority resolver and reviewed API using approved BE16 rules and explicit synthetic fixtures; retain actual legal/finance activation gates, consolidate affected Web/backend verification. No repeated unchanged tests; dependent posting gates unchanged.",
+    "status": "US001_ORDINARY_REVIEW_CANDIDATE_AFFECTED_CHECKS_RECORDED",
+    "source_checkpoint": "5a8a6aaf05b6e8ad05ef5912fcc1505dcf6787a4",
+    "next": "US002 bounded source-candidate preparation: verify actual BE07 return-stock/BE11 credit owner seams, implement approved atomic completion only against delivered reviewed contracts; no live posting/activation or formal predecessor acceptance. Preserve actual statutory/finance, full clean-prefix migration/locked build, integrated HTTP/DB/visual and independent gates.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1841,8 +1841,8 @@
         "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
       },
       "be16_us001_checkpoint": {
-        "revision": "fc2f24b40bcce99ed7e6fc81e5a397861c26e174",
-        "status": "PRODUCT_POLICY_APPROVED_IMPLEMENTATION_RESUME",
+        "revision": "5a8a6aaf05b6e8ad05ef5912fcc1505dcf6787a4",
+        "status": "ORDINARY_REVIEW_SOURCE_CANDIDATE_AFFECTED_CHECKS_RECORDED",
         "targeted": {
           "eligibility": 9,
           "service_adapter": 9,
@@ -1863,7 +1863,7 @@
         },
         "source_trace": "9 original cases individually dispositioned in sales-returns/tasks.md; all integrated NOT_RUN",
         "financial_policy": "Trusted resolver seam, actual prior money assembly and review fingerprint candidate implemented. Current HTTP controller unregistered resolver and CONFIG_REQUIRED; no approval or settlement activation.",
-        "remaining": "Protected resolver integration and amended ordinary QA, actual statutory and finance applicability, full integrated and independent acceptance.",
+        "remaining": "Actual normal full prefix and app role HTTP/DB, positive provisioning/retirement and race checks, full reference parity, independent and statutory/finance activation. Exact-sale operator provisioning retained; no current posting.",
         "policy_approval": {
           "status": "OWNER_APPROVED_DELEGATED_DESIGN_AND_QA",
           "date": "2026-11-30",
@@ -1896,6 +1896,17 @@
             "actual": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d",
             "definitions_identical_to_approved_revision": true
           }
+        },
+        "latest_affected": {
+          "backend_tests": "15/15 PASS Node22 exact blobs",
+          "web": "30/30 scenario groups PASS component-local, 18 screenshots, 2 inspected",
+          "web_targeted_typecheck": "PASS isolated product mode",
+          "migration_092": "ROLLBACK_CONTAINED_PASS_AFTER_TEMP_FIXTURE_REFERENCES_GRANT; initial 42501 recorded; table and grant absent after rollback",
+          "source_trace": "9 original cases current candidate source dispositions; integrated NOT_RUN",
+          "independent": "NOT_PERFORMED",
+          "statutory_finance": "NOT_ACTIVATED",
+          "full_locked_build": "NOT_RUN",
+          "resolver": "NOT_RUN"
         }
       },
       "execution_strategy": {
