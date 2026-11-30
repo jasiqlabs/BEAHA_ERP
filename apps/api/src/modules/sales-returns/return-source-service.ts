@@ -7,8 +7,8 @@ import {prepareFinancialReturn,signFinancialReturn} from './return-financial-rev
 import type {ReturnReviewSource,ReturnFinancialHistory,VerifiedReturnAuthority} from './return-financial-review.ts';
 import {ReturnMoneyError} from './return-money-allocation.ts';
 type PriorRow={source_sale_line_id:string;base_qty:string;unit_id:string|null};
-/** Server-only receiving seam. No resolver is registered until the actual D04
- * approval source and applicable payment/document rules are verified. */
+/** Server-only receiving seam. The registered resolver must match protected
+ * exact-sale evidence; unverified statutory/finance variants remain unavailable. */
 export type ReturnFinancialResolver=(tx:Tx,a:AuthorizedIdentity,source:ReturnReviewSource)=>Promise<{policy:VerifiedReturnAuthority;key:Buffer;now:number}|null>;
 type PriorFinancialRow={source_sale_line_id:string;base_qty:string;discount_minor:string;post_tax_discount_minor:string;taxable_minor:string;cgst_minor:string;sgst_minor:string;igst_minor:string;total_minor:string};
 async function financialHistory(tx:Tx,saleRef:string):Promise<ReturnFinancialHistory>{
