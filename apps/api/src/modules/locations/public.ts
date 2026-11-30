@@ -105,7 +105,7 @@ export async function portalAuthorizedBranches(tx:Tx,actor:AuthorizedIdentity,id
  if(rows.length!==sorted.length)throw denied();return new Map(rows.map(r=>[r.id,r]));
 }
 
-/** BE-04 receiving contract: current scoped active retail branches, never warehouses.
+/** BE-04 receiving contract: current scoped active workplaces (branch or warehouse).
  * Caller holds the shared identity policy guard. Exclusive branch row lock serializes
  * settings creation (including absent rows), roster changes and future mark validation.
  */
@@ -116,7 +116,7 @@ function attendanceSetupAction(actor:AuthorizedIdentity,action:AttendanceSetupAc
 }
 export function attendanceBranches(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction){
  attendanceSetupAction(actor,action);
- return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name'),tx,actor);
+ return limitLocations(tx('locations_location as l').where({'l.active':true}).select('l.id',workplaceNameColumn(tx)),tx,actor);
 }
 export async function attendanceBranch(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction,branchId:string,lock=false){
  const q=attendanceBranches(tx,actor,action).where('l.id',branchId);
@@ -129,21 +129,21 @@ export function attendanceBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:'att
  .whereIn('g.location_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id')).select('g.user_id');
 }
 
-/** Self attendance is only the current session's explicitly assigned active retail branch. */
+/** Self attendance is only the current session's explicitly assigned active workplace. */
 export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,lock=false){
  requireActions(actor,'employees.portal.access','attendance.own.mark');
  if(actor.role.protected)throw denied();
- const q=tx('locations_location as l').where({'l.id':branchId,'l.type':'BRANCH','l.active':true})
-  .whereIn('l.id',tx('locations_user_grant').where({user_id:actor.user.id}).select('location_id')).select('l.id','l.name');
+ const q=tx('locations_location as l').where({'l.id':branchId,'l.active':true})
+  .whereIn('l.id',tx('locations_user_grant').where({user_id:actor.user.id}).select('location_id')).select('l.id',workplaceNameColumn(tx));
  const row=await (lock?q.forUpdate():q).first() as {id:string;name:string}|undefined;
  if(!row)throw denied();return row;
 }
 
-/** Historical attendance records use the actual recorded retail branch, including inactive history. */
+/** Historical attendance records use the actual recorded workplace, including inactive history. */
 export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'){
  if(action!=='attendance.records.view'&&action!=='attendance.records.selfie_view')throw denied();
  requireActions(actor,'attendance.records.view',action);
- return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,actor);
+ return limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,actor);
 }
 export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,action:'attendance.records.view'|'attendance.records.selfie_view'){
  const row=await attendanceReportBranches(tx,actor,action).where('l.id',branchId).first() as {id:string;name:string;active:boolean}|undefined;
@@ -159,7 +159,7 @@ export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBra
 export async function ownAttendanceBranchLabels(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
  requireActions(actor,'employees.portal.access','attendance.own.history');
  if(actor.role.protected||refs.length>50)throw denied();
- const rows=refs.length?await tx('locations_location').where({type:'BRANCH'}).whereIn('id',[...new Set(refs)]).select('id','name') as {id:string;name:string}[]:[];
+ const rows=refs.length?await tx('locations_location as l').whereIn('l.id',[...new Set(refs)]).select('l.id',workplaceNameColumn(tx)) as {id:string;name:string}[]:[];
  return new Map(rows.map(r=>[r.id,r.name]));
 }
 
@@ -199,12 +199,12 @@ export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,
 }
 import {resolveScope as resolveScopeForPurchaseOwner} from './location-policy.ts';
 
-/** Payroll policy branch scope: sensitive configuration, no warehouse or role-name bypass. */
+/** Payroll policy workplace scope: sensitive configuration, no role-name bypass. */
 type PayrollPolicyAction='attendance.payroll_policy.view'|'attendance.payroll_policy.manage';
 export function payrollPolicyBranches(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction){
  if(action!=='attendance.payroll_policy.view'&&action!=='attendance.payroll_policy.manage')throw denied();
  requireActions(a,'attendance.payroll_policy.view',action);
- return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name','l.active'),tx,a);
+ return limitLocations(tx('locations_location as l').where({'l.active':true}).select('l.id',workplaceNameColumn(tx),'l.active'),tx,a);
 }
 export async function payrollPolicyBranch(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction,branchId:string,lock=false){
  const q=payrollPolicyBranches(tx,a,action).where('l.id',branchId);
@@ -212,12 +212,12 @@ export async function payrollPolicyBranch(tx:Tx,a:AuthorizedIdentity,action:Payr
  if(!row)throw denied();return row;
 }
 
-/** Payroll review reads historical recorded branch scope, no warehouse or ungranted location. */
+/** Payroll review reads historical recorded workplace scope, no ungranted location. */
 type PayrollReviewAction='attendance.payroll.view'|'attendance.payroll.review';
 export function payrollReviewBranches(tx:Tx,a:AuthorizedIdentity,action:PayrollReviewAction){
  if(action!=='attendance.payroll.view'&&action!=='attendance.payroll.review')throw denied();
  requireActions(a,'attendance.payroll.view',action);
- return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ return limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,a);
 }
 export async function payrollReviewBranch(tx:Tx,a:AuthorizedIdentity,action:PayrollReviewAction,branchId:string,lock=false){
  const q=payrollReviewBranches(tx,a,action).where('l.id',branchId);
@@ -226,7 +226,7 @@ export async function payrollReviewBranch(tx:Tx,a:AuthorizedIdentity,action:Payr
 }
 export async function payrollCompanyLabel(tx:Tx,a:AuthorizedIdentity,branchId:string){
  await payrollReviewBranch(tx,a,'attendance.payroll.review',branchId);
- const row=await tx('locations_location as l').join('locations_registration as r','r.id','l.registration_id').where({'l.id':branchId,'l.type':'BRANCH','r.active':true}).select('r.id','r.legal_name','r.version').forShare().first() as {id:string;legal_name:string;version:string}|undefined;
+ const row=await tx('locations_location as l').join('locations_registration as r','r.id','l.registration_id').where({'l.id':branchId,'r.active':true}).select('r.id','r.legal_name','r.version').forShare().first() as {id:string;legal_name:string;version:string}|undefined;
  return row&&row.legal_name.trim()?{name:row.legal_name,registrationId:row.id,version:String(row.version)}:null;
 }
 

@@ -1710,7 +1710,7 @@
     "module": "BE-04",
     "story": "US-007",
     "status": "EXACT_AFFECTED_DESIGN_APPROVED",
-    "next": "Implement independent attendance owner source against unchanged existing contract; preserve formal integration gate"
+    "next": "Review backend and execute feasible checks, then existing Web label adaptation"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5298,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Implement independent attendance owner source against unchanged existing contract; preserve formal integration gate",
+    "next": "Review backend and execute feasible checks, then existing Web label adaptation",
     "verification": {
       "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
       "runtime": "NOT_RUN",
@@ -5411,8 +5411,8 @@
         "requirements": "FR-014; D06",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse-specific settings, roster, marking and scoped history/summary; one mark per employee/date; no cross-location photo or record leak.",
-        "status": "EXACT_AFFECTED_DESIGN_APPROVED",
-        "implementation": "NOT_STARTED",
+        "status": "BACKEND_CANDIDATE_IN_PROGRESS",
+        "implementation": "BACKEND_SOURCE_AUTHORED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "MATERIAL_SCOPE_EXTENSION"
@@ -5425,8 +5425,8 @@
         "requirements": "FR-PAY-001–006",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse staff use existing approved payroll rules; authorized location and period totals; separate salary permissions; own payslip; no duplicate payroll or change to calculation policy.",
-        "status": "EXACT_AFFECTED_DESIGN_APPROVED",
-        "implementation": "NOT_STARTED",
+        "status": "BACKEND_CANDIDATE_IN_PROGRESS",
+        "implementation": "BACKEND_SOURCE_AUTHORED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "MATERIAL_SCOPE_EXTENSION"
@@ -5581,7 +5581,7 @@
     "bw05_06": {
       "story": "BE04/US007 QA01–07",
       "predecessor": "BE03 concrete source at 0841121e6f678d4b7e6bbc914adbbfa2b311c4b6; actual DB/UI gate not passed",
-      "next": "Implement independent attendance owner source against unchanged existing contract; preserve formal integration gate",
+      "next": "Review backend and execute feasible checks, then existing Web label adaptation",
       "resolver": "NOT_RUN",
       "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
       "historical": {
