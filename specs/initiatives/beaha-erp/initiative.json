@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-003",
-    "status": "BATCH4_FINAL_SOURCE_ONLY_AUDIT_CLOSED_FORMAL_VERIFICATION_PENDING",
-    "source_checkpoint": "ac16b01db94b641ae4d09064688085b150113aeb",
-    "next": "Consolidated Batch 3/4 developer verification: exact Node24 locked build/full units/contracts/architecture/resolver/db_guard; actual migrations/grants 011–112 preserving authorized persistent QA fixtures; app-role HTTP/SQL and cross-module verification of all 113 Batch 4 original/approved-added cases, race/rollback, mixed-load performance, independent and responsive/reference QA. Fix/retest actual failures. Finance DO remains fail-closed until verified BE14 owner facts and Q28 approval. No unauthorized merge/deployment; no repeating unchanged source checks.",
+    "status": "CONSOLIDATED_BE01_21_CROSS_OWNER_SOURCE_REVIEW_PARTIAL_FORMAL_GATES_PENDING",
+    "source_checkpoint": "c298736facf1c4a9e73a3e594bf5b1afbc6f26ee",
+    "next": "Resume only outstanding exact current source cases and missing approved financial policy/return/finance authority; developer verification candidate is the consolidated Batch 4 branch. No repeat unchanged evidence. Developer Node24 locked build, full unit checks, fix/retest, actual required isolated migration/role/integration, independent review and conditional owner-authorized remote main merge. No ChatGPT live tests or merge.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2670,6 +2670,40 @@
         "merge": "NOT_AUTHORIZED",
         "deployment": "NOT_AUTHORIZED"
       }
+    },
+    "consolidated_application_review": {
+      "entry": "8ae127544419cd4d2616d404cc7aef48627fab40",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "scope": "BE01–21 all batches, cross-module workflows and all default/custom role classes",
+      "status": "CROSS_OWNER_SOURCE_REVIEW_RECORDED_EXHAUSTIVE_CURRENT_CASE_RECONCILIATION_PARTIAL",
+      "source_fix": "550b7f43dd93f148a6bfc456b2f292f09b4f335d",
+      "regression": "c298736facf1c4a9e73a3e594bf5b1afbc6f26ee",
+      "regression_execution": "NOT_RUN_OWNER_DIRECTED",
+      "owner_direction": "7a9e0f14a309db56857b840365f3e7bbbbcdf606",
+      "purchase_tasks": "a2aa1bce2aacc2d1ebe5d12a8b9a448414ef4e3b",
+      "consolidated_tasks": "6901b54687426b4a6a85c3817ce786635aaa85ca",
+      "main_at_entry": {
+        "ahead": 164,
+        "behind": 0
+      },
+      "batch3_at_entry": {
+        "base": "cf18ddf19c59c138f83f98109bc6e909dd929e58",
+        "ahead": 117,
+        "behind": 0
+      },
+      "new_defects_fixed": 1,
+      "new_tests_executed": 0,
+      "prior_original_case_evidence": "Retained per-module; not fresh exhaustive independent current-source audit or integrated pass",
+      "conditional_gates": [
+        "D04 products.purchaseTaxPolicies unconditionally CONFIG_REQUIRED pending approved and implemented lawful purchase strategy; purchase completion/return positive workflow not operational yet",
+        "D04 actual POS lawful policy/registration/series/print and verified exact return authority",
+        "D05 verified lender mapping, incoming source and Finance DO report receiving/Q28"
+      ],
+      "handoff": "DEVELOPER_VERIFICATION_CANDIDATE_NOT_FORMALLY_ACCEPTED",
+      "merge": "DEVELOPER_CONDITIONAL_AFTER_REQUIRED_VERIFICATION_AND_OWNER_AUTHORITY_ONLY",
+      "deployment": "NOT_AUTHORIZED",
+      "independent": "NOT_RUN"
     }
   },
   "be01_planning": {
