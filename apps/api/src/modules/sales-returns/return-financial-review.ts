@@ -1,6 +1,6 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
-import {allocateReturnLine,unroundedReturnDocument,validateReturnSettlement,ReturnMoneyError,parseReturnMoney as money,parseReturnQuantity as qty,formatReturnQuantity as quantity} from './return-money-allocation.ts';
-import type {AllocatedMoney,SourceMoney} from './return-money-allocation.ts';
+import {allocateReturnLine,allocateReturnDocument,validateReturnSettlement,ReturnMoneyError,parseReturnMoney as money,parseReturnQuantity as qty,formatReturnQuantity as quantity} from './return-money-allocation.ts';
+import type {AllocatedMoney,SourceMoney,ReturnDocumentRule} from './return-money-allocation.ts';
 import type {validateReturnSelection} from './return-eligibility.ts';
 
 type Selection=ReturnType<typeof validateReturnSelection>;
@@ -10,7 +10,7 @@ export type ReturnFinancialHistory={lines:readonly PriorMoney[];totalMinor:strin
 /** A trusted server resolver must establish the actual applicable approval and
  * received entitlement. This is a narrow supported technical variant, not a
  * business default, browser input, approval flag or finance-linked policy. */
-export type VerifiedReturnAuthority={saleRef:string;branchId:string;policyRevision:string;verificationRef:string;allocationRule:'CUMULATIVE_HALF_UP';documentRule:'ZERO_ORIGINAL_ROUNDING';paymentRule:'VERIFIED_ORDINARY_RECEIVED_ENTITLEMENT';eligibleReceivedMinor:string};
+export type VerifiedReturnAuthority={saleRef:string;branchId:string;policyRevision:string;verificationRef:string;allocationRule:'CUMULATIVE_HALF_UP';documentRule:ReturnDocumentRule;paymentRule:'VERIFIED_ORDINARY_RECEIVED_ENTITLEMENT';eligibleReceivedMinor:string};
 export type ReviewActor={actorId:string;roleId:string;policyVersion:string};
 const ZERO:AllocatedMoney={baseQty:'0',grossMinor:'0',discountMinor:'0',preTaxDiscountMinor:'0',postTaxDiscountMinor:'0',taxableMinor:'0',cgstMinor:'0',sgstMinor:'0',igstMinor:'0',linePayableMinor:'0'};
 const MAX=9223372036854775807n,TTL=300000;
@@ -28,7 +28,7 @@ function priorMoney(p:PriorMoney|undefined,basis:SourceMoney['basis']):Allocated
  * prior allocations and an independently supplied verified authority. No stock,
  * wallet, document or outstanding balance changes; no permission to settle. */
 export function prepareFinancialReturn(s:ReturnReviewSource,history:ReturnFinancialHistory,selection:Selection,reason:string,policy:VerifiedReturnAuthority,actor:ReviewActor){
- if(policy.saleRef!==s.saleRef||policy.branchId!==s.branchId||!digest(policy.policyRevision)||!digest(policy.verificationRef)||policy.allocationRule!=='CUMULATIVE_HALF_UP'||policy.documentRule!=='ZERO_ORIGINAL_ROUNDING'||policy.paymentRule!=='VERIFIED_ORDINARY_RECEIVED_ENTITLEMENT'||s.expectedFinanceMinor!=='0'||!actor.actorId||!actor.roleId||!actor.policyVersion||!reason.trim()||!selection.length||!s.lines.length||s.lines.length>100)return reject();
+ if(policy.saleRef!==s.saleRef||policy.branchId!==s.branchId||!digest(policy.policyRevision)||!digest(policy.verificationRef)||policy.allocationRule!=='CUMULATIVE_HALF_UP'||policy.paymentRule!=='VERIFIED_ORDINARY_RECEIVED_ENTITLEMENT'||s.expectedFinanceMinor!=='0'||!actor.actorId||!actor.roleId||!actor.policyVersion||!reason.trim()||!selection.length||!s.lines.length||s.lines.length>100)return reject();
  const eligible=money(policy.eligibleReceivedMinor),paid=money(s.paidMinor),payable=money(s.payableMinor),settled=money(history.settledMinor),priorTotal=money(history.totalMinor);if(eligible>paid||paid>payable||settled>eligible||settled>priorTotal)return reject();
  const prior=new Map(history.lines.map(l=>[l.sourceLineId,l])),sourceIds=new Set(s.lines.map(l=>l.sourceLineId));if(prior.size!==history.lines.length||sourceIds.size!==s.lines.length||[...prior.keys()].some(k=>!sourceIds.has(k)))return reject();
  const requested=new Map<string,bigint>();for(const l of selection){if(!sourceIds.has(l.sourceLineId)||qty(l.baseQty)<=0n)return reject();requested.set(l.sourceLineId,(requested.get(l.sourceLineId)??0n)+qty(l.baseQty));}
@@ -40,10 +40,9 @@ export function prepareFinancialReturn(s:ReturnReviewSource,history:ReturnFinanc
   else if(Object.keys(ZERO).some(k=>p[k as keyof AllocatedMoney]!==ZERO[k as keyof AllocatedMoney]))return reject();
   const q=requested.get(l.sourceLineId);if(q!==undefined)allocations.push({sourceLineId:l.sourceLineId,amounts:allocateReturnLine(original,p,quantity(q),policy.allocationRule)});
  }
- if(priorTotals.reduce((sum,v)=>sum+money(v),0n)!==priorTotal)return reject();
- const returnMinor=unroundedReturnDocument(originalTotals,s.payableMinor,s.roundingAdjustmentMinor,priorTotals,allocations.map(x=>x.amounts.linePayableMinor));
+ const {returnMinor,documentRoundingMinor}=allocateReturnDocument({originalLinePayable:originalTotals,originalPayable:s.payableMinor,originalRounding:s.roundingAdjustmentMinor,previousLinePayable:priorTotals,previousDocumentTotal:history.totalMinor,newLinePayable:allocations.map(x=>x.amounts.linePayableMinor),rule:policy.documentRule});
  const remaining=eligible-settled,maximumSettlementMinor=String(remaining<money(returnMinor)?remaining:money(returnMinor));validateReturnSettlement({returnMinor,eligibleReceivedMinor:String(eligible),previousSettledMinor:String(settled),refundMinor:maximumSettlementMinor,creditMinor:'0'});
- const result={status:'REVIEWED' as const,invoiceDisplay:s.invoiceDisplay,selection,returnMinor,maximumSettlementMinor,allocations,message:'The selected return value has been reviewed. No refund, credit or stock change has been recorded.'};
+ const result={status:'REVIEWED' as const,invoiceDisplay:s.invoiceDisplay,selection,returnMinor,...(documentRoundingMinor==='0'?{}:{documentRoundingMinor}),maximumSettlementMinor,allocations,message:'The selected return value has been reviewed. No refund, credit or stock change has been recorded.'};
  // Bind exact ordered selection, original/previous financial facts, role, current
  // policy epoch and explicit approval. A token is not completion authority.
  const context=JSON.stringify(['BE16_RETURN_REVIEW_V1',actor,s,history,selection,reason.trim(),policy,result]);return {result,context};

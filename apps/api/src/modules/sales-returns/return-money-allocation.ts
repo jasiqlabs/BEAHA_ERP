@@ -60,3 +60,22 @@ export function validateReturnSettlement(input:{returnMinor:string;eligibleRecei
 
 // Shared exact parsers for the owner review assembly; no new rounding rule.
 export {money as parseReturnMoney,quantity as parseReturnQuantity,quantityText as formatReturnQuantity};
+
+export type ReturnDocumentRule='ZERO_ORIGINAL_ROUNDING'|'CUMULATIVE_SIGNED_ROUNDING';
+/** Allocate only the already recorded signed document adjustment. Historical
+ * document totals must agree with the cumulative entitlement at every review. */
+export function allocateReturnDocument(input:{originalLinePayable:readonly string[];originalPayable:string;originalRounding:string;previousLinePayable:readonly string[];previousDocumentTotal:string;newLinePayable:readonly string[];rule:ReturnDocumentRule}){
+ const {originalLinePayable,originalPayable,originalRounding,previousLinePayable,previousDocumentTotal,newLinePayable,rule}=input;
+ if(!originalLinePayable.length||!newLinePayable.length||!/^(0|-?[1-9][0-9]{0,18})$/.test(originalRounding))return reject('Verified document rounding rules are required.');
+ const adjustment=BigInt(originalRounding),absolute=adjustment<0n?-adjustment:adjustment;
+ if(absolute>MAX||rule!==(adjustment===0n?'ZERO_ORIGINAL_ROUNDING':'CUMULATIVE_SIGNED_ROUNDING'))return reject('Verified document rounding rules are required.');
+ const sum=(v:readonly string[])=>bounded(v.reduce((a,x)=>a+money(x),0n));
+ const original=sum(originalLinePayable),prior=sum(previousLinePayable),next=sum(newLinePayable),after=prior+next,originalTotal=money(originalPayable),priorTotal=money(previousDocumentTotal);
+ if(after>original||bounded(original+adjustment)!==originalTotal||original===0n&&adjustment!==0n)return reject('The return total exceeds the original invoice or its amounts do not reconcile.');
+ const entitlement=(q:bigint)=>original===0n?0n:(adjustment<0n?-1n:1n)*((2n*absolute*q+original)/(2n*original));
+ const previousAdjustment=entitlement(prior),nextAdjustment=entitlement(after)-previousAdjustment;
+ if(bounded(prior+previousAdjustment)!==priorTotal)return reject('Previous document round-off amounts require review.');
+ const returnMinor=bounded(next+nextAdjustment),cumulativeTotal=bounded(priorTotal+returnMinor);
+ if(cumulativeTotal>originalTotal||after===original&&cumulativeTotal!==originalTotal)return reject('The return total exceeds the original invoice or its amounts do not reconcile.');
+ return {returnMinor:String(returnMinor),documentRoundingMinor:String(nextAdjustment)};
+}

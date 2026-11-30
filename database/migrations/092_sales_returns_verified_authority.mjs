@@ -8,6 +8,7 @@ CREATE TABLE sales_returns_verified_authority (
  policy_revision varchar(64) NOT NULL CHECK(policy_revision~'^[0-9a-f]{64}$'),
  verification_ref varchar(64) NOT NULL CHECK(verification_ref~'^[0-9a-f]{64}$'),
  source_digest varchar(64) NOT NULL CHECK(source_digest~'^[0-9a-f]{64}$'),
+ document_rule text NOT NULL CHECK(document_rule IN ('ZERO_ORIGINAL_ROUNDING','CUMULATIVE_SIGNED_ROUNDING')),
  eligible_received_minor bigint NOT NULL CHECK(eligible_received_minor>=0),
  active boolean NOT NULL,created_at timestamptz NOT NULL DEFAULT clock_timestamp(),retired_at timestamptz,
  PRIMARY KEY(original_sale_id,policy_revision),

@@ -3,6 +3,7 @@ import {array,bad,boolean,params,read,record,segment,string,write} from '../iden
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s.toLowerCase();}
 function label(v:unknown,max=500){const s=string(v);if(!s.trim()||[...s].length>max||/[\u0000-\u001f\u007f]/u.test(s))return bad();return s;}
 function minor(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
+function signedMinor(v:unknown){const s=string(v);if(!/^(0|-?[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>9223372036854775807n||BigInt(s)<-9223372036854775807n)return bad();return s;}
 function day(v:unknown){const s=string(v);if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||s.startsWith('0000-'))return bad();const d=new Date(s+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==s)return bad();return s;}
 export function scaledQuantity(v:unknown):bigint|null{
  if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(v))return null;
@@ -31,15 +32,15 @@ export function parseReturnReview(v:unknown,input:ReturnReviewInput,invoiceDispl
  if(x.invoiceDisplay!==invoiceDisplay||JSON.stringify(selected)!==JSON.stringify(expected))return bad();
  if(x.status==='CONFIG_REQUIRED')return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected};
  if(x.status!=='REVIEWED')return bad();
- const returnMinor=minor(x.returnMinor),maximumSettlementMinor=minor(x.maximumSettlementMinor),fingerprint=string(x.fingerprint),expiresAt=string(x.expiresAt),token=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(fingerprint);
+ const returnMinor=minor(x.returnMinor),documentRoundingMinor=x.documentRoundingMinor===undefined?'0':signedMinor(x.documentRoundingMinor),maximumSettlementMinor=minor(x.maximumSettlementMinor),fingerprint=string(x.fingerprint),expiresAt=string(x.expiresAt),token=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(fingerprint);
  if(!token||!Number.isSafeInteger(Number(token[1]))||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)!==Number(token[1])||BigInt(maximumSettlementMinor)>BigInt(returnMinor))return bad();
  const requested=new Map<string,bigint>();for(const l of expected)requested.set(l.sourceLineId,(requested.get(l.sourceLineId)??0n)+scaledQuantity(l.baseQty)!);
  const allocations=array(x.allocations,(v):ReturnFinancialAllocation=>{const y=record(v),sourceLineId=uuid(y.sourceLineId),m=record(y.amounts),baseQty=qty(m.baseQty,true),grossMinor=minor(m.grossMinor),discountMinor=minor(m.discountMinor),preTaxDiscountMinor=minor(m.preTaxDiscountMinor),postTaxDiscountMinor=minor(m.postTaxDiscountMinor),taxableMinor=minor(m.taxableMinor),cgstMinor=minor(m.cgstMinor),sgstMinor=minor(m.sgstMinor),igstMinor=minor(m.igstMinor),linePayableMinor=minor(m.linePayableMinor);
   if(!requested.has(sourceLineId)||scaledQuantity(baseQty)!==requested.get(sourceLineId)||BigInt(preTaxDiscountMinor)+BigInt(postTaxDiscountMinor)!==BigInt(discountMinor)||BigInt(taxableMinor)+BigInt(cgstMinor)+BigInt(sgstMinor)+BigInt(igstMinor)-BigInt(postTaxDiscountMinor)!==BigInt(linePayableMinor)||BigInt(discountMinor)>BigInt(grossMinor)||BigInt(igstMinor)>0n&&(BigInt(cgstMinor)>0n||BigInt(sgstMinor)>0n))return bad();
   return {sourceLineId,amounts:{baseQty,grossMinor,discountMinor,preTaxDiscountMinor,postTaxDiscountMinor,taxableMinor,cgstMinor,sgstMinor,igstMinor,linePayableMinor}};
  });
- if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((sum,a)=>sum+BigInt(a.amounts.linePayableMinor),0n)!==BigInt(returnMinor))return bad();
- return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected,returnMinor,maximumSettlementMinor,allocations,fingerprint,expiresAt};
+ if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((sum,a)=>sum+BigInt(a.amounts.linePayableMinor),0n)+BigInt(documentRoundingMinor)!==BigInt(returnMinor))return bad();
+ return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected,returnMinor,...(documentRoundingMinor==='0'?{}:{documentRoundingMinor}),maximumSettlementMinor,allocations,fingerprint,expiresAt};
 }
 export const returnApi={
  async candidates(branchId:string,invoiceSearch:string){return parseReturnCandidates(await read('/sales-returns/eligible'+params({branchId,invoiceSearch})));},

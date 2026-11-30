@@ -48633,6 +48633,10 @@ export const openApi ={
                 "type": "string",
                 "pattern": "^(0|[1-9][0-9]{0,18})$"
               },
+              "documentRoundingMinor": {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+              },
               "maximumSettlementMinor": {
                 "type": "string",
                 "pattern": "^(0|[1-9][0-9]{0,18})$"
