@@ -379,3 +379,17 @@ export function leadEligibleBranchUsers(tx:Tx,a:AuthorizedIdentity,branchId:stri
  requireActions(a,'leads.view');
  return tx('locations_user_grant as g').join(leadReadBranches(tx,a).where({'l.id':branchId,'l.active':true}).as('b'),'b.id','g.location_id').select('g.user_id');
 }
+
+/** BE19 scoped branch projection; caller holds current identity policy guard. */
+export function complaintBranches(tx:Tx,a:AuthorizedIdentity,action:'complaints.view'|'complaints.create'|'complaints.lookup'|'complaints.edit'|'complaints.resolve'|'complaints.history'|'complaints.dashboard.view',activeOnly=false){
+ if(!['complaints.view','complaints.create','complaints.lookup','complaints.edit','complaints.resolve','complaints.history','complaints.dashboard.view'].includes(action))throw denied();
+ requireActions(a,'complaints.view',action);
+ const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ if(activeOnly)q.where('l.active',true);
+ return q;
+}
+export async function complaintBranch(tx:Tx,a:AuthorizedIdentity,action:Parameters<typeof complaintBranches>[2],branchId:string,write=false){
+ const q=complaintBranches(tx,a,action,write).where('l.id',branchId);
+ const r=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!r)throw denied();return r;
+}

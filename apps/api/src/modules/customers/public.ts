@@ -67,9 +67,16 @@ export async function complaintCustomerMatches(tx:Tx,actor:AuthorizedIdentity,br
  const scope=await resolveScope(actor,'complaints.lookup',id(branchValue,'branchId'),'CURRENT_READ',tx);
  if(scope.type!=='BRANCH')throw denied();
  const number=normalizeCustomerMobile(mobile);
- const key=requireAdminKeys(env).operation;
- if(!await admitCustomerLookup(tx,actor.user.id,customerSourceBucket(key,source),sourceLimit(env.CUSTOMER_LOOKUP_SOURCE_PER_MINUTE)))return {allowed:false as const,items:[]};
+ if(!await admitComplaintLookup(tx,actor,branchValue,source,env))return {allowed:false as const,items:[]};
  const rows=await tx<CustomerRow>('customers_customer').where({mobile_e164:number}).select('id','name','mobile_e164','address').orderBy('id').limit(51);
  if(rows.length>50)throw denied();
  return {allowed:true as const,items:rows.map(r=>({customerId:r.id,name:r.name,mobile:r.mobile_e164,address:r.address}))};
+}
+
+/** Both device and mobile lookups consume the same bounded actor/source admission. */
+export async function admitComplaintLookup(tx:Tx,actor:AuthorizedIdentity,branchValue:string,source:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
+ requireActions(actor,'complaints.view','complaints.lookup','customers.lookup');
+ const scope=await resolveScope(actor,'complaints.lookup',id(branchValue,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ return admitCustomerLookup(tx,actor.user.id,customerSourceBucket(requireAdminKeys(env).operation,source),sourceLimit(env.CUSTOMER_LOOKUP_SOURCE_PER_MINUTE));
 }
