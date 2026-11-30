@@ -1762,7 +1762,7 @@
     "module": "BE-21",
     "story": "US-003",
     "status": "CONSOLIDATED_BE01_21_CROSS_OWNER_SOURCE_REVIEW_PARTIAL_FORMAL_GATES_PENDING",
-    "source_checkpoint": "27db496121babe465f84ffb503c04aa159686b16",
+    "source_checkpoint": "a23f3ba7c4806d0e489df50cce1f89c27eeaae8e",
     "next": "Resume only outstanding exact current source cases and missing approved financial policy/return/finance authority; developer verification candidate is the consolidated Batch 4 branch. No repeat unchanged evidence. Developer Node24 locked build, full unit checks, fix/retest, actual required isolated migration/role/integration, independent review and conditional owner-authorized remote main merge. No ChatGPT live tests or merge.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
@@ -2670,6 +2670,15 @@
         "merge": "NOT_AUTHORIZED",
         "deployment": "NOT_AUTHORIZED"
       }
+    },
+    "purchase_mutation_recovery_followup": {
+      "entry": "ecff6f42559067b04543d0dfc156a7ba6720be30",
+      "source_revision": "f64fb85fdabe3990f100986b5bb69e139749812f",
+      "regression_revision": "a23f3ba7c4806d0e489df50cce1f89c27eeaae8e",
+      "tasks_revision": "322258bdae9483dc116e4894e1588279d4a77685",
+      "status": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+      "tests": "NOT_RUN_OWNER_DIRECTED",
+      "remaining_financial_authority": "Existing D04 purchase-specific policy and legal input authorization, D05 verified lender allocation and Q28 receiving approval unchanged; no assumed financial default or activated workflow."
     },
     "financial_source_candidate_followup": {
       "entry": "2c30ee01e56629eb0f88b1214251f8d74ed01a9d",
