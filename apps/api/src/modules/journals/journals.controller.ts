@@ -1,6 +1,6 @@
 import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
-import {accounts,accountDetail,saveAccount,accountOptions,branchOptions,journals,journalDetail,saveJournal,journalOperation,postJournal} from './journal-service.ts';
+import {accounts,accountDetail,saveAccount,accountOptions,branchOptions,journals,journalDetail,saveJournal,journalOperation,postJournal,journalHistory} from './journal-service.ts';
 type Request={headers:Record<string,string|string[]|undefined>};
 @Controller('journals')
 export class JournalsController{
@@ -17,6 +17,8 @@ export class JournalsController{
  operation(@Req() req:Request,@Param('key') key:string,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:[],interactive:true},(tx,a)=>journalOperation(tx,a,key,raw));}
  @Get() @Header('Cache-Control','private, no-store')
  list(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['journals.view'],interactive:true},(tx,a)=>journals(tx,a,raw));}
+ @Get(':id/history') @Header('Cache-Control','private, no-store')
+ history(@Req() req:Request,@Param('id') ref:string,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['journals.view','journals.history'],interactive:true},(tx,a)=>journalHistory(tx,a,ref,raw));}
  @Get(':id') @Header('Cache-Control','private, no-store')
  detail(@Req() req:Request,@Param('id') ref:string){return this.auth.authorize(browserCookie(req.headers),{actions:['journals.view'],interactive:true},(tx,a)=>journalDetail(tx,a,ref));}
  private origin(req:Request){requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);}
