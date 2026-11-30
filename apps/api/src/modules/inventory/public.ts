@@ -37,3 +37,5 @@ export {removePurchaseReturnStock} from './inventory-purchase-return-stock.ts';
 export type {PurchaseReturnStockLine,PurchaseReturnStockCommand} from './inventory-purchase-return-stock.ts';
 
 export {complaintPhysicalMatches,complaintPhysicalIdentity} from './inventory-complaint-source.ts';
+
+export {inventoryReport} from './inventory-report.ts';

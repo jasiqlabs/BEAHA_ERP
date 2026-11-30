@@ -395,3 +395,9 @@ export async function complaintProductIdentity(tx:Tx,a:AuthorizedIdentity,branch
  const category=f.category_id?await tx('products_category').where({id:f.category_id}).first('name'):null;
  return {skuId:String(s.id),productName:String(f.name),brandName:brand?String(brand.name):null,categoryName:category?String(category.name):null};
 }
+
+/** Report-only labels for actual inventory/transfer owner facts. No price or cost projection. */
+export function reportStockProducts(actor:AuthorizedIdentity,tx:Tx,action:string){
+ if(!['reports.product_inventory.view','reports.branch_stock.view','reports.warehouse_stock.view','reports.stock_transfer.view'].includes(action))throw denied();requireActions(actor,action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS').select('s.id as sku_id','s.item_code','f.name as product_name','u.name as unit_label');
+}

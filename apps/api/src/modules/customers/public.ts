@@ -80,3 +80,11 @@ export async function admitComplaintLookup(tx:Tx,actor:AuthorizedIdentity,branch
  if(scope.type!=='BRANCH')throw denied();
  return admitCustomerLookup(tx,actor.user.id,customerSourceBucket(requireAdminKeys(env).operation,source),sourceLimit(env.CUSTOMER_LOOKUP_SOURCE_PER_MINUTE));
 }
+
+/** Customer names only for an already scope-filtered wallet report page; no contacts or balances. */
+export async function walletReportNames(tx:Tx,a:AuthorizedIdentity,refs:readonly string[]){
+ requireActions(a,'reports.wallet.view');if(refs.length>50)throw denied();const ids=[...new Set(refs.map(r=>id(r,'customerId')))];
+ if(!ids.length)return new Map<string,string>();
+ const rows=await tx('customers_customer').whereIn('id',ids).select('id','name') as {id:string;name:string}[];
+ if(rows.length!==ids.length)throw denied();return new Map(rows.map(r=>[r.id,r.name]));
+}

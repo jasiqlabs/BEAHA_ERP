@@ -5,6 +5,9 @@ import {leadReport} from '../leads/public.ts';
 import {salesReturnReport} from '../sales-returns/public.ts';
 import {purchaseReturnReport} from '../purchase-returns/public.ts';
 import {estimateReport} from '../estimates/public.ts';
+import {inventoryReport} from '../inventory/public.ts';
+import {stockTransferReport} from '../stock-transfers/public.ts';
+import {walletReport} from '../wallet/public.ts';
 import {complaintReport} from '../complaints/public.ts';
 import {denied} from '../identity/public.ts';
 import type {ReportRead} from './scoped-report-reader.ts';
@@ -21,6 +24,11 @@ const adapters:Partial<Record<ReportKey,ReportRead>>={
  SALES_RETURN:(tx,a,refs,i,c)=>salesReturnReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId,skuId:i.dimensions.skuId},i.limit,c),
  PURCHASE_RETURN:(tx,a,refs,i,c)=>purchaseReturnReport(tx,a,refs,{...dated(i),supplierId:i.dimensions.supplierId,skuId:i.dimensions.skuId},i.limit,c),
  ESTIMATE:(tx,a,refs,i,c)=>estimateReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId,skuId:i.dimensions.skuId,status:i.dimensions.status},i.limit,c),
+ PRODUCT_INVENTORY:(tx,a,refs,i,c)=>inventoryReport(tx,a,'PRODUCT_INVENTORY',refs,{skuId:i.dimensions.skuId,product:i.dimensions.product},i.limit,c),
+ BRANCH_STOCK:(tx,a,refs,i,c)=>inventoryReport(tx,a,'BRANCH_STOCK',refs,{skuId:i.dimensions.skuId,product:i.dimensions.product},i.limit,c),
+ WAREHOUSE_STOCK:(tx,a,refs,i,c)=>inventoryReport(tx,a,'WAREHOUSE_STOCK',refs,{skuId:i.dimensions.skuId,product:i.dimensions.product},i.limit,c),
+ STOCK_TRANSFER:(tx,a,refs,i,c)=>stockTransferReport(tx,a,refs,{...dated(i),skuId:i.dimensions.skuId,state:i.dimensions.state},i.limit,c),
+ WALLET:(tx,a,refs,i,c)=>walletReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId},i.limit,c),
  COMPLAINTS:(tx,a,refs,i,c)=>complaintReport(tx,a,refs,{...dated(i),status:i.dimensions.status,skuId:i.dimensions.skuId,product:i.dimensions.product,brand:i.dimensions.brand},i.limit,c)
 };
 export function availableReportAdapter(key:ReportKey):ReportRead|undefined{return Object.hasOwn(adapters,key)?adapters[key]:undefined;}

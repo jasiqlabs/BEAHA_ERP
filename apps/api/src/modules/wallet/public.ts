@@ -60,3 +60,5 @@ async function post(source:OwnerSource,input:SourceContext,sourceValue:string,tx
 }
 export function debitForSale(input:WalletSaleDebit,tx:Tx,env:Env){return post('SALE_DEBIT',input,input.saleRef,tx,env);}
 export function creditForReturn(input:WalletReturnCredit,tx:Tx,env:Env){return post('RETURN_CREDIT',input,input.returnRef,tx,env);}
+
+export {walletReport} from './wallet-report.ts';

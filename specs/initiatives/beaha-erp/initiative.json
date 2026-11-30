@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_US001_TEN_PRIVATE_OWNER_REPORT_ADAPTERS",
-    "source_checkpoint": "cea6759df767b1a1241aad2e8693b7cb32a81e0a",
-    "next": "Finish private inventory, stock transfers, payment mode, wallet, GST/non-GST, attendance and verified finance receiving contract; finalize exact permission catalog, API/Web and dual QA. No reporting route activated.",
+    "status": "BE21_US001_FIFTEEN_PRIVATE_OWNER_REPORT_ADAPTERS",
+    "source_checkpoint": "360283612ca394bba7f28e5f64f9856a6bb11a97",
+    "next": "Complete payment, GST/non-GST and attendance owner read contracts and finance unavailable/verified receiving review; reconcile inventory source-attributed transit and STN endpoint labels against exact BW07 approval before API exposure. Complete typed catalog/API/Web and original dual QA.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
