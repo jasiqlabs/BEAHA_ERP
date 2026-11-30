@@ -82,8 +82,8 @@ export async function attendanceOwnHistoryLabels(tx:Tx,actor:AuthorizedIdentity,
  await attendanceOwnHistoryEmployee(tx,actor);return ownAttendanceBranchLabels(tx,actor,refs);
 }
 /** Current roster candidates have active account/profile and explicit branch grant. */
-export function attendanceCurrentReportProfiles(tx:Tx,actor:AuthorizedIdentity,branches:readonly string[]|undefined,action:'attendance.records.view'|'reports.attendance.view'='attendance.records.view'){
- if(action!=='attendance.records.view'&&action!=='reports.attendance.view')throw denied();requireActions(actor,action);
+export function attendanceCurrentReportProfiles(tx:Tx,actor:AuthorizedIdentity,branches:readonly string[]|undefined,action:'attendance.records.view'|'reports.attendance.view'|'reports.workforce.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view'&&action!=='reports.workforce.view')throw denied();requireActions(actor,action);
  const grants=attendanceReportGrants(tx,actor,branches,action);
  const accounts=attendanceReportAccounts(tx,actor,grants.clone().clearSelect().select('g.user_id'),true,action);
  return tx('employees_profile as p').join(grants.as('g'),'g.user_id','p.user_id').join(accounts.as('u'),'u.user_id','p.user_id')
@@ -139,3 +139,5 @@ export function attendanceReportChoiceNames(tx:Tx,a:AuthorizedIdentity,ids:Retur
  const accounts=attendanceReportAccounts(tx,a,profiles.clone().select('user_id'),false,'reports.attendance.view');
  return tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids.clone()).select('p.id','u.name as label');
 }
+
+export {workforceReport} from './workforce-report.ts';
