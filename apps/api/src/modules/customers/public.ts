@@ -55,3 +55,21 @@ export {normalizeCustomerMobile,CustomerInputError} from './customer-input.ts';
 import type {CustomerService} from './customer-service.ts';
 export type SaleCustomerLookup=Pick<CustomerService,'lookupForSale'>;
 export type EstimateCustomerLookup=Pick<CustomerService,'lookupForEstimate'>;
+
+import {requireActions,requireAdminKeys} from '../identity/public.ts';
+import {customerSourceBucket,sourceLimit} from './customer-lookup-policy.ts';
+import {admitCustomerLookup} from './customer-lookup-rate.ts';
+import {normalizeCustomerMobile} from './customer-input.ts';
+/** Receiving complaint lookup keeps the existing shared actor/source rate limit.
+ * Caller must commit a denied admission before translating it to a safe 429. */
+export async function complaintCustomerMatches(tx:Tx,actor:AuthorizedIdentity,branchValue:string,mobile:unknown,source:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
+ requireActions(actor,'complaints.view','complaints.lookup','customers.lookup');
+ const scope=await resolveScope(actor,'complaints.lookup',id(branchValue,'branchId'),'CURRENT_READ',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ const number=normalizeCustomerMobile(mobile);
+ const key=requireAdminKeys(env).operation;
+ if(!await admitCustomerLookup(tx,actor.user.id,customerSourceBucket(key,source),sourceLimit(env.CUSTOMER_LOOKUP_SOURCE_PER_MINUTE)))return {allowed:false as const,items:[]};
+ const rows=await tx<CustomerRow>('customers_customer').where({mobile_e164:number}).select('id','name','mobile_e164','address').orderBy('id').limit(51);
+ if(rows.length>50)throw denied();
+ return {allowed:true as const,items:rows.map(r=>({customerId:r.id,name:r.name,mobile:r.mobile_e164,address:r.address}))};
+}

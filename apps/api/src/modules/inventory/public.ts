@@ -35,3 +35,5 @@ export type {PurchaseReturnSourceLine} from './inventory-purchase-return-source.
 /** BE17 same-transaction supplier return stock deduction; caller holds original purchase lock. */
 export {removePurchaseReturnStock} from './inventory-purchase-return-stock.ts';
 export type {PurchaseReturnStockLine,PurchaseReturnStockCommand} from './inventory-purchase-return-stock.ts';
+
+export {complaintPhysicalMatches,complaintPhysicalIdentity} from './inventory-complaint-source.ts';

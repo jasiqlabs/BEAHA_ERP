@@ -380,3 +380,18 @@ export function leadInterestProducts(a:AuthorizedIdentity,tx:Tx,action:'leads.cr
  if(action!=='leads.create'&&action!=='leads.edit')throw denied();requireActions(a,'leads.view',action);
  return tx('products_sku as s').join('products_family as f','f.id','s.family_id').where({'s.active':true,'f.active':true}).select('s.id','s.item_code as itemCode','f.name as productName');
 }
+
+/** BE19 scoped product identity, not a price, tax or unrestricted master projection. */
+export async function complaintProductIdentity(tx:Tx,a:AuthorizedIdentity,branchValue:string,skuValue:string,purpose:'complaints.lookup'|'complaints.create'|'complaints.edit'){
+ if(!['complaints.lookup','complaints.create','complaints.edit'].includes(purpose))throw denied();
+ requireActions(a,'complaints.view','complaints.lookup',purpose);
+ const scope=await resolveScope(a,purpose,id(branchValue,'branchId'),purpose==='complaints.lookup'?'CURRENT_READ':'ACTIVE_WRITE',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ const skuId=id(skuValue,'skuId');
+ const hint=await tx('products_sku').where({id:skuId}).first('family_id');if(!hint)throw absent();
+ const f=await tx('products_family').where({id:hint.family_id}).select('id','name','brand_id','category_id').forShare().first();if(!f)throw absent();
+ const s=await tx('products_sku').where({id:skuId,family_id:f.id}).select('id').forShare().first();if(!s)throw absent();
+ const brand=f.brand_id?await tx('products_brand').where({id:f.brand_id}).first('name'):null;
+ const category=f.category_id?await tx('products_category').where({id:f.category_id}).first('name'):null;
+ return {skuId:String(s.id),productName:String(f.name),brandName:brand?String(brand.name):null,categoryName:category?String(category.name):null};
+}
