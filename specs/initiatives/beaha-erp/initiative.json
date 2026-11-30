@@ -1743,7 +1743,7 @@
     "module": "BE-18",
     "story": "US-003",
     "status": "BATCH_3_SOURCE_CANDIDATE_POST_HANDOFF_REPAIR_VERIFICATION_PENDING",
-    "source_checkpoint": "969435f7a793ec427adf6ac802dd9636de24a160",
+    "source_checkpoint": "7703a471dd8a50ec8ea311647f15d61788be4d5f",
     "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
@@ -2130,7 +2130,8 @@
           "BE18/US-003-QA07"
         ],
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
-        "verification": "Source re-review; authored focused regression pending execution; full locked and integrated gates retained; owner-directed no React/Chromium"
+        "verification": "Actual targeted Node22.16.0 extracted-function check (exact committed states and leadStatusChoices lines from 7703a471dd8a50ec8ea311647f15d61788be4d5f, synthetic type alias and initial-selection harness): node --experimental-strip-types --test status.test.mjs — 2/2 PASS, 0 fail. Four choices without scheduling, five with scheduling; already scheduled status cannot default to an unavailable choice. Full registered lead-web suite and actual React interaction NOT_RUN; local repository checkout unavailable (GitHub DNS resolution failed), Node24 locked application build not executed. Same-agent review only.",
+        "source_revision": "7703a471dd8a50ec8ea311647f15d61788be4d5f"
       }
     }
   },
