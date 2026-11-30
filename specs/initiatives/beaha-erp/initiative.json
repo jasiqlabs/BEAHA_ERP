@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-001",
-    "status": "BE16_ALL_STORY_SOURCE_CANDIDATES_ASSEMBLED_BE17_NEXT",
-    "source_checkpoint": "aafbd339136d2518176fa8f3924353b03518bdf5",
-    "next": "BE17 US001 actual purchase/inventory owner eligibility contracts, complete source and two QA traces, feasible backend/types/unit/Neon; live React/Chromium deferred only. Reconcile BE16 missing second-pass evidence once before handoff.",
+    "status": "BE17_US001_ORIGINAL_PURCHASE_STOCK_OWNERS_IMPLEMENTED",
+    "source_checkpoint": "77740020aa89adfa7c838bc7dbeca719b156c516",
+    "next": "BE17 US001 finish return-owned eligibility schema/history, cumulative original cap and shared SKU available selection, guarded lookup/detail/selection review, responsive Web, all ten QA cases twice, affected type/unit/API/Neon. Skip only live React/Chromium; no live posting.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1973,6 +1973,21 @@
         "approval": "Existing delegated history/DLD/UIUX, no independent or production acceptance",
         "remaining": "Full locked build/contract/types/unit, clean migration and app-role integrated QA, actual legal/financial/posting authority, independent review.",
         "next": "BE17 Purchase Returns US001: exact approved scope and actual purchase/inventory owner dependency delta, source-first candidate authoring and original QA code traces only under current owner direction; no live Chromium/runtime repetition. Formal BE16 and batch verification gates retained."
+      },
+      "be17_us001_checkpoint": {
+        "status": "OWNER_FACADES_IMPLEMENTED_TESTED_PARTIAL",
+        "entry": "68ded585100bfbfb34c26a423ba913f650bb76ab",
+        "source_revision": "77740020aa89adfa7c838bc7dbeca719b156c516",
+        "purchase_blob": "872a124fa9492d683a8f982cc0f365cf6945ebfd",
+        "inventory_blob": "e90b560073cfbbe6815a18982d492b20d086c3a5",
+        "test_blob": "e5de4b75d6799fa6e791eab65504a931d1dd33de",
+        "focused": "6/6 PASS Node22.16 synthetic boundaries; affected changed inventory 3/3 PASS",
+        "types": "Isolated strict tsc synthetic declarations initially TS7006; fixed and PASS; full locked NOT_RUN",
+        "database": "Actual rollback-contained Neon acquisition/current availability and unique constraint fixture PASS, no persisted changes; integrated app-role and full prefix NOT_RUN",
+        "qa": "Owner-level two review passes only, full ten-case dual trace pending",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "BE17 US001 finish return-owned eligibility schema/history, cumulative original cap and shared SKU available selection, guarded lookup/detail/selection review, responsive Web, all ten QA cases twice, affected type/unit/API/Neon. Skip only live React/Chromium; no live posting."
       }
     }
   },

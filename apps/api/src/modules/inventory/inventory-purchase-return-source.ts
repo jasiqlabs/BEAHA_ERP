@@ -21,7 +21,7 @@ export async function eligiblePurchaseReturnStock(tx:Tx,a:AuthorizedIdentity,loc
  for(const l of input){
   const sourceLineId=id(l.sourceLineId,'sourceLineId'),skuId=id(l.skuId,'skuId'),baseQty=parse(()=>quantityText(quantityScaled(l.baseQty)));
   if(lines.has(sourceLineId)||l.kind!=='GOODS'&&l.kind!=='SERVICE'||typeof l.serialized!=='boolean'||!Array.isArray(l.unitRefs)||l.kind==='SERVICE'&&l.serialized||l.serialized!==Boolean(l.unitRefs.length)||l.serialized&&baseQty!==String(l.unitRefs.length))throw invalid('lines','Review the original purchase items.');
-  const line={sourceLineId,skuId,kind:l.kind,serialized:l.serialized,baseQty,unitRefs:l.unitRefs.map(u=>id(u,'unitRef'))};lines.set(sourceLineId,line);
+  const line:PurchaseReturnSourceLine={sourceLineId,skuId,kind:l.kind,serialized:l.serialized,baseQty,unitRefs:l.unitRefs.map((u:unknown)=>id(u,'unitRef'))};lines.set(sourceLineId,line);
   for(const unit of line.unitRefs){if(expected.has(unit)||expected.size>=500)throw invalid('lines','Review distinct original physical items.');expected.set(unit,line);}
  }
  const goods=[...lines.values()].filter(l=>l.kind==='GOODS'),skuIds=[...new Set(goods.map(l=>l.skuId))].sort();
