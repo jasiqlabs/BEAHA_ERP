@@ -1,6 +1,6 @@
 import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
-import {accounts,accountDetail,saveAccount,accountOptions,branchOptions,journals,journalDetail,saveJournal,journalOperation} from './journal-service.ts';
+import {accounts,accountDetail,saveAccount,accountOptions,branchOptions,journals,journalDetail,saveJournal,journalOperation,postJournal} from './journal-service.ts';
 type Request={headers:Record<string,string|string[]|undefined>};
 @Controller('journals')
 export class JournalsController{
@@ -28,4 +28,6 @@ export class JournalsController{
  create(@Req() req:Request,@Body() raw:unknown){this.origin(req);return this.auth.authorize(browserCookie(req.headers),{actions:['journals.view','journals.create','journals.accounts.lookup'],mutation:true,csrf:req.headers['x-csrf-token']},(tx,a)=>saveJournal(tx,a,null,raw));}
  @Patch(':id') @HttpCode(200) @Header('Cache-Control','private, no-store')
  edit(@Req() req:Request,@Param('id') ref:string,@Body() raw:unknown){this.origin(req);return this.auth.authorize(browserCookie(req.headers),{actions:['journals.view','journals.edit','journals.accounts.lookup'],mutation:true,csrf:req.headers['x-csrf-token']},(tx,a)=>saveJournal(tx,a,ref,raw));}
+ @Post(':id/post') @HttpCode(200) @Header('Cache-Control','private, no-store')
+ post(@Req() req:Request,@Param('id') ref:string,@Body() raw:unknown){this.origin(req);return this.auth.authorize(browserCookie(req.headers),{actions:['journals.view','journals.post'],mutation:true,csrf:req.headers['x-csrf-token']},(tx,a)=>postJournal(tx,a,ref,raw));}
 }

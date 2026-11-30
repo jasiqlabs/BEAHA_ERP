@@ -438,3 +438,4 @@ export type JournalSummary = { id: string; branchId: string; branchName: string;
 export type JournalDetail = { id: string; branchId: string; branchName: string; referenceDate: string; state: "DRAFT" | "POSTED"; numberDisplay?: string; debitMinor: string; creditMinor: string; differenceMinor: string; version: string; allowedActions: Array<string>; narration: string; lines: Array<JournalLine>; };
 export type JournalPage = { items: Array<JournalSummary>; nextCursor: string | null; };
 export type JournalBranchOptions = { items: Array<LeadBranchOption>; };
+export type JournalPost = { expectedVersion: string; requestKey: string; };

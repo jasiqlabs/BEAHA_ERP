@@ -43,3 +43,10 @@ export function journalEdit(raw:unknown){
  const x=fields(raw,['expectedVersion','requestKey'],['referenceDate','narration','lines']);if(!['referenceDate','narration','lines'].some(k=>Object.hasOwn(x,k)))throw invalid('request','Enter at least one change.');
  return {...(Object.hasOwn(x,'referenceDate')?{referenceDate:journalDate(x.referenceDate)}:{}),...(Object.hasOwn(x,'narration')?{narration:label(x.narration,'narration',1000,true)}:{}),...(Object.hasOwn(x,'lines')?{lines:journalLines(x.lines)}:{}),expectedVersion:journalVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
 }
+
+export function journalPost(raw:unknown){const x=fields(raw,['expectedVersion','requestKey']);return {expectedVersion:journalVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};}
+export function postingTotals(lines:readonly Pick<JournalLineInput,'debitMinor'|'creditMinor'>[]){
+ const totals=journalTotals(lines);
+ if(lines.length<2||lines.length>100||!totals.balanced)throw invalid('lines','Debits and credits must balance before posting.');
+ return totals;
+}

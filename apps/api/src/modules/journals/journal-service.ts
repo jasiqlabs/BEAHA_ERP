@@ -2,22 +2,22 @@ import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,queryActive,stale,nextVersion} from '../identity/public.ts';
 import {journalBranch,journalBranches} from '../locations/public.ts';
-import {accountCreate,accountEdit,journalCreate,journalEdit,journalDate,journalTotals} from './journal-input.ts';
+import {accountCreate,accountEdit,journalCreate,journalEdit,journalDate,journalTotals,journalPost,postingTotals} from './journal-input.ts';
 import type {JournalLineInput} from './journal-input.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 
-type Action='journals.accounts.create'|'journals.accounts.edit'|'journals.accounts.change_status'|'journals.create'|'journals.edit';
+type Action='journals.accounts.create'|'journals.accounts.edit'|'journals.accounts.change_status'|'journals.create'|'journals.edit'|'journals.post';
 type Op={actor_id:string;action_key:Action;branch_id:string|null;digest:Buffer;result_kind:'ACCOUNT'|'JOURNAL';result_ref:string;result_version:string;additional_edit:boolean};
 type Account={id:string;code:string;code_key:string;name:string;active:boolean;version:string};
 type Journal={id:string;branch_id:string;branch_name:string;branch_active:boolean;reference_date:string;narration:string;state:'DRAFT'|'POSTED';number:string|null;version:string;correction_of:string|null;debit_minor:string;credit_minor:string};
-const actions:readonly Action[]=['journals.accounts.create','journals.accounts.edit','journals.accounts.change_status','journals.create','journals.edit'];
+const actions:readonly Action[]=['journals.accounts.create','journals.accounts.edit','journals.accounts.change_status','journals.create','journals.edit','journals.post'];
 const accountAction=(a:Action)=>a.startsWith('journals.accounts.');
 const receipt=(ref:string,version:string)=>({state:'CONFIRMED' as const,resultRef:ref,resultVersion:String(version)});
 async function lockKey(tx:Tx,a:AuthorizedIdentity,action:Action,key:string){await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['journals|'+a.user.id+'|'+action+'|'+key]);}
 async function operation(tx:Tx,a:AuthorizedIdentity,action:Action,key:string){return tx<Op>('journals_operation').where({actor_id:a.user.id,action_key:action,request_key:key}).first();}
 async function replay(tx:Tx,a:AuthorizedIdentity,o:Op){
  if(accountAction(o.action_key)){requireActions(a,'journals.accounts.view',o.action_key);if(o.additional_edit)requireActions(a,'journals.accounts.edit');}
- else{requireActions(a,'journals.view',o.action_key,'journals.accounts.lookup');if(!o.branch_id)throw denied();await journalBranch(tx,a,o.action_key as 'journals.create'|'journals.edit',o.branch_id);}
+ else{requireActions(a,'journals.view',o.action_key);if(o.action_key!=='journals.post')requireActions(a,'journals.accounts.lookup');if(!o.branch_id)throw denied();await journalBranch(tx,a,o.action_key as 'journals.create'|'journals.edit'|'journals.post',o.branch_id);}
  return receipt(o.result_ref,o.result_version);
 }
 async function record(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,branch:string|null,ref:string,version:string,digest:Buffer,fields:string[],additionalEdit=false){
@@ -84,7 +84,7 @@ function columns(tx:Tx){
 }
 function journalView(a:AuthorizedIdentity,r:Journal){
  const debit=BigInt(r.debit_minor),credit=BigInt(r.credit_minor);
- return {id:r.id,branchId:r.branch_id,branchName:r.branch_name,referenceDate:r.reference_date,state:r.state,...(r.number?{numberDisplay:'JV-'+r.number}:{}),debitMinor:String(debit),creditMinor:String(credit),differenceMinor:String(debit-credit),version:String(r.version),allowedActions:['journals.view',...(r.state==='DRAFT'&&r.branch_active&&a.actions.includes('journals.edit')&&a.actions.includes('journals.accounts.lookup')?['journals.edit']:[])]};
+ return {id:r.id,branchId:r.branch_id,branchName:r.branch_name,referenceDate:r.reference_date,state:r.state,...(r.number?{numberDisplay:'JV-'+r.number}:{}),debitMinor:String(debit),creditMinor:String(credit),differenceMinor:String(debit-credit),version:String(r.version),allowedActions:['journals.view',...(r.state==='DRAFT'&&r.branch_active&&a.actions.includes('journals.edit')&&a.actions.includes('journals.accounts.lookup')?['journals.edit']:[]),...(r.state==='DRAFT'&&r.branch_active&&a.actions.includes('journals.post')?['journals.post']:[])]};
 }
 async function journalRow(tx:Tx,a:AuthorizedIdentity,target:string){const r=await directory(tx,a).where('j.id',target).select(...columns(tx)).first() as Journal|undefined;if(!r)throw absent();return r;}
 export async function journals(tx:Tx,a:AuthorizedIdentity,raw:unknown){
@@ -114,7 +114,7 @@ export async function journalDetail(tx:Tx,a:AuthorizedIdentity,target:unknown){
 }
 async function lockAccounts(tx:Tx,lines:readonly JournalLineInput[]){
  const refs=[...new Set(lines.map(l=>l.accountId))].sort(),rows=await tx<Account>('journals_account').whereIn('id',refs).orderBy('id').forShare();
- if(rows.length!==refs.length||rows.some(r=>!r.active))throw invalid('lines','Choose active accounts for every journal line.');
+ if(rows.length!==refs.length||rows.some(r=>!r.active))throw invalid('lines','Choose active accounts for every journal line.');return rows;
 }
 async function insertLines(tx:Tx,ref:string,lines:readonly JournalLineInput[]){
  await tx('journals_line').insert(lines.map((l,i)=>({id:randomUUID(),journal_id:ref,ordinal:i+1,account_id:l.accountId,debit_minor:l.debitMinor,credit_minor:l.creditMinor,tag:l.tag})));
@@ -139,4 +139,29 @@ export async function saveJournal(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:
  const version=nextVersion(String(row.version));
  await tx('journals_document').where({id:ref!,branch_id:branch}).update({...(data.referenceDate!==undefined?{reference_date:data.referenceDate}:{}),...(data.narration!==undefined?{narration:data.narration}:{}),version,updated_at:tx.raw('clock_timestamp()')});
  return record(tx,a,action,x.requestKey,branch,ref!,version,digest,['referenceDate','narration','lines'].filter(k=>Object.hasOwn(data,k)));
+}
+
+/** Only this owner posts; the enclosing authorization UoW commits all writes or none. */
+export async function postJournal(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:unknown){
+ const action='journals.post' as const;
+ requireActions(a,'journals.view',action);
+ const ref=id(target,'journalId'),x=journalPost(raw),hint=await journalRow(tx,a,ref),branch=hint.branch_id;
+ await journalBranch(tx,a,action,branch);
+ const digest=changeDigest(requireAdminKeys(process.env).operation,action,ref,x);
+ await lockKey(tx,a,action,x.requestKey);
+ const old=await operation(tx,a,action,x.requestKey);
+ if(old){if(old.branch_id!==branch||old.result_ref!==ref)throw denied();const result=await replay(tx,a,old);assertSamePayload(old.digest,digest);return result;}
+ await journalBranch(tx,a,action,branch,true);
+ const row=await tx('journals_document').where({id:ref,branch_id:branch}).forUpdate().first();
+ if(!row||row.state!=='DRAFT'||String(row.version)!==x.expectedVersion)throw stale();
+ const stored=await tx('journals_line').where({journal_id:ref}).select('id','account_id','debit_minor','credit_minor','tag').orderBy('ordinal').limit(101) as {id:string;account_id:string;debit_minor:string;credit_minor:string;tag:string|null}[];
+ const lines=stored.map(l=>({accountId:l.account_id,debitMinor:String(l.debit_minor),creditMinor:String(l.credit_minor),tag:l.tag}));
+ postingTotals(lines);
+ const accounts=await lockAccounts(tx,lines),byId=new Map(accounts.map(v=>[v.id,v]));
+ for(const l of stored){const account=byId.get(l.account_id)!;const n=await tx('journals_line').where({id:l.id,journal_id:ref}).update({account_code_snapshot:account.code,account_name_snapshot:account.name});if(n!==1)throw stale();}
+ const version=nextVersion(String(row.version));
+ // Nonstatutory number allocated only for this posting; sequence gaps on rollback are permitted.
+ const n=await tx('journals_document').where({id:ref,branch_id:branch,state:'DRAFT',version:x.expectedVersion}).update({state:'POSTED',number:tx.raw("nextval('journals_number_seq')"),posted_by:a.user.id,posted_at:tx.raw('statement_timestamp()'),updated_at:tx.raw('clock_timestamp()'),version});
+ if(n!==1)throw stale();
+ return record(tx,a,action,x.requestKey,branch,ref,version,digest,['state','number','postedAt','accountSnapshots']);
 }
