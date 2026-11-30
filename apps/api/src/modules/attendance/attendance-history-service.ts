@@ -1,8 +1,9 @@
 import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireActions,requireAdminKeys,id,invalid,denied,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
-import {attendanceReportBranches,attendanceReportBranch} from '../locations/public.ts';
+import {attendanceReportBranches,attendanceReportBranch,reportLocationSelection} from '../locations/public.ts';
 import {attendanceOwnHistoryEmployee,attendanceOwnHistoryLabels,attendanceCurrentReportProfiles,attendanceReportNames} from '../employees/public.ts';
+import {validReportRange,validReportPage} from '../../platform/report-input.ts';
 import {AttendanceInputError} from './attendance-input.ts';
 import {localBusinessDate} from './attendance-mark-policy.ts';
 import {historyRange,reportBranches,reportStatus,attendanceStatus,ATTENDANCE_STATUS_SQL} from './attendance-history-policy.ts';
@@ -25,21 +26,10 @@ function view(row:Fact,day:string,branchName:string|null,employeeName:string,all
 function photoUnavailable(){return new ApiFault(404,{code:'SELFIE_UNAVAILABLE',message:'The requested image is unavailable.'});}
 function boundedCount(value:unknown){const n=Number(value);if(!Number.isSafeInteger(n)||n<0)throw new Error('Invalid attendance count');return n;}
 /** Bounded owner report projection for authorized, current transaction actors. No file bytes or storage references. */
-export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:unknown,env:Readonly<Record<string,string|undefined>>){
- requireActions(a,VIEW);
- const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status']);const keys=requireAdminKeys(env);
- const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status));
-   const day=await today(tx),range=parsed(()=>historyRange(q.from,q.to,day)),scope=attendanceReportBranches(tx,a,VIEW);
-   if(branchIds){scope.whereIn('l.id',branchIds);const authorized=await scope.clone();if(authorized.length!==branchIds.length)throw denied();}
-   const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
-   const current=attendanceCurrentReportProfiles(tx,a,branchIds);
-   const permitted=scope.toSQL(),profiles=current.toSQL();
-   // Actual marks always take precedence globally for employee/day. A historical
-   // roster in A is not falsely absent when an actual mark exists in B; the B
-   // mark is only returned to a viewer authorized for its actual recorded branch.
-   // Missing past assignment cannot be inferred from current profile; unknown
-   // current-day rows use only current eligible profiles, not fake historical facts.
-   const result=await tx.raw(`
+/** Shared attendance facts; actual historical mark overrides roster everywhere. */
+function attendanceFacts(scope:ReturnType<typeof attendanceReportBranches>,current:ReturnType<typeof attendanceCurrentReportProfiles>,range:{from:string;to:string},day:string){
+ const permitted=scope.toSQL(),profiles=current.toSQL();
+ return {sql:`
     WITH permitted_branches AS (${permitted.sql}),current_profiles AS (${profiles.sql}),facts AS (
       SELECT m.employee_id,m.branch_id,m.business_date,m.id AS mark_id,m.captured_at AS marked_at,m.roster_scheduled AS scheduled,
        m.work_start_snapshot AS work_start,m.geofence_result,o.captured_at AS clocked_out_at,o.geofence_result AS clock_out_geofence_result
@@ -55,7 +45,20 @@ export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:un
        AND NOT EXISTS(SELECT 1 FROM attendance_roster r WHERE r.employee_id=p.id AND r.business_date=?::date)
     ),projected AS (
      SELECT f.*, ${ATTENDANCE_STATUS_SQL} AS status FROM facts f
-    ),summary AS (
+    )`,bindings:[...permitted.bindings,...profiles.bindings,range.from,range.to,range.from,range.to,day,day,range.from,range.to,day,day,day,day]};
+}
+
+export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:unknown,env:Readonly<Record<string,string|undefined>>){
+ requireActions(a,VIEW);
+ const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status']);const keys=requireAdminKeys(env);
+ const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status));
+   const day=await today(tx),range=parsed(()=>historyRange(q.from,q.to,day)),scope=attendanceReportBranches(tx,a,VIEW);
+   if(branchIds){scope.whereIn('l.id',branchIds);const authorized=await scope.clone();if(authorized.length!==branchIds.length)throw denied();}
+   const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   const current=attendanceCurrentReportProfiles(tx,a,branchIds);
+   const facts=attendanceFacts(scope,current,range,day);
+   const result=await tx.raw(`
+    ${facts.sql},summary AS (
      SELECT count(*) FILTER (WHERE status='PRESENT') AS present,count(*) FILTER (WHERE status='ABSENT') AS absent,
       count(*) FILTER (WHERE status='NOT_MARKED') AS not_marked,count(*) FILTER (WHERE status='UNKNOWN') AS unknown FROM projected
     ),page_rows AS (
@@ -66,7 +69,7 @@ export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:un
      ORDER BY p.business_date DESC,p.employee_id ASC LIMIT ?
     )
     SELECT summary.*,coalesce((SELECT json_agg(page_rows ORDER BY business_date DESC,employee_id ASC) FROM page_rows),'[]'::json) AS items FROM summary
-   `,[...permitted.bindings,...profiles.bindings,range.from,range.to,range.from,range.to,day,day,range.from,range.to,day,day,day,day,status??null,status??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
+   `,[...facts.bindings,status??null,status??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
    const summary=result.rows[0] as {present:unknown;absent:unknown;not_marked:unknown;unknown:unknown;items:Fact[]},page=summary.items.slice(0,limit),last=page.at(-1);
    const names=await attendanceReportNames(tx,a,page.map(x=>x.employee_id)),allowPhoto=a.actions.includes(PHOTO);
    return {today:day,counts:{present:boundedCount(summary.present),absent:boundedCount(summary.absent),notMarked:boundedCount(summary.not_marked),unknown:boundedCount(summary.unknown)},
@@ -131,4 +134,33 @@ export class AttendanceHistoryService{
   await this.auth.authorize(req.token,{actions,interactive:true},async(tx,a)=>{const current=await this.photoMetadata(tx,a,markId,clockOut);if(current.storage_ref!==metadata.storage_ref||!current.sha256.equals(metadata.sha256))throw photoUnavailable();});
   return {bytes,contentType:metadata.content_type};
  }
+}
+
+/** Central report uses the same facts as local attendance, with totals filtered
+ * by both employee and status; no geofence, photo, or private file data returned. */
+export async function attendanceCentralReport(tx:Tx,a:AuthorizedIdentity,refs:readonly string[],input:{from:string;to:string;employeeId?:string;status?:string},limit:number,anchor?:readonly [string,string]){
+ const action='reports.attendance.view' as const;
+ await reportLocationSelection(tx,a,action,refs,false);
+ const day=await today(tx),range={from:input.from,to:input.to};
+ if(!validReportRange(range.from,range.to)||range.to>day)throw invalid('to','Choose a date range of up to 366 days ending today or earlier.');
+ if(!validReportPage(limit))throw invalid('limit','Choose up to 50 records per page.');
+ const employee=input.employeeId===undefined?undefined:id(input.employeeId,'employeeId'),status=parsed(()=>reportStatus(input.status));
+ const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,range,day);
+ const result=await tx.raw(`
+  ${facts.sql}, filtered AS (
+   SELECT p.* FROM projected p WHERE (?::uuid IS NULL OR p.employee_id=?::uuid) AND (?::text IS NULL OR p.status=?::text)
+  ),summary AS (
+   SELECT count(*)::text AS total,count(*) FILTER (WHERE status='PRESENT')::text AS present,count(*) FILTER (WHERE status='ABSENT')::text AS absent,count(*) FILTER (WHERE status='NOT_MARKED')::text AS not_marked,count(*) FILTER (WHERE status='UNKNOWN')::text AS unknown FROM filtered
+  ),page_rows AS (
+   SELECT p.employee_id,p.branch_id,to_char(p.business_date,'YYYY-MM-DD') AS business_date,p.marked_at,p.clocked_out_at,p.status,b.name AS branch_name
+   FROM filtered p JOIN permitted_branches b ON b.id=p.branch_id
+   WHERE (?::date IS NULL OR p.business_date<?::date OR (p.business_date=?::date AND p.employee_id>?::uuid))
+   ORDER BY p.business_date DESC,p.employee_id ASC LIMIT ?
+  )
+  SELECT summary.*,coalesce((SELECT json_agg(page_rows ORDER BY business_date DESC,employee_id ASC) FROM page_rows),'[]'::json) AS items FROM summary
+ `,[...facts.bindings,employee??null,employee??null,status??null,status??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
+ const row=result.rows[0] as {total:string;present:string;absent:string;not_marked:string;unknown:string;items:Pick<Fact,'employee_id'|'branch_name'|'business_date'|'marked_at'|'clocked_out_at'|'status'>[]}|undefined;
+ if(!row||!Array.isArray(row.items))throw new Error('Attendance central report invariant');
+ const page=row.items.slice(0,limit),last=page.at(-1),names=await attendanceReportNames(tx,a,page.map(x=>x.employee_id),action);
+ return {rows:page.map(x=>{const name=names.get(x.employee_id);if(!name||!x.branch_name)throw new Error('Attendance report label unavailable');return {id:x.employee_id,employee:name,location:x.branch_name,date:x.business_date,status:x.status,markedAt:x.marked_at?new Date(x.marked_at).toISOString():null,clockedOutAt:x.clocked_out_at?new Date(x.clocked_out_at).toISOString():null};}),totals:{total:row.total,present:row.present,absent:row.absent,notMarked:row.not_marked,unknown:row.unknown},nextAnchor:row.items.length>limit&&last?[last.business_date,last.employee_id] as [string,string]:undefined};
 }

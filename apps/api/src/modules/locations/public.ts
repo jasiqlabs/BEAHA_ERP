@@ -140,9 +140,9 @@ export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchI
 }
 
 /** Historical attendance records use the actual recorded workplace, including inactive history. */
-export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'){
- if(action!=='attendance.records.view'&&action!=='attendance.records.selfie_view')throw denied();
- requireActions(actor,'attendance.records.view',action);
+export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'|'reports.attendance.view'){
+ if(!['attendance.records.view','attendance.records.selfie_view','reports.attendance.view'].includes(action))throw denied();
+ requireActions(actor,action,...(action==='attendance.records.selfie_view'?['attendance.records.view']:[]));
  return limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,actor);
 }
 export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,action:'attendance.records.view'|'attendance.records.selfie_view'){
@@ -150,8 +150,9 @@ export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,bran
  if(!row)throw denied();return row;
 }
 /** Current eligible branch memberships only; caller supplies the permitted branch subquery. */
-export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined){
- const q=attendanceReportBranches(tx,actor,'attendance.records.view').where('l.active',true);
+export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined,action:'attendance.records.view'|'reports.attendance.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view')throw denied();
+ const q=attendanceReportBranches(tx,actor,action).where('l.active',true);
  if(allowedBranches)q.whereIn('l.id',[...allowedBranches]);
  return tx('locations_user_grant as g').join(q.as('b'),'b.id','g.location_id').select('g.user_id','g.location_id');
 }

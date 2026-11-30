@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_US001_SIXTEEN_PRIVATE_OWNER_REPORT_ADAPTERS",
-    "source_checkpoint": "066092c1030c4f0547a5b054dff08d46a7af55fa",
-    "next": "Complete GST/non-GST and attendance owner projections, finance receiving unavailable-state review, exact approval and API/Web integration; original QA remains pending.",
+    "status": "BE21_US001_SEVENTEEN_PRIVATE_OWNER_REPORT_ADAPTERS",
+    "source_checkpoint": "6d805811b5c55d5d370ca9b017305ccdf6618368",
+    "next": "Complete tax classifications and finance unavailable receiving; verify attendance shared facts regression and actual SQL/type/architecture, then exact report API and responsive Web.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
