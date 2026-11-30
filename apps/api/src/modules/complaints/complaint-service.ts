@@ -186,6 +186,7 @@ export async function complaintReport(tx:Tx,a:AuthorizedIdentity,locationIds:rea
  requireActions(a,'reports.complaints.view');
  if(!Number.isInteger(limit)||limit<1||limit>50)throw invalid('limit','Choose up to 50 records per page.');
  const filters=complaintFilters({from:input.from,to:input.to,state:input.status,skuId:input.skuId,product:input.product,brand:input.brand});
+ if(!filters.from||!filters.to||(Date.parse(filters.to)-Date.parse(filters.from))/86400000>=366)throw invalid('to','Choose a date range of up to 366 calendar days.');
  const scope=await authorizedReportLocations(tx,a,'reports.complaints.view');
  const eligible=scope.locations.filter(l=>l.type==='BRANCH'),byId=new Map(eligible.map(l=>[l.id,l]));
  if(new Set(locationIds).size!==locationIds.length||locationIds.some(r=>!byId.has(r)))throw denied();

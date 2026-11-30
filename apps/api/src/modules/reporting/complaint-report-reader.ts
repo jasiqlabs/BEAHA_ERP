@@ -14,7 +14,10 @@ function signature(a:AuthorizedIdentity,scope:Awaited<ReturnType<typeof authoriz
 }
 export class ComplaintReportReader{
  private readonly admission=new ReportAdmission();
- constructor(private readonly auth:IdentityAuthService,private readonly reportDb:Knex,private readonly env:Readonly<Record<string,string|undefined>>=process.env){}
+ private readonly auth:IdentityAuthService;
+ private readonly reportDb:Knex;
+ private readonly env:Readonly<Record<string,string|undefined>>;
+ constructor(auth:IdentityAuthService,reportDb:Knex,env:Readonly<Record<string,string|undefined>>=process.env){this.auth=auth;this.reportDb=reportDb;this.env=env;}
  async read(token:unknown,raw:unknown,today:string){
   const input=reportInput('COMPLAINTS',raw,today);
   const pre=await this.auth.authorize(token,{actions:[action],interactive:true},async(tx,a)=>{

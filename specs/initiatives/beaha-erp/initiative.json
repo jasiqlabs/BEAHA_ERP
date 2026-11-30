@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_US001_PRIVATE_COMPLAINT_REPORT_READ_CANDIDATE",
-    "source_checkpoint": "c1c3002ad38e366a746547684f3985dca417d79a",
-    "next": "Review and test private complaint reader and shared location report scope against actual full source; implement remaining owner projections, exact report permission registration, catalog/dashboard/API and Web; complete dual QA. No reporting route activated. BW07 and finance receiving approval remain pending.",
+    "status": "BE21_US001_PRIVATE_COMPLAINT_READ_BOUNDARY_CHECKED",
+    "source_checkpoint": "ffba66888b8d63a9ce58577b5d587864c4953dd7",
+    "next": "Generalize the private read path for remaining owner projections; finalize approved permissions, exact typed report registry, catalog/dashboard API and responsive Web; complete original dual QA before story progression. Separate report pool, bounded request deadline, actual SQL, full build, architecture and independent review pending; no route activated.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
