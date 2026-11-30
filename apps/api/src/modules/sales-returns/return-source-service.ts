@@ -1,5 +1,5 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {invalid,requireActions} from '../identity/public.ts';
+import {invalid,requireActions,denied} from '../identity/public.ts';
 import {originalSaleCandidates,originalSaleEligibility} from '../sales/public.ts';
 import {eligibleSoldReturnUnits} from '../inventory/public.ts';
 import {buildReturnEligibility,validateReturnSelection,ReturnEligibilityError} from './return-eligibility.ts';
@@ -27,8 +27,12 @@ export async function returnEligibleDetail(tx:Tx,a:AuthorizedIdentity,branchId:s
 }
 /** Selection is reviewed without mutation. Until an actual verified return
  * policy is bound, do not invent refundable amounts or a completion fingerprint. */
-export async function reviewReturnEligibility(tx:Tx,a:AuthorizedIdentity,branchId:string,saleRef:string,lines:unknown){
+export async function reviewReturnEligibility(tx:Tx,a:AuthorizedIdentity,branchId:string,saleRef:string,lines:unknown,reason:unknown,settlement:unknown){
  requireActions(a,'sales_returns.view','sales_returns.lookup','sales_returns.quote');
+ if(typeof reason!=='string'||!reason.trim()||[...reason.trim()].length>500||/[\u0000-\u001f\u007f]/u.test(reason))throw invalid('reason','Enter a return reason of up to 500 characters.');
+ if(!Array.isArray(settlement)||settlement.length>20)throw invalid('settlement','Review the proposed settlement.');
+ // No settlement authority is delivered by US001. Never silently accept a requested refund or credit.
+ if(settlement.length)throw denied();
  const {source,eligibility}=await returnSource(tx,a,branchId,saleRef,'quote');
  const selection=checked(()=>validateReturnSelection(eligibility,lines));
  return {status:'CONFIG_REQUIRED' as const,invoiceDisplay:source.invoiceDisplay,selection,message:'Return financial rules must be configured and verified before calculating or completing this return.'};
