@@ -11,7 +11,7 @@ export async function estimateReport(tx:Tx,a:AuthorizedIdentity,refs:readonly st
  const q=tx('estimates_document as e').whereIn('e.branch_id',[...refs]).whereBetween('e.estimate_date',[input.from,input.to]);
  if(customer)q.where('e.customer_id',customer);
  if(input.status!==undefined){if(input.status!=='OPEN'&&input.status!=='CONVERTED')throw invalid('status','Choose an estimate status.');q.where('e.state',input.status);}
- if(sku)q.join(tx('estimates_line').where('sku_id',sku).groupBy('estimate_id').select('estimate_id',tx.raw('sum(line_total_minor)::text AS amount')).as('matching'),'matching.estimate_id','e.id');
+ if(sku)q.join(tx('estimates_line').where('sku_id',sku).groupBy('estimate_id','revision').select('estimate_id','revision',tx.raw('sum(line_total_minor)::text AS amount')).as('matching'),function(){this.on('matching.estimate_id','=','e.id').andOn('matching.revision','=','e.version');});
  const amount=sku?'matching.amount::numeric':'e.total_minor';
  const totals=await q.clone().select(tx.raw("count(*)::text AS total,count(*) FILTER (WHERE e.state='OPEN')::text AS open,count(*) FILTER (WHERE e.state='CONVERTED')::text AS converted,coalesce(sum("+amount+") FILTER (WHERE e.state='OPEN'),0)::text AS open_amount,coalesce(sum("+amount+") FILTER (WHERE e.state='CONVERTED'),0)::text AS converted_amount")).first() as Record<string,string>|undefined;
  if(!totals)throw new Error('Estimate report totals invariant');

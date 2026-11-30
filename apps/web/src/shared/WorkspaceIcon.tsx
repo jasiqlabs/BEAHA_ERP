@@ -13,6 +13,7 @@ const shapes:Record<IconName,ReactNode>={
 };
 export function WorkspaceIcon({name}:{name:IconName}){return <svg className="workspace-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{shapes[name]}</svg>;}
 const metadata:Record<string,{icon:IconName;description:string}>={
+ '/reports':{icon:'grid',description:'Review authorized dashboards and reports'},
  '/administration/users':{icon:'users',description:'Manage authorized accounts'},
  '/administration/roles':{icon:'shield',description:'Manage delivered permissions'},
  '/administration/finance-providers':{icon:'building',description:'Manage draft finance provider settings and document mappings'},
