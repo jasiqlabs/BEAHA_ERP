@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-19",
     "story": "US-001",
-    "status": "IN_PROGRESS_SUCCESSOR_SOURCE_PREPARATION",
-    "source_checkpoint": "a4d4b4e250fb62102bf110f1ba3751c9346cf027",
-    "next": "US001 source QA and actual feasible checks; US002 pending edits and atomic resolution; US003 dashboard/filter/source visibility; full locked runtime and independent review.",
+    "status": "IN_PROGRESS_REGISTRATION_SOURCE_REVIEWED_RUNTIME_PENDING",
+    "source_checkpoint": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
+    "next": "Reconcile remaining feasible non-browser checks for BE19 US001 (QA10 actual architecture/boot and migration/grants not executed); continue authorized US002 pending edit/atomic resolution then US003; preserve formal gates.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2289,13 +2289,33 @@
       "predecessor_acceptance": "PENDING",
       "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
       "story": "US-001",
-      "progress": "US001 registration schema, backend, generated API, permissions, navigation and Web source authored; affected review/dual trace and feasible checks pending.",
-      "remaining": "Complete US001 review/fix and 12 original dual traces, feasible non-browser verification; US002 then US003, BE20 and BE21 conditional on actual approved reviewed concrete owners. Final locked build, migrations, real integrated responsive/role/DB and independent gates retained.",
+      "progress": "US001 registration source reviewed and field/lookup UX fixed; 11 source reviewed case dispositions and 1 partial architecture source disposition; actual input 6/6 PASS, unchanged linkage evidence retained.",
+      "remaining": "Actual feasible architecture/contract/type and migration/grants prefix when available; US002 then US003; BE20/21 dependency-ready only. Full locked build, integrated responsive role/DB and independent review pending.",
       "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun.",
       "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable).",
       "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
       "current_module": "BE-19",
-      "source_checkpoint": "de64a308def1af59c8d4f6ff0f50a858a675561c"
+      "source_checkpoint": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
+      "us001_review": {
+        "revision": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "original_cases": 12,
+        "source_reviewed": 11,
+        "partial_source": 1,
+        "integrated": "NOT_RUN",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "actual_input_tests": {
+          "node": "22.16.0",
+          "pass": 6,
+          "fail": 0,
+          "source_blob": "f6c3b177356298c4972d47a41716c6c7046ad847",
+          "test_blob": "f3bcaeb0de1f03def8e83630cded7dc0eb8a72ab",
+          "scope": "Exact source and registered test with synthetic identity/customer boundaries, no actual application/runtime."
+        },
+        "actual_linkage": "Prior 5/5 unchanged; not rerun",
+        "source_fixes": "Human-readable field validation, inline Web field feedback, retained selected lookup clarity, reset prior company on new selection",
+        "remaining": "Actual QA10 AST/locked boot, full migrated scoped app-role HTTP/DB, concurrency, real responsive visual, independent; no formal source acceptance."
+      }
     }
   },
   "be01_planning": {
