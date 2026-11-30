@@ -1,5 +1,6 @@
-import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection,ReturnFinancialAllocation} from '@beaha/contracts';
+import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection,ReturnFinancialAllocation,ReturnCompleteInput,ReturnConfirmed,ReturnOperationResult} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
+import {RequestFault} from '../../shared/api.ts';
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s.toLowerCase();}
 function label(v:unknown,max=500){const s=string(v);if(!s.trim()||[...s].length>max||/[\u0000-\u001f\u007f]/u.test(s))return bad();return s;}
 function minor(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
@@ -42,8 +43,26 @@ export function parseReturnReview(v:unknown,input:ReturnReviewInput,invoiceDispl
  if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((sum,a)=>sum+BigInt(a.amounts.linePayableMinor),0n)+BigInt(documentRoundingMinor)!==BigInt(returnMinor))return bad();
  return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected,returnMinor,...(documentRoundingMinor==='0'?{}:{documentRoundingMinor}),maximumSettlementMinor,allocations,fingerprint,expiresAt};
 }
+export function parseReturnOperation(v:unknown):ReturnOperationResult{
+ const x=record(v);if(x.state==='UNKNOWN')return {state:'UNKNOWN'};if(x.state!=='CONFIRMED')return bad();
+ const returnNumber=minor(x.returnNumber),totalMinor=minor(x.totalMinor),refundMinor=minor(x.refundMinor),creditMinor=minor(x.creditMinor),completedAt=string(x.completedAt);
+ if(returnNumber==='0'||!Number.isFinite(Date.parse(completedAt))||BigInt(refundMinor)+BigInt(creditMinor)>BigInt(totalMinor))return bad();
+ return {state:'CONFIRMED',returnRef:uuid(x.returnRef),returnNumber,originalInvoiceDisplay:label(x.originalInvoiceDisplay,120),completedAt,totalMinor,refundMinor,creditMinor};
+}
+function confirmed(v:unknown):ReturnConfirmed{const x=parseReturnOperation(v);if(x.state!=='CONFIRMED')return bad();return x;}
 export const returnApi={
  async candidates(branchId:string,invoiceSearch:string){return parseReturnCandidates(await read('/sales-returns/eligible'+params({branchId,invoiceSearch})));},
  async detail(branchId:string,saleRef:string){return parseReturnDetail(await read('/sales-returns/eligible/'+segment(saleRef)+params({branchId})),branchId,saleRef);},
- async review(input:ReturnReviewInput,invoiceDisplay:string,csrf:string){return parseReturnReview(await write('/sales-returns/quote','POST',input,csrf),input,invoiceDisplay);}
+ async review(input:ReturnReviewInput,invoiceDisplay:string,csrf:string){return parseReturnReview(await write('/sales-returns/quote','POST',input,csrf),input,invoiceDisplay);},
+ async complete(input:ReturnCompleteInput,csrf:string,expected:{invoiceDisplay:string;totalMinor:string}){
+  const result=confirmed(await write('/sales-returns/complete','POST',input,csrf)),entries=input.quoteInput.settlement;
+  const sum=(kind:string)=>entries.filter(v=>v.kind===kind).reduce((n,v)=>n+BigInt(v.amountMinor),0n);
+  if(result.originalInvoiceDisplay!==expected.invoiceDisplay||result.totalMinor!==expected.totalMinor||BigInt(result.refundMinor)!==sum('RECORDED_REFUND')||BigInt(result.creditMinor)!==sum('INTERNAL_STORE_CREDIT'))return bad();
+  return result;
+ },
+ async operation(key:string){
+  const result=parseReturnOperation(await read('/sales-returns/operations/'+segment(key)+params({action:'sales_returns.complete'})));
+  if(result.state==='UNKNOWN')throw new RequestFault(404,{code:'RETURN_NOT_CONFIRMED',message:'The return is not confirmed yet. Check again or retry the same request.'});
+  return result;
+ }
 };

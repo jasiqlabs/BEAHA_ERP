@@ -16,7 +16,7 @@ type Prepared=Awaited<ReturnType<typeof prepareLockedReturnCompletion>>;
 type Command={branchId:string;originalSaleRef:string;lines:unknown;reason:unknown;settlement:unknown;reviewedFingerprint:unknown;requestKey:string};
 type Operation={branch_id:string;return_id:string;payload_digest:Buffer};
 type Header={id:string;number:string;posted_at:Date;total_minor:string;refund_minor:string;credit_minor:string;original_invoice_snapshot:{invoiceDisplay?:unknown}};
-/** Deliberately unregistered server-only receiving seam: a qualified posting
+/** Server-only receiving seam: a qualified posting
  * policy owner must verify the exact proposed effects, actual refund evidence,
  * applicable accounting/document treatment and original sale before approval.
  * No default, HTTP-supplied verifier, seed or automatic activation. */
@@ -55,8 +55,8 @@ export async function returnOperationStatus(tx:Tx,a:AuthorizedIdentity,requestVa
  required(a);const op=await prior(tx,a,id(requestValue,'requestKey'));return op?outcome(tx,a,op):{state:'UNKNOWN' as const};
 }
 /** Candidate same-UoW orchestration. The receiving controller must own a current
- * mutation authorization transaction, CSRF and origin checks. No route, action
- * registration or DB posting grant is provided here. Any exception propagates
+ * mutation authorization transaction, CSRF and origin checks. Route, action
+ * grants are supplied by the protected receiving candidate. Any exception propagates
  * out of the transaction; no success is returned to a browser before commit. */
 export async function completeReturnCandidate(tx:Tx,a:AuthorizedIdentity,raw:unknown,resolveFinancial:ReturnFinancialResolver,verifyPosting?:VerifyReturnPosting,env:Env=process.env){
  required(a);const x=parse(raw),key=requireAdminKeys(env).operation;
@@ -92,7 +92,7 @@ export async function completeReturnCandidate(tx:Tx,a:AuthorizedIdentity,raw:unk
  const stock=await returnUnits(tx,a,{returnRef,originalSaleRef:source.saleRef,branchId:source.branchId,lines:rows.map(v=>v.stock)},key);
  if(stock.lines.length!==rows.length||stock.lines.some((v,i)=>v.lineRef!==rows[i]!.stock.lineRef||v.movementRefs.length!==(rows[i]!.stock.kind==='GOODS'?1:0)))throw stale();
  const date=await tx.raw("SELECT to_char(clock_timestamp() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS business_date");
- await tx('sales_returns_document').insert({id:returnRef,original_sale_id:source.saleRef,branch_id:source.branchId,customer_id:source.customerId,original_invoice_snapshot:{invoiceDisplay:source.invoiceDisplay,businessDate:source.businessDate,customerName:source.customerName,classification:source.classification,originalPayableMinor:source.payableMinor,originalPaidMinor:source.paidMinor,originalRoundingMinor:source.roundingAdjustmentMinor},reason,business_date:date.rows[0].business_date,posted_by:a.user.id,approved_return_policy_snapshot:{...policy,postingVerificationRef:evidence.verificationRef},total_minor:plan.totalMinor,refund_minor:plan.refundMinor,credit_minor:plan.creditMinor,document_rounding_minor:plan.documentRoundingMinor,template_revision:evidence.templateRevision??null,assembly_state:'ASSEMBLING'});
+ await tx('sales_returns_document').insert({id:returnRef,original_sale_id:source.saleRef,branch_id:source.branchId,customer_id:source.customerId,original_invoice_snapshot:{invoiceDisplay:source.invoiceDisplay,businessDate:source.businessDate,customerName:source.customerName,classification:source.classification,originalPayableMinor:source.payableMinor,originalPaidMinor:source.paidMinor,originalRoundingMinor:source.roundingAdjustmentMinor},reason,business_date:date.rows[0].business_date,posted_by:a.user.id,approved_return_policy_snapshot:{...policy,postingVerificationRef:evidence.verificationRef},total_minor:plan.totalMinor,refund_minor:plan.refundMinor,credit_minor:plan.creditMinor,document_rounding_minor:plan.documentRoundingMinor,template_revision:evidence.templateRevision??null,posting_verification_ref:evidence.verificationRef,posting_policy_revision:policy.policyRevision,assembly_state:'ASSEMBLING'});
  await tx('sales_returns_line').insert(rows.map(v=>v.record));
  if(plan.entries.length)await tx('sales_returns_settlement').insert(plan.entries.map((v,i)=>({id:randomUUID(),return_id:returnRef,ordinal:i+1,kind:v.kind,amount_minor:v.amountMinor,recorded_mode_label:v.modeLabel??null,reference_display:v.reference??null,wallet_entry_ref:v.kind==='INTERNAL_STORE_CREDIT'?walletEntry:null})));
  await tx('sales_returns_operation').insert({actor_id:a.user.id,action_key:ACTION,request_key:x.requestKey,branch_id:source.branchId,return_id:returnRef,payload_digest:digest});

@@ -77,6 +77,6 @@ export async function prepareLockedReturnCompletion(tx:Tx,a:AuthorizedIdentity,i
  const history=await financialHistory(tx,source.saleRef);
  try{
   const plan=prepareReturnCompletion({source,history,selection,reason,policy:authority.policy,actor:{actorId:a.user.id,roleId:a.role.id,policyVersion:a.policyVersion},actions:a.actions,fingerprint:input.reviewedFingerprint,now:authority.now,key:authority.key,settlement:input.settlement});
-  return {source,selection,reason,policy:authority.policy,plan};
+  return {source,history,selection,reason,policy:authority.policy,plan};
  }catch(e){if(e instanceof ReturnCompletionError){if(e.code==='ACCESS_DENIED')throw denied();if(e.code==='VALIDATION')throw invalid('settlement',e.message);throw new ApiFault(409,{code:e.code,message:e.message});}if(e instanceof ReturnMoneyError)throw invalid('review',e.message);throw e;}
 }
