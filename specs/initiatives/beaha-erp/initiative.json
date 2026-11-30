@@ -5263,7 +5263,7 @@
     "supersedes": "Four-only scope and old current counts; historical sample/approval checkpoints retained."
   },
   "branch_warehouse_enhancement_20261129": {
-    "status": "BW01_02_04_05_06_SOURCE_CANDIDATES_BW03_08_FOCUSED_BW07_DEPENDENCY_PENDING",
+    "status": "DEPENDENCY_READY_CANDIDATES_AND_TARGETED_QA_HANDOFF_PREPARED_NOT_RELEASE_CLEARED",
     "owner_direction": "So let's create one feature branch from the main and if this is requirements so that we can enhance this",
     "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes; owner-confirmed BW03–08 workforce and scoped reports/regression",
     "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
@@ -5298,10 +5298,10 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Complete actual required isolated migration/service/HTTP, locked Node24 build/unit, desktop/tablet/mobile component execution, independent review; BE21 remains dependency-gated by actual BE16–20. Continue source repair only for actual findings; no redundant test runs.",
+    "next": "Developer local completion: locked Node24 npm ci, full contracts/backend/Web build and unit tests; isolated complete Knex prefix and ordered restricted privileges, actual session/RBAC/service/HTTP and Web original-case trace including scope revocation, responsive visual comparison and protected photos/print; independent critical review and db_guard/resolver. BE21 requires actual BE16–20; no merge/deploy without authorization.",
     "verification": {
       "source": "Five enhancement items backend/Web candidates, existing manager scope source reused, reporting draft dependency pending, cross-module regression focused only",
-      "runtime": "PARTIAL_OFFLINE_RUNTIME_RECOVERED_COMPONENT_FIXTURE_ONLY",
+      "runtime": "PARTIAL_REAL_PG_AND_OFFLINE_COMPONENT_LOCAL",
       "resolver": "NOT_RUN",
       "independent": "NOT_RUN",
       "focused": {
@@ -5311,7 +5311,7 @@
         "scope": "Focused input/readiness/Web API/portal-plan/grant-plan tests; 82 recorded executions include 5 superseded BW01 readiness cases rerun after affected source repair; not unique cases or full application coverage."
       },
       "integrated": "NOT_RUN",
-      "visual": "PARTIAL_COMPONENT_FIXTURE_PASS_BW04_PORTAL_ONLY",
+      "visual": "PARTIAL_COMPONENT_LOCAL_BW01_BW02_BW04_BW05_BW06",
       "merge": "NOT_AUTHORIZED",
       "runtime_recovery": {
         "parts": 12,
@@ -5319,7 +5319,9 @@
         "archive_sha256": "11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a",
         "offline_subset": "Installed minimal React/esbuild dependency subset from recovered original cache",
         "limits": "Direct clone DNS unavailable; Node22 and React19.3.0 differ from product locked Node24/React19.3.1; no full build or integration."
-      }
+      },
+      "isolated_sql": "Four enhancement migrations 086–089 tested in rollback-contained synthetic PostgreSQL fixture; stock quantity and serial/IMEI lineage verified through direct SQL, not live service.",
+      "component_runs": "15 employee portal scenario groups plus 24 selector viewport/theme groups across association, transfer, attendance and payroll; not equivalent to full application QA."
     },
     "previous_checkpoint": {
       "stage": "DEVELOPMENT",
@@ -5371,7 +5373,7 @@
         "requirements": "FR-002/005; D02",
         "tracker": "modules/locations/tasks.md",
         "acceptance": "Zero or multiple links per endpoint; both endpoint scopes; audit link/unlink; no automatic grants, stock movement or GST change.",
-        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+        "status": "SOURCE_CANDIDATE_PARTIAL_SQL_COMPONENT_PASS",
         "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5385,7 +5387,7 @@
         "requirements": "FR-017; D03",
         "tracker": "modules/stock-transfers/tasks.md",
         "acceptance": "Distinct active endpoints; separate dispatch/receipt authority; full matching receipt; exact quantity and serial conservation; safe mismatch/retry; existing directions retained.",
-        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+        "status": "SOURCE_CANDIDATE_PARTIAL_SQL_COMPONENT_PASS",
         "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5399,7 +5401,7 @@
         "requirements": "FR-003/004/005; BR-001",
         "tracker": "modules/identity/tasks.md",
         "acceptance": "Central management sees all explicitly granted locations; single-location owner sees own only; multi-location manager sees assigned subset and totals; separate sensitive-data/action rights; no implicit new-location grants.",
-        "status": "EXISTING_SCOPE_SOURCE_REVIEWED_RUNTIME_PENDING",
+        "status": "EXISTING_SCOPE_SOURCE_REVIEWED_FOCUSED_PASS_RUNTIME_PENDING",
         "implementation": "EXISTING_EXPLICIT_GRANTS_REUSED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5413,7 +5415,7 @@
         "requirements": "FR-013; FR-PAY-001",
         "tracker": "modules/employees/tasks.md",
         "acceptance": "One employee profile with an explicitly authorized primary branch or warehouse; warehouse-only staff eligible; reassignment requires both scopes and retains historical attribution; no duplicate employee.",
-        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+        "status": "SOURCE_CANDIDATE_PARTIAL_SQL_COMPONENT_PASS",
         "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5427,7 +5429,7 @@
         "requirements": "FR-014; D06",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse-specific settings, roster, marking and scoped history/summary; one mark per employee/date; no cross-location photo or record leak.",
-        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+        "status": "SOURCE_CANDIDATE_PARTIAL_SQL_COMPONENT_PASS",
         "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5441,7 +5443,7 @@
         "requirements": "FR-PAY-001–006",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse staff use existing approved payroll rules; authorized location and period totals; separate salary permissions; own payslip; no duplicate payroll or change to calculation policy.",
-        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+        "status": "SOURCE_CANDIDATE_PARTIAL_SQL_COMPONENT_PASS",
         "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5483,6 +5485,27 @@
       "approval": "8afb392623b9d9f127d14f7b917cd67de556463e"
     },
     "bw01": {
+      "association_list_component": {
+        "revision": "f3e42fe992b98ea0cd94f7f9a18379f8e69b5073",
+        "source_blobs": [
+          "LocationManagement.tsx:d7be9fd07b53f1e37b1003b0da9897995af28470",
+          "location-api.ts:a455f224c11448742b08aeb91bd002a0ea8c82df"
+        ],
+        "runtime": "Node22.16.0 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96 Playwright1.57.0; reused verified 12-part offline bundle",
+        "fixture_sha256": "1ec452de8366727f26a81ccc07e23d144c50c69346719eabb0eb71c752fb3827",
+        "bundle_sha256": "9fc13c721a5fa38c51a8ee26b48b380d9aa041c21e38c93c6bc2f45e5a519ffe",
+        "script_sha256": "b35ef911c2085791a91916e998275b23376456a39a2cab1c5c1a83b71c4475ac",
+        "screenshots": [
+          "027021eb117d50c151974674bc0c7759a212582bf8f0c85afacc17b96e33eebf",
+          "6170a78f23ba1bdd0d9aafc7ea0aecf18be610b7c5c00efd2c95d786076e4222",
+          "1c2a2fb4e9260802d038aea8630f8761ef46ac5604e424370f80bbc0b4c960ff",
+          "bfc76ccea97dae14461a84b448e9a62113ded88865ee68bb9fa92b41135ae1ab",
+          "968bb387ac5e7dda1a679903d8e8eaef3aa6f5293586bfa93595cb71ec6c68a6",
+          "de94a54e32e2470350dc9869e86c084fa44d7cdb80593b165c43e1a6aa41f9b5"
+        ],
+        "result": "PASS: active and inactive related list, next/previous, link/unlink selection callback only, read-only controls hidden using actual canManageAssociations in synthetic shell, active opposite choices, search, exact query and no-store/same-origin, duplicate parser rejects, retry, denied, empty, expired-session callback. Inspected mobile light and desktop dark.",
+        "limits": "6/6 viewport/theme configurations 1440x900,768x1024,390x844 light/dark; no page errors or selected-state horizontal overflow. Manually extracted actual component and parser, actual shared requestJson, synthetic shell/API responses and fixture CSS. Full blobs not verified for extracted functions; not actual application route, backend scope, full accepted visual reference, secure mutation or independent QA. Full AssociationForm confirmation, mutation, recovery and actual actor scopes NOT_RUN."
+      },
       "isolated_086_sql_verification": {
         "revision": "27eea6e8aeedea88fa7d6950412d9bbd0e7b93fd",
         "migration_blob": "57694e71450c54aceb0b3bbcdfa87516e32222f7",
@@ -5730,6 +5753,27 @@
       }
     },
     "bw05_06": {
+      "payroll_scope_component": {
+        "revision": "f3e42fe992b98ea0cd94f7f9a18379f8e69b5073",
+        "source_blobs": [
+          "PayrollManagement.tsx:eba55d19ef63c3f103b01c1aa76540320fecfedb",
+          "payroll-api.ts:dd3847f0f5073a054ee21cf94a9d69dcc9bdf331"
+        ],
+        "runtime": "Node22.16.0 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96 Playwright1.57.0; reused verified 12-part offline bundle",
+        "fixture_sha256": "1f63c0e713322d55adc1ccb3c61316cbc255b1633d02869924dbd80908079b41",
+        "bundle_sha256": "105ed71cbfa87d2289cd07a8df61468a8269f89862ac0c62ac5e9943ff37b413",
+        "script_sha256": "af90a08a2a8b2342f35db9fb1d547ce74eaf89b2000133799564579f5e708fa9",
+        "screenshots": [
+          "dd9049ecaa74e89631c0b5070dca61d53208546bacb2aa99b6372f4b3dae7757",
+          "4a71980880875b8606f39b5e87fea4c7cd9adf68c813c22a51ca66e95ec603f0",
+          "cc980e49b42a8be1904ffb3c324b6c0f03c4b2a3083cbb3c631af96280168cbc",
+          "156227bc455cb86105b7224039ded036d4421606e268a1b72608004bdb79acba",
+          "dd413873c5b90500a7768fcfa051bc47866411ad08e4edd4bea45d71b8df9f08",
+          "b043ce4830c3f341923218182e1dc9941009cb9bdea6be703a22f6954a43e118"
+        ],
+        "result": "PASS: warehouse selection, required workplace and period validation, correct selection callback, pagination/retained selection, trimmed search, exact route and no-store/same-origin, separate policy route, inactive policy and duplicate response rejection, disabled open on error, retry/empty/expired-session callback. Mobile light inspected. First fixture run failed ambiguous alert because synthetic onChoose did not leave screen; fixed fixture remount, all six reran and passed. No source change.",
+        "limits": "6/6 viewport/theme configurations 1440x900,768x1024,390x844 light/dark; no page errors or selected-state horizontal overflow. Manually extracted actual component and parser, actual shared requestJson, synthetic shell/API responses and fixture CSS. Full blobs not verified for extracted functions; not actual application route, backend scope, full accepted visual reference, secure mutation or independent QA. Actual payroll calculation, issuance, print and full permission workflow NOT_RUN."
+      },
       "isolated_workforce_sql": {
         "revision": "c56c8db924ccc3b13bde3813547c7052304402a4",
         "evidence_owner": "bw04.isolated_workforce_sql",
@@ -5828,6 +5872,26 @@
       },
       "runtime": "NOT_RUN",
       "next": "Consolidated real application role/location negative/positive tests and responsive inspection; unavailable current exact product runtime/independent not passed; future BE16–21 receiving tests upon actual implementation"
+    },
+    "handoff_checkpoint": {
+      "source_revision": "f3e42fe992b98ea0cd94f7f9a18379f8e69b5073",
+      "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
+      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "disposition": "Developer verification handoff candidate only; no formal SOURCE_COMPLETE, TESTED or release acceptance. All existing dependency-ready authored source candidates retained, no claim of exhaustive source coverage.",
+      "commands": [
+        "npm ci (Node24 locked)",
+        "npm run build",
+        "npm run test:backend:unit",
+        "npm run test:web:unit",
+        "npm run db:migrate (authorized empty isolated test database only, apply original ordered privileges as migrator)",
+        "npm run test:backend:pg",
+        "npm run test:backend:pg:auth",
+        "npm run dev:qa:api and npm run dev:qa:web using approved isolated configuration"
+      ],
+      "required": [
+        "Actual Web/API/service/DB traces for original QA cases; association confirm and replay; W/W stock service, exact receipt mismatch and concurrent replay; employee assignment, attendance camera/geofence/private storage, payroll issue and own PDF; explicit A/W/multi/central/root/view-only/revoked scope matrix; responsive actual product against accepted references; resolver/db_guard and independent reviews. Fix failures and rerun affected cases, then owner-approved merge only.",
+        "BE21 after actual BE16–20 dependencies, not substitute report contracts or premature acceptance."
+      ]
     }
   }
 }
