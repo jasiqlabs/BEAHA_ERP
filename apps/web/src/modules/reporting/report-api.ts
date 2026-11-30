@@ -1,6 +1,6 @@
 import type {ReportKey,ReportCatalog,ReportCatalogItem,ReportColumn,ReportLocation,ReportResult,ReportCell,ReportTotal,ReportDashboard,DashboardTile,ReportSourceFilter,ReportChoices} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,string} from '../identity/admin-api.ts';
-import {requestJson} from '../../shared/api.ts';
+import {RequestFault,requestJson} from '../../shared/api.ts';
 export const reportKeys=['SALES','CUSTOMER_SALES','PURCHASE','SUPPLIER_PURCHASE','SALES_RETURN','PURCHASE_RETURN','PRODUCT_INVENTORY','BRANCH_STOCK','WAREHOUSE_STOCK','STOCK_TRANSFER','PAYMENT_MODE','FINANCE_DO','WALLET','GST','NON_GST','ESTIMATE','DELIVERY','LEADS','COMPLAINTS','ATTENDANCE','WORKFORCE','ISSUED_PAYROLL'] as const;
 export type Filters=Record<string,string|undefined>;
 const dimensions=['customerId','supplierId','skuId','employeeId','deliveryType','status','state','direction','category','mode','lender','brand','product'];
@@ -20,7 +20,7 @@ function column(v:unknown):ReportColumn{const r=record(v);return {key:text(r.key
 function location(v:unknown):ReportLocation{const r=record(v);return {id:uuid(r.id),name:text(r.name),type:allowed(r.type,['BRANCH','WAREHOUSE']) as ReportLocation['type'],active:boolean(r.active)};}
 function columns(v:unknown){return unique(bounded(v,20,column),x=>x.key);}
 export function parseCatalog(v:unknown,actions:readonly string[],policy:string):ReportCatalog{
- const r=record(v),policyVersion=integer(r.policyVersion);if(policyVersion!==policy)return bad();
+ const r=record(v),policyVersion=integer(r.policyVersion);if(policyVersion!==policy)throw new RequestFault(409,{code:'REPORT_ACCESS_CHANGED',message:'Your report access changed. Refresh your permissions.'});
  const reports=unique(bounded(r.reports,22,(v):ReportCatalogItem=>{const x=record(v),k=key(x.key);if(!actions.includes('reports.'+k.toLowerCase()+'.view')||k==='ISSUED_PAYROLL'&&!actions.includes('attendance.payroll.view'))return bad();return {key:k,label:text(x.label),locationType:allowed(x.locationType,['ANY','BRANCH','WAREHOUSE']) as ReportCatalogItem['locationType'],dated:boolean(x.dated),dimensions:unique(bounded(x.dimensions,6,d=>allowed(d,dimensions)),d=>d),columns:columns(x.columns),available:boolean(x.available)};}),r=>r.key);
  return {reports,locations:unique(bounded(r.locations,1000,location),l=>l.id),scopeRevision:integer(r.scopeRevision),policyVersion};
 }
@@ -43,7 +43,8 @@ function cell(v:unknown,c:ReportColumn):ReportCell{
  return {key:c.key,value:r.value===null?null:c.kind==='COUNT'?integer(r.value):c.kind==='MINOR'?integer(r.value,true):c.kind==='QTY'?qty(r.value):c.kind==='DATE'?((string(r.value).length===10)?date(r.value):instant(r.value)):text(r.value)};
 }
 export function parseReport(v:unknown,item:ReportCatalogItem,actions:readonly string[]):ReportResult{
- const r=record(v),k=key(r.key);if(k!==item.key||k==='ISSUED_PAYROLL'&&(!actions.includes('reports.issued_payroll.view')||!actions.includes('attendance.payroll.view')))return bad();
+ const r=record(v),k=key(r.key);if(k!==item.key)return bad();
+ if(!actions.includes('reports.'+k.toLowerCase()+'.view')||k==='ISSUED_PAYROLL'&&!actions.includes('attendance.payroll.view'))throw new RequestFault(403,{code:'REPORT_ACCESS_CHANGED',message:'Your report access changed. Refresh your permissions.'});
  const cols=columns(r.columns);if(cols.some(c=>!item.columns.some(x=>x.key===c.key&&x.kind===c.kind)))return bad();
  const rows=unique(bounded(r.rows,50,v=>{const x=record(v),rowKey=integer(x.rowKey),cells=bounded(x.cells,20,y=>{const c=cols.find(c=>c.key===record(y).key);return c?cell(y,c):bad();});if(cells.length!==cols.length||new Set(cells.map(c=>c.key)).size!==cols.length)return bad();
   let detailPath:string|undefined;const d=detailPrefixes[k];if(x.detailPath!==undefined){const path=string(x.detailPath);if(['PRODUCT_INVENTORY','BRANCH_STOCK','WAREHOUSE_STOCK'].includes(k)){const parts=path.split('/');if(!actions.includes('products.master.view')||parts.length!==5||parts[0]!==''||parts[1]!=='products'||parts[3]!=='skus')return bad();uuid(parts[2]);uuid(parts[4]);}else{if(!d||!d.actions.every(a=>actions.includes(a))||!path.startsWith(d.prefix))return bad();uuid(path.slice(d.prefix.length));}detailPath=path;}
