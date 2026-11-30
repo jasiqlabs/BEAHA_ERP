@@ -29,7 +29,7 @@ export async function returnEligibleDetail(tx:Tx,a:AuthorizedIdentity,branchId:s
  * policy is bound, do not invent refundable amounts or a completion fingerprint. */
 export async function reviewReturnEligibility(tx:Tx,a:AuthorizedIdentity,branchId:string,saleRef:string,lines:unknown,reason:unknown,settlement:unknown){
  requireActions(a,'sales_returns.view','sales_returns.lookup','sales_returns.quote');
- if(typeof reason!=='string'||!reason.trim()||[...reason.trim()].length>500||/[\u0000-\u001f\u007f]/u.test(reason))throw invalid('reason','Enter a return reason of up to 500 characters.');
+ if(typeof reason!=='string'||!reason.trim()||[...reason.trim()].length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(reason))throw invalid('reason','Enter a return reason of up to 500 characters.');
  if(!Array.isArray(settlement)||settlement.length>20)throw invalid('settlement','Review the proposed settlement.');
  // No settlement authority is delivered by US001. Never silently accept a requested refund or credit.
  if(settlement.length)throw denied();

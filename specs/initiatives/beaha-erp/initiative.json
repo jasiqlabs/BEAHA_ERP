@@ -1709,9 +1709,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_BACKEND_WEB_CANDIDATE_CHECKS_PENDING",
+    "status": "US001_ELIGIBILITY_CANDIDATE_VERIFIED_FINANCIAL_POLICY_AND_FULL_QA_PENDING",
     "source_checkpoint": "7474357a9885d6a40421fc609a8033ce617b1429",
-    "next": "Protected API and responsive Web source registered; 091 isolated SQL action registration PASS; run affected local checks and original-case source trace. Financial review CONFIG_REQUIRED, integrated and independent gates pending.",
+    "next": "US001 eligible read/selection candidate implemented, 17 focused tests, 6 final component viewport/theme groups and 090/091 isolated SQL verified; complete lawful return calculation/review policy when verified, plus actual full app and independent gates. Do not start dependent posting based on unverified entitlement.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1808,10 +1808,21 @@
         "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
       },
       "be16_us001_checkpoint": {
-        "revision": "8da699760eb084d74a274efb5695a851726df813",
-        "source": "Scoped BE13/BE07 owner reads and BE16 grouped cumulative eligibility composed; 090 read-only migration; product-kind narrowing repaired",
-        "targeted": "9/9 exact policy tests PASS and strict isolated TS PASS; actual PG18.7 090 schema/catalog/restricted privilege PASS with rollback-only owner normalization; no full owner compile or actual service HTTP",
-        "next": "Register scoped read/quote actions, readiness, HTTP and approved responsive UI; original integrated QA NOT_RUN. Do not repeat unchanged checks; no posting without verified policy."
+        "revision": "88be6f8f00defca4e18c5ff94cb0cad4ebc062d5",
+        "status": "ELIGIBILITY_CANDIDATE_TESTED_PARTIALLY_NOT_FORMAL_STORY_COMPLETE",
+        "targeted": {
+          "eligibility": 9,
+          "service_adapter": 8,
+          "component_viewport_theme": 6,
+          "isolated_sql_migrations": [
+            "090",
+            "091"
+          ],
+          "web_isolated_typecheck": "PASS_PRODUCT_MODE"
+        },
+        "source_trace": "9 original cases individually dispositioned in sales-returns/tasks.md; all integrated NOT_RUN",
+        "financial_policy": "CONFIG_REQUIRED; no refund/credit entitlement or posting",
+        "remaining": "Lawful return calculation/review policy verification, full locked build, actual app-role HTTP/DB and reference parity, independent review; no claim of SOURCE_COMPLETE."
       },
       "execution_strategy": {
         "status": "OWNER_APPROVED_LEAN_EXECUTION",
