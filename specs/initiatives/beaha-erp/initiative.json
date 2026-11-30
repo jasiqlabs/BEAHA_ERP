@@ -5604,6 +5604,25 @@
       }
     },
     "bw04": {
+      "isolated_workforce_sql": {
+        "revision": "c56c8db924ccc3b13bde3813547c7052304402a4",
+        "migrations": [
+          "088:31b6feeae5d2f608f1ee0c49b81c935c9c5ea795",
+          "089:9058dbf60507858755a35de0290fcdd38606139d"
+        ],
+        "baseline_privileges": [
+          "007:7c4baf2c89ddc5a4460112e68e8ba716846ddda8",
+          "011:a3badef51d8b79a76f05536af92e5abaf43a4544",
+          "015:3f218d02f70ce4bcdbff3673517d4c8482f75af0",
+          "039:53613b0e9da3460e52c9e1aa6d8208d4c5a1ed3a",
+          "041:70ee81d9892b385d9b1841b1dfa713aa7425d3a7"
+        ],
+        "environment": "Existing Neon qa-payroll-20261128/neondb, PG18.7, empty diagnostic schema without Knex ledger. All exact DDL and baseline privilege statements within rollback-contained subtransaction, switched beaha_migrator then restricted beaha_app.",
+        "result": "PASS: seven derivation triggers installed; branch profile and W1 reassignment derived correct type; existing salary revision and roster retain A; W1 salary revision, settings, roster and payroll policy accepted; duplicate employee, missing location, stale version, explicit type insert/update, duplicate roster rejected; salary revision and policy immutable rights. Post-rollback: both added functions absent; employees, locations, users, settings, roster, policy, salary all zero; original baseline app SELECT false restored.",
+        "fixture_corrections": "First attempt hit expected elapsed-roster guard (fixed dates to future business days). Second hit expected invalid weekday 7 guard (fixed Sunday=0). Both aborted without committed state. Final exact DDL/fixture passed.",
+        "limits": "Not actual Knex migration ledger, full baseline application privileges, actor/session/RBAC HTTP or service test, attendance selfie/mark and issued payslip insertion, concurrency, full build or independent review. Other runtime gates remain.",
+        "qa_mapping": "BE03 US005 QA01/02/05 database portions; BE04 US007 QA01/03/04/07 selected DB portions only. Integrated cases NOT_RUN."
+      },
       "workplace_migration_precondition": {
         "revision": "91a69885a79679295ff1ae597db92b02b3f167f3",
         "environment": "Neon qa-payroll-20261128 / neondb PG18.7 diagnostic schema read-only",
@@ -5652,6 +5671,13 @@
       }
     },
     "bw05_06": {
+      "isolated_workforce_sql": {
+        "revision": "c56c8db924ccc3b13bde3813547c7052304402a4",
+        "evidence_owner": "bw04.isolated_workforce_sql",
+        "result": "PASS: seven derivation triggers installed; branch profile and W1 reassignment derived correct type; existing salary revision and roster retain A; W1 salary revision, settings, roster and payroll policy accepted; duplicate employee, missing location, stale version, explicit type insert/update, duplicate roster rejected; salary revision and policy immutable rights. Post-rollback: both added functions absent; employees, locations, users, settings, roster, policy, salary all zero; original baseline app SELECT false restored.",
+        "limits": "Not actual Knex migration ledger, full baseline application privileges, actor/session/RBAC HTTP or service test, attendance selfie/mark and issued payslip insertion, concurrency, full build or independent review. Other runtime gates remain.",
+        "qa_mapping": "BE03 US005 QA01/02/05 database portions; BE04 US007 QA01/03/04/07 selected DB portions only. Integrated cases NOT_RUN."
+      },
       "workplace_selector_component": {
         "revision": "91a69885a79679295ff1ae597db92b02b3f167f3",
         "component_blob": "67a51163512dcbe258ff4a1a7ad5a25398c79702",
