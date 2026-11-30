@@ -1706,11 +1706,11 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
   },
   "next_stage": {
-    "stage": "PLANNING",
+    "stage": "DEVELOPMENT",
     "module": "BE-04",
-    "story": "BW05/06",
-    "status": "AFFECTED_DESIGN_PENDING",
-    "next": "BE04 attendance and payroll workplace affected design; verify actual delivered BE03 source and keep formal predecessor gate"
+    "story": "US-007",
+    "status": "EXACT_AFFECTED_DESIGN_APPROVED",
+    "next": "Implement independent attendance owner source against unchanged existing contract; preserve formal integration gate"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5298,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "BE04 attendance and payroll workplace affected design; verify actual delivered BE03 source and keep formal predecessor gate",
+    "next": "Implement independent attendance owner source against unchanged existing contract; preserve formal integration gate",
     "verification": {
       "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
       "runtime": "NOT_RUN",
@@ -5411,7 +5411,7 @@
         "requirements": "FR-014; D06",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse-specific settings, roster, marking and scoped history/summary; one mark per employee/date; no cross-location photo or record leak.",
-        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
+        "status": "EXACT_AFFECTED_DESIGN_APPROVED",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5425,7 +5425,7 @@
         "requirements": "FR-PAY-001–006",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse staff use existing approved payroll rules; authorized location and period totals; separate salary permissions; own payslip; no duplicate payroll or change to calculation policy.",
-        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
+        "status": "EXACT_AFFECTED_DESIGN_APPROVED",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5576,6 +5576,33 @@
         "runtime": "Node22.16 strip-types, exact source and test blobs matched",
         "tap_sha256": "370066ef96162a8dec38772f290c9b36b285886929e108d92e3f389adbc99616",
         "scope": "Pure input and portal binding plan; actual service/PG/HTTP/browser/independent NOT_RUN"
+      }
+    },
+    "bw05_06": {
+      "story": "BE04/US007 QA01–07",
+      "predecessor": "BE03 concrete source at 0841121e6f678d4b7e6bbc914adbbfa2b311c4b6; actual DB/UI gate not passed",
+      "next": "Implement independent attendance owner source against unchanged existing contract; preserve formal integration gate",
+      "resolver": "NOT_RUN",
+      "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "historical": {
+        "planning": {
+          "evidence_blob": "61f0515d258594c9b97fb64e4d3038f4cebecf61",
+          "prior_digest_match": true,
+          "actual_base_sha256": "5920e2072ece526bd22c166f33b1de549d2d8218c1e06420902883af191cb419",
+          "current_pre_amendment_sha256": "d5a370a6aa4640ac8f430ab9bb744b459e908c6a017a9fc9d0b1058110a7f875"
+        },
+        "dld": {
+          "evidence_blob": "9464595d1dcfbee22732f4e673c2f5f13149e37b",
+          "prior_digest_match": true,
+          "actual_base_sha256": "1dbe832d1758a12075d3e2accf1e7e800032966fb075108f2c3ddde36b2d0452",
+          "current_pre_amendment_sha256": "3084c23d66902b575d68e4fb53f1c16ce04c45421c41bace3ed3b492f8234a2c"
+        },
+        "uiux": {
+          "evidence_blob": "00986a43bfaf11f0e4821ac81af865e17aaf20e6",
+          "prior_digest_match": true,
+          "actual_base_sha256": "000a916914ababb6bf2907b97bf16369926d18d93bb013bc6e5721f0030f6bcc",
+          "current_pre_amendment_sha256": "c9e42d7127a09aad82a1dcc602504b775b99938199495d8436cf86ece9fc52da"
+        }
       }
     }
   }

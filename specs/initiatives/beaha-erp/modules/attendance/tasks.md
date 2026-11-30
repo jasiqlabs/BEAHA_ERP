@@ -81,7 +81,22 @@ US-006-QA05 | Authorized synthetic or negative actor as specified | Historical s
 US-006-QA06 | Authorized synthetic or negative actor as specified | Company identity missing, calculation blocked, empty/history/error states | No fabricated payslip, actionable message and no false success | No fabricated payslip, actionable message and no false success | Desktop Web, Tablet Web, Mobile Web
 US-006-QA07 | Authorized synthetic or negative actor as specified | Existing portal navigation/attendance and Modules 1–8 regression | No unrelated workflow/permission change, no payment/ledger action or new native client | No unrelated workflow/permission change, no payment/ledger action or new native client | Desktop Web, Tablet Web, Mobile Web
 
+
+### US-007 — Warehouse attendance, payroll and payslips
+Scope: BW05–06 same attendance owner; all existing policy formulas and constraints remain.
+US-007-QA01 | Warehouse-only employee and authorized HR | Configure W1 geofence and roster, clock in/out | One daily mark, both timestamps, protected photo, W1 only | Desktop Web, Tablet Web, Mobile Web
+US-007-QA02 | W1 manager and A-only manager | View W1 history, forge W2 record/photo read | Only authorized workplace, separate selfie permission | Desktop Web, Tablet Web, Mobile Web
+US-007-QA03 | Employee reassigned A to W1 | Own prior attendance, attempt duplicate same-day mark | Historical A preserved; duplicate forbidden | Desktop Web, Tablet Web, Mobile Web
+US-007-QA04 | Warehouse HR with complete month and policy | Review payroll and issue W1 payslip | Existing exact rules, one employee-period slip, immutable recorded W1 | Desktop Web, Tablet Web, Mobile Web
+US-007-QA05 | No salary right, missing company, mixed workplace or incomplete evidence | Attempt review or issue | Safe denied or incomplete, no fabricated amount or slip | Desktop Web, Tablet Web, Mobile Web
+US-007-QA06 | Employee with own payslip right, previous A and W1 records | View and print own slips; attempt another user's slip | Own immutable facts only; manager current scope | Desktop Web, Tablet Web, Mobile Web
+US-007-QA07 | Active branch/warehouse and inactive warehouse | Select workplace, inspect authorized history | Active-only new work, inactive history retained, distinct names | Desktop Web, Tablet Web, Mobile Web
+Verification: actual original and new case trace plus isolated PG and app-role migration, private file, payroll, scope, concurrency and responsive UI. Dependencies: existing BE03 workplace source candidate and verified predecessor as required; BE21 not needed. All new integrated cases NOT_RUN.
+
 ## Execution progress
+
+US-007 design approved; source not started, formal BE03 acceptance pending. Seven new integrated cases NOT_RUN; prior evidence unchanged. Historical approval record reconciliation: {"planning":{"evidence_blob":"61f0515d258594c9b97fb64e4d3038f4cebecf61","prior_digest_match":true,"actual_base_sha256":"5920e2072ece526bd22c166f33b1de549d2d8218c1e06420902883af191cb419","current_pre_amendment_sha256":"d5a370a6aa4640ac8f430ab9bb744b459e908c6a017a9fc9d0b1058110a7f875"},"dld":{"evidence_blob":"9464595d1dcfbee22732f4e673c2f5f13149e37b","prior_digest_match":true,"actual_base_sha256":"1dbe832d1758a12075d3e2accf1e7e800032966fb075108f2c3ddde36b2d0452","current_pre_amendment_sha256":"3084c23d66902b575d68e4fb53f1c16ce04c45421c41bace3ed3b492f8234a2c"},"uiux":{"evidence_blob":"00986a43bfaf11f0e4821ac81af865e17aaf20e6","prior_digest_match":true,"actual_base_sha256":"000a916914ababb6bf2907b97bf16369926d18d93bb013bc6e5721f0030f6bcc","current_pre_amendment_sha256":"c9e42d7127a09aad82a1dcc602504b775b99938199495d8436cf86ece9fc52da"}}
+
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | IN_PROGRESS | Source re-reviewed and fixed; exact 21 DTO/policy tests retained, corrected 015 roster SQL/privilege regression passed on isolated Neon; actual responsive setup/roster fixtures passed; full locked build, 016 safety-blocked, integrated/independent acceptance pending. |
