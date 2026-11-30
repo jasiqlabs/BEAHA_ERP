@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,stale,nextVersion} from '../identity/public.ts';
-import {complaintBranch,complaintBranches} from '../locations/public.ts';
+import {complaintBranch,complaintBranches,authorizedReportLocations} from '../locations/public.ts';
 import {complaintCustomerMatches,admitComplaintLookup,customerSnapshot} from '../customers/public.ts';
 import {complaintPhysicalMatches} from '../inventory/public.ts';
 import {complaintProductIdentity} from '../products/public.ts';
@@ -73,9 +73,15 @@ export async function complaintBranchOptions(tx:Tx,a:AuthorizedIdentity,raw:unkn
  return {items:await query.orderBy('l.name').orderBy('l.id').limit(50)};
 }
 type Filters=ReturnType<typeof complaintFilters>;
+import type {Knex} from 'knex';
 async function filtered(tx:Tx,a:AuthorizedIdentity,f:Filters){
  const query=directory(tx,a);
  if(f.branchIds){const allowed=await complaintBranches(tx,a,'complaints.view').whereIn('l.id',f.branchIds);if(allowed.length!==f.branchIds.length)throw denied();query.whereIn('c.branch_id',f.branchIds);}
+ applyComplaintFilters(query,f);
+ // Avoid awaiting a thenable Knex builder as the return value.
+ return {query};
+}
+function applyComplaintFilters(query:Knex.QueryBuilder,f:Filters){
  if(f.from)query.whereRaw("c.created_at >= (?::date::timestamp AT TIME ZONE 'Asia/Kolkata')",[f.from]);
  if(f.to)query.whereRaw("c.created_at < ((?::date+1)::timestamp AT TIME ZONE 'Asia/Kolkata')",[f.to]);
  if(f.state)query.where('c.state',f.state);
@@ -90,8 +96,6 @@ async function filtered(tx:Tx,a:AuthorizedIdentity,f:Filters){
   .orWhereRaw("lower(c.category_name) LIKE lower(?) ESCAPE '!'",[prefix]).orWhereRaw("lower(c.serial_display)=lower(?)",[f.search])
   .orWhere('c.imei_display',f.search).orWhereRaw("('CMP-'||c.number::text) LIKE upper(?) ESCAPE '!'",[prefix]);
  });
- // Avoid awaiting a thenable Knex builder as the return value.
- return {query};
 }
 const countSql="count(*)::text AS total, count(*) FILTER (WHERE state='PENDING')::text AS pending, count(*) FILTER (WHERE state='RESOLVED')::text AS resolved";
 type Counts={total:string;pending:string;resolved:string};
@@ -174,4 +178,23 @@ export async function changeComplaint(tx:Tx,a:AuthorizedIdentity,target:unknown,
  await tx('complaints_history').insert({id:randomUUID(),complaint_id:ref,branch_id:branchId,actor_id:a.user.id,action:edit?'EDIT':'RESOLVE',version,request_key:x.requestKey,safe_changes:JSON.stringify({fields:edit?['contact','product','device','kind','description']:['state','resolution'],policyVersion:a.policyVersion})});
  await tx('complaints_operation').insert({actor_id:a.user.id,action_key:command,request_key:x.requestKey,branch_id:branchId,payload_digest:digest,result_ref:ref,result_version:version,lookup_required:lookupRequired,customer_lookup_required:customerLookupRequired});
  return receipt({result_ref:ref,result_version:version});
+}
+
+/** BE21 read projection: same complaint date/state/product predicate as the local directory.
+ * Report permission is not complaint detail permission. No customer, serial, mobile or description. */
+export async function complaintReport(tx:Tx,a:AuthorizedIdentity,locationIds:readonly string[],input:{from:string;to:string;status?:string;skuId?:string;product?:string;brand?:string},limit:number,anchor?:readonly [string,string]){
+ requireActions(a,'reports.complaints.view');
+ if(!Number.isInteger(limit)||limit<1||limit>50)throw invalid('limit','Choose up to 50 records per page.');
+ const filters=complaintFilters({from:input.from,to:input.to,state:input.status,skuId:input.skuId,product:input.product,brand:input.brand});
+ const scope=await authorizedReportLocations(tx,a,'reports.complaints.view');
+ const eligible=scope.locations.filter(l=>l.type==='BRANCH'),byId=new Map(eligible.map(l=>[l.id,l]));
+ if(new Set(locationIds).size!==locationIds.length||locationIds.some(r=>!byId.has(r)))throw denied();
+ const query=tx('complaints_record as c').whereIn('c.branch_id',[...locationIds]);
+ applyComplaintFilters(query,filters);
+ const totals=await query.clone().select(tx.raw(countSql.replaceAll('WHERE state=','WHERE c.state='))).first() as Counts;
+ if(!totals)throw new Error('Complaint report totals invariant');
+ if(anchor)query.whereRaw("(c.created_at < (?::timestamp AT TIME ZONE 'UTC') OR (c.created_at = (?::timestamp AT TIME ZONE 'UTC') AND c.id > ?::uuid))",[anchor[0],anchor[0],anchor[1]]);
+ const rows=await query.select('c.id','c.number','c.branch_id','c.product_name','c.brand_name','c.state','c.created_at',tx.raw("to_char(c.created_at AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS.US') AS cursor_at")).orderBy('c.created_at','desc').orderBy('c.id').limit(limit+1) as Pick<Row,'id'|'number'|'branch_id'|'product_name'|'brand_name'|'state'|'created_at'|'cursor_at'>[];
+ const page=rows.slice(0,limit),last=page.at(-1);
+ return {rows:page.map(r=>({id:r.id,reference:'CMP-'+r.number,location:byId.get(r.branch_id)!.name,date:new Date(r.created_at).toISOString(),product:r.product_name,brand:r.brand_name,state:r.state})),totals:counts(totals),nextAnchor:rows.length>limit&&last?[last.cursor_at,last.id] as [string,string]:undefined};
 }

@@ -406,3 +406,15 @@ export async function journalBranch(tx:Tx,a:AuthorizedIdentity,action:Parameters
  const row=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
  if(!row)throw denied();return row;
 }
+
+import {contextOptions} from './location-grants.ts';
+
+/** BE21 reporting: bounded historical scope, using the same explicit grants as report context.
+ * The report owner supplies a finite approved action; no association or posting grant is inferred. */
+export async function authorizedReportLocations(tx:Tx,a:AuthorizedIdentity,action:string){
+ const allowed=['sales','customer_sales','purchase','supplier_purchase','sales_return','purchase_return','product_inventory','branch_stock','warehouse_stock','stock_transfer','payment_mode','finance_do','wallet','gst','non_gst','estimate','delivery','leads','complaints','attendance'];
+ if(!allowed.some(k=>action==='reports.'+k+'.view'))throw denied();
+ requireActions(a,action);
+ const result=await contextOptions(tx,a,undefined,true);
+ return {locations:[...result.branches,...result.warehouses],scopeRevision:result.scopeRevision};
+}

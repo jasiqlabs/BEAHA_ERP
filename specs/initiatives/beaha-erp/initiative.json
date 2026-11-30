@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_US001_PRIVATE_REPORT_POLICY_CANDIDATE",
+    "status": "BE21_US001_PRIVATE_COMPLAINT_REPORT_READ_CANDIDATE",
     "source_checkpoint": "c1c3002ad38e366a746547684f3985dca417d79a",
-    "next": "Implement actual purpose-specific read projections in preceding owners, current scope and read-only repeatable-read authorization/final policy check, finite typed catalog and dashboard against real owner results; then responsive Web and dual QA. Finance receiving gate and BW07 draft approval retained.",
+    "next": "Review and test private complaint reader and shared location report scope against actual full source; implement remaining owner projections, exact report permission registration, catalog/dashboard/API and Web; complete dual QA. No reporting route activated. BW07 and finance receiving approval remain pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
