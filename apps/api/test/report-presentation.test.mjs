@@ -37,3 +37,21 @@ test('reject a zero-total response containing records or a continuation cursor',
  assert.throws(()=>presentReport('COMPLAINTS',{...base,rows:[{id,reference:'CMP-1'}]},false));
  assert.throws(()=>presentReport('COMPLAINTS',{...base,rows:[],nextCursor:'unexpected'},false));
 });
+
+test('grouped drilldown requires the corresponding detailed report grant',()=>{
+ const row={id,label:'Party A',count:'1',amount:'100'},result={...common,rows:[row],totals:{total:'1',amount:'100'}};
+ assert.equal(presentReport('CUSTOMER_SALES',result,false).rows[0].detailPath,undefined);
+ assert.equal(presentReport('CUSTOMER_SALES',{...result,actions:['reports.sales.view']},false).rows[0].detailPath,'/reports/SALES/'+id);
+ assert.equal(presentReport('SUPPLIER_PURCHASE',result,false).rows[0].detailPath,undefined);
+ const purchase=presentReport('SUPPLIER_PURCHASE',{...result,actions:['reports.purchase.view']},false);
+ assert.equal(purchase.rows[0].detailPath,'/reports/PURCHASE/'+id);assert.ok(!purchase.columns.some(c=>c.kind==='MINOR'));
+});
+test('stock report links to the real family and SKU only with master view permission',()=>{
+ const familyId='e64483c1-9dae-4b05-9b18-39b99695dc4d';
+ const result={...common,rows:[{id,familyId,location:'A',product:'Phone',sku:'PH-1',unit:'Each',available:'3',damaged:'1',outgoingTransit:'2'}],totals:{total:'1'}};
+ for(const key of ['PRODUCT_INVENTORY','BRANCH_STOCK','WAREHOUSE_STOCK']){
+  assert.equal(presentReport(key,result,false).rows[0].detailPath,undefined);
+  const row=presentReport(key,{...result,actions:['products.master.view']},false).rows[0];
+  assert.equal(row.detailPath,'/products/'+familyId+'/skus/'+id);assert.ok(!JSON.stringify(row.cells).includes(familyId));
+ }
+});
