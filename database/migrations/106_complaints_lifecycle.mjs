@@ -48,14 +48,20 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE OR REPLACE FUNCTION complaints_reconcile() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
-DECLARE expected_action text;
+DECLARE expected_action text; linked boolean; customer_linked boolean;
 BEGIN
  expected_action:=CASE WHEN TG_OP='INSERT' THEN 'CREATE' WHEN NEW.state='RESOLVED' THEN 'RESOLVE' ELSE 'EDIT' END;
+ linked:=NEW.customer_id IS NOT NULL OR NEW.sku_id IS NOT NULL OR NEW.unit_id IS NOT NULL OR NEW.source_sale_id IS NOT NULL;
+ customer_linked:=NEW.customer_id IS NOT NULL OR NEW.source_sale_id IS NOT NULL;
+ IF expected_action='EDIT' THEN
+  linked:=linked OR OLD.customer_id IS NOT NULL OR OLD.sku_id IS NOT NULL OR OLD.unit_id IS NOT NULL OR OLD.source_sale_id IS NOT NULL;
+  customer_linked:=customer_linked OR OLD.customer_id IS NOT NULL OR OLD.source_sale_id IS NOT NULL;
+ END IF;
  IF NOT EXISTS(SELECT FROM complaints_history h JOIN complaints_operation o ON o.result_ref=h.complaint_id AND o.result_version=h.version AND o.actor_id=h.actor_id AND o.request_key=h.request_key AND o.branch_id=h.branch_id AND o.action_key='complaints.'||lower(h.action)
  WHERE h.complaint_id=NEW.id AND h.branch_id=NEW.branch_id AND h.version=NEW.version AND h.action=expected_action
  AND (expected_action<>'CREATE' OR h.actor_id=NEW.created_by)
- AND o.lookup_required=(expected_action<>'RESOLVE' AND (NEW.customer_id IS NOT NULL OR NEW.sku_id IS NOT NULL OR NEW.unit_id IS NOT NULL OR NEW.source_sale_id IS NOT NULL))
- AND o.customer_lookup_required=(expected_action<>'RESOLVE' AND (NEW.customer_id IS NOT NULL OR NEW.source_sale_id IS NOT NULL)))
+ AND o.lookup_required=(expected_action<>'RESOLVE' AND linked)
+ AND o.customer_lookup_required=(expected_action<>'RESOLVE' AND customer_linked))
  THEN RAISE EXCEPTION 'Complaint history and operation must reconcile' USING ERRCODE='23514'; END IF;
  IF NEW.state='RESOLVED' THEN
   IF NOT EXISTS(SELECT FROM complaints_resolution r JOIN complaints_history h ON h.complaint_id=r.complaint_id AND h.version=NEW.version AND h.action='RESOLVE' AND h.actor_id=r.resolved_by AND h.branch_id=r.branch_id WHERE r.complaint_id=NEW.id AND r.branch_id=NEW.branch_id)

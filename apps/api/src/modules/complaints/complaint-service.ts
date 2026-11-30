@@ -104,17 +104,18 @@ export async function changeComplaint(tx:Tx,a:AuthorizedIdentity,target:unknown,
  const x=edit??resolve!;
  const hint=await detailRow(tx,a,ref),branchId=hint.branch_id;
  await complaintBranch(tx,a,command,branchId);
- const lookupRequired=!!(edit&&(edit.customerId||edit.skuId||edit.unitId||edit.sourceSaleId)),customerLookupRequired=!!(edit&&(edit.customerId||edit.sourceSaleId));
+ let lookupRequired=!!(edit&&(edit.customerId||edit.skuId||edit.unitId||edit.sourceSaleId)),customerLookupRequired=!!(edit&&(edit.customerId||edit.sourceSaleId));
  if(lookupRequired)requireActions(a,'complaints.lookup');if(customerLookupRequired)requireActions(a,'customers.lookup');
  const digest=changeDigest(requireAdminKeys(env).operation,command,ref,x);
  await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['complaints|'+a.user.id+'|'+command+'|'+x.requestKey]);
  const old=await operation(tx,a,x.requestKey,command);
  if(old){if(old.result_ref!==ref||old.branch_id!==branchId)throw denied();const result=await currentReceipt(tx,a,old,command);assertSamePayload(old.payload_digest,digest);return result;}
  await complaintBranch(tx,a,command,branchId,true);
+ if(hint.state!=='PENDING'||String(hint.version)!==x.expectedVersion)throw stale();
  // Resolve only the complaint; revalidate linked owner facts for edits before taking the complaint row lock.
  // Retaining or replacing a verified link needs current lookup authority; removing it is an explicit manual edit.
  if(edit&&(hint.customer_id||hint.sku_id||hint.unit_id||hint.source_sale_id)){
-  requireActions(a,'complaints.lookup');if(hint.customer_id||hint.source_sale_id)requireActions(a,'customers.lookup');
+  lookupRequired=true;requireActions(a,'complaints.lookup');if(hint.customer_id||hint.source_sale_id){customerLookupRequired=true;requireActions(a,'customers.lookup');}
  }
  const data=edit?await verifyComplaintContact(tx,a,branchId,edit,'complaints.edit'):{state:'RESOLVED'};
  const row=await tx<Row>('complaints_record').where({id:ref,branch_id:branchId}).forUpdate().first();
