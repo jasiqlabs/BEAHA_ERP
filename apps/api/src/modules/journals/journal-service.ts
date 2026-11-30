@@ -51,12 +51,12 @@ export async function saveAccount(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:
  const digest=changeDigest(requireAdminKeys(process.env).operation,action,ref,x);await lockKey(tx,a,action,x.requestKey);const old=await operation(tx,a,action,x.requestKey);
  if(old){const result=await replay(tx,a,old);assertSamePayload(old.digest,digest);return result;}
  if(create){
-  const data=accountCreate(raw),newId=randomUUID();
+  const data=x as ReturnType<typeof accountCreate>,newId=randomUUID();
   const inserted=await tx('journals_account').insert({id:newId,code:data.code,name:data.name}).onConflict().ignore().returning('id');
   if(!inserted.length)throw duplicate();
   return record(tx,a,action,x.requestKey,null,newId,'1',digest,['code','name']);
  }
- const data=accountEdit(raw),row=await tx<Account>('journals_account').where({id:ref!}).forUpdate().first();if(!row)throw absent();
+ const data=x as ReturnType<typeof accountEdit>,row=await tx<Account>('journals_account').where({id:ref!}).forUpdate().first();if(!row)throw absent();
  if(String(row.version)!==data.expectedVersion)throw stale();
  const version=nextVersion(String(row.version)),changes={...(data.code!==undefined?{code:data.code}:{}),...(data.name!==undefined?{name:data.name}:{}),...(data.active!==undefined?{active:data.active}:{})};
  // Unique indexes arbitrate concurrent creates and renames; convert only the expected uniqueness violation.
@@ -123,18 +123,18 @@ export async function saveJournal(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:
  const create=target===null,action=create?'journals.create':'journals.edit',ref=create?null:id(target,'journalId'),x=create?journalCreate(raw):journalEdit(raw);
  requireActions(a,'journals.view',action,'journals.accounts.lookup');
  if('correctionOf'in x&&x.correctionOf!==null)throw invalid('correctionOf','Linked corrections are not available yet.');
- const branch=create?journalCreate(raw).branchId:(await journalRow(tx,a,ref!)).branch_id;
+ const branch='branchId'in x?x.branchId:(await journalRow(tx,a,ref!)).branch_id;
  await journalBranch(tx,a,action,branch);
  const digest=changeDigest(requireAdminKeys(process.env).operation,action,ref,x);await lockKey(tx,a,action,x.requestKey);const old=await operation(tx,a,action,x.requestKey);
  if(old){if(old.branch_id!==branch||ref&&old.result_ref!==ref)throw denied();const result=await replay(tx,a,old);assertSamePayload(old.digest,digest);return result;}
  await journalBranch(tx,a,action,branch,true);
  if(create){
-  const data=journalCreate(raw),newId=randomUUID();
+  const data=x as ReturnType<typeof journalCreate>,newId=randomUUID();
   await tx('journals_document').insert({id:newId,branch_id:branch,reference_date:data.referenceDate,narration:data.narration,created_by:a.user.id});
   await lockAccounts(tx,data.lines);await insertLines(tx,newId,data.lines);
   return record(tx,a,action,x.requestKey,branch,newId,'1',digest,['referenceDate','narration','lines']);
  }
- const data=journalEdit(raw),row=await tx('journals_document').where({id:ref!,branch_id:branch}).forUpdate().first();if(!row||row.state!=='DRAFT'||String(row.version)!==data.expectedVersion)throw stale();
+ const data=x as ReturnType<typeof journalEdit>,row=await tx('journals_document').where({id:ref!,branch_id:branch}).forUpdate().first();if(!row||row.state!=='DRAFT'||String(row.version)!==data.expectedVersion)throw stale();
  if(data.lines){await lockAccounts(tx,data.lines);await tx('journals_line').where({journal_id:ref!}).delete();await insertLines(tx,ref!,data.lines);}
  const version=nextVersion(String(row.version));
  await tx('journals_document').where({id:ref!,branch_id:branch}).update({...(data.referenceDate!==undefined?{reference_date:data.referenceDate}:{}),...(data.narration!==undefined?{narration:data.narration}:{}),version,updated_at:tx.raw('clock_timestamp()')});
