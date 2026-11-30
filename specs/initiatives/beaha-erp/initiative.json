@@ -1706,11 +1706,11 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
   },
   "next_stage": {
-    "stage": "PLANNING",
-    "module": "BE-21",
-    "story": "BW07",
-    "status": "RECONCILE_ACTUAL_OWNER_PREREQUISITES",
-    "next": "BW07 reporting planning and BW08 application-wide regression plan; no premature owner contracts"
+    "stage": "DEVELOPMENT",
+    "module": "BE-01/02",
+    "story": "BW08",
+    "status": "REGRESSION_FOCUSED_CHECKS_PENDING",
+    "next": "Execute new grant-plan fixtures, consolidated actual delivered-owner scope regression; BE16–21 on delivery"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5298,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "BW07 reporting planning and BW08 application-wide regression plan; no premature owner contracts",
+    "next": "Execute new grant-plan fixtures, consolidated actual delivered-owner scope regression; BE16–21 on delivery",
     "verification": {
       "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
       "runtime": "NOT_RUN",
@@ -5439,7 +5439,7 @@
         "requirements": "FR-006/031",
         "tracker": "modules/reporting/tasks.md",
         "acceptance": "All authorized locations, branch-only, warehouse-only and individual filters; applicable operational, people, attendance, inventory, finance and other agreed reports; sensitive/payroll details require explicit rights; accurate drill-down and totals; shared stock counted once. Deliver in BE21 after prerequisites.",
-        "status": "APPROVED_REQUIREMENTS_HLD_PENDING_AFFECTED_DESIGN",
+        "status": "DRAFT_REFINEMENT_DEPENDENCIES_PENDING",
         "implementation": "NOT_STARTED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5453,8 +5453,8 @@
         "requirements": "FR-004/005/006/031/034; BR-001",
         "tracker": "modules/identity/tasks.md",
         "acceptance": "A-only, W-only, multi-location, all-granted, root, denied and revoked-scope fixtures; check menu, nested routes, buttons, selectors, API, counts, reports/PDF and desktop/tablet/mobile; preserve branch-only POS and original return locations; fix actual gaps only.",
-        "status": "APPROVED_REQUIREMENT_PENDING_QA_PLAN",
-        "implementation": "NOT_STARTED",
+        "status": "REGRESSION_PLAN_AND_FOCUSED_TESTS_AUTHORED",
+        "implementation": "SOURCE_AUDIT_AND_TEST_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "EXISTING_SCOPE_REGRESSION"
@@ -5615,6 +5615,25 @@
         "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
         "findings": "Existing workflows reused, remaining labels corrected; seven individual source traces, no actual browser/print or integrated acceptance."
       }
+    },
+    "bw07": {
+      "revision": "ffacbdc4993b29547bfcc953335ad644bf290238",
+      "missing_actual_owners": [
+        "BE16 sales returns",
+        "BE17 purchase returns",
+        "BE18 leads",
+        "BE19 complaints",
+        "BE20 notifications"
+      ],
+      "design": "Updated draft receiving scope, 4 additional acceptance cases; exact owner contracts and visual acceptance pending",
+      "next": "Complete actual BE16–20 in their authorized development sequence, then BE21; no premature report source"
+    },
+    "bw08": {
+      "revision": "ffacbdc4993b29547bfcc953335ad644bf290238",
+      "scope": "root/central/A-only/W-only/multiple/view-only/revoked and inactive; per-owner original and new cases; responsive browser, API/DB, photo/print",
+      "focused": "NOT_RUN",
+      "runtime": "NOT_RUN",
+      "next": "Execute new grant-plan fixtures, consolidated actual delivered-owner scope regression; BE16–21 on delivery"
     }
   }
 }
