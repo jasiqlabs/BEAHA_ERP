@@ -16,8 +16,8 @@ const unavailableAccount=()=>invalid('userId','Select an eligible existing user 
 const duplicate=()=>new ApiFault(409,{code:'EMPLOYEE_EXISTS',field:'userId',message:'Employee profile already exists. Open the existing profile or select another account.'});
 function branchIds(x:unknown):string[]{
  if(x===undefined)return [];
- if(typeof x!=='string'||!x||x.length>1850)throw invalid('branchIds','Select permitted branches.');
- const ids=x.split(',').map(x=>id(x,'branchIds'));if(ids.length>50||new Set(ids).size!==ids.length)throw invalid('branchIds','Select up to 50 different branches.');return ids.sort();
+ if(typeof x!=='string'||!x||x.length>1850)throw invalid('branchIds','Select permitted workplaces.');
+ const ids=x.split(',').map(x=>id(x,'branchIds'));if(ids.length>50||new Set(ids).size!==ids.length)throw invalid('branchIds','Select up to 50 different workplaces.');return ids.sort();
 }
 function base(tx:Tx,a:AuthorizedIdentity,search=''){
  const scopes=employeeBranches(tx,a,E.view);
@@ -38,7 +38,7 @@ async function profile(tx:Tx,a:AuthorizedIdentity,target:string,action:string):P
  if(!row)throw absent();return row;
 }
 async function writeBranch(tx:Tx,a:AuthorizedIdentity,action:string,branchId:string){
- try{return await employeeBranch(tx,a,action,branchId,true);}catch(e){if(e instanceof ApiFault&&e.status===404)throw new ApiFault(403,{code:'ACCESS_DENIED',field:'branchId',message:'You cannot assign this branch. Select an authorized branch.'});throw e;}
+ try{return await employeeBranch(tx,a,action,branchId,true);}catch(e){if(e instanceof ApiFault&&e.status===404)throw new ApiFault(403,{code:'ACCESS_DENIED',field:'branchId',message:'You cannot assign this workplace. Select an authorized workplace.'});throw e;}
 }
 async function receiptAccess(tx:Tx,a:AuthorizedIdentity,action:string,op:Receipt){
  if(op.salary_permission_required)requireActions(a,E.salaryView,E.salaryManage);
@@ -145,7 +145,7 @@ export class EmployeeService{
    const old=await employeeBranch(tx,a,E.edit,current.branch_id),branch=await employeeBindingBranch(tx,a,E.edit,x.branchId,current.user_id);
    const r=await tx<Profile>('employees_profile').where({id:target}).forUpdate().first();
    if(!r||r.branch_id!==current.branch_id||String(r.version)!==x.expectedVersion)throw stale();
-   if(r.branch_id===x.branchId&&!x.salarySettings)throw invalid('branchId','Select a different assigned branch.');
+   if(r.branch_id===x.branchId&&!x.salarySettings)throw invalid('branchId','Select a different assigned workplace.');
    const version=nextVersion(String(r.version));
    if(!await tx('employees_profile').where({id:target,version:r.version}).update({branch_id:x.branchId,version,updated_at:tx.fn.now()}))throw stale();
    const updated={...r,branch_id:x.branchId,version};if(x.salarySettings)await saveSalary(tx,a,updated,x.salarySettings);

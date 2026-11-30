@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 const tables=['employees_profile','employees_operation','employees_audit','employees_salary_revision'];
-const migrations=['011_employees_profile.mjs','012_employees_directory_actions.mjs','013_employee_portal.mjs','014_employee_lifecycle_actions.mjs','039_employee_salary_settings.mjs'];
+const migrations=['011_employees_profile.mjs','012_employees_directory_actions.mjs','013_employee_portal.mjs','014_employee_lifecycle_actions.mjs','039_employee_salary_settings.mjs','088_employee_workplaces.mjs'];
 export async function employeeReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT count(*)::int AS present,
   coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT')),false) AS restricted

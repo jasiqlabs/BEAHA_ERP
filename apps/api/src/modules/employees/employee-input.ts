@@ -36,7 +36,7 @@ export function parseEmployeeCreate(body: unknown) {
   const x = fields(body, ['userId', 'branchId', 'requestKey'],['salarySettings']);
   return {
     userId: reference(x.userId, 'userId', 'Select an eligible existing user account.'),
-    branchId: reference(x.branchId, 'branchId', 'Select an assigned branch.'),
+    branchId: reference(x.branchId, 'branchId', 'Select an assigned workplace.'),
     requestKey: reference(x.requestKey, 'requestKey', 'Refresh and try again.'),
     ...(Object.hasOwn(x,'salarySettings')?{salarySettings:parseSalarySettings(x.salarySettings)}:{}),
   };
@@ -45,7 +45,7 @@ export function parseEmployeeCreate(body: unknown) {
 export function parseEmployeePatch(body: unknown) {
   const x = fields(body, ['branchId', 'expectedVersion', 'requestKey'],['salarySettings']);
   return {
-    branchId: reference(x.branchId, 'branchId', 'Select an assigned branch.'),
+    branchId: reference(x.branchId, 'branchId', 'Select an assigned workplace.'),
     expectedVersion: revision(x.expectedVersion),
     requestKey: reference(x.requestKey, 'requestKey', 'Refresh and try again.'),
     ...(Object.hasOwn(x,'salarySettings')?{salarySettings:parseSalarySettings(x.salarySettings)}:{}),

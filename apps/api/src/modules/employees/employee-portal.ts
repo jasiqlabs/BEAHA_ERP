@@ -5,7 +5,7 @@ import type {AuthorizedIdentity,Tx,PortalHook,PortalBinding,PortalTarget,PortalR
 import {portalBranchReview,portalAuthorizedBranches,lockPortalBranches,currentPortalBranch,assignInitialPortalBranch} from '../locations/public.ts';
 import {planPortalBindings,portalBranchChoices} from './portal-plan.ts';
 type Profile={id:string;user_id:string;branch_id:string;active:boolean;version:string};
-const noBranch=()=>invalid('employeePortalBindings','Choose an assigned active branch for every affected employee before granting portal access.');
+const noBranch=()=>invalid('employeePortalBindings','Choose an assigned active workplace for every affected employee before granting portal access.');
 const inactive=()=>new ApiFault(409,{code:'PROFILE_INACTIVE',message:'An employee profile is inactive. An authorized administrator must activate it before granting access.'});
 async function audit(tx:Tx,a:AuthorizedIdentity,p:Profile,event:string,key:string,changes:Record<string,unknown>){
  await tx('employees_audit').insert({id:randomUUID(),actor_id:a.user.id,employee_id:p.id,branch_id:p.branch_id,event_key:event,request_key:key,redacted_changes:JSON.stringify(changes)});
@@ -53,7 +53,7 @@ export class EmployeePortalHook implements PortalHook{
    if(!current){
     profile={id:randomUUID(),user_id:user.id,branch_id:binding.branchId,active:true,version:'1'};
     try{await tx('employees_profile').insert({id:profile.id,user_id:profile.user_id,branch_id:profile.branch_id,created_by:a.user.id});}
-    catch(e){if(e&&typeof e==='object'&&'code'in e&&['23503','23505','23514'].includes(String(e.code)))throw new ApiFault(409,{code:'PROFILE_BINDING_FAILED',message:'Could not save employee access. No grant was saved. Review the employee and branch assignment.'});throw e;}
+    catch(e){if(e&&typeof e==='object'&&'code'in e&&['23503','23505','23514'].includes(String(e.code)))throw new ApiFault(409,{code:'PROFILE_BINDING_FAILED',message:'Could not save employee access. No grant was saved. Review the employee and workplace assignment.'});throw e;}
     await audit(tx,a,profile,'employees.create',key,{event:'created',branch:branch.name});
    }else if(reassign){
     const old=branchLabels.get(current.branch_id)!,version=nextVersion(String(current.version));

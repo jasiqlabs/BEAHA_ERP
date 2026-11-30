@@ -71,7 +71,7 @@ Verification: trace original and new cases through current scope, migration/FK, 
 
 ## Execution progress
 
-US-005 IN_PROGRESS: renewed exact design approval, no source yet; six new cases NOT_RUN. Existing earlier evidence retained.
+US-005 IN_PROGRESS: backend candidate authored: migration 088 typed workplace CHECK, derived type under existing privileges and original identity guards; workforce location facades include warehouses while retail lookup remains branch-only; portal explicit initial grant includes warehouses, existing receipt and scope locks retained. Readiness requires 088. Six new cases NOT_RUN; backend review and feasible tests before Web.
 
 
 **2026-11-27 owner-authorized UI refinement (branch `feature/beaha-premium-ui-shared-loading-20261127`, source `e15985ff21332486c45e101b43176c121e993e72`):** US-001–003: existing directory/picker, profile save, assignment and status actions reuse shared loading; existing permission gates and mutation handlers unchanged in diff. Actual employee/portal page regression pending. Shared loader isolated Chromium coverage 12/12 groups including reduced-motion, active/idle label and status semantics. Existing historical QA evidence retained; current original-case integrated regressions, pinned full build/unit and independent acceptance NOT RUN. No story status promotion or backend/DB changes.
