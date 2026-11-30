@@ -20,3 +20,6 @@
 
 ## Formal gates
 All 29 original cases have two source walkthroughs, not 29 integrated passes. Full locked application compilation, full unit/architecture/resolver/db_guard, complete authorized migration/grant prefix, actual app-role authenticated HTTP and two-session concurrency, independent qualified reviewers, and owner acceptance remain pending. Live React/Chromium excluded by owner; responsive Web source only, native N/A. No merge/deploy or unapproved authority. BE18 source candidate remains IN_PROGRESS pending formal gates.
+
+## Post-handoff status-permission source repair
+Entry 0e903598354ee24dab3a664e36d1cf0f7f27925a. Affected US-003-QA01/03/07 and US-002-QA03/07/11: status-only actor cannot select or submit Follow-up Scheduled; if the current inquiry is already scheduled, an explicit permitted next state must be selected. An actor with the separate current follow-up permission still enters the explicit new appointment flow; the generic status DTO and DB invariants remain unchanged. Source re-review only; new regression authored, runtime execution pending; independent and actual integration gates retained.

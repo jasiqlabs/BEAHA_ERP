@@ -1742,7 +1742,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-18",
     "story": "US-003",
-    "status": "BATCH_3_SOURCE_CANDIDATE_HANDOFF_READY_FORMAL_VERIFICATION_PENDING",
+    "status": "BATCH_3_SOURCE_CANDIDATE_POST_HANDOFF_REPAIR_VERIFICATION_PENDING",
     "source_checkpoint": "969435f7a793ec427adf6ac802dd9636de24a160",
     "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment.",
     "batch_3": {
@@ -2116,6 +2116,21 @@
         "visual": "NOT_RUN_OWNER_DIRECTED for new affected surfaces; prior evidence retained",
         "merge": "NOT_AUTHORIZED",
         "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment."
+      },
+      "post_handoff_user_review": {
+        "entry": "0e903598354ee24dab3a664e36d1cf0f7f27925a",
+        "scope": "BE16–18 user journeys, targeted BE18 status selector correction; no claim of exhaustive integrated acceptance",
+        "finding": "Status-only actor offered scheduling without separate follow-up permission",
+        "affected": [
+          "BE18/US-002-QA03",
+          "BE18/US-002-QA07",
+          "BE18/US-002-QA11",
+          "BE18/US-003-QA01",
+          "BE18/US-003-QA03",
+          "BE18/US-003-QA07"
+        ],
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "verification": "Source re-review; authored focused regression pending execution; full locked and integrated gates retained; owner-directed no React/Chromium"
       }
     }
   },

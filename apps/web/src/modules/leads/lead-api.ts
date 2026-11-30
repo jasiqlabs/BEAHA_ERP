@@ -2,6 +2,7 @@ import type {LeadSummary,LeadDetail,LeadCreate,LeadPage,LeadStatus,LeadHistoryPa
 import {record,string,array,boolean,params,segment,read,write,bad} from '../identity/admin-api.ts';
 const states=['NEW','IN_PROGRESS','FOLLOW_UP_SCHEDULED','CONVERTED','LOST'] as const;
 export const leadStatusLabel:Record<LeadStatus,string>={NEW:'New',IN_PROGRESS:'In Progress',FOLLOW_UP_SCHEDULED:'Follow-up Scheduled',CONVERTED:'Converted',LOST:'Lost'};
+export function leadStatusChoices(canSchedule:boolean):LeadStatus[]{return states.filter(s=>canSchedule||s!=='FOLLOW_UP_SCHEDULED');}
 function uuid(v:unknown){const s=string(v);return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)?s.toLowerCase():bad();}
 function version(v:unknown){const s=string(v);return /^[1-9][0-9]{0,18}$/.test(s)&&BigInt(s)<=9223372036854775807n?s:bad();}
 function label(v:unknown,max=240){const s=string(v);return s.trim()&&[...s].length<=max&&!/[\u0000-\u001f\u007f]/u.test(s)?s:bad();}
