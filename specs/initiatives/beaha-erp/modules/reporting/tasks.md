@@ -72,7 +72,16 @@ US-003-QA13 | Finance unverified; separate actual delivered verified empty fixtu
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Empty vs timeout, denied drilldown, mixed load specifically tested.
 Dependencies: US-002.
 
+
+### BW07 receiving refinement — original stories retained, additional draft acceptance
+US-001-QA12 | Manager granted A,W1,W2; another warehouse W3 not granted | Choose all, branch-only, warehouse-only, single and subset filters; forge W3 | Correct permitted results, no outside labels/count | Actual location/type intersection, scope before aggregation, no inherited association access | Desktop Web, Tablet Web, Mobile Web
+US-002-QA25 | Shared W1 linked to A and B; W2 separate; stock in transit | Compare consolidated and individual stock and STN totals | Actual W1 counted once, transit separate | Sum actual owner balance once; no duplicate physical unit or source/receipt amount | Desktop Web, Tablet Web, Mobile Web
+US-003-QA14 | Central HR, W1-only manager and reassigned staff | Compare employee counts and historical attendance across filters | Actual current employee count and original recorded workplace attendance | One profile/account; no inferred absences or unauthorized identities | Desktop Web, Tablet Web, Mobile Web
+US-003-QA15 | Manager without sensitive payroll grants and authorized payroll reviewer, issued slips across A/W1/W2 | Open consolidated and selected period/workplace payroll summaries; revoke grant | Only authorized issued totals; no individual salary leak, stale result or false zero | Current report and sensitive payroll permission before aggregation, immutable original facts; unavailable not zero | Desktop Web, Tablet Web, Mobile Web
 ## Execution progress
+
+BW07 DRAFT receiving amendment only. Original 48 QA preserved, four new cases require exact owner contracts and reference approval. Source tree ffacbdc4993b29547bfcc953335ad644bf290238 confirms missing BE16–20 owner implementations; BE21 remains dependency-gated. No report route, fake records or runtime claims. Existing original approvals retained as historical evidence; affected artifact approval requires actual delivered-owner revalidation.
+
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |

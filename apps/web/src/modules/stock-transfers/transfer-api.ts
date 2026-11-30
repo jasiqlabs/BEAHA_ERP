@@ -19,7 +19,7 @@ export function locationOption(v:unknown):TransferLocationOption{const x=record(
 export function transferSummary(v:unknown):TransferSummary{
  const x=record(v),s=state(x.state),sourceId=ref(x.sourceId),destinationId=ref(x.destinationId),sourceType=type(x.sourceType),destinationType=type(x.destinationType);
  const dispatchAt=x.dispatchAt===null?null:date(x.dispatchAt),receiveAt=x.receiveAt===null?null:date(x.receiveAt),createdAt=date(x.createdAt);
- if(sourceId===destinationId||sourceType==='WAREHOUSE'&&destinationType==='WAREHOUSE'||(s==='DRAFT'&&(dispatchAt||receiveAt))||(s==='IN_TRANSIT'&&(!dispatchAt||receiveAt))||(s==='RECEIVED'&&(!dispatchAt||!receiveAt))||(dispatchAt&&Date.parse(dispatchAt)<Date.parse(createdAt))||(receiveAt&&dispatchAt&&Date.parse(receiveAt)<Date.parse(dispatchAt)))return bad();
+ if(sourceId===destinationId||(s==='DRAFT'&&(dispatchAt||receiveAt))||(s==='IN_TRANSIT'&&(!dispatchAt||receiveAt))||(s==='RECEIVED'&&(!dispatchAt||!receiveAt))||(dispatchAt&&Date.parse(dispatchAt)<Date.parse(createdAt))||(receiveAt&&dispatchAt&&Date.parse(receiveAt)<Date.parse(dispatchAt)))return bad();
  const actions=array(x.allowedActions,string);
  if(!actions.includes(T.view))return bad();
  return {id:ref(x.id),numberDisplay:numberDisplay(x.numberDisplay),sourceId,sourceName:string(x.sourceName),sourceType,destinationId,destinationName:string(x.destinationName),destinationType,state:s,version:rev(x.version),createdAt,dispatchAt,receiveAt,allowedActions:actions.filter(a=>a===T.view||a===T.history||(s==='DRAFT'&&(a===T.edit||a===T.dispatch))||(s==='IN_TRANSIT'&&a===T.receive))};

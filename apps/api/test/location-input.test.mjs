@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix,LocationInputError} from '../src/modules/locations/location-input.ts';
+import {parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix,LocationInputError,parseLocationAssociation,associationPair,requireAssociationChange} from '../src/modules/locations/location-input.ts';
 const requestKey='15c68f16-0b4c-43cb-8f5e-000000000001';
 const create={type:'BRANCH',name:' Example branch ',requestKey};
 const registration={legalName:' Synthetic legal name ',registeredAddress:'Synthetic address',stateCode:'27',active:false,requestKey};
@@ -74,4 +74,29 @@ test('literal prefix escapes wildcards and escape character, without altering or
  assert.equal(locationNamePrefix('A%_!B'),'A!%!_!!B%');
  assert.equal(locationNamePrefix('Main Branch'),'Main Branch%');
  assert.equal(locationNamePrefix(''),'%' );
+});
+
+test('BW01 strict link request and two positive int64 endpoint versions',()=>{
+ const x={linked:true,expectedVersion:'1',otherExpectedVersion:'2',requestKey};
+ assert.deepEqual(parseLocationAssociation(x),x);
+ assert.deepEqual(parseLocationAssociation({...x,linked:false}),{...x,linked:false});
+ for(const v of ['0','01','9223372036854775808',1,null])assert.throws(()=>parseLocationAssociation({...x,otherExpectedVersion:v}),field('otherExpectedVersion'));
+ assert.throws(()=>parseLocationAssociation({...x,linked:'true'}),field('linked'));
+ assert.throws(()=>parseLocationAssociation({...x,grant:true}),field('request'));
+ assert.throws(()=>parseLocationAssociation({...x,requestKey:'bad'}),field('requestKey'));
+});
+test('BW01 normalized optional branch/warehouse pair and inactive unlink',()=>{
+ const a={id:'A',type:'BRANCH',active:true},w={id:'W',type:'WAREHOUSE',active:true};
+ assert.deepEqual(associationPair(a,w,true),{branch_id:'A',warehouse_id:'W'});
+ assert.deepEqual(associationPair(w,a,true),{branch_id:'A',warehouse_id:'W'});
+ assert.throws(()=>associationPair(a,{...a,id:'B'},true),field('otherLocation'));
+ assert.throws(()=>associationPair(a,{...w,id:'A'},true),field('otherLocation'));
+ assert.throws(()=>associationPair(a,{...w,active:false},true),field('otherLocation'));
+ assert.deepEqual(associationPair(a,{...w,active:false},false),{branch_id:'A',warehouse_id:'W'});
+});
+test('BW01 duplicate or absent link rejects a new operation without altering pair',()=>{
+ assert.doesNotThrow(()=>requireAssociationChange(false,true));
+ assert.doesNotThrow(()=>requireAssociationChange(true,false));
+ assert.throws(()=>requireAssociationChange(true,true),field('linked'));
+ assert.throws(()=>requireAssociationChange(false,false),field('linked'));
 });

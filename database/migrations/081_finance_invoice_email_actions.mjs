@@ -28,7 +28,8 @@ BEGIN
  RETURN NULL;
 END $$;
 CREATE CONSTRAINT TRIGGER finance_invoice_email_attempt_audited AFTER UPDATE ON finance_invoice_email_intent DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION finance_invoice_email_attempt_reconcile();
-REVOKE ALL ON finance_invoice_email_attempt FROM PUBLIC,beaha_app;
+REVOKE ALL ON finance_invoice_email_attempt FROM PUBLIC;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='beaha_app') THEN EXECUTE 'REVOKE ALL ON finance_invoice_email_attempt FROM beaha_app'; END IF; END $$;
 REVOKE ALL ON FUNCTION finance_invoice_email_attempt_guard(),finance_invoice_email_attempt_reconcile() FROM PUBLIC;
 INSERT INTO identity_actions(action_key,label,module_key,feature_label,kind,delivered,scope_kind,sensitive) VALUES
  ('finance.history.view','View finance history','finance-do','Finance history','view',true,'location',true),

@@ -1,7 +1,7 @@
 import type {Knex} from 'knex';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,requireActions} from '../identity/public.ts';
-export const L=Object.freeze({view:'locations.view',create:'locations.create',edit:'locations.edit',registrationView:'locations.registration.view',registrationManage:'locations.registration.manage',assign:'locations.assign_scope',context:'locations.context',status:'locations.change_status',history:'locations.history'});
+export const L=Object.freeze({view:'locations.view',create:'locations.create',edit:'locations.edit',registrationView:'locations.registration.view',registrationManage:'locations.registration.manage',assign:'locations.assign_scope',context:'locations.context',status:'locations.change_status',history:'locations.history',associationManage:'locations.associations.manage'});
 export type LocationRow={id:string;type:'BRANCH'|'WAREHOUSE';name:string;name_key:string;address:string|null;registration_id:string|null;active:boolean;version:string;created_at:Date;updated_at:Date};
 export type RegistrationRow={id:string;gstin:string|null;legal_name:string;registered_address:string;state_code:string;active:boolean;version:string};
 export function limitLocations(q:Knex.QueryBuilder,tx:Tx,actor:AuthorizedIdentity){
@@ -35,7 +35,7 @@ export async function currentGrantContext(tx:Tx,actor:AuthorizedIdentity):Promis
  if(!rows.length||rows.length>1000)throw denied();return rows;
 }
 export function locationView(row:LocationRow,actor:AuthorizedIdentity,accessible=true){
- const allowedActions=accessible?[L.view,L.edit,L.status,L.history,L.registrationManage].filter(k=>actor.actions.includes(k)&&(k===L.view||actor.actions.includes(L.view))&&(k!==L.registrationManage||actor.actions.includes(L.edit))):[];
+ const allowedActions=accessible?[L.view,L.edit,L.status,L.history,L.registrationManage,L.associationManage].filter(k=>actor.actions.includes(k)&&(k===L.view||actor.actions.includes(L.view))&&((k!==L.registrationManage&&k!==L.associationManage)||actor.actions.includes(L.edit))):[];
  return {id:row.id,type:row.type,name:row.name,address:row.address,active:row.active,version:String(row.version),allowedActions,...(accessible&&actor.actions.includes(L.registrationView)?{registrationId:row.registration_id}:{})};
 }
 export function registrationView(row:RegistrationRow){

@@ -4,20 +4,23 @@ export type {ScopeMode} from './location-policy.ts';
 import {limitLocations,scopedLocation} from './location-policy.ts';
 import {denied,invalid,requireActions} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
+function workplaceNameColumn(tx:Tx){return tx.raw("CASE WHEN l.type='WAREHOUSE' THEN l.name || ' (Warehouse)' ELSE l.name END AS name");}
+function workplaceName(row:{name:string;type:string}){return row.type==='WAREHOUSE'?row.name+' (Warehouse)':row.name;}
 function employeeAction(actor:AuthorizedIdentity,action:string){
  if(!['employees.view','employees.create','employees.edit','employees.change_status','employees.history','employees.lookup'].includes(action))throw denied();requireActions(actor,action);
 }
-/** Branch-only projection, scoped to the current actor. No grant mutation. */
+/** Workforce workplace projection; retail operational lookup stays branch-only. */
 export function employeeBranches(tx:Tx,actor:AuthorizedIdentity,action:string,activeOnly=false){
  employeeAction(actor,action);
- const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,actor);
+ const q=limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,actor);
+ if(action==='employees.lookup')q.where('l.type','BRANCH');
  if(activeOnly)q.where('l.active',true);return q;
 }
 export async function employeeBranch(tx:Tx,actor:AuthorizedIdentity,action:string,branchId:string,activeOnly=false){
  employeeAction(actor,action);
  const row=await scopedLocation(tx,actor,branchId);
- if(row.type!=='BRANCH'||(activeOnly&&!row.active))throw invalid('branchId','Select an active assigned branch.');
- return {id:row.id,name:row.name,active:row.active};
+ if((action==='employees.lookup'&&row.type!=='BRANCH')||(activeOnly&&!row.active))throw invalid('branchId','Select an active assigned workplace.');
+ return {id:row.id,name:workplaceName(row),active:row.active};
 }
 /** Query for eligible accounts, bound to an authorized branch, not arbitrary account lookup. */
 export function employeeBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:string,branchId:string){
@@ -27,10 +30,10 @@ export function employeeBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:string
 export async function employeeBindingBranch(tx:Tx,actor:AuthorizedIdentity,action:string,branchId:string,userId:string){
  employeeAction(actor,action);
  await employeeBranch(tx,actor,action,branchId,true);
- const row=await tx('locations_location').where({id:branchId,type:'BRANCH',active:true}).forShare().first('id','name');
+ const row=await tx('locations_location').where({id:branchId,active:true}).forShare().first('id','name','type');
  const grant=await tx('locations_user_grant').where({location_id:branchId,user_id:userId}).first('user_id');
- if(!row||!grant)throw invalid('branchId','Select a branch already assigned to this user.');
- return {id:row.id as string,name:row.name as string};
+ if(!row||!grant)throw invalid('branchId','Select a workplace already assigned to this user.');
+ return {id:row.id as string,name:workplaceName(row as {name:string;type:string})};
 }
 export function employeeCurrentGrants(tx:Tx,actor:AuthorizedIdentity,action:string){
  employeeAction(actor,action);
@@ -53,40 +56,40 @@ import {ApiFault} from '../../platform/http-fault.ts';
 
 /** Portal binding receives identity-validated target accounts under the same policy guard. */
 export async function portalBranchReview(tx:Tx,actor:AuthorizedIdentity,users:readonly string[],initial=false){
- const manageable=limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name'),tx,actor);
+ const manageable=limitLocations(tx('locations_location as l').where({'l.active':true}).select('l.id',workplaceNameColumn(tx)),tx,actor);
  if(initial){
   requireActions(actor,'identity.users.create','identity.users.assign_role','identity.users.view','locations.assign_scope');
   const rows=await manageable.orderBy('l.name').orderBy('l.id').limit(1001) as {id:string;name:string}[];
-  if(rows.length>1000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branches to review safely. Contact your administrator.'});
+  if(rows.length>1000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many workplaces to review safely. Contact your administrator.'});
   return {initialBranches:rows,choices:new Map<string,{id:string;name:string}[]>(),revisions:new Map<string,string>()};
  }
  const choices=new Map<string,{id:string;name:string}[]>(),revisions=new Map<string,string>();
  if(!users.length)return {initialBranches:[],choices,revisions};
  const rows=await tx('locations_user_grant as g').join(manageable.as('b'),'b.id','g.location_id').whereIn('g.user_id',[...users]).select('g.user_id','b.id','b.name').orderBy('g.user_id').orderBy('b.name').orderBy('b.id').limit(10001) as {user_id:string;id:string;name:string}[];
- if(rows.length>10000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branch assignments to review safely. Contact your administrator.'});
- for(const row of rows){const items=choices.get(row.user_id)??[];if(items.length>=1000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many branch assignments for an employee to review safely. Contact your administrator.'});items.push({id:row.id,name:row.name});choices.set(row.user_id,items);}
+ if(rows.length>10000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many workplace assignments to review safely. Contact your administrator.'});
+ for(const row of rows){const items=choices.get(row.user_id)??[];if(items.length>=1000)throw new ApiFault(409,{code:'SCOPE_LIMIT',message:'Too many workplace assignments for an employee to review safely. Contact your administrator.'});items.push({id:row.id,name:row.name});choices.set(row.user_id,items);}
  const revs=await tx('locations_scope_revision').whereIn('user_id',[...users]).select('user_id','version') as {user_id:string;version:string}[];
  for(const row of revs)revisions.set(row.user_id,String(row.version));
  return {initialBranches:[],choices,revisions};
 }
 export async function portalAuthorizedBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string){
- const row=await scopedLocation(tx,actor,branchId);if(row.type!=='BRANCH')throw denied();return {id:row.id,name:row.name,active:row.active};
+ const row=await scopedLocation(tx,actor,branchId);return {id:row.id,name:workplaceName(row),active:row.active};
 }
 export async function lockPortalBranches(tx:Tx,actor:AuthorizedIdentity,ids:readonly string[]){
  const sorted=[...new Set(ids)].sort();if(!sorted.length)return;
- const rows=await limitLocations(tx('locations_location as l').where('l.type','BRANCH').whereIn('l.id',sorted).select('l.id'),tx,actor).orderBy('l.id').forShare();
+ const rows=await limitLocations(tx('locations_location as l').whereIn('l.id',sorted).select('l.id'),tx,actor).orderBy('l.id').forShare();
  if(rows.length!==sorted.length)throw denied();
 }
 /** Used only with the session-derived account or an identity-validated receiving target. */
 export async function currentPortalBranch(tx:Tx,userId:string,branchId:string){
- const row=await tx('locations_location as l').join('locations_user_grant as g','g.location_id','l.id').where({'l.id':branchId,'l.type':'BRANCH','l.active':true,'g.user_id':userId}).select('l.id','l.name').first() as {id:string;name:string}|undefined;
+ const row=await tx('locations_location as l').join('locations_user_grant as g','g.location_id','l.id').where({'l.id':branchId,'l.active':true,'g.user_id':userId}).select('l.id',workplaceNameColumn(tx)).first() as {id:string;name:string}|undefined;
  return row??null;
 }
 /** Explicit initial assignment for an account just inserted by identity, never an implicit grant. */
 export async function assignInitialPortalBranch(tx:Tx,actor:AuthorizedIdentity,userId:string,branchId:string,requestKey:string,env:Readonly<Record<string,string|undefined>>){
  requireActions(actor,'identity.users.create','identity.users.assign_role','identity.users.view','locations.assign_scope');
  const review=await grantReview(tx,actor,userId,env);
- if(review.view.revision!=='0'||review.current.length||!review.view.branches.some(x=>x.id===branchId&&x.active))throw invalid('employeePortalInitialBranchId','Choose an authorized active branch before granting employee portal access.');
+ if(review.view.revision!=='0'||review.current.length||![...review.view.branches,...review.view.warehouses].some(x=>x.id===branchId&&x.active))throw invalid('employeePortalInitialBranchId','Choose an authorized active workplace before granting employee portal access.');
  await lockPortalBranches(tx,actor,[branchId]);
  const input={locationIds:[branchId],expectedRevision:'0',expectedManageableFingerprint:review.view.manageableFingerprint,requestKey};
  const changed=await applyGrants(tx,actor,userId,input,env),policy=await bumpPolicy(tx);
@@ -98,11 +101,11 @@ export async function assignInitialPortalBranch(tx:Tx,actor:AuthorizedIdentity,u
 /** Set-based check for review and receipt, with no branch information returned to callers outside scope. */
 export async function portalAuthorizedBranches(tx:Tx,actor:AuthorizedIdentity,ids:readonly string[]){
  const sorted=[...new Set(ids)].sort();if(!sorted.length)return new Map<string,{id:string;name:string}>();
- const rows=await limitLocations(tx('locations_location as l').where('l.type','BRANCH').whereIn('l.id',sorted).select('l.id','l.name'),tx,actor) as {id:string;name:string}[];
+ const rows=await limitLocations(tx('locations_location as l').whereIn('l.id',sorted).select('l.id',workplaceNameColumn(tx)),tx,actor) as {id:string;name:string}[];
  if(rows.length!==sorted.length)throw denied();return new Map(rows.map(r=>[r.id,r]));
 }
 
-/** BE-04 receiving contract: current scoped active retail branches, never warehouses.
+/** BE-04 receiving contract: current scoped active workplaces (branch or warehouse).
  * Caller holds the shared identity policy guard. Exclusive branch row lock serializes
  * settings creation (including absent rows), roster changes and future mark validation.
  */
@@ -113,7 +116,7 @@ function attendanceSetupAction(actor:AuthorizedIdentity,action:AttendanceSetupAc
 }
 export function attendanceBranches(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction){
  attendanceSetupAction(actor,action);
- return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name'),tx,actor);
+ return limitLocations(tx('locations_location as l').where({'l.active':true}).select('l.id',workplaceNameColumn(tx)),tx,actor);
 }
 export async function attendanceBranch(tx:Tx,actor:AuthorizedIdentity,action:AttendanceSetupAction,branchId:string,lock=false){
  const q=attendanceBranches(tx,actor,action).where('l.id',branchId);
@@ -126,21 +129,21 @@ export function attendanceBranchUsers(tx:Tx,actor:AuthorizedIdentity,action:'att
  .whereIn('g.location_id',attendanceBranches(tx,actor,action).clearSelect().select('l.id')).select('g.user_id');
 }
 
-/** Self attendance is only the current session's explicitly assigned active retail branch. */
+/** Self attendance is only the current session's explicitly assigned active workplace. */
 export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,lock=false){
  requireActions(actor,'employees.portal.access','attendance.own.mark');
  if(actor.role.protected)throw denied();
- const q=tx('locations_location as l').where({'l.id':branchId,'l.type':'BRANCH','l.active':true})
-  .whereIn('l.id',tx('locations_user_grant').where({user_id:actor.user.id}).select('location_id')).select('l.id','l.name');
+ const q=tx('locations_location as l').where({'l.id':branchId,'l.active':true})
+  .whereIn('l.id',tx('locations_user_grant').where({user_id:actor.user.id}).select('location_id')).select('l.id',workplaceNameColumn(tx));
  const row=await (lock?q.forUpdate():q).first() as {id:string;name:string}|undefined;
  if(!row)throw denied();return row;
 }
 
-/** Historical attendance records use the actual recorded retail branch, including inactive history. */
+/** Historical attendance records use the actual recorded workplace, including inactive history. */
 export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'){
  if(action!=='attendance.records.view'&&action!=='attendance.records.selfie_view')throw denied();
  requireActions(actor,'attendance.records.view',action);
- return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,actor);
+ return limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,actor);
 }
 export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,action:'attendance.records.view'|'attendance.records.selfie_view'){
  const row=await attendanceReportBranches(tx,actor,action).where('l.id',branchId).first() as {id:string;name:string;active:boolean}|undefined;
@@ -156,7 +159,7 @@ export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBra
 export async function ownAttendanceBranchLabels(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
  requireActions(actor,'employees.portal.access','attendance.own.history');
  if(actor.role.protected||refs.length>50)throw denied();
- const rows=refs.length?await tx('locations_location').where({type:'BRANCH'}).whereIn('id',[...new Set(refs)]).select('id','name') as {id:string;name:string}[]:[];
+ const rows=refs.length?await tx('locations_location as l').whereIn('l.id',[...new Set(refs)]).select('l.id',workplaceNameColumn(tx)) as {id:string;name:string}[]:[];
  return new Map(rows.map(r=>[r.id,r.name]));
 }
 
@@ -196,12 +199,12 @@ export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,
 }
 import {resolveScope as resolveScopeForPurchaseOwner} from './location-policy.ts';
 
-/** Payroll policy branch scope: sensitive configuration, no warehouse or role-name bypass. */
+/** Payroll policy workplace scope: sensitive configuration, no role-name bypass. */
 type PayrollPolicyAction='attendance.payroll_policy.view'|'attendance.payroll_policy.manage';
 export function payrollPolicyBranches(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction){
  if(action!=='attendance.payroll_policy.view'&&action!=='attendance.payroll_policy.manage')throw denied();
  requireActions(a,'attendance.payroll_policy.view',action);
- return limitLocations(tx('locations_location as l').where({'l.type':'BRANCH','l.active':true}).select('l.id','l.name','l.active'),tx,a);
+ return limitLocations(tx('locations_location as l').where({'l.active':true}).select('l.id',workplaceNameColumn(tx),'l.active'),tx,a);
 }
 export async function payrollPolicyBranch(tx:Tx,a:AuthorizedIdentity,action:PayrollPolicyAction,branchId:string,lock=false){
  const q=payrollPolicyBranches(tx,a,action).where('l.id',branchId);
@@ -209,12 +212,12 @@ export async function payrollPolicyBranch(tx:Tx,a:AuthorizedIdentity,action:Payr
  if(!row)throw denied();return row;
 }
 
-/** Payroll review reads historical recorded branch scope, no warehouse or ungranted location. */
+/** Payroll review reads historical recorded workplace scope, no ungranted location. */
 type PayrollReviewAction='attendance.payroll.view'|'attendance.payroll.review';
 export function payrollReviewBranches(tx:Tx,a:AuthorizedIdentity,action:PayrollReviewAction){
  if(action!=='attendance.payroll.view'&&action!=='attendance.payroll.review')throw denied();
  requireActions(a,'attendance.payroll.view',action);
- return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ return limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,a);
 }
 export async function payrollReviewBranch(tx:Tx,a:AuthorizedIdentity,action:PayrollReviewAction,branchId:string,lock=false){
  const q=payrollReviewBranches(tx,a,action).where('l.id',branchId);
@@ -223,7 +226,7 @@ export async function payrollReviewBranch(tx:Tx,a:AuthorizedIdentity,action:Payr
 }
 export async function payrollCompanyLabel(tx:Tx,a:AuthorizedIdentity,branchId:string){
  await payrollReviewBranch(tx,a,'attendance.payroll.review',branchId);
- const row=await tx('locations_location as l').join('locations_registration as r','r.id','l.registration_id').where({'l.id':branchId,'l.type':'BRANCH','r.active':true}).select('r.id','r.legal_name','r.version').forShare().first() as {id:string;legal_name:string;version:string}|undefined;
+ const row=await tx('locations_location as l').join('locations_registration as r','r.id','l.registration_id').where({'l.id':branchId,'r.active':true}).select('r.id','r.legal_name','r.version').forShare().first() as {id:string;legal_name:string;version:string}|undefined;
  return row&&row.legal_name.trim()?{name:row.legal_name,registrationId:row.id,version:String(row.version)}:null;
 }
 
@@ -250,7 +253,6 @@ export async function transferEndpoints(tx:Tx,a:AuthorizedIdentity,action:Transf
  const rows=await tx('locations_location').whereIn('id',[sourceId,destinationId].sort()).orderBy('id').forShare().select('id','name','type','active') as {id:string;name:string;type:'BRANCH'|'WAREHOUSE';active:boolean}[];
  const source=rows.find(x=>x.id===sourceId),destination=rows.find(x=>x.id===destinationId);
  if(!source||!destination||!source.active||!destination.active)throw invalid('destinationId','Choose active transfer locations.');
- if(source.type==='WAREHOUSE'&&destination.type==='WAREHOUSE')throw invalid('destinationId','Choose a branch for a warehouse transfer.');
  return {source,destination};
 }
 

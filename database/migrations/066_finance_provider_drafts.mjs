@@ -11,7 +11,7 @@ CREATE TABLE finance_provider_revision (
  revision bigint NOT NULL CHECK(revision>0),
  name varchar(100) NOT NULL CHECK(name=btrim(name) AND length(name)>0),
  status text NOT NULL CHECK(status IN ('DRAFT','DISABLED','ARCHIVED')),
- format_labels jsonb CHECK(format_labels IS NULL OR (jsonb_typeof(format_labels)='object' AND format_labels ?& ARRAY['doNumber','netDisbursement'] AND octet_length(format_labels::text)<=8192)),
+ format_labels jsonb CHECK(format_labels IS NULL OR (jsonb_typeof(format_labels)='object' AND format_labels \?& ARRAY['doNumber','netDisbursement'] AND octet_length(format_labels::text)<=8192)),
  created_by uuid REFERENCES identity_users(id) ON DELETE RESTRICT,
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(provider_id,revision),UNIQUE(provider_id,revision,created_by),
@@ -97,5 +97,6 @@ INSERT INTO finance_provider_revision(provider_id,revision,name,status) VALUES
 ('52c9664b-23dc-4b51-8e89-cb7ad3250002',1,'Samsung Finance+','DRAFT'),
 ('52c9664b-23dc-4b51-8e89-cb7ad3250003',1,'HDB Financial Services','DRAFT'),
 ('52c9664b-23dc-4b51-8e89-cb7ad3250004',1,'IDFC FIRST Bank','DRAFT');
+SET CONSTRAINTS ALL IMMEDIATE;
 `);}
 export async function down(){throw new Error('Finance provider rollback requires approved recovery.');}

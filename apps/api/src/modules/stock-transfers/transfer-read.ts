@@ -72,7 +72,7 @@ export class TransferRead{
   if(action===VIEW&&sourceId)throw invalid('sourceId','Choose a location filter without a transfer source.');
   return this.auth.authorize(req.token,{actions:action===VIEW?[VIEW]:[VIEW,action],interactive:true},async(tx,a)=>{
    const b=transferReadLocations(tx,a,action);
-   if(sourceId){const s=await resolveScope(a,action,sourceId,'CURRENT_READ',tx);b.whereNot('l.id',sourceId);if(s.type==='WAREHOUSE')b.where('l.type','BRANCH');}
+   if(sourceId){await resolveScope(a,action,sourceId,'CURRENT_READ',tx);b.whereNot('l.id',sourceId);}
    const binding=cursorBinding(key,a,'transfer-endpoints',{action,sourceId,search,limit}),anchor=decodeCursor(key,binding,cursor);
    if(search)b.whereRaw("lower(l.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
    if(anchor)b.whereRaw('(lower(l.name),l.id) > (?,?::uuid)',anchor);

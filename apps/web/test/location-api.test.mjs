@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {locationApi,L,scopeUnavailable,assignmentNeedsRefresh,contextMatchesPolicy} from '../src/modules/locations/location-api.ts';
+import {locationApi,L,scopeUnavailable,assignmentNeedsRefresh,contextMatchesPolicy,canManageAssociations} from '../src/modules/locations/location-api.ts';
 const id='15c68f16-0b4c-43cb-8f5e-000000000001',key='15c68f16-0b4c-43cb-8f5e-000000000002',csrf='synthetic-csrf';
 const branch={id,type:'BRANCH',name:'Example branch',address:null,active:true,version:'1',allowedActions:[L.view]};
 const reg={id,gstin:null,legalName:'Example legal name',registeredAddress:'Example address',stateCode:'27',active:false,version:'1',allowedActions:[L.registrationView]};
@@ -48,3 +48,9 @@ test('US-002-QA01/05/11: options from a different policy are not current, even w
  const result=await fixture('/context/options','GET',v,()=>locationApi.context());
  assert.equal(contextMatchesPolicy(result,'2'),false);assert.equal(contextMatchesPolicy(result,'3'),true);
 });
+
+const other='15c68f16-0b4c-43cb-8f5e-000000000003';
+const related={id:other,type:'WAREHOUSE',name:'Example warehouse',active:false,version:'2'};
+test('BW01 related list preserves inactive linked locations and rejects wrong type, repeated ids and invalid versions',async()=>{const path='/locations/'+id+'/associations';assert.deepEqual(await fixture(path,'GET',page([related]),()=>locationApi.associations(id,'BRANCH',null)),page([related]));for(const bad of [[{...related,type:'BRANCH'}],[related,related],[{...related,version:'0'}]])await assert.rejects(fixture(path,'GET',page(bad),()=>locationApi.associations(id,'BRANCH',null)),e=>e.details.code==='INVALID_RESPONSE');});
+test('BW01 association mutation carries both versions, explicit linked state, and same request key',async()=>{const body={linked:false,expectedVersion:'1',otherExpectedVersion:'2',requestKey:key};const path='/locations/'+id+'/associations/'+other;await fixture(path,'PUT',{...branch,version:'2'},()=>locationApi.setAssociation(id,other,body,csrf),body);await assert.rejects(fixture(path,'PUT',{...branch,id:other},()=>locationApi.setAssociation(id,other,body,csrf),body),e=>e.details.code==='INVALID_RESPONSE');await assert.rejects(fixture(path,'PUT',{error:{code:'STALE_RECORD',message:'Review latest versions.'}},()=>locationApi.setAssociation(id,other,body,csrf),body,409),e=>assignmentNeedsRefresh(e.details));});
+test('BW01 manage requires all three current actions and row actions',()=>{const actions=[L.view,L.edit,L.associationManage],row={allowedActions:actions};assert.equal(canManageAssociations(row,actions),true);for(const a of actions){assert.equal(canManageAssociations(row,actions.filter(x=>x!==a)),false);assert.equal(canManageAssociations({allowedActions:actions.filter(x=>x!==a)},actions),false);}});

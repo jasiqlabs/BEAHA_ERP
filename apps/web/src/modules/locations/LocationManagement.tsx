@@ -1,10 +1,10 @@
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import type {AuthMe,LocationView,RegistrationView,LocationCreate,LocationPatch,RegistrationCreate,RegistrationPatch,RegistrationLink,LocationStatus} from '@beaha/contracts';
+import type {AuthMe,LocationView,RegistrationView,LocationCreate,LocationPatch,RegistrationCreate,RegistrationPatch,RegistrationLink,LocationStatus,LocationAssociationOption,LocationAssociationInput} from '@beaha/contracts';
 import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,History,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
-import {L,locationApi,scopeUnavailable} from './location-api.ts';
+import {L,locationApi,scopeUnavailable,canManageAssociations} from './location-api.ts';
 import './locations.css';
 import {reviewNeedsRefresh,rebaseField} from '../identity/form-review.ts';
 type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
@@ -93,17 +93,48 @@ function LocationHistory({row,onUnauthorized,onNavigate}:{row:LocationView}&Form
  const load=useCallback((cursor:string|null)=>locationApi.history(row.id,cursor),[row.id]);
  return <main className="workspace-content"><Title title="Location history" subtitle={row.name} back={()=>onNavigate(baseFor(row.type)+'/'+row.id)}/><History load={load} onUnauthorized={onUnauthorized}/><p className="workspace-note">Historical attribution is retained. Inactive locations are not selectable for new work.</p></main>;
 }
+type AssociationSelection={other:LocationAssociationOption;linked:boolean};
+function AssociationPage({row,choices,disabled,onChoose,onUnauthorized}:{row:LocationView;choices:boolean;disabled:boolean;onChoose?:(s:AssociationSelection)=>void;onUnauthorized:()=>void}){
+ const opposite=row.type==='BRANCH'?'WAREHOUSE':'BRANCH',kind=label(opposite);
+ const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[cursor,setCursor]=useState<string|null>(null),[stack,setStack]=useState<(string|null)[]>([]);
+ const load=useLoad<{items:LocationAssociationOption[];nextCursor:string|null}>(()=>choices?locationApi.list({type:opposite,status:'active',search:query,cursor,limit:25}):locationApi.associations(row.id,row.type,cursor),row.id+'|'+choices+'|'+query+'|'+cursor,onUnauthorized);
+ const items=load.data?.items.filter(x=>x.id!==row.id&&x.type===opposite&&(!choices||x.active))??[];
+ if(scopeUnavailable(load.error))return <p role="alert">Related locations are unavailable with your current access.</p>;
+ return <section className="workspace-card admin-form" aria-label={choices?'Choose '+kind.toLowerCase():'Related '+kind.toLowerCase()+' locations'}>
+ <h2>{choices?'Select a '+kind.toLowerCase():row.type==='BRANCH'?'Related warehouses':'Related branches'}</h2>
+ {!choices&&<p className="workspace-note">Only related locations you are authorized to view are shown. An association does not grant access or move stock.</p>}
+ {choices&&<form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search);setCursor(null);setStack([]);load.reload();}}><input className="admin-input" aria-label={'Search '+kind.toLowerCase()+' names'} value={search} onChange={e=>setSearch(e.target.value)} maxLength={120} disabled={disabled}/><button className="secondary-button" disabled={disabled}>Search</button></form>}
+ <Alert value={load.error}/>{load.error&&<button className="secondary-button" disabled={disabled} onClick={load.reload}>Refresh</button>}
+ {load.busy?<Busy/>:load.data&&!load.error?<>{items.length===0?<p>{choices?'No matching authorized active locations.':'No related locations available to view.'}</p>:<ul className="admin-association-list">{items.map(x=><li key={x.id}><span>{x.name} · {x.active?'Active':'Inactive'}</span>{onChoose&&<button className="secondary-button" disabled={disabled} onClick={()=>onChoose({other:x,linked:choices})}>{choices?'Select':'Unlink'}</button>}</li>)}</ul>}<Pager count={items.length} busy={disabled||load.busy} previous={stack.length>0} next={!!load.data.nextCursor} onPrevious={()=>{setCursor(stack.at(-1)??null);setStack(v=>v.slice(0,-1));}} onNext={()=>{setStack(v=>[...v,cursor]);setCursor(load.data!.nextCursor);}}/></>:null}
+ </section>;
+}
+function AssociationForm({row,me,onNavigate,onUnauthorized,onRefresh}:{row:LocationView}&FormProps){
+ const back=baseFor(row.type)+'/'+row.id,kind=row.type==='BRANCH'?'warehouse':'branch';
+ const [choices,setChoices]=useState(false),[selection,setSelection]=useState<AssociationSelection|null>(null);
+ const mutation=useLogicalMutation<Omit<LocationAssociationInput,'requestKey'>&{otherId:string}>(L.associationManage,async({otherId,...body})=>({resultRef:(await locationApi.setAssociation(row.id,otherId,body,me.csrfToken)).id}),ref=>onNavigate(baseFor(row.type)+'/'+ref),onUnauthorized,me.user.id,'association:'+row.id,locationApi.operation);
+ if(!canManageAssociations(row,me.deliveredActions)||scopeUnavailable(mutation.error))return <DeniedAction onBack={()=>onNavigate(baseFor(row.type))}/>;
+ const stale=reviewNeedsRefresh(mutation.error);
+ const choose=(s:AssociationSelection)=>{if(!mutation.locked&&!stale){mutation.clearError();setSelection(s);}};
+ return <><main className="workspace-content"><Title title={'Manage related '+(row.type==='BRANCH'?'warehouses':'branches')} subtitle={row.name} back={mutation.locked?undefined:()=>onNavigate(back)}/>
+ <Alert value={mutation.error}/><p className="workspace-note">Associations are optional. Linking or unlinking does not change stock, registration or user permissions.</p>
+ {mutation.locked?<>{mutation.state==='pending'&&<Busy/>}<UnknownActions mutation={mutation}/></>:stale?<RefreshRecord error={mutation.error} onRefresh={onRefresh}/>:selection?<section className="workspace-card admin-form"><h2>{selection.linked?'Confirm link':'Confirm unlink'}</h2><ReadField label={label(row.type)} value={row.name}/><ReadField label={label(selection.other.type)} value={selection.other.name+' · '+(selection.other.active?'Active':'Inactive')}/><p>{selection.linked?'Create this association?':'Remove only this association? Other links and historical records remain unchanged.'}</p></section>:<>
+ <div className="admin-actions">{row.active&&!choices&&<button className="primary-button" onClick={()=>{mutation.clearError();setChoices(true);}}>Link a {kind}</button>}{choices&&<button className="secondary-button" onClick={()=>setChoices(false)}>Back to related locations</button>}</div>
+ <AssociationPage key={String(choices)} row={row} choices={choices} disabled={false} onChoose={choose} onUnauthorized={onUnauthorized}/>
+ </>}
+ </main>{!mutation.locked&&<Footer>{selection&&!stale&&<button className="primary-button" onClick={()=>mutation.submit({otherId:selection.other.id,linked:selection.linked,expectedVersion:row.version,otherExpectedVersion:selection.other.version})}>{selection.linked?'Confirm link':'Confirm unlink'}</button>}<button className="secondary-button" onClick={()=>{if(selection&&!stale){setSelection(null);mutation.clearError();}else onNavigate(back);}}>Cancel</button></Footer>}</>;
+}
 function LocationDetail({id,type,mode,me,onNavigate,onUnauthorized}:{id:string;type:LocationView['type'];mode:string}&FormProps){
  const base=baseFor(type),p=useLoad(()=>locationApi.detail(id),id,onUnauthorized);
  if(p.busy||!p.data)return <main className="workspace-content"><Title title={label(type)} back={()=>onNavigate(base)}/><Alert value={p.error}/>{p.busy?<Busy/>:<button className="secondary-button" onClick={p.reload}>Refresh</button>}</main>;
  const row=p.data,actual=baseFor(row.type);
- if(row.type!==type)return <main className="workspace-content"><Title title="Location unavailable" back={()=>onNavigate(base)}/></main>;
+ if(row.id!==id||row.type!==type)return <main className="workspace-content"><Title title="Location unavailable" back={()=>onNavigate(base)}/></main>;
  if(mode==='edit'&&row.allowedActions.includes(L.edit))return <LocationForm row={row} type={type} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onRefresh={p.reload}/>;
  if(mode==='status'&&row.allowedActions.includes(L.status))return <StatusForm row={row} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onRefresh={p.reload}/>;
  if(mode==='history'&&row.allowedActions.includes(L.history))return <LocationHistory row={row} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>;
  if(mode==='registration'&&row.allowedActions.includes(L.registrationManage))return <RegistrationLinkForm row={row} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onRefresh={p.reload}/>;
+ if(mode==='associations'&&canManageAssociations(row,me.deliveredActions))return <AssociationForm key={row.id+'|'+row.version} row={row} me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onRefresh={p.reload}/>;
  if(mode)return <DeniedAction onBack={()=>onNavigate(actual+'/'+row.id)}/>;
- return <><main className="workspace-content"><Title title={row.name} subtitle={label(type)+' details'} back={()=>onNavigate(actual)}/><section className="workspace-card admin-form"><ReadField label="Location type" value={label(type)}/><ReadField label="Business name" value={row.name}/><ReadField label="Address" value={row.address??'Not entered'}/><ReadField label="Status" value={row.active?'Active':'Inactive'}/>{row.registrationId!==undefined&&<ReadField label="Legal registration" value={row.registrationId?'Linked — view registration details':'Not configured'}/>}</section></main><Footer>{row.allowedActions.includes(L.edit)&&<button className="primary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/edit')}>Edit details</button>}{row.allowedActions.includes(L.registrationManage)&&<button className="secondary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/registration')}>Manage registration link</button>}{row.registrationId&&<button className="secondary-button" onClick={()=>onNavigate(regPath+'/'+row.registrationId)}>View legal registration</button>}{row.allowedActions.includes(L.status)&&<button className="secondary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/status')}>{row.active?'Deactivate':'Activate'} location</button>}{row.allowedActions.includes(L.history)&&<button className="secondary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/history')}>View history</button>}</Footer></>;
+ return <><main className="workspace-content"><Title title={row.name} subtitle={label(type)+' details'} back={()=>onNavigate(actual)}/><section className="workspace-card admin-form"><ReadField label="Location type" value={label(type)}/><ReadField label="Business name" value={row.name}/><ReadField label="Address" value={row.address??'Not entered'}/><ReadField label="Status" value={row.active?'Active':'Inactive'}/>{row.registrationId!==undefined&&<ReadField label="Legal registration" value={row.registrationId?'Linked — view registration details':'Not configured'}/>}</section><AssociationPage key={row.id+'|'+row.version} row={row} choices={false} disabled={false} onUnauthorized={onUnauthorized}/></main><Footer>{canManageAssociations(row,me.deliveredActions)&&<button className="secondary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/associations')}>Manage associations</button>}{row.allowedActions.includes(L.edit)&&<button className="primary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/edit')}>Edit details</button>}{row.allowedActions.includes(L.registrationManage)&&<button className="secondary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/registration')}>Manage registration link</button>}{row.registrationId&&<button className="secondary-button" onClick={()=>onNavigate(regPath+'/'+row.registrationId)}>View legal registration</button>}{row.allowedActions.includes(L.status)&&<button className="secondary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/status')}>{row.active?'Deactivate':'Activate'} location</button>}{row.allowedActions.includes(L.history)&&<button className="secondary-button" onClick={()=>onNavigate(actual+'/'+row.id+'/history')}>View history</button>}</Footer></>;
 }
 function RegistrationDetail({id,mode,me,onNavigate,onUnauthorized}:{id:string;mode:string}&FormProps){
  const p=useLoad(()=>locationApi.registration(id),id,onUnauthorized);
@@ -117,7 +148,7 @@ export function LocationManagement(props:Props){
  const {path,me}=props,[tab,target,mode='']=path.slice(root.length).split('/').filter(Boolean);
  const locationAccess=me.deliveredActions.some(a=>a===L.view||a===L.create),registrationAccess=me.deliveredActions.some(a=>a===L.registrationView||a===L.registrationManage);
  if(tab==='registrations'&&registrationAccess){if(!target)return <Directory {...props} type="REGISTRATION"/>;if(target==='new'&&me.deliveredActions.includes(L.registrationManage))return <RegistrationForm {...props}/>;if(target!=='new')return <RegistrationDetail {...props} id={target} mode={mode}/>;}
- if(locationAccess&&(!tab||tab==='branches'||tab==='warehouses')){const type=tab==='warehouses'?'WAREHOUSE':'BRANCH';if(!target)return <Directory {...props} type={type}/>;if(target==='new')return <LocationForm {...props} type={type}/>;if(me.deliveredActions.includes(L.view))return <LocationDetail {...props} type={type} id={target} mode={mode}/>;}
+ if(locationAccess&&(!tab||tab==='branches'||tab==='warehouses')){const type=tab==='warehouses'?'WAREHOUSE':'BRANCH';if(!target)return <Directory {...props} type={type}/>;if(target==='new')return <LocationForm {...props} type={type}/>;if(me.deliveredActions.includes(L.view))return <LocationDetail key={me.user.id+'|'+me.policyVersion+'|'+target+'|'+mode} {...props} type={type} id={target} mode={mode}/>;}
  if(!tab&&registrationAccess)return <Directory {...props} type="REGISTRATION"/>;
  return <main className="workspace-content"><Title title="Page unavailable" back={()=>props.onNavigate('/home')}/><p role="alert">This action is unavailable with your current access.</p></main>;
 }

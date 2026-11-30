@@ -51,7 +51,7 @@ async function eventTarget(tx:Tx,a:AuthorizedIdentity,emp:Employee,date:string,i
  const state=attendanceEventState(intent,mark,{branchId:emp.branchId,actorId:a.user.id},!!out);
  if(state==='ALREADY_MARKED')throw already();
  if(state==='CLOCK_IN_REQUIRED')throw new ApiFault(409,{code:state,message:'Clock in today before clocking out. Contact your administrator for an earlier working day.'});
- if(state==='CLOCK_OUT_SCOPE_CHANGED')throw new ApiFault(409,{code:state,message:'Your assigned branch changed after clock-in. Contact your administrator.'});
+ if(state==='CLOCK_OUT_SCOPE_CHANGED')throw new ApiFault(409,{code:state,message:'Your assigned workplace changed after clock-in. Contact your administrator.'});
  if(state==='ALREADY_CLOCKED_OUT')throw new ApiFault(409,{code:state,message:'Clock-out is already recorded for this working day. Refresh attendance.'});
  return intent==='CLOCK_OUT'?mark!:null;
 }

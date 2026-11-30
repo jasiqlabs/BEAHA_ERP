@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LocationService} from '../src/modules/locations/location-service.ts';
 import {L} from '../src/modules/locations/location-policy.ts';
-import {parseLocationPatch} from '../src/modules/locations/location-input.ts';
+import {parseLocationPatch,parseLocationAssociation} from '../src/modules/locations/location-input.ts';
 import {ApiFault} from '../src/platform/http-fault.ts';
 import {changeDigest} from '../src/modules/identity/public.ts';
 
@@ -26,6 +26,7 @@ function fixture(actor,script=[],checks=[]){
  function tx(table){
   const q={};
   for(const method of ['where','whereIn','whereRaw','whereExists','whereNotExists','orWhere','select','join','orderBy','orderByRaw','limit','forUpdate','forShare'])q[method]=(...args)=>{calls.push({table,method,args});return q;};
+  q.then=(resolve,reject)=>Promise.resolve().then(()=>terminal(table,'rows')).then(resolve,reject);
   q.first=async()=>terminal(table,'first');
   q.pluck=async()=>terminal(table,'pluck');
   q.insert=()=>{calls.push({table,method:'insert'});throw new Error('Unexpected write: '+table);};
@@ -107,3 +108,38 @@ test('US-002-QA13/14: missing review fingerprint, duplicate IDs or forged shape 
  for(const body of [missing,{...valid,locationIds:[a,a]},{...valid,actorId:uid},{...valid,expectedManageableFingerprint:'bad'}])await assert.rejects(f.service.saveGrants(req,b,body),e=>e instanceof ApiFault&&e.status===422);
  assert.equal(f.authorization.length,0);f.done();
 });
+
+const warehouse={...row,id:b,type:'WAREHOUSE',name:'Synthetic warehouse',name_key:'synthetic warehouse'};
+const associationBody={linked:true,expectedVersion:'1',otherExpectedVersion:'1',requestKey:key};
+test('BW01 view-only actor denied and missing counterpart scope stops before locking or mutation',async()=>{
+ const denied=fixture({...scoped,actions:[L.view]});
+ await assert.rejects(denied.service.setAssociation(req,a,b,associationBody),fail(403,'ACCESS_DENIED'));denied.done();
+ const missing=fixture(scoped,[['locations_operation','first',undefined],['locations_location as l','first',row],['locations_location as l','first',undefined]]);
+ await assert.rejects(missing.service.setAssociation(req,a,b,associationBody),fail(404,'NOT_FOUND'));
+ assert.equal(missing.authorization[0].exclusive,true);assert.equal(missing.authorization[0].csrf,req.csrf);missing.done();
+});
+test('BW01 both endpoint versions checked under sorted location lock before pair write',async()=>{
+ const current={...warehouse,version:'2'};
+ const f=fixture(root,[['locations_operation','first',undefined],['locations_location as l','first',row],['locations_location as l','first',current],['locations_location','rows',[row,current]]]);
+ await assert.rejects(f.service.setAssociation(req,a,b,associationBody),fail(409,'STALE_RECORD'));
+ assert.ok(f.calls.some(c=>c.table==='locations_location'&&c.method==='whereIn'&&c.args[0]==='id'&&c.args[1].join(',')===[a,b].sort().join(',')));
+ assert.ok(f.calls.some(c=>c.table==='locations_location'&&c.method==='forUpdate'));f.done();
+});
+test('BW01 duplicate link, inactive endpoint or same type rejected before mutation',async()=>{
+ for(const [other,pairState] of [[warehouse,{linked:true}],[{...warehouse,active:false},undefined],[{...warehouse,type:'BRANCH'},undefined]]){
+  const script=[['locations_operation','first',undefined],['locations_location as l','first',row],['locations_location as l','first',other],['locations_location','rows',[row,other]]];
+  if(pairState)script.push(['knex_migrations','first',{name:'086_locations_associations.mjs'}],['locations_warehouse_association','first',pairState]);
+  const f=fixture(root,script);await assert.rejects(f.service.setAssociation(req,a,b,associationBody),e=>e instanceof ApiFault&&e.status===422);f.done();
+ }
+});
+test('BW01 same-key recovery requires both original location grants, changed payload is not replayed',async()=>{
+ const hash=changeDigest(Buffer.from(env.IDENTITY_OPERATION_HMAC_KEY,'hex'),L.associationManage,a,{...parseLocationAssociation(associationBody),other:b});
+ const op={result_kind:'LOCATION',result_ref:a,result_version:'2',context_refs:[a,b],payload_digest:hash};
+ const f=fixture(scoped,[['locations_operation','first',op],['locations_user_grant','pluck',[a]],['locations_operation','first',op],['locations_user_grant','pluck',[a]],['locations_operation','first',op]]);
+ await assert.rejects(f.service.operation(req,key,{action:L.associationManage}),fail(403,'ACCESS_DENIED'));
+ await assert.rejects(f.service.setAssociation(req,a,b,associationBody),fail(403,'ACCESS_DENIED'));
+ await assert.rejects(f.service.setAssociation(req,a,b,{...associationBody,linked:false}),e=>e instanceof ApiFault&&e.status===409);
+ f.done();
+});
+
+test('BW01 earlier core prefix returns a safe unavailable response before querying association table',async()=>{const f=fixture(root,[['locations_location as l','first',row],['knex_migrations','first',undefined]]);await assert.rejects(f.service.associations(req,a,{}),fail(503,'ASSOCIATIONS_UNAVAILABLE'));assert.ok(!f.calls.some(c=>c.table==='locations_warehouse_association'));f.done();const write=fixture(root,[['locations_operation','first',undefined],['locations_location as l','first',row],['locations_location as l','first',warehouse],['locations_location','rows',[row,warehouse]],['knex_migrations','first',undefined]]);await assert.rejects(write.service.setAssociation(req,a,b,associationBody),fail(503,'ASSOCIATIONS_UNAVAILABLE'));write.done();});

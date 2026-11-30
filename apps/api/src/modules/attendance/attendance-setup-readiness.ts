@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark','attendance_clock_out','attendance_payroll_policy','attendance_payslip'];
-const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs','040_attendance_clock_out.mjs','041_attendance_payroll_policy.mjs','042_attendance_payroll_review.mjs','043_attendance_payslip.mjs'];
+const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs','040_attendance_clock_out.mjs','041_attendance_payroll_policy.mjs','042_attendance_payroll_review.mjs','043_attendance_payslip.mjs','089_attendance_workplaces.mjs'];
 const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage','attendance.own.mark','attendance.own.history','attendance.records.view','attendance.records.selfie_view','attendance.payroll_policy.view','attendance.payroll_policy.manage','attendance.payroll.view','attendance.payroll.review','attendance.payroll.issue','attendance.own.payslips'];
 export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT count(*)::int AS present,
@@ -46,7 +46,8 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  AND has_column_privilege('public.attendance_settings','branch_id','INSERT')
  AND has_column_privilege('public.attendance_roster','employee_id','INSERT')
  AND has_column_privilege('public.attendance_audit','id','INSERT')
- AND has_column_privilege('public.attendance_operation','request_key','INSERT') AS ready`);
+ AND has_column_privilege('public.attendance_operation','request_key','INSERT')
+ AND NOT EXISTS(SELECT 1 FROM unnest(ARRAY['attendance_settings','attendance_roster','attendance_file','attendance_mark','attendance_payroll_policy','attendance_payslip']) AS t(name) WHERE has_column_privilege('public.'||t.name,'branch_type','INSERT') OR has_column_privilege('public.'||t.name,'branch_type','UPDATE')) AS ready`);
  if(rights.rows?.[0]?.ready!==true)return false;
  const installed=await db('knex_migrations').whereIn('name',migrations).select('name');
  if(!migrations.every(name=>installed.some(row=>row.name===name)))return false;

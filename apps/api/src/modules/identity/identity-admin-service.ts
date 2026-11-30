@@ -136,7 +136,7 @@ export class IdentityAdminService{
       const previous=await operationLookup(tx,actor,A.userCreate,x.requestKey,hash,async()=>{await this.portal?.authorizeReceipt(tx,actor,x.requestKey,A.userCreate);});
       if(previous){const {user,role}=await visibleUser(tx,actor,previous.result_ref);const grants=await roleGrants(tx,role);assertCeiling(actor,grants.map(k=>k.action_key),grants.filter(k=>k.sensitive).map(k=>k.action_key));return detail(user,role,actor);}
       const role=await eligibleRole(tx,actor,x.roleId),newId=randomUUID(),needsPortal=x.active&&await hasPortal(tx,role);
-      if(needsPortal){this.receivingPortal();if(!x.employeePortalInitialBranchId)throw invalid('employeePortalInitialBranchId','Choose an authorized active branch before granting employee portal access.');}
+      if(needsPortal){this.receivingPortal();if(!x.employeePortalInitialBranchId)throw invalid('employeePortalInitialBranchId','Choose an authorized active workplace before granting employee portal access.');}
       else noBindings(x.employeePortalInitialBranchId);
       await lockPortalAccounts(tx,[role.id],[]);
       const [user]=await tx<AdminUser>('identity_users').insert({id:newId,display_name:x.name,mobile_e164:x.mobile,role_id:role.id,active:x.active}).returning('*');

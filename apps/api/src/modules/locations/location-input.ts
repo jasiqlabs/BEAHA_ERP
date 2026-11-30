@@ -28,8 +28,8 @@ function uuid(value: unknown, field: string): string {
   if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return invalid(field, 'Refresh and try again.');
   return value.toLowerCase();
 }
-function revision(value: unknown): string {
-  if (typeof value !== 'string' || !/^[1-9][0-9]{0,18}$/.test(value) || BigInt(value) > 9223372036854775807n) return invalid('expectedVersion', 'Refresh the record before saving.');
+function revision(value: unknown, field = 'expectedVersion'): string {
+  if (typeof value !== 'string' || !/^[1-9][0-9]{0,18}$/.test(value) || BigInt(value) > 9223372036854775807n) return invalid(field, 'Refresh the record before saving.');
   return value;
 }
 function locationType(value: unknown): LocationType {
@@ -85,4 +85,19 @@ export function parseDirectoryQuery(input: unknown, kind: 'locations' | 'registr
 /** Literal prefix for a parameterized LIKE expression with explicit ESCAPE '!'. */
 export function locationNamePrefix(value: string): string {
   return value.replace(/[!%_]/g,'!$&')+'%';
+}
+
+// BW-01: one explicit service association; no permission, stock or registration fields.
+export function parseLocationAssociation(input: unknown) {
+  const x = fields(input, ['linked','expectedVersion','otherExpectedVersion','requestKey']);
+  if (typeof x.linked !== 'boolean') return invalid('linked','Choose whether to link or unlink these locations.');
+  return {linked:x.linked,expectedVersion:revision(x.expectedVersion),otherExpectedVersion:revision(x.otherExpectedVersion,'otherExpectedVersion'),requestKey:uuid(x.requestKey,'requestKey')};
+}
+export function associationPair(anchor:{id:string;type:LocationType;active:boolean},other:{id:string;type:LocationType;active:boolean},linked:boolean) {
+  if(anchor.id===other.id||anchor.type===other.type) return invalid('otherLocation','Choose a different location of the opposite type.');
+  if(linked&&(!anchor.active||!other.active)) return invalid('otherLocation','Choose two active locations to create an association.');
+  return anchor.type==='BRANCH'?{branch_id:anchor.id,warehouse_id:other.id}:{branch_id:other.id,warehouse_id:anchor.id};
+}
+export function requireAssociationChange(current:boolean,linked:boolean) {
+  if(current===linked) return invalid('linked',linked?'These locations are already linked. Refresh to review them.':'These locations are not linked. Refresh to review them.');
 }

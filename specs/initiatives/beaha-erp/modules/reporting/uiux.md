@@ -9,3 +9,6 @@ Q01 dashboard; Q02 hub; Q03 report filters; Q04 sales; Q05 customer sales; Q06 p
 - Tablet Web 768x1024: specs/initiatives/beaha-erp/modules/identity/uiux-assets/tablet-v1.svg SHA-256 6603f55935dfb33e05f241796e4644ab9bb5a28cfbaf84431d2d429077dedff2; S1–S12/L9 contextual patterns.
 - Mobile Web 390x844: specs/initiatives/beaha-erp/modules/identity/uiux-assets/mobile-v1.svg SHA-256 175bc8254bd62f5bb3a9eabdc5621c367c3e90efa17b79f426fdee315f086a8b; S1–S12/L9 contextual patterns.
 Exact case/client bindings in module.md.
+
+## BW07 draft pattern refinement
+Reuse Q01 dashboard, Q02 hub, Q03 filters, Q10–Q13 stock and transfer, Q23 attendance, Q25–Q27 empty/unavailable/revoked reference families; add filter choices All authorized locations / All authorized branches / All authorized warehouses / individual or authorized subset. Workforce counts and separately permission-gated issued payroll summary use existing readable dashboard/list/card patterns and no fake numbers. Preserve Q28 sample-specific receiving limitation. Actual owner data fields, exact applicable visual reference approval and responsive browser execution remain pending, no new design accepted by this draft.

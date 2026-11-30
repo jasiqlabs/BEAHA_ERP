@@ -49,3 +49,6 @@ test('US003 profile status accepts only boolean status, version and request key'
  assert.deepEqual(parseEmployeeStatus({active:true,expectedVersion:'3',requestKey}),{active:true,expectedVersion:'3',requestKey});
  for(const body of [{active:'false',expectedVersion:'2',requestKey},{active:false,expectedVersion:'0',requestKey},{active:true,expectedVersion:'2',requestKey,roleId:requestKey},{active:true,expectedVersion:'2',requestKey,branchId:requestKey},{active:true,expectedVersion:'2'}])assert.throws(()=>parseEmployeeStatus(body),EmployeeInputError);
 });
+
+// BW04: the server resolves the workplace type, never a client-supplied type or grant.
+test('workplace assignment keeps the existing reference contract and rejects a forged type',()=>{assert.deepEqual(parseEmployeeCreate(create),create);rejects(()=>parseEmployeeCreate({...create,branchType:'WAREHOUSE'}),'request');rejects(()=>parseEmployeePatch({...patch,locationType:'WAREHOUSE'}),'request');});

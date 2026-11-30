@@ -15,7 +15,7 @@ type Roster={employee_id:string;branch_id:string;business_date:string;scheduled:
 type Receipt={actor_id:string;action_key:Action;request_key:string;branch_id:string;digest:Buffer;result_kind:'SETTINGS'|'ROSTER';result_ref:string;result_date:string|null;result_version:string};
 function parsed<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof AttendanceInputError)throw invalid(e.field,e.message);throw e;}}
 function elapsed(){return new ApiFault(409,{code:'ROSTER_ELAPSED',message:'This working day has already elapsed. Choose a current or future date.'});}
-function wrongBranch(){return new ApiFault(409,{code:'ROSTER_BRANCH_CHANGED',message:'This roster cannot be changed with the current employee assignment. Review the branch and contact your administrator.'});}
+function wrongBranch(){return new ApiFault(409,{code:'ROSTER_BRANCH_CHANGED',message:'This roster cannot be changed with the current employee assignment. Review the workplace and contact your administrator.'});}
 function code(e:unknown){return e&&typeof e==='object'&&'code'in e?String(e.code):'';}
 function constraint(e:unknown){return e&&typeof e==='object'&&'constraint'in e?String(e.constraint):'';}
 async function businessToday(tx:Tx):Promise<string>{
@@ -116,7 +116,7 @@ export class AttendanceSetupService{
   });
  }
  async saveRoster(req:Request,query:unknown,body:unknown){
-  if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'branchId'))throw invalid('branchId','Select and review the employee branch again.');
+  if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length!==1||!Object.hasOwn(query,'branchId'))throw invalid('branchId','Select and review the employee workplace again.');
   const reviewedBranchId=id((query as {branchId:unknown}).branchId,'branchId');
   const x=parsed(()=>parseAttendanceRoster(body)),action=ATT.rosterManage;
   const digest=changeDigest(requireAdminKeys(this.env).operation,action,x.employeeId,{...x,reviewedBranchId});
@@ -128,7 +128,7 @@ export class AttendanceSetupService{
    const old=await tx<Roster>('attendance_roster').where({employee_id:x.employeeId,business_date:x.businessDate}).forUpdate().first();
    const today=await businessToday(tx);
    const plan=planRosterChange({businessDate:x.businessDate,today,branchId:target.branchId,reviewedBranchId,scheduled:x.scheduled,startTime:x.startTime,workStart:settings?.work_start??null,expectedVersion:x.expectedVersion,existing:old?{branchId:old.branch_id,version:String(old.version)}:null});
-   if(!plan.ok){if(plan.reason==='ELAPSED')throw elapsed();if(plan.reason==='BRANCH_CHANGED')throw wrongBranch();if(plan.reason==='STALE')throw stale();throw invalid('startTime','Configure a branch working start or enter a start time for this roster.');}
+   if(!plan.ok){if(plan.reason==='ELAPSED')throw elapsed();if(plan.reason==='BRANCH_CHANGED')throw wrongBranch();if(plan.reason==='STALE')throw stale();throw invalid('startTime','Configure a workplace working start or enter a start time for this roster.');}
    const version=nextVersion(x.expectedVersion),values={scheduled:x.scheduled,start_time:plan.startTime,updated_by:a.user.id};
    try{
     if(old){const count=await tx('attendance_roster').where({employee_id:x.employeeId,business_date:x.businessDate,branch_id:target.branchId,version:x.expectedVersion}).update({...values,version});if(count!==1)throw stale();}
