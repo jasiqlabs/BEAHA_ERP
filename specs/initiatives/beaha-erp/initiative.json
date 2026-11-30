@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-002",
-    "status": "BE17_US001_SOURCE_CANDIDATE_CHECKS_RECORDED_US002_NEXT",
+    "status": "BE17_US002_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
     "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
-    "next": "BE17 US002 full completion candidate: verified policy/fail-closed calculation, BE07 stock owner and atomic settlement/operation, guarded API/approved Web; story-level affected verification then US003; module-end integrated locked prefix/privileges/build/HTTP/DB; no live React/Chromium.",
+    "next": "Consolidated affected US002 source/type/unit/API/contract/Neon and 12 original dual walkthroughs; repair actionable findings before advancing to US003. No live React/Chromium or actual supplier posting.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1999,6 +1999,19 @@
         "receiving_tests": "4/4 PASS exact service/parser blobs, synthetic earlier-owner/HTTP boundaries",
         "receiving_test_blob": "ae473270eabe8562df9f024762a251f652e4e6ff",
         "app_role": "QA branch beaha_app lacks prior purchase/inventory grants; actual integration pending authorized full prefix/privilege setup at module end; no persisted changes"
+      },
+      "be17_us002_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "entry": "b635c34ab7828bcb9b724a74bc45c20790bc2181",
+        "stock_blob": "f17d9574982a778f773751335e444e3cf8724b37",
+        "financial_blob": "12f15957e8b00564e0f5909d4a0a32893e798fdb",
+        "completion_blob": "a28987d3111ff6994cabf23e51f60d14290b6a0d",
+        "migration_blob": "62bfff7d449f84db6597eb3cf94b523afe2ea8bd",
+        "policy": "Protected exact-source and effect evidence only; no rows seeded/actual posting; statutory and supplier settlement authority required.",
+        "qa": "NOT_RUN",
+        "independent": "NOT_PERFORMED",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "next": "Consolidated affected US002 source/type/unit/API/contract/Neon and 12 original dual walkthroughs; repair actionable findings before advancing to US003. No live React/Chromium or actual supplier posting."
       }
     }
   },

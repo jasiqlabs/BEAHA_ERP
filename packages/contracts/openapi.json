@@ -35718,6 +35718,283 @@
           }
         }
       }
+    },
+    "/purchase-returns/complete": {
+      "post": {
+        "operationId": "completePurchaseReturn",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseReturnConfirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseReturnCompleteInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-returns/operations/{key}": {
+      "get": {
+        "operationId": "purchaseReturnOperationStatus",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseReturnOperationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "purchase_returns.complete"
+              ]
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -50449,33 +50726,9 @@
           "settlement": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "SUPPLIER_REFUND",
-                    "SUPPLIER_CREDIT"
-                  ]
-                },
-                "amountMinor": {
-                  "type": "string",
-                  "pattern": "^(0|[1-9][0-9]{0,18})$"
-                },
-                "modeLabel": {
-                  "type": "string"
-                },
-                "reference": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "kind",
-                "amountMinor"
-              ]
+              "$ref": "#/components/schemas/PurchaseReturnSettlement"
             },
-            "maxItems": 0
+            "maxItems": 20
           }
         },
         "required": [
@@ -50487,34 +50740,305 @@
         ]
       },
       "PurchaseReturnReviewResult": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "CONFIG_REQUIRED"
+                ]
+              },
+              "invoiceDisplay": {
+                "type": "string"
+              },
+              "selection": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PurchaseReturnSelection"
+                },
+                "maxItems": 100
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "invoiceDisplay",
+              "selection",
+              "message"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "REVIEWED"
+                ]
+              },
+              "invoiceDisplay": {
+                "type": "string"
+              },
+              "selection": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PurchaseReturnSelection"
+                },
+                "maxItems": 100,
+                "minItems": 1
+              },
+              "returnMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "maximumSettlementMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "allocations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PurchaseReturnAllocation"
+                },
+                "maxItems": 100,
+                "minItems": 1
+              },
+              "refundMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "creditMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^v1\\.([1-9][0-9]{0,15})\\.([0-9a-f]{64})$"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "status",
+              "invoiceDisplay",
+              "selection",
+              "returnMinor",
+              "maximumSettlementMinor",
+              "allocations",
+              "refundMinor",
+              "creditMinor",
+              "message",
+              "fingerprint",
+              "expiresAt"
+            ]
+          }
+        ]
+      },
+      "PurchaseReturnSettlement": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "status": {
+          "kind": {
             "type": "string",
             "enum": [
-              "CONFIG_REQUIRED"
+              "SUPPLIER_REFUND",
+              "SUPPLIER_CREDIT"
             ]
           },
-          "invoiceDisplay": {
-            "type": "string"
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
           },
-          "selection": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PurchaseReturnSelection"
-            },
-            "maxItems": 100
+          "modeLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
           },
-          "message": {
-            "type": "string"
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
           }
         },
         "required": [
-          "status",
-          "invoiceDisplay",
-          "selection",
-          "message"
+          "kind",
+          "amountMinor"
+        ]
+      },
+      "PurchaseReturnTaxComponent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          }
+        },
+        "required": [
+          "label",
+          "amountMinor"
+        ]
+      },
+      "PurchaseReturnAmounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "baseQty": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
+          },
+          "grossMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "discountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "taxableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "taxMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "payableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseReturnTaxComponent"
+            },
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "baseQty",
+          "grossMinor",
+          "discountMinor",
+          "taxableMinor",
+          "taxMinor",
+          "payableMinor",
+          "components"
+        ]
+      },
+      "PurchaseReturnAllocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sourceLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amounts": {
+            "$ref": "#/components/schemas/PurchaseReturnAmounts"
+          }
+        },
+        "required": [
+          "sourceLineId",
+          "amounts"
+        ]
+      },
+      "PurchaseReturnCompleteInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quoteInput": {
+            "$ref": "#/components/schemas/PurchaseReturnReviewInput"
+          },
+          "reviewedFingerprint": {
+            "type": "string",
+            "pattern": "^v1\\.([1-9][0-9]{0,15})\\.([0-9a-f]{64})$"
+          },
+          "requestKey": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "quoteInput",
+          "reviewedFingerprint",
+          "requestKey"
+        ]
+      },
+      "PurchaseReturnConfirmed": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED"
+            ]
+          },
+          "returnRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "returnNumber": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "originalInvoiceDisplay": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "refundMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "creditMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          }
+        },
+        "required": [
+          "state",
+          "returnRef",
+          "returnNumber",
+          "originalInvoiceDisplay",
+          "completedAt",
+          "totalMinor",
+          "refundMinor",
+          "creditMinor"
+        ]
+      },
+      "PurchaseReturnOperationResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PurchaseReturnConfirmed"
+          },
+          {
+            "$ref": "#/components/schemas/ReturnUnknown"
+          }
         ]
       }
     },

@@ -31,3 +31,7 @@ export type {SalesReturnStockCommand,SalesReturnStockLine} from './inventory-sal
 /** BE17 original acquisition and current stock read seam; no posting. */
 export {eligiblePurchaseReturnStock} from './inventory-purchase-return-source.ts';
 export type {PurchaseReturnSourceLine} from './inventory-purchase-return-source.ts';
+
+/** BE17 same-transaction supplier return stock deduction; caller holds original purchase lock. */
+export {removePurchaseReturnStock} from './inventory-purchase-return-stock.ts';
+export type {PurchaseReturnStockLine,PurchaseReturnStockCommand} from './inventory-purchase-return-stock.ts';

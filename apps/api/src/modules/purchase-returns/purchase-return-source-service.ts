@@ -38,12 +38,13 @@ export function purchaseReturnReason(raw:unknown){
  return raw.trim();
 }
 /** Read-only selection; no actual supplier settlement or policy is delivered by US001. */
-export async function reviewPurchaseReturnEligibility(tx:Tx,a:AuthorizedIdentity,locationId:string,purchaseRef:string,lines:unknown,reason:unknown,settlement:unknown){
+export async function reviewPurchaseReturnEligibility<T>(tx:Tx,a:AuthorizedIdentity,locationId:string,purchaseRef:string,lines:unknown,reason:unknown,settlement:unknown,financial?: (tx:Tx,a:AuthorizedIdentity,source:Awaited<ReturnType<typeof originalPurchaseEligibility>>,selection:ReturnType<typeof validatePurchaseReturnSelection>,reason:string,settlement:unknown)=>Promise<T>){
  requireActions(a,'purchase_returns.view','purchase_returns.lookup','purchase_returns.quote','purchases.cost_view');
- purchaseReturnReason(reason);
+ const normalizedReason=purchaseReturnReason(reason);
  if(!Array.isArray(settlement)||settlement.length>20)throw invalid('settlement','Review the proposed supplier settlement.');
- if(settlement.length)throw denied();
+ if(settlement.length&&!financial)throw denied();
  const {source,eligibility}=await purchaseReturnSource(tx,a,locationId,purchaseRef,'quote');
  const selection=checked(()=>validatePurchaseReturnSelection(eligibility,lines));
+ if(financial)return financial(tx,a,source,selection,normalizedReason,settlement);
  return {status:'CONFIG_REQUIRED' as const,invoiceDisplay:source.invoiceDisplay,selection,message:'Verified supplier return and settlement rules are required before calculating or completing this purchase return.'};
 }

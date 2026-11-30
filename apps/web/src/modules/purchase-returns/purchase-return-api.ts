@@ -1,5 +1,6 @@
-import type {PurchaseReturnInvoiceCandidate,PurchaseReturnInvoiceCandidates,PurchaseReturnEligibleUnit,PurchaseReturnEligibleLine,PurchaseReturnEligibleDetail,PurchaseReturnSelection,PurchaseReturnReviewInput,PurchaseReturnReviewResult} from '@beaha/contracts';
+import type {PurchaseReturnInvoiceCandidate,PurchaseReturnInvoiceCandidates,PurchaseReturnEligibleUnit,PurchaseReturnEligibleLine,PurchaseReturnEligibleDetail,PurchaseReturnSelection,PurchaseReturnReviewInput,PurchaseReturnReviewResult,PurchaseReturnAllocation,PurchaseReturnCompleteInput,PurchaseReturnConfirmed,PurchaseReturnOperationResult} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
+import {RequestFault} from '../../shared/api.ts';
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s.toLowerCase();}
 function label(v:unknown,max=500){const s=string(v);if(!s.trim()||[...s].length>max||/[\u0000-\u001f\u007f]/u.test(s))return bad();return s;}
 function minor(v:unknown){const s=string(v);if(!/^(0|[1-9][0-9]{0,18})$/.test(s)||BigInt(s)>9223372036854775807n)return bad();return s;}
@@ -27,11 +28,39 @@ export function parsePurchaseReturnDetail(v:unknown,locationId:string,purchaseRe
 function selection(v:unknown):PurchaseReturnSelection{const x=record(v),unitRefs=array(x.unitRefs,uuid).sort();if(unitRefs.length>500||!distinct(unitRefs))return bad();return {sourceLineId:uuid(x.sourceLineId),baseQty:qty(x.baseQty,true),unitRefs};}
 export function parsePurchaseReturnReview(v:unknown,input:PurchaseReturnReviewInput,invoiceDisplay:string):PurchaseReturnReviewResult{
  const x=record(v),selected=array(x.selection,selection),expected=input.lines.map(selection);
- if(x.status!=='CONFIG_REQUIRED'||x.invoiceDisplay!==invoiceDisplay||JSON.stringify(selected)!==JSON.stringify(expected))return bad();
- return {status:'CONFIG_REQUIRED',invoiceDisplay,message:label(x.message),selection:selected};
+ if(x.invoiceDisplay!==invoiceDisplay||JSON.stringify(selected)!==JSON.stringify(expected))return bad();
+ if(x.status==='CONFIG_REQUIRED')return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected};
+ if(x.status!=='REVIEWED')return bad();
+ const returnMinor=minor(x.returnMinor),maximumSettlementMinor=minor(x.maximumSettlementMinor),refundMinor=minor(x.refundMinor),creditMinor=minor(x.creditMinor),fingerprint=string(x.fingerprint),expiresAt=string(x.expiresAt),token=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(fingerprint);
+ const proposed=(kind:string)=>input.settlement.filter(e=>e.kind===kind).reduce((n,e)=>n+BigInt(minor(e.amountMinor)),0n);
+ if(!token||!Number.isSafeInteger(Number(token[1]))||Date.parse(expiresAt)!==Number(token[1])||BigInt(maximumSettlementMinor)>BigInt(returnMinor)||BigInt(refundMinor)+BigInt(creditMinor)>BigInt(maximumSettlementMinor)||BigInt(refundMinor)!==proposed('SUPPLIER_REFUND')||BigInt(creditMinor)!==proposed('SUPPLIER_CREDIT'))return bad();
+ const requested=new Map(expected.map(l=>[l.sourceLineId,l.baseQty]));
+ const allocations=array(x.allocations,(v):PurchaseReturnAllocation=>{const a=record(v),sourceLineId=uuid(a.sourceLineId),m=record(a.amounts),baseQty=qty(m.baseQty,true),grossMinor=minor(m.grossMinor),discountMinor=minor(m.discountMinor),taxableMinor=minor(m.taxableMinor),taxMinor=minor(m.taxMinor),payableMinor=minor(m.payableMinor),components=array(m.components,v=>{const c=record(v);return {label:label(c.label,80),amountMinor:minor(c.amountMinor)};});
+  if(requested.get(sourceLineId)!==baseQty||components.length>16||components.reduce((n,c)=>n+BigInt(c.amountMinor),0n)!==BigInt(taxMinor)||BigInt(taxableMinor)+BigInt(taxMinor)!==BigInt(payableMinor)||![BigInt(taxableMinor)+BigInt(discountMinor),BigInt(payableMinor)+BigInt(discountMinor)].includes(BigInt(grossMinor)))return bad();
+  return {sourceLineId,amounts:{baseQty,grossMinor,discountMinor,taxableMinor,taxMinor,payableMinor,components}};
+ });
+ if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((n,a)=>n+BigInt(a.amounts.payableMinor),0n)!==BigInt(returnMinor))return bad();
+ return {status:x.status,invoiceDisplay,selection:selected,returnMinor,maximumSettlementMinor,refundMinor,creditMinor,allocations,message:label(x.message),fingerprint,expiresAt};
 }
+export function parsePurchaseReturnOperation(v:unknown):PurchaseReturnOperationResult{
+ const x=record(v);if(x.state==='UNKNOWN')return {state:'UNKNOWN'};if(x.state!=='CONFIRMED')return bad();
+ const returnNumber=minor(x.returnNumber),totalMinor=minor(x.totalMinor),refundMinor=minor(x.refundMinor),creditMinor=minor(x.creditMinor),completedAt=string(x.completedAt);
+ if(returnNumber==='0'||!Number.isFinite(Date.parse(completedAt))||BigInt(refundMinor)+BigInt(creditMinor)>BigInt(totalMinor))return bad();
+ return {state:'CONFIRMED',returnRef:uuid(x.returnRef),returnNumber,originalInvoiceDisplay:label(x.originalInvoiceDisplay,120),completedAt,totalMinor,refundMinor,creditMinor};
+}
+function confirmed(v:unknown):PurchaseReturnConfirmed{const x=parsePurchaseReturnOperation(v);if(x.state!=='CONFIRMED')return bad();return x;}
 export const purchaseReturnApi={
  async candidates(locationId:string,invoiceSearch:string,cost:boolean){return parsePurchaseReturnCandidates(await read('/purchase-returns/eligible'+params({locationId,invoiceSearch})),cost);},
  async detail(locationId:string,purchaseRef:string,cost:boolean){return parsePurchaseReturnDetail(await read('/purchase-returns/eligible/'+segment(purchaseRef)+params({locationId})),locationId,purchaseRef,cost);},
- async review(input:PurchaseReturnReviewInput,invoiceDisplay:string,csrf:string){return parsePurchaseReturnReview(await write('/purchase-returns/quote','POST',input,csrf),input,invoiceDisplay);}
+ async review(input:PurchaseReturnReviewInput,invoiceDisplay:string,csrf:string){return parsePurchaseReturnReview(await write('/purchase-returns/quote','POST',input,csrf),input,invoiceDisplay);},
+ async complete(input:PurchaseReturnCompleteInput,csrf:string,expected:{invoiceDisplay:string;totalMinor:string;refundMinor:string;creditMinor:string}){
+  const result=confirmed(await write('/purchase-returns/complete','POST',input,csrf));
+  if(result.originalInvoiceDisplay!==expected.invoiceDisplay||result.totalMinor!==expected.totalMinor||result.refundMinor!==expected.refundMinor||result.creditMinor!==expected.creditMinor)return bad();
+  return result;
+ },
+ async operation(key:string){
+  const result=parsePurchaseReturnOperation(await read('/purchase-returns/operations/'+segment(key)+params({action:'purchase_returns.complete'})));
+  if(result.state==='UNKNOWN')throw new RequestFault(404,{code:'RETURN_NOT_CONFIRMED',message:'The purchase return is not confirmed yet. Check again or retry the same request.'});
+  return result;
+ }
 };
