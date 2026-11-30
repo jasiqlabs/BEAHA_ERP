@@ -18,3 +18,5 @@ export {complaintSaleIdentity,complaintInvoiceLink} from './sales-complaint-sour
 export {salesReport} from './sales-report.ts';
 
 export {salePaymentReport} from './sales-payment-report.ts';
+
+export {saleTaxReport} from './sale-tax-report.ts';

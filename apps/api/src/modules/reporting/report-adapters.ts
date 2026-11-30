@@ -10,6 +10,8 @@ import {stockTransferReport} from '../stock-transfers/public.ts';
 import {walletReport} from '../wallet/public.ts';
 import {complaintReport} from '../complaints/public.ts';
 import {attendanceCentralReport} from '../attendance/public.ts';
+import {ApiFault} from '../../platform/http-fault.ts';
+import {taxReport} from './tax-report.ts';
 import {paymentReport} from './payment-report.ts';
 import {denied} from '../identity/public.ts';
 import type {ReportRead} from './scoped-report-reader.ts';
@@ -32,6 +34,10 @@ const adapters:Partial<Record<ReportKey,ReportRead>>={
  STOCK_TRANSFER:(tx,a,refs,i,c)=>stockTransferReport(tx,a,refs,{...dated(i),skuId:i.dimensions.skuId,state:i.dimensions.state},i.limit,c),
  WALLET:(tx,a,refs,i,c)=>walletReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId},i.limit,c),
  PAYMENT_MODE:paymentReport,
+ GST:taxReport('GST'),
+ NON_GST:taxReport('LAWFUL_NON_GST'),
+ // Not an empty report: no verified BE14 finance receiving contract yet.
+ FINANCE_DO:async()=>{throw new ApiFault(503,{code:'REPORT_UNAVAILABLE',message:'Finance DO reporting is unavailable until verified lender configuration and source integration are complete.'});},
  ATTENDANCE:(tx,a,refs,i,c)=>attendanceCentralReport(tx,a,refs,{...dated(i),employeeId:i.dimensions.employeeId,status:i.dimensions.status},i.limit,c),
  COMPLAINTS:(tx,a,refs,i,c)=>complaintReport(tx,a,refs,{...dated(i),status:i.dimensions.status,skuId:i.dimensions.skuId,product:i.dimensions.product,brand:i.dimensions.brand},i.limit,c)
 };
