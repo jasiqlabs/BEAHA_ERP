@@ -1740,11 +1740,11 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-16",
+    "module": "BE-17",
     "story": "US-001",
-    "status": "US002_COMPLETION_CANDIDATE_AFFECTED_CHECKS_RECORDED",
-    "source_checkpoint": "5a8a6aaf05b6e8ad05ef5912fcc1505dcf6787a4",
-    "next": "US003 bounded history candidate: read-only scoped completed return register/detail and permitted recovery trace using current immutable BE16 aggregate; approved responsive reference and original QA. Retain US002 operational authority, full locked build, real integrated DB and independent gates; no actual posting or merge/deploy.",
+    "status": "BE16_ALL_STORY_SOURCE_CANDIDATES_ASSEMBLED_BE17_NEXT",
+    "source_checkpoint": "aafbd339136d2518176fa8f3924353b03518bdf5",
+    "next": "BE17 Purchase Returns US001: exact approved scope and actual purchase/inventory owner dependency delta, source-first candidate authoring and original QA code traces only under current owner direction; no live Chromium/runtime repetition. Formal BE16 and batch verification gates retained.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1928,7 +1928,8 @@
         "reuse": "Existing owner facades, shared UI/security, 12-part verified offline bundle, exact unchanged approval/review/test evidence; no repeat without affected delta.",
         "prevention": "Early strict targeted types, actual SQL/Knex compatibility and ordered migration numbers, contract generation check, only affected regressions, no duplicate trackers or unnecessary screenshots.",
         "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy.",
-        "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain."
+        "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain.",
+        "owner_refinement_source_trace_20261130": "Owner explicitly requests code trace only, no live Chromium or other runtime execution for current continuation. Preserve prior actual evidence, defer new runtime with truthful NOT_RUN, retain all required independent and release gates."
       },
       "be16_us002_checkpoint": {
         "status": "COMPLETION_CANDIDATE_AFFECTED_CHECKS_RECORDED",
@@ -1959,6 +1960,19 @@
         "source_revision": "e7c9367ef3e7e9a51f90b1e971d9d1fa45cb7949",
         "web_targeted_typecheck": "PASS actual product compiler options; extra noUncheckedIndexedAccess not configured flagged existing helpers",
         "posting_activation": "NOT_ACTIVATED; exact-effect authority provision and legal/accounting/refund verification required"
+      },
+      "be16_us003_checkpoint": {
+        "status": "HISTORY_SOURCE_CANDIDATE_CODE_TRACE_RECORDED",
+        "entry": "84205ae58f4bad14a496555a5c5c13cbe1829446",
+        "source_revision": "aafbd339136d2518176fa8f3924353b03518bdf5",
+        "source_cases": "7/7 SOURCE_VERIFIED candidate manual walkthrough; all integrated NOT_RUN",
+        "fix": "Multiline reason, uppercase ref, year 0000 aligned in affected source",
+        "runtime": "NOT_RUN_OWNER_DIRECTED_SOURCE_TRACE_ONLY",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "approval": "Existing delegated history/DLD/UIUX, no independent or production acceptance",
+        "remaining": "Full locked build/contract/types/unit, clean migration and app-role integrated QA, actual legal/financial/posting authority, independent review.",
+        "next": "BE17 Purchase Returns US001: exact approved scope and actual purchase/inventory owner dependency delta, source-first candidate authoring and original QA code traces only under current owner direction; no live Chromium/runtime repetition. Formal BE16 and batch verification gates retained."
       }
     }
   },
