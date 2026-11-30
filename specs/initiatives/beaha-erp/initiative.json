@@ -1709,9 +1709,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_ELIGIBILITY_CANDIDATE_VERIFIED_FINANCIAL_POLICY_AND_FULL_QA_PENDING",
-    "source_checkpoint": "7474357a9885d6a40421fc609a8033ce617b1429",
-    "next": "US001 eligible read/selection candidate implemented, 17 focused tests, 6 final component viewport/theme groups and 090/091 isolated SQL verified; complete lawful return calculation/review policy when verified, plus actual full app and independent gates. Do not start dependent posting based on unverified entitlement.",
+    "status": "US001_FINANCIAL_ARITHMETIC_CANDIDATE_TESTED_ACTIVATION_PENDING",
+    "source_checkpoint": "2a3e62a259d78868b3e7008bd2f0f5710eef7fd2",
+    "next": "US001 27 distinct focused tests, 6 component groups and 090/091 isolated SQL retained; pure original-component allocation and explicit received-entitlement guard tested; verify actual applicable D04 return rules and integrate protected policy and fingerprint before closing US001. No posting or assumed approval.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1808,8 +1808,8 @@
         "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
       },
       "be16_us001_checkpoint": {
-        "revision": "88be6f8f00defca4e18c5ff94cb0cad4ebc062d5",
-        "status": "ELIGIBILITY_CANDIDATE_TESTED_PARTIALLY_NOT_FORMAL_STORY_COMPLETE",
+        "revision": "2a3e62a259d78868b3e7008bd2f0f5710eef7fd2",
+        "status": "ELIGIBILITY_AND_MONEY_CANDIDATE_TESTED_NOT_FORMAL_STORY_COMPLETE",
         "targeted": {
           "eligibility": 9,
           "service_adapter": 8,
@@ -1818,11 +1818,15 @@
             "090",
             "091"
           ],
-          "web_isolated_typecheck": "PASS_PRODUCT_MODE"
+          "web_isolated_typecheck": "PASS_PRODUCT_MODE",
+          "financial_arithmetic": 10,
+          "distinct_focused_total": 27,
+          "service_adapter_current_delta": "8/8 PASS on developer-typed owner source",
+          "financial_isolated_strict_typecheck": "PASS"
         },
         "source_trace": "9 original cases individually dispositioned in sales-returns/tasks.md; all integrated NOT_RUN",
-        "financial_policy": "CONFIG_REQUIRED; no refund/credit entitlement or posting",
-        "remaining": "Lawful return calculation/review policy verification, full locked build, actual app-role HTTP/DB and reference parity, independent review; no claim of SOURCE_COMPLETE."
+        "financial_policy": "CONFIG_REQUIRED; pure synthetic cumulative half-up candidate and received-entitlement cap tested, no live policy activation",
+        "remaining": "Actual D04/CA verified return policy (document rounding, paid/unpaid/finance entitlement, permitted modes), protected quote/fingerprint integration, full locked build and actual integrated/independent review."
       },
       "execution_strategy": {
         "status": "OWNER_APPROVED_LEAN_EXECUTION",
