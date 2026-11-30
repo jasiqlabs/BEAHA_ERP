@@ -7,10 +7,12 @@ function fields(raw:unknown,required:readonly string[],optional:readonly string[
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw))||required.some(k=>!Object.hasOwn(raw,k))||Object.keys(raw).some(k=>!required.includes(k)&&!optional.includes(k)))throw invalid('request','Review the complaint details.');
  return raw as Record<string,unknown>;
 }
+const fieldLabels:Readonly<Record<string,string>>={name:'customer name',address:'address',productName:'product name',brandName:'brand',companyName:'company',categoryName:'category',serial:'serial number',imei:'IMEI',description:'complaint description',identifier:'device identifier'};
 function text(v:unknown,field:string,max:number,optional=false,multi=false){
+ const label=fieldLabels[field]??'complaint details';
  if(optional&&(v===undefined||v===null||v===''))return null;
- if(typeof v!=='string'||(multi?/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u:/[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u).test(v))throw invalid(field,'Enter valid complaint details.');
- const s=v.trim();if([...s].length>max||(!s&&!optional))throw invalid(field,'Enter '+field+' of up to '+max+' characters.');
+ if(typeof v!=='string'||(multi?/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u:/[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u).test(v))throw invalid(field,'Enter a valid '+label+'.');
+ const s=v.trim();if(!s&&!optional)throw invalid(field,'Enter the '+label+'.');if([...s].length>max)throw invalid(field,'Enter a '+label+' of up to '+max+' characters.');
  return s||null;
 }
 function mobile(v:unknown){try{return normalizeCustomerMobile(v);}catch(e){if(e instanceof CustomerInputError)throw invalid('mobile',e.message);throw e;}}
