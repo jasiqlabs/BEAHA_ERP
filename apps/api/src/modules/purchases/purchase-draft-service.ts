@@ -159,10 +159,13 @@ export class PurchaseDraftService{
    const row=await receipt(tx,a,action,key);if(!row)throw absent();
    if(action==='purchases.create'||action==='purchases.edit'||action==='purchases.complete'){
     if(!row.location_id)throw denied();
-    if(action==='purchases.complete'){requireActions(a,'purchases.view','purchases.cost_view','purchases.cost_enter');await resolveScope(a,action,row.location_id,'HISTORICAL_READ',tx);}else await draftScope(tx,a,action,row.location_id);
-    const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:key,target_ref:row.result_ref}).first('safe_changes');
+    if(action==='purchases.complete')requireActions(a,'purchases.view','purchases.cost_view','purchases.cost_enter');else requireActions(a,'purchases.cost_enter');
+    // Status is an immutable operation receipt, not a new purchase mutation.
+    await resolveScope(a,action,row.location_id,'HISTORICAL_READ',tx);
+    const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:key,target_ref:row.result_ref,location_id:row.location_id}).first('safe_changes');
     if(!audit)throw absent();if(audit.safe_changes?.paymentPermissionRequired===true||(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments')))requireActions(a,'purchases.payment_record');
-   }else await supplierScope(tx,a,action,row.location_id);
+   }else if(row.location_id===null){if(!a.role.protected)throw denied();}
+   else await resolveScope(a,action,row.location_id,'HISTORICAL_READ',tx);
    return confirmed(row.result_ref,String(row.result_version));
   });
  }
