@@ -1742,7 +1742,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-18",
     "story": "US-003",
-    "status": "BATCH_3_SOURCE_CANDIDATE_POST_HANDOFF_REPAIR_VERIFICATION_PENDING",
+    "status": "BATCH_3_RULE_AUDIT_REPAIR_VERIFICATION_PENDING",
     "source_checkpoint": "7703a471dd8a50ec8ea311647f15d61788be4d5f",
     "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment.",
     "batch_3": {
@@ -2132,6 +2132,15 @@
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
         "verification": "Actual targeted Node22.16.0 extracted-function check (exact committed states and leadStatusChoices lines from 7703a471dd8a50ec8ea311647f15d61788be4d5f, synthetic type alias and initial-selection harness): node --experimental-strip-types --test status.test.mjs — 2/2 PASS, 0 fail. Four choices without scheduling, five with scheduling; already scheduled status cannot default to an unavailable choice. Full registered lead-web suite and actual React interaction NOT_RUN; local repository checkout unavailable (GitHub DNS resolution failed), Node24 locked application build not executed. Same-agent review only.",
         "source_revision": "7703a471dd8a50ec8ea311647f15d61788be4d5f"
+      },
+      "rule_audit": {
+        "entry": "baf9131391771b29739c0770946936df579a7192",
+        "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "BE16–18 requirements/source/rule review, not exhaustive executed integration",
+        "finding": "BE16 stale eligibility-only readiness checker rejects correct completed schema",
+        "source_test": "4/4 Node22.16 isolated catalog adapter tests PASS; exact blob IDs to be checked",
+        "database": "QA branch PG18.7 has no Knex ledger or BE16–18 tables; no mutations",
+        "pending": "BE16 DB active/actor/template/source identity reconciliation hardening review; full prefix, app-role HTTP/concurrency, locked build and independent gates"
       }
     }
   },
