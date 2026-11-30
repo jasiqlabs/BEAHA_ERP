@@ -63,11 +63,11 @@ export function presentReport(key:ReportKey,result:{rows:readonly object[];total
   const cells=cols.map(c=>{const value=restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key],parsed=cell(c.kind,value);if(c.kind==='COMPONENTS')return {key:c.key,components:parsed as {label:string;amount:string}[]|null};if(c.kind==='QUANTITIES')return {key:c.key,quantities:parsed as {product:string;sku:string;unit:string;quantity:string;transit:string}[]|null};return {key:c.key,value:parsed as string|null};});
   return {rowKey:String(i+1),cells,...(canOpen&&d?{detailPath:d.path+id}:{})};
  });
- const totals=[{key:'total',label:key==='PAYMENT_MODE'?'Total allocations':key==='ATTENDANCE'?'Employee-day records':quantityKeys.has(key)?'Location / SKU records':'Total records',kind:'COUNT' as const,value:integer(result.totals.total)}];
+ const totals=[{key:'total',label:key==='PAYMENT_MODE'?'Total allocations':key==='ATTENDANCE'?'Employee-day records':key==='CUSTOMER_SALES'?'Total sales invoices':key==='SUPPLIER_PURCHASE'?'Total purchase invoices':quantityKeys.has(key)?'Location / SKU records':'Total records',kind:'COUNT' as const,value:integer(result.totals.total)}];
  const out: {key:string;label:string;kind:'COUNT'|'MINOR'|'QTY';value:string}[]=[...totals];
  for(const k of counts[key])if(result.totals[k]!==undefined)out.push({key:k,label:human(k),kind:'COUNT',value:integer(result.totals[k])});
  for(const k of monetary[key]??[])if(result.totals[k]!==undefined&&(!costReports.has(key)||cost)&&(cost||!['purchaseAmount'].includes(k)&&!k.startsWith('PURCHASE_'))&&!(sku&&['gross','discount','tax','paid','outstanding','refund','credit'].includes(k)))out.push({key:k,label:k==='amount'&&sku?'Matching line subtotal':human(k),kind:'MINOR',value:integer(result.totals[k],k==='net')});
  if(sku&&quantityKeys.has(key))for(const k of ['available','damaged','transit'])if(result.totals[k]!==undefined)out.push({key:k,label:human(k),kind:'QTY',value:quantity(result.totals[k])});
- if(result.rows.length>50||result.empty!==(result.totals.total==='0'))throw new Error('Report result invariant');
+ if(result.rows.length>50||result.empty&&(result.rows.length!==0||result.nextCursor!==null)||result.empty!==(result.totals.total==='0'))throw new Error('Report result invariant');
  return {key,columns:cols,rows,totals:out,scopeLabel:result.scopeLabel,snapshotAt:result.snapshotAt,empty:result.empty,nextCursor:result.nextCursor,amountMeaning:result.amountMeaning??null};
 }
