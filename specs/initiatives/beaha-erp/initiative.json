@@ -1742,7 +1742,7 @@
     "stage": "DEVELOPMENT",
     "module": "BE-18",
     "story": "US-003",
-    "status": "BATCH_3_RULE_AUDIT_REPAIR_VERIFICATION_PENDING",
+    "status": "BATCH_3_SYNCED_ROLE_AUDIT_REPAIR_VERIFICATION_PENDING",
     "source_checkpoint": "c46e8a9008f4c23e0ee51b77627633048668ef2e",
     "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment.",
     "batch_3": {
@@ -2227,6 +2227,22 @@
           },
           "future": "Use these synthetic location fixtures in application-role journeys after complete migration/grants; do not reset or delete. Validate actual create/audit and scope grant flows separately through API once available."
         }
+      },
+      "main_sync": {
+        "entry": "ac926d1a3a42e609cd93a4bf0d935f01ae5e0502",
+        "main": "dd604748e2a1fd975bf7767efd8992969d1904f5",
+        "merge": "40dfed8a96957246e316c51b2080fb2f07a083b7",
+        "main_incoming": 0,
+        "main_delta_files": 0,
+        "feature_ahead_at_sync": 44
+      },
+      "whole_system_role_audit": {
+        "entry": "40dfed8a96957246e316c51b2080fb2f07a083b7",
+        "scope": "Shared session/navigation/role policy source review, exact D02 and BE18 default grant gap; not all-role runtime acceptance",
+        "finding": "Missing approved Lead template grants",
+        "repair": "104_leads_default_permissions.mjs and readiness, six conservative defaults for untouched never-assigned templates only",
+        "actual": "Read-only Neon selection on 12 templates: six candidate pairs, current ledger 10 and lead actions 0, 2 users and 4 locations retained",
+        "remaining": "Full locked migrations and privileges, role-by-role authenticated Web/API/DB tests, independent security and financial review. Public source archive download attempt unavailable in shell; no replacement migration ledger."
       }
     }
   },

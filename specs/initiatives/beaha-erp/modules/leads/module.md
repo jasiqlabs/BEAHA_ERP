@@ -5,8 +5,8 @@ uiux_decision: REQUIRED
 uiux_reason: New business screens, states and responsive interaction targets; actual accepted references required.
 dld_decision: REQUIRED
 dld_reason: New owner persistence, authorization, business rules and typed API contracts.
-database_impact: SCHEMA
-database_reason: New scoped schema and lifecycle constraints; DB design and migration review.
+database_impact: CRITICAL
+database_reason: Scoped schema, lifecycle constraints and approved default-role grants; permission-sensitive DB design and independent review required.
 mobile_store_impact: NOT_APPLICABLE
 mobile_store_reason: Responsive Web only, no native.
 Harness exact 59257a5f4a19f49090f6a7cc1a4a51dcf9ea839d, NONPRODUCTION_ENGINEERING; approved PRD/HLD unchanged. Explicit owner delegation for all module design review/approval recorded in initiative.json. Same-agent specialist draft review, not independent source QA. Prerequisite designs are planning assumptions, not delivered source; revalidate public contracts when approved/implemented. No source, actual DB/provider/visual tests or release.

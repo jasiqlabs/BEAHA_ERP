@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 export async function leadsReady(db:Knex){
- const migrations=['100_leads_inquiry.mjs','101_leads_followup.mjs','102_leads_edit_filters.mjs'];const installed=await db('knex_migrations').whereIn('name',migrations).pluck('name');if(!migrations.every(n=>installed.includes(n)))return false;
+ const migrations=['100_leads_inquiry.mjs','101_leads_followup.mjs','102_leads_edit_filters.mjs','104_leads_default_permissions.mjs'];const installed=await db('knex_migrations').whereIn('name',migrations).pluck('name');if(!migrations.every(n=>installed.includes(n)))return false;
  const tables=['leads_inquiry','leads_history','leads_operation'];
  const r=await db.raw("SELECT count(*)::int AS present,coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'DELETE,TRUNCATE,INSERT,UPDATE')),false) AS restricted FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])",[tables]);
  if(r.rows?.[0]?.present!==tables.length||r.rows[0].restricted!==true)return false;
