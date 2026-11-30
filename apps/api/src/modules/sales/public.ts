@@ -15,7 +15,7 @@ export {originalSaleCandidates,originalSaleEligibility} from './sales-return-sou
 
 export {complaintSaleIdentity,complaintInvoiceLink} from './sales-complaint-source.ts';
 
-export {salesReport} from './sales-report.ts';
+export {salesReport,financeReportSaleFacts} from './sales-report.ts';
 
 export {salePaymentReport} from './sales-payment-report.ts';
 
