@@ -58,6 +58,7 @@ function ReturnWorkspace(p:Props&{location:LocationOption}){
   void run(()=>purchaseReturnApi.review(input,detail.invoiceDisplay,p.me.csrfToken),v=>{setReview(v);setReviewInput(v.status==='REVIEWED'?input:null);setSettlementDirty(false);});
  }
  function confirmReturn(){if(busy||!confirmOpen||!canComplete||settlementDirty||!detail||review?.status!=='REVIEWED'||!reviewInput||mutation.error)return;
+  if(Date.parse(review.expiresAt)<=Date.now()){setConfirmOpen(false);setSettlementDirty(true);setError({message:'The review has expired. Review the current items and settlement again.'});return;}
   mutation.submit({quoteInput:reviewInput,reviewedFingerprint:review.fingerprint,expected:{invoiceDisplay:review.invoiceDisplay,totalMinor:review.returnMinor,refundMinor:review.refundMinor,creditMinor:review.creditMinor}});
  }
  return <main className="workspace-content return-page">
