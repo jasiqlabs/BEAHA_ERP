@@ -9,3 +9,6 @@ R01 directory; R02 original lookup; R03 eligible lines; R04 serial/condition; R0
 - Tablet Web 768x1024: specs/initiatives/beaha-erp/modules/identity/uiux-assets/tablet-v1.svg SHA-256 6603f55935dfb33e05f241796e4644ab9bb5a28cfbaf84431d2d429077dedff2; S1–S12/L9 contextual patterns.
 - Mobile Web 390x844: specs/initiatives/beaha-erp/modules/identity/uiux-assets/mobile-v1.svg SHA-256 175bc8254bd62f5bb3a9eabdc5621c367c3e90efa17b79f426fdee315f086a8b; S1–S12/L9 contextual patterns.
 Exact case/client bindings in module.md.
+
+## 30 November 2026 — owner-approved BE-16 sales return policy
+Reuse existing approved R02–R05 eligibility, R06 reviewed value vs maximum verified settlement, R07/R08 settlement/confirmation, R10/R11 rejected/configuration required, R09/R12 history/result. Distinct reviewed return and eligible settlement amounts; unpaid shows zero cap; partially paid capped; finance-linked or absent verified rule displays configuration-required and no unsupported confirmation. No UUID/token/internal policy digest, no UI-inferred permissions. Same actor states desktop/tablet/mobile Light/Dark. US-001 review only; US-002 current authorized confirmation. Existing atlas digest, references and QA mappings retained; affected runtime inspection NOT_RUN.
