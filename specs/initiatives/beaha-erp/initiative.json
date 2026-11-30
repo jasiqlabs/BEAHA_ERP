@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-003",
-    "status": "BE18_US002_CANDIDATE_CHECKS_RECORDED_US003_NEXT",
+    "status": "BE18_US003_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
     "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
-    "next": "BE18 US003 complete edit and status/filter experience, consolidated affected verification, eight original dual source traces, then module/batch integration and handoff.",
+    "next": "BE18 US003 affected verification and eight original dual traces, BE18 module and Batch3 handoff review. No live React/Chromium; full locked app-role/independent gates retained.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2069,6 +2069,14 @@
         "source_revision": "5d4722a1bf06bee517dee366297461347db589b7",
         "input_tests": "8/8 PASS exact Node22.16 input/test",
         "neon": "Actual 100/101 isolated lifecycle/eligibility/negative/rollback PASS SQL 8839fcdcb6e9d179f0cdd18658c5c960a3050ee9"
+      },
+      "be18_us003_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "entry": "9cbb9b4aa9b9e8633b6a13821169ac5bcd012e26",
+        "qa": "NOT_RUN",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "BE18 US003 affected verification and eight original dual traces, BE18 module and Batch3 handoff review. No live React/Chromium; full locked app-role/independent gates retained."
       }
     }
   },

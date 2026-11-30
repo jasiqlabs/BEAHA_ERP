@@ -25,7 +25,7 @@ export function leadContact(raw:unknown,create:boolean){
  const x=leadFields(raw,required,['customerId','alternateMobile','interestSkuId','interestText','notes']);
  const interestSkuId=x.interestSkuId==null?null:id(x.interestSkuId,'interestSkuId'),interestText=label(x.interestText,'interestText',240,true);
  if(Boolean(interestSkuId)===Boolean(interestText))throw invalid('interestText','Select one verified product or enter manual product interest, not both.');
- return {name:label(x.name,'name',120)!,mobile:mobile(x.mobile,'mobile')!,alternateMobile:mobile(x.alternateMobile,'alternateMobile',true),inquiryDate:leadDate(x.inquiryDate),expectedTimeline:label(x.expectedTimeline,'expectedTimeline',120)!,notes:label(x.notes,'notes',2000,true,true),customerId:x.customerId==null?null:id(x.customerId,'customerId'),interestSkuId,interestText,requestKey:id(x.requestKey,'requestKey'),...(create?{branchId:id(x.branchId,'branchId')}:{expectedVersion:leadVersion(x.expectedVersion)})};
+ return {name:label(x.name,'name',120)!,mobile:mobile(x.mobile,'mobile')!,alternateMobile:mobile(x.alternateMobile,'alternateMobile',true),inquiryDate:leadDate(x.inquiryDate),expectedTimeline:label(x.expectedTimeline,'expectedTimeline',120)!,notes:label(x.notes,'notes',2000,true,true),customerId:x.customerId==null?null:id(x.customerId,'customerId'),interestSkuId,interestText,requestKey:id(x.requestKey,'requestKey'),...(create?{branchId:id(x.branchId,'branchId')}:{expectedVersion:leadVersion(x.expectedVersion),customerLinkSpecified:Object.hasOwn(x,'customerId')})};
 }
 
 export function leadAssignment(raw:unknown){

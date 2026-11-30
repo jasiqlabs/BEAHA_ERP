@@ -1,6 +1,6 @@
-import {Body,Controller,Get,Header,HttpCode,Inject,Param,Post,Query,Req} from '@nestjs/common';
+import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
-import {changeLead,leadEmployeeOptions,createLead,leadDetail,leadHistory,leadOperationStatus,leadProductOptions,listLeads} from './lead-service.ts';
+import {changeLead,leadEmployeeOptions,leadBranchOptions,leadAssigneeOptions,createLead,leadDetail,leadHistory,leadOperationStatus,leadProductOptions,listLeads} from './lead-service.ts';
 type Request={headers:Record<string,string|string[]|undefined>};
 @Controller('leads')
 export class LeadsController{
@@ -8,7 +8,7 @@ export class LeadsController{
  @Get() @Header('Cache-Control','private, no-store')
  list(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['leads.view'],interactive:true},(tx,a)=>listLeads(tx,a,raw));}
  @Get('options/products') @Header('Cache-Control','private, no-store')
- products(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['leads.view','leads.create'],interactive:true},(tx,a)=>leadProductOptions(tx,a,raw));}
+ products(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['leads.view'],interactive:true},(tx,a)=>leadProductOptions(tx,a,raw));}
  @Get('operations/:key') @Header('Cache-Control','private, no-store')
  operation(@Req() req:Request,@Param('key') key:string,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['leads.view'],interactive:true},(tx,a)=>leadOperationStatus(tx,a,key,raw));}
  @Get(':id/history') @Header('Cache-Control','private, no-store')
@@ -26,7 +26,13 @@ export class LeadsController{
  followup(@Req() req:Request,@Param('id') ref:string,@Body() raw:unknown){return this.change(req,ref,'leads.followup',raw);}
  @Post(':id/status') @HttpCode(200) @Header('Cache-Control','private, no-store')
  status(@Req() req:Request,@Param('id') ref:string,@Body() raw:unknown){return this.change(req,ref,'leads.status',raw);}
- private change(req:Request,ref:string,action:'leads.assign'|'leads.followup'|'leads.status',raw:unknown){
+ @Get('options/branches') @Header('Cache-Control','private, no-store')
+ branches(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['leads.view'],interactive:true},(tx,a)=>leadBranchOptions(tx,a,raw));}
+ @Get('options/assignees') @Header('Cache-Control','private, no-store')
+ assignees(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['leads.view'],interactive:true},(tx,a)=>leadAssigneeOptions(tx,a,raw));}
+ @Patch(':id') @HttpCode(200) @Header('Cache-Control','private, no-store')
+ edit(@Req() req:Request,@Param('id') ref:string,@Body() raw:unknown){return this.change(req,ref,'leads.edit',raw);}
+ private change(req:Request,ref:string,action:'leads.assign'|'leads.followup'|'leads.status'|'leads.edit',raw:unknown){
  requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);
  return this.auth.authorize(browserCookie(req.headers),{actions:['leads.view',action],mutation:true,csrf:req.headers['x-csrf-token']},(tx,a)=>changeLead(tx,a,ref,action,raw));
  }

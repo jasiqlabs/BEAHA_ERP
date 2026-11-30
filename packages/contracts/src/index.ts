@@ -406,3 +406,6 @@ export type LeadFollowup = { followupAt: string; expectedVersion: string; reques
 export type LeadStatusChange = { status: "NEW" | "IN_PROGRESS" | "CONVERTED" | "LOST"; expectedVersion: string; requestKey: string; };
 export type LeadEmployeeOption = { id: string; name: string; };
 export type LeadEmployeeOptions = { items: Array<LeadEmployeeOption>; };
+export type LeadEdit = { name: string; mobile: string; inquiryDate: string; expectedTimeline: string; requestKey: string; customerId?: string | null; alternateMobile?: string | null; interestSkuId?: string; interestText?: string | null; notes?: string | null; expectedVersion: string; };
+export type LeadBranchOption = { id: string; name: string; active: boolean; };
+export type LeadBranchOptions = { items: Array<LeadBranchOption>; };
