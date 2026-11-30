@@ -32,3 +32,15 @@ export async function salesReport(tx:Tx,a:AuthorizedIdentity,kind:'SALES'|'CUSTO
  const rows=await q.select('s.id','s.customer_id','s.branch_id','s.invoice_display as reference',tx.raw("s.customer_snapshot->>'name' AS customer"),tx.raw('s.business_date::text AS date'),tx.raw(amount+'::text AS payable'),...(sku?[]:[tx.raw('s.paid_minor::text AS paid'),tx.raw('(s.payable_minor-s.paid_minor)::text AS outstanding'),tx.raw('s.gross_minor::text AS gross'),tx.raw('s.discount_minor::text AS discount'),tx.raw('s.tax_minor::text AS tax')])).orderBy('s.business_date','desc').orderBy('s.id','desc').limit(limit+1) as Doc[],page=rows.slice(0,limit),last=page.at(-1);
  return {rows:page.map(r=>({id:r.id,reference:r.reference,date:r.date,customer:r.customer,location:allowed.get(r.branch_id)!.name,payable:r.payable,...(sku?{}:{gross:r.gross,discount:r.discount,tax:r.tax,paid:r.paid,outstanding:r.outstanding})})),totals:baseTotals,amountMeaning:sku?'MATCHING_LINES':'POSTED_PAYABLE',nextAnchor:rows.length>limit&&last?[last.date,last.id] as [string,string]:undefined};
 }
+
+/** BE14 Finance DO report receiving seam, completed sales only. Minimal
+ * committed values and scoped invoice identity, not a general sales repository.
+ * The finance owner joins its unique DO-use record in the same read snapshot. */
+export async function financeReportSaleFacts(tx:Tx,a:AuthorizedIdentity,refs:readonly string[],input:{from:string;to:string;customerId?:string},limit:number){
+ const allowed=await reportLocationSelection(tx,a,'reports.finance_do.view',refs,true);
+ checkRange(input.from,input.to,limit);
+ const customerId=input.customerId===undefined?undefined:id(input.customerId,'customerId');
+ const q=tx('sales_document as s').where('s.assembly_state','COMPLETED').whereIn('s.branch_id',[...refs]).whereBetween('s.business_date',[input.from,input.to]).where('s.expected_finance_minor','>',0);
+ if(customerId)q.where('s.customer_id',customerId);
+ return {allowed,query:q.select('s.id','s.branch_id','s.customer_id','s.business_date','s.invoice_display as reference',tx.raw("s.customer_snapshot->>'name' AS customer"),'s.payable_minor','s.paid_minor','s.expected_finance_minor')};
+}
