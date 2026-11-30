@@ -5,8 +5,8 @@ import {complaintBranch,complaintBranches} from '../locations/public.ts';
 import {complaintCustomerMatches,admitComplaintLookup,customerSnapshot} from '../customers/public.ts';
 import {complaintPhysicalMatches} from '../inventory/public.ts';
 import {complaintProductIdentity} from '../products/public.ts';
-import {complaintSaleIdentity} from '../sales/public.ts';
-import {complaintContact,complaintLookup,complaintResolution} from './complaint-input.ts';
+import {complaintSaleIdentity,complaintInvoiceLink} from '../sales/public.ts';
+import {complaintContact,complaintLookup,complaintResolution,complaintFilters,complaintFilterFields} from './complaint-input.ts';
 import {verifyComplaintContact} from './complaint-linkage.ts';
 type Op={branch_id:string;result_ref:string;result_version:string;payload_digest:Buffer;lookup_required:boolean;customer_lookup_required:boolean};
 type Row={id:string;number:string;branch_id:string;branch_name:string;branch_active:boolean;customer_id:string|null;customer_name:string;mobile_e164:string;address:string;sku_id:string|null;product_name:string;brand_name:string|null;company_name:string|null;category_name:string|null;unit_id:string|null;serial_display:string|null;imei_display:string|null;source_sale_id:string|null;complaint_kind:'WARRANTY'|'SERVICE';state:'PENDING'|'RESOLVED';description:string;version:string;created_at:Date;cursor_at:string};
@@ -56,7 +56,8 @@ export async function complaintDetail(tx:Tx,a:AuthorizedIdentity,target:unknown)
  if(canEdit)result.allowedActions.push('complaints.edit');if(pending&&a.actions.includes('complaints.resolve'))result.allowedActions.push('complaints.resolve');
  const resolution=r.state==='RESOLVED'?await tx('complaints_resolution').where({complaint_id:r.id,branch_id:r.branch_id}).first('notes','resolved_at') as {notes:string;resolved_at:Date}|undefined:null;
  if(r.state==='RESOLVED'&&!resolution)throw new Error('Complaint resolution invariant');
- return {...result,mobile:r.mobile_e164,address:r.address,brandName:r.brand_name,companyName:r.company_name,categoryName:r.category_name,serial:r.serial_display,imei:r.imei_display,description:r.description,verifiedDevice:Boolean(r.unit_id),verifiedSale:Boolean(r.source_sale_id),resolution:resolution?{notes:resolution.notes,at:new Date(resolution.resolved_at).toISOString()}:null,...(canEdit?{editSource:{customerId:r.customer_id,skuId:r.sku_id,unitId:r.unit_id,sourceSaleId:r.source_sale_id}}:{})};
+ const sourceInvoice=r.source_sale_id&&a.actions.includes('sales.invoice.view')?await complaintInvoiceLink(tx,a,r.branch_id,r.source_sale_id):null;
+ return {...result,mobile:r.mobile_e164,address:r.address,brandName:r.brand_name,companyName:r.company_name,categoryName:r.category_name,serial:r.serial_display,imei:r.imei_display,description:r.description,verifiedDevice:Boolean(r.unit_id),verifiedSale:Boolean(r.source_sale_id),...(sourceInvoice?{sourceInvoice}:{}),resolution:resolution?{notes:resolution.notes,at:new Date(resolution.resolved_at).toISOString()}:null,...(canEdit?{editSource:{customerId:r.customer_id,skuId:r.sku_id,unitId:r.unit_id,sourceSaleId:r.source_sale_id}}:{})};
 }
 export async function complaintHistory(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
  requireActions(a,'complaints.view','complaints.history');const r=await detailRow(tx,a,id(target,'complaintId'));const {limit,cursor}=pageInput(raw),key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'complaint-history',{id:r.id,limit}),anchor=decodeCursor(key,binding,cursor);
@@ -65,18 +66,64 @@ export async function complaintHistory(tx:Tx,a:AuthorizedIdentity,target:unknown
  return {items:page.map(h=>({action:h.action,at:new Date(h.at).toISOString(),version:String(h.version)})),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[String(last.version),last.id]):null};
 }
 export async function complaintBranchOptions(tx:Tx,a:AuthorizedIdentity,raw:unknown){
- const {q}=pageInput(raw,['search']);if(q.limit!==undefined||q.cursor!==undefined)throw invalid('search','Search for an assigned branch.');
- const search=searchText(q.search),query=complaintBranches(tx,a,'complaints.create',true);
+ const {q}=pageInput(raw,['search','action']);if(q.limit!==undefined||q.cursor!==undefined)throw invalid('search','Search for an assigned branch.');
+ const command=q.action??'complaints.create';if(command!=='complaints.create'&&command!=='complaints.view')throw invalid('action','Choose a valid complaint branch filter.');
+ const search=searchText(q.search),query=complaintBranches(tx,a,command,command==='complaints.create');
  if(search)query.whereRaw("lower(l.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
  return {items:await query.orderBy('l.name').orderBy('l.id').limit(50)};
 }
+type Filters=ReturnType<typeof complaintFilters>;
+async function filtered(tx:Tx,a:AuthorizedIdentity,f:Filters){
+ const query=directory(tx,a);
+ if(f.branchIds){const allowed=await complaintBranches(tx,a,'complaints.view').whereIn('l.id',f.branchIds);if(allowed.length!==f.branchIds.length)throw denied();query.whereIn('c.branch_id',f.branchIds);}
+ if(f.from)query.whereRaw("c.created_at >= (?::date::timestamp AT TIME ZONE 'Asia/Kolkata')",[f.from]);
+ if(f.to)query.whereRaw("c.created_at < ((?::date+1)::timestamp AT TIME ZONE 'Asia/Kolkata')",[f.to]);
+ if(f.state)query.where('c.state',f.state);
+ if(f.skuId)query.where('c.sku_id',f.skuId);
+ if(f.product)query.whereRaw("lower(c.product_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(f.product)]);
+ if(f.brand)query.whereRaw("lower(c.brand_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(f.brand)]);
+ if(f.category)query.whereRaw("lower(c.category_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(f.category)]);
+ if(f.search)query.where(function(){
+  const prefix=prefixPattern(f.search);
+  this.whereRaw("lower(c.customer_name) LIKE lower(?) ESCAPE '!'",[prefix]).orWhereRaw("lower(c.product_name) LIKE lower(?) ESCAPE '!'",[prefix])
+  .orWhereRaw("lower(c.brand_name) LIKE lower(?) ESCAPE '!'",[prefix]).orWhereRaw("lower(c.company_name) LIKE lower(?) ESCAPE '!'",[prefix])
+  .orWhereRaw("lower(c.category_name) LIKE lower(?) ESCAPE '!'",[prefix]).orWhereRaw("lower(c.serial_display)=lower(?)",[f.search])
+  .orWhere('c.imei_display',f.search).orWhereRaw("('CMP-'||c.number::text) LIKE upper(?) ESCAPE '!'",[prefix]);
+ });
+ // Avoid awaiting a thenable Knex builder as the return value.
+ return {query};
+}
+const countSql="count(*)::text AS total, count(*) FILTER (WHERE state='PENDING')::text AS pending, count(*) FILTER (WHERE state='RESOLVED')::text AS resolved";
+type Counts={total:string;pending:string;resolved:string};
+function counts(r:Counts){return {total:String(r.total),pending:String(r.pending),resolved:String(r.resolved)};}
+export async function complaintDashboard(tx:Tx,a:AuthorizedIdentity,raw:unknown){
+ requireActions(a,'complaints.view','complaints.dashboard.view');
+ const {q}=pageInput(raw,complaintFilterFields);if(q.cursor!==undefined||q.limit!==undefined)throw invalid('request','Review the complaint filters.');
+ const {query}=await filtered(tx,a,complaintFilters(q));
+ const result=await query.select(tx.raw(countSql.replaceAll('WHERE state=','WHERE c.state='))).first() as Counts;
+ return counts(result);
+}
 export async function listComplaints(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
- const {q,limit,cursor}=pageInput(raw,['search']);const search=searchText(q.search),key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'complaints-list',{search,limit}),anchor=decodeCursor(key,binding,cursor);
- const query=directory(tx,a).select(...columns(tx));
- if(search)query.where(function(){this.whereRaw("lower(c.customer_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(c.product_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(c.serial_display)=lower(?)",[search]);});
- if(anchor)query.whereRaw("(c.created_at < (?::timestamp AT TIME ZONE 'UTC') OR (c.created_at = (?::timestamp AT TIME ZONE 'UTC') AND c.id > ?::uuid))",[anchor[0],anchor[0],anchor[1]]);
- const rows=await query.orderBy('c.created_at','desc').orderBy('c.id').limit(limit+1) as Row[],page=rows.slice(0,limit),last=page.at(-1);
- return {items:page.map(r=>summary(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.cursor_at,last.id]):null};
+ const {q,limit,cursor}=pageInput(raw,complaintFilterFields),filters=complaintFilters(q),key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'complaints-list',{filters,limit}),anchor=decodeCursor(key,binding,cursor);
+ const {query}=await filtered(tx,a,filters);
+ const canCount=a.actions.includes('complaints.dashboard.view');
+ const anchorWhere="(created_at < (?::timestamp AT TIME ZONE 'UTC') OR (created_at = (?::timestamp AT TIME ZONE 'UTC') AND id > ?::uuid))";
+ let rows:Row[],totals:Counts|undefined;
+ if(canCount){
+  // One SQL snapshot for totals and page, even when the requested page is empty.
+  const pageQuery=tx('filtered').select('*');
+  if(anchor)pageQuery.whereRaw(anchorWhere,[anchor[0],anchor[0],anchor[1]]);
+  pageQuery.orderBy('created_at','desc').orderBy('id').limit(limit+1);
+  const combined=await tx.with('filtered',query.select(...columns(tx))).with('counts',tx('filtered').select(tx.raw(countSql))).with('page',pageQuery)
+   .select('page.*','counts.*').from('counts').leftJoin('page',function(){this.on(tx.raw('TRUE'));}).orderBy('page.created_at','desc').orderBy('page.id') as (Row&Counts)[];
+  if(!combined.length)throw new Error('Complaint totals invariant');
+  totals=counts(combined[0]!);rows=combined.filter(r=>r.id!==null);
+ }else{
+  if(anchor)query.whereRaw(anchorWhere.replaceAll('created_at','c.created_at').replace('AND id >','AND c.id >'),[anchor[0],anchor[0],anchor[1]]);
+  rows=await query.select(...columns(tx)).orderBy('c.created_at','desc').orderBy('c.id').limit(limit+1) as Row[];
+ }
+ const page=rows.slice(0,limit),last=page.at(-1);
+ return {items:page.map(r=>summary(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.cursor_at,last.id]):null,...(totals?{counts:totals}:{})};
 }
 /** Admission denial is returned (not thrown) so the shared rate-window transaction commits. */
 export async function lookupComplaint(tx:Tx,a:AuthorizedIdentity,raw:unknown,source:unknown){

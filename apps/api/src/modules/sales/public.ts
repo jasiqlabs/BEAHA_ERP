@@ -13,4 +13,4 @@ export {estimateInvoiceLink} from './sales-estimate-invoice-link.ts';
 /** BE16 original invoice read/lock seam; no return posting authority. */
 export {originalSaleCandidates,originalSaleEligibility} from './sales-return-source.ts';
 
-export {complaintSaleIdentity} from './sales-complaint-source.ts';
+export {complaintSaleIdentity,complaintInvoiceLink} from './sales-complaint-source.ts';

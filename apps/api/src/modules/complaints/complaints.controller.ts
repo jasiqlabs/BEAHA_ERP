@@ -1,7 +1,7 @@
 import {Body,Controller,Get,Header,HttpCode,Inject,Param,Patch,Post,Query,Req} from '@nestjs/common';
 import {IdentityAuthService,browserCookie,requireOrigin} from '../identity/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {changeComplaint,complaintBranchOptions,complaintDetail,complaintHistory,complaintOperationStatus,createComplaint,listComplaints,lookupComplaint} from './complaint-service.ts';
+import {changeComplaint,complaintBranchOptions,complaintDashboard,complaintDetail,complaintHistory,complaintOperationStatus,createComplaint,listComplaints,lookupComplaint} from './complaint-service.ts';
 type Request={headers:Record<string,string|string[]|undefined>;ip?:string;socket:{remoteAddress?:string}};
 @Controller('complaints')
 export class ComplaintsController{
@@ -9,7 +9,9 @@ export class ComplaintsController{
  @Get() @Header('Cache-Control','private, no-store')
  list(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['complaints.view'],interactive:true},(tx,a)=>listComplaints(tx,a,raw));}
  @Get('options/branches') @Header('Cache-Control','private, no-store')
- branches(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['complaints.view','complaints.create'],interactive:true},(tx,a)=>complaintBranchOptions(tx,a,raw));}
+ branches(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['complaints.view'],interactive:true},(tx,a)=>complaintBranchOptions(tx,a,raw));}
+ @Get('dashboard') @Header('Cache-Control','private, no-store')
+ dashboard(@Req() req:Request,@Query() raw:unknown){return this.auth.authorize(browserCookie(req.headers),{actions:['complaints.view','complaints.dashboard.view'],interactive:true},(tx,a)=>complaintDashboard(tx,a,raw));}
  @Get('lookup') @Header('Cache-Control','private, no-store')
  async lookup(@Req() req:Request,@Query() raw:unknown){
   const r=await this.auth.authorize(browserCookie(req.headers),{actions:['complaints.view','complaints.lookup','customers.lookup'],interactive:true},(tx,a)=>lookupComplaint(tx,a,raw,req.ip??req.socket.remoteAddress));

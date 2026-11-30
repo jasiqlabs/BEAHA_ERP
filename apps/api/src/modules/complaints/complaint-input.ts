@@ -1,5 +1,5 @@
 import {normalizeCustomerMobile,CustomerInputError} from '../customers/public.ts';
-import {id,invalid} from '../identity/public.ts';
+import {id,invalid,searchText} from '../identity/public.ts';
 
 export const COMPLAINT_KINDS=['WARRANTY','SERVICE'] as const;
 export type ComplaintKind=typeof COMPLAINT_KINDS[number];
@@ -40,4 +40,21 @@ export function complaintLookup(raw:unknown){
 export function complaintResolution(raw:unknown){
  const x=fields(raw,['notes','expectedVersion','requestKey']);
  return {notes:text(x.notes,'notes',2000,false,true)!,expectedVersion:complaintVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
+}
+
+export const complaintFilterFields=['branchIds','from','to','state','search','skuId','product','brand','category'] as const;
+function filterDate(v:unknown,field:string){
+ if(v===undefined)return undefined;
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000-'))throw invalid(field,'Choose a valid date.');
+ const date=new Date(v+'T00:00:00.000Z');if(!Number.isFinite(+date)||date.toISOString().slice(0,10)!==v)throw invalid(field,'Choose a valid date.');
+ return v;
+}
+export function complaintFilters(q:Record<string,unknown>){
+ const from=filterDate(q.from,'from'),to=filterDate(q.to,'to');
+ if(from&&to&&from>to)throw invalid('to','Choose an end date on or after the start date.');
+ let branchIds:string[]|undefined;
+ if(q.branchIds!==undefined){if(typeof q.branchIds!=='string'||q.branchIds.length>3700)throw invalid('branchIds','Choose up to 100 assigned branches.');branchIds=q.branchIds.split(',').map(x=>id(x,'branchIds')).sort();if(branchIds.length>100||new Set(branchIds).size!==branchIds.length)throw invalid('branchIds','Choose distinct assigned branches.');}
+ const state=q.state;if(state!==undefined&&state!=='PENDING'&&state!=='RESOLVED')throw invalid('state','Choose Pending or Resolved.');
+ const product=text(q.product,'productName',160,true),brand=text(q.brand,'brandName',120,true),category=text(q.category,'categoryName',120,true);
+ return {branchIds,from,to,state,search:searchText(q.search),skuId:q.skuId===undefined?undefined:id(q.skuId,'skuId'),product,brand,category};
 }
