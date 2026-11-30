@@ -5573,6 +5573,20 @@
       }
     },
     "bw02": {
+      "isolated_087_sql_verification": {
+        "revision": "45afc4a1de87f926738e63ec8d4b60dc3a311e5f",
+        "environment": "Neon qa-payroll-20261128 / neondb PG18.7; empty diagnostic fixture; rollback-contained DDL and document fixtures, restricted beaha_app",
+        "migration_blobs": [
+          "044:839567a9250f5762eb1ea13487f298ec4b966184",
+          "087:1fe1c74135768d75fc09296f0c02e1a5f462f6b2"
+        ],
+        "privilege_blobs": [
+          "044:457c0f82ee51b08128beb66484a32518552307b2",
+          "046:5d9ba3dc0d61b60e5e9434549381bb3a503b9134"
+        ],
+        "result": "PASS: old 044 rejects W→W; 087 accepts all four directions; self and forged endpoint type denied; endpoint edit privilege denied; skipped dispatch denied; W→W document DRAFT→IN_TRANSIT→RECEIVED v3; reopening denied; duplicate operation rejected; history and operation insert-only; document protected from delete/truncate. Rollback readback: transfer table absent, locations=0, users=0.",
+        "scope": "Document schema/transition/receipt privileges only. No actual inventory mutation, physical serialized movement, quantity conservation, partial receive/replay service logic, actor location authorization or live HTTP/browser integration proved. Not full prefix migration ledger or independent acceptance. BE09 integrated cases remain NOT_RUN."
+      },
       "story": "BE09/US001 amended QA01/02/05 + QA13/14; US002/003 regression",
       "approval": "exact SHA256 current artifacts, delegated same-agent design review",
       "predecessor": "BE02/05/07 merged current main; BW01 optional associations not consumed",
