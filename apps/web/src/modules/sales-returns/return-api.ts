@@ -1,4 +1,4 @@
-import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection,ReturnFinancialAllocation,ReturnCompleteInput,ReturnConfirmed,ReturnOperationResult} from '@beaha/contracts';
+import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection,ReturnFinancialAllocation,ReturnCompleteInput,ReturnConfirmed,ReturnOperationResult,ReturnHistorySummary,ReturnHistoryPage,ReturnHistoryDetail,ReturnHistoryLine,ReturnHistorySettlement} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 import {RequestFault} from '../../shared/api.ts';
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s.toLowerCase();}
@@ -65,4 +65,30 @@ export const returnApi={
   if(result.state==='UNKNOWN')throw new RequestFault(404,{code:'RETURN_NOT_CONFIRMED',message:'The return is not confirmed yet. Check again or retry the same request.'});
   return result;
  }
+};
+
+function historySummary(v:unknown):ReturnHistorySummary{
+ const x=record(v),returnNumber=minor(x.returnNumber),totalMinor=minor(x.totalMinor),refundMinor=minor(x.refundMinor),creditMinor=minor(x.creditMinor),completedAt=string(x.completedAt);
+ if(returnNumber==='0'||!Number.isFinite(Date.parse(completedAt))||BigInt(refundMinor)+BigInt(creditMinor)>BigInt(totalMinor))return bad();
+ return {returnRef:uuid(x.returnRef),returnNumber,branchName:label(x.branchName),businessDate:day(x.businessDate),completedAt,originalInvoiceDisplay:label(x.originalInvoiceDisplay,120),customerName:label(x.customerName),totalMinor,refundMinor,creditMinor,...(Object.hasOwn(x,'originalSaleRef')?{originalSaleRef:uuid(x.originalSaleRef)}:{})};
+}
+export function parseReturnHistory(v:unknown):ReturnHistoryPage{
+ const x=record(v),items=array(x.items,historySummary),nextCursor=x.nextCursor===null?null:string(x.nextCursor);
+ if(items.length>50||!distinct(items.map(i=>i.returnRef))||nextCursor!==null&&(!items.length||nextCursor.length>4096||!/^[A-Za-z0-9_-]+$/.test(nextCursor)))return bad();
+ return {items,nextCursor};
+}
+export function parseReturnHistoryDetail(v:unknown,expected:string):ReturnHistoryDetail{
+ const x=record(v),head=historySummary(x),originalPayableMinor=minor(x.originalPayableMinor),originalPaidMinor=minor(x.originalPaidMinor),documentRoundingMinor=signedMinor(x.documentRoundingMinor);
+ if(head.returnRef!==expected||BigInt(originalPaidMinor)>BigInt(originalPayableMinor))return bad();
+ const lines=array(x.lines,(v):ReturnHistoryLine=>{const y=record(v),m=record(y.amounts),originalBaseQty=qty(y.originalBaseQty,true),baseQty=qty(m.baseQty,true),serialized=boolean(y.serialized),c=condition(y.condition),ordinal=y.ordinal;
+ const amounts={baseQty,grossMinor:minor(m.grossMinor),discountMinor:minor(m.discountMinor),preTaxDiscountMinor:minor(m.preTaxDiscountMinor),postTaxDiscountMinor:minor(m.postTaxDiscountMinor),taxableMinor:minor(m.taxableMinor),cgstMinor:minor(m.cgstMinor),sgstMinor:minor(m.sgstMinor),igstMinor:minor(m.igstMinor),linePayableMinor:minor(m.linePayableMinor)};
+ if(typeof ordinal!=='number'||!Number.isSafeInteger(ordinal)||ordinal<1||ordinal>500||scaledQuantity(baseQty)!>scaledQuantity(originalBaseQty)!||serialized&&(baseQty!=='1'||c==='NOT_APPLICABLE')||BigInt(amounts.preTaxDiscountMinor)+BigInt(amounts.postTaxDiscountMinor)!==BigInt(amounts.discountMinor)||BigInt(amounts.taxableMinor)+BigInt(amounts.cgstMinor)+BigInt(amounts.sgstMinor)+BigInt(amounts.igstMinor)-BigInt(amounts.postTaxDiscountMinor)!==BigInt(amounts.linePayableMinor))return bad();
+ return {ordinal,productName:label(y.productName),unitLabel:label(y.unitLabel,80),originalBaseQty,serialized,condition:c,amounts};});
+ const settlements=array(x.settlements,(v):ReturnHistorySettlement=>{const y=record(v),ordinal=y.ordinal,kind=y.kind,amountMinor=minor(y.amountMinor);if(typeof ordinal!=='number'||!Number.isSafeInteger(ordinal)||ordinal<1||ordinal>20||kind!=='RECORDED_REFUND'&&kind!=='INTERNAL_STORE_CREDIT'||amountMinor==='0'||kind==='INTERNAL_STORE_CREDIT'&&(Object.hasOwn(y,'modeLabel')||Object.hasOwn(y,'reference')))return bad();return {ordinal,kind,amountMinor,...(Object.hasOwn(y,'modeLabel')?{modeLabel:label(y.modeLabel,120)}:{}),...(Object.hasOwn(y,'reference')?{reference:label(y.reference,160)}:{})};});
+ if(!lines.length||lines.length>500||settlements.length>20||lines.some((l,i)=>l.ordinal!==i+1)||settlements.some((l,i)=>l.ordinal!==i+1)||settlements.filter(s=>s.kind==='INTERNAL_STORE_CREDIT').length>1||lines.reduce((n,l)=>n+BigInt(l.amounts.linePayableMinor),0n)+BigInt(documentRoundingMinor)!==BigInt(head.totalMinor)||settlements.filter(s=>s.kind==='RECORDED_REFUND').reduce((n,s)=>n+BigInt(s.amountMinor),0n)!==BigInt(head.refundMinor)||settlements.filter(s=>s.kind==='INTERNAL_STORE_CREDIT').reduce((n,s)=>n+BigInt(s.amountMinor),0n)!==BigInt(head.creditMinor))return bad();
+ return {...head,reason:label(x.reason),originalBusinessDate:day(x.originalBusinessDate),originalPayableMinor,originalPaidMinor,originalRoundingMinor:signedMinor(x.originalRoundingMinor),documentRoundingMinor,lines,settlements};
+}
+export const returnHistoryApi={
+ list(q:{branchIds?:string;from?:string;to?:string;numberSearch?:string;cursor?:string}){return read('/sales-returns'+params({...q,limit:25})).then(parseReturnHistory);},
+ detail(ref:string){return read('/sales-returns/'+segment(ref)).then(v=>parseReturnHistoryDetail(v,ref));}
 };

@@ -20,6 +20,7 @@ const metadata:Record<string,{icon:IconName;description:string}>={
  '/employees':{icon:'employee',description:'Manage authorized employee profiles'},
  '/billing/series':{icon:'shield',description:'Review verified billing series and branch bindings'},
  '/sales-returns':{icon:'grid',description:'Find eligible items from an original sale'},
+ '/sales-returns/history':{icon:'grid',description:'Review recorded returns in your assigned branches'},
  '/pos':{icon:'grid',description:'Review a sales cart in your authorized retail branch'},
  '/delivery':{icon:'location',description:'Manage authorized delivery bookings'},
  '/wallet':{icon:'grid',description:'Find and manage authorized customer store credit'},
