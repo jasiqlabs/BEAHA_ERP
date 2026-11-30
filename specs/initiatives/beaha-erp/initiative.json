@@ -3,17 +3,17 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-batch-3-be16-be18-20261129",
+  "authorized_branch": "feature/beaha-batch-4-be19-be21-20261130",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
-    "approved_pin_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
-    "prior_observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "observed_main_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "approved_pin_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "prior_observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Owner-directed BATCH_SOURCE_CANDIDATE_ASSEMBLY for BE06–08. Reviewed central four-file policy diff and unchanged actual BE07 contract, exact BE08 approvals; same-agent, no independent central regression. Strict dual story gate and final acceptance retained.",
+    "compatibility_review": "Owner-authorized final BE19–21 SOURCE_FIRST_BATCH_BROWSER_DEFERRED. Reviewed exact central three-file additive policy diff and current product AGENTS/initiative; no executable guard, design, original QA or formal acceptance changes; same-agent, central regression NOT_RUN.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e9790436c302eb4b18a610dd6647b9b995244ccb",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e9790436c302eb4b18a610dd6647b9b995244ccb/AGENTS.md",
-    "limitations": "Named batch source authoring only; runtime and independent acceptance pending, no false PASS or merge/deployment.",
-    "stop_or_rollback": "Block missing source, mandatory visual/source checks, actual failed tests, missing critical facts, incompatible/stale contracts or revoked authority; runtime pending alone not candidate stop. Review exact prior pin before rollback.",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e39cba886c663b5bd94deee2b2715ccdfc8bb88e/AGENTS.md",
+    "limitations": "Named candidate batch source only; actual browser runtime deferred during ChatGPT authoring; locked build/actual responsive visual, complete integrated DB/API/concurrency and independent acceptance remain required. No false PASS or release.",
+    "stop_or_rollback": "Stop affected work for missing actual source/approval, failed feasible test, critical fact, technical enforcement, incompatible contracts or revoked authority; review exact prior pin before rollback. No browser download/recovery for this scope.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
-    "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "previous_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -1213,6 +1213,25 @@
         "tracker": "85d5f88699d4f7f876db44f0b0aaacb8cb2f8067",
         "scope": "ISOLATED_ACTUAL_ADAPTER_FETCH_FIXTURES"
       }
+    },
+    "source_first_batch_browser_deferred": {
+      "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "entry": "de64a308def1af59c8d4f6ff0f50a858a675561c",
+      "modules": [
+        "BE-19",
+        "BE-20",
+        "BE-21"
+      ],
+      "prior_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "owner_direction": "30 November 2026: improve Harness based on lessons, remove ChatGPT offline UI dependency, update Harness main, continue development.",
+      "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+      "central_regression": "NOT_RUN_POLICY_ONLY",
+      "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+      "final_visual": "REQUIRED",
+      "persistent_qa": "Retain existing approved synthetic QA data and actual ledger; no reset; failed transactions rollback",
+      "scope": "Named nonproduction source candidates only"
     }
   },
   "approval_policy": {
@@ -2257,9 +2276,11 @@
       "branch": "feature/beaha-batch-4-be19-be21-20261130",
       "base": "cf18ddf19c59c138f83f98109bc6e909dd929e58",
       "main": "dd604748e2a1fd975bf7767efd8992969d1904f5",
-      "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
       "scope": [
-        "BE-19"
+        "BE-19",
+        "BE-20",
+        "BE-21"
       ],
       "planned_following": [
         "BE-20",
@@ -2268,10 +2289,13 @@
       "predecessor_acceptance": "PENDING",
       "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
       "story": "US-001",
-      "progress": "US001 registration schema, backend, generated API, permissions, navigation and Web source implemented as candidate; affected review/checks pending.",
-      "remaining": "US001 source QA and actual feasible checks; US002 pending edits and atomic resolution; US003 dashboard/filter/source visibility; full locked runtime and independent review.",
+      "progress": "US001 registration schema, backend, generated API, permissions, navigation and Web source authored; affected review/dual trace and feasible checks pending.",
+      "remaining": "Complete US001 review/fix and 12 original dual traces, feasible non-browser verification; US002 then US003, BE20 and BE21 conditional on actual approved reviewed concrete owners. Final locked build, migrations, real integrated responsive/role/DB and independent gates retained.",
       "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun.",
-      "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable)."
+      "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable).",
+      "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
+      "current_module": "BE-19",
+      "source_checkpoint": "de64a308def1af59c8d4f6ff0f50a858a675561c"
     }
   },
   "be01_planning": {
