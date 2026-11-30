@@ -3,7 +3,7 @@ import type {IdentityAuthService} from '../identity/public.ts';
 import {denied,invalid,id} from '../identity/public.ts';
 import {authorizedReportLocations} from '../locations/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {REPORTS,reportKey,reportAction,reportInput,scopedLocations,dateRange} from './report-policy.ts';
+import {REPORTS,reportKey,reportAction,reportRequiredActions,reportInput,scopedLocations,dateRange} from './report-policy.ts';
 import type {ReportKey} from './report-policy.ts';
 import {availableReportAdapter} from './report-adapters.ts';
 import {ScopedReportReader} from './scoped-report-reader.ts';
@@ -20,7 +20,7 @@ export class ReportService{
  constructor(private readonly auth:IdentityAuthService,db:Knex,env:Readonly<Record<string,string|undefined>>=process.env){this.reader=new ScopedReportReader(auth,db,env);}
  async catalog(token:unknown){
   return this.auth.authorize(token,{interactive:true},async(tx,a)=>{
-   const allowed=keys.filter(k=>a.actions.includes(reportAction(k)));
+   const allowed=keys.filter(k=>reportRequiredActions(k).every(action=>a.actions.includes(action)));
    if(!allowed.length)throw denied();
    // All report actions share the same current explicit location grant set.
    const scope=await authorizedReportLocations(tx,a,reportAction(allowed[0]!));
@@ -43,7 +43,7 @@ export class ReportService{
   let ids:string[]|undefined;
   if(q.locationIds!==undefined){if(typeof q.locationIds!=='string'||!q.locationIds||q.locationIds.length>3700)throw invalid('locationIds','Choose up to 100 authorized locations.');ids=q.locationIds.split(',').map(x=>id(x,'locationIds'));if(ids.length>100||new Set(ids).size!==ids.length)throw invalid('locationIds','Choose distinct authorized locations.');if(ids.some(x=>!catalog.locations.some(l=>l.id===x)))throw denied();}
   // Bounded first four relevant tiles, in approved reference priority order. Each tile has its own exact read snapshot.
-  const priority:ReportKey[]=['SALES','DELIVERY','COMPLAINTS','ATTENDANCE','PRODUCT_INVENTORY','STOCK_TRANSFER','PURCHASE','SALES_RETURN','PURCHASE_RETURN','LEADS','ESTIMATE','WALLET','PAYMENT_MODE','GST','NON_GST','FINANCE_DO','CUSTOMER_SALES','SUPPLIER_PURCHASE','BRANCH_STOCK','WAREHOUSE_STOCK'];
+  const priority:ReportKey[]=['SALES','DELIVERY','COMPLAINTS','ATTENDANCE','WORKFORCE','ISSUED_PAYROLL','PRODUCT_INVENTORY','STOCK_TRANSFER','PURCHASE','SALES_RETURN','PURCHASE_RETURN','LEADS','ESTIMATE','WALLET','PAYMENT_MODE','GST','NON_GST','FINANCE_DO','CUSTOMER_SALES','SUPPLIER_PURCHASE','BRANCH_STOCK','WAREHOUSE_STOCK'];
   const selected=priority.filter(k=>catalog.reports.some(r=>r.key===k)).filter(k=>scopedLocations(k,catalog.locations).some(l=>!ids||ids.includes(l.id))).slice(0,4);
   const tiles=[];const deadline=Date.now()+8000;for(const key of selected){
    const eligible=scopedLocations(key,catalog.locations).filter(l=>!ids||ids.includes(l.id));
