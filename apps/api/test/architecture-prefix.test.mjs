@@ -216,3 +216,10 @@ test('purchase return owner consumes only original purchase, inventory and ident
  assert.equal(bad.filter(x=>x.includes('forbidden owner dependency')).length,3);
  assert.ok(bad.some(x=>x.includes('undelivered source owner')));
 });
+
+test('complaint private candidate accepts only approved predecessor public facades and rejects reverse or private references',()=>{
+ const owner='modules/complaints/complaint-linkage.ts',destinations=['identity','locations','customers','products','inventory','sales'];
+ assert.deepEqual(verify([[owner,destinations.map(x=>`import '../${x}/public.ts';`).join('\n')],...destinations.map(x=>[`modules/${x}/public.ts`,'export const x=1;'])]),[]);
+ assert.ok(verify([[owner,"import '../sales/private.ts';"],['modules/sales/private.ts','export const x=1;']]).some(x=>x.includes('forbidden draft owner dependency')));
+ assert.ok(verify([['bootstrap/main.ts',"import '../modules/complaints/complaint-linkage.ts';"],[owner,'export const x=1;']]).some(x=>x.includes('unauthorized draft dependency')));
+});
