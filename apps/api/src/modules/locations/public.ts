@@ -350,3 +350,10 @@ export function estimateReadBranches(tx:Tx,a:AuthorizedIdentity,action:'estimate
  requireActions(a,action);
  return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
 }
+
+/** BE16 completed return history is scoped to current authorized retail branches,
+ * including inactive historical branches. No implicit warehouse or association scope. */
+export function returnReadBranches(tx:Tx,a:AuthorizedIdentity){
+ requireActions(a,'sales_returns.view','sales_returns.history');
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,a);
+}

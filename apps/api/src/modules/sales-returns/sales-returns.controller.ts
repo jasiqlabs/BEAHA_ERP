@@ -4,6 +4,7 @@ import {lookupReturnInvoices,returnEligibleDetail,reviewReturnEligibility} from 
 import {createReturnFinancialResolver} from './return-verified-authority.ts';
 import {completeReturnCandidate,returnOperationStatus} from './return-completion.ts';
 import {verifyReturnPosting} from './return-posting-authority.ts';
+import {listReturnHistory,returnHistoryDetail} from './return-history.ts';
 type Request={headers:Record<string,string|string[]|undefined>};
 function fields(raw:unknown,keys:readonly string[]){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==keys.length||keys.some(k=>!Object.hasOwn(raw,k)))throw invalid('request','Review the return request.');
@@ -38,5 +39,13 @@ export class SalesReturnsController{
  operation(@Req() req:Request,@Param('key') key:string,@Query() raw:unknown){
   const q=fields(raw,['action']);if(q.action!=='sales_returns.complete')throw invalid('action','Choose the original return operation.');
   return this.auth.authorize(browserCookie(req.headers),{actions:['sales_returns.view','sales_returns.lookup','sales_returns.quote','sales_returns.complete'],interactive:true},(tx,a)=>returnOperationStatus(tx,a,key));
+ }
+ @Get() @Header('Cache-Control','private, no-store')
+ history(@Req() req:Request,@Query() raw:unknown){
+  return this.auth.authorize(browserCookie(req.headers),{actions:['sales_returns.view','sales_returns.history'],interactive:true},(tx,a)=>listReturnHistory(tx,a,raw));
+ }
+ @Get(':returnRef') @Header('Cache-Control','private, no-store')
+ historyDetail(@Req() req:Request,@Param('returnRef') ref:string){
+  return this.auth.authorize(browserCookie(req.headers),{actions:['sales_returns.view','sales_returns.history'],interactive:true},(tx,a)=>returnHistoryDetail(tx,a,ref));
  }
 }
