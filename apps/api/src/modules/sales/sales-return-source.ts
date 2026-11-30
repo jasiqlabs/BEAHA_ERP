@@ -8,7 +8,7 @@ type SourceUnit={line_id:string;sku_id:string;unit_id:string};
 const actions={lookup:'sales_returns.lookup',quote:'sales_returns.quote',complete:'sales_returns.complete'} as const;
 function label(v:unknown){if(typeof v!=='string'||!v.trim())throw absent();return v;}
 async function scoped(tx:Tx,a:AuthorizedIdentity,branchValue:string,purpose:keyof typeof actions){
- const action=actions[purpose];requireActions(a,'sales_returns.view',actions.lookup,action);
+ const action=actions[purpose];requireActions(a,'sales_returns.view',actions.lookup,action,...(purpose==='complete'?[actions.quote]:[]));
  const branchId=id(branchValue,'branchId'),scope=await resolveScope(a,action,branchId,'ACTIVE_WRITE',tx);
  if(scope.type!=='BRANCH'||scope.id!==branchId)throw denied();return branchId;
 }
@@ -30,7 +30,7 @@ export async function originalSaleEligibility(tx:Tx,a:AuthorizedIdentity,branchV
  if(!['lookup','quote','complete'].includes(purpose))throw denied();
  const branchId=await scoped(tx,a,branchValue,purpose),saleRef=id(saleValue,'originalSaleRef');
  const q=tx<SourceHeader>('sales_document').where({id:saleRef,branch_id:branchId,assembly_state:'COMPLETED'}).select('id','branch_id','customer_id','customer_snapshot','invoice_display',tx.raw("to_char(business_date,'YYYY-MM-DD') AS business_date"),'classification','rounding_adjustment_minor','payable_minor','paid_minor','expected_finance_minor');
- const h=await (purpose==='complete'?q.forUpdate():q).first();if(!h)throw absent();
+ const h=await (purpose==='complete'?q.forUpdate():q.forShare()).first();if(!h)throw absent();
  const lines=await tx<SourceLine>('sales_line').where({sale_id:saleRef}).select('id','ordinal','sku_id','unit_id','entered_qty','base_qty','conversion_numerator','conversion_denominator','unit_price_minor','product_snapshot','price_basis','pre_discount_minor','item_discount_minor','bill_discount_minor','post_tax_discount_minor','taxable_minor','cgst_minor','sgst_minor','igst_minor','line_payable_minor').orderBy('ordinal').limit(101);
  const units=await tx<SourceUnit>('sales_line_unit').where({sale_id:saleRef}).select('line_id','sku_id','unit_id').orderBy('unit_id').limit(501);
  if(!lines.length||lines.length>100||units.length>500)throw absent();
