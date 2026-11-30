@@ -2166,10 +2166,36 @@
           "locations": 0,
           "migrator_owned": true
         },
-        "status": "EXISTING_PERSISTENT_TARGET_SELECTED_FULL_PREFIX_PENDING",
+        "status": "PERSISTENT_TARGET_PREFLIGHT_PASSED_LOCKED_MIGRATION_PENDING",
         "data_policy": "Retain successful synthetic records; failed transactions rollback; never use production or reset persistent QA; separate fresh-only tests.",
         "verification": "Actual read-only Neon catalog; no persistent changes made; full locked Node24 migration and ordered privileges, actual API and DB business integration pending.",
-        "limitation": "Local Node22.16.0; GitHub shell DNS failed; no fabricated Knex ledger."
+        "limitation": "Node24 recovered. Shell GitHub DNS failure, no locked Knex/pg/dependency checkout, no verified direct app connection; exact normal migration CLI NOT_RUN. Neon connector is available; do not bypass migration runner or manually fabricate ledger.",
+        "latest_preflight": {
+          "entry": "b87f47f6a0519fbc6f68acea7cb07a1318d548e6",
+          "role": "beaha_app",
+          "migration_count": 10,
+          "last_migration": "010_locations_lifecycle_actions.mjs",
+          "migration_locks": 0,
+          "public_tables": 19,
+          "users": 2,
+          "locations": 0,
+          "baseline_privileges": {
+            "identity_users_select": true,
+            "locations_select": true,
+            "locations_id_insert": true,
+            "locations_delete": false,
+            "locations_truncate": false,
+            "migrator_member": false,
+            "operator_member": false
+          },
+          "verified": "Actual Neon read-only preflight, no data/schema changes."
+        },
+        "runtime_recovery": {
+          "node": "24.11.1",
+          "source": "Existing Playwright driver Node binary; no browser execution.",
+          "tests": "6/6 PASS: four exact committed readiness tests (source e7ecdda23eda84e3d02425653b703cec14f6e111, test 5d0e4a4af22c55b709922fb9518e16944b531d0c), two extracted lead-status logic tests with synthetic type/initial selection. Not full locked application test."
+        },
+        "next": "Use full locked source and Node24 environment with authorized persistent demo migration connection; npm ci, npm run build, npm run db:migrate, apply exact missing privilege files in order as migrator, then restricted app role health/HTTP/DB scenarios retaining records. No destructive fresh-only tests on demo."
       }
     }
   },
