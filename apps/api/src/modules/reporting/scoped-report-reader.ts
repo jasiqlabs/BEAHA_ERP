@@ -3,7 +3,7 @@ import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public
 import {requireActions,denied,requireAdminKeys,cursorBinding,decodeCursor,encodeCursor} from '../identity/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {authorizedReportLocations} from '../locations/public.ts';
-import {reportInput,reportAction,scopedLocations,ReportAdmission} from './report-policy.ts';
+import {reportInput,reportAction,reportRequiredActions,scopedLocations,ReportAdmission} from './report-policy.ts';
 import type {ReportKey} from './report-policy.ts';
 
 /** Private BE21 receiving slice; not a registered endpoint or permission. */
@@ -21,7 +21,7 @@ export class ScopedReportReader{
  constructor(auth:IdentityAuthService,reportDb:Knex,env:Readonly<Record<string,string|undefined>>=process.env){this.auth=auth;this.reportDb=reportDb;this.env=env;}
  async read(token:unknown,kind:ReportKey,raw:unknown,today:string,ownerRead:ReportRead){
   const action=reportAction(kind),input=reportInput(kind,raw,today);
-  const pre=await this.auth.authorize(token,{actions:[action],interactive:true},async(tx,a)=>{
+  const pre=await this.auth.authorize(token,{actions:reportRequiredActions(kind),interactive:true},async(tx,a)=>{
    const scope=await authorizedReportLocations(tx,a,action);
    const selected=scopedLocations(kind,scope.locations,input.locationIds);
    return {actor:a,signature:signature(a,scope),selected:selected.map(l=>l.id),scopeLabel:selected.length===1?selected[0]!.name:selected.length===0?'No authorized locations':String(selected.length)+' authorized locations'};
@@ -34,7 +34,7 @@ export class ScopedReportReader{
    const anchor=decodeCursor(key,binding,input.cursor);
    const result=await this.reportDb.transaction(async(tx:Tx)=>{
     await tx.raw("SET LOCAL statement_timeout = '8s'");
-    requireActions(pre.actor,action);
+    requireActions(pre.actor,...reportRequiredActions(kind));
     const scope=await authorizedReportLocations(tx,pre.actor,action);
     if(signature(pre.actor,scope)!==pre.signature)throw changed();
     const stamp=await tx.raw('SELECT transaction_timestamp() AS at');
@@ -42,7 +42,7 @@ export class ScopedReportReader{
     return {data:await ownerRead(tx,pre.actor,pre.selected,input,anchor),snapshotAt};
    },{isolationLevel:'repeatable read',readOnly:true});
    // Fresh authorization outside the read snapshot; never return stale rows on revocation.
-   await this.auth.authorize(token,{actions:[action]},async(tx,a)=>{
+   await this.auth.authorize(token,{actions:reportRequiredActions(kind)},async(tx,a)=>{
     if(signature(a,await authorizedReportLocations(tx,a,action))!==pre.signature)throw changed();
    });
    const data=result.data;
