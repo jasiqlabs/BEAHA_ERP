@@ -18,7 +18,7 @@ async function scoped(tx:Tx,a:AuthorizedIdentity,branchValue:string,purpose:keyo
 export async function originalSaleCandidates(tx:Tx,a:AuthorizedIdentity,branchValue:string,invoiceValue:unknown){
  const branchId=await scoped(tx,a,branchValue,'lookup');
  if(typeof invoiceValue!=='string'||!invoiceValue.trim()||invoiceValue.trim().length>120||/[\u0000-\u001f\u007f]/u.test(invoiceValue))throw invalid('invoiceSearch','Enter the original invoice number.');
- const rows=await tx<SourceHeader>('sales_document').where({branch_id:branchId,assembly_state:'COMPLETED',invoice_display:invoiceValue.trim()}).select('id','invoice_display',tx.raw("to_char(business_date,'YYYY-MM-DD') AS business_date"),'customer_snapshot','payable_minor').orderBy('business_date','desc').orderBy('id').limit(51);
+ const rows=await tx('sales_document').where({branch_id:branchId,assembly_state:'COMPLETED',invoice_display:invoiceValue.trim()}).select('id','invoice_display',tx.raw("to_char(business_date,'YYYY-MM-DD') AS business_date"),'customer_snapshot','payable_minor').orderBy('business_date','desc').orderBy('id').limit(51) as SourceHeader[];
  if(rows.length>50)throw invalid('invoiceSearch','Too many matching invoices. Contact your administrator to identify the original invoice.');
  return rows.map(r=>({saleRef:r.id,invoiceDisplay:r.invoice_display,businessDate:r.business_date,customerName:label(r.customer_snapshot?.name),payableMinor:String(r.payable_minor)}));
 }
@@ -29,10 +29,10 @@ export async function originalSaleCandidates(tx:Tx,a:AuthorizedIdentity,branchVa
 export async function originalSaleEligibility(tx:Tx,a:AuthorizedIdentity,branchValue:string,saleValue:string,purpose:'lookup'|'quote'|'complete'){
  if(!['lookup','quote','complete'].includes(purpose))throw denied();
  const branchId=await scoped(tx,a,branchValue,purpose),saleRef=id(saleValue,'originalSaleRef');
- const q=tx<SourceHeader>('sales_document').where({id:saleRef,branch_id:branchId,assembly_state:'COMPLETED'}).select('id','branch_id','customer_id','customer_snapshot','invoice_display',tx.raw("to_char(business_date,'YYYY-MM-DD') AS business_date"),'classification','rounding_adjustment_minor','payable_minor','paid_minor','expected_finance_minor');
- const h=await (purpose==='complete'?q.forUpdate():q.forShare()).first();if(!h)throw absent();
- const lines=await tx<SourceLine>('sales_line').where({sale_id:saleRef}).select('id','ordinal','sku_id','unit_id','entered_qty','base_qty','conversion_numerator','conversion_denominator','unit_price_minor','product_snapshot','price_basis','pre_discount_minor','item_discount_minor','bill_discount_minor','post_tax_discount_minor','taxable_minor','cgst_minor','sgst_minor','igst_minor','line_payable_minor').orderBy('ordinal').limit(101);
- const units=await tx<SourceUnit>('sales_line_unit').where({sale_id:saleRef}).select('line_id','sku_id','unit_id').orderBy('unit_id').limit(501);
+ const q=tx('sales_document').where({id:saleRef,branch_id:branchId,assembly_state:'COMPLETED'}).select('id','branch_id','customer_id','customer_snapshot','invoice_display',tx.raw("to_char(business_date,'YYYY-MM-DD') AS business_date"),'classification','rounding_adjustment_minor','payable_minor','paid_minor','expected_finance_minor');
+ const h=await (purpose==='complete'?q.forUpdate():q.forShare()).first() as SourceHeader|undefined;if(!h)throw absent();
+ const lines=await tx('sales_line').where({sale_id:saleRef}).select('id','ordinal','sku_id','unit_id','entered_qty','base_qty','conversion_numerator','conversion_denominator','unit_price_minor','product_snapshot','price_basis','pre_discount_minor','item_discount_minor','bill_discount_minor','post_tax_discount_minor','taxable_minor','cgst_minor','sgst_minor','igst_minor','line_payable_minor').orderBy('ordinal').limit(101) as SourceLine[];
+ const units=await tx('sales_line_unit').where({sale_id:saleRef}).select('line_id','sku_id','unit_id').orderBy('unit_id').limit(501) as SourceUnit[];
  if(!lines.length||lines.length>100||units.length>500)throw absent();
  const byLine=new Map<string,SourceUnit[]>(),ids=new Set(lines.map(l=>l.id));
  for(const u of units){if(!ids.has(u.line_id))throw absent();const list=byLine.get(u.line_id)??[];list.push(u);byLine.set(u.line_id,list);}

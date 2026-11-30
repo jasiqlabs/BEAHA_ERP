@@ -11,7 +11,7 @@ function checked<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof Return
 export async function returnSource(tx:Tx,a:AuthorizedIdentity,branchId:string,saleRef:string,purpose:'lookup'|'quote'){
  if(purpose!=='lookup'&&purpose!=='quote')throw invalid('request','Review the return request.');
  const source=await originalSaleEligibility(tx,a,branchId,saleRef,purpose);
- const prior=await tx<PriorRow>('sales_returns_line').where({original_sale_id:source.saleRef}).select('source_sale_line_id','unit_id',tx.raw('sum(base_qty)::text AS base_qty')).groupBy('source_sale_line_id','unit_id').orderBy('source_sale_line_id').orderBy('unit_id').limit(601);
+ const prior=await tx('sales_returns_line').where({original_sale_id:source.saleRef}).select('source_sale_line_id','unit_id',tx.raw('sum(base_qty)::text AS base_qty')).groupBy('source_sale_line_id','unit_id').orderBy('source_sale_line_id').orderBy('unit_id').limit(601) as PriorRow[];
  if(prior.length>600)throw invalid('lines','The original return history could not be confirmed.');
  const units=await eligibleSoldReturnUnits(tx,a,source.branchId,source.saleRef,source.lines.flatMap(l=>l.unitRefs.map(unitRef=>({unitRef,skuId:l.skuId,sourceLineId:l.sourceLineId}))));
  const eligibility=checked(()=>buildReturnEligibility(source.lines,prior.map(r=>({sourceLineId:r.source_sale_line_id,baseQty:String(r.base_qty),unitRef:r.unit_id})),units.map(u=>u.unitRef)));

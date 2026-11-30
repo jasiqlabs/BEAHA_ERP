@@ -17,7 +17,7 @@ export async function eligibleSoldReturnUnits(tx:Tx,a:AuthorizedIdentity,branchV
  const map=new Map<string,OriginalSoldUnit>();
  for(const x of expected){const unitRef=id(x.unitRef,'unitRef');if(map.has(unitRef))throw invalid('lines','Review distinct original physical items.');map.set(unitRef,{unitRef,skuId:id(x.skuId,'skuId'),sourceLineId:id(x.sourceLineId,'sourceLineId')});}
  if(!map.size)return [];
- const rows=await tx<UnitRow>('inventory_unit').where({location_id:branchId,state:'SOLD',sold_sale_ref:saleRef}).whereIn('id',[...map.keys()].sort()).select('id','sku_id','sold_line_ref','serial_display').orderBy('id');
+ const rows=await tx('inventory_unit').where({location_id:branchId,state:'SOLD',sold_sale_ref:saleRef}).whereIn('id',[...map.keys()].sort()).select('id','sku_id','sold_line_ref','serial_display').orderBy('id') as UnitRow[];
  const eligible=rows.filter(r=>{const x=map.get(r.id);return x&&r.sku_id===x.skuId&&r.sold_line_ref===x.sourceLineId;});
  const refs=eligible.map(r=>r.id);
  const imeis=refs.length?await tx('inventory_imei').whereIn('unit_id',refs).select('unit_id','imei').orderBy('unit_id').orderBy('imei') as {unit_id:string;imei:string}[]:[];
