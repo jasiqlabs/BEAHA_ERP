@@ -1706,11 +1706,11 @@
     "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
   },
   "next_stage": {
-    "stage": "DEVELOPMENT",
-    "module": "BE-03",
-    "story": "US-005",
-    "status": "EXACT_AFFECTED_DESIGN_APPROVED",
-    "next": "Execute focused changed tests, review Web, trace original and new cases; then BE04 affected design"
+    "stage": "PLANNING",
+    "module": "BE-04",
+    "story": "BW05/06",
+    "status": "AFFECTED_DESIGN_PENDING",
+    "next": "BE04 attendance and payroll workplace affected design; verify actual delivered BE03 source and keep formal predecessor gate"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5298,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Execute focused changed tests, review Web, trace original and new cases; then BE04 affected design",
+    "next": "BE04 attendance and payroll workplace affected design; verify actual delivered BE03 source and keep formal predecessor gate",
     "verification": {
       "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
       "runtime": "NOT_RUN",
@@ -5397,8 +5397,8 @@
         "requirements": "FR-013; FR-PAY-001",
         "tracker": "modules/employees/tasks.md",
         "acceptance": "One employee profile with an explicitly authorized primary branch or warehouse; warehouse-only staff eligible; reassignment requires both scopes and retains historical attribution; no duplicate employee.",
-        "status": "FRONTEND_CANDIDATE_IN_PROGRESS",
-        "implementation": "BACKEND_WEB_SOURCE_AUTHORED",
+        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+        "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "MATERIAL_SCOPE_EXTENSION"
@@ -5561,13 +5561,21 @@
     },
     "bw04": {
       "story": "BE03/US005 QA01–06",
-      "next": "Execute focused changed tests, review Web, trace original and new cases; then BE04 affected design",
+      "next": "Consolidated runtime verification, no repeated unchanged tests",
       "resolver": "NOT_RUN",
       "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
       "backend_review": {
         "revision": "3561fb87b93dcf5658634d4e394f2b1b4be37fd9",
         "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
         "findings": "Derived type and typed FK, scope, portal explicit initial grant and branch-only operational lookup reviewed. Actual PG and locked build pending."
+      },
+      "focused": {
+        "revision": "8525c18f7bf725ab7486b3b8032ba7edb37c85b7",
+        "pass": 19,
+        "fail": 0,
+        "runtime": "Node22.16 strip-types, exact source and test blobs matched",
+        "tap_sha256": "370066ef96162a8dec38772f290c9b36b285886929e108d92e3f389adbc99616",
+        "scope": "Pure input and portal binding plan; actual service/PG/HTTP/browser/independent NOT_RUN"
       }
     }
   }
