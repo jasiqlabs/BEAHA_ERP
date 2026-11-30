@@ -140,8 +140,8 @@ export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchI
 }
 
 /** Historical attendance records use the actual recorded workplace, including inactive history. */
-export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'|'reports.attendance.view'){
- if(!['attendance.records.view','attendance.records.selfie_view','reports.attendance.view'].includes(action))throw denied();
+export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'|'reports.attendance.view'|'reports.workforce.view'){
+ if(!['attendance.records.view','attendance.records.selfie_view','reports.attendance.view','reports.workforce.view'].includes(action))throw denied();
  requireActions(actor,action,...(action==='attendance.records.selfie_view'?['attendance.records.view']:[]));
  return limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,actor);
 }
@@ -150,8 +150,8 @@ export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,bran
  if(!row)throw denied();return row;
 }
 /** Current eligible branch memberships only; caller supplies the permitted branch subquery. */
-export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined,action:'attendance.records.view'|'reports.attendance.view'='attendance.records.view'){
- if(action!=='attendance.records.view'&&action!=='reports.attendance.view')throw denied();
+export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined,action:'attendance.records.view'|'reports.attendance.view'|'reports.workforce.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view'&&action!=='reports.workforce.view')throw denied();
  const q=attendanceReportBranches(tx,actor,action).where('l.active',true);
  if(allowedBranches)q.whereIn('l.id',[...allowedBranches]);
  return tx('locations_user_grant as g').join(q.as('b'),'b.id','g.location_id').select('g.user_id','g.location_id');
@@ -413,9 +413,9 @@ import {contextOptions} from './location-grants.ts';
 /** BE21 reporting: bounded historical scope, using the same explicit grants as report context.
  * The report owner supplies a finite approved action; no association or posting grant is inferred. */
 export async function authorizedReportLocations(tx:Tx,a:AuthorizedIdentity,action:string){
- const allowed=['sales','customer_sales','purchase','supplier_purchase','sales_return','purchase_return','product_inventory','branch_stock','warehouse_stock','stock_transfer','payment_mode','finance_do','wallet','gst','non_gst','estimate','delivery','leads','complaints','attendance'];
+ const allowed=['sales','customer_sales','purchase','supplier_purchase','sales_return','purchase_return','product_inventory','branch_stock','warehouse_stock','stock_transfer','payment_mode','finance_do','wallet','gst','non_gst','estimate','delivery','leads','complaints','attendance','workforce','issued_payroll'];
  if(!allowed.some(k=>action==='reports.'+k+'.view'))throw denied();
- requireActions(a,action);
+ requireActions(a,action,...(action==='reports.issued_payroll.view'?['attendance.payroll.view']:[]));
  const result=await contextOptions(tx,a,undefined,true);
  return {locations:[...result.branches,...result.warehouses],scopeRevision:result.scopeRevision};
 }
