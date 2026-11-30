@@ -13,7 +13,7 @@ import ts from 'typescript';
 const delivered = new Set(['identity','locations','employees','attendance','products','customers','inventory','purchases','stock-transfers','discounts','wallet','delivery','sales','sales-returns','purchase-returns','leads']);
 // BE14 scoped admin and review-only cashier composition; no reverse finance dependency.
 // BE19 source candidate: exact bootstrap composition only, no reverse owner dependency.
-const draft = new Set(['finance-do','estimates','complaints','journals']);
+const draft = new Set(['finance-do','estimates','complaints','journals','reporting']);
 const allowedPublic = new Set(['modules/identity/public.ts','modules/locations/public.ts','modules/employees/public.ts','modules/products/public.ts','modules/inventory/public.ts','modules/discounts/public.ts','modules/customers/public.ts','modules/wallet/public.ts','modules/delivery/public.ts','modules/sales/public.ts','modules/purchases/public.ts']);
 const external = new Set(['knex','reflect-metadata','@nestjs/common','@nestjs/core','@nestjs/platform-express','rxjs']);
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
@@ -227,3 +227,5 @@ test('complaint private candidate accepts only approved predecessor public facad
 });
 
 test('journal candidate only uses identity and location public owners and approved bootstrap composition',()=>{const owner='modules/journals/journal-service.ts';const files=[['modules/identity/public.ts','export const x=1;'],['modules/locations/public.ts','export const x=1;']];assert.deepEqual(verify([[owner,"import '../identity/public.ts'; import '../locations/public.ts';"],...files]),[]);assert.ok(verify([[owner,"import '../locations/private.ts';"],['modules/locations/private.ts','export const x=1;']]).some(x=>x.includes('forbidden draft owner')));assert.ok(verify([['modules/locations/owner.ts',"import '../journals/journal-service.ts';"],[owner,'export const x=1;']]).some(x=>x.includes('unauthorized draft dependency')));});
+
+test('private reporting foundation cannot import owner internals or be composed prematurely',()=>{const owner='modules/reporting/report-policy.ts';assert.deepEqual(verify([[owner,"import '../identity/public.ts';"],['modules/identity/public.ts','export const x=1;']]),[]);assert.ok(verify([[owner,"import '../sales/private.ts';"],['modules/sales/private.ts','export const x=1;']]).some(x=>x.includes('forbidden draft owner')));assert.ok(verify([['bootstrap/main.ts',"import '../modules/reporting/report-policy.ts';"],[owner,'export const x=1;']]).some(x=>x.includes('unauthorized draft dependency')));});
