@@ -1643,5 +1643,40 @@
       "review": "Actual US005 review/owner/branch/identity contracts, operation/audit 041 constraints, action delivery and existing portal/route inspected. Single employee/month unique; server recompute, exact HMAC/confirmed eligibility, snapshot references, no cross-branch duplicate disclosure, reauth and print no public data. Actual same-agent review, no independent/runtime approval. Existing approved A patterns; actual rendered print and component gates pending.",
       "resolver": "NOT_RUN"
     }
+  },
+  "bw07_reporting_scoped_20261130": {
+    "status": "DELEGATED_APPROVED_SCOPED_WORKFORCE_PAYROLL_DESIGN",
+    "authority": "Existing approval_policy: owner delegates all 21 modules' design review and exact approvals; owner-confirmed BW03–08 PRD/HLD, current continue and finish direction. Nonproduction source only.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reviewed_revision": "f617ab566a1b5d256febd3b89dd8f9a45e5693b5",
+    "artifacts": {
+      "module.md": {
+        "blob": "0a45f4f12d56110f9b32b16ad3eee6d5f607a341",
+        "sha256": "cce0fd859b7aa5cf182efead9bb0ebdc6173299459255f59d8d39dea682ea1d1"
+      },
+      "dld.md": {
+        "blob": "19571d2f76defe7cea27a9e9fefbd00b411b8b3c",
+        "sha256": "bf6753001b06298f4ba3391c7757a716dcec4d8f8094d9bb7135914b9d6b5d78"
+      },
+      "uiux.md": {
+        "blob": "2017d2f3c99ae010d100b439632f42472c8bc56e",
+        "sha256": "386eec78dacbf2d81e1035a2406614207fe64bb6de633b7f97f40d313a9900a2"
+      },
+      "tasks.md": {
+        "blob": "42d27116f2005c5c6cc5fe20f84ebd604c606f84",
+        "sha256": "ff9325fc27774c3b26391401424a01e4e8704d2514d055bedd0f2e50d2f2e313",
+        "definitions_sha256": "650dc4d7d536eb32eda2fda15c85d261e3c0d50b95dfd381060d7ced574768fa"
+      },
+      "uiux-assets/reporting-v1.svg": {
+        "blob": "33b4217e855f1c8ea0be6ab7522241893f756b7f",
+        "sha256": "b2496721230f63bc19a6723a359578b2f0a63c42bd1732840dd141a418d4e734"
+      }
+    },
+    "review": "Reviewed actual current BE03 eligibility projection, BE02 current location grants, BE01 account/role eligibility, BE04 043 immutable payslip and stored original workplace/period/amount fields, existing reports registry, reader, DTO, catalog and UI reference panel text. Design separates sensitive report grant from existing payroll grant; no person details, default assignment, new money rules, mutation or duplicate data. Explicit scope; bounded grouped rows and immutable sums. Accepted scoped pattern reuse only; no actual responsive render, resolver or independent review. No open design decision for this scoped amendment.",
+    "scope": "BW07 QA12/25/14/15 only, source candidate; prior original baseline approvals preserved; Finance DO Q28 and formal predecessor/source/QA/release gates unchanged.",
+    "resolver": "NOT_RUN",
+    "release_approval": false
   }
 }
