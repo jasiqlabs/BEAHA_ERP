@@ -8,6 +8,7 @@ type Line={ordinal:number;base_qty:string;unit_id:string|null;condition:'RESALAB
 type Settlement={ordinal:number;kind:'RECORDED_REFUND'|'INTERNAL_STORE_CREDIT';amount_minor:string;recorded_mode_label:string|null;reference_display:string|null};
 function inconsistent():never{throw invalid('return','The stored return details could not be confirmed. Contact your administrator.');}
 function text(v:unknown,max=500):string{if(typeof v!=='string'||!v.trim()||[...v].length>max||/[\u0000-\u001f\u007f]/u.test(v))return inconsistent();return v;}
+function recordedReason(v:unknown):string{if(typeof v!=='string'||!v.trim()||[...v.trim()].length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(v))return inconsistent();return v;}
 function money(v:unknown,signed=false):string{const s=String(v);if(!(signed?/^(0|-?[1-9][0-9]{0,18})$/:/^(0|[1-9][0-9]{0,18})$/).test(s)||BigInt(s)>MAX||BigInt(s)<-MAX)return inconsistent();return s;}
 function date(v:unknown,field:string){if(v===undefined)return undefined;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000-'))throw invalid(field,'Choose a valid date.');const d=new Date(v+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==v)throw invalid(field,'Choose a valid date.');return v;}
 function branches(v:unknown){if(v===undefined)return undefined;if(typeof v!=='string'||v.length>3700)throw invalid('branchIds','Choose up to 100 assigned branches.');const list=v.split(',').map(x=>id(x,'branchIds'));if(!list.length||list.length>100||new Set(list).size!==list.length)throw invalid('branchIds','Choose distinct assigned branches.');return list.sort();}
@@ -60,5 +61,5 @@ export async function returnHistoryDetail(tx:Tx,a:AuthorizedIdentity,value:unkno
  const originalPayableMinor=money(s.originalPayableMinor),originalPaidMinor=money(s.originalPaidMinor);
  if(BigInt(originalPaidMinor)>BigInt(originalPayableMinor))return inconsistent();
  const originalBusinessDate=date(s.businessDate,'originalBusinessDate');if(!originalBusinessDate)return inconsistent();
- return {...head,reason:text(h.reason),originalBusinessDate,originalPayableMinor,originalPaidMinor,originalRoundingMinor:money(s.originalRoundingMinor,true),documentRoundingMinor,lines:items,settlements:entries};
+ return {...head,reason:recordedReason(h.reason),originalBusinessDate,originalPayableMinor,originalPaidMinor,originalRoundingMinor:money(s.originalRoundingMinor,true),documentRoundingMinor,lines:items,settlements:entries};
 }

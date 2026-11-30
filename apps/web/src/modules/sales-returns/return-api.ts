@@ -67,6 +67,7 @@ export const returnApi={
  }
 };
 
+function recordedReason(v:unknown):string{const s=string(v);if(!s.trim()||[...s.trim()].length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(s))return bad();return s;}
 function historySummary(v:unknown):ReturnHistorySummary{
  const x=record(v),returnNumber=minor(x.returnNumber),totalMinor=minor(x.totalMinor),refundMinor=minor(x.refundMinor),creditMinor=minor(x.creditMinor),completedAt=string(x.completedAt);
  if(returnNumber==='0'||!Number.isFinite(Date.parse(completedAt))||BigInt(refundMinor)+BigInt(creditMinor)>BigInt(totalMinor))return bad();
@@ -86,7 +87,7 @@ export function parseReturnHistoryDetail(v:unknown,expected:string):ReturnHistor
  return {ordinal,productName:label(y.productName),unitLabel:label(y.unitLabel,80),originalBaseQty,serialized,condition:c,amounts};});
  const settlements=array(x.settlements,(v):ReturnHistorySettlement=>{const y=record(v),ordinal=y.ordinal,kind=y.kind,amountMinor=minor(y.amountMinor);if(typeof ordinal!=='number'||!Number.isSafeInteger(ordinal)||ordinal<1||ordinal>20||kind!=='RECORDED_REFUND'&&kind!=='INTERNAL_STORE_CREDIT'||amountMinor==='0'||kind==='INTERNAL_STORE_CREDIT'&&(Object.hasOwn(y,'modeLabel')||Object.hasOwn(y,'reference')))return bad();return {ordinal,kind,amountMinor,...(Object.hasOwn(y,'modeLabel')?{modeLabel:label(y.modeLabel,120)}:{}),...(Object.hasOwn(y,'reference')?{reference:label(y.reference,160)}:{})};});
  if(!lines.length||lines.length>500||settlements.length>20||lines.some((l,i)=>l.ordinal!==i+1)||settlements.some((l,i)=>l.ordinal!==i+1)||settlements.filter(s=>s.kind==='INTERNAL_STORE_CREDIT').length>1||lines.reduce((n,l)=>n+BigInt(l.amounts.linePayableMinor),0n)+BigInt(documentRoundingMinor)!==BigInt(head.totalMinor)||settlements.filter(s=>s.kind==='RECORDED_REFUND').reduce((n,s)=>n+BigInt(s.amountMinor),0n)!==BigInt(head.refundMinor)||settlements.filter(s=>s.kind==='INTERNAL_STORE_CREDIT').reduce((n,s)=>n+BigInt(s.amountMinor),0n)!==BigInt(head.creditMinor))return bad();
- return {...head,reason:label(x.reason),originalBusinessDate:day(x.originalBusinessDate),originalPayableMinor,originalPaidMinor,originalRoundingMinor:signedMinor(x.originalRoundingMinor),documentRoundingMinor,lines,settlements};
+ return {...head,reason:recordedReason(x.reason),originalBusinessDate:day(x.originalBusinessDate),originalPayableMinor,originalPaidMinor,originalRoundingMinor:signedMinor(x.originalRoundingMinor),documentRoundingMinor,lines,settlements};
 }
 export const returnHistoryApi={
  list(q:{branchIds?:string;from?:string;to?:string;numberSearch?:string;cursor?:string}){return read('/sales-returns'+params({...q,limit:25})).then(parseReturnHistory);},

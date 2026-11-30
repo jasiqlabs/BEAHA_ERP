@@ -8,14 +8,14 @@ import './returns.css';
 const ROOT='/sales-returns/history';
 type Props={me:AuthMe;path:string;workingLocation?:LocationOption;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
 type Filters=Parameters<typeof returnHistoryApi.list>[0];
-const date=(s:string)=>!s||/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+const date=(s:string)=>!s||!s.startsWith('0000-')&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 function Totals({r}:{r:ReturnHistorySummary}){return <div className="return-grid"><ReadField label="Return value" value={displayMinor(r.totalMinor)}/><ReadField label="Recorded refund" value={displayMinor(r.refundMinor)}/><ReadField label="Store credit" value={displayMinor(r.creditMinor)}/></div>;}
 function InvoiceLink({p,r}:{p:Props;r:ReturnHistorySummary}){return p.me.deliveredActions.includes('sales.invoice.view')&&r.originalSaleRef?<button className="secondary-button" onClick={()=>p.onNavigate('/sales/'+r.originalSaleRef)}>View original invoice</button>:null;}
 export function SalesReturnHistory(p:Props){
  if(!['sales_returns.view','sales_returns.history'].every(k=>p.me.deliveredActions.includes(k)))return <main className="workspace-content return-page"><Title title="Sales return history" back={()=>p.onNavigate('/home')}/><Alert value={{message:'Sales return history is unavailable with your current permissions.'}}/></main>;
  const ref=p.path===ROOT?undefined:p.path.slice(ROOT.length+1);
  if(ref&&!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ref))return <main className="workspace-content return-page"><Title title="Sales return history" back={()=>p.onNavigate(ROOT)}/><Alert value={{message:'This return record is unavailable.'}}/></main>;
- return ref?<HistoryDetail key={ref} p={p} refValue={ref}/>:<HistoryList p={p}/>;
+ return ref?<HistoryDetail key={ref.toLowerCase()} p={p} refValue={ref.toLowerCase()}/>:<HistoryList p={p}/>;
 }
 function HistoryList({p}:{p:Props}){
  const branch=p.workingLocation?.type==='BRANCH'?p.workingLocation:undefined,[scope,setScope]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[number,setNumber]=useState(''),[applied,setApplied]=useState<Filters>({}),[revision,setRevision]=useState(0),[page,setPage]=useState<ReturnHistoryPage|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState<Notice|null>(null),[filterError,setFilterError]=useState<Notice|null>(null);
