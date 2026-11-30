@@ -1,0 +1,20 @@
+import {salesReport} from '../sales/public.ts';
+import {purchaseReport} from '../purchases/public.ts';
+import {deliveryReport} from '../delivery/public.ts';
+import {leadReport} from '../leads/public.ts';
+import {complaintReport} from '../complaints/public.ts';
+import {denied} from '../identity/public.ts';
+import type {ReportRead} from './scoped-report-reader.ts';
+import type {ReportKey} from './report-policy.ts';
+/** Private registered read contracts only; no route or permission activation. */
+const dated=(input:Parameters<ReportRead>[3])=>{if(!input.from||!input.to)throw denied();return {from:input.from,to:input.to};};
+const adapters:Partial<Record<ReportKey,ReportRead>>={
+ SALES:(tx,a,refs,i,c)=>salesReport(tx,a,'SALES',refs,{...dated(i),customerId:i.dimensions.customerId,skuId:i.dimensions.skuId},i.limit,c),
+ CUSTOMER_SALES:(tx,a,refs,i,c)=>salesReport(tx,a,'CUSTOMER_SALES',refs,{...dated(i),customerId:i.dimensions.customerId,skuId:i.dimensions.skuId},i.limit,c),
+ PURCHASE:(tx,a,refs,i,c)=>purchaseReport(tx,a,'PURCHASE',refs,{...dated(i),supplierId:i.dimensions.supplierId,skuId:i.dimensions.skuId},i.limit,c),
+ SUPPLIER_PURCHASE:(tx,a,refs,i,c)=>purchaseReport(tx,a,'SUPPLIER_PURCHASE',refs,{...dated(i),supplierId:i.dimensions.supplierId,skuId:i.dimensions.skuId},i.limit,c),
+ DELIVERY:(tx,a,refs,i,c)=>deliveryReport(tx,a,refs,{...dated(i),customerId:i.dimensions.customerId,deliveryType:i.dimensions.deliveryType,status:i.dimensions.status},i.limit,c),
+ LEADS:(tx,a,refs,i,c)=>leadReport(tx,a,refs,{...dated(i),employeeId:i.dimensions.employeeId,product:i.dimensions.product,status:i.dimensions.status},i.limit,c),
+ COMPLAINTS:(tx,a,refs,i,c)=>complaintReport(tx,a,refs,{...dated(i),status:i.dimensions.status,skuId:i.dimensions.skuId,product:i.dimensions.product,brand:i.dimensions.brand},i.limit,c)
+};
+export function availableReportAdapter(key:ReportKey):ReportRead|undefined{return Object.hasOwn(adapters,key)?adapters[key]:undefined;}

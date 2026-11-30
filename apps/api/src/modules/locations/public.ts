@@ -418,3 +418,9 @@ export async function authorizedReportLocations(tx:Tx,a:AuthorizedIdentity,actio
  const result=await contextOptions(tx,a,undefined,true);
  return {locations:[...result.branches,...result.warehouses],scopeRevision:result.scopeRevision};
 }
+
+/** Public bounded report scope; report owner must still require its own finite action. */
+export async function reportLocationSelection(tx:Tx,a:AuthorizedIdentity,action:string,refs:readonly string[],branchOnly:boolean){
+ const scope=await authorizedReportLocations(tx,a,action),allowed=new Map(scope.locations.filter(l=>!branchOnly||l.type==='BRANCH').map(l=>[l.id,l]));
+ if(new Set(refs).size!==refs.length||refs.some(r=>!allowed.has(r)))throw denied();return allowed;
+}

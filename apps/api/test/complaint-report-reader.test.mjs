@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 const readerUrl=new URL('../src/modules/reporting/complaint-report-reader.ts',import.meta.url).href;
+const sharedUrl=new URL('../src/modules/reporting/scoped-report-reader.ts',import.meta.url).href;
 const fixture={};
 const identity=`export function requireActions(a,...keys){if(keys.some(k=>!a.actions.includes(k)))throw denied();} export const denied=()=>Object.assign(new Error('Denied'),{status:403}); export const requireAdminKeys=()=>({cursor:Buffer.alloc(32)}); export const cursorBinding=(_k,a,route,f)=>JSON.stringify([a.user.id,a.policyVersion,route,f]); export const decodeCursor=(_k,b,c)=>{if(!c)return;const x=JSON.parse(Buffer.from(c,'base64url').toString());if(x.b!==b)throw denied();return x.a;};export const encodeCursor=(_k,b,a)=>Buffer.from(JSON.stringify({b,a})).toString('base64url');`;
 const policy=`import {denied} from './identity.ts'; export const reportAction=()=> 'reports.complaints.view'; export const reportInput=(_k,raw,today)=>({locationIds:raw.locationIds?.split(','),from:raw.from??today,to:raw.to??today,dimensions:{status:raw.status},limit:25,cursor:raw.cursor}); export function scopedLocations(_k,ls,ids){const branches=ls.filter(l=>l.type==='BRANCH');if(ids?.some(id=>!branches.some(l=>l.id===id)))throw denied();return ids?branches.filter(l=>ids.includes(l.id)):branches;}export class ReportAdmission{n=0;tryAcquire(){if(this.n>=2)return null;this.n++;return()=>this.n--;}}`;
@@ -9,7 +10,7 @@ const policy=`import {denied} from './identity.ts'; export const reportAction=()
 const virtual={identity,policy,location:'export const authorizedReportLocations=(...args)=>globalThis.__complaintReportFixture.scope(...args);',complaint:'export const complaintReport=(...args)=>globalThis.__complaintReportFixture.owner(...args);',fault:'export class ApiFault extends Error{constructor(status,safe){super(safe.message);this.status=status;this.safe=safe;}}'};
 const urls=Object.fromEntries(Object.entries(virtual).map(([k,v])=>[k,'data:text/javascript,'+encodeURIComponent(v)]));
 const imports={'../identity/public.ts':'identity','../../platform/http-fault.ts':'fault','../locations/public.ts':'location','../complaints/public.ts':'complaint','./report-policy.ts':'policy'};
-const hook=registerHooks({resolve(s,c,n){if(c.parentURL===readerUrl&&imports[s])return {url:urls[imports[s]],shortCircuit:true};if(c.parentURL===urls.policy&&s==='./identity.ts')return {url:urls.identity,shortCircuit:true};return n(s,c);}});
+const hook=registerHooks({resolve(s,c,n){if([readerUrl,sharedUrl].includes(c.parentURL)&&imports[s])return {url:urls[imports[s]],shortCircuit:true};if(c.parentURL===urls.policy&&s==='./identity.ts')return {url:urls.identity,shortCircuit:true};return n(s,c);}});
 globalThis.__complaintReportFixture=fixture;
 const {ComplaintReportReader}=await import(readerUrl);hook.deregister();
 const action='reports.complaints.view',day='2026-11-30';

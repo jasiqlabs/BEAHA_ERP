@@ -14,3 +14,5 @@ export {estimateInvoiceLink} from './sales-estimate-invoice-link.ts';
 export {originalSaleCandidates,originalSaleEligibility} from './sales-return-source.ts';
 
 export {complaintSaleIdentity,complaintInvoiceLink} from './sales-complaint-source.ts';
+
+export {salesReport} from './sales-report.ts';

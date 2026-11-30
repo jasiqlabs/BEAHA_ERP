@@ -17,3 +17,5 @@ export async function saleDeliveryOutcome(tx:Tx,a:AuthorizedIdentity,branchValue
  const row=await tx('delivery_booking').where({source_sale_ref:saleId,branch_id:branchId}).first('id');
  return row?'CONFIRMED' as const:undefined;
 }
+
+export {deliveryReport} from './delivery-report.ts';
