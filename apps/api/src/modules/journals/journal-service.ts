@@ -8,7 +8,7 @@ import {ApiFault} from '../../platform/http-fault.ts';
 
 type Action='journals.accounts.create'|'journals.accounts.edit'|'journals.accounts.change_status'|'journals.create'|'journals.edit';
 type Op={actor_id:string;action_key:Action;branch_id:string|null;digest:Buffer;result_kind:'ACCOUNT'|'JOURNAL';result_ref:string;result_version:string;additional_edit:boolean};
-type Account={id:string;code:string;name:string;active:boolean;version:string};
+type Account={id:string;code:string;code_key:string;name:string;active:boolean;version:string};
 type Journal={id:string;branch_id:string;branch_name:string;branch_active:boolean;reference_date:string;narration:string;state:'DRAFT'|'POSTED';number:string|null;version:string;correction_of:string|null;debit_minor:string;credit_minor:string};
 const actions:readonly Action[]=['journals.accounts.create','journals.accounts.edit','journals.accounts.change_status','journals.create','journals.edit'];
 const accountAction=(a:Action)=>a.startsWith('journals.accounts.');
@@ -101,7 +101,11 @@ export async function journals(tx:Tx,a:AuthorizedIdentity,raw:unknown){
  return {items:page.map(r=>journalView(a,r)),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.reference_date,last.id]):null};
 }
 export async function journalDetail(tx:Tx,a:AuthorizedIdentity,target:unknown){
- const r=await journalRow(tx,a,id(target,'journalId'));
+ const ref=id(target,'journalId');
+ // Lock the scoped header before projecting its lines, so a concurrent draft edit cannot mix versions.
+ const held=await directory(tx,a).where('j.id',ref).select('j.id').forShare('j').first();
+ if(!held)throw absent();
+ const r=await journalRow(tx,a,ref);
  const lines=await tx('journals_line as l').join('journals_account as a','a.id','l.account_id').where('l.journal_id',r.id).select('l.ordinal','l.account_id','l.debit_minor','l.credit_minor','l.tag','a.active',tx.raw('coalesce(l.account_code_snapshot,a.code) AS code'),tx.raw('coalesce(l.account_name_snapshot,a.name) AS name')).orderBy('l.ordinal').limit(101) as {ordinal:number;account_id:string;debit_minor:string;credit_minor:string;tag:string|null;active:boolean;code:string;name:string}[];
  const view=journalView(a,r);if(!lines.length||lines.length>100)throw new Error('Journal line invariant');
  const totals=journalTotals(lines.map(l=>({debitMinor:String(l.debit_minor),creditMinor:String(l.credit_minor)})));
