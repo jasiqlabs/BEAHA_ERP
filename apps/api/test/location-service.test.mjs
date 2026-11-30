@@ -128,7 +128,7 @@ test('BW01 both endpoint versions checked under sorted location lock before pair
 test('BW01 duplicate link, inactive endpoint or same type rejected before mutation',async()=>{
  for(const [other,pairState] of [[warehouse,{linked:true}],[{...warehouse,active:false},undefined],[{...warehouse,type:'BRANCH'},undefined]]){
   const script=[['locations_operation','first',undefined],['locations_location as l','first',row],['locations_location as l','first',other],['locations_location','rows',[row,other]]];
-  if(pairState)script.push(['locations_warehouse_association','first',pairState]);
+  if(pairState)script.push(['knex_migrations','first',{name:'086_locations_associations.mjs'}],['locations_warehouse_association','first',pairState]);
   const f=fixture(root,script);await assert.rejects(f.service.setAssociation(req,a,b,associationBody),e=>e instanceof ApiFault&&e.status===422);f.done();
  }
 });
@@ -141,3 +141,5 @@ test('BW01 same-key recovery requires both original location grants, changed pay
  await assert.rejects(f.service.setAssociation(req,a,b,{...associationBody,linked:false}),e=>e instanceof ApiFault&&e.status===409);
  f.done();
 });
+
+test('BW01 earlier core prefix returns a safe unavailable response before querying association table',async()=>{const f=fixture(root,[['locations_location as l','first',row],['knex_migrations','first',undefined]]);await assert.rejects(f.service.associations(req,a,{}),fail(503,'ASSOCIATIONS_UNAVAILABLE'));assert.ok(!f.calls.some(c=>c.table==='locations_warehouse_association'));f.done();const write=fixture(root,[['locations_operation','first',undefined],['locations_location as l','first',row],['locations_location as l','first',warehouse],['locations_location','rows',[row,warehouse]],['knex_migrations','first',undefined]]);await assert.rejects(write.service.setAssociation(req,a,b,associationBody),fail(503,'ASSOCIATIONS_UNAVAILABLE'));write.done();});

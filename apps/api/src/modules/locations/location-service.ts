@@ -11,6 +11,10 @@ import {L,limitLocations,limitRegistrations,scopedLocation,visibleRegistration,r
 import type {LocationRow,RegistrationRow} from './location-policy.ts';
 
 type Request={token:unknown;csrf?:unknown};
+// Preserve earlier core location prefixes without touching an uninstalled enhancement table.
+async function requireAssociationSchema(tx:Tx){
+ if(!await tx('knex_migrations').where({name:'086_locations_associations.mjs'}).first('name'))throw new ApiFault(503,{code:'ASSOCIATIONS_UNAVAILABLE',message:'Related locations are not available yet. Contact your administrator.'});
+}
 type Kind='LOCATION'|'REGISTRATION'|'GRANTS';
 type Receipt={actor_id:string;action_key:string;request_key:string;result_kind:Kind;result_ref:string;result_version:string;context_refs:string[];payload_digest:Buffer};
 function validated<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof LocationInputError)throw invalid(e.field,e.message);throw e;}}
@@ -69,6 +73,7 @@ export class LocationService{
   const x=validated(()=>parseDirectoryQuery(input,'locations')),key=requireAdminKeys(this.env).cursor;
   return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
    const row=await scopedLocation(tx,actor,target);
+   await requireAssociationSchema(tx);
    const binding=cursorBinding(key,actor,'location-associations',{target,limit:x.limit}),anchor=decodeCursor(key,binding,x.cursor);
    const own=row.type==='BRANCH'?'a.branch_id':'a.warehouse_id',other=row.type==='BRANCH'?'a.warehouse_id':'a.branch_id';
    const q=limitLocations(tx<LocationRow>('locations_location as l').join('locations_warehouse_association as a',other,'l.id').where(own,target).where('a.linked',true).select('l.id','l.name','l.type','l.active','l.version','l.name_key'),tx,actor);
@@ -88,6 +93,7 @@ export class LocationService{
    const a=rows.find(r=>r.id===target),z=rows.find(r=>r.id===other);if(!a||!z)throw absent();
    if(String(a.version)!==x.expectedVersion||String(z.version)!==x.otherExpectedVersion)throw stale();
    const pair=validated(()=>associationPair(a,z,x.linked));
+   await requireAssociationSchema(tx);
    const prior=await tx('locations_warehouse_association').where(pair).first('linked') as {linked:boolean}|undefined;
    validated(()=>requireAssociationChange(prior?.linked===true,x.linked));
    if(prior){const changed=await tx('locations_warehouse_association').where({...pair,linked:prior.linked}).update({linked:x.linked});if(changed!==1)throw stale();}

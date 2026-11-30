@@ -5364,7 +5364,7 @@
         "requirements": "FR-002/005; D02",
         "tracker": "modules/locations/tasks.md",
         "acceptance": "Zero or multiple links per endpoint; both endpoint scopes; audit link/unlink; no automatic grants, stock movement or GST change.",
-        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+        "status": "SOURCE_CANDIDATE_REPAIR_CHECKS_PENDING",
         "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5542,6 +5542,11 @@
           "test_blob": "bcad7c26d645901f42fd552aeb63d590bc7d7760",
           "evidence": "exact Git blob matches, synthetic fetch boundary only; no browser or live HTTP"
         }
+      },
+      "final_repair": {
+        "reviewed": "98ebc32b0b78abdb0e0dde2bd4986ee04a0fdcc9",
+        "findings": "Earlier core prefix accepted without 086, association read could touch absent table. Added safe 503 guard and exact derived-type privilege checks.",
+        "next": "Execute changed readiness fixture; actual service/DB/browser pending"
       }
     },
     "bw02": {
