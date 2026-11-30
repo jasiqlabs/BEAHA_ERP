@@ -1709,9 +1709,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_READ_OWNER_COMPOSED_DB_VERIFICATION_PENDING",
+    "status": "US001_READ_OWNER_COMPOSED_SCHEMA_SQL_PASS_API_WEB_PENDING",
     "source_checkpoint": "7474357a9885d6a40421fc609a8033ce617b1429",
-    "next": "Verify 090 read-only return schema and owner source service; register eligible read/quote only after readiness and actual contract review; approved responsive Web and integrated/independent gates pending. No financial posting.",
+    "next": "090 isolated rollback-contained schema/privilege checks PASS; owner product-kind type-widening repaired. Continue actual read/quote action/readiness/HTTP and approved responsive Web, targeted service verification; integrated and independent gates pending. No financial posting.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1806,6 +1806,12 @@
         "next_migration_minimum": "090",
         "future_sync": "On warehouse/main developer changes compare exact incoming diff and preserve fixes; re-review/retest only affected owner contracts. Do not merge main without separate authority.",
         "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
+      },
+      "be16_us001_checkpoint": {
+        "revision": "8da699760eb084d74a274efb5695a851726df813",
+        "source": "Scoped BE13/BE07 owner reads and BE16 grouped cumulative eligibility composed; 090 read-only migration; product-kind narrowing repaired",
+        "targeted": "9/9 exact policy tests PASS and strict isolated TS PASS; actual PG18.7 090 schema/catalog/restricted privilege PASS with rollback-only owner normalization; no full owner compile or actual service HTTP",
+        "next": "Register scoped read/quote actions, readiness, HTTP and approved responsive UI; original integrated QA NOT_RUN. Do not repeat unchanged checks; no posting without verified policy."
       },
       "execution_strategy": {
         "status": "OWNER_APPROVED_LEAN_EXECUTION",
