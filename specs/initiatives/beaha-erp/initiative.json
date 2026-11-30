@@ -2150,6 +2150,26 @@
           "change": "Forward migration 103, exact existing deferred aggregate guard strengthened; readiness requires migration",
           "test": "Actual Neon PG18.7 synthetic temporary SQL trigger component: 1 positive + 8 check_violation negatives; rollback and unchanged public catalog verified. Full migration/app role/concurrency NOT_RUN."
         }
+      },
+      "persistent_qa": {
+        "owner_direction": "Use actual integrated schema and keep successful QA records; no cleanup after each case",
+        "entry": "626eaa06e2d32325e417ab54fe5168fdbbe75376",
+        "project": "beahea-erp",
+        "branch": "qa-be13-series-20261128",
+        "database": "beaha_test_manual_demo",
+        "baseline": {
+          "postgres": "18.7",
+          "migration_count": 10,
+          "last_migration": "010_locations_lifecycle_actions.mjs",
+          "public_tables": 19,
+          "existing_users": 2,
+          "locations": 0,
+          "migrator_owned": true
+        },
+        "status": "EXISTING_PERSISTENT_TARGET_SELECTED_FULL_PREFIX_PENDING",
+        "data_policy": "Retain successful synthetic records; failed transactions rollback; never use production or reset persistent QA; separate fresh-only tests.",
+        "verification": "Actual read-only Neon catalog; no persistent changes made; full locked Node24 migration and ordered privileges, actual API and DB business integration pending.",
+        "limitation": "Local Node22.16.0; GitHub shell DNS failed; no fabricated Knex ledger."
       }
     }
   },
