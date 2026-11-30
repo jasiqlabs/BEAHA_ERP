@@ -5573,6 +5573,28 @@
       }
     },
     "bw02": {
+      "isolated_stock_conservation_sql": {
+        "revision": "94f724ca41a8ccf0a3ce16ab865e3b86f8272c83",
+        "environment": "Neon qa-payroll-20261128 / neondb PG18.7; synthetic empty diagnostic schema, rollback-contained exact 044/087 DDL and baseline privileges; restricted beaha_app for stock writes.",
+        "migration_blobs": [
+          "044:839567a9250f5762eb1ea13487f298ec4b966184",
+          "087:1fe1c74135768d75fc09296f0c02e1a5f462f6b2"
+        ],
+        "privilege_blobs": [
+          "030:34748165c9d45149cdc7d3528ce1512d3a056901",
+          "033:e4b21f509e28b6daea6650ad6c7a94f28b538dfb",
+          "044:457c0f82ee51b08128beb66484a32518552307b2",
+          "045:c038d2f2419204ef53ea096d501e87d618e7ff7b",
+          "046:5d9ba3dc0d61b60e5e9434549381bb3a503b9134"
+        ],
+        "reviewed_owner_source": [
+          "inventory-transfer-stock.ts:caa2d44f69d757d6ec27aa23d939de8cf657fad4",
+          "inventory-transfer-receipt.ts:5713556f1f56cf4b98e2d88bb1eeb706d7869cc9",
+          "inventory-transfer-receipt-policy.ts:50bb2437810336a831abd0789d8eb277d27e8ac3"
+        ],
+        "result": "PASS: W1 aggregate 10→6, W2 2→6, 4 in transit; total available 12→8→12. Serialized available 1→0→1, exact single unit and two IMEI identities preserved, transit lineage cleared on receipt. Draft no stock change; duplicate physical set, negative balance, stale transit shape, posted line edit, duplicate journal rejected. Four dispatch/receipt movements and zero net delta per SKU; immutable stock identities/history permissions. Rollback readback: transfer table absent, locations/users/SKUs/balances/units/IMEIs/movements all zero.",
+        "limits": "Direct SQL fixture reproducing owner transitions and verifying real DB constraints, not actual TypeScript owner service invocation, real scan canonicalization, cross-location authorization, partial receipt/replay concurrency, Knex full prefix or browser/HTTP. Same-agent QA, not independent. Original integrated cases remain NOT_RUN."
+      },
       "isolated_087_sql_verification": {
         "revision": "45afc4a1de87f926738e63ec8d4b60dc3a311e5f",
         "environment": "Neon qa-payroll-20261128 / neondb PG18.7; empty diagnostic fixture; rollback-contained DDL and document fixtures, restricted beaha_app",
