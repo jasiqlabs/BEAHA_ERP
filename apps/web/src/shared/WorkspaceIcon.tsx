@@ -19,6 +19,7 @@ const metadata:Record<string,{icon:IconName;description:string}>={
  '/administration/locations':{icon:'building',description:'Manage branches and warehouses'},
  '/employees':{icon:'employee',description:'Manage authorized employee profiles'},
  '/billing/series':{icon:'shield',description:'Review verified billing series and branch bindings'},
+ '/sales-returns':{icon:'grid',description:'Find eligible items from an original sale'},
  '/pos':{icon:'grid',description:'Review a sales cart in your authorized retail branch'},
  '/delivery':{icon:'location',description:'Manage authorized delivery bookings'},
  '/wallet':{icon:'grid',description:'Find and manage authorized customer store credit'},

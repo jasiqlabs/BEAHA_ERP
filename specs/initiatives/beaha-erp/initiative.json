@@ -1709,9 +1709,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_PROTECTED_API_SOURCE_REGISTERED_WEB_PENDING",
+    "status": "US001_BACKEND_WEB_CANDIDATE_CHECKS_PENDING",
     "source_checkpoint": "7474357a9885d6a40421fc609a8033ce617b1429",
-    "next": "Protected read/quote source registered, 091 action migration and contract generation authored; continue approved responsive Web and affected checks. No financial posting; original integrated QA pending.",
+    "next": "Protected API and responsive Web source registered; 091 isolated SQL action registration PASS; run affected local checks and original-case source trace. Financial review CONFIG_REQUIRED, integrated and independent gates pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
