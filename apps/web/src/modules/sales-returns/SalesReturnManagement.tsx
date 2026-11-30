@@ -35,7 +35,7 @@ function ReturnWorkspace(p:Props&{branch:LocationOption}){
   const {expectedInvoice,expectedTotalMinor,...input}=payload;
   const result=await returnApi.complete(input,p.me.csrfToken,{invoiceDisplay:expectedInvoice,totalMinor:expectedTotalMinor});
   resultRef.current=result;return {resultRef:result.returnRef};
- },()=>{const result=resultRef.current;if(!result)return;setConfirmed(result);resetDetail();setMatches(null);setInvoice('');setError(null);},p.onUnauthorized,p.me.user.id,p.branch.id,async key=>{const result=await returnApi.operation(key);resultRef.current=result;return {resultRef:result.returnRef};});
+ },()=>{const result=resultRef.current;if(!result)return;setConfirmed(result);resetDetail();setMatches(null);setInvoice('');setError(null);},p.onUnauthorized,p.me.user.id,p.branch.id,async (key,_action,payload)=>{const result=await returnApi.operation(key,{invoiceDisplay:payload.expectedInvoice,totalMinor:payload.expectedTotalMinor,settlement:payload.quoteInput.settlement});resultRef.current=result;return {resultRef:result.returnRef};});
  const busy=lookupBusy||mutation.locked;
  const seq=useRef(0),active=useRef(false);
  useEffect(()=>()=>{seq.current++;active.current=false;},[]);

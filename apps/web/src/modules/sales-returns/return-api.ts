@@ -1,3 +1,5 @@
+import {matchesReturnReceipt} from './return-receipt.ts';
+import type {ReturnReceiptExpectation} from './return-receipt.ts';
 import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection,ReturnFinancialAllocation,ReturnCompleteInput,ReturnConfirmed,ReturnOperationResult,ReturnHistorySummary,ReturnHistoryPage,ReturnHistoryDetail,ReturnHistoryLine,ReturnHistorySettlement} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 import {RequestFault} from '../../shared/api.ts';
@@ -55,14 +57,14 @@ export const returnApi={
  async detail(branchId:string,saleRef:string){return parseReturnDetail(await read('/sales-returns/eligible/'+segment(saleRef)+params({branchId})),branchId,saleRef);},
  async review(input:ReturnReviewInput,invoiceDisplay:string,csrf:string){return parseReturnReview(await write('/sales-returns/quote','POST',input,csrf),input,invoiceDisplay);},
  async complete(input:ReturnCompleteInput,csrf:string,expected:{invoiceDisplay:string;totalMinor:string}){
-  const result=confirmed(await write('/sales-returns/complete','POST',input,csrf)),entries=input.quoteInput.settlement;
-  const sum=(kind:string)=>entries.filter(v=>v.kind===kind).reduce((n,v)=>n+BigInt(v.amountMinor),0n);
-  if(result.originalInvoiceDisplay!==expected.invoiceDisplay||result.totalMinor!==expected.totalMinor||BigInt(result.refundMinor)!==sum('RECORDED_REFUND')||BigInt(result.creditMinor)!==sum('INTERNAL_STORE_CREDIT'))return bad();
+  const result=confirmed(await write('/sales-returns/complete','POST',input,csrf));
+  if(!matchesReturnReceipt(result,{...expected,settlement:input.quoteInput.settlement}))return bad();
   return result;
  },
- async operation(key:string){
+ async operation(key:string,expected:ReturnReceiptExpectation){
   const result=parseReturnOperation(await read('/sales-returns/operations/'+segment(key)+params({action:'sales_returns.complete'})));
   if(result.state==='UNKNOWN')throw new RequestFault(404,{code:'RETURN_NOT_CONFIRMED',message:'The return is not confirmed yet. Check again or retry the same request.'});
+  if(!matchesReturnReceipt(result,expected))return bad();
   return result;
  }
 };
