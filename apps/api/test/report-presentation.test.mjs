@@ -25,3 +25,15 @@ test('finance unavailable is not a fabricated ready result; empty source has no 
  const p=presentReport('COMPLAINTS',{...common,rows:[],totals:{total:'0',pending:'0',resolved:'0'},empty:true},false);assert.equal(p.empty,true);assert.deepEqual(p.rows,[]);
  assert.throws(()=>presentReport('COMPLAINTS',{...common,rows:[],totals:{total:'0'},empty:false},false));
 });
+
+test('grouped summaries identify invoice totals rather than group row counts',()=>{
+ const sale=presentReport('CUSTOMER_SALES',{...common,rows:[{id,label:'Customer A',count:'3',amount:'900'}],totals:{total:'3',amount:'900'}},false);
+ assert.equal(sale.totals[0].label,'Total sales invoices');assert.equal(sale.totals[0].value,'3');assert.equal(sale.rows.length,1);
+ const purchase=presentReport('SUPPLIER_PURCHASE',{...common,rows:[{id,label:'Supplier A',count:'2',amount:'700'}],totals:{total:'2',amount:'700'}},false);
+ assert.equal(purchase.totals[0].label,'Total purchase invoices');assert.equal(purchase.totals[0].value,'2');assert.ok(!JSON.stringify(purchase).includes('700'));
+});
+test('reject a zero-total response containing records or a continuation cursor',()=>{
+ const base={...common,empty:true,totals:{total:'0'}};
+ assert.throws(()=>presentReport('COMPLAINTS',{...base,rows:[{id,reference:'CMP-1'}]},false));
+ assert.throws(()=>presentReport('COMPLAINTS',{...base,rows:[],nextCursor:'unexpected'},false));
+});
