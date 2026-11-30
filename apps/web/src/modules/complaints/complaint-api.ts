@@ -1,4 +1,4 @@
-import type {ComplaintCreate,ComplaintSummary,ComplaintDetail,ComplaintPage,ComplaintLookupCandidate,ComplaintHistoryPage,ComplaintBranchOptions,OperationResult} from '@beaha/contracts';
+import type {ComplaintCreate,ComplaintEdit,ComplaintResolve,ComplaintSummary,ComplaintDetail,ComplaintPage,ComplaintLookupCandidate,ComplaintHistoryPage,ComplaintBranchOptions,OperationResult} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 function uuid(v:unknown){const s=string(v);return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)?s.toLowerCase():bad();}
 function label(v:unknown,max=500){const s=string(v);return s.trim()&&[...s].length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(s)?s:bad();}
@@ -20,8 +20,17 @@ export function parseComplaintPage(v:unknown,actions:readonly string[]):Complain
 }
 export function parseComplaintDetail(v:unknown,id:string,actions:readonly string[]):ComplaintDetail{
  const x=record(v),r=summary(x,actions),m=mobile(x.mobile),serial=nullable(x.serial,120),verifiedDevice=boolean(x.verifiedDevice);
- if(r.id!==id||!r.mobileDisplay.endsWith(m.slice(-4))||verifiedDevice&&!serial)return bad();
- return {...r,mobile:m,address:label(x.address,500),brandName:nullable(x.brandName,120),companyName:nullable(x.companyName,120),categoryName:nullable(x.categoryName,120),serial,imei:x.imei===null?null:imei(x.imei),description:label(x.description,2000),verifiedDevice,verifiedSale:boolean(x.verifiedSale)};
+ const verifiedSale=boolean(x.verifiedSale),canEdit=r.allowedActions.includes('complaints.edit'),canResolve=r.allowedActions.includes('complaints.resolve');
+ if(r.id!==id||!r.mobileDisplay.endsWith(m.slice(-4))||verifiedDevice&&!serial||r.state==='RESOLVED'&&(canEdit||canResolve))return bad();
+ const resolution=x.resolution===null?null:(()=>{const q=record(x.resolution);return {notes:label(q.notes,2000),at:instant(q.at)};})();
+ if((r.state==='RESOLVED')!==Boolean(resolution))return bad();
+ let editSource:ComplaintDetail['editSource'];
+ if(canEdit){const e=record(x.editSource),optionalId=(v:unknown)=>v===null?null:uuid(v);
+  if(Object.keys(e).some(k=>!['customerId','skuId','unitId','sourceSaleId'].includes(k)))return bad();
+  editSource={customerId:optionalId(e.customerId),skuId:optionalId(e.skuId),unitId:optionalId(e.unitId),sourceSaleId:optionalId(e.sourceSaleId)};
+  if(Boolean(editSource.unitId)!==verifiedDevice||Boolean(editSource.sourceSaleId)!==verifiedSale||editSource.unitId&&!editSource.skuId||editSource.sourceSaleId&&(!editSource.customerId||!editSource.skuId)||Object.values(editSource).some(Boolean)&&!actions.includes('complaints.lookup')||(editSource.customerId||editSource.sourceSaleId)&&!actions.includes('customers.lookup'))return bad();
+ }else if(x.editSource!==undefined)return bad();
+ return {...r,mobile:m,address:label(x.address,500),brandName:nullable(x.brandName,120),companyName:nullable(x.companyName,120),categoryName:nullable(x.categoryName,120),serial,imei:x.imei===null?null:imei(x.imei),description:label(x.description,2000),verifiedDevice,verifiedSale,resolution,...(editSource?{editSource}:{})};
 }
 export function parseComplaintLookup(v:unknown,type:'CUSTOMER_MOBILE'|'SERIAL_OR_IMEI'):ComplaintLookupCandidate[]{
  const x=record(v);
@@ -38,12 +47,15 @@ export function parseComplaintLookup(v:unknown,type:'CUSTOMER_MOBILE'|'SERIAL_OR
 }
 function confirmed(v:unknown):OperationResult{const r=record(v);if(r.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:uuid(r.resultRef),resultVersion:version(r.resultVersion)};}
 function registration(v:unknown){const r=confirmed(v);if(r.resultVersion!=='1')return bad();return r;}
+function changed(v:unknown,id:string,expectedVersion:string){const r=confirmed(v);if(r.resultRef!==id||BigInt(r.resultVersion)!==BigInt(version(expectedVersion))+1n)return bad();return r;}
 export const complaintApi={
  async list(search:string,cursorValue:string|undefined,actions:readonly string[]){return parseComplaintPage(await read('/complaints'+params({search,cursor:cursorValue})),actions);},
  async detail(id:string,actions:readonly string[]){return parseComplaintDetail(await read('/complaints/'+segment(id)),id,actions);},
  async branches(search:string):Promise<ComplaintBranchOptions>{const r=record(await read('/complaints/options/branches'+params({search}))),items=array(r.items,v=>{const x=record(v);return {id:uuid(x.id),name:label(x.name),active:boolean(x.active)};});if(items.length>50||new Set(items.map(i=>i.id)).size!==items.length||items.some(i=>!i.active))return bad();return {items};},
  async lookup(branchId:string,type:'CUSTOMER_MOBILE'|'SERIAL_OR_IMEI',identifier:string){return parseComplaintLookup(await read('/complaints/lookup'+params({branchId,type,identifier})),type);},
  async create(body:ComplaintCreate,csrf:string){return registration(await write('/complaints','POST',body,csrf));},
- async operation(key:string,action:string){return registration(await read('/complaints/operations/'+segment(key)+params({action})));},
+ async edit(id:string,body:ComplaintEdit,csrf:string){return changed(await write('/complaints/'+segment(id),'PATCH',body,csrf),id,body.expectedVersion);},
+ async resolve(id:string,body:ComplaintResolve,csrf:string){return changed(await write('/complaints/'+segment(id)+'/resolve','POST',body,csrf),id,body.expectedVersion);},
+ async operation(key:string,action:string,target?:{id:string;expectedVersion:string}){if(action!=='complaints.create'&&action!=='complaints.edit'&&action!=='complaints.resolve')return bad();const value=await read('/complaints/operations/'+segment(key)+params({action}));if(action==='complaints.create')return registration(value);if(!target)return bad();return changed(value,target.id,target.expectedVersion);},
  async history(id:string,cursorValue?:string):Promise<ComplaintHistoryPage>{const x=record(await read('/complaints/'+segment(id)+'/history'+params({cursor:cursorValue}))),items=array(x.items,(v)=>{const h=record(v);if(h.action!=='CREATE'&&h.action!=='EDIT'&&h.action!=='RESOLVE')return bad();return {action:h.action,at:instant(h.at),version:version(h.version)};});if(items.length>50||items.some((h,i)=>i>0&&BigInt(h.version)>=BigInt(items[i-1]!.version)))return bad();return {items,nextCursor:cursor(x.nextCursor)};}
 };
