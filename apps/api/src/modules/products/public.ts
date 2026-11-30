@@ -399,7 +399,7 @@ export async function complaintProductIdentity(tx:Tx,a:AuthorizedIdentity,branch
 /** Report-only labels for actual inventory/transfer owner facts. No price or cost projection. */
 export function reportStockProducts(actor:AuthorizedIdentity,tx:Tx,action:string){
  if(!['reports.product_inventory.view','reports.branch_stock.view','reports.warehouse_stock.view','reports.stock_transfer.view'].includes(action))throw denied();requireActions(actor,action);
- return tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS').select('s.id as sku_id','s.item_code','f.name as product_name','u.name as unit_label');
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS').select('s.id as sku_id','f.id as family_id','s.item_code','f.name as product_name','u.name as unit_label');
 }
 
 /** Names/item codes for already report-scoped SKU references, no pricing/stock or standalone catalog grant. */
