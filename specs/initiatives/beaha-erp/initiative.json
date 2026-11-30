@@ -1707,10 +1707,10 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-01/02",
-    "story": "BW08",
-    "status": "REGRESSION_FOCUSED_CHECKS_PENDING",
-    "next": "Execute new grant-plan fixtures, consolidated actual delivered-owner scope regression; BE16–21 on delivery"
+    "module": "BE-02/03/04/09",
+    "story": "BW01–08",
+    "status": "CANDIDATE_RUNTIME_VERIFICATION_PENDING_REPORTING_DEPENDENCIES",
+    "next": "Complete actual required isolated migration/service/HTTP, locked Node24 build/unit, desktop/tablet/mobile component execution, independent review; BE21 remains dependency-gated by actual BE16–20. Continue source repair only for actual findings; no redundant test runs."
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5263,7 +5263,7 @@
     "supersedes": "Four-only scope and old current counts; historical sample/approval checkpoints retained."
   },
   "branch_warehouse_enhancement_20261129": {
-    "status": "BW01_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+    "status": "BW01_02_04_05_06_SOURCE_CANDIDATES_BW03_08_FOCUSED_BW07_DEPENDENCY_PENDING",
     "owner_direction": "So let's create one feature branch from the main and if this is requirements so that we can enhance this",
     "scope": "Optional many-to-many branch/warehouse service associations and direct warehouse-to-warehouse STN; existing permissions, transaction locations, stock/serial truth, no implicit grants, no legal policy changes; owner-confirmed BW03–08 workforce and scoped reports/regression",
     "branch": "feature/beaha-branch-warehouse-enhancement-20261129",
@@ -5298,12 +5298,21 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Execute new grant-plan fixtures, consolidated actual delivered-owner scope regression; BE16–21 on delivery",
+    "next": "Complete actual required isolated migration/service/HTTP, locked Node24 build/unit, desktop/tablet/mobile component execution, independent review; BE21 remains dependency-gated by actual BE16–20. Continue source repair only for actual findings; no redundant test runs.",
     "verification": {
-      "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
+      "source": "Five enhancement items backend/Web candidates, existing manager scope source reused, reporting draft dependency pending, cross-module regression focused only",
       "runtime": "NOT_RUN",
       "resolver": "NOT_RUN",
-      "independent": "NOT_RUN"
+      "independent": "NOT_RUN",
+      "focused": {
+        "previous_recorded": 49,
+        "current_executed": 27,
+        "total_recorded": 76,
+        "scope": "Focused input/readiness/Web API/portal-plan/grant-plan tests; not full application coverage"
+      },
+      "integrated": "NOT_RUN",
+      "visual": "NOT_RUN",
+      "merge": "NOT_AUTHORIZED"
     },
     "previous_checkpoint": {
       "stage": "DEVELOPMENT",
@@ -5453,7 +5462,7 @@
         "requirements": "FR-004/005/006/031/034; BR-001",
         "tracker": "modules/identity/tasks.md",
         "acceptance": "A-only, W-only, multi-location, all-granted, root, denied and revoked-scope fixtures; check menu, nested routes, buttons, selectors, API, counts, reports/PDF and desktop/tablet/mobile; preserve branch-only POS and original return locations; fix actual gaps only.",
-        "status": "REGRESSION_PLAN_AND_FOCUSED_TESTS_AUTHORED",
+        "status": "FOCUSED_REGRESSION_PASS_APPLICATION_WIDE_PENDING",
         "implementation": "SOURCE_AUDIT_AND_TEST_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5557,7 +5566,14 @@
     "bw03": {
       "reviewed": "c4d038f8c13eb4fbc249030f3f4556d9b7b295cd",
       "findings": "Existing limitLocations, bounded grant review/apply and WorkingLocation current policy checks cover explicit single/multiple/all-granted scopes, protected root exception only. No new grant or template. Organization-level identity rights remain separate. Application-wide runtime regression pending.",
-      "runtime": "NOT_RUN"
+      "runtime": "NOT_RUN",
+      "focused": {
+        "revision": "db7d8dd615a5c0e304fcaf0a6c4a53fa339315f0",
+        "pass": 6,
+        "fail": 0,
+        "runtime": "Node22.16 exact grant-plan and regression test blobs verified",
+        "tap_sha256": "c3371ecec4d8f6bac9053fcf1534701132948c61a8c310c7e2a09f0fb283657a"
+      }
     },
     "bw04": {
       "story": "BE03/US005 QA01–06",
@@ -5631,9 +5647,15 @@
     "bw08": {
       "revision": "ffacbdc4993b29547bfcc953335ad644bf290238",
       "scope": "root/central/A-only/W-only/multiple/view-only/revoked and inactive; per-owner original and new cases; responsive browser, API/DB, photo/print",
-      "focused": "NOT_RUN",
+      "focused": {
+        "revision": "db7d8dd615a5c0e304fcaf0a6c4a53fa339315f0",
+        "pass": 6,
+        "fail": 0,
+        "runtime": "Node22.16 exact grant-plan and regression test blobs verified",
+        "tap_sha256": "c3371ecec4d8f6bac9053fcf1534701132948c61a8c310c7e2a09f0fb283657a"
+      },
       "runtime": "NOT_RUN",
-      "next": "Execute new grant-plan fixtures, consolidated actual delivered-owner scope regression; BE16–21 on delivery"
+      "next": "Consolidated real application role/location negative/positive tests and responsive inspection; unavailable current exact product runtime/independent not passed; future BE16–21 receiving tests upon actual implementation"
     }
   }
 }
