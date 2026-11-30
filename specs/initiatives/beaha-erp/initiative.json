@@ -5306,9 +5306,9 @@
       "independent": "NOT_RUN",
       "focused": {
         "previous_recorded": 49,
-        "current_executed": 27,
-        "total_recorded": 76,
-        "scope": "Focused input/readiness/Web API/portal-plan/grant-plan tests; not full application coverage"
+        "current_executed": 33,
+        "total_recorded": 82,
+        "scope": "Focused input/readiness/Web API/portal-plan/grant-plan tests; 82 recorded executions include 5 superseded BW01 readiness cases rerun after affected source repair; not unique cases or full application coverage."
       },
       "integrated": "NOT_RUN",
       "visual": "NOT_RUN",
@@ -5364,7 +5364,7 @@
         "requirements": "FR-002/005; D02",
         "tracker": "modules/locations/tasks.md",
         "acceptance": "Zero or multiple links per endpoint; both endpoint scopes; audit link/unlink; no automatic grants, stock movement or GST change.",
-        "status": "SOURCE_CANDIDATE_REPAIR_CHECKS_PENDING",
+        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
         "implementation": "BACKEND_WEB_SOURCE_CANDIDATE",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
@@ -5546,7 +5546,14 @@
       "final_repair": {
         "reviewed": "98ebc32b0b78abdb0e0dde2bd4986ee04a0fdcc9",
         "findings": "Earlier core prefix accepted without 086, association read could touch absent table. Added safe 503 guard and exact derived-type privilege checks.",
-        "next": "Execute changed readiness fixture; actual service/DB/browser pending"
+        "next": "Actual service/DB/browser and locked full build/unit verification pending.",
+        "candidate": "ea7e3869b55a4dbd0c337cf197c12083d2dedd30",
+        "focused_check": "6/6 PASS, Node22.16.0 --experimental-strip-types, exact committed source/test blobs confirmed unchanged at 40c88dfd5444ff93b17c52a6acf3b6786ed7416e",
+        "source_blob": "f030a0638d730948848db3f06e301a0408a11665",
+        "test_blob": "991a06998c5a94f9b5cc92187ac23e12e39c1b54",
+        "tap_sha256": "d831a2a4da9236654ef100a99502841bc921a739a84bfb95a74e7b1b4a2c9830",
+        "service_fixture": "NOT_RUN",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT"
       }
     },
     "bw02": {
