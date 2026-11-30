@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US002_COMPLETION_API_WEB_SOURCE_CANDIDATE",
+    "status": "US002_COMPLETION_CANDIDATE_AFFECTED_CHECKS_RECORDED",
     "source_checkpoint": "5a8a6aaf05b6e8ad05ef5912fcc1505dcf6787a4",
-    "next": "US002 affected completion UI browser and TypeScript/contract verification; retain real protected posting evidence, live integrated DB and independent acceptance gates. Then US003 eligible history candidate only after current source and feasible visual checks.",
+    "next": "US003 bounded history candidate: read-only scoped completed return register/detail and permitted recovery trace using current immutable BE16 aggregate; approved responsive reference and original QA. Retain US002 operational authority, full locked build, real integrated DB and independent gates; no actual posting or merge/deploy.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1931,21 +1931,21 @@
         "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain."
       },
       "be16_us002_checkpoint": {
-        "status": "COMPLETION_API_WEB_SOURCE_CANDIDATE",
+        "status": "COMPLETION_CANDIDATE_AFFECTED_CHECKS_RECORDED",
         "entry": "3cbc6c818cb77d1ca7e6ee5f8b89fb9de7b6aa66",
         "inventory_source_blob": "0fa22dc4922625d043aea6d14ffe3b87bb9c7a90",
         "inventory_test_blob": "c48f84729e6b708d57ad0a47418b92a177a26aa0",
         "inventory_tests": "6/6 PASS synthetic boundaries Node22.16",
         "wallet": "existing creditForReturn verified source contract",
         "independent": "NOT_PERFORMED",
-        "full_typecheck": "NOT_RUN",
+        "full_typecheck": "NOT_RUN full locked backend and Web build",
         "integrated_qa": "NOT_RUN",
         "formal_predecessor": "PENDING",
-        "next": "US002 affected completion UI browser and TypeScript/contract verification; retain real protected posting evidence, live integrated DB and independent acceptance gates. Then US003 eligible history candidate only after current source and feasible visual checks.",
+        "next": "US003 bounded history candidate: read-only scoped completed return register/detail and permitted recovery trace using current immutable BE16 aggregate; approved responsive reference and original QA. Retain US002 operational authority, full locked build, real integrated DB and independent gates; no actual posting or merge/deploy.",
         "financial_source_blob": "52cb670f8334109ecc3eccd9cb0c9cf90f261d25",
         "plan_blob": "5cbde8a9b19c530d78ce0c18758589f22f55e12b",
         "plan_test_blob": "c542b93b9d1f21f25b500199054d79d18af5ae0a",
-        "affected_tests": "8/8 PASS Node22.16 (3 new; 5 changed coordinator regression)",
+        "affected_tests": "8/8 PASS Node22.16 (3 new; 5 changed regression); prior unchanged evidence retained",
         "locked_composition": "SOURCE_ONLY_NOT_RUN",
         "posting": "NOT_ACTIVATED",
         "aggregate_migration_blob": "73071ca64232bf22c6fe17ee231b7bc37fa3c170",
@@ -1955,7 +1955,10 @@
         "database": "ROLLBACK_CONTAINED_094_AND_PRIVILEGE_SCHEMA_CHECK_PASS; normal prefix/app transaction NOT_RUN",
         "posting_authority": "IMPLEMENTED_PROTECTED_EXACT_EFFECT_NO_EVIDENCE_SEEDED",
         "http": "COMPLETE_AND_STATUS_REGISTERED_SOURCE_CANDIDATE",
-        "web": "R07_R09_AND_SHARED_RECOVERY_SOURCE_CANDIDATE_VISUAL_NOT_RUN"
+        "web": "14/14 PASS component-local synthetic Fetch and theme shell, 14 screenshots, 2 visually inspected, no page errors/overflow",
+        "source_revision": "e7c9367ef3e7e9a51f90b1e971d9d1fa45cb7949",
+        "web_targeted_typecheck": "PASS actual product compiler options; extra noUncheckedIndexedAccess not configured flagged existing helpers",
+        "posting_activation": "NOT_ACTIVATED; exact-effect authority provision and legal/accounting/refund verification required"
       }
     }
   },
