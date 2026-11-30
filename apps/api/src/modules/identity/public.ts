@@ -70,8 +70,8 @@ export function attendanceEligibleAccounts(tx:Tx,actor:AuthorizedIdentity,action
 }
 
 /** Only the employee owner supplies user references from already-scoped attendance facts. */
-export function attendanceReportAccounts(tx:Tx,actor:AuthorizedIdentity,allowedUsers:Knex.QueryBuilder,activeOnly=false,action:'attendance.records.view'|'reports.attendance.view'='attendance.records.view'){
- if(action!=='attendance.records.view'&&action!=='reports.attendance.view')throw denied();requireActions(actor,action);
+export function attendanceReportAccounts(tx:Tx,actor:AuthorizedIdentity,allowedUsers:Knex.QueryBuilder,activeOnly=false,action:'attendance.records.view'|'reports.attendance.view'|'reports.workforce.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view'&&!(action==='reports.workforce.view'&&activeOnly))throw denied();requireActions(actor,action);
  const q=tx('identity_users as u').join('identity_roles as r','r.id','u.role_id')
   .whereIn('u.id',allowedUsers).select('u.id as user_id','u.display_name as name');
  if(activeOnly)q.where({'u.active':true,'r.active':true,'r.protected':false});
