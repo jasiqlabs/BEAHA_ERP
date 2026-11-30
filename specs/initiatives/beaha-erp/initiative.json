@@ -5301,7 +5301,7 @@
     "next": "Complete actual required isolated migration/service/HTTP, locked Node24 build/unit, desktop/tablet/mobile component execution, independent review; BE21 remains dependency-gated by actual BE16–20. Continue source repair only for actual findings; no redundant test runs.",
     "verification": {
       "source": "Five enhancement items backend/Web candidates, existing manager scope source reused, reporting draft dependency pending, cross-module regression focused only",
-      "runtime": "NOT_RUN",
+      "runtime": "PARTIAL_OFFLINE_RUNTIME_RECOVERED_COMPONENT_FIXTURE_ONLY",
       "resolver": "NOT_RUN",
       "independent": "NOT_RUN",
       "focused": {
@@ -5311,8 +5311,15 @@
         "scope": "Focused input/readiness/Web API/portal-plan/grant-plan tests; 82 recorded executions include 5 superseded BW01 readiness cases rerun after affected source repair; not unique cases or full application coverage."
       },
       "integrated": "NOT_RUN",
-      "visual": "NOT_RUN",
-      "merge": "NOT_AUTHORIZED"
+      "visual": "PARTIAL_COMPONENT_FIXTURE_PASS_BW04_PORTAL_ONLY",
+      "merge": "NOT_AUTHORIZED",
+      "runtime_recovery": {
+        "parts": 12,
+        "verified": 12,
+        "archive_sha256": "11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a",
+        "offline_subset": "Installed minimal React/esbuild dependency subset from recovered original cache",
+        "limits": "Direct clone DNS unavailable; Node22 and React19.3.0 differ from product locked Node24/React19.3.1; no full build or integration."
+      }
     },
     "previous_checkpoint": {
       "stage": "DEVELOPMENT",
@@ -5604,6 +5611,29 @@
         "runtime": "Node22.16 strip-types, exact source and test blobs matched",
         "tap_sha256": "370066ef96162a8dec38772f290c9b36b285886929e108d92e3f389adbc99616",
         "scope": "Pure input and portal binding plan; actual service/PG/HTTP/browser/independent NOT_RUN"
+      },
+      "workplace_history_fix": {
+        "revision": "22ca018e7e0aecb5f47d386b5e2fa9c2e45c1cd4",
+        "blob": "926c55bfc435e94104cb55822c29c2435b9343ab",
+        "review": "Same-agent readback diff confirms only audit action label changed; source scope unchanged; live history NOT_RUN"
+      },
+      "portal_component": {
+        "source_revision": "40c88dfd5444ff93b17c52a6acf3b6786ed7416e",
+        "component_blob": "62bb6e899607f9556106e243b02db13257356611",
+        "request_api_blob": "3d57ac77df26f5baf4215b7192d3715517f323b7",
+        "environment": "Node22.16.0 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96",
+        "viewports": [
+          "1440x900",
+          "768x1024",
+          "390x844"
+        ],
+        "result": "15/15 scenario groups PASS (five per viewport): warehouse display/navigation and request options, restricted grants, revoked/no fetch, 401/retry, malformed response; no JS errors; initial allowed state no overflow",
+        "method": "Exact EmployeePortal source, actual requestJson, extracted shared controls and parsers, partial product CSS with synthetic shell, synthetic fetch, policy-key fixture remount. Mobile screenshot inspected. Not full product visual parity or live HTTP/DB.",
+        "screenshots": [
+          "204fe5f33c592bfea1867f59772dc34d3535458e5aee59ec104050476ab0e85a",
+          "8d8c0fc13702c1750857e06d2ac831bc27d063f24fe8853904e08d7130b86f0b",
+          "69f5746eeecaf0f4cb8b1a16fa55913b4254dea1d5b21d341a8c86e8a603c8dd"
+        ]
       }
     },
     "bw05_06": {
@@ -5642,6 +5672,15 @@
         "revision": "0f051bc74aeda8b408de941b7ba4b887d62626cc",
         "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
         "findings": "Existing workflows reused, remaining labels corrected; seven individual source traces, no actual browser/print or integrated acceptance."
+      },
+      "workplace_copy_fix": {
+        "revision": "40c88dfd5444ff93b17c52a6acf3b6786ed7416e",
+        "blobs": [
+          "ce1c8df6c6ccc2ed83a22830660bc39c921d61c2",
+          "67a51163512dcbe258ff4a1a7ad5a25398c79702",
+          "eba55d19ef63c3f103b01c1aa76540320fecfedb"
+        ],
+        "review": "Same-agent diff readback; four visible labels only, no query/grant/formula changes; these three changed components not rendered"
       }
     },
     "bw07": {

@@ -346,3 +346,7 @@ Reviewed backend ce3defb3b886ddcbec3d3186f3b2b3b253b7cc59 and Web 0f051bc74aeda8
 | US-007-QA07 | Active-only setup/policy/mark scopes vs authorized historical attendance/payroll reads; existing picker and suffix labels, no arbitrary foreign data. | Focused readiness PASS; actual UI/DB NOT_RUN. |
 
 Formal predecessor acceptance, full Node24 build and actual service/PG/HTTP/browser/print/independent review remain NOT_RUN. Candidate source only; no payroll activation or live data. Original cases and previous unchanged evidence preserved, affected cases require execution on final revision.
+
+
+### BW05–06 follow-up — 30 November 2026
+Commit 40c88dfd5444ff93b17c52a6acf3b6786ed7416e corrects four remaining visible branch-only labels in AttendanceSetup, AttendanceHistory and PayrollManagement. Same-agent diff readback: setup active workplace (QA01/07), history retry and recorded-workplace selfie permission wording (QA02), payroll selected workplace (QA04/07). Existing request/query, scope, calculations, print and DB contracts unchanged. These changed components and actual endpoints/DB/print NOT_RUN; separate BW04 portal component navigation fixture passed, not attendance/payroll closure. Offline archive recovered; see canonical initiative verification. Original QA traces retained.
