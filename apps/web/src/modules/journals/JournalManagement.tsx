@@ -7,13 +7,13 @@ import {journalApi,amountMinor,amountText,draftAmounts} from './journal-api.ts';
 import type {JournalFilters} from './journal-api.ts';
 import '../../shared/return-workspace.css';
 
-type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onAccessChanged:()=>void};
 const ROOT='/journals',ACCOUNTS=ROOT+'/accounts';
 const has=(p:Props,...keys:string[])=>keys.every(k=>p.me.deliveredActions.includes(k));
 const money=(v:string)=>'₹ '+amountText(v);
 function useLoad<T>(p:Props,load:()=>Promise<T>,key:string){
  const [data,setData]=useState<T|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState<Notice|null>(null),[rev,setRev]=useState(0);
- useEffect(()=>{let active=true;setData(null);setBusy(true);setError(null);void load().then(r=>{if(active)setData(r);}).catch(e=>{if(active){const n=notice(e);setError(n);if(n.status===401)p.onUnauthorized();}}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[key,rev,p.me.policyVersion]);
+ useEffect(()=>{let active=true;setData(null);setBusy(true);setError(null);void load().then(r=>{if(active)setData(r);}).catch(e=>{if(active){const n=notice(e);setError(n);if(n.status===401)p.onUnauthorized();else if(n.status===403||n.code==='WORKSPACE_ACCESS_CHANGED')p.onAccessChanged();}}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[key,rev,p.me.policyVersion]);
  return {data,busy,error,retry:()=>setRev(v=>v+1)};
 }
 function Unavailable({p,account=false}:{p:Props;account?:boolean}){return <main className="workspace-content return-page"><Title title={account?'Basic accounts':'Manual journals'} back={()=>p.onNavigate('/home')}/><Alert value={{message:'This page is unavailable with your current permissions.'}}/></main>;}
