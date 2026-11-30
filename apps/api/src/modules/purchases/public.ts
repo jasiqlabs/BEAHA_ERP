@@ -7,3 +7,4 @@ export {purchasePaymentReport} from './purchase-payment-report.ts';
 
 export {purchaseTaxReport} from './purchase-tax-report.ts';
 export {purchaseTaxSourceLabels} from './purchase-tax-report.ts';
+export {purchaseReportChoices} from './report-choices.ts';

@@ -39,3 +39,4 @@ export type {PurchaseReturnStockLine,PurchaseReturnStockCommand} from './invento
 export {complaintPhysicalMatches,complaintPhysicalIdentity} from './inventory-complaint-source.ts';
 
 export {inventoryReport} from './inventory-report.ts';
+export {inventoryReportChoices} from './report-choices.ts';

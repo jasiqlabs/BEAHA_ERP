@@ -62,3 +62,4 @@ export function debitForSale(input:WalletSaleDebit,tx:Tx,env:Env){return post('S
 export function creditForReturn(input:WalletReturnCredit,tx:Tx,env:Env){return post('RETURN_CREDIT',input,input.returnRef,tx,env);}
 
 export {walletReport} from './wallet-report.ts';
+export {walletReportChoices} from './report-choices.ts';

@@ -19,3 +19,4 @@ export async function saleDeliveryOutcome(tx:Tx,a:AuthorizedIdentity,branchValue
 }
 
 export {deliveryReport} from './delivery-report.ts';
+export {deliveryReportChoices} from './report-choices.ts';

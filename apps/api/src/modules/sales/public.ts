@@ -21,3 +21,4 @@ export {salePaymentReport} from './sales-payment-report.ts';
 
 export {saleTaxReport} from './sale-tax-report.ts';
 export {saleTaxSourceLabels} from './sale-tax-report.ts';
+export {saleReportChoices} from './report-choices.ts';

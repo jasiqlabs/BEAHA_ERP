@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_RESPONSIVE_REPORT_WEB_SOURCE_CANDIDATE",
-    "source_checkpoint": "4d03e7aa2a594ef3493b9df689e734747da3bc8a",
-    "next": "Complete consolidated actual source review/fix (including report-only named selector contract, estimate conversion line revision, tax/payment/stock owner query checks), execute feasible non-browser tests and dual original QA traces. Do not mark formal acceptance; Finance DO verified receiving and BW07 draft remain pending.",
+    "status": "BE21_SCOPED_SELECTOR_OWNER_PROJECTIONS",
+    "source_checkpoint": "2330068be948c7ca4be2857b390b2b996f493718",
+    "next": "Compose remaining attendance/names facades and shared read-only report choices API and Web, then affected checks. Existing report workspace candidate remains IN_PROGRESS.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
