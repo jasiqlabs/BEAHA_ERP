@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_REPORT_WORKSPACE_AND_SCOPED_NAMED_CHOICES_SOURCE_CANDIDATE",
-    "source_checkpoint": "c392c0296394e18437d4e1278772bf5205e0f72b",
-    "next": "Consolidated affected source review and feasible focused tests; verify actual typed SQL, architecture, migrations, all original dual QA and integration. Finance DO verification pending; BW07 draft. Do not claim formal closure.",
+    "status": "BE21_REPORT_WORKSPACE_SOURCE_CANDIDATE_READER_REGRESSION_PASS",
+    "source_checkpoint": "44074b84e8c85c64ac2ddcb2c5d53def67d32172",
+    "next": "Finish consolidated actual full source review, exact build/unit and database migration/application-role evidence, original dual case traces and independent QA. Finance DO verified receiving and BW07 draft remain pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",

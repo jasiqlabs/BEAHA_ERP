@@ -60,7 +60,7 @@ export function presentReport(key:ReportKey,result:{rows:readonly object[];total
  const d=detail[key],canOpen=!!d&&d.actions.every(a=>result.actions.includes(a));
  const rows=result.rows.map((v,i)=>{const r=object(v),id=refId(r.id);
   const restricted=!cost&&((key==='PAYMENT_MODE'&&r.direction==='PURCHASE')||((key==='GST'||key==='NON_GST')&&r.direction==='PURCHASE'));
-  const cells=cols.map(c=>({key:c.key,...(c.kind==='COMPONENTS'?{components:cell(c.kind,restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key]) as {label:string;amount:string}[]|null}:c.kind==='QUANTITIES'?{quantities:cell(c.kind,restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key]) as {product:string;sku:string;unit:string;quantity:string;transit:string}[]|null}:{value:cell(c.kind,restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key]) as string|null})}));
+  const cells=cols.map(c=>{const value=restricted&&(c.kind==='MINOR'||c.kind==='COMPONENTS')?null:r[c.key],parsed=cell(c.kind,value);if(c.kind==='COMPONENTS')return {key:c.key,components:parsed as {label:string;amount:string}[]|null};if(c.kind==='QUANTITIES')return {key:c.key,quantities:parsed as {product:string;sku:string;unit:string;quantity:string;transit:string}[]|null};return {key:c.key,value:parsed as string|null};});
   return {rowKey:String(i+1),cells,...(canOpen&&d?{detailPath:d.path+id}:{})};
  });
  const totals=[{key:'total',label:key==='PAYMENT_MODE'?'Total allocations':key==='ATTENDANCE'?'Employee-day records':quantityKeys.has(key)?'Location / SKU records':'Total records',kind:'COUNT' as const,value:integer(result.totals.total)}];
