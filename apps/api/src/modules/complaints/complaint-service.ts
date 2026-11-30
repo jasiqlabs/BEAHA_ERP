@@ -58,8 +58,11 @@ export async function complaintHistory(tx:Tx,a:AuthorizedIdentity,target:unknown
  const rows=await q.orderBy('version','desc').limit(limit+1) as {id:string;action:string;at:Date;version:string}[],page=rows.slice(0,limit),last=page.at(-1);
  return {items:page.map(h=>({action:h.action,at:new Date(h.at).toISOString(),version:String(h.version)})),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[String(last.version),last.id]):null};
 }
-export async function complaintBranchOptions(tx:Tx,a:AuthorizedIdentity){
- return {items:await complaintBranches(tx,a,'complaints.create',true).orderBy('l.name').orderBy('l.id').limit(101)};
+export async function complaintBranchOptions(tx:Tx,a:AuthorizedIdentity,raw:unknown){
+ const {q}=pageInput(raw,['search']);if(q.limit!==undefined||q.cursor!==undefined)throw invalid('search','Search for an assigned branch.');
+ const search=searchText(q.search),query=complaintBranches(tx,a,'complaints.create',true);
+ if(search)query.whereRaw("lower(l.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
+ return {items:await query.orderBy('l.name').orderBy('l.id').limit(50)};
 }
 export async function listComplaints(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
  const {q,limit,cursor}=pageInput(raw,['search']);const search=searchText(q.search),key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'complaints-list',{search,limit}),anchor=decodeCursor(key,binding,cursor);

@@ -55,6 +55,10 @@ BEGIN
  IF TG_OP<>'INSERT' THEN RAISE EXCEPTION 'Complaint registration must be retained' USING ERRCODE='23514'; END IF;
  IF NEW.state<>'PENDING' OR NEW.version<>1 OR NOT EXISTS(SELECT FROM locations_location WHERE id=NEW.branch_id AND type='BRANCH' AND active)
  THEN RAISE EXCEPTION 'Choose an active branch and new complaint' USING ERRCODE='23514'; END IF;
+ IF NEW.customer_id IS NOT NULL AND NOT EXISTS(SELECT FROM customers_customer c WHERE c.id=NEW.customer_id AND c.name=NEW.customer_name AND c.mobile_e164=NEW.mobile_e164)
+ THEN RAISE EXCEPTION 'Review the linked complaint customer' USING ERRCODE='23514'; END IF;
+ IF NEW.sku_id IS NOT NULL AND NOT EXISTS(SELECT FROM products_sku s JOIN products_family f ON f.id=s.family_id LEFT JOIN products_brand b ON b.id=f.brand_id LEFT JOIN products_category cat ON cat.id=f.category_id WHERE s.id=NEW.sku_id AND f.name=NEW.product_name AND b.name IS NOT DISTINCT FROM NEW.brand_name AND cat.name IS NOT DISTINCT FROM NEW.category_name)
+ THEN RAISE EXCEPTION 'Review the linked complaint product' USING ERRCODE='23514'; END IF;
  IF NEW.unit_id IS NOT NULL AND NOT EXISTS(SELECT FROM inventory_unit u WHERE u.id=NEW.unit_id AND u.location_id=NEW.branch_id AND u.sku_id=NEW.sku_id AND u.serial_display=NEW.serial_display
  AND (NEW.imei_display IS NULL OR EXISTS(SELECT FROM inventory_imei i WHERE i.unit_id=u.id AND i.imei=NEW.imei_display))
  AND (u.state<>'SOLD' OR u.sold_sale_ref IS NOT DISTINCT FROM NEW.source_sale_id))
@@ -85,5 +89,21 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER complaints_history_insert_check BEFORE INSERT ON complaints_history FOR EACH ROW EXECUTE FUNCTION complaints_history_guard();
+INSERT INTO identity_actions(action_key,label,module_key,feature_label,kind,delivered,scope_kind,sensitive) VALUES
+('complaints.view','View complaints','complaints','Complaints','view',true,'location',false),
+('complaints.create','Register complaints','complaints','Complaints','create',true,'location',false),
+('complaints.lookup','Look up complaint devices and customers','complaints','Complaints','action',true,'location',false),
+('complaints.history','View complaint history','complaints','Complaints','view',true,'location',false);
+SELECT id FROM identity_security_guard WHERE id=1 FOR UPDATE;
+WITH defaults(template_key,action_key) AS (VALUES
+ ('customer_service','complaints.view'),('customer_service','complaints.create'),('customer_service','complaints.lookup'),('customer_service','complaints.history'),('customer_service','customers.lookup'),
+ ('admin_general_manager','complaints.view'),('branch_manager','complaints.view'))
+INSERT INTO identity_role_actions(role_id,action_key)
+ SELECT r.id,d.action_key FROM defaults d JOIN identity_roles r ON r.template_key=d.template_key
+ JOIN identity_actions a ON a.action_key=d.action_key AND a.delivered AND a.scope_kind='location' AND NOT a.sensitive
+ WHERE r.active AND NOT r.protected AND r.version=1 AND r.assignment_revision=1 AND NOT EXISTS(SELECT 1 FROM identity_users u WHERE u.role_id=r.id)
+ ON CONFLICT DO NOTHING;
+UPDATE identity_security_guard SET policy_version=policy_version+1 WHERE id=1;
+
 `);}
 export async function down(){throw new Error('Complaint recovery requires an approved forward fix or restore.');}

@@ -1743,8 +1743,8 @@
     "module": "BE-19",
     "story": "US-001",
     "status": "IN_PROGRESS_SUCCESSOR_SOURCE_PREPARATION",
-    "source_checkpoint": "65ec894e2a3e7514f3335c028e00e04cc78c98df",
-    "next": "Review service/schema compatibility and fix, complete controller and Web source candidate, scoped permissions and readiness activation only at applicable gate; US002/003 then BE20/21.",
+    "source_checkpoint": "9dd4d3a7c5e6b7d4af5b2ce6fe95a6e94c8002d4",
+    "next": "Responsive Web US001 and affected source review/checks; then eligible resolution and reporting; full runtime/independent gates pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2268,8 +2268,8 @@
       "predecessor_acceptance": "PENDING",
       "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
       "story": "US-001",
-      "progress": "BE19 US001 registration schema, grants and transactional service authored; private candidate only; no route or delivered action.",
-      "remaining": "Review service/schema compatibility and fix, complete controller and Web source candidate, scoped permissions and readiness activation only at applicable gate; US002/003 then BE20/21.",
+      "progress": "Registration backend source-candidate composed, migration 105 and exact API contracts updated; no runtime deployment or execution.",
+      "remaining": "Responsive Web US001 and affected source review/checks; then eligible resolution and reporting; full runtime/independent gates pending.",
       "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun.",
       "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable)."
     }
