@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_REPORT_WORKSPACE_SOURCE_CANDIDATE_READER_REGRESSION_PASS",
-    "source_checkpoint": "be3a3b5c7b47ad2b28f9b4c9d2996118d8f3daaa",
-    "next": "Finish consolidated actual full source review, exact build/unit and database migration/application-role evidence, original dual case traces and independent QA. Finance DO verified receiving and BW07 draft remain pending.",
+    "status": "BE21_19_CATEGORY_SOURCE_CANDIDATE_CASE_PATHS_RECORDED_NOT_FORMALLY_CLOSED",
+    "source_checkpoint": "90b8e8631a179bb5f0ff8ef91dc186840f37af19",
+    "next": "Resolve genuine BE14 verified Finance DO receiving and BW07 exact workforce/payroll design gates; execute locked Node24 full build/units/architecture/resolver/db_guard, authorized migration/grant prefix 011–111 on persistent QA without resets, app-role report/owner HTTP/SQL cases and mixed-load p95, independent review and actual responsive visual verification; fix/retest before any authorized merge. No repeated unchanged tests.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2289,13 +2289,13 @@
       "predecessor_acceptance": "PENDING",
       "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
       "story": "US-001",
-      "progress": "BE19/20 source candidates; BE21 19 owner data projections, 1 unavailable finance category, read-only API/permissions and responsive Web candidate present. Affected source fixes and focused DTO checks recorded; grouped/product drilldown and individual QA traces incomplete.",
-      "remaining": "Complete same-scope grouped and stock drilldown, original QA dual traces, exact locked build, actual migration/grants and app-role SQL/HTTP integration, independent QA and performance. Finance verified receiving source and BW07 draft remain pending; owner-directed visual deferral.",
+      "progress": "BE19/20 source candidates; BE21 all 19 baseline data-report categories and unavailable Finance DO state authored. Customer/supplier same-filter detail and product SKU links completed, 48 individual forward/reverse source observations recorded (41 path, 7 partial). Source candidate, not formal closure.",
+      "remaining": "Resolve genuine BE14 verified Finance DO receiving and BW07 exact workforce/payroll design gates; execute locked Node24 full build/units/architecture/resolver/db_guard, authorized migration/grant prefix 011–111 on persistent QA without resets, app-role report/owner HTTP/SQL cases and mixed-load p95, independent review and actual responsive visual verification; fix/retest before any authorized merge. No repeated unchanged tests.",
       "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun.",
       "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable).",
       "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
       "current_module": "BE-21",
-      "source_checkpoint": "be3a3b5c7b47ad2b28f9b4c9d2996118d8f3daaa",
+      "source_checkpoint": "90b8e8631a179bb5f0ff8ef91dc186840f37af19",
       "us001_review": {
         "revision": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
         "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
@@ -2430,6 +2430,76 @@
         "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
         "tasks_revision": "6f728e8f836f3fbdbcffd1d20a01067a2373033f",
         "remaining": "Complete same-scope grouped and stock drilldown, original QA dual traces, exact locked build, actual migration/grants and app-role SQL/HTTP integration, independent QA and performance. Finance verified receiving source and BW07 draft remain pending; owner-directed visual deferral."
+      },
+      "be21_case_review": {
+        "status": "BE21_19_CATEGORY_SOURCE_CANDIDATE_CASE_PATHS_RECORDED_NOT_FORMALLY_CLOSED",
+        "revision": "90b8e8631a179bb5f0ff8ef91dc186840f37af19",
+        "tasks_revision": "4a1c0abda86e6748f448451251a2e69de8adba56",
+        "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "stories": 3,
+        "registry": 20,
+        "data_projection_candidates": 19,
+        "finance_do": "UNAVAILABLE_PENDING_VERIFIED_RECEIVING",
+        "original_qa": {
+          "total": 48,
+          "path": 41,
+          "partial": 7,
+          "integrated_pass": 0,
+          "integrated": "NOT_RUN",
+          "partial_ids": [
+            "US-001-QA10",
+            "US-002-QA01",
+            "US-002-QA12",
+            "US-003-QA02",
+            "US-003-QA11",
+            "US-003-QA12",
+            "US-003-QA13"
+          ]
+        },
+        "bw07": {
+          "additional_draft_cases": 4,
+          "status": "DRAFT_NOT_APPROVED",
+          "remaining": "Actual workforce counts and issued payroll summary exact owner contract/reference approval and implementation; consolidate existing scoped location/stock checks."
+        },
+        "focused": {
+          "node": "22.16.0",
+          "backend": {
+            "pass": 9,
+            "fail": 0,
+            "source_blob": "150bc1b8ed2fcf85c025b329cf6e268b4bfc67ac",
+            "test_blob": "9cbad99420293680d39e9324415ec1bf3aae68de",
+            "scope": "Exact pure presentation source and test"
+          },
+          "web": {
+            "pass": 3,
+            "fail": 0,
+            "source_blob": "0822932f006fcc7ad0d085719da7cc30781b7c21",
+            "test_blob": "412fc3998003a7bb7a261faf5d9f4c0edf6d54b0",
+            "scope": "Exact report API/test; isolated parser primitive copies, synthetic transport; no actual Web interaction"
+          },
+          "retained_unchanged": "6 policy + 4 reader, not rerun"
+        },
+        "neon": {
+          "project": "beahea-erp",
+          "branch": "qa-be13-series-20261128",
+          "database": "beaha_test_manual_demo",
+          "role": "beaha_app",
+          "server": "18.7",
+          "ledger": 10,
+          "last_migration": "010_locations_lifecycle_actions.mjs",
+          "retained_locations": 4,
+          "retained_users": 2,
+          "report_actions": 0,
+          "sales_schema": false,
+          "complaints_schema": false,
+          "mutation": "NONE",
+          "remaining": "Locked runner and migration/privilege prefix 011–111; no manual fake ledger."
+        },
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "build": "NOT_RUN_FULL_LOCKED_ENVIRONMENT_UNAVAILABLE",
+        "release": "NOT_AUTHORIZED_NOT_DEPLOYED",
+        "merge": "NOT_AUTHORIZED"
       }
     }
   },
