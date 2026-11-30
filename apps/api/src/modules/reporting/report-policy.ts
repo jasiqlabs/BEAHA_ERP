@@ -21,7 +21,9 @@ export const REPORTS={
  DELIVERY:{label:'Delivery bookings',location:'BRANCH',dated:true,dimensions:['customerId','deliveryType','status']},
  LEADS:{label:'Leads',location:'BRANCH',dated:true,dimensions:['employeeId','product','status']},
  COMPLAINTS:{label:'Complaints',location:'BRANCH',dated:true,dimensions:['skuId','product','brand','status']},
- ATTENDANCE:{label:'Attendance',location:'ANY',dated:true,dimensions:['employeeId','status']}
+ ATTENDANCE:{label:'Attendance',location:'ANY',dated:true,dimensions:['employeeId','status']},
+ WORKFORCE:{label:'Current workforce',location:'ANY',dated:false,dimensions:[]},
+ ISSUED_PAYROLL:{label:'Issued payroll',location:'ANY',dated:true,dimensions:[]}
 } as const;
 export type ReportKey=keyof typeof REPORTS;
 export type ReportLocation={id:string;name:string;type:'BRANCH'|'WAREHOUSE';active:boolean};
@@ -29,6 +31,7 @@ export function reportKey(v:unknown):ReportKey{
  if(typeof v!=='string'||!Object.hasOwn(REPORTS,v))throw denied();return v as ReportKey;
 }
 export function reportAction(key:ReportKey){return 'reports.'+key.toLowerCase()+'.view';}
+export function reportRequiredActions(key:ReportKey){return [reportAction(key),...(key==='ISSUED_PAYROLL'?['attendance.payroll.view']:[])];}
 function date(v:unknown,field:string){
  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000-'))throw invalid(field,'Choose a valid report date.');
  const n=new Date(v+'T00:00:00Z');if(!Number.isFinite(+n)||n.toISOString().slice(0,10)!==v)throw invalid(field,'Choose a valid report date.');
