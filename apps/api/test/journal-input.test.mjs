@@ -4,7 +4,7 @@ import {registerHooks} from 'node:module';
 const path=new URL('../src/modules/journals/journal-input.ts',import.meta.url).href;
 const boundary="export const invalid=(field,message)=>Object.assign(new Error(message),{field});\nexport function id(v,field){if(typeof v!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v))throw invalid(field,'Invalid reference');return v.toLowerCase();}\n";
 const hook=registerHooks({resolve(s,c,n){if(c.parentURL===path&&s==='../identity/public.ts')return {url:'data:text/javascript,'+encodeURIComponent(boundary),shortCircuit:true};return n(s,c);}});
-const {accountCreate,accountEdit,journalCreate,journalEdit,journalTotals,journalLines,journalPost,postingTotals}=await import(path);hook.deregister();
+const {accountCreate,accountEdit,validateAccountStatusChange,journalCreate,journalEdit,journalTotals,journalLines,journalPost,postingTotals}=await import(path);hook.deregister();
 const ref=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const line=(d,c)=>({accountId:ref(1),debitMinor:d,creditMinor:c});
 const sample={branchId:ref(2),referenceDate:'2026-11-30',narration:' Manual expense ',lines:[line('100','0'),line('0','90')],requestKey:ref(3)};
@@ -18,3 +18,5 @@ test('strict dates, references, versions, tags and max line count',()=>{for(cons
 
 test('posting accepts only the current version and operation key',()=>{const b={expectedVersion:'1',requestKey:ref(3)};assert.deepEqual(journalPost(b),b);for(const x of [{expectedVersion:'0'},{state:'POSTED'},{lines:sample.lines},{number:'JV-1'}])assert.throws(()=>journalPost({...b,...x}));});
 test('posting requires positive equal exact totals and two or more lines',()=>{assert.equal(postingTotals([line('1','0'),line('0','1')]).balanced,true);for(const lines of [[],[line('1','0')],[line('10','0'),line('0','9')],[line('0','0'),line('0','0')],[line('9223372036854775807','0'),line('1','0'),line('0','9223372036854775807'),line('0','1')]])assert.throws(()=>postingTotals(lines));});
+
+test('account status changes must be real transitions; ordinary edits stay permitted',()=>{for(const current of [true,false]){assert.throws(()=>validateAccountStatusChange(current,current),{field:'active'});assert.doesNotThrow(()=>validateAccountStatusChange(current,!current));assert.doesNotThrow(()=>validateAccountStatusChange(current,undefined));}});
