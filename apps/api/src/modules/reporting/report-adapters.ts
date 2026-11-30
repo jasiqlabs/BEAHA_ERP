@@ -9,7 +9,8 @@ import {inventoryReport} from '../inventory/public.ts';
 import {stockTransferReport} from '../stock-transfers/public.ts';
 import {walletReport} from '../wallet/public.ts';
 import {complaintReport} from '../complaints/public.ts';
-import {attendanceCentralReport} from '../attendance/public.ts';
+import {workforceReport} from '../employees/public.ts';
+import {attendanceCentralReport,issuedPayrollReport} from '../attendance/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {taxReport} from './tax-report.ts';
 import {paymentReport} from './payment-report.ts';
@@ -39,6 +40,8 @@ const adapters:Partial<Record<ReportKey,ReportRead>>={
  // Not an empty report: no verified BE14 finance receiving contract yet.
  FINANCE_DO:async()=>{throw new ApiFault(503,{code:'REPORT_UNAVAILABLE',message:'Finance DO reporting is unavailable until verified lender configuration and source integration are complete.'});},
  ATTENDANCE:(tx,a,refs,i,c)=>attendanceCentralReport(tx,a,refs,{...dated(i),employeeId:i.dimensions.employeeId,status:i.dimensions.status},i.limit,c),
+ WORKFORCE:(tx,a,refs,i,c)=>workforceReport(tx,a,refs,i.limit,c),
+ ISSUED_PAYROLL:(tx,a,refs,i,c)=>issuedPayrollReport(tx,a,refs,dated(i),i.limit,c),
  COMPLAINTS:(tx,a,refs,i,c)=>complaintReport(tx,a,refs,{...dated(i),status:i.dimensions.status,skuId:i.dimensions.skuId,product:i.dimensions.product,brand:i.dimensions.brand},i.limit,c)
 };
 export function availableReportAdapter(key:ReportKey):ReportRead|undefined{return Object.hasOwn(adapters,key)?adapters[key]:undefined;}
