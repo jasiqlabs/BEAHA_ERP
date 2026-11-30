@@ -59759,7 +59759,9 @@
           "DELIVERY",
           "LEADS",
           "COMPLAINTS",
-          "ATTENDANCE"
+          "ATTENDANCE",
+          "WORKFORCE",
+          "ISSUED_PAYROLL"
         ]
       },
       "ReportColumn": {
@@ -59879,7 +59881,7 @@
             "items": {
               "$ref": "#/components/schemas/ReportCatalogItem"
             },
-            "maxItems": 20
+            "maxItems": 22
           },
           "locations": {
             "type": "array",
