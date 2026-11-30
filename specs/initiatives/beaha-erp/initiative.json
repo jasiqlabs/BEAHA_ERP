@@ -5573,6 +5573,29 @@
       }
     },
     "bw02": {
+      "transfer_location_component": {
+        "revision": "d3e9a2388e96a3e7c25174be28487d96f1f76211",
+        "source_blobs": [
+          "TransferManagement.tsx:672907a6255b9aef65da3b750998159dbd04c9c1",
+          "transfer-api.ts:8397a4840def2a5d63f2cc89d9a29e5df4ebdd87",
+          "shared/api.ts:3d57ac77df26f5baf4215b7192d3715517f323b7"
+        ],
+        "runtime": "Node 22.16.0, React 19.3.0, esbuild 0.25.12, local Chromium via Playwright; previously verified offline archive, reused minimal runtime",
+        "extract_sha256": "56048410b8b4bddfd870b3e05e1b271a274c015212420fc4aa94cedf15810e36",
+        "fixture_sha256": "6d6317aa3703bfbc70d2d780d416396babee3121794b3f28096149a617d885dc",
+        "bundle_sha256": "0eecea49324b8118b99568da72c9d74469600ea356dde549e78b8d344ff6e7ff",
+        "script_sha256": "e086e53276ab3d35069603a79abeda6e1f78bc1f84a0ab89f445d3c264cceda4",
+        "screenshots": [
+          "561a1bb515a717d11750c64669d26041cfcf97cd47ac6cf38f79689b174eea63",
+          "89ff14add9aaca6a9e39593d254088364110882493bc327fc9f61ab39bc0fea9",
+          "dd6c82684c61d202823ecd889b885aa7989fa0fc96f233a2df31da62072347d2",
+          "7b7c7f9d90d2b0f8bf50d5e88bb35e95f8a32339f30822a0b0de1bbeff62ce78",
+          "45eb52c2aa2e5772c7585c3a6d43b18ab97a953bfe6191be1088c18375c52b4c",
+          "5038c9888e12c1344b4d666f585d626117317343b0c4b5555e6af0f6498fe9f6"
+        ],
+        "result": "6/6 viewport/theme configurations PASS at 1440x900, 768x1024, 390x844, light/dark: W1→W2 selection, request sourceId/action/credentials/cache, source change resets destination, scoped search, error hides choices and retry, duplicate response rejection, empty, 401; no initial selected-state overflow or page errors. Mobile light and desktop dark screenshots inspected.",
+        "limits": "Actual source-extracted LocationPicker/Choices/useLoad and location response parser with reused actual requestJson; manually extracted rather than full blob verified, synthetic shell/source-change orchestration, CSS/theme and fetch fixture. Exclusion of same source is synthetic server fixture, not actual backend test; no full DraftForm, save/dispatch/receive, actual product visual reference comparison, live service/HTTP/DB or independent proof. Partial COMPONENT_LOCAL only; original integrated acceptance NOT_RUN."
+      },
       "isolated_stock_conservation_sql": {
         "revision": "94f724ca41a8ccf0a3ce16ab865e3b86f8272c83",
         "environment": "Neon qa-payroll-20261128 / neondb PG18.7; synthetic empty diagnostic schema, rollback-contained exact 044/087 DDL and baseline privileges; restricted beaha_app for stock writes.",
