@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-20",
     "story": "US-001",
-    "status": "BE19_SOURCE_CANDIDATE_REVIEWED_BE20_ENTRY_PENDING",
+    "status": "BE20_US001_INPUT_CANDIDATE_IN_PROGRESS",
     "source_checkpoint": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
-    "next": "Review exact approved BE20 Basic Accounts & Manual Journals (FR-033) planning/DLD/UIUX and actual BE01/02 owner contracts; then sequential eligible source candidate stories. BE21 requires real read facades; preserve all formal gates.",
+    "next": "Complete BE20 US001 owner persistence, scoped account/draft service, API/contract/registration, backend review/fixes, responsive Web and original QA traces; preserve formal gates. US002 and US003 then BE21.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2348,6 +2348,14 @@
         "partial_source": 1,
         "source_revision": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
         "remaining": "Full locked build/units, actual migration/grants 011–107, app role HTTP/DB/race/replay/rollback, D07, architecture/resolver/db_guard, actual responsive visual and independent QA."
+      },
+      "be20_entry": {
+        "status": "INPUT_CANDIDATE_IN_PROGRESS",
+        "approved_revision": "546acdc4f22b679a9463ee99428a858a55d823e8",
+        "approval": "Exact module/DLD/UIUX/reference blobs and immutable task definition text matched; resolver NOT_RUN",
+        "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+        "test": "Local Node22.16 7/7 input tests synthetic identity boundary; exact commit blob readback required",
+        "remaining": "US001 migration/service/route/Web/QA not complete; US002 posting, US003 correction, BE21 pending; full locked build and persistent integration pending"
       }
     }
   },

@@ -59,9 +59,12 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Exact approved definitions, DLD, module and UI reference blobs matched; backend input/paise validation candidate only. Service/migration/route/Web and original QA pending; not a story completion. |
 | US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 
 ### Client evidence reuse checkpoint — 27 November 2026 (execution metadata only)
 Mandatory: before affected source or QA, read [canonical initiative](../../initiative.json), prd_review.client_configuration_response_20261127, finance_email_amendment_20261127 and client_evidence_reuse_policy_20261127; reopen applicable exact protected sample bytes and reuse confirmed answers. Manual balanced journal only; no automatic GL from finance DO or receipt sample, no inferred lender settlement; actual amounts must reconcile. Original cases: US-002-QA01, US-002-QA05. All existing acceptance/approval and dependency gates unchanged; this evidence link is not a test result or a new task. Do not ask again for received formats or settled rules; HDBFS only outstanding document request, actual lawful/financial and inbound access validations remain with relevant owner. Review/reapprove any materially changed design before affected implementation.
+
+### BE20 entry and input checkpoint — 30 November 2026
+Current source-first batch authorization and exact Harness e39cba886c663b5bd94deee2b2715ccdfc8bb88e; formal predecessor acceptance remains pending. Compared current module, DLD, UIUX, immutable task definitions and journals-v1.svg against approved revision 546acdc4f22b679a9463ee99428a858a55d823e8: all match. Actual identity and location public contracts inspected. Client evidence reused: manual balanced journal only, no inferred lender settlement, automatic GL, statutory posting or new accounting scope. Input candidate covers strict envelopes, UUID selectors, date/version, labels, exact integer paise, one positive side, signed draft difference, aggregate overflow; does not authorize references, persist or post. Actual local Node22.16.0 focused tests 7/7 PASS using synthetic identity adapter; exact blob readback check required. No original QA case accepted; full service, migrations, permissions, Web, both source walkthroughs and actual integration/independent acceptance pending. Visual NOT_RUN_OWNER_DIRECTED. No production or QA data changes.
