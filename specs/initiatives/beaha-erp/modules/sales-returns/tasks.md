@@ -58,7 +58,7 @@ Dependencies: US-002.
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-001 | IN_PROGRESS | Original sale scoped lookup, immutable snapshot/header lock and still-sold unit projection implemented as receiving-owner candidate seams; current cumulative return policy, owner service/API/UI and actual integration remain pending. All 9 integrated QA NOT_RUN. |
+| US-001 | IN_PROGRESS | Original sale scoped lookup, immutable snapshot/header lock and still-sold unit projection implemented as receiving-owner candidate seams; pure cumulative eligibility implemented and 9/9 focused checks passed; owner service/API/UI and actual integration remain pending. All 9 integrated QA NOT_RUN. |
 | US-002 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 | US-003 | BLOCKED | Actual delivered prerequisites and preceding stories required; all QA NOT_RUN. |
 
@@ -76,3 +76,6 @@ Mandatory: before affected source or QA, read [canonical initiative](../../initi
 
 ### US001 backend receiving-owner checkpoint — 30 November 2026
 Aligned baseline 297bf1221f087228a056518cbc4b4b2ac10d9ed7, central Harness pin unchanged. Exact module/DLD/UIUX/reference blobs and immutable tasks match approval revision 2643dc670695648e728035b29efb0867ad12906e. Added BE13 originalSaleCandidates/originalSaleEligibility (explicit current branch, return action, COMPLETED invoice, bounded exact lookup, actual immutable source line/component/unit facts, optional completion header lock); BE07 eligibleSoldReturnUnits (exact original sale/line/SKU/location and SOLD state, actual serial/IMEI only). No source mutation or registered route, no actual financial eligibility or stock effect. Same-agent source review only; actual types/unit/DB/HTTP and independent review NOT_RUN at this commit. Need cumulative eligibility and return-owned read/quote service, action/schema readiness, original case trace, Web and actual checks; no posting before verified policy. Resolver NOT_RUN. Original cases unchanged.
+
+### US001 cumulative return eligibility checkpoint — 30 November 2026
+Pure BE16 policy uses exact six-place BigInt quantities, aggregates selected conditions per original line, checks prior returned qty and unique sold physical lineage, denies wrong/returned/resold units, wrong line, duplicate physical identity, quantity mismatch and service/condition mismatch; no payment/return document formula. Exact local blobs 7825cdb915059a8fc894937f905ad73db42bb152 (policy), f7034b769cdfb4eccb34cde9b61f371db98ba0d7 (tests). Node22.16 type-strip test 9/9 PASS, strict TypeScript 5.8.3 noUncheckedIndexedAccess/noEmit PASS on policy only. Test registered in existing API unit suite. Same-agent review, not independent. QA02/06/07/09 selection rule portions verified; QA01 selection portion verified; original integrated QA01–09 NOT_RUN. Receiving seams actual service/type/DB verification pending, no route, no financial allocation, no stock write. Next reconcile actual original-sale composite FK and return schema/permissions, then owner service read/quote and responsive approved Web. Do not repeat unchanged policy tests.
