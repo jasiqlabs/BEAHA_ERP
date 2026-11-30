@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-17",
     "story": "US-001",
-    "status": "BE17_US001_ORIGINAL_PURCHASE_STOCK_OWNERS_IMPLEMENTED",
+    "status": "BE17_US001_CUMULATIVE_POLICY_IMPLEMENTED_PARTIAL",
     "source_checkpoint": "77740020aa89adfa7c838bc7dbeca719b156c516",
-    "next": "BE17 US001 finish return-owned eligibility schema/history, cumulative original cap and shared SKU available selection, guarded lookup/detail/selection review, responsive Web, all ten QA cases twice, affected type/unit/API/Neon. Skip only live React/Chromium; no live posting.",
+    "next": "Wire immutable return history schema/privileges and receiving service, guarded API, responsive Web and all ten original cases twice; affected checks. No live React/Chromium.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1975,7 +1975,7 @@
         "next": "BE17 Purchase Returns US001: exact approved scope and actual purchase/inventory owner dependency delta, source-first candidate authoring and original QA code traces only under current owner direction; no live Chromium/runtime repetition. Formal BE16 and batch verification gates retained."
       },
       "be17_us001_checkpoint": {
-        "status": "OWNER_FACADES_IMPLEMENTED_TESTED_PARTIAL",
+        "status": "CUMULATIVE_POLICY_IMPLEMENTED_TESTED_PARTIAL",
         "entry": "68ded585100bfbfb34c26a423ba913f650bb76ab",
         "source_revision": "77740020aa89adfa7c838bc7dbeca719b156c516",
         "purchase_blob": "872a124fa9492d683a8f982cc0f365cf6945ebfd",
@@ -1987,7 +1987,10 @@
         "qa": "Owner-level two review passes only, full ten-case dual trace pending",
         "visual": "NOT_RUN_OWNER_DIRECTED",
         "independent": "NOT_PERFORMED",
-        "next": "BE17 US001 finish return-owned eligibility schema/history, cumulative original cap and shared SKU available selection, guarded lookup/detail/selection review, responsive Web, all ten QA cases twice, affected type/unit/API/Neon. Skip only live React/Chromium; no live posting."
+        "next": "Wire immutable return history schema/privileges and receiving service, guarded API, responsive Web and all ten original cases twice; affected checks. No live React/Chromium.",
+        "cumulative_policy_blob": "c9e0ee3c9a9160fa1f6d96abfbb88438a9500612",
+        "cumulative_test_blob": "22e921b87ef09d616b10f963a3eef54dceeec1be",
+        "cumulative_tests": "7/7 PASS Node22.16 exact source/test blobs; strict tsc PASS pure policy"
       }
     }
   },
