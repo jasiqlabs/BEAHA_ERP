@@ -5604,6 +5604,12 @@
       }
     },
     "bw04": {
+      "workplace_migration_precondition": {
+        "revision": "91a69885a79679295ff1ae597db92b02b3f167f3",
+        "environment": "Neon qa-payroll-20261128 / neondb PG18.7 diagnostic schema read-only",
+        "result": "7/7 tables present, exactly one branch_type single-column CHECK and exactly one typed composite location FK on each employees_profile, attendance_settings, attendance_roster, attendance_file, attendance_mark, attendance_payroll_policy, attendance_payslip",
+        "limitation": "Migration preconditions verified only; 088/089 actual installation/trigger/privilege/runtime/rollback not executed. Baseline app SELECT privileges missing in diagnostic schema."
+      },
       "story": "BE03/US005 QA01–06",
       "next": "Consolidated runtime verification, no repeated unchanged tests",
       "resolver": "NOT_RUN",
@@ -5646,6 +5652,27 @@
       }
     },
     "bw05_06": {
+      "workplace_selector_component": {
+        "revision": "91a69885a79679295ff1ae597db92b02b3f167f3",
+        "component_blob": "67a51163512dcbe258ff4a1a7ad5a25398c79702",
+        "api_blob": "68a124244c91ef5a1cb4318b6ccac3bce1e4019c",
+        "request_blob": "3d57ac77df26f5baf4215b7192d3715517f323b7",
+        "extracted_component_sha256": "84c1c00f396e14a9d194af0532d8e5ffb740637d80b2d92c92c0d817942fdf39",
+        "fixture_sha256": "e1b0145c56cb3a60f9ebe1c4bed526108d98053e472200292066e02674938f78",
+        "bundle_sha256": "43c579f15fc9893cbae8fb0eba1325c44eeb51240f6ed802f0b7b9952081ad53",
+        "environment": "Node 22.16.0 React 19.3.0 esbuild 0.25.12 Chromium 144.0.7559.96",
+        "result": "6/6 viewport/theme runs passed (1440x900, 768x1024, 390x844; light/dark fixture): W1 selection, inactive W2 page, retained selection, removal, trimmed search, exact request query and no-store/same-origin, error hides choices, retry, duplicate response rejection, empty, 401 callback; no page errors or initial-state horizontal overflow",
+        "screenshots": [
+          "88d2dbd3b93c1bd47dbb94390a0196a73d47e843925c6aff9ca6bb83371208f7",
+          "19f95ba58217d1c0620500dbe70fcc4ae1594f80e9d8cd64278a5da9e6308107",
+          "7788f3328f96b974c93af13c8ffa11b2c2ff758af1122a7469d4f8697e2fbba2",
+          "fcf0c9086b9efb28c75040e30bc1443c687338e0416bfbb14611b11d5e6fe14a",
+          "47c0014092f582d2ec52ede7dfc4835ae5010f9d9b4ba68af1ab3c07f1269f88",
+          "31e5920d7b94731fd61c94dc05bffead74ae82136e75a4856e0335078d403143"
+        ],
+        "review": "Inspected 390 light and 1440 dark screenshots; actual extracted BranchPicker function and branch parser, actual shared request source, extracted shared controls and synthetic CSS/theme/shell/fetch. Not byte-verified full file, full product or exact accepted-reference comparison, no real authorization/HTTP/DB. Partial COMPONENT_LOCAL only.",
+        "qa": "US-007-QA02 and QA07 selector portions only; other cases unchanged NOT_RUN"
+      },
       "story": "BE04/US007 QA01–07",
       "predecessor": "BE03 concrete source at 0841121e6f678d4b7e6bbc914adbbfa2b311c4b6; actual DB/UI gate not passed",
       "next": "Consolidated actual warehouse workforce migration, HTTP/DB, geofence/file, payroll/print and responsive verification",
