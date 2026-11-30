@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {purchaseCompletionLocation} from '../locations/public.ts';
+import {purchaseCompletionLocation,resolveScope} from '../locations/public.ts';
 import {preparePurchaseDraftLines,purchaseTaxPolicies} from '../products/public.ts';
 import {addPurchaseStock} from '../inventory/public.ts';
 import {PurchaseInputError,reviewDraftPhysicalCount} from './purchase-draft-input.ts';
@@ -82,10 +82,24 @@ export class PurchaseCompletionService{
  async complete(req:Req,targetValue:unknown,body:unknown){
   const target=id(targetValue,'purchaseId'),x=completionInput(body),key=requireAdminKeys(this.env).operation,hash=changeDigest(key,action,target,x);
   try{return await this.auth.authorize(req.token,{actions:grants,mutation:true,csrf:req.csrf},async(tx,a)=>{
+   // An immutable, committed receipt is a historical read, not a new stock write.
+   // Check before acquiring ACTIVE_WRITE location/registration locks; preserve the
+   // original lock order and check again after the operation lock for new attempts.
+   const findPrior=()=>tx('purchases_operation').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey}).first();
+   const recover=async(prior:NonNullable<Awaited<ReturnType<typeof findPrior>>>)=>{
+    if(!prior.location_id||prior.result_ref!==target)throw denied();
+    await resolveScope(a,action,prior.location_id,'HISTORICAL_READ',tx);
+    const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey,target_ref:target,location_id:prior.location_id}).first('safe_changes');
+    if(!audit)throw absent();
+    if(audit.safe_changes?.paymentPermissionRequired===true||(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments')))requireActions(a,'purchases.payment_record');
+    assertSamePayload(prior.payload_digest,hash);
+    return receipt(target,String(prior.result_version));
+   };
+   const committed=await findPrior();if(committed)return recover(committed);
    const {doc,location}=await lockHeader(tx,a,target);
    await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['purchases|'+a.user.id+'|'+action+'|'+x.requestKey]);
-   const prior=await tx('purchases_operation').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey}).first();
-   if(prior){if(prior.location_id!==location.id||prior.result_ref!==target)throw denied();const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey,target_ref:target}).first('safe_changes');if(!audit)throw absent();if(audit.safe_changes?.paymentPermissionRequired===true)requireActions(a,'purchases.payment_record');assertSamePayload(prior.payload_digest,hash);return receipt(target,String(prior.result_version));}
+   const prior=await findPrior();
+   if(prior){if(prior.location_id!==location.id)throw denied();return recover(prior);}
    if(String(doc.version)!==x.expectedVersion)throw stale();
    const f=await loadFacts(tx,a,doc,location),q=await reviewed(tx,a,f,this.policy,key);if(q.state!=='REVIEWED')throw required();
    if(q.fingerprint!==x.reviewedPolicyFingerprint)throw reReview();
