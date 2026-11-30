@@ -35,8 +35,12 @@ function useReportLoad<T>(load:()=>Promise<T>,signature:string,active:boolean,on
 function ScopeField({locations,value,onChange}:{locations:ReportLocation[];value:string|undefined;onChange:(v:string|undefined)=>void}){
  const ids=value?.split(',')??[];
  const matches=(type:ReportLocation['type'])=>{const list=locations.filter(l=>l.type===type);return list.length>0&&list.length===ids.length&&list.every(l=>ids.includes(l.id));};
- const actual=value===undefined?'all':matches('BRANCH')?'branches':matches('WAREHOUSE')?'warehouses':'custom';
- function change(m:string){if(m==='all')onChange(undefined);else if(m==='branches'||m==='warehouses'){const refs=locations.filter(l=>l.type===(m==='branches'?'BRANCH':'WAREHOUSE')).map(l=>l.id);onChange(refs.join(','));}else onChange('');}
+ const inferred=value===undefined?'all':matches('BRANCH')?'branches':matches('WAREHOUSE')?'warehouses':'custom';
+ const [mode,setMode]=useState(inferred);
+ // Choosing every location of one type manually must not close the custom checklist.
+ const actual=value===undefined?'all':mode==='custom'?'custom':inferred;
+ useEffect(()=>{if(value===undefined)setMode('all');},[value]);
+ function change(m:string){setMode(m as typeof inferred);if(m==='all')onChange(undefined);else if(m==='branches'||m==='warehouses'){const refs=locations.filter(l=>l.type===(m==='branches'?'BRANCH':'WAREHOUSE')).map(l=>l.id);onChange(refs.join(','));}else onChange(value??'');}
  return <div className="report-scope"><Field label="Reporting locations" id="report-location-mode"><select id="report-location-mode" className="admin-select" value={actual} onChange={e=>change(e.target.value)}><option value="all">All authorized locations</option>{locations.some(l=>l.type==='BRANCH')&&<option value="branches">All authorized branches</option>}{locations.some(l=>l.type==='WAREHOUSE')&&<option value="warehouses">All authorized warehouses</option>}<option value="custom">Choose locations</option></select></Field>
  {actual==='custom'&&<fieldset className="report-locations"><legend>Choose permitted locations</legend>{locations.length?locations.map(l=><label key={l.id}><input type="checkbox" checked={ids.includes(l.id)} onChange={e=>onChange((e.target.checked?[...ids,l.id]:ids.filter(id=>id!==l.id)).join(','))}/><span>{l.name} · {l.type==='BRANCH'?'Branch':'Warehouse'}{l.active?'':' · Historical'}</span></label>):<p>No authorized locations.</p>}</fieldset>}
  {value!==undefined&&(!value||ids.length>100)&&<p className="field-error" role="alert">Choose between 1 and 100 locations, or use all authorized locations.</p>}</div>;
