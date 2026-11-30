@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,queryActive,stale,nextVersion,actorLabels} from '../identity/public.ts';
 import {journalBranch,journalBranches} from '../locations/public.ts';
-import {accountCreate,accountEdit,journalCreate,journalEdit,journalDate,journalTotals,journalPost,postingTotals} from './journal-input.ts';
+import {accountCreate,accountEdit,validateAccountStatusChange,journalCreate,journalEdit,journalDate,journalTotals,journalPost,postingTotals} from './journal-input.ts';
 import type {JournalLineInput} from './journal-input.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 
@@ -58,6 +58,7 @@ export async function saveAccount(tx:Tx,a:AuthorizedIdentity,target:unknown,raw:
  }
  const data=x as ReturnType<typeof accountEdit>,row=await tx<Account>('journals_account').where({id:ref!}).forUpdate().first();if(!row)throw absent();
  if(String(row.version)!==data.expectedVersion)throw stale();
+ validateAccountStatusChange(row.active,data.active);
  const version=nextVersion(String(row.version)),changes={...(data.code!==undefined?{code:data.code}:{}),...(data.name!==undefined?{name:data.name}:{}),...(data.active!==undefined?{active:data.active}:{})};
  // Unique indexes arbitrate concurrent creates and renames; convert only the expected uniqueness violation.
  try{await tx('journals_account').where({id:ref!}).update({...changes,version,updated_at:tx.raw('clock_timestamp()')});}
