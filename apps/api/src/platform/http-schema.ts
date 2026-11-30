@@ -59760,7 +59760,9 @@ export const openApi ={
           "DELIVERY",
           "LEADS",
           "COMPLAINTS",
-          "ATTENDANCE"
+          "ATTENDANCE",
+          "WORKFORCE",
+          "ISSUED_PAYROLL"
         ]
       },
       "ReportColumn": {
@@ -59880,7 +59882,7 @@ export const openApi ={
             "items": {
               "$ref": "#/components/schemas/ReportCatalogItem"
             },
-            "maxItems": 20
+            "maxItems": 22
           },
           "locations": {
             "type": "array",
