@@ -1742,9 +1742,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_ORDINARY_REVIEW_CANDIDATE_AFFECTED_CHECKS_RECORDED",
+    "status": "US002_INVENTORY_PARTICIPANT_CANDIDATE",
     "source_checkpoint": "5a8a6aaf05b6e8ad05ef5912fcc1505dcf6787a4",
-    "next": "US002 bounded source-candidate preparation: verify actual BE07 return-stock/BE11 credit owner seams, implement approved atomic completion only against delivered reviewed contracts; no live posting/activation or formal predecessor acceptance. Preserve actual statutory/finance, full clean-prefix migration/locked build, integrated HTTP/DB/visual and independent gates.",
+    "next": "US002 atomic completion candidate: original sale exclusive lock, review fingerprint/current protected financial authority, exact persisted allocation, authorized wallet credit, inventory returnUnits, durable return/settlement/audit/operation and scoped recovery; no live activation. Then approved responsive Web and consolidated actual feasible QA.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1929,6 +1929,19 @@
         "prevention": "Early strict targeted types, actual SQL/Knex compatibility and ordered migration numbers, contract generation check, only affected regressions, no duplicate trackers or unnecessary screenshots.",
         "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy.",
         "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain."
+      },
+      "be16_us002_checkpoint": {
+        "status": "INVENTORY_PARTICIPANT_CANDIDATE",
+        "entry": "db4e2a59cd63a0084c5f05afead8cebfb57286df",
+        "inventory_source_blob": "0fa22dc4922625d043aea6d14ffe3b87bb9c7a90",
+        "inventory_test_blob": "c48f84729e6b708d57ad0a47418b92a177a26aa0",
+        "inventory_tests": "6/6 PASS synthetic boundaries Node22.16",
+        "wallet": "existing creditForReturn verified source contract",
+        "independent": "NOT_PERFORMED",
+        "full_typecheck": "NOT_RUN",
+        "integrated_qa": "NOT_RUN",
+        "formal_predecessor": "PENDING",
+        "next": "US002 atomic completion candidate: original sale exclusive lock, review fingerprint/current protected financial authority, exact persisted allocation, authorized wallet credit, inventory returnUnits, durable return/settlement/audit/operation and scoped recovery; no live activation. Then approved responsive Web and consolidated actual feasible QA."
       }
     }
   },
