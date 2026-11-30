@@ -16,17 +16,17 @@ type Document={id:string;location_id:string;state:string;version:string};
 const mutationActions:readonly string[]=['suppliers.create','suppliers.edit','suppliers.status','purchases.create','purchases.edit','purchases.complete'];
 function parse<T>(work:()=>T):T{try{return work();}catch(e){if(e instanceof PurchaseInputError)throw invalid(e.field,e.message);throw e;}}
 function confirmed(ref:string,version:string){return {state:'CONFIRMED' as const,resultRef:ref,resultVersion:version};}
-async function supplierScope(tx:Tx,a:AuthorizedIdentity,action:SupplierAction,location:string|null){
+async function supplierScope(tx:Tx,a:AuthorizedIdentity,action:SupplierAction,location:string|null,mode:'ACTIVE_WRITE'|'HISTORICAL_READ'='ACTIVE_WRITE'){
  requireActions(a,action);
  // Protected Master Admin is the existing explicit organization-wide authority.
  // All other supplier mutations must bind a real currently authorized location.
  if(location===null){if(!a.role.protected)throw denied();return null;}
- const scope=await resolveScope(a,action,location,'ACTIVE_WRITE',tx);
+ const scope=await resolveScope(a,action,location,mode,tx);
  return scope.id;
 }
-async function draftScope(tx:Tx,a:AuthorizedIdentity,action:DraftAction,location:string){
+async function draftScope(tx:Tx,a:AuthorizedIdentity,action:DraftAction,location:string,mode:'ACTIVE_WRITE'|'HISTORICAL_READ'='ACTIVE_WRITE'){
  requireActions(a,action,'purchases.cost_enter');
- return (await resolveScope(a,action,location,'ACTIVE_WRITE',tx)).id;
+ return (await resolveScope(a,action,location,mode,tx)).id;
 }
 async function guardKey(tx:Tx,a:AuthorizedIdentity,action:MutationAction,key:string){
  await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['purchases|'+a.user.id+'|'+action+'|'+key]);
@@ -76,10 +76,19 @@ export class PurchaseDraftService{
  private async supplierMutation(req:Request,action:SupplierAction,target:string|null,x:SupplierInput){
   const hash=changeDigest(requireAdminKeys(this.env).operation,action,target,x);
   return this.auth.authorize(req.token,{actions:[action],mutation:true,csrf:req.csrf},async(tx,a)=>{
-   const location=await supplierScope(tx,a,action,x.contextLocationId??null);
+   const requested=x.contextLocationId??null;
+   if(requested===null&&!a.role.protected)throw denied();
+   const recover=async(prior:Receipt)=>{
+    if(prior.location_id!==requested||target!==null&&prior.result_ref!==target)throw denied();
+    await supplierScope(tx,a,action,prior.location_id,'HISTORICAL_READ');
+    assertSamePayload(prior.payload_digest,hash);return confirmed(prior.result_ref,String(prior.result_version));
+   };
+   // Committed receipts are historical reads, never authority for a new write.
+   const committed=await receipt(tx,a,action,x.requestKey);if(committed)return recover(committed);
+   const location=await supplierScope(tx,a,action,requested);
    await guardKey(tx,a,action,x.requestKey);
    const prior=await receipt(tx,a,action,x.requestKey);
-   if(prior){await supplierScope(tx,a,action,prior.location_id);if(prior.location_id!==location)throw denied();assertSamePayload(prior.payload_digest,hash);return confirmed(prior.result_ref,String(prior.result_version));}
+   if(prior)return recover(prior);
    if(action==='suppliers.create'){
     if(!('name' in x))throw invalid('request','Review supplier details.');
     const ref=randomUUID();await tx('purchases_supplier').insert({id:ref,name:x.name,mobile:x.mobile,address:x.address});
@@ -101,11 +110,18 @@ export class PurchaseDraftService{
   const x=parse(()=>parsePurchaseDraft(body)),action='purchases.create';
   const hash=changeDigest(requireAdminKeys(this.env).operation,action,null,x);
   return this.auth.authorize(req.token,{actions:[action,'purchases.cost_enter'],mutation:true,csrf:req.csrf},async(tx,a)=>{
-   const location=await draftScope(tx,a,action,id(x.locationId,'locationId'));
+   const requested=id(x.locationId,'locationId');
    if(x.proposedPayments.length)requireActions(a,'purchases.payment_record');
+   const recover=async(prior:Receipt)=>{
+    if(!prior.location_id||prior.location_id!==requested)throw denied();
+    await draftScope(tx,a,action,prior.location_id,'HISTORICAL_READ');
+    assertSamePayload(prior.payload_digest,hash);return confirmed(prior.result_ref,String(prior.result_version));
+   };
+   const committed=await receipt(tx,a,action,x.requestKey);if(committed)return recover(committed);
+   const location=await draftScope(tx,a,action,requested);
    await guardKey(tx,a,action,x.requestKey);
    const prior=await receipt(tx,a,action,x.requestKey);
-   if(prior){if(!prior.location_id)throw denied();await draftScope(tx,a,action,prior.location_id);if(prior.location_id!==location)throw denied();assertSamePayload(prior.payload_digest,hash);return confirmed(prior.result_ref,String(prior.result_version));}
+   if(prior)return recover(prior);
    await lockSupplier(tx,x.supplierId);
    const prepared=await prepareLines(tx,a,action,x),target=randomUUID();
    await tx('purchases_document').insert({id:target,location_id:location,supplier_id:x.supplierId,supplier_invoice_display:x.invoiceNumber,invoice_date:x.invoiceDate,created_by:a.user.id});
@@ -117,21 +133,23 @@ export class PurchaseDraftService{
   const target=id(targetValue,'purchaseId'),x=parse(()=>parsePurchaseDraft(body,'edit')),action='purchases.edit';
   const hash=changeDigest(requireAdminKeys(this.env).operation,action,target,x);
   return this.auth.authorize(req.token,{actions:[action,'purchases.cost_enter'],mutation:true,csrf:req.csrf},async(tx,a)=>{
-   const hint=await tx<Document>('purchases_document').where({id:target}).first('location_id');if(!hint)throw absent();
-   const location=await draftScope(tx,a,action,hint.location_id);
-   await guardKey(tx,a,action,x.requestKey);
-   const prior=await receipt(tx,a,action,x.requestKey);
-   if(prior){
-    if(!prior.location_id)throw denied();await draftScope(tx,a,action,prior.location_id);
-    if(prior.location_id!==location||prior.result_ref!==target)throw denied();
+   const recover=async(prior:Receipt)=>{
+    if(!prior.location_id||prior.result_ref!==target)throw denied();
+    await draftScope(tx,a,action,prior.location_id,'HISTORICAL_READ');
     // Recheck the original mutation permission, not just the current body.
     // Removal/edit of previous proposed amounts is also a protected mutation.
-    const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey,target_ref:target}).first('safe_changes');
+    const audit=await tx('purchases_audit').where({actor_id:a.user.id,action_key:action,request_key:x.requestKey,target_ref:target,location_id:prior.location_id}).first('safe_changes');
     if(!audit)throw absent();
     if(audit.safe_changes?.paymentPermissionRequired===true||(Array.isArray(audit.safe_changes?.fields)&&audit.safe_changes.fields.includes('proposedPayments')))requireActions(a,'purchases.payment_record');
     assertSamePayload(prior.payload_digest,hash);
     return confirmed(prior.result_ref,String(prior.result_version));
-   }
+   };
+   const committed=await receipt(tx,a,action,x.requestKey);if(committed)return recover(committed);
+   const hint=await tx<Document>('purchases_document').where({id:target}).first('location_id');if(!hint)throw absent();
+   const location=await draftScope(tx,a,action,hint.location_id);
+   await guardKey(tx,a,action,x.requestKey);
+   const prior=await receipt(tx,a,action,x.requestKey);
+   if(prior){if(prior.location_id!==location)throw denied();return recover(prior);}
    const row=await tx<Document>('purchases_document').where({id:target,location_id:location}).forUpdate().first();if(!row)throw absent();
    if(row.state!=='DRAFT')throw invalid('purchase','Completed purchases cannot be edited. Use the authorized correction workflow.');
    if(String(row.version)!==x.expectedVersion)throw stale();
