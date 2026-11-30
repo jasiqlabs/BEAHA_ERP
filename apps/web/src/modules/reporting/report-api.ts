@@ -1,4 +1,4 @@
-import type {ReportKey,ReportCatalog,ReportCatalogItem,ReportColumn,ReportLocation,ReportResult,ReportCell,ReportTotal,ReportDashboard,DashboardTile,ReportSourceFilter} from '@beaha/contracts';
+import type {ReportKey,ReportCatalog,ReportCatalogItem,ReportColumn,ReportLocation,ReportResult,ReportCell,ReportTotal,ReportDashboard,DashboardTile,ReportSourceFilter,ReportChoices} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,string} from '../identity/admin-api.ts';
 import {requestJson} from '../../shared/api.ts';
 export const reportKeys=['SALES','CUSTOMER_SALES','PURCHASE','SUPPLIER_PURCHASE','SALES_RETURN','PURCHASE_RETURN','PRODUCT_INVENTORY','BRANCH_STOCK','WAREHOUSE_STOCK','STOCK_TRANSFER','PAYMENT_MODE','FINANCE_DO','WALLET','GST','NON_GST','ESTIMATE','DELIVERY','LEADS','COMPLAINTS','ATTENDANCE'] as const;
@@ -52,19 +52,10 @@ export const reportApi={
  async dashboard(c:ReportCatalog,filter:Filters){return parseDashboard(await requestJson('/dashboard'+params(filter),{signal:AbortSignal.timeout(20000)}),c);}
 };
 export type NamedOption={id:string;label:string};
-export function lookupSource(field:string,key:ReportKey,actions:readonly string[],locationId:string,search:string):string|null{
- const has=(...a:string[])=>a.every(k=>actions.includes(k));
- if(field==='customerId'&&has('customers.view','locations.context')&&locationId)return '/customers'+params({locationId,search,limit:25});
- if(field==='supplierId'&&has('purchases.view','locations.context'))return '/purchases/supplier-options'+params({locationIds:locationId||undefined,search,limit:25});
- if(field==='skuId'&&has('products.catalog.view','locations.context')&&locationId)return '/catalog'+params({locationId,search,limit:25});
- if(field==='employeeId'&&key==='LEADS'&&has('leads.view','leads.assign')&&locationId)return '/leads/options/employees'+params({branchId:locationId,search});
- if(field==='employeeId'&&has('employees.view')&&locationId)return '/employees/options'+params({branchId:locationId,search,limit:25});
- if(field==='deliveryType'&&has('delivery.types.view'))return '/delivery/types'+params({search,limit:25});
- return null;
-}
-export async function namedOptions(field:string,path:string):Promise<NamedOption[]>{
- const r=record(await read(path));
- return unique(bounded(r.items,50,v=>{const x=record(v);return field==='skuId'?{id:uuid(x.skuId),label:[text(x.name),text(x.variantLabel),text(x.itemCode)].filter(Boolean).join(' · ')}:{id:uuid(x.id),label:text(x.name)};}),x=>x.id);
+export async function namedOptions(item:ReportCatalogItem,field:string,filter:Filters,search:string):Promise<ReportChoices>{
+ if(!item.dimensions.includes(field)||!idDimensions.has(field))return bad();
+ const r=record(await read('/reports/'+item.key+'/options'+params({field,search,locationIds:filter.locationIds,...(item.dated?{from:filter.from,to:filter.to}:{})})));
+ return {items:unique(bounded(r.items,50,v=>{const x=record(v);return {id:uuid(x.id),label:text(x.label)};}),x=>x.id),hasMore:boolean(r.hasMore)};
 }
 export function minorText(v:string){const n=BigInt(v),a=n<0n?-n:n;return (n<0n?'−':'')+'₹ '+(a/100n).toLocaleString('en-IN')+'.'+(a%100n).toString().padStart(2,'0');}
 export function displayStatus(v:string){return v.toLowerCase().replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());}

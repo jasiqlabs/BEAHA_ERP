@@ -2,3 +2,4 @@
 export {attendanceScopedReport} from './attendance-history-service.ts';
 
 export {attendanceCentralReport} from './attendance-history-service.ts';
+export {attendanceReportChoices} from './attendance-history-service.ts';

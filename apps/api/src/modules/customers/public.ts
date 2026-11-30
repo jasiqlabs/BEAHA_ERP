@@ -88,3 +88,8 @@ export async function walletReportNames(tx:Tx,a:AuthorizedIdentity,refs:readonly
  const rows=await tx('customers_customer').whereIn('id',ids).select('id','name') as {id:string;name:string}[];
  if(rows.length!==ids.length)throw denied();return new Map(rows.map(r=>[r.id,r.name]));
 }
+
+/** Minimal label for already scoped wallet fact customer references only. */
+export function walletReportChoiceNames(tx:Tx,a:AuthorizedIdentity,ids:ReturnType<Tx['queryBuilder']>){
+ requireActions(a,'reports.wallet.view');return tx('customers_customer').whereIn('id',ids).select('id','name as label');
+}

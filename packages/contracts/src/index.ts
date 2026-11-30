@@ -456,3 +456,5 @@ export type ReportResult = { key: ReportKey; columns: Array<ReportColumn>; rows:
 export type ReportSourceFilter = { locationIds?: string; from?: string; to?: string; status?: string; };
 export type DashboardTile = { key: ReportKey; label: string; status: "READY" | "EMPTY" | "UNAVAILABLE"; actualCount?: string; asOf: string; sourceFilter: ReportSourceFilter; };
 export type ReportDashboard = { tiles: Array<DashboardTile>; from: string; to: string; };
+export type ReportChoice = { id: string; label: string; };
+export type ReportChoices = { items: Array<ReportChoice>; hasMore: boolean; };

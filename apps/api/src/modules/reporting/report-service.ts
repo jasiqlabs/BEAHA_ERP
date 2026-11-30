@@ -7,6 +7,7 @@ import {REPORTS,reportKey,reportAction,reportInput,scopedLocations,dateRange} fr
 import type {ReportKey} from './report-policy.ts';
 import {availableReportAdapter} from './report-adapters.ts';
 import {ScopedReportReader} from './scoped-report-reader.ts';
+import {reportChoiceInput,choiceReader} from './report-choices.ts';
 import {presentReport,reportColumns} from './report-presentation.ts';
 const keys=Object.keys(REPORTS) as ReportKey[];
 function localToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
@@ -30,6 +31,10 @@ export class ReportService{
   const key=reportKey(value),today=localToday(),input=reportInput(key,raw,today),owner=availableReportAdapter(key);if(!owner)throw denied();
   try{const r=await this.reader.read(token,key,raw,today,owner);return presentReport(key,r,!!input.dimensions.skuId);}
   catch(e){return unavailable(e);}
+ }
+ async choices(token:unknown,value:unknown,raw:unknown){
+  const key=reportKey(value),input=reportChoiceInput(key,raw);
+  try{const result=await this.reader.read(token,key,input.filter,localToday(),choiceReader(key,input.field,input.search));return {items:result.rows,hasMore:result.amountMeaning==='MORE_OPTIONS'};}catch(e){return unavailable(e);}
  }
  async dashboard(token:unknown,raw:unknown){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw invalid('request','Choose valid dashboard filters.');

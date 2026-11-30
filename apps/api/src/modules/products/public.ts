@@ -401,3 +401,10 @@ export function reportStockProducts(actor:AuthorizedIdentity,tx:Tx,action:string
  if(!['reports.product_inventory.view','reports.branch_stock.view','reports.warehouse_stock.view','reports.stock_transfer.view'].includes(action))throw denied();requireActions(actor,action);
  return tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS').select('s.id as sku_id','s.item_code','f.name as product_name','u.name as unit_label');
 }
+
+/** Names/item codes for already report-scoped SKU references, no pricing/stock or standalone catalog grant. */
+export function reportSkuChoiceNames(tx:Tx,a:AuthorizedIdentity,action:string,ids:ReturnType<Tx['queryBuilder']>){
+ if(!['reports.sales.view','reports.customer_sales.view','reports.purchase.view','reports.supplier_purchase.view','reports.sales_return.view','reports.purchase_return.view','reports.product_inventory.view','reports.branch_stock.view','reports.warehouse_stock.view','reports.stock_transfer.view','reports.gst.view','reports.non_gst.view','reports.estimate.view','reports.complaints.view'].includes(action))throw denied();
+ requireActions(a,action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').whereIn('s.id',ids).select('s.id',tx.raw("concat_ws(' · ',f.name,s.item_code) AS label"));
+}

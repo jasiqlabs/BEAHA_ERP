@@ -2,7 +2,7 @@ import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireActions,requireAdminKeys,id,invalid,denied,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
 import {attendanceReportBranches,attendanceReportBranch,reportLocationSelection} from '../locations/public.ts';
-import {attendanceOwnHistoryEmployee,attendanceOwnHistoryLabels,attendanceCurrentReportProfiles,attendanceReportNames} from '../employees/public.ts';
+import {attendanceOwnHistoryEmployee,attendanceOwnHistoryLabels,attendanceCurrentReportProfiles,attendanceReportNames,attendanceReportChoiceNames} from '../employees/public.ts';
 import {validReportRange,validReportPage} from '../../platform/report-input.ts';
 import {AttendanceInputError} from './attendance-input.ts';
 import {localBusinessDate} from './attendance-mark-policy.ts';
@@ -163,4 +163,13 @@ export async function attendanceCentralReport(tx:Tx,a:AuthorizedIdentity,refs:re
  if(!row||!Array.isArray(row.items))throw new Error('Attendance central report invariant');
  const page=row.items.slice(0,limit),last=page.at(-1),names=await attendanceReportNames(tx,a,page.map(x=>x.employee_id),action);
  return {rows:page.map(x=>{const name=names.get(x.employee_id);if(!name||!x.branch_name)throw new Error('Attendance report label unavailable');return {id:x.employee_id,employee:name,location:x.branch_name,date:x.business_date,status:x.status,markedAt:x.marked_at?new Date(x.marked_at).toISOString():null,clockedOutAt:x.clocked_out_at?new Date(x.clocked_out_at).toISOString():null};}),totals:{total:row.total,present:row.present,absent:row.absent,notMarked:row.not_marked,unknown:row.unknown},nextAnchor:row.items.length>limit&&last?[last.business_date,last.employee_id] as [string,string]:undefined};
+}
+
+export async function attendanceReportChoices(tx:Tx,a:AuthorizedIdentity,key:string,field:string,refs:readonly string[],range:{from:string;to:string}){
+ if(key!=='ATTENDANCE'||field!=='employeeId')throw denied();
+ const action='reports.attendance.view' as const;await reportLocationSelection(tx,a,action,refs,false);
+ const day=await today(tx);if(!validReportRange(range.from,range.to)||range.to>day)throw invalid('to','Choose a date range ending today or earlier.');
+ const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,range,day);
+ const ids=tx.from(tx.raw('('+facts.sql+' SELECT DISTINCT employee_id AS id FROM projected) AS facts',facts.bindings)).select('facts.id');
+ return {query:attendanceReportChoiceNames(tx,a,ids)};
 }

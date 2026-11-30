@@ -131,3 +131,11 @@ export async function leadAssignmentTarget(tx:Tx,a:AuthorizedIdentity,branchId:s
 export async function leadAssigneeActive(tx:Tx,a:AuthorizedIdentity,branchId:string,employeeId:string){
  requireActions(a,'leads.view');return !!await eligibleLeadProfiles(tx,a,branchId).where('p.id',employeeId).first();
 }
+
+/** Only profile names linked to the attendance owner's already scoped fact projection. */
+export function attendanceReportChoiceNames(tx:Tx,a:AuthorizedIdentity,ids:ReturnType<Tx['queryBuilder']>){
+ requireActions(a,'reports.attendance.view');
+ const profiles=tx('employees_profile').whereIn('id',ids);
+ const accounts=attendanceReportAccounts(tx,a,profiles.clone().select('user_id'),false,'reports.attendance.view');
+ return tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids.clone()).select('p.id','u.name as label');
+}

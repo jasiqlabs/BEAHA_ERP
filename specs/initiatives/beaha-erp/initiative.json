@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-001",
-    "status": "BE21_SCOPED_SELECTOR_OWNER_PROJECTIONS",
-    "source_checkpoint": "2330068be948c7ca4be2857b390b2b996f493718",
-    "next": "Compose remaining attendance/names facades and shared read-only report choices API and Web, then affected checks. Existing report workspace candidate remains IN_PROGRESS.",
+    "status": "BE21_REPORT_WORKSPACE_AND_SCOPED_NAMED_CHOICES_SOURCE_CANDIDATE",
+    "source_checkpoint": "c392c0296394e18437d4e1278772bf5205e0f72b",
+    "next": "Consolidated affected source review and feasible focused tests; verify actual typed SQL, architecture, migrations, all original dual QA and integration. Finance DO verification pending; BW07 draft. Do not claim formal closure.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
