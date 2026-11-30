@@ -1,4 +1,4 @@
-import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection} from '@beaha/contracts';
+import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection,ReturnFinancialAllocation} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 function uuid(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s.toLowerCase();}
 function label(v:unknown,max=500){const s=string(v);if(!s.trim()||[...s].length>max||/[\u0000-\u001f\u007f]/u.test(s))return bad();return s;}
@@ -28,8 +28,18 @@ export function parseReturnDetail(v:unknown,branchId:string,saleRef:string):Retu
 function selection(v:unknown):ReturnSelection{const x=record(v),unitRefs=array(x.unitRefs,uuid).sort();if(unitRefs.length>500||!distinct(unitRefs))return bad();return {sourceLineId:uuid(x.sourceLineId),baseQty:qty(x.baseQty,true),unitRefs,condition:condition(x.condition)};}
 export function parseReturnReview(v:unknown,input:ReturnReviewInput,invoiceDisplay:string):ReturnReviewResult{
  const x=record(v),selected=array(x.selection,selection),expected=input.lines.map(selection);
- if(x.status!=='CONFIG_REQUIRED'||x.invoiceDisplay!==invoiceDisplay||JSON.stringify(selected)!==JSON.stringify(expected))return bad();
- return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected};
+ if(x.invoiceDisplay!==invoiceDisplay||JSON.stringify(selected)!==JSON.stringify(expected))return bad();
+ if(x.status==='CONFIG_REQUIRED')return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected};
+ if(x.status!=='REVIEWED')return bad();
+ const returnMinor=minor(x.returnMinor),maximumSettlementMinor=minor(x.maximumSettlementMinor),fingerprint=string(x.fingerprint),expiresAt=string(x.expiresAt),token=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(fingerprint);
+ if(!token||!Number.isSafeInteger(Number(token[1]))||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)!==Number(token[1])||BigInt(maximumSettlementMinor)>BigInt(returnMinor))return bad();
+ const requested=new Map<string,bigint>();for(const l of expected)requested.set(l.sourceLineId,(requested.get(l.sourceLineId)??0n)+scaledQuantity(l.baseQty)!);
+ const allocations=array(x.allocations,(v):ReturnFinancialAllocation=>{const y=record(v),sourceLineId=uuid(y.sourceLineId),m=record(y.amounts),baseQty=qty(m.baseQty,true),grossMinor=minor(m.grossMinor),discountMinor=minor(m.discountMinor),preTaxDiscountMinor=minor(m.preTaxDiscountMinor),postTaxDiscountMinor=minor(m.postTaxDiscountMinor),taxableMinor=minor(m.taxableMinor),cgstMinor=minor(m.cgstMinor),sgstMinor=minor(m.sgstMinor),igstMinor=minor(m.igstMinor),linePayableMinor=minor(m.linePayableMinor);
+  if(!requested.has(sourceLineId)||scaledQuantity(baseQty)!==requested.get(sourceLineId)||BigInt(preTaxDiscountMinor)+BigInt(postTaxDiscountMinor)!==BigInt(discountMinor)||BigInt(taxableMinor)+BigInt(cgstMinor)+BigInt(sgstMinor)+BigInt(igstMinor)-BigInt(postTaxDiscountMinor)!==BigInt(linePayableMinor)||BigInt(discountMinor)>BigInt(grossMinor)||BigInt(igstMinor)>0n&&(BigInt(cgstMinor)>0n||BigInt(sgstMinor)>0n))return bad();
+  return {sourceLineId,amounts:{baseQty,grossMinor,discountMinor,preTaxDiscountMinor,postTaxDiscountMinor,taxableMinor,cgstMinor,sgstMinor,igstMinor,linePayableMinor}};
+ });
+ if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((sum,a)=>sum+BigInt(a.amounts.linePayableMinor),0n)!==BigInt(returnMinor))return bad();
+ return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected,returnMinor,maximumSettlementMinor,allocations,fingerprint,expiresAt};
 }
 export const returnApi={
  async candidates(branchId:string,invoiceSearch:string){return parseReturnCandidates(await read('/sales-returns/eligible'+params({branchId,invoiceSearch})));},

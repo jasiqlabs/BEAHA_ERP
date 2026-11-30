@@ -57,3 +57,6 @@ export function validateReturnSettlement(input:{returnMinor:string;eligibleRecei
  if(prior>eligible||refund+credit>value||refund+credit>eligible-prior)return reject('The refund or store credit exceeds the verified eligible received amount.');
  return {refundMinor:String(refund),creditMinor:String(credit),settledMinor:String(refund+credit)};
 }
+
+// Shared exact parsers for the owner review assembly; no new rounding rule.
+export {money as parseReturnMoney,quantity as parseReturnQuantity,quantityText as formatReturnQuantity};

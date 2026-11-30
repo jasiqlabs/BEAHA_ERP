@@ -1709,9 +1709,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "US001_FINANCIAL_ARITHMETIC_CANDIDATE_TESTED_ACTIVATION_PENDING",
-    "source_checkpoint": "2a3e62a259d78868b3e7008bd2f0f5710eef7fd2",
-    "next": "US001 27 distinct focused tests, 6 component groups and 090/091 isolated SQL retained; pure original-component allocation and explicit received-entitlement guard tested; verify actual applicable D04 return rules and integrate protected policy and fingerprint before closing US001. No posting or assumed approval.",
+    "status": "US001_ELIGIBILITY_AND_FINANCIAL_REVIEW_SOURCE_CANDIDATE_ASSEMBLED_APPROVAL_REQUIRED",
+    "source_checkpoint": "7bdb427c976b3ae2549693517025bbafcc82d4e9",
+    "next": "US001 backend/Web financial review candidate assembled; actual lawful D04 policy and protected resolver registration remain the genuine functional gate; do not iterate speculative variants or repeat unchanged evidence. Continue only approved dependency-ready work; full locked app/independent acceptance pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1808,11 +1808,11 @@
         "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
       },
       "be16_us001_checkpoint": {
-        "revision": "2a3e62a259d78868b3e7008bd2f0f5710eef7fd2",
-        "status": "ELIGIBILITY_AND_MONEY_CANDIDATE_TESTED_NOT_FORMAL_STORY_COMPLETE",
+        "revision": "7bdb427c976b3ae2549693517025bbafcc82d4e9",
+        "status": "ELIGIBILITY_AND_FINANCIAL_REVIEW_CANDIDATE_ASSEMBLED_NOT_FORMAL_STORY_COMPLETE",
         "targeted": {
           "eligibility": 9,
-          "service_adapter": 8,
+          "service_adapter": 9,
           "component_viewport_theme": 6,
           "isolated_sql_migrations": [
             "090",
@@ -1820,13 +1820,17 @@
           ],
           "web_isolated_typecheck": "PASS_PRODUCT_MODE",
           "financial_arithmetic": 10,
-          "distinct_focused_total": 27,
+          "distinct_focused_total": 33,
           "service_adapter_current_delta": "8/8 PASS on developer-typed owner source",
-          "financial_isolated_strict_typecheck": "PASS"
+          "financial_isolated_strict_typecheck": "PASS",
+          "financial_review_assembly": 5,
+          "affected_consolidated_run": "24/24 PASS",
+          "financial_review_component_viewport_theme": 6,
+          "financial_review_web_typecheck": "PASS_ISOLATED_PRODUCT_MODE"
         },
         "source_trace": "9 original cases individually dispositioned in sales-returns/tasks.md; all integrated NOT_RUN",
-        "financial_policy": "CONFIG_REQUIRED; pure synthetic cumulative half-up candidate and received-entitlement cap tested, no live policy activation",
-        "remaining": "Actual D04/CA verified return policy (document rounding, paid/unpaid/finance entitlement, permitted modes), protected quote/fingerprint integration, full locked build and actual integrated/independent review."
+        "financial_policy": "Trusted resolver seam, actual prior money assembly and review fingerprint candidate implemented. Current HTTP controller unregistered resolver and CONFIG_REQUIRED; no approval or settlement activation.",
+        "remaining": "Actual D04/CA lawful return policy and approved protected resolver, full locked compile, integrated actual app/role/DB, reference visual parity and independent acceptance. No speculative further changes; no dependent posting."
       },
       "execution_strategy": {
         "status": "OWNER_APPROVED_LEAN_EXECUTION",
@@ -1846,7 +1850,8 @@
         ],
         "reuse": "Existing owner facades, shared UI/security, 12-part verified offline bundle, exact unchanged approval/review/test evidence; no repeat without affected delta.",
         "prevention": "Early strict targeted types, actual SQL/Knex compatibility and ordered migration numbers, contract generation check, only affected regressions, no duplicate trackers or unnecessary screenshots.",
-        "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy."
+        "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy.",
+        "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain."
       }
     }
   },

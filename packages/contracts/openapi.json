@@ -48576,34 +48576,172 @@
         ]
       },
       "ReturnReviewResult": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "CONFIG_REQUIRED"
+                ]
+              },
+              "invoiceDisplay": {
+                "type": "string"
+              },
+              "selection": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReturnSelection"
+                },
+                "maxItems": 100
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "invoiceDisplay",
+              "selection",
+              "message"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "REVIEWED"
+                ]
+              },
+              "invoiceDisplay": {
+                "type": "string"
+              },
+              "selection": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReturnSelection"
+                },
+                "maxItems": 100
+              },
+              "returnMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "maximumSettlementMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "allocations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReturnFinancialAllocation"
+                },
+                "maxItems": 100
+              },
+              "message": {
+                "type": "string"
+              },
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^v1\\.([1-9][0-9]{0,15})\\.([0-9a-f]{64})$"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "status",
+              "invoiceDisplay",
+              "selection",
+              "returnMinor",
+              "maximumSettlementMinor",
+              "allocations",
+              "message",
+              "fingerprint",
+              "expiresAt"
+            ]
+          }
+        ]
+      },
+      "ReturnAllocatedMoney": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "status": {
+          "baseQty": {
             "type": "string",
-            "enum": [
-              "CONFIG_REQUIRED"
-            ]
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
           },
-          "invoiceDisplay": {
-            "type": "string"
+          "grossMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           },
-          "selection": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReturnSelection"
-            },
-            "maxItems": 100
+          "discountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           },
-          "message": {
-            "type": "string"
+          "preTaxDiscountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "postTaxDiscountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "taxableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "cgstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "sgstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "igstMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "linePayableMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           }
         },
         "required": [
-          "status",
-          "invoiceDisplay",
-          "selection",
-          "message"
+          "baseQty",
+          "grossMinor",
+          "discountMinor",
+          "preTaxDiscountMinor",
+          "postTaxDiscountMinor",
+          "taxableMinor",
+          "cgstMinor",
+          "sgstMinor",
+          "igstMinor",
+          "linePayableMinor"
+        ]
+      },
+      "ReturnFinancialAllocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sourceLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amounts": {
+            "$ref": "#/components/schemas/ReturnAllocatedMoney"
+          }
+        },
+        "required": [
+          "sourceLineId",
+          "amounts"
         ]
       }
     },

@@ -3,7 +3,21 @@ import {invalid,requireActions,denied} from '../identity/public.ts';
 import {originalSaleCandidates,originalSaleEligibility} from '../sales/public.ts';
 import {eligibleSoldReturnUnits} from '../inventory/public.ts';
 import {buildReturnEligibility,validateReturnSelection,ReturnEligibilityError} from './return-eligibility.ts';
+import {prepareFinancialReturn,signFinancialReturn} from './return-financial-review.ts';
+import type {ReturnReviewSource,ReturnFinancialHistory,VerifiedReturnAuthority} from './return-financial-review.ts';
+import {ReturnMoneyError} from './return-money-allocation.ts';
 type PriorRow={source_sale_line_id:string;base_qty:string;unit_id:string|null};
+/** Server-only receiving seam. No resolver is registered until the actual D04
+ * approval source and applicable payment/document rules are verified. */
+export type ReturnFinancialResolver=(tx:Tx,a:AuthorizedIdentity,source:ReturnReviewSource)=>Promise<{policy:VerifiedReturnAuthority;key:Buffer;now:number}|null>;
+type PriorFinancialRow={source_sale_line_id:string;base_qty:string;discount_minor:string;post_tax_discount_minor:string;taxable_minor:string;cgst_minor:string;sgst_minor:string;igst_minor:string;total_minor:string};
+async function financialHistory(tx:Tx,saleRef:string):Promise<ReturnFinancialHistory>{
+ const rows=await tx('sales_returns_line').where({original_sale_id:saleRef}).select('source_sale_line_id',tx.raw('sum(base_qty)::text AS base_qty'),tx.raw('sum(allocated_discount_minor)::text AS discount_minor'),tx.raw('sum(allocated_post_tax_discount_minor)::text AS post_tax_discount_minor'),tx.raw('sum(allocated_taxable_minor)::text AS taxable_minor'),tx.raw('sum(allocated_cgst_minor)::text AS cgst_minor'),tx.raw('sum(allocated_sgst_minor)::text AS sgst_minor'),tx.raw('sum(allocated_igst_minor)::text AS igst_minor'),tx.raw('sum(allocated_total_minor)::text AS total_minor')).groupBy('source_sale_line_id').orderBy('source_sale_line_id').limit(101) as PriorFinancialRow[];
+ const totals=await tx('sales_returns_document').where({original_sale_id:saleRef}).select(tx.raw('coalesce(sum(total_minor),0)::text AS total_minor'),tx.raw('coalesce(sum(refund_minor::numeric+credit_minor),0)::text AS settled_minor')).first() as {total_minor:string;settled_minor:string}|undefined;
+ if(rows.length>100||!totals)throw invalid('review','The recorded return amounts could not be confirmed.');
+ return {totalMinor:String(totals.total_minor),settledMinor:String(totals.settled_minor),lines:rows.map(r=>({sourceLineId:r.source_sale_line_id,baseQty:String(r.base_qty),discountMinor:String(r.discount_minor),postTaxDiscountMinor:String(r.post_tax_discount_minor),taxableMinor:String(r.taxable_minor),cgstMinor:String(r.cgst_minor),sgstMinor:String(r.sgst_minor),igstMinor:String(r.igst_minor),linePayableMinor:String(r.total_minor)}))};
+}
+
 function checked<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof ReturnEligibilityError)throw invalid(e.field,e.message);throw e;}}
 /** BE16 owns cumulative history; source invoice and physical facts come only
  * through approved owner facades. Same identity-guarded transaction throughout.
@@ -27,7 +41,7 @@ export async function returnEligibleDetail(tx:Tx,a:AuthorizedIdentity,branchId:s
 }
 /** Selection is reviewed without mutation. Until an actual verified return
  * policy is bound, do not invent refundable amounts or a completion fingerprint. */
-export async function reviewReturnEligibility(tx:Tx,a:AuthorizedIdentity,branchId:string,saleRef:string,lines:unknown,reason:unknown,settlement:unknown){
+export async function reviewReturnEligibility(tx:Tx,a:AuthorizedIdentity,branchId:string,saleRef:string,lines:unknown,reason:unknown,settlement:unknown,resolveFinancial?:ReturnFinancialResolver){
  requireActions(a,'sales_returns.view','sales_returns.lookup','sales_returns.quote');
  if(typeof reason!=='string'||!reason.trim()||[...reason.trim()].length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(reason))throw invalid('reason','Enter a return reason of up to 500 characters.');
  if(!Array.isArray(settlement)||settlement.length>20)throw invalid('settlement','Review the proposed settlement.');
@@ -35,5 +49,10 @@ export async function reviewReturnEligibility(tx:Tx,a:AuthorizedIdentity,branchI
  if(settlement.length)throw denied();
  const {source,eligibility}=await returnSource(tx,a,branchId,saleRef,'quote');
  const selection=checked(()=>validateReturnSelection(eligibility,lines));
- return {status:'CONFIG_REQUIRED' as const,invoiceDisplay:source.invoiceDisplay,selection,message:'Return financial rules must be configured and verified before calculating or completing this return.'};
+ const unavailable={status:'CONFIG_REQUIRED' as const,invoiceDisplay:source.invoiceDisplay,selection,message:'Return financial rules must be configured and verified before calculating or completing this return.'};
+ if(!resolveFinancial)return unavailable;
+ const authority=await resolveFinancial(tx,a,source);if(!authority)return unavailable;
+ const history=await financialHistory(tx,source.saleRef);
+ try{return signFinancialReturn(prepareFinancialReturn(source,history,selection,reason,authority.policy,{actorId:a.user.id,roleId:a.role.id,policyVersion:a.policyVersion}),authority.now,authority.key);}
+ catch(e){if(e instanceof ReturnMoneyError)return {...unavailable,message:e.message};throw e;}
 }
