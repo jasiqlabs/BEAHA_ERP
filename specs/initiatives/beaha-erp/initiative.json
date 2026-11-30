@@ -1710,7 +1710,7 @@
     "module": "BE-04",
     "story": "US-007",
     "status": "EXACT_AFFECTED_DESIGN_APPROVED",
-    "next": "Review backend and execute feasible checks, then existing Web label adaptation"
+    "next": "Review Web changed labels and trace seven new cases; runtime/independent remain pending"
   },
   "be01_planning": {
     "module": "BE-01",
@@ -5298,7 +5298,7 @@
       "No relationship field or mapping in current location design",
       "W→W forbidden in locations/public.ts transferEndpoints, transfer-read.ts endpoint selector, TransferManagement.tsx and migration 044 CHECK"
     ],
-    "next": "Review backend and execute feasible checks, then existing Web label adaptation",
+    "next": "Review Web changed labels and trace seven new cases; runtime/independent remain pending",
     "verification": {
       "source": "BW01_BACKEND_WEB_CANDIDATE_SELF_REVIEWED",
       "runtime": "NOT_RUN",
@@ -5411,8 +5411,8 @@
         "requirements": "FR-014; D06",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse-specific settings, roster, marking and scoped history/summary; one mark per employee/date; no cross-location photo or record leak.",
-        "status": "BACKEND_CANDIDATE_IN_PROGRESS",
-        "implementation": "BACKEND_SOURCE_AUTHORED",
+        "status": "FRONTEND_CANDIDATE_IN_PROGRESS",
+        "implementation": "BACKEND_WEB_SOURCE_AUTHORED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "MATERIAL_SCOPE_EXTENSION"
@@ -5425,8 +5425,8 @@
         "requirements": "FR-PAY-001–006",
         "tracker": "modules/attendance/tasks.md",
         "acceptance": "Warehouse staff use existing approved payroll rules; authorized location and period totals; separate salary permissions; own payslip; no duplicate payroll or change to calculation policy.",
-        "status": "BACKEND_CANDIDATE_IN_PROGRESS",
-        "implementation": "BACKEND_SOURCE_AUTHORED",
+        "status": "FRONTEND_CANDIDATE_IN_PROGRESS",
+        "implementation": "BACKEND_WEB_SOURCE_AUTHORED",
         "integrated_qa": "NOT_RUN",
         "priority": "HIGH",
         "classification": "MATERIAL_SCOPE_EXTENSION"
@@ -5581,7 +5581,7 @@
     "bw05_06": {
       "story": "BE04/US007 QA01–07",
       "predecessor": "BE03 concrete source at 0841121e6f678d4b7e6bbc914adbbfa2b311c4b6; actual DB/UI gate not passed",
-      "next": "Review backend and execute feasible checks, then existing Web label adaptation",
+      "next": "Review Web changed labels and trace seven new cases; runtime/independent remain pending",
       "resolver": "NOT_RUN",
       "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
       "historical": {
@@ -5603,6 +5603,12 @@
           "actual_base_sha256": "000a916914ababb6bf2907b97bf16369926d18d93bb013bc6e5721f0030f6bcc",
           "current_pre_amendment_sha256": "c9e42d7127a09aad82a1dcc602504b775b99938199495d8436cf86ece9fc52da"
         }
+      },
+      "backend_review": {
+        "revision": "ce3defb3b886ddcbec3d3186f3b2b3b253b7cc59",
+        "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "focused": "2/2 readiness tests PASS exact blobs b6a851753f327b4a57ffb300861a03e5d939f59c / d3932a5a4134a0f3847ff1e9f998c7e71788eee1; TAP SHA256 93b97ea7bc6c251578ff819290abdf8d836732b3749d05d8d71647f9d1f28271",
+        "runtime": "NOT_RUN"
       }
     }
   }
