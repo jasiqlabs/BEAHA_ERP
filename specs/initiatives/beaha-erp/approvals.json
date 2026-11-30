@@ -430,27 +430,27 @@
     "dld/sales-returns": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/sales-returns/dld.md",
-      "sha256": "dcb408e7e90f9fc88fa52c1f7521dfe718165c2273e54c83f5b7a6bfbecfcf10",
+      "sha256": "5a27e1b3929c836d8536010faa164e668084c515620431dbbbd5af26bcedd6d7",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
       "delegation_source": "30 November owner-delegated technical/design and Sales Return policy approval; continuation from cae0c407",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0c24166032edae03061e488a96a42cd6394821b5",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7296291c1085a95d921a3cb8cc213f43bf52f241",
       "approved_at": "2026-11-30",
-      "note": "Scoped signed original round-off receiving refinement, existing approved QA cases and R06 pattern; no actual statutory/finance acceptance or source/runtime/independent claim.",
+      "note": "Owner-delegated bounded US002 exact-effect receiving design; no real posting evidence or release approval.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "dcb408e7e90f9fc88fa52c1f7521dfe718165c2273e54c83f5b7a6bfbecfcf10",
+        "artifact_sha256": "5a27e1b3929c836d8536010faa164e668084c515620431dbbbd5af26bcedd6d7",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "Exact preceding source 0c24166032edae03061e488a96a42cd6394821b5 and signed document conservation/contract refinement",
-        "rounds": 3
+        "evidence": "Exact candidate 7296291c1085a95d921a3cb8cc213f43bf52f241; checked stable effect vs ephemeral fingerprint, no default evidence, same-source lock, one-use linkage, limited grants and unknown outcome.",
+        "rounds": 4
       },
       "supersedes": {
-        "sha256": "e945b6b9773396f3c2b15de3e174d662d0b51c6bd6c64cded3d7799eb88c9ded",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/cae0c407b318fac69d78cba6f7c83b8386cc3b4f"
+        "sha256": "dcb408e7e90f9fc88fa52c1f7521dfe718165c2273e54c83f5b7a6bfbecfcf10",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0c24166032edae03061e488a96a42cd6394821b5"
       }
     },
     "dld/purchase-returns": {
@@ -1234,27 +1234,27 @@
     "uiux/sales-returns": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/sales-returns/uiux.md",
-      "sha256": "92422303d639a1263301650033f77dd3a0ab27e123f95dd47aa53352066a4c0a",
+      "sha256": "478805276977bf1a6ec5e26d7c1b4fdb02660412db95bf59cfd98bb4fe20483d",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
       "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0c24166032edae03061e488a96a42cd6394821b5",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7296291c1085a95d921a3cb8cc213f43bf52f241",
       "approved_at": "2026-11-30",
-      "note": "Scoped signed original round-off receiving refinement, existing approved QA cases and R06 pattern; no actual statutory/finance acceptance or source/runtime/independent claim.",
+      "note": "Owner-delegated bounded US002 exact-effect receiving design; no real posting evidence or release approval.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "92422303d639a1263301650033f77dd3a0ab27e123f95dd47aa53352066a4c0a",
+        "artifact_sha256": "478805276977bf1a6ec5e26d7c1b4fdb02660412db95bf59cfd98bb4fe20483d",
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "Exact preceding source 0c24166032edae03061e488a96a42cd6394821b5 and signed document conservation/contract refinement",
-        "rounds": 2
+        "evidence": "Exact candidate 7296291c1085a95d921a3cb8cc213f43bf52f241; checked stable effect vs ephemeral fingerprint, no default evidence, same-source lock, one-use linkage, limited grants and unknown outcome.",
+        "rounds": 3
       },
       "supersedes": {
-        "sha256": "4f402ca10558fad239ce54d7e16b68ab098d214ce449af7db4dd275473da13ac",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635"
+        "sha256": "92422303d639a1263301650033f77dd3a0ab27e123f95dd47aa53352066a4c0a",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/0c24166032edae03061e488a96a42cd6394821b5"
       }
     },
     "planning/sales-returns": {
