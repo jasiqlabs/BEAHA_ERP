@@ -1709,9 +1709,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-16",
     "story": "US-001",
-    "status": "ALIGNED_CANDIDATE_BASELINE_ENTRY_OWNER_CONTRACT_RECONCILIATION_REQUIRED",
+    "status": "US001_RECEIVING_OWNER_READ_SEAMS_IN_PROGRESS",
     "source_checkpoint": "7474357a9885d6a40421fc609a8033ce617b1429",
-    "next": "Resume BE16 US001 original-sale eligibility/lock and inventory return owner seams on aligned warehouse baseline; verify applicable exact designs/approvals and actual affected predecessor contracts, then ordered backend→Web→QA. No repeated unchanged verification or unverified financial posting.",
+    "next": "Complete US001 cumulative eligibility, actual return owner read/quote service and permitted API/Web; verify new owner seams and current exact action/schema readiness. Actual finance/stock posting and independent gates remain pending.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
