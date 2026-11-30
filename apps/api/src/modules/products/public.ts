@@ -374,3 +374,9 @@ async function eligibleDiscountSkuRefs(tx:Tx,skuIds:readonly string[]){
  const rows=await saleOptionsQuery(tx).clearSelect().whereIn('s.id',ids).where('r.discount_applicable',true).whereNotNull('r.minimum_minor').where('r.sale_minor','>',0).select('s.id as skuId') as {skuId:string}[];
  return rows.map(row=>row.skuId);
 }
+
+/** BE18 purpose-bound active SKU identity only, no valuation or stock. */
+export function leadInterestProducts(a:AuthorizedIdentity,tx:Tx,action:'leads.create'|'leads.edit'){
+ if(action!=='leads.create'&&action!=='leads.edit')throw denied();requireActions(a,'leads.view',action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').where({'s.active':true,'f.active':true}).select('s.id','s.item_code as itemCode','f.name as productName');
+}

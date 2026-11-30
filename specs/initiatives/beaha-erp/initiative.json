@@ -1741,10 +1741,10 @@
   "next_stage": {
     "stage": "DEVELOPMENT",
     "module": "BE-17",
-    "story": "US-003",
-    "status": "BE17_MODULE_SOURCE_CANDIDATE_VERIFICATION_RECORDED_BE18_NEXT",
+    "story": "US-001",
+    "status": "BE18_US001_VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
     "source_checkpoint": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
-    "next": "BE18 Leads candidate entry after verifying actual prerequisites and exact approvals; retain BE17 full locked app-role integration, concurrency, independent and legal authority gates for formal closure. No live React/Chromium.",
+    "next": "BE18 US001 affected compile/unit/contract/Neon and nine original dual source walkthroughs, repair defects, then US002 assignment/followup. No live React/Chromium.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2043,6 +2043,15 @@
         "actual_current": "12/12 affected Node tests, contract structural equality, isolated Neon business fixture and rollback PASS",
         "pending": "Locked full build/unit/architecture/resolver/db_guard, full prior prefix/app role grants, real authenticated HTTP and concurrent transaction tests, independent qualified reviewer, legal posting authority, UAT/release; visual owner excluded.",
         "next": "BE18 Leads candidate entry after verifying actual prerequisites and exact approvals; retain BE17 full locked app-role integration, concurrency, independent and legal authority gates for formal closure. No live React/Chromium."
+      },
+      "be18_us001_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_VERIFICATION_PENDING",
+        "entry": "33f1dc81bc355821fe3db98d7fa281ba5e99e45b",
+        "approved_revision": "aecd2c4ee007332da5d58d36565ff5793538a673",
+        "qa": "NOT_RUN",
+        "independent": "NOT_PERFORMED",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "next": "BE18 US001 affected compile/unit/contract/Neon and nine original dual source walkthroughs, repair defects, then US002 assignment/followup. No live React/Chromium."
       }
     }
   },

@@ -1,0 +1,29 @@
+import {normalizeCustomerMobile,CustomerInputError} from '../customers/public.ts';
+import {id,invalid} from '../identity/public.ts';
+export const LEAD_STATES=['NEW','IN_PROGRESS','FOLLOW_UP_SCHEDULED','CONVERTED','LOST'] as const;
+export type LeadStatus=typeof LEAD_STATES[number];
+export function leadFields(raw:unknown,required:readonly string[],optional:readonly string[]=[]){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw))||required.some(k=>!Object.hasOwn(raw,k))||Object.keys(raw).some(k=>!required.includes(k)&&!optional.includes(k)))throw invalid('request','Review the inquiry details.');
+ return raw as Record<string,unknown>;
+}
+function label(v:unknown,field:string,max:number,optional=false,multi=false){
+ if(optional&&(v===undefined||v===null||v===''))return null;
+ if(typeof v!=='string'||(multi?/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u:/[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u).test(v))throw invalid(field,'Enter valid inquiry details.');
+ const s=v.trim();if([...s].length>max||!s&&!optional)throw invalid(field,'Enter '+field+' of up to '+max+' characters.');return s||null;
+}
+export function leadDate(v:unknown,field='inquiryDate'){
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000-'))throw invalid(field,'Choose a valid date.');
+ const d=new Date(v+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==v)throw invalid(field,'Choose a valid date.');return v;
+}
+function mobile(v:unknown,field:string,optional=false){
+ if(optional&&(v===undefined||v===null||v===''))return null;
+ try{return normalizeCustomerMobile(v);}catch(e){if(e instanceof CustomerInputError)throw invalid(field,e.message);throw e;}
+}
+export function leadVersion(v:unknown){if(typeof v!=='string'||!/^[1-9][0-9]{0,18}$/.test(v)||BigInt(v)>9223372036854775807n)throw invalid('expectedVersion','Refresh the inquiry and try again.');return v;}
+export function leadContact(raw:unknown,create:boolean){
+ const required=['name','mobile','inquiryDate','expectedTimeline','requestKey',create?'branchId':'expectedVersion'];
+ const x=leadFields(raw,required,['customerId','alternateMobile','interestSkuId','interestText','notes']);
+ const interestSkuId=x.interestSkuId==null?null:id(x.interestSkuId,'interestSkuId'),interestText=label(x.interestText,'interestText',240,true);
+ if(Boolean(interestSkuId)===Boolean(interestText))throw invalid('interestText','Select one verified product or enter manual product interest, not both.');
+ return {name:label(x.name,'name',120)!,mobile:mobile(x.mobile,'mobile')!,alternateMobile:mobile(x.alternateMobile,'alternateMobile',true),inquiryDate:leadDate(x.inquiryDate),expectedTimeline:label(x.expectedTimeline,'expectedTimeline',120)!,notes:label(x.notes,'notes',2000,true,true),customerId:x.customerId==null?null:id(x.customerId,'customerId'),interestSkuId,interestText,requestKey:id(x.requestKey,'requestKey'),...(create?{branchId:id(x.branchId,'branchId')}:{expectedVersion:leadVersion(x.expectedVersion)})};
+}

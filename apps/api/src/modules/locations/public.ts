@@ -363,3 +363,8 @@ export function purchaseReturnReadLocations(tx:Tx,a:AuthorizedIdentity){
  requireActions(a,'purchase_returns.view','purchase_returns.history');
  return limitLocations(tx('locations_location as l').whereIn('l.type',['BRANCH','WAREHOUSE']).select('l.id','l.name','l.type'),tx,a);
 }
+
+/** BE18 directory: explicitly granted retail branches, including inactive historical records. */
+export function leadReadBranches(tx:Tx,a:AuthorizedIdentity){
+ requireActions(a,'leads.view');return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+}
