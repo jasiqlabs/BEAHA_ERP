@@ -27,3 +27,7 @@ export type {OriginalSoldUnit} from './inventory-return-source.ts';
 /** BE16 nonproduction return stock participant; caller holds the exclusive original sale guard. */
 export {returnUnits} from './inventory-sales-return.ts';
 export type {SalesReturnStockCommand,SalesReturnStockLine} from './inventory-sales-return.ts';
+
+/** BE17 original acquisition and current stock read seam; no posting. */
+export {eligiblePurchaseReturnStock} from './inventory-purchase-return-source.ts';
+export type {PurchaseReturnSourceLine} from './inventory-purchase-return-source.ts';

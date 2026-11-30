@@ -1,0 +1,2 @@
+/** BE08 original immutable purchase receiving contract for BE17. */
+export {originalPurchaseCandidates,originalPurchaseEligibility} from './purchase-return-source.ts';
