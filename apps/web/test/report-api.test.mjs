@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {groupReportDrilldown,parseReport} from '../src/modules/reporting/report-api.ts';
+const id='c974c7c1-715b-45c9-9800-b4bc65ea0a4e',family='e64483c1-9dae-4b05-9b18-39b99695dc4d',branch='7c5c2156-1f92-426f-b6c0-05f127df8a08';
+const applied={locationIds:branch,from:'2026-11-01',to:'2026-11-30',skuId:family};
+test('customer and supplier invoice links retain the exact applied filters',()=>{
+ for(const [source,target,field] of [['CUSTOMER_SALES','SALES','customerId'],['SUPPLIER_PURCHASE','PURCHASE','supplierId']]){
+  assert.deepEqual(groupReportDrilldown(source,'/reports/'+target+'/'+id,applied),{key:target,filter:{...applied,[field]:id}});
+  assert.throws(()=>groupReportDrilldown(source,'/reports/'+target+'/'+id,{...applied,[field]:family}));
+ }
+ assert.equal(groupReportDrilldown('SALES','/sales/'+id,applied),null);
+ assert.throws(()=>groupReportDrilldown('CUSTOMER_SALES','/reports/PURCHASE/'+id,applied));
+ assert.throws(()=>groupReportDrilldown('SUPPLIER_PURCHASE','/reports/PURCHASE/not-a-ref',applied));
+});
+test('report response permits only the corresponding target and product grants',()=>{
+ const base={columns:[],rows:[{rowKey:'1',cells:[]}],totals:[{key:'total',label:'Total',kind:'COUNT',value:'1'}],scopeLabel:'A',snapshotAt:'2026-11-30T00:00:00Z',empty:false,nextCursor:null,amountMeaning:null};
+ const check=(key,path,actions)=>{
+  const item={key,columns:[]},result={...base,key,rows:[{...base.rows[0],detailPath:path}]};
+  assert.equal(parseReport(result,item,actions).rows[0].detailPath,path);
+  assert.throws(()=>parseReport(result,item,[]));
+  assert.throws(()=>parseReport({...result,rows:[{...base.rows[0],detailPath:path+'/bad'}]},item,actions));
+ };
+ check('CUSTOMER_SALES','/reports/SALES/'+id,['reports.sales.view']);
+ check('SUPPLIER_PURCHASE','/reports/PURCHASE/'+id,['reports.purchase.view']);
+ for(const key of ['PRODUCT_INVENTORY','BRANCH_STOCK','WAREHOUSE_STOCK'])check(key,'/products/'+family+'/skus/'+id,['products.master.view']);
+});
+test('empty result with continuation cursor is rejected',()=>{
+ const item={key:'COMPLAINTS',columns:[]};
+ const result={key:item.key,columns:[],rows:[],totals:[{key:'total',label:'Total',kind:'COUNT',value:'0'}],scopeLabel:'A',snapshotAt:'2026-11-30T00:00:00Z',empty:true,nextCursor:'unexpected',amountMeaning:null};
+ assert.throws(()=>parseReport(result,item,[]));
+});
