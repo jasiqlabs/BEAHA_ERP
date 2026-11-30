@@ -393,3 +393,16 @@ export async function complaintBranch(tx:Tx,a:AuthorizedIdentity,action:Paramete
  const r=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
  if(!r)throw denied();return r;
 }
+
+/** BE20: only the current journal branch scope; no warehouse or implicit association. */
+export function journalBranches(tx:Tx,a:AuthorizedIdentity,action:'journals.view'|'journals.create'|'journals.edit'|'journals.accounts.lookup',activeOnly=false){
+ if(!['journals.view','journals.create','journals.edit','journals.accounts.lookup'].includes(action))throw denied();
+ requireActions(a,'journals.view',action);
+ const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ if(activeOnly)q.where('l.active',true);return q;
+}
+export async function journalBranch(tx:Tx,a:AuthorizedIdentity,action:Parameters<typeof journalBranches>[2],branchId:string,write=false){
+ const q=journalBranches(tx,a,action,write).where('l.id',branchId);
+ const row=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
