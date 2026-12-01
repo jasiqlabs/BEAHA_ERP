@@ -1,3 +1,4 @@
+import {FormInputFault} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,CustomerMinimal,PosQuoteInput,DeliveryTypeOption} from '@beaha/contracts';
 import {deliveryApi,D} from '../delivery/delivery-api.ts';
@@ -9,10 +10,10 @@ export type PaymentDraft={mode:Mode;amount:string;reference:string};
 export type DeliveryDraft={required:boolean;typeId:string;date:string;address:string;instructions:string;photo?:{stageId:string;expiresAt:string}};
 export const emptyDelivery=():DeliveryDraft=>({required:false,typeId:'',date:'',address:'',instructions:''});
 export function checkoutInput(payments:PaymentDraft[],delivery:DeliveryDraft):Pick<PosQuoteInput,'payments'|'deliveryRequired'|'deliveryDetails'>{
- const allocations=payments.map(p=>{const amountMinor=rupeesToMinor(p.amount);if(!amountMinor||amountMinor==='0')throw Error('Enter a positive amount for every payment.');return {mode:p.mode,amountMinor,...(p.mode!=='WALLET'&&p.reference.trim()?{reference:p.reference.trim()}:{})};});
+ const allocations=payments.map(p=>{const amountMinor=rupeesToMinor(p.amount);if(!amountMinor||amountMinor==='0')throw new FormInputFault('Enter a positive amount for every payment.');return {mode:p.mode,amountMinor,...(p.mode!=='WALLET'&&p.reference.trim()?{reference:p.reference.trim()}:{})};});
  if(!delivery.required)return {payments:allocations,deliveryRequired:false};
- if(!delivery.typeId||!delivery.date||!delivery.address.trim())throw Error('Choose the delivery type and date and enter the delivery address.');
- if(delivery.photo&&Date.parse(delivery.photo.expiresAt)<=Date.now())throw Error('The delivery photo has expired. Upload it again or remove it.');
+ if(!delivery.typeId||!delivery.date||!delivery.address.trim())throw new FormInputFault('Choose the delivery type and date and enter the delivery address.');
+ if(delivery.photo&&Date.parse(delivery.photo.expiresAt)<=Date.now())throw new FormInputFault('The delivery photo has expired. Upload it again or remove it.');
  return {payments:allocations,deliveryRequired:true,deliveryDetails:{typeId:delivery.typeId,date:delivery.date,address:delivery.address.trim(),...(delivery.instructions.trim()?{instructions:delivery.instructions.trim()}:{}),...(delivery.photo?{photoStageId:delivery.photo.stageId}:{})}};
 }
 type Props={me:AuthMe;branchId:string;customer:CustomerMinimal|null;payments:PaymentDraft[];delivery:DeliveryDraft;onPayments:(v:PaymentDraft[])=>void;onDelivery:(v:DeliveryDraft)=>void;onUnauthorized:()=>void;onPhotoBusy:(v:boolean)=>void};
