@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
-import {subscribeWorkspaceConnection,workspaceLiveConnected} from '../../shared/workspace-invalidation.ts';
+import {subscribeWorkspaceConnection,workspaceLiveConnected,notifyLocalWorkspace} from '../../shared/workspace-invalidation.ts';
 import {WorkspaceIcon,navIcon,navDescription} from '../../shared/WorkspaceIcon.tsx';
 import type {AuthMe} from '@beaha/contracts';
 import {groupWorkspaceNavigation} from './workspace-navigation.ts';
@@ -22,6 +22,23 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
   const [liveWarning,setLiveWarning]=useState(false);
   useEffect(()=>{setLiveWarning(false);if(live)return;const timeout=window.setTimeout(()=>setLiveWarning(true),3000);return()=>window.clearTimeout(timeout);},[live]);
   const drawer=useRef<HTMLDialogElement>(null);
+  const [tablet,setTablet]=useState(()=>window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches);
+  const [search,setSearch]=useState(''),[groupOverrides,setGroupOverrides]=useState<Record<string,boolean>>({});
+  const previousPath=useRef(path),main=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const mq=window.matchMedia('(min-width: 768px) and (max-width: 1023px)');const update=()=>setTablet(mq.matches);mq.addEventListener('change',update);update();return()=>mq.removeEventListener('change',update);},[]);
+  useEffect(()=>{
+    if(previousPath.current===path)return;
+    previousPath.current=path;
+    const root=document.documentElement;let frame=0;
+    const focus=()=>{if(root.dataset.privateSuspended==='true')return;observer.disconnect();frame=window.requestAnimationFrame(()=>{
+      if(root.dataset.privateSuspended==='true')return;
+      const target=main.current?.querySelector<HTMLElement>('main h1, main h2')??main.current?.querySelector<HTMLElement>('main');
+      if(target){if(!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true});}
+      window.scrollTo({top:0,behavior:'auto'});
+    });};
+    const observer=new MutationObserver(focus);observer.observe(root,{attributes:true,attributeFilter:['data-private-suspended']});focus();
+    return()=>{observer.disconnect();if(frame)window.cancelAnimationFrame(frame);};
+  },[path]);
   useEffect(()=>{
     const d=drawer.current;
     if(!menu){if(d?.open)d.close();return;}
@@ -33,26 +50,36 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
     observer.observe(root,{attributes:true,attributeFilter:['data-private-suspended']});
     return()=>observer.disconnect();
   },[menu]);
-  useEffect(()=>{const mq=window.matchMedia('(min-width: 768px)');const close=()=>{if(mq.matches)setMenu(false);};mq.addEventListener('change',close);return()=>mq.removeEventListener('change',close);},[]);
-  useEffect(()=>{setMenu(false);},[path]);
+  useEffect(()=>{const mq=window.matchMedia('(min-width: 1024px)');const close=()=>{if(mq.matches)setMenu(false);};mq.addEventListener('change',close);return()=>mq.removeEventListener('change',close);},[]);
+  useEffect(()=>{setMenu(false);setSearch('');setGroupOverrides({});},[path]);
   const groups=groupWorkspaceNavigation(me.navigation,me.deliveredActions),nav=groups.flatMap(g=>g.items);
   const profile=path==='/profile',home=path==='/home';
   const saleDetail=/^\/sales\/[0-9a-f-]{36}(\/receipts)?$/i.exec(path);
   const allowed=(saleDetail&&me.deliveredActions.includes(saleDetail[1]?'sales.receipt.view':'sales.invoice.view'))||nav.some(n=>path===n.path||path.startsWith(n.path+'/'))||(me.deliveredActions.includes('discounts.coupons.usage_view')&&/^\/coupons\/[0-9a-f-]{36}\/usage$/i.test(path));
   function go(to:string){setMenu(false);onNavigate(to);}
   const activeNav=nav.filter(n=>path===n.path||path.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0];
-  const links=<><div className="workspace-nav-section"><span className="nav-group">HOME</span><button type="button" className={home?'selected':''} aria-label="Home" title="Home" aria-current={home?'page':undefined} onClick={()=>go('/home')}><WorkspaceIcon name="home"/><span className="nav-label">Home</span></button></div>{groups.map(g=><div className="workspace-nav-section" key={g.label}><span className="nav-group">{g.label}</span>{g.items.map(n=><button type="button" key={n.path} className={activeNav?.path===n.path?'selected':''} aria-current={activeNav?.path===n.path?'page':undefined} aria-label={n.label} title={n.label} onClick={()=>go(n.path)}><WorkspaceIcon name={navIcon(n.path)}/><span className="nav-label">{n.label}</span></button>)}</div>)}</>;
+  const activeGroup=groups.find(g=>g.items.some(n=>n.path===activeNav?.path));
+  const currentTitle=home?'Workspace':profile?'My profile':activeNav?.label??(saleDetail?(saleDetail[1]?'Recorded receipts':'Recorded invoice'):'Workspace');
+  const compact=tablet||collapsed;
+  const query=search.trim().toLocaleLowerCase();
+  function links(rail:boolean){
+    const visible=rail||!query?groups:groups.map(g=>({...g,items:g.items.filter(n=>(g.label+' '+n.label+' '+navDescription(n.path)).toLocaleLowerCase().includes(query))})).filter(g=>g.items.length);
+    return <>{!rail&&<div className="workspace-nav-search"><WorkspaceIcon name="search"/><input type="search" aria-label="Find a menu" placeholder="Find a menu" value={search} onChange={e=>setSearch(e.target.value)}/></div>}<div className="workspace-nav-section"><button type="button" className={home?'selected':''} aria-label="Home" title="Home" aria-current={home?'page':undefined} onClick={()=>go('/home')}><WorkspaceIcon name="home"/><span className="nav-label">Home</span></button></div>{visible.map(g=>{
+      const expanded=rail||!!query||(groupOverrides[g.label]??(activeGroup?activeGroup.label===g.label:groups[0]?.label===g.label));
+      return <div className="workspace-nav-section" key={g.label}>{!rail&&<button type="button" className="workspace-group-toggle" aria-expanded={expanded} disabled={!!query} onClick={()=>setGroupOverrides(v=>({...v,[g.label]:!expanded}))}><span>{g.label}</span><WorkspaceIcon name={expanded?'chevronDown':'chevron'}/></button>}{expanded&&g.items.map(n=><button type="button" key={n.path} className={activeNav?.path===n.path?'selected':''} aria-current={activeNav?.path===n.path?'page':undefined} aria-label={n.label} title={n.label} onClick={()=>go(n.path)}><WorkspaceIcon name={navIcon(n.path)}/><span className="nav-label">{n.label}</span></button>)}</div>;
+    })}{!rail&&query&&!visible.length&&<p className="workspace-nav-empty" role="status">No matching menus.</p>}</>;
+  }
   const brand=<div className="workspace-brand"><span className="workspace-brand-mark"><WorkspaceIcon name="brand"/></span><span className="nav-label">BEAHA ERP<small>Retail management</small></span></div>;
   const initials=me.user.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()).join('');
   const account=<button type="button" className="workspace-account" aria-label="My profile" title="My profile" onClick={()=>go('/profile')}><span className="workspace-avatar" aria-hidden="true">{initials||<WorkspaceIcon name="user"/>}</span><span className="nav-label"><strong>{me.user.name}</strong><small>My account</small></span></button>;
   return <div className={'workspace'+(collapsed?' workspace-collapsed':'')+(path==='/employee-portal'||path==='/employees'||path.startsWith('/employees/')?' employee-workspace':'')}>
-    <aside className="workspace-sidebar">{brand}<nav aria-label="Main navigation">{links}</nav>{account}</aside>
-    <div className="workspace-main">
-      <header className="workspace-header"><button type="button" className="workspace-menu" aria-label="Open navigation" aria-expanded={menu} aria-controls="mobile-navigation" onClick={()=>setMenu(true)}><WorkspaceIcon name="menu"/></button><button type="button" className="workspace-collapse" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}><WorkspaceIcon name="menu"/></button><strong className="workspace-header-title"><span>{home?'Workspace':profile?'My profile':activeNav?.label??(saleDetail?(saleDetail[1]?'Recorded receipts':'Recorded invoice'):'Workspace')}</span><span className="brand-short">BEAHA ERP</span></strong><div className="workspace-header-actions">{me.deliveredActions.includes('locations.context')&&<button className="text-button working-location-label" title={workingLocation??'Choose location'} onClick={()=>go('/working-location')}><WorkspaceIcon name="location"/><span>{workingLocation??'Choose location'}</span><WorkspaceIcon name="chevron"/></button>}<button className="text-button workspace-profile-action" aria-label="Profile" onClick={()=>go('/profile')}><span className="workspace-avatar" aria-hidden="true">{initials||<WorkspaceIcon name="user"/>}</span><span>Profile</span></button></div></header>
-      <dialog ref={drawer} id="mobile-navigation" className="workspace-drawer" aria-label="Navigation" onClose={()=>setMenu(false)} onCancel={()=>setMenu(false)} onClick={e=>{if(e.target===e.currentTarget)setMenu(false);}}>{menu&&<div className="workspace-drawer-inner"><div className="drawer-heading">{brand}<button type="button" aria-label="Close navigation" className="workspace-menu drawer-close" onClick={()=>setMenu(false)}><WorkspaceIcon name="close"/></button></div><nav aria-label="Mobile navigation">{links}</nav>{account}</div>}</dialog>
-      {liveWarning&&<p className="workspace-live-warning" role="status">Live updates are temporarily unavailable. Displayed information may be out of date; use Refresh before acting.</p>}
+    <aside className="workspace-sidebar">{brand}<nav aria-label="Main navigation">{links(compact)}</nav>{account}</aside>
+    <div className="workspace-main" ref={main}>
+      <header className="workspace-header"><button type="button" className="workspace-menu" aria-label="Open navigation" aria-expanded={menu} aria-controls="mobile-navigation" onClick={()=>setMenu(true)}><WorkspaceIcon name="menu"/></button><button type="button" className="workspace-collapse" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}><WorkspaceIcon name="menu"/></button><div className="workspace-header-title" title={currentTitle}>{activeGroup&&<small className="workspace-header-context">{activeGroup.label}</small>}<strong>{currentTitle}</strong></div><div className="workspace-header-actions">{me.deliveredActions.includes('locations.context')&&<button className="text-button working-location-label" title={workingLocation??'Choose location'} onClick={()=>go('/working-location')}><WorkspaceIcon name="location"/><span>{workingLocation??'Choose location'}</span><WorkspaceIcon name="chevron"/></button>}<button className="text-button workspace-profile-action" aria-label="Profile" onClick={()=>go('/profile')}><span className="workspace-avatar" aria-hidden="true">{initials||<WorkspaceIcon name="user"/>}</span><span>Profile</span></button></div></header>
+      <dialog ref={drawer} id="mobile-navigation" className="workspace-drawer" aria-label="Navigation" onClose={()=>setMenu(false)} onCancel={()=>setMenu(false)} onClick={e=>{if(e.target===e.currentTarget)setMenu(false);}}>{menu&&<div className="workspace-drawer-inner"><div className="drawer-heading">{brand}<button type="button" aria-label="Close navigation" className="workspace-menu drawer-close" onClick={()=>setMenu(false)}><WorkspaceIcon name="close"/></button></div><nav aria-label="Mobile navigation">{links(false)}</nav>{account}</div>}</dialog>
+      {liveWarning&&<div className="workspace-live-warning"><span role="status">Live updates are temporarily unavailable. Refresh records before acting on information that may have changed.</span><button type="button" className="secondary-button" onClick={()=>notifyLocalWorkspace('read')}><WorkspaceIcon name="refresh"/>Refresh records</button></div>}
       {interrupted&&<section className="workspace-recovery-warning" aria-label="Unconfirmed previous change"><div><strong role="alert">Resolve your previous unconfirmed change</strong><p>New submissions are paused in this tab. Check the original record or transaction history; if the outcome cannot be established, ask an authorized administrator. Do not enter the same transaction again while its outcome is unknown.</p><label><input type="checkbox" checked={recoveryChecked} onChange={e=>setRecoveryChecked(e.target.checked)}/> I checked the original change and established its outcome.</label></div><button type="button" className="secondary-button" disabled={!recoveryChecked} onClick={()=>recoveryWarning.acknowledge(recoveryChecked)}>Continue after review</button></section>}
-      {home?<><main className="workspace-content"><h1>Workspace</h1><p className="workspace-subtitle">Welcome, {me.user.name}</p>
+      {home?<><main className="workspace-content"><div className="workspace-welcome"><div><h1>Workspace</h1><p className="workspace-subtitle">Welcome, {me.user.name}</p><span className="workspace-role-label">{me.user.roleName}</span></div>{nav.some(n=>n.path==='/reports')&&<button type="button" className="primary-button workspace-dashboard-link" onClick={()=>go('/reports')}><WorkspaceIcon name="chart"/>Open dashboard</button>}</div>
         {nav.length?<div className="workspace-feature-sections">{groups.map(g=><section className="workspace-feature-section" key={g.label} aria-label={g.label}><h2>{g.label}</h2><div className="workspace-feature-grid">{g.items.map(n=><button type="button" className="workspace-feature" key={n.path} onClick={()=>go(n.path)}><span className="feature-icon"><WorkspaceIcon name={navIcon(n.path)}/></span><span className="feature-copy"><strong>{n.label}</strong><span className="feature-description">{navDescription(n.path)}</span></span><span className="feature-arrow"><WorkspaceIcon name="chevron"/></span></button>)}</div></section>)}</div>:<section className="workspace-card" aria-label="Available features"><p className="workspace-empty">{me.user.roleName==='Master Admin'?'No administrative features available yet.':'No operational access is available yet. If you need additional access, contact your administrator.'}</p></section>}
         {nav.length>0&&<p className="workspace-note">Only available features are displayed.</p>}
       </main></>:profile?<><main className="workspace-content"><h1>My profile</h1><p className="workspace-subtitle">Your own account details</p>

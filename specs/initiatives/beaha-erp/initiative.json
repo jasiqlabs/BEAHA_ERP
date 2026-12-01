@@ -2801,7 +2801,44 @@
       "whole_application_user_experience_review_20261201": {
         "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
         "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
-        "status": "FINDINGS_RECORDED_SOURCE_ONLY_NOT_REPAIRED",
+        "status": "FIXES_IN_PROGRESS_SOURCE_ONLY",
+        "workspace_shell_pass": {
+          "entry": "bc8de1f706767c397ec207c9a110972233f819fe",
+          "scope": "Owner-approved existing-scope shared workspace refinements; I03/I04 and FR034/035. No business/API/permission changes.",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [
+            "UX-07",
+            "UX-08",
+            "UX-09",
+            "UX-10",
+            "UX-13"
+          ],
+          "partial": [
+            "UX-02: authorized dashboard shortcut; landing pending",
+            "UX-11: parent group and feature title, not record breadcrumb",
+            "UX-18: refresh hint for subscribed read-only consumers",
+            "UX-19: focus after access reveal; runtime keyboard verification pending"
+          ],
+          "remaining": [
+            "UX-01",
+            "UX-03",
+            "UX-04",
+            "UX-05",
+            "UX-06",
+            "UX-12",
+            "UX-14",
+            "UX-15",
+            "UX-16",
+            "UX-17"
+          ],
+          "review": "Same-agent source review only. Existing navigation permission filter precedes search/grouping; compact rail is not search-filtered; drawer closes on suspension; refresh is local read hint only. Identity US-003-QA01/04/05/07/08 affected; no original QA promotion.",
+          "reference_blobs": [
+            "ee72f45e046a37280bb142085d97390abdb73da3",
+            "1cbfd279c1ec58f7432c1e6e627db525eab09b85",
+            "97dcc1d2e08dec2153a9ca71f407b4a1a37b2524"
+          ],
+          "runtime": "NOT_RUN_OWNER_DIRECTED; no build/tests/DB/browser, independent review or merge/deploy."
+        },
         "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
         "scope": "Whole-application journey and shared shell, PRD D02/D08/FR006/034/035 and BRD BR-L03; selected operational consumers; not exhaustive per-screen render or original QA retrace.",
         "findings": {
