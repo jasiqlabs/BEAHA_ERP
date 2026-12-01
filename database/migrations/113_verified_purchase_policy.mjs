@@ -59,11 +59,15 @@ BEGIN
  IF NEW.state='COMPLETED' AND OLD.state='DRAFT' THEN
   IF EXISTS(SELECT 1 FROM purchases_line l
    LEFT JOIN products_verified_purchase_rule p ON p.id::text=l.price_tax_snapshot->>'purchaseRuleRef'
+   LEFT JOIN products_rate rate ON rate.sku_id=l.sku_id
+   LEFT JOIN products_tax_policy tax_policy ON tax_policy.id=p.tax_policy_id
    LEFT JOIN locations_location loc ON loc.id=NEW.location_id
    LEFT JOIN locations_registration reg ON reg.id=loc.registration_id AND reg.active
    WHERE l.document_id=NEW.id AND (
     p.id IS NULL OR NOT p.active OR p.location_id<>NEW.location_id OR NOT loc.active OR
     p.tax_policy_id IS DISTINCT FROM l.policy_ref OR p.tax_policy_revision IS DISTINCT FROM l.policy_version OR
+    rate.tax_class_id IS NULL OR tax_policy.class_id IS DISTINCT FROM rate.tax_class_id OR
+    tax_policy.classification IS DISTINCT FROM l.classification OR
     p.registration_id IS DISTINCT FROM reg.id OR p.registration_version IS DISTINCT FROM reg.version OR
     p.supplier_state_code IS DISTINCT FROM left(NEW.supplier_registration_display,2) OR p.place_of_supply_code IS DISTINCT FROM NEW.place_of_supply_code OR
     p.valid_from>NEW.invoice_date OR (p.valid_to IS NOT NULL AND NEW.invoice_date>=p.valid_to) OR
@@ -74,6 +78,18 @@ BEGIN
     (l.price_tax_snapshot->>'taxableMinor')::numeric+l.tax_minor IS DISTINCT FROM l.payable_minor::numeric OR
     jsonb_typeof(l.price_tax_snapshot->'components') IS DISTINCT FROM 'array' OR
     (SELECT coalesce(sum((c->>'amountMinor')::numeric),0) FROM jsonb_array_elements(l.price_tax_snapshot->'components') c) IS DISTINCT FROM l.tax_minor::numeric OR
+    EXISTS (SELECT 1 FROM jsonb_array_elements(l.price_tax_snapshot->'components') c WHERE jsonb_typeof(c) IS DISTINCT FROM 'object' OR (c->>'amountMinor') IS NULL OR (c->>'amountMinor') !~ '^(0|[1-9][0-9]{0,18})
+    (l.classification='LAWFUL_NON_GST' AND l.tax_minor<>0)
+   )) THEN RAISE EXCEPTION 'Current verified purchase strategy and reconciled facts required' USING ERRCODE='23514'; END IF;
+ END IF;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER purchases_document_verified_strategy BEFORE UPDATE ON purchases_document FOR EACH ROW EXECUTE FUNCTION purchases_verify_purchase_strategy();
+REVOKE ALL ON products_verified_purchase_rule FROM PUBLIC;
+`);}
+export async function down(){throw new Error('Verified purchase policy rollback requires approved backup or forward repair.');}
+ OR (c->>'label') IS NULL) OR
+    (CASE p.supply_mode WHEN 'INTRA_STATE' THEN (SELECT array_agg(c->>'label' ORDER BY c->>'label') FROM jsonb_array_elements(l.price_tax_snapshot->'components') c) IS DISTINCT FROM ARRAY['CGST','SGST']::text[] WHEN 'INTER_STATE' THEN (SELECT array_agg(c->>'label' ORDER BY c->>'label') FROM jsonb_array_elements(l.price_tax_snapshot->'components') c) IS DISTINCT FROM ARRAY['IGST']::text[] ELSE jsonb_array_length(l.price_tax_snapshot->'components')<>0 END) OR
     (l.classification='LAWFUL_NON_GST' AND l.tax_minor<>0)
    )) THEN RAISE EXCEPTION 'Current verified purchase strategy and reconciled facts required' USING ERRCODE='23514'; END IF;
  END IF;
