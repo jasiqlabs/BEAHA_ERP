@@ -49,3 +49,9 @@ test('policy mismatch and missing report grant are explicit access-change faults
  assert.equal(parseCatalog(catalog,['reports.complaints.view'],'2').policyVersion,'2');
  assert.equal(parseReport(result,item,['reports.complaints.view']).empty,true);
 });
+
+test('Finance DO browser rejects unavailable or unlabeled financial results',()=>{
+ const item={key:'FINANCE_DO',columns:[],available:true},actions=['reports.finance_do.view'];
+ const result={key:item.key,columns:[],rows:[],totals:[{key:'total',label:'Total',kind:'COUNT',value:'0'}],scopeLabel:'A',snapshotAt:'2026-11-30T00:00:00Z',empty:true,nextCursor:null,amountMeaning:'EXPECTED_FINANCE_NOT_SETTLEMENT'};
+ assert.equal(parseReport(result,item,actions).amountMeaning,'EXPECTED_FINANCE_NOT_SETTLEMENT');assert.throws(()=>parseReport(result,{...item,available:false},actions));assert.throws(()=>parseReport({...result,amountMeaning:null},item,actions));assert.throws(()=>parseReport(result,item,[]));
+});
