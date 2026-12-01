@@ -25,17 +25,18 @@ test('public errors keep precise field guidance and reject technical copy',()=>{
 });
 test('request diagnostics correlate failures, exclude sensitive data, and emit once',async()=>{
  const {EventEmitter}=await import('node:events');
- const {observeHttp,observeHttpFailure,operationDiagnostic}=await import('../src/platform/request-observability.ts');
+ const {observeHttp,observeHttpFailure,operationDiagnostic,bindObservedActor,recordTransactionRetry}=await import('../src/platform/request-observability.ts');
  const out=[],original={info:console.info,warn:console.warn,error:console.error};
  for(const level of Object.keys(original))console[level]=line=>out.push(JSON.parse(line));
  try{
   const req={url:'/api/v1/purchases/10000000-0000-4000-8000-000000000001?mobile=9999999999',method:'POST',headers:{authorization:'Bearer hidden'},body:{secret:'private'}};
   const res=Object.assign(new EventEmitter(),{statusCode:503});let supportRef;
-  observeHttp(req,res,()=>{req.route={path:'/api/v1/purchases/:id'};operationDiagnostic('warn','OTP_VERIFY_UNCONFIRMED',undefined,'msg91','unknown');supportRef=observeHttpFailure(req,503,'REPORT_UNAVAILABLE',{code:'57014',message:'private SQL',stack:'secret'});});
-  res.emit('finish');res.emit('close');assert.equal(out.length,2);assert.match(supportRef,/^[0-9A-F]{12}$/);assert.equal(out[0].supportRef,supportRef);assert.equal(out[1].supportRef,supportRef);assert.equal(out[1].operation,'/api/v1/purchases/:id');assert.equal(out[1].status,503);assert.equal(out[1].cause,'57014');assert.ok(out[1].durationMs>=0);assert.ok(out[1].at);
+  observeHttp(req,res,()=>{req.route={path:'/api/v1/purchases/:id'};bindObservedActor('a'.repeat(32));bindObservedActor('10000000-0000-4000-8000-000000000001');recordTransactionRetry();recordTransactionRetry();operationDiagnostic('warn','OTP_VERIFY_UNCONFIRMED',undefined,'msg91','unknown');supportRef=observeHttpFailure(req,503,'REPORT_UNAVAILABLE',{code:'57014',message:'private SQL',stack:'secret'});});
+  res.emit('finish');res.emit('close');assert.equal(out.length,2);assert.match(supportRef,/^[0-9A-F]{12}$/);assert.equal(out[0].supportRef,supportRef);assert.equal(out[1].supportRef,supportRef);assert.equal(out[1].operation,'/api/v1/purchases/:id');assert.equal(out[1].status,503);assert.equal(out[1].actorRef,'a'.repeat(32));assert.equal(out[1].transactionRetries,2);assert.equal(out[1].failureStatus,503);assert.equal(out[1].cause,'57014');assert.ok(out[1].durationMs>=0);assert.ok(out[1].at);
   assert.doesNotMatch(JSON.stringify(out),/9999999999|10000000-0000|hidden|private SQL|secret/);
   const success=Object.assign(new EventEmitter(),{statusCode:200});observeHttp({url:'/api/v1/health/live',method:'GET'},success,()=>{});success.emit('finish');assert.equal(out.length,2);
   const canceled=Object.assign(new EventEmitter(),{statusCode:200});observeHttp({url:'/api/v1/reports/SALES',method:'GET'},canceled,()=>{});canceled.emit('close');canceled.emit('finish');assert.equal(out.at(-1).status,499);assert.equal(out.length,3);
   const fallback=observeHttpFailure({url:'/api/v1/auth/otp/request',method:'POST'},500,'UNEXPECTED',new TypeError('private'));assert.equal(out.at(-1).supportRef,fallback);assert.equal(out.at(-1).cause,'TYPE_ERROR');
+  const lateReq={url:'/api/v1/sales/example',method:'GET'},late=Object.assign(new EventEmitter(),{statusCode:200});observeHttp(lateReq,late,()=>{});observeHttpFailure(lateReq,500,'UNEXPECTED',new Error('private'));late.emit('finish');assert.equal(out.at(-1).status,200);assert.equal(out.at(-1).failureStatus,500);assert.equal(out.at(-1).severity,'error');observeHttpFailure(lateReq,500,'UNEXPECTED',new Error('private'));assert.equal(out.at(-1).category,'HTTP_AFTER_RESPONSE_FAILED');
  }finally{Object.assign(console,original);}
 });
