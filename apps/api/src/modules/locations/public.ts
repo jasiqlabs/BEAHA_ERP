@@ -194,7 +194,15 @@ export function purchaseReadLocations(tx:Tx,actor:AuthorizedIdentity){
 export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string){
  requireActions(actor,'purchases.complete');
  await inventoryInwardLocation(tx,actor,locationId,'purchases.complete');
- const scope=await resolveScopeForPurchaseOwner(actor,'purchases.complete',locationId,'ACTIVE_WRITE',tx);
+ return purchaseLegalLocation(tx,actor,'purchases.complete',locationId);
+}
+export async function purchaseDraftLegalLocation(tx:Tx,actor:AuthorizedIdentity,action:'purchases.create'|'purchases.edit',locationId:string){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return purchaseLegalLocation(tx,actor,action,locationId);
+}
+async function purchaseLegalLocation(tx:Tx,actor:AuthorizedIdentity,action:'purchases.create'|'purchases.edit'|'purchases.complete',locationId:string){
+ const scope=await resolveScopeForPurchaseOwner(actor,action,locationId,'ACTIVE_WRITE',tx);
  const registration=scope.registration?await tx('locations_registration').where({id:scope.registration.id,active:true}).forShare().first('id','version','gstin','legal_name','registered_address','state_code'):undefined;
  return {...scope,registration:registration?{id:String(registration.id),version:String(registration.version),gstin:registration.gstin as string|null,legalName:String(registration.legal_name),registeredAddress:String(registration.registered_address),stateCode:String(registration.state_code)}:null};
 }
