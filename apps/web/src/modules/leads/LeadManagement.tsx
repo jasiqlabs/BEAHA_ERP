@@ -3,7 +3,7 @@ import {unresolvedFilterSelection} from '../identity/form-review.ts';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useEffect,useState,useRef} from 'react';
 import type {AuthMe,LocationOption,LeadCreate,LeadEdit,LeadBranchOption,LeadDetail,LeadPage,LeadStatus,LeadProductOption,LeadHistoryPage,LeadAssignment,LeadFollowup,LeadStatusChange,LeadEmployeeOption,CustomerMinimal} from '@beaha/contracts';
-import {Title,Field,ReadField,Alert,Busy,notice,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
+import {Title,Field,ReadField,Alert,Busy,notice,useLogicalMutation,UnknownActions,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {customerApi,validMobile} from '../customers/customer-api.ts';
 import {leadApi,leadStatusLabel,leadStatusChoices} from './lead-api.ts';
@@ -66,7 +66,9 @@ function InquiryForm({p,branch,existing}:{p:Props;branch:{id:string;name:string}
  const sequence=useRef(0);useEffect(()=>()=>{sequence.current++;},[]);
  type Draft=Omit<LeadCreate,'requestKey'>|Omit<LeadEdit,'requestKey'>;
  const action=existing?'leads.edit':'leads.create',backPath=existing?ROOT+'/'+existing.id:ROOT;
- const mutation=useLogicalMutation<Draft>(action,body=>'expectedVersion'in body&&existing?leadApi.edit(existing.id,body,p.me.csrfToken):'branchId'in body?leadApi.create(body,p.me.csrfToken):Promise.reject(new Error('Review the inquiry details.')),ref=>p.onNavigate(ROOT+'/'+ref),p.onUnauthorized,p.me.user.id,existing?.id??branch.id,(key,action,body)=>'expectedVersion'in body&&existing?leadApi.recover(existing.id,key,action,body.expectedVersion):leadApi.operation(key,action));
+ const leadFingerprint=JSON.stringify([name,mobile,alternate,date,timeline,notes,manual,product?.id,linked?.id]);const initialLead=useRef(leadFingerprint);
+ const clearDraft=useUnsavedDraft(leadFingerprint!==initialLead.current);
+ const mutation=useLogicalMutation<Draft>(action,body=>'expectedVersion'in body&&existing?leadApi.edit(existing.id,body,p.me.csrfToken):'branchId'in body?leadApi.create(body,p.me.csrfToken):Promise.reject(new Error('Review the inquiry details.')),ref=>{clearDraft();p.onNavigate(ROOT+'/'+ref);},p.onUnauthorized,p.me.user.id,existing?.id??branch.id,(key,action,body)=>'expectedVersion'in body&&existing?leadApi.recover(existing.id,key,action,body.expectedVersion):leadApi.operation(key,action));
  const busy=lookupBusy||mutation.locked;
  function failure(e:unknown){const n=notice(e);setError(n);if(n.status===401)p.onUnauthorized();}
  function contactValid(){if(!name.trim()||!validMobile(mobile)||alternate.trim()&&!validMobile(alternate)){setError({message:'Enter a name and valid Indian mobile number. Alternate mobile is optional.'});return false;}return true;}

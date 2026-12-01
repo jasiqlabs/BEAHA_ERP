@@ -2,7 +2,7 @@ import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {formInputMessage} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {LocationOption,InventoryInwardOption,InventoryInwardCreate,InventoryEntryResult,InventoryStockView,InventoryMovementView} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {locationApi,L} from '../locations/location-api.ts';
 import {inventoryApi,I} from './inventory-api.ts';
@@ -45,6 +45,7 @@ function Inward({location,me,onUnauthorized,onNavigate}:Scope){
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview.url);},[preview]);
  const cursor=pages.at(-1)??null,options=usePage<InventoryInwardOption>(JSON.stringify([location.id,me.policyVersion,filter,cursor,rev]),()=>inventoryApi.options(location.id,filter,cursor),onUnauthorized);
+ useUnsavedDraft(!result&&(lines.length>0||!!reason.trim()||uploading));
  const mutation=useLogicalMutation<Omit<InventoryInwardCreate,'requestKey'>>(I.inward,async payload=>{const r=await inventoryApi.inward(payload,me.csrfToken);receipt.current=r;return {resultRef:r.entryRef};},()=>{setResult({receipt:receipt.current});setLines([]);setReason('');setPreview(null);setReview(false);},onUnauthorized,me.user.id,location.id,inventoryApi.operation);
  const locked=mutation.locked||uploading;
  const physicalCount=lines.reduce((n,l)=>n+l.physical.length,0);

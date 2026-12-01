@@ -2802,6 +2802,13 @@
         "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
         "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
         "status": "FIXES_IN_PROGRESS_SOURCE_ONLY",
+        "ux_transaction_guard_pass": {
+          "entry": "e2fc24f94ccca51f518bf386cdd879211626c13b",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": "UX-14: extends existing unsaved editor guards to stock inward/outward, both return workflows, transfer draft and receipt, journal account/draft, lead and complaint forms, delivery booking and wallet credit. Confirmed save callbacks release only their guard; existing backend authority and pending recovery unchanged.",
+          "verification": "Same-agent source authoring; readback/re-review pending; no execution under owner restriction."
+        },
         "ux_source_reconciliation": {
           "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
           "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",

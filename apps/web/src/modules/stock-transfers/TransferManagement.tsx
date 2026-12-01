@@ -3,7 +3,7 @@ import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
 import type {AuthMe,TransferDetail,TransferSummary,TransferLocationOption,TransferLineInput,TransferReceiveInput,InventoryEligibleUnit,InventoryOutwardOption} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,ReadField,Footer,Pager,History,notice,useLogicalMutation,hasLogicalOperation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,ReadField,Footer,Pager,History,notice,useLogicalMutation,hasLogicalOperation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {T,transferApi,baseQuantity,quantityText,scaled,receiptScan} from './transfer-api.ts';
 import './transfers.css';
@@ -79,7 +79,9 @@ function Recovery({mutation,canRetry=true}:{mutation:{state:string;check:()=>Pro
 function DraftForm({me,onNavigate,onUnauthorized,detail,onReload}:{me:AuthMe;onNavigate:(s:string)=>void;onUnauthorized:()=>void;detail?:TransferDetail;onReload?:()=>void}){
  const action=detail?T.edit:T.create,scope=detail?.id??'new';
  const [source,setSource]=useState<TransferLocationOption|null>(detail?{id:detail.sourceId,name:detail.sourceName,type:detail.sourceType}:null),[destination,setDestination]=useState<TransferLocationOption|null>(detail?{id:detail.destinationId,name:detail.destinationName,type:detail.destinationType}:null),[stage,setStage]=useState<'endpoints'|'lines'|'review'>(detail?'lines':'endpoints'),[lines,setLines]=useState<DraftLine[]>(()=>detail?fromDetail(detail):[]),[editor,setEditor]=useState<number|null>(null),[error,setError]=useState<Notice|null>(null);
- const mutation=useLogicalMutation<DraftPayload>(action,p=>detail?transferApi.edit(detail.id,{lines:p.lines,expectedVersion:p.expectedVersion!,requestKey:p.requestKey},me.csrfToken):transferApi.create({sourceId:p.sourceId!,destinationId:p.destinationId!,lines:p.lines,requestKey:p.requestKey},me.csrfToken),ref=>onNavigate(root+'/'+ref),onUnauthorized,me.user.id,scope,(k,a)=>transferApi.operation(k,a,detail?.id));
+ const transferFingerprint=JSON.stringify([source?.id,destination?.id,lines.map(l=>l.input)]);const initialTransfer=useRef(transferFingerprint);
+ const clearDraft=useUnsavedDraft(transferFingerprint!==initialTransfer.current||editor!==null);
+ const mutation=useLogicalMutation<DraftPayload>(action,p=>detail?transferApi.edit(detail.id,{lines:p.lines,expectedVersion:p.expectedVersion!,requestKey:p.requestKey},me.csrfToken):transferApi.create({sourceId:p.sourceId!,destinationId:p.destinationId!,lines:p.lines,requestKey:p.requestKey},me.csrfToken),ref=>{clearDraft();onNavigate(root+'/'+ref);},onUnauthorized,me.user.id,scope,(k,a)=>transferApi.operation(k,a,detail?.id));
  const active=has(me,T.view)&&has(me,action)&&(!detail||allowed(me,detail,T.edit));
  function endpoints(){if(!source||!destination){setError({message:'Choose a source and destination.'});return;}if(source.id===destination.id){setError({message:'Choose a different destination.'});return;}setError(null);setStage('lines');}
  function save(){if(!source||!destination||!lines.length)return;mutation.submit(detail?{lines:lines.map(l=>l.input),expectedVersion:detail.version}:{sourceId:source.id,destinationId:destination.id,lines:lines.map(l=>l.input)});}
@@ -93,7 +95,8 @@ function DraftForm({me,onNavigate,onUnauthorized,detail,onReload}:{me:AuthMe;onN
 function ReceiveForm({me,detail,onNavigate,onUnauthorized,onReload}:{me:AuthMe;detail:TransferDetail;onNavigate:(s:string)=>void;onUnauthorized:()=>void;onReload:()=>void}){
  const [quantities,setQuantities]=useState<Record<string,string>>({}),[scans,setScans]=useState<Record<string,Record<string,string>>>({}),[inputs,setInputs]=useState<Record<string,string>>({}),[feedback,setFeedback]=useState<Record<string,{text:string;bad:boolean}>>({}),[review,setReview]=useState(false),[error,setError]=useState<Notice|null>(null);
  const active=allowed(me,detail,T.receive)&&detail.state==='IN_TRANSIT',go=()=>onNavigate(root+'/'+detail.id);
- const mutation=useLogicalMutation<Omit<TransferReceiveInput,'requestKey'>>(T.receive,p=>transferApi.receive(detail.id,p,me.csrfToken),go,onUnauthorized,me.user.id,detail.id,(key,a)=>transferApi.operation(key,a,detail.id));
+ const clearReceive=useUnsavedDraft(Object.keys(quantities).length>0||Object.keys(scans).length>0||Object.values(inputs).some(Boolean)||review);
+ const mutation=useLogicalMutation<Omit<TransferReceiveInput,'requestKey'>>(T.receive,p=>transferApi.receive(detail.id,p,me.csrfToken),ref=>{clearReceive();go(ref);},onUnauthorized,me.user.id,detail.id,(key,a)=>transferApi.operation(key,a,detail.id));
  const needsRefresh=['STALE_RECORD','STALE_VERSION','TRANSFER_ALREADY_RECEIVED','TRANSFER_NOT_DISPATCHED','ACCESS_DENIED','NOT_FOUND','GRANT_EXCEEDS_ACCESS'].includes(mutation.error?.code??'');
  function received(line:TransferDetail['lines'][number]){return line.serialized?String(Object.keys(scans[line.lineId]??{}).length):quantities[line.lineId]??'';}
  function exact(line:TransferDetail['lines'][number]){try{return scaled(received(line))===scaled(line.baseQty)&&(!line.serialized||Object.keys(scans[line.lineId]??{}).length===line.units.length);}catch{return false;}}

@@ -1,7 +1,7 @@
 import {FormInputFault,formInputMessage} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,PurchaseReturnEligibleDetail,PurchaseReturnEligibleLine,PurchaseReturnInvoiceCandidate,PurchaseReturnReviewResult,PurchaseReturnSelection,PurchaseReturnCompleteInput,PurchaseReturnConfirmed,PurchaseReturnReviewInput,PurchaseReturnSettlement} from '@beaha/contracts';
-import {Alert,Busy,Field,ReadField,Title,notice,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,ReadField,Title,notice,useLogicalMutation,UnknownActions,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {displayMinor,rupeesToMinor} from '../../shared/display-money.ts';
 import {purchaseReturnApi,scaledQuantity,quantityText} from './purchase-return-api.ts';
@@ -30,6 +30,7 @@ function ReturnWorkspace(p:Props&{location:LocationOption}){
  const [refund,setRefund]=useState(''),[credit,setCredit]=useState(''),[refundMode,setRefundMode]=useState(''),[refundRef,setRefundRef]=useState(''),[creditRef,setCreditRef]=useState(''),[settlementDirty,setSettlementDirty]=useState(false),[confirmOpen,setConfirmOpen]=useState(false),[reviewInput,setReviewInput]=useState<PurchaseReturnReviewInput|null>(null),[confirmed,setConfirmed]=useState<PurchaseReturnConfirmed|null>(null);
  const resultRef=useRef<PurchaseReturnConfirmed|null>(null);
  type CompletionPayload=Omit<PurchaseReturnCompleteInput,'requestKey'>&{expected:{invoiceDisplay:string;totalMinor:string;refundMinor:string;creditMinor:string}};
+ useUnsavedDraft(!confirmed&&(!!reason.trim()||settlementDirty||confirmOpen||Object.keys(draft).length>0));
  const mutation=useLogicalMutation<CompletionPayload>('purchase_returns.complete',async payload=>{
   const {expected,...input}=payload;const result=await purchaseReturnApi.complete(input,p.me.csrfToken,expected);resultRef.current=result;return {resultRef:result.returnRef};
  },()=>{const result=resultRef.current;if(!result)return;setConfirmed(result);resetDetail();setMatches(null);setInvoice('');setError(null);},p.onUnauthorized,p.me.user.id,p.location.id,async (key,_action,payload)=>{const result=await purchaseReturnApi.operation(key,payload.expected);resultRef.current=result;return {resultRef:result.returnRef};});

@@ -1,7 +1,7 @@
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,CustomerMinimal,LocationOption,WalletCurrentBalance,WalletCreditReceipt} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation,hasLogicalOperation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation,hasLogicalOperation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {customerApi,validMobile} from '../customers/customer-api.ts';
 import {locationApi} from '../locations/location-api.ts';
@@ -36,6 +36,7 @@ function WalletCustomer({me,branch,customer,onBack,onUnauthorized}:Scoped&{custo
  useEffect(()=>{let live=true;if(!canBalance){setBalance(null);setLoading(false);return;}setLoading(true);setBalanceError(null);
   void walletApi.balance(customer.id,branch.id).then(v=>{if(live){setBalance(v);setLoading(false);}}).catch(e=>{if(live){const n=notice(e);setBalance(null);setBalanceError(n);setLoading(false);if(n.status===401)onUnauthorized();}});return()=>{live=false;};},[canBalance,rev,me.policyVersion,customer.id,branch.id]);
  const accept=(v:WalletCreditReceipt)=>{setReceipt(v);if(canBalance)setBalance(v.currentBalance??null);return {resultRef:v.entryRef};};
+ useUnsavedDraft((stage==='edit'||stage==='review')&&!!input.trim());
  const mutation=useLogicalMutation<{locationId:string;amountMinor:string}>(W.credit,async p=>accept(await walletApi.credit(customer.id,p,me.csrfToken,canBalance)),()=>{setStage('confirmed');setInput('');},onUnauthorized,me.user.id,scope,async(k,a)=>accept(await walletApi.operation(k,a,canBalance)));
  useEffect(()=>{if(mutation.state==='idle'||mutation.state==='pending')setChecked(false);if(mutation.state==='unknown')reviewHeading.current?.focus({preventScroll:true});},[mutation.state]);
  useActiveReadRefresh(canBalance&&stage==='wallet'&&!history&&!mutation.locked&&!loading,()=>setRev(n=>n+1),!balanceError);

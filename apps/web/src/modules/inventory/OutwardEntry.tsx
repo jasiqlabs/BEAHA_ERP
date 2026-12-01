@@ -1,7 +1,7 @@
 import {formInputMessage} from '../../shared/api.ts';
 import {useRef,useState} from 'react';
 import type {InventoryOutwardCreate,InventoryEntryResult,InventoryOutwardOption,InventoryEligibleUnit} from '@beaha/contracts';
-import {Alert,Busy,Field,Pager,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Pager,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {inventoryApi,I} from './inventory-api.ts';
 import {has,usePage} from './inventory-ui.ts';
@@ -22,6 +22,7 @@ export function OutwardEntry(scope:Scope){
  const [lines,setLines]=useState<OutwardDraft[]>([]),[reason,setReason]=useState(''),[search,setSearch]=useState(''),[filter,setFilter]=useState(''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[review,setReview]=useState(false),[local,setLocal]=useState<Notice|null>(null),[confirmed,setConfirmed]=useState<{receipt:InventoryEntryResult|null}|null>(null);
  const receipt=useRef<InventoryEntryResult|null>(null),seq=useRef(0),cursor=pages.at(-1)??null;
  const options=usePage<InventoryOutwardOption>(JSON.stringify([location.id,me.policyVersion,filter,cursor,rev]),()=>inventoryApi.outwardOptions(location.id,filter,cursor),onUnauthorized);
+ useUnsavedDraft(!confirmed&&(lines.length>0||!!reason.trim()));
  const mutation=useLogicalMutation<Omit<InventoryOutwardCreate,'requestKey'>>(I.outward,async payload=>{const r=await inventoryApi.outward(payload,me.csrfToken);receipt.current=r;return {resultRef:r.entryRef};},()=>{setConfirmed({receipt:receipt.current});setLines([]);setReason('');setReview(false);},onUnauthorized,me.user.id,location.id,inventoryApi.operation);
  const locked=mutation.locked,used=new Set(lines.flatMap(l=>l.selected.map(u=>u.unitRef)));
  function clear(){setLocal(null);mutation.clearError();}

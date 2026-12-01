@@ -1,7 +1,7 @@
 import {FormInputFault,formInputMessage} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,ReturnEligibleDetail,ReturnEligibleLine,ReturnInvoiceCandidate,ReturnReviewResult,ReturnSelection,ReturnCompleteInput,ReturnConfirmed,ReturnSettlementInput} from '@beaha/contracts';
-import {Alert,Busy,Field,ReadField,Title,notice,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,ReadField,Title,notice,useLogicalMutation,UnknownActions,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {displayMinor,displaySignedMinor,rupeesToMinor} from '../sales/pos-response.ts';
 import {returnApi,scaledQuantity,quantityText} from './return-api.ts';
@@ -32,6 +32,7 @@ function ReturnWorkspace(p:Props&{branch:LocationOption}){
  const [refund,setRefund]=useState(''),[credit,setCredit]=useState(''),[mode,setMode]=useState(''),[reference,setReference]=useState(''),[confirmOpen,setConfirmOpen]=useState(false),[settlementError,setSettlementError]=useState<Notice|null>(null),[confirmed,setConfirmed]=useState<ReturnConfirmed|null>(null);
  const resultRef=useRef<ReturnConfirmed|null>(null);
  type CompletionPayload=Omit<ReturnCompleteInput,'requestKey'>&{expectedInvoice:string;expectedTotalMinor:string};
+ useUnsavedDraft(!confirmed&&(!!reason.trim()||!!refund||!!credit||!!reference||confirmOpen||Object.keys(draft).length>0));
  const mutation=useLogicalMutation<CompletionPayload>('sales_returns.complete',async payload=>{
   const {expectedInvoice,expectedTotalMinor,...input}=payload;
   const result=await returnApi.complete(input,p.me.csrfToken,{invoiceDisplay:expectedInvoice,totalMinor:expectedTotalMinor});
