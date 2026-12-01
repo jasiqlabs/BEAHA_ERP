@@ -156,7 +156,12 @@ async function main() {
   }
 }
 main().catch((error: unknown) => {
-  if (error && typeof error === 'object' && 'code' in error && error.code==='EADDRINUSE') console.error('Port is already in use by another process. Stop the existing process or change BEAHA_PORT.');
-  else operationDiagnostic('error',error instanceof ConfigError?'STARTUP_CONFIG_REQUIRED':'STARTUP_FAILED',error);
+  if (error && typeof error === 'object' && 'code' in error && error.code==='EADDRINUSE') operationDiagnostic('error','STARTUP_PORT_IN_USE',error);
+  else if(error instanceof ConfigError){
+    // ConfigError messages are fixed operator guidance in the config owner,
+    // never connection strings, environment values or raw driver errors.
+    operationDiagnostic('error','STARTUP_CONFIG_REQUIRED',error);
+    console.error(JSON.stringify({at:new Date().toISOString(),severity:'error',category:'STARTUP_CONFIGURATION_GUIDANCE',message:error.message}));
+  }else operationDiagnostic('error','STARTUP_FAILED',error);
   process.exitCode = 1;
 });
