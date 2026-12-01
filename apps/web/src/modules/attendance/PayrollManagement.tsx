@@ -1,7 +1,7 @@
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useRef} from 'react';
 import type {AuthMe,AttendanceReportBranch,PayrollPolicy,PayrollPolicyInput,PayrollPolicyView,PayrollCalculation,PayrollReviewPage,PayrollReviewRow,PayrollReviewView,PayslipIssueInput} from '@beaha/contracts';
-import {Alert,Busy,Title,Footer,Field,ReadField,Pager,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Footer,Field,ReadField,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {PAY,payrollApi,money,percent,periodLabel,parsePolicy} from './payroll-api.ts';
@@ -37,7 +37,9 @@ function PolicyEditor({me,record,onRefresh,onBack,onUnauthorized}: {me:AuthMe;re
  const p={year:record.year,month:record.month},existing=record.policy;
  const [basis,setBasis]=useState<string>(existing?.deductionBase??''),[days,setDays]=useState<number[]>(existing?.weeklyOffDays??[]),[holidays,setHolidays]=useState<string[]>(existing?.holidays??[]),[holiday,setHoliday]=useState(''),[calendarConfirmed,setCalendarConfirmed]=useState(!!existing),[late,setLate]=useState(existing?String(existing.lateDeduction):''),[grace,setGrace]=useState(existing?String(existing.graceMinutes):''),[missing,setMissing]=useState<string>(existing?.missingClockOut??''),[partial,setPartial]=useState<string>(existing?.partialMonth??''),[salary,setSalary]=useState<string>(existing?.salaryRevision??''),[local,setLocal]=useState<Notice|null>(null);
  const editable=can(me,PAY.policyManage)&&record.allowedActions.includes(PAY.policyManage);
- const mutation=useLogicalMutation<Omit<PayrollPolicyInput,'requestKey'>>(PAY.policyManage,body=>payrollApi.savePolicy(record.branchId,p,body,me.csrfToken),onRefresh,onUnauthorized,me.user.id,record.branchId+'|'+p.year+'|'+p.month,(key)=>payrollApi.policyOperation(key,record.branchId,p));
+ const payrollDraft=JSON.stringify([basis,days,holidays,holiday,calendarConfirmed,late,grace,missing,partial,salary]),payrollDraftInitial=useRef(payrollDraft);
+ const clearDraft=useUnsavedDraft(payrollDraft!==payrollDraftInitial.current);
+ const mutation=useLogicalMutation<Omit<PayrollPolicyInput,'requestKey'>>(PAY.policyManage,body=>payrollApi.savePolicy(record.branchId,p,body,me.csrfToken),()=>{clearDraft();onRefresh();},onUnauthorized,me.user.id,record.branchId+'|'+p.year+'|'+p.month,(key)=>payrollApi.policyOperation(key,record.branchId,p));
  const stale=mutation.error?.code==='STALE_RECORD',locked=mutation.locked||stale;
  const monthPrefix=String(p.year)+'-'+String(p.month).padStart(2,'0'),last=monthPrefix+'-'+String(new Date(Date.UTC(p.year,p.month,0)).getUTCDate()).padStart(2,'0');
  function addHoliday(){if(!holiday||holiday<monthPrefix+'-01'||holiday>last||holidays.includes(holiday)){setLocal({message:'Choose a new holiday date in the selected month.'});return;}setHolidays(v=>[...v,holiday].sort());setHoliday('');setCalendarConfirmed(false);setLocal(null);}

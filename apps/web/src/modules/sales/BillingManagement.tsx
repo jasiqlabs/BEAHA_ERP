@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,BillingSeriesPage,BillingSeriesView} from '@beaha/contracts';
-import {Alert,Field,Title,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Field,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import {billingApi} from './billing-api.ts';
 import type {BillingCommand} from './billing-api.ts';
 import {validCounter} from './billing-response.ts';
@@ -12,6 +12,7 @@ export function BillingManagement(p:Props){if(![action,'locations.context'].ever
 function BillingArea(p:Props&{branch:LocationOption}){
  const [bindings,setBindings]=useState(false),[cursor,setCursor]=useState<string|undefined>(),[refresh,setRefresh]=useState(0),[page,setPage]=useState<BillingSeriesPage|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[confirmed,setConfirmed]=useState(''),[mode,setMode]=useState<'list'|'create'|'status'|'binding'>('list'),[draft,setDraft]=useState(empty),[selected,setSelected]=useState<BillingSeriesView|null>(null),[binding,setBinding]=useState<BillingSeriesView|null|undefined>(),[bindingError,setBindingError]=useState(''),[local,setLocal]=useState('');
  const feedback=useRef<HTMLDivElement>(null);
+ useUnsavedDraft(mode==='create'||mode==='binding');
  const mutation=useLogicalMutation<BillingCommand>(action,v=>billingApi.execute(v,p.me.csrfToken),()=>{setMode('list');setConfirmed('The original billing setup change is confirmed.');setRefresh(n=>n+1);},p.onUnauthorized,p.me.user.id,p.branch.id,billingApi.operation);
  useEffect(()=>{if(mutation.error)feedback.current?.focus();},[mutation.error]);
  useEffect(()=>{let active=true;setBusy(true);setError('');setPage(null);void billingApi.list(p.branch.id,bindings,cursor).then(x=>{if(active)setPage(x);}).catch(e=>{if(active){const n=notice(e);if(n.status===401)p.onUnauthorized();setError(n.message);}}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[p.branch.id,bindings,cursor,refresh]);

@@ -3,7 +3,7 @@ import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,CustomerMinimal,CustomerPage,LocationOption} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {L,locationApi} from '../locations/location-api.ts';
 import {C,customerApi,validMobile} from './customer-api.ts';
@@ -55,6 +55,7 @@ export function CustomerCreateForm({me,branch,onUnauthorized,onNavigate,mobile,o
  const [name,setName]=useState(''),[number,setNumber]=useState(mobile),[address,setAddress]=useState(''),[local,setLocal]=useState<Notice|null>(null);
  const [confirmation,setConfirmation]=useState<{item:CustomerMinimal|null}|null>(null);
  const received=useRef<CustomerMinimal|null>(null);
+ useUnsavedDraft(!confirmation&&(!!name.trim()||number!==mobile||!!address.trim()));
  const mutation=useLogicalMutation<Draft>(C.create,async p=>{received.current=null;const r=await customerApi.create(p,me.csrfToken);received.current=r.customer;return r;},()=>setConfirmation({item:received.current}),onUnauthorized,me.user.id,branch.id,async(key,action)=>{received.current=null;return customerApi.operation(key,action);});
  const error=local??mutation.error;
  function submit(){setLocal(null);mutation.clearError();if(!name.trim()){setLocal({field:'name',message:'Enter a customer name.'});return;}if(!validMobile(number)){setLocal({field:'mobile',message:'Enter a valid 10-digit Indian mobile number.'});return;}mutation.submit({name,mobile:number,address,locationId:branch.id});}

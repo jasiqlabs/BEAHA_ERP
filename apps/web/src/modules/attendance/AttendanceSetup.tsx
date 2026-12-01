@@ -1,6 +1,6 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useRef} from 'react';
 import type {AuthMe,AttendanceSettings,AttendanceSettingsInput,AttendanceRosterPage,AttendanceRosterItem,AttendanceRosterInput} from '@beaha/contracts';
-import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {ATT,attendanceApi} from './attendance-api.ts';
 import {LoadingLabel} from '../../shared/Loading.tsx';
@@ -36,7 +36,9 @@ function validNumber(text:string,min:number,max:number,scale:number):number|null
 function SettingsEditor({me,record,onSaved,onBack,onRefresh,onUnauthorized}:Pick<Props,'me'|'onUnauthorized'>&{record:AttendanceSettings;onSaved:()=>void;onBack:()=>void;onRefresh:()=>void}){
  const [enabled,setEnabled]=useState(record.geofenceEnabled),[start,setStart]=useState(record.workStart??''),[lat,setLat]=useState(textNumber(record.latitude)),[lon,setLon]=useState(textNumber(record.longitude)),[radius,setRadius]=useState(textNumber(record.radiusM)),[local,setLocal]=useState<Notice|null>(null);
  const editable=can(me,ATT.settingsManage)&&record.allowedActions.includes(ATT.settingsManage);
- const mutation=useLogicalMutation<Omit<AttendanceSettingsInput,'requestKey'>>(ATT.settingsManage,body=>attendanceApi.saveSettings(record.branchId,body,me.csrfToken),onSaved,onUnauthorized,me.user.id,record.branchId,(key,action)=>attendanceApi.operation(key,action,record.branchId,record.branchId,null));
+ const attendanceDraft=JSON.stringify([enabled,start,lat,lon,radius]),attendanceDraftInitial=useRef(attendanceDraft);
+ const clearSettings=useUnsavedDraft(attendanceDraft!==attendanceDraftInitial.current);
+ const mutation=useLogicalMutation<Omit<AttendanceSettingsInput,'requestKey'>>(ATT.settingsManage,body=>attendanceApi.saveSettings(record.branchId,body,me.csrfToken),()=>{clearSettings();onSaved();},onUnauthorized,me.user.id,record.branchId,(key,action)=>attendanceApi.operation(key,action,record.branchId,record.branchId,null));
  const error=local??mutation.error,stale=mutation.error?.code==='STALE_RECORD';
  function change(field:string){if(local?.field===field)setLocal(null);if(mutation.error?.field===field)mutation.clearError();}
  function submit(e:React.FormEvent){e.preventDefault();if(!editable||mutation.locked||stale)return;
@@ -67,7 +69,9 @@ function Settings({branchId,me,onNavigate,onUnauthorized}:Props&{branchId:string
 function RosterEditor({me,row,page,onBack,onSaved,onRefresh,onUnauthorized}:Pick<Props,'me'|'onUnauthorized'>&{row:AttendanceRosterItem;page:AttendanceRosterPage;onBack:()=>void;onSaved:()=>void;onRefresh:()=>void}){
  const [scheduled,setScheduled]=useState(row.scheduled===null?'':row.scheduled?'yes':'no'),[start,setStart]=useState(row.startTime??''),[local,setLocal]=useState<Notice|null>(null);
  const editable=can(me,ATT.rosterManage)&&page.allowedActions.includes(ATT.rosterManage);
- const mutation=useLogicalMutation<Omit<AttendanceRosterInput,'requestKey'>>(ATT.rosterManage,body=>attendanceApi.saveRoster(page.branchId,body,me.csrfToken),onSaved,onUnauthorized,me.user.id,page.branchId+'|'+row.id+'|'+page.businessDate,(key,action)=>attendanceApi.operation(key,action,page.branchId,row.id,page.businessDate));
+ const rosterDraft=JSON.stringify([scheduled,start]),rosterDraftInitial=useRef(rosterDraft);
+ const clearRoster=useUnsavedDraft(rosterDraft!==rosterDraftInitial.current);
+ const mutation=useLogicalMutation<Omit<AttendanceRosterInput,'requestKey'>>(ATT.rosterManage,body=>attendanceApi.saveRoster(page.branchId,body,me.csrfToken),()=>{clearRoster();onSaved();},onUnauthorized,me.user.id,page.branchId+'|'+row.id+'|'+page.businessDate,(key,action)=>attendanceApi.operation(key,action,page.branchId,row.id,page.businessDate));
  const error=local??mutation.error,stale=['STALE_RECORD','ROSTER_BRANCH_CHANGED','ROSTER_ELAPSED'].includes(mutation.error?.code??'');
  function submit(e:React.FormEvent){e.preventDefault();if(!editable||mutation.locked||stale)return;
   if(!scheduled){setLocal({field:'scheduled',message:'Choose whether this employee is scheduled.'});return;}

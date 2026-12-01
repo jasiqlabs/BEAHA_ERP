@@ -2,7 +2,7 @@ import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
 import type {AuthMe,DiscountRuleView,DiscountCouponView,DiscountOption,DiscountRuleCreateInput,DiscountCouponCreateInput,DiscountUsagePage} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {D,discountApi,decimalMinor,decimalText,ruleAmount,businessInput,businessInstant,endOfDay,localEnd,dateLabel} from './discount-api.ts';
 import './discounts.css';
@@ -68,7 +68,9 @@ type CouponDraft=Omit<DiscountCouponCreateInput,'requestKey'>&{expectedVersion?:
 function RuleForm({me,initial,onNavigate,onUnauthorized,onReload}:{me:AuthMe;initial?:DiscountRuleView;onNavigate:(p:string)=>void;onUnauthorized:()=>void;onReload:()=>void}){
  const [stage,setStage]=useState(0),[name,setName]=useState(initial?.name??''),[application,setApplication]=useState<DiscountRuleView['application']>(initial?.application??'ITEM'),[valueKind,setValueKind]=useState<DiscountRuleView['valueKind']>(initial?.valueKind??'FIXED_MINOR'),[value,setValue]=useState(initial?decimalText(initial.value):''),[allSkus,setAllSkus]=useState(initial?.allSkus??false),[allRoles,setAllRoles]=useState(initial?.allRoles??false),[skus,setSkus]=useState(initial?.eligibleSkuLabels??[]),[roles,setRoles]=useState(initial?.eligibleRoleLabels??[]),[dates,setDates]=useState(()=>initialValidity(initial)),[active,setActive]=useState(initial?.active??false),[error,setError]=useState<Notice|null>(null);
  const target=initial?.id??null,go=()=>onNavigate(target?'/discounts/'+target:'/discounts');
- const mutation=useLogicalMutation<RuleDraft>(D.ruleManage,p=>discountApi.saveRule(target,p,me.csrfToken),id=>onNavigate('/discounts/'+id),onUnauthorized,me.user.id,target??'new',(key,action)=>discountApi.operation(key,action,target??undefined));
+ const ruleDraft=JSON.stringify([name,application,valueKind,value,allSkus,allRoles,skus,roles,dates,active]),ruleDraftInitial=useRef(ruleDraft);
+ const clearDraft=useUnsavedDraft(ruleDraft!==ruleDraftInitial.current);
+ const mutation=useLogicalMutation<RuleDraft>(D.ruleManage,p=>discountApi.saveRule(target,p,me.csrfToken),id=>{clearDraft();onNavigate('/discounts/'+id);},onUnauthorized,me.user.id,target??'new',(key,action)=>discountApi.operation(key,action,target??undefined));
  const amount=decimalMinor(value,valueKind==='PERCENT_BPS'?10000n:undefined),window=validity(dates);
  function validate(s:number){if(s===0&&(!name.trim()||name.trim().length>120||!amount))return 'Enter a rule name and valid positive amount or percentage.';if(s===1&&(!allSkus&&!skus.length||!allRoles&&!roles.length))return 'Choose all or at least one eligible product and role.';if(s===2&&!window)return 'Choose a valid start and an end after the start.';return null;}
  function next(){const problem=validate(stage);if(problem){setError({message:problem});return;}setError(null);setStage(s=>Math.min(3,s+1));}
@@ -85,7 +87,9 @@ function RuleForm({me,initial,onNavigate,onUnauthorized,onReload}:{me:AuthMe;ini
 }
 function CouponForm({me,initial,onNavigate,onUnauthorized,onReload}:{me:AuthMe;initial?:DiscountCouponView;onNavigate:(p:string)=>void;onUnauthorized:()=>void;onReload:()=>void}){
  const [stage,setStage]=useState(0),[code,setCode]=useState(initial?.code??''),[rule,setRule]=useState<DiscountOption[]>(initial?[{id:initial.ruleId,name:initial.ruleName}]:[]),[dates,setDates]=useState(()=>initialValidity(initial)),[active,setActive]=useState(initial?.active??false),[cap,setCap]=useState<'limited'|'unlimited'|''>(initial?initial.usageLimit===null?'unlimited':'limited':''),[limit,setLimit]=useState(initial?.usageLimit??''),[error,setError]=useState<Notice|null>(null);
- const target=initial?.id??null,go=()=>onNavigate(target?'/coupons/'+target:'/coupons'),mutation=useLogicalMutation<CouponDraft>(D.couponManage,p=>discountApi.saveCoupon(target,p,me.csrfToken),id=>onNavigate('/coupons/'+id),onUnauthorized,me.user.id,target??'new',(key,action)=>discountApi.operation(key,action,target??undefined));
+ const couponDraft=JSON.stringify([code,rule,dates,active,cap,limit]),couponDraftInitial=useRef(couponDraft);
+ const clearDraft=useUnsavedDraft(couponDraft!==couponDraftInitial.current);
+ const target=initial?.id??null,go=()=>onNavigate(target?'/coupons/'+target:'/coupons'),mutation=useLogicalMutation<CouponDraft>(D.couponManage,p=>discountApi.saveCoupon(target,p,me.csrfToken),id=>{clearDraft();onNavigate('/coupons/'+id);},onUnauthorized,me.user.id,target??'new',(key,action)=>discountApi.operation(key,action,target??undefined));
  const normalized=code.trim().toUpperCase(),window=validity(dates),validCap=cap==='unlimited'||cap==='limited'&&/^[1-9][0-9]{0,18}$/.test(limit)&&BigInt(limit)<=9223372036854775807n;
  function validate(s:number){if(s===0&&(!/^[A-Z0-9_-]{1,80}$/.test(normalized)||rule.length!==1||!window))return 'Enter a valid coupon code, linked rule and validity dates.';if(s===1&&!validCap)return 'Choose no cap or enter a positive whole-number usage limit.';return null;}
  function next(){const problem=validate(stage);if(problem){setError({message:problem});return;}setError(null);setStage(s=>Math.min(2,s+1));}

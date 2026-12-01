@@ -3,7 +3,7 @@ import {useState} from 'react';
 import type {ProductMasterView,ProductMasterCreate,ProductStatus} from '@beaha/contracts';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
-import {Alert,Busy,Field,Title,Footer,Pager,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Title,Footer,Pager,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import {productApi,P,masterKinds} from './product-api.ts';
 import type {MasterKind} from './product-api.ts';
 import {can,allowed,masterNames,root,useLoad,useCursor,Empty,Retry,Unavailable} from './ProductShared.tsx';
@@ -20,7 +20,8 @@ export function MasterChooser(props:Props){
 function Editor({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView|null;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const {me,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[abbreviation,setAbbreviation]=useState(row?.abbreviation??'');
  const action=row?P.edit:P.create,permitted=row?allowed(me,row.allowedActions,P.edit):can(me,P.create);
- const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
+ const clearDraft=useUnsavedDraft(name!==(row?.name??'')||abbreviation!==(row?.abbreviation??''));
+ const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),ref=>{clearDraft();onDone(ref);},onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
  const stale=m.error?.code==='STALE_RECORD';
  if(!permitted)return <Unavailable onBack={onCancel}/>;
  return <><main className="workspace-content product-content"><Title title={(row?'Edit ':'Create ')+masterNames[kind].single.toLowerCase()} back={m.locked?undefined:onCancel}/>

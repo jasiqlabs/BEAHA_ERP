@@ -1,7 +1,7 @@
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation,UnknownActions,hasLogicalOperation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation,UnknownActions,hasLogicalOperation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {financeProviderApi as api,F,fields,money} from './finance-provider-api.ts';
 import type {FieldKey,Labels,Rules,Summary,Detail,Change,Preview,SourceReviewRequest} from './finance-provider-api.ts';
@@ -44,6 +44,7 @@ function Recovery({m}:{m:Mut}){return <><Alert value={m.error}/>{m.state==='pend
 function Editor({original,save,cancel,error}:{original:Detail|null;save:(v:Change)=>void;cancel:()=>void;error:Notice|null}){
  const [name,setName]=useState(original?.name??''),[code,setCode]=useState(original?.code??''),[labels,setLabels]=useState<Labels>(original?.labels??{}),[rules,setRules]=useState<Rules>(original?.layoutRules??{}),[validation,setValidation]=useState<Notice|null>(null);
  const [sourceEnabled,setSourceEnabled]=useState(original?.sourceConfigured??false),[sourceInput,setSourceInput]=useState<FinanceSourceSetup>(original?.sourceSetup??{mailboxRef:'',sender:'',selection:'SINGLE_LEAF'});
+ const providerDraft=JSON.stringify([name,code,labels,rules,sourceEnabled,sourceInput]),initialProvider=useRef(providerDraft);useUnsavedDraft(providerDraft!==initialProvider.current);
  const update=(k:FieldKey,v:string)=>{setLabels(x=>({...x,[k]:v}));setRules(x=>{const next={...x};delete next[k];return next;});};
  function rule(k:FieldKey,patch:Partial<NonNullable<Rules[FieldKey]>>){setRules(r=>({...r,[k]:{offset:1,allowIdenticalRepeat:false,...(money(k)?{valueCount:1}:{}),...r[k],...patch}}));}
  function submit(){setValidation(null);const mapped=Object.fromEntries(Object.entries(labels).filter(([,v])=>v.trim()).map(([k,v])=>[k,v.trim()])) as Labels;const hasMap=Object.keys(mapped).length>0;

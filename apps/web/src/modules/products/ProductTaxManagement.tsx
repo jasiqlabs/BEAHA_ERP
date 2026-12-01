@@ -1,8 +1,8 @@
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {FormInputFault,formInputMessage} from '../../shared/api.ts';
-import {useState} from 'react';
+import {useState,useRef} from 'react';
 import type {ProductTaxDraft,ProductTaxView} from '@beaha/contracts';
-import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
@@ -24,7 +24,9 @@ function TaxEditor({props,row,onRefresh}:{props:Props;row?:ProductTaxView;onRefr
  const {me,onNavigate,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[draft,setDraft]=useState(()=>initial(row)),[local,setLocal]=useState<Notice|null>(null);
  const back=()=>onNavigate(row?root+'/'+row.id:root);
  const permit=can(me,R.taxView)&&(row?allowed(me,row.allowedActions,R.taxManage):can(me,R.taxManage));
- const m=useLogicalMutation<Save>(R.taxManage,p=>row?pricingApi.patchTax(row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):pricingApi.createTax({name:p.name,draft:p.draft,requestKey:p.requestKey},me.csrfToken),ref=>onNavigate(root+'/'+ref),onUnauthorized,me.user.id,'tax|'+(row?.id??'new'),pricingApi.operation);
+ const taxDraft=JSON.stringify([name,draft]),taxDraftInitial=useRef(taxDraft);
+ const clearDraft=useUnsavedDraft(taxDraft!==taxDraftInitial.current);
+ const m=useLogicalMutation<Save>(R.taxManage,p=>row?pricingApi.patchTax(row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):pricingApi.createTax({name:p.name,draft:p.draft,requestKey:p.requestKey},me.csrfToken),ref=>{clearDraft();onNavigate(root+'/'+ref);},onUnauthorized,me.user.id,'tax|'+(row?.id??'new'),pricingApi.operation);
  const stale=m.error?.code==='STALE_RECORD',locked=m.locked||stale,error=local??m.error;
  function clear(){setLocal(null);if(!stale)m.clearError();}
  function submit(){if(locked||!permit)return;clear();try{

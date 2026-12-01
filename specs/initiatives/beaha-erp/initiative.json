@@ -2830,6 +2830,12 @@
           ],
           "verification": "Same-agent source only. Actual browser Back, scope changes and report result reconciliation NOT_RUN."
         },
+        "ux_setup_editor_pass": {
+          "entry": "2672c4ebc816b440cd0bbc6a0bf7d97b0a3d99a6",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": "UX-14 setup editors: product family/master/rates/tax, employee creation and workplace/salary edit, payroll policy, attendance settings/roster, customer creation, location/legal registration/link, finance-provider mapping/source configuration, discount/coupon and billing setup. Guard is local; no new persistence or backend posting/activation.",
+          "review": "Readback and type/interaction verification pending; no execution."
+        },
         "ux_source_reconciliation": {
           "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
           "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",

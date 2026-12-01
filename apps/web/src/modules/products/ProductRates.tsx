@@ -1,7 +1,7 @@
 import {formInputMessage} from '../../shared/api.ts';
-import {useState} from 'react';
+import {useState,useRef} from 'react';
 import type {ProductRatePatch,ProductRateView,ProductTaxSummary} from '@beaha/contracts';
-import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {allowed,can,useCursor,useLoad,Retry,Unavailable} from './ProductShared.tsx';
@@ -19,7 +19,9 @@ function RateEditor({props,row,cost,onBack,onRefresh,onConfirmed,confirmed}:{pro
  const saleCan=!cost&&allow(R.view)&&allow(R.edit),minCan=!cost&&allow(R.view)&&allow(R.minimum),costCan=cost&&allow(R.costView)&&allow(R.costEdit),canEdit=saleCan||minCan||costCan;
  const [sale,setSale]=useState(minorToInput(row.saleMinor)),[minimum,setMinimum]=useState(minorToInput(row.minimumMinor)),[purchase,setPurchase]=useState(minorToInput(row.purchaseMinor)),[mrp,setMrp]=useState(minorToInput(row.mrpMinor)),[discount,setDiscount]=useState(row.discountApplicable==null?'':String(row.discountApplicable)),[tax,setTax]=useState<TaxChoice|null>(row.taxClassId&&row.taxClassName?{id:row.taxClassId,name:row.taxClassName}:null),[chooseTax,setChooseTax]=useState(false),[local,setLocal]=useState<Notice|null>(null);
  const action=cost?R.costEdit:saleCan?R.edit:R.minimum;
- const m=useLogicalMutation<Omit<ProductRatePatch,'requestKey'>>(action,p=>pricingApi.saveRate(row.skuId,p,me.csrfToken),onConfirmed,onUnauthorized,me.user.id,'rate|'+row.skuId+'|'+(cost?'cost':'price'),pricingApi.operation);
+ const rateDraft=JSON.stringify([sale,minimum,purchase,mrp,discount,tax?.id]),rateDraftInitial=useRef(rateDraft);
+ const clearDraft=useUnsavedDraft(rateDraft!==rateDraftInitial.current);
+ const m=useLogicalMutation<Omit<ProductRatePatch,'requestKey'>>(action,p=>pricingApi.saveRate(row.skuId,p,me.csrfToken),()=>{clearDraft();onConfirmed();},onUnauthorized,me.user.id,'rate|'+row.skuId+'|'+(cost?'cost':'price'),pricingApi.operation);
  const stale=m.error?.code==='STALE_RECORD',locked=m.locked||stale,error=local??m.error,taxCan=saleCan&&allow(R.taxView);
  const clear=()=>{setLocal(null);if(!stale)m.clearError();};
  function submit(){
