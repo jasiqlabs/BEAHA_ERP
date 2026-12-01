@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {requestJson,RequestFault} from '../src/shared/api.ts';
+import {requestJson,RequestFault,FormInputFault,formInputMessage} from '../src/shared/api.ts';
 import {uncertainOtpRequest} from '../src/modules/identity/form-review.ts';
 test('malformed successful write response is unknown, not a confirmed failure',async()=>{
  const original=globalThis.fetch;
@@ -17,4 +17,19 @@ test('unsafe path traversal and external paths remain rejected before transport'
  const original=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;return Response.json({});};
  try{for(const path of ['/customers/../identity/users','//example.test/users','https://example.test/users','/customers/%2e%2e/users'])await assert.rejects(requestJson(path),e=>e.status===0&&e.details.code==='INVALID_ROUTE');assert.equal(calls,0);}
  finally{globalThis.fetch=original;}
+});
+
+test('browser displays only approved guidance and validated support references',async()=>{
+ const original=globalThis.fetch;
+ try{
+  const reply=(message,field,supportRef)=>new Response(JSON.stringify({error:{code:'VALIDATION',message,field,supportRef}}),{status:422});
+  globalThis.fetch=async()=>reply('Select a product from the list.','skuId','ABCDEF012345');
+  await assert.rejects(requestJson('/products'),e=>e instanceof RequestFault&&e.message==='Select a product from the list.'&&e.details.field==='skuId'&&e.details.supportRef==='ABCDEF012345');
+  for(const value of ['TypeError: Cannot read properties of undefined','SQLSTATE 23505: duplicate key value','SELECT * FROM users','record 10000000-0000-4000-8000-000000000001','postgresql://user:secret@db.example/test','line one\nline two']){
+   globalThis.fetch=async()=>reply(value,'10000000-0000-4000-8000-000000000001','secret');
+   await assert.rejects(requestJson('/products'),e=>e instanceof RequestFault&&e.message==='The request could not be confirmed. Please try again later.'&&e.details.field===undefined&&e.details.supportRef===undefined);
+  }
+  assert.equal(formInputMessage(new FormInputFault('Enter a positive amount.'),'Review details.'),'Enter a positive amount.');
+  assert.equal(formInputMessage(new TypeError('Cannot read properties of undefined'),'Review details.'),'Review details.');
+ }finally{globalThis.fetch=original;}
 });
