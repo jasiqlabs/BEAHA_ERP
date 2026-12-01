@@ -1,3 +1,4 @@
+import {FormInputFault,formInputMessage} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,ReturnEligibleDetail,ReturnEligibleLine,ReturnInvoiceCandidate,ReturnReviewResult,ReturnSelection,ReturnCompleteInput,ReturnConfirmed,ReturnSettlementInput} from '@beaha/contracts';
 import {Alert,Busy,Field,ReadField,Title,notice,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
@@ -14,10 +15,10 @@ function selected(lines:ReturnEligibleLine[],draft:Record<string,Draft>):ReturnS
  for(const l of lines){const d=draft[l.sourceLineId]??blank(),remaining=scaledQuantity(l.remainingBaseQty)!;
   if(l.serialized){for(const c of ['RESALABLE','NON_RESALABLE'] as const){const refs=l.eligibleUnits.filter(u=>d.units[u.unitRef]===c).map(u=>u.unitRef).sort();if(refs.length)result.push({sourceLineId:l.sourceLineId,baseQty:String(refs.length),unitRefs:refs,condition:c});}continue;}
   const choices=l.kind==='SERVICE'?[['NOT_APPLICABLE',d.service] as const]:[['RESALABLE',d.resalable] as const,['NON_RESALABLE',d.damaged] as const];
-  let total=0n;for(const [condition,value] of choices){if(!value.trim())continue;const q=scaledQuantity(value.trim());if(q===null||q===0n)throw new Error('Enter a positive base quantity with up to six decimal places.');total+=q;result.push({sourceLineId:l.sourceLineId,baseQty:quantityText(q),unitRefs:[],condition});}
-  if(total>remaining)throw new Error('The selected quantity exceeds the remaining quantity for '+l.productName+'.');
+  let total=0n;for(const [condition,value] of choices){if(!value.trim())continue;const q=scaledQuantity(value.trim());if(q===null||q===0n)throw new FormInputFault('Enter a positive base quantity with up to six decimal places.');total+=q;result.push({sourceLineId:l.sourceLineId,baseQty:quantityText(q),unitRefs:[],condition});}
+  if(total>remaining)throw new FormInputFault('The selected quantity exceeds the remaining quantity for '+l.productName+'.');
  }
- if(!result.length||result.length>100)throw new Error('Select between 1 and 100 eligible return items.');
+ if(!result.length||result.length>100)throw new FormInputFault('Select between 1 and 100 eligible return items.');
  return result;
 }
 export function SalesReturnManagement(p:Props){
@@ -47,24 +48,24 @@ function ReturnWorkspace(p:Props&{branch:LocationOption}){
  function search(){if(active.current||mutation.locked)return;resetDetail();setMatches(null);if(!invoice.trim()){setError({message:'Enter the original invoice number.',field:'return-invoice'});return;}void run(()=>returnApi.candidates(p.branch.id,invoice.trim()),v=>setMatches(v.items));}
  function open(sale:ReturnInvoiceCandidate){if(active.current||mutation.locked)return;resetDetail();void run(()=>returnApi.detail(p.branch.id,sale.saleRef),setDetail);}
  function update(id:string,change:Partial<Draft>){if(busy)return;clearReview();setDraft(old=>({...old,[id]:{...(old[id]??blank()),...change}}));setError(null);}
- function submit(){if(!canReview||!detail||active.current||mutation.locked)return;setReview(null);setConfirmOpen(false);setSettlementError(null);mutation.clearError();let lines:ReturnSelection[];try{lines=selected(detail.lines,draft);if(!reason.trim())throw new Error('Enter the reason for this return.');}catch(e){setError({message:e instanceof Error?e.message:'Review the return items.'});return;}
+ function submit(){if(!canReview||!detail||active.current||mutation.locked)return;setReview(null);setConfirmOpen(false);setSettlementError(null);mutation.clearError();let lines:ReturnSelection[];try{lines=selected(detail.lines,draft);if(!reason.trim())throw new FormInputFault('Enter the reason for this return.');}catch(e){setError({message:formInputMessage(e,'Review the return items.')});return;}
   void run(()=>returnApi.review({branchId:p.branch.id,originalSaleRef:detail.saleRef,lines,reason:reason.trim(),settlement:[]},detail.invoiceDisplay,p.me.csrfToken),setReview);
  }
  function settlementEntries():ReturnSettlementInput[]{
-  if(!canComplete||review?.status!=='REVIEWED')throw new Error('Review the return before recording a settlement.');
+  if(!canComplete||review?.status!=='REVIEWED')throw new FormInputFault('Review the return before recording a settlement.');
   const r=refund.trim()?rupeesToMinor(refund.trim()):'0',c=credit.trim()?rupeesToMinor(credit.trim()):'0';
-  if(r===null||c===null)throw new Error('Enter valid refund and store-credit amounts with up to two decimal places.');
-  if((r!=='0'&&!canRefund)||(c!=='0'&&!canCredit))throw new Error('Permission is required for this settlement.');
-  if(BigInt(r)+BigInt(c)>BigInt(review.maximumSettlementMinor))throw new Error('The settlement exceeds the verified maximum settlement.');
+  if(r===null||c===null)throw new FormInputFault('Enter valid refund and store-credit amounts with up to two decimal places.');
+  if((r!=='0'&&!canRefund)||(c!=='0'&&!canCredit))throw new FormInputFault('Permission is required for this settlement.');
+  if(BigInt(r)+BigInt(c)>BigInt(review.maximumSettlementMinor))throw new FormInputFault('The settlement exceeds the verified maximum settlement.');
   const out:ReturnSettlementInput[]=[];
   if(r!=='0')out.push({kind:'RECORDED_REFUND',amountMinor:r,...(mode.trim()?{modeLabel:mode.trim()}:{}),...(reference.trim()?{reference:reference.trim()}: {})});
   if(c!=='0')out.push({kind:'INTERNAL_STORE_CREDIT',amountMinor:c});
   return out;
  }
- function reviewSettlement(){if(busy)return;setSettlementError(null);mutation.clearError();try{settlementEntries();setConfirmOpen(true);}catch(e){setSettlementError({message:e instanceof Error?e.message:'Review the settlement amounts.'});}}
+ function reviewSettlement(){if(busy)return;setSettlementError(null);mutation.clearError();try{settlementEntries();setConfirmOpen(true);}catch(e){setSettlementError({message:formInputMessage(e,'Review the settlement amounts.')});}}
  function confirmReturn(){if(busy||!confirmOpen||!canComplete||!detail||review?.status!=='REVIEWED')return;setSettlementError(null);
   try{const entries=settlementEntries();mutation.submit({quoteInput:{branchId:p.branch.id,originalSaleRef:detail.saleRef,lines:review.selection,reason:reason.trim(),settlement:entries},reviewedFingerprint:review.fingerprint,expectedInvoice:detail.invoiceDisplay,expectedTotalMinor:review.returnMinor});}
-  catch(e){setSettlementError({message:e instanceof Error?e.message:'Review the settlement amounts.'});}
+  catch(e){setSettlementError({message:formInputMessage(e,'Review the settlement amounts.')});}
  }
  return <main className="workspace-content return-page">
  <Title title="Sales returns" subtitle={p.branch.name+' · Original invoice eligibility'} back={busy?undefined:detail?()=>{resetDetail();setError(null);}:()=>p.onNavigate('/home')}/>
