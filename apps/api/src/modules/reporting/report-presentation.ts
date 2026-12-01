@@ -62,6 +62,10 @@ export function presentReport(key:ReportKey,result:{rows:readonly object[];total
  if(key==='ISSUED_PAYROLL'&&(!result.actions.includes('reports.issued_payroll.view')||!result.actions.includes('attendance.payroll.view')))throw new Error('Payroll report permission invariant');
  const financeReady=key==='FINANCE_DO'&&result.amountMeaning==='EXPECTED_FINANCE_NOT_SETTLEMENT'&&result.actions.includes('reports.finance_do.view');
  if(key==='FINANCE_DO'&&!financeReady)throw new Error('Finance report receiving invariant');
+ if(financeReady){
+  const conserved=(r:Readonly<Record<string,unknown>>)=>{const [payable,expected,due,actual,remaining]=['invoicePayable','expectedNet','customerDue','actualCustomer','remainingCustomer'].map(k=>BigInt(integer(r[k])));if(payable!==expected+due||due!==actual+remaining)throw new Error('Finance report conservation invariant');};
+  conserved(result.totals);for(const row of result.rows){const r=object(row);conserved(r);if(columns.FINANCE_DO.some(c=>r[c.key]===null||r[c.key]===undefined))throw new Error('Finance report missing facts');}
+ }
  const cost=result.actions.includes('purchases.cost_view'),cols=reportColumns(key,result.actions,sku,financeReady);
  const d=detail[key],canOpen=!!d&&d.actions.every(a=>result.actions.includes(a));
  const rows=result.rows.map((v,i)=>{const r=object(v),id=refId(r.id);
