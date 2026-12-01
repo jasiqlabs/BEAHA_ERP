@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {resolve} from 'node:path';
 import {PrivateImages,ImageFault,decodePrivateImage} from '../../platform/private-image.ts';
@@ -54,7 +55,7 @@ export class ProductImageService{
    const row=await tx<Row>('products_image').where({id:stageId,actor_id:actor}).forUpdate().first(),now=await clock(tx);
    if(!row||row.stored_at||row.bound_at||row.delete_claimed_at||row.deleted_at||row.expires_at<=now)throw badStage();
    if(await tx('products_image').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now})!==1)throw badStage();
-  });}catch(e){try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'PRODUCT_IMAGE_UNEXPOSED_CLEANUP_UNAVAILABLE'}));}throw e;}
+  });}catch(e){try{await this.images.remove(storageRef);}catch{operationDiagnostic('error','PRODUCT_IMAGE_UNEXPOSED_CLEANUP_UNAVAILABLE');}throw e;}
   return {stageId,expiresAt:expires.toISOString()};
  }
  async link(req:Req,skuValue:unknown,body:unknown){
