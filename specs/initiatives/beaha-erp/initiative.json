@@ -2798,6 +2798,35 @@
       "merge": "Conditional developer only after gates; no deployment"
     },
     "system_issue_register_20261201": {
+      "whole_application_user_experience_review_20261201": {
+        "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
+        "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "status": "FINDINGS_RECORDED_SOURCE_ONLY_NOT_REPAIRED",
+        "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+        "scope": "Whole-application journey and shared shell, PRD D02/D08/FR006/034/035 and BRD BR-L03; selected operational consumers; not exhaustive per-screen render or original QA retrace.",
+        "findings": {
+          "UX-01": "High approved landing gap: App authenticated() always /home; PRD D02/D08 and BRD §5 role landings. Preserve current grants; no title-derived rights.",
+          "UX-02": "High: Workspace duplicates navigation; actual dashboard within /reports. Improve approved FR006 role-scoped entry using existing report data only.",
+          "UX-03": "High: workingLocation starts null and is lost on reload; verify approved lifecycle and fixed scope, never guess posting location or persist private data.",
+          "UX-04": "Medium: guide existing admin account, location assignment and employee profile journeys; no public registration.",
+          "UX-05": "Medium: WorkingLocation confirm always returns /home; safe permitted return to original task, no draft reassignment.",
+          "UX-06": "Medium: fixed single location still disabled radio and confirmation steps; evaluate C2 approved fixed-scope pattern.",
+          "UX-07": "High: tablet CSS hides nav labels and expansion control; expandable touch-friendly labeled rail.",
+          "UX-08": "Medium refinement: all groups always expanded; consider collapse preserving active context.",
+          "UX-09": "Medium: repeated glyphs for different routes; improve semantic distinctions.",
+          "UX-10": "Medium refinement: long authorized sidebar without search; menu-only local filter if approved; no business-data search expansion.",
+          "UX-11": "Medium: parent-only header and generic Back; consistent human-readable parent hierarchy.",
+          "UX-12": "Medium refinement: duplicate profile entries, sign-out only on profile; improve account access preserving safe logout.",
+          "UX-13": "Medium: mobile header hides active feature title in favor of brand.",
+          "UX-14": "High BR-L03: App navigate/pop no shared unsaved-input guard; POS cart and editors local state; safe voluntary leave protection, never override security revocation or confirmed transaction recovery.",
+          "UX-15": "High UX risk unmeasured: navigate calls refresh(true,true), suspend hides workspace; preserve fail-closed authorization while reviewing latency/feedback.",
+          "UX-16": "Medium: ReportWorkspace selection/filter state not history-bound; safe Back and filter continuity.",
+          "UX-17": "Medium: route keys remount operational lists; preserve permitted transient list context and clear on policy/location change.",
+          "UX-18": "Medium: stale banner says use Refresh, no shared refresh action; safe active-read refresh only.",
+          "UX-19": "Medium: no explicit App/Workspace route-transition focus management."
+        },
+        "remaining": "Prior SYS-01–10 retained. Role-template/custom-role journeys, full approved screen/reference coverage, desktop/tablet/mobile light/dark/system visual/accessibility, forms/filters/dialog/PDF consistency, measured performance not verified. No build/test/runtime/DB/migration/independent QA. Record findings only; no UI source change, new requirement or QA IDs, merge/deploy. Next: repair approved confirmed findings, review refinements against exact references before editing."
+      },
       "entry": "b353a9e965b6ea5fd004ca9afb2a76abebe76bdc",
       "branch": "feature/beaha-batch-4-be19-be21-20261130",
       "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
