@@ -3,6 +3,7 @@ import type {IdentityAuthService} from '../identity/public.ts';
 import {denied,invalid,id} from '../identity/public.ts';
 import {authorizedReportLocations} from '../locations/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {REPORTS,reportKey,reportAction,reportRequiredActions,reportInput,scopedLocations,dateRange} from './report-policy.ts';
 import type {ReportKey} from './report-policy.ts';
 import {availableReportAdapter} from './report-adapters.ts';
@@ -14,7 +15,7 @@ const keys=Object.keys(REPORTS) as ReportKey[];
 function localToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function unavailable(e:unknown):never{if(e instanceof ApiFault)throw e;const code=e&&typeof e==='object'&&'code'in e?e.code:null;
  if(code==='57014'||code==='ETIMEDOUT')throw new ApiFault(503,{code:'REPORT_TIMEOUT',message:'The report took too long. Choose a smaller period or try again.'});
- console.error(JSON.stringify({severity:'error',category:'REPORT_QUERY_FAILED'}));throw new ApiFault(503,{code:'REPORT_UNAVAILABLE',message:'The report could not be loaded. Try again or contact your administrator.'});
+ operationDiagnostic('error','REPORT_QUERY_FAILED',e);throw new ApiFault(503,{code:'REPORT_UNAVAILABLE',message:'The report could not be loaded. Try again or contact your administrator.'});
 }
 export class ReportService{
  private readonly reader:ScopedReportReader;
