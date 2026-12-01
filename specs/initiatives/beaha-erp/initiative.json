@@ -2833,21 +2833,21 @@
           "finding": "Added semantic SVG icons and descriptions for all current offered routes; retained fallback and accessible names."
         },
         "SYS-08": {
-          "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Comparable lead, complaint, journal and basic account directories now use shared responsive DirectoryTable with existing authorized columns and actions, and no nested double-card table. Specialized stock/POS/return layouts retained. Actual visual reference comparison and remaining comparable lists not complete."
+          "status": "SOURCE_FIX_AUTHORED_COMPARABLE_DIRECTORIES",
+          "finding": "Shared responsive DirectoryTable now used for comparable supplier, purchase, stock-transfer, delivery, estimate, sales-register, lead, complaint, account and journal directories in addition to existing identity/location/employee directories. All existing scoped fields, business refs, amounts only under cost permission, cursor paging and original available actions preserved. Specialized POS, scanning, report and transaction-editor layouts intentionally remain domain-owned. Actual reference matching and responsive/accessibility interaction QA unexecuted."
         },
         "SYS-09": {
           "status": "SOURCE_FIX_AUTHORED",
           "finding": "Permission-derived compact grouped home shortcuts; preserves approved I03 without invented KPI data or role grants. Reporting remains separate authorized feature."
         },
         "SYS-10": {
-          "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Sales invoice/receipt and register use shared titles/loaders/errors and explicit refresh; grouped workspace and consistent account listing delivered. Remaining per-reference visual checks and specialized page consistency review. Shared secondary cell typography and readable action labels added; lead filter selection no longer silently broadens when option searches or failures remove a selected branch/employee. Consistent refresh affordances on comparable operational read views; actual reference/visual QA remains required."
+          "status": "SOURCE_FIX_AUTHORED_SHARED_PATTERNS",
+          "finding": "Shared headings, loading/errors, coherent operational refresh/search, grouped home, directory typography/status/action spacing and responsive amount cells; delivery invalid date ranges locally prevented with safe message, no stale metrics shown while invalid. Existing specialized UI patterns preserved; remaining per-reference visual verification deferred per owner, no claim exact visual match or exhaustive all screen review."
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Finish remaining configuration hint and comparable UI coverage; reconcile HLD autonomous sweep vs approved BE14 authorization before any unattended sending; actual formal verification retained.",
-      "last_source_entry": "a31177fdb849a647602c1d0e1bf278b4dee5d61e",
+      "next": "Consolidated changed-source readback; complete exact remaining configuration/owner scope hints and actual formal release gates.",
+      "last_source_entry": "1d1081dd0c1a4c62f31599460f0b020fd7986987",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
       "review_readback": {
         "source": "d54c008c84bc95c800665dd70097862dc9c3b670",
