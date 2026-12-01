@@ -42,16 +42,33 @@ function cell(v:unknown,c:ReportColumn):ReportCell{
  if(c.kind==='QUANTITIES')return {key:c.key,quantities:r.quantities===null?null:bounded(r.quantities,600,x=>{const p=record(x);return {product:text(p.product),sku:text(p.sku),unit:text(p.unit),quantity:qty(p.quantity),transit:qty(p.transit)};})};
  return {key:c.key,value:r.value===null?null:c.kind==='COUNT'?integer(r.value):c.kind==='MINOR'?integer(r.value,true):c.kind==='QTY'?qty(r.value):c.kind==='DATE'?((string(r.value).length===10)?date(r.value):instant(r.value)):text(r.value)};
 }
+const financeAmounts=['invoicePayable','expectedNet','customerDue','actualCustomer','remainingCustomer'] as const;
+const financeColumns:Readonly<Record<string,string>>={reference:'TEXT',date:'DATE',location:'TEXT',customer:'TEXT',lender:'TEXT',doNumber:'TEXT',rawNetDisbursement:'TEXT',invoicePayable:'MINOR',expectedNet:'MINOR',customerDue:'MINOR',actualCustomer:'MINOR',remainingCustomer:'MINOR',emailStatus:'STATUS'};
+function financeConservation(values:readonly unknown[]){
+ const [payable,expected,due,actual,remaining]=values.map(v=>BigInt(integer(v)));
+ if(payable!==expected+due||due!==actual+remaining)return bad();
+}
 export function parseReport(v:unknown,item:ReportCatalogItem,actions:readonly string[]):ReportResult{
  const r=record(v),k=key(r.key);if(k!==item.key)return bad();
  if(k==='FINANCE_DO'&&(!item.available||r.amountMeaning!=='EXPECTED_FINANCE_NOT_SETTLEMENT'))return bad();
  if(!actions.includes('reports.'+k.toLowerCase()+'.view')||k==='ISSUED_PAYROLL'&&!actions.includes('attendance.payroll.view'))throw new RequestFault(403,{code:'REPORT_ACCESS_CHANGED',message:'Your report access changed. Refresh your permissions.'});
  const cols=columns(r.columns);if(cols.some(c=>!item.columns.some(x=>x.key===c.key&&x.kind===c.kind)))return bad();
+ if(k==='FINANCE_DO'&&(cols.length!==Object.keys(financeColumns).length||cols.some(c=>!Object.hasOwn(financeColumns,c.key)||financeColumns[c.key]!==c.kind)))return bad();
  const rows=unique(bounded(r.rows,50,v=>{const x=record(v),rowKey=integer(x.rowKey),cells=bounded(x.cells,20,y=>{const c=cols.find(c=>c.key===record(y).key);return c?cell(y,c):bad();});if(cells.length!==cols.length||new Set(cells.map(c=>c.key)).size!==cols.length)return bad();
   let detailPath:string|undefined;const d=detailPrefixes[k];if(x.detailPath!==undefined){const path=string(x.detailPath);if(['PRODUCT_INVENTORY','BRANCH_STOCK','WAREHOUSE_STOCK'].includes(k)){const parts=path.split('/');if(!actions.includes('products.master.view')||parts.length!==5||parts[0]!==''||parts[1]!=='products'||parts[3]!=='skus')return bad();uuid(parts[2]);uuid(parts[4]);}else{if(!d||!d.actions.every(a=>actions.includes(a))||!path.startsWith(d.prefix))return bad();uuid(path.slice(d.prefix.length));}detailPath=path;}
   return {rowKey,cells,...(detailPath?{detailPath}:{})};}),x=>x.rowKey);
  const totals=unique(bounded(r.totals,30,(v):ReportTotal=>{const x=record(v),kind=allowed(x.kind,['COUNT','MINOR','QTY']) as ReportTotal['kind'];return {key:text(x.key),label:text(x.label),kind,value:kind==='QTY'?qty(x.value):integer(x.value,kind==='MINOR')};}),x=>x.key);
  const empty=boolean(r.empty),total=totals.find(x=>x.key==='total');if(!total||total.kind!=='COUNT'||empty!==(total.value==='0')||empty&&rows.length)return bad();
+ if(k==='FINANCE_DO'){
+  if(totals.length!==financeAmounts.length+1)return bad();
+  financeConservation(financeAmounts.map(k=>totals.find(t=>t.key===k&&t.kind==='MINOR')?.value));
+  if(empty&&financeAmounts.some(k=>totals.find(t=>t.key===k)?.value!=='0'))return bad();
+  for(const row of rows){
+   const value=(k:string)=>{const c=row.cells.find(c=>c.key===k);return c&&'value' in c?c.value:null;};
+   if(cols.some(c=>value(c.key)===null)||!/^\d+(?:\.\d{1,6})?$/.test(String(value('rawNetDisbursement')))||value('expectedNet')==='0')return bad();
+   financeConservation(financeAmounts.map(value));
+  }
+ }
  const nextCursor=r.nextCursor===null?null:string(r.nextCursor);if(nextCursor!==null&&(empty||!/^[A-Za-z0-9_-]+$/.test(nextCursor)||nextCursor.length>4096))return bad();
  return {key:k,columns:cols,rows,totals,scopeLabel:text(r.scopeLabel),snapshotAt:instant(r.snapshotAt),empty,nextCursor,amountMeaning:r.amountMeaning===null?null:text(r.amountMeaning)};
 }
