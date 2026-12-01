@@ -19,6 +19,8 @@ const permissions={
  attendanceSetup:['attendance.settings.view','attendance.roster.view'],
  payroll:['attendance.payroll.view'],
  payrollPolicy:['attendance.payroll_policy.view','attendance.payroll.view'],
+ ownAttendance:['attendance.own.history'],
+ ownPayslip:['attendance.own.payslips'],
  master:['products.master.view'],
  catalog:['products.catalog.view'],
  pricing:['products.pricing.view'],
@@ -31,8 +33,8 @@ const permissions={
  financeProvider:['finance.providers.view'],
 } as const;
 export type WorkspaceTopic=keyof typeof permissions;
-export type WorkspaceChange=Readonly<{topic:WorkspaceTopic;location:string|null}>;
-export type WorkspaceStreamScope=Readonly<{all:boolean;locations:ReadonlySet<string>;activeLocations?:ReadonlySet<string>;activeBranches?:ReadonlySet<string>}>;
+export type WorkspaceChange=Readonly<{topic:WorkspaceTopic;location:string|null;employeeId?:string}>;
+export type WorkspaceStreamScope=Readonly<{all:boolean;locations:ReadonlySet<string>;activeLocations?:ReadonlySet<string>;activeBranches?:ReadonlySet<string>;employeeId?:string}>;
 export type WorkspaceStreamAudience=Readonly<{actions:readonly string[];scope:WorkspaceStreamScope}>;
 const globalTopics=new Set<WorkspaceTopic>(['accounts','master','catalog','pricing','cost','tax','customer','supplier','discountRules','coupons','financeProvider']);
 const pending=new WeakMap<object,Map<string,WorkspaceChange>>();
@@ -42,8 +44,12 @@ export function noteWorkspaceChange(tx:object,location:string|null,...topics:Wor
  const map=pending.get(tx);if(!map)return;
  for(const topic of topics){if(location===null&&!globalTopics.has(topic))continue;if(map.size>=64)break;map.set(topic+'|'+(location??''),{topic,location});}
 }
+export function noteWorkspaceEmployeeChange(tx:object,employeeId:string,topic:'ownAttendance'|'ownPayslip'){
+ const map=pending.get(tx);if(!map||map.size>=64)return;map.set(topic+'|'+employeeId,{topic,location:null,employeeId});
+}
 export function canReceiveWorkspaceChange(a:WorkspaceStreamAudience,c:WorkspaceChange){
  const has=(key:string)=>a.actions.includes(key),scope=a.scope;
+ if(c.topic==='ownAttendance'||c.topic==='ownPayslip')return !!c.employeeId&&scope.employeeId===c.employeeId&&has('employees.portal.access')&&permissions[c.topic].some(has);
  const branchAccess=scope.all||!!scope.activeBranches?.size;
  const locationAccess=scope.all||!!scope.activeLocations?.size;
  const catalog=has('products.catalog.view')&&has('locations.context')&&branchAccess;

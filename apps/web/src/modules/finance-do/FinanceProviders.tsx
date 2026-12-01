@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe} from '@beaha/contracts';
 import {Alert,Busy,Title,Field,ReadField,Footer,Pager,notice,useLogicalMutation,UnknownActions,hasLogicalOperation} from '../identity/AdminShared.tsx';
@@ -25,6 +26,7 @@ function Directory(p:Props&{choose?:(value:Summary)=>void;exclude?:string;open?:
  const [term,setTerm]=useState(''),[filter,setFilter]=useState({search:'',includeArchived:false}),[cursors,setCursors]=useState<(string|null)[]>([null]);
  const cursor=cursors.at(-1)??null;
  const r=useRead<Page>(()=>api.list({...filter,cursor,limit:25}),JSON.stringify([filter,cursor]),p.onUnauthorized);
+ useActiveReadRefresh(!p.choose&&!r.busy,r.refresh);
  const allowed=!!r.data?.allowedActions.includes(F.manage)&&has(p,F.manage);
  if(p.choose&&r.data&&!allowed)return <><Title title="Mapping copy unavailable" back={p.cancel}/><Alert value={{message:'Your current permissions do not allow copying provider mappings.'}}/></>;
  const items=r.data?.items.filter(x=>!p.choose||x.mappingConfigured&&x.id!==p.exclude&&x.status!=='ARCHIVED')??[];

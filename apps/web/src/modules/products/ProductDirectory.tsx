@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {Busy,Title,Pager} from '../identity/AdminShared.tsx';
@@ -11,6 +12,7 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[filters,setFilters]=useState<Filters>(defaults),[draft,setDraft]=useState<Filters>(defaults),[showFilters,setShowFilters]=useState(false),pages=useCursor();
  const q={search:query,kind:filters.kind,active:filters.active,brandId:filters.brand?.id,groupId:filters.group?.id,categoryId:filters.category?.id,cursor:pages.cursor,limit:25};
  const result=useLoad(()=>view?productApi.families(q):Promise.resolve({items:[],nextCursor:null,identifierMatch:{kind:'NONE' as const}}),JSON.stringify([view,q]),onUnauthorized);
+ useActiveReadRefresh(view&&!result.busy,result.reload);
  if(!view&&!create)return <Unavailable onBack={()=>onNavigate('/home')}/>;
  const rows=result.data?.items??[],match=result.data?.identifierMatch;
  const choices=match?.kind==='AMBIGUOUS'?match.matches:match?.kind==='UNIQUE'?[match.match]:[];
