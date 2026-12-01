@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import type {Knex} from 'knex';
 import type {PrivateImageStore} from '../../platform/private-image.ts';
@@ -8,7 +9,7 @@ export class DeliveryPhotoCleanup{
  private readonly db:Knex;
  private readonly images:PrivateImageStore;
  constructor(db:Knex,images:PrivateImageStore){this.db=db;this.images=images;}
- onModuleInit(){this.timer=setInterval(()=>{if(this.running)return;this.running=this.sweep().catch(()=>console.error(JSON.stringify({category:'DELIVERY_PHOTO_CLEANUP_UNAVAILABLE'}))).finally(()=>{this.running=undefined;});},15*60*1000);this.timer.unref();}
+ onModuleInit(){this.timer=setInterval(()=>{if(this.running)return;this.running=this.sweep().catch(()=>operationDiagnostic('error','DELIVERY_PHOTO_CLEANUP_UNAVAILABLE')).finally(()=>{this.running=undefined;});},15*60*1000);this.timer.unref();}
  async onModuleDestroy(){if(this.timer)clearInterval(this.timer);await this.running;}
  async sweep(){
   try{await this.images.ready();}catch{return;}
@@ -26,7 +27,7 @@ export class DeliveryPhotoCleanup{
     if(n!==1)continue;
     await this.images.remove(row.storage_ref);
     await this.db('delivery_photo').where({id:row.id,cleanup_lease_key:key}).whereNull('bound_at').whereNull('bound_booking_id').whereNull('deleted_at').update({deleted_at:this.db.raw('clock_timestamp()'),cleanup_lease_key:null,cleanup_lease_until:null});
-   }catch{if(!failed){failed=true;console.error(JSON.stringify({category:'DELIVERY_PHOTO_STAGE_DELETE_RETRY'}));}}
+   }catch{if(!failed){failed=true;operationDiagnostic('error','DELIVERY_PHOTO_STAGE_DELETE_RETRY');}}
   }
  }
 }
