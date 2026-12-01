@@ -2796,6 +2796,58 @@
         "Actual financial/statutory/lender setup and BE14/Q28 approvals; independent review and formal tracker reconciliation"
       ],
       "merge": "Conditional developer only after gates; no deployment"
+    },
+    "system_issue_register_20261201": {
+      "entry": "b353a9e965b6ea5fd004ca9afb2a76abebe76bdc",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
+      "issues": {
+        "SYS-01": {
+          "status": "PARTIAL_MITIGATION_SOURCE",
+          "finding": "Shared in-memory operation context lost on forced reload; approved HLD prohibits persistent private browser drafts. Add beforeunload warning while unresolved operations exist, clear when resolved/revoked/logout, and explicit guidance. Existing owner operation status/replay remain authoritative; durable forced-reload recovery across owner-specific APIs requires approved design, not resolved.",
+          "qa": "BE01 US003-QA02/04; BE13 US003-QA04/10/13 and analogous original owner recovery cases; no promotion."
+        },
+        "SYS-02": {
+          "status": "OPEN",
+          "finding": "Active operational view freshness NFR-07"
+        },
+        "SYS-03": {
+          "status": "OPEN",
+          "finding": "Stale open-view permission projection"
+        },
+        "SYS-04": {
+          "status": "OPEN",
+          "finding": "Checkout awaits post-commit finance dispatch; actual design explicitly no periodic worker, review appropriate bounded solution against approved design"
+        },
+        "SYS-05": {
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Sales detail Back destination must be current authorized register/POS or Home. No API/permission changes; existing sales-register-filter test extended.",
+          "qa": "BE13 US003-QA12/13 affected permission navigation, no integrated promotion."
+        },
+        "SYS-06": {
+          "status": "OPEN",
+          "finding": "Flat sidebar grouping"
+        },
+        "SYS-07": {
+          "status": "OPEN",
+          "finding": "Repeated generic module icons"
+        },
+        "SYS-08": {
+          "status": "OPEN_REVIEW",
+          "finding": "Listing pattern consistency"
+        },
+        "SYS-09": {
+          "status": "OPEN_REVIEW",
+          "finding": "Role-oriented landing within approved designs"
+        },
+        "SYS-10": {
+          "status": "OPEN_REVIEW",
+          "finding": "Page interaction consistency"
+        }
+      },
+      "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
+      "next": "Resolve SYS01 durable recovery design under approved privacy constraints; continue dependency-ready scoped issues. Source-only mitigation not full acceptance."
     }
   },
   "be01_planning": {
