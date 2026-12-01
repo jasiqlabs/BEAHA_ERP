@@ -7,7 +7,7 @@ import { performance } from 'node:perf_hooks';
 type RequestLike={method?:unknown;url?:unknown;route?:{path?:unknown}};
 type ResponseLike={statusCode:number;once:(event:'finish'|'close',listener:()=>void)=>unknown};
 type Level='info'|'warn'|'error';
-type Observation={supportRef:string;operation:string;method:string;started:number;failure?:{category:string;cause:string};attached:boolean};
+type Observation={supportRef:string;operation:string;method:string;started:number;failure?:{category:string;cause:string};actorRef?:string;transactionRetries?:number;attached:boolean};
 const scope=new AsyncLocalStorage<Observation>();
 const requests=new WeakMap<object,Observation>();
 const methods=new Set(['GET','HEAD','POST','PATCH','PUT','DELETE','OPTIONS']);
@@ -49,13 +49,21 @@ export function observeHttp(req:RequestLike,res:ResponseLike,next:()=>void){
   // Successful infrastructure probes are intentionally omitted; failures
   // remain visible. No unbounded in-process metrics or retry worker.
   if(o.operation==='health'&&status<400)return;
-  write(status>=500?'error':status>=400?'warn':'info',{category:'HTTP_OPERATION',supportRef:o.supportRef,method:o.method,operation:operation(req,o),status,durationMs:Math.max(0,Math.round(performance.now()-o.started)),...(o.failure?{failure:o.failure.category,cause:o.failure.cause}:{})});
+  write(status>=500?'error':status>=400?'warn':'info',{category:'HTTP_OPERATION',supportRef:o.supportRef,method:o.method,operation:operation(req,o),status,durationMs:Math.max(0,Math.round(performance.now()-o.started)),...(o.actorRef?{actorRef:o.actorRef}:{}),...(o.transactionRetries?{transactionRetries:o.transactionRetries}:{}),...(o.failure?{failure:o.failure.category,cause:o.failure.cause}:{})});
  }
  res.once('finish',()=>finish(false));res.once('close',()=>finish(true));
  scope.run(o,next);
 }
 /** Called by the one global exception filter. Safe fallback also covers
  * parser failures before middleware and requests without a normal finish. */
+/** The identity owner supplies a domain-separated keyed opaque reference
+ * only after the current session is validated. Never a mobile, token or user UUID. */
+export function bindObservedActor(actorRef:string){
+ const o=scope.getStore();if(o&&/^[a-f0-9]{32}$/.test(actorRef))o.actorRef=actorRef;
+}
+export function recordTransactionRetry(){
+ const o=scope.getStore();if(o)o.transactionRetries=Math.min((o.transactionRetries??0)+1,999);
+}
 export function observeHttpFailure(req:RequestLike,status:number,code:string,error:unknown){
  const o=requests.get(req)??create(req,false);
  o.failure={category:category(code),cause:status>=500?failureCategory(error):'EXPECTED'};
