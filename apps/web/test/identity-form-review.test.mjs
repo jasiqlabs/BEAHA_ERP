@@ -71,3 +71,5 @@ test('BE02 scope switch returns only to currently authorized feature root, not f
  assert.equal(locationReturnPath('/sales/old-record',n,['branch']),'/home');
  assert.equal(locationReturnPath('/working-location',n,['branch']),'/home');
 });
+
+test('location return restores only permitted blank entries, not record drafts',()=>{const navigation=[{path:'/purchases',allowedActions:['purchases.view']}];const actions=['purchases.view','locations.context','purchases.create','purchases.cost_enter','suppliers.lookup'];assert.equal(locationReturnPath('/purchases/new',navigation,actions),'/purchases/new');assert.equal(locationReturnPath('/purchases/new',navigation,actions.filter(a=>a!=='purchases.cost_enter')),'/purchases');assert.equal(locationReturnPath('/purchases/old-draft',navigation,actions),'/purchases');assert.equal(locationReturnPath('/purchases/new',[],actions),'/home');});

@@ -21,7 +21,7 @@ function Editor({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:
  const {me,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[abbreviation,setAbbreviation]=useState(row?.abbreviation??'');
  const action=row?P.edit:P.create,permitted=row?allowed(me,row.allowedActions,P.edit):can(me,P.create);
  const clearDraft=useUnsavedDraft(name!==(row?.name??'')||abbreviation!==(row?.abbreviation??''));
- const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),ref=>{clearDraft();onDone(ref);},onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
+ const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),()=>{clearDraft();onDone();},onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
  const stale=m.error?.code==='STALE_RECORD';
  if(!permitted)return <Unavailable onBack={onCancel}/>;
  return <><main className="workspace-content product-content"><Title title={(row?'Edit ':'Create ')+masterNames[kind].single.toLowerCase()} back={m.locked?undefined:onCancel}/>

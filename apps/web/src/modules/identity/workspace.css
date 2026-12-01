@@ -131,3 +131,5 @@
 @media(prefers-reduced-motion:reduce){.workspace *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .workspace-header-title{align-self:center}.workspace-header-title .workspace-parent-link{min-height:44px}.workspace-parent-link:focus-visible,.workspace-skip:focus-visible{outline:2px solid var(--action);outline-offset:3px}
+
+.workspace-header .working-location-fixed{cursor:default;font-size:12px;line-height:1.4}.workspace-header .working-location-fixed .workspace-icon{flex:none}

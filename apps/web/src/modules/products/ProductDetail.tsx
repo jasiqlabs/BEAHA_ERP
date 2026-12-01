@@ -1,7 +1,7 @@
 import {formInputMessage} from '../../shared/api.ts';
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import type {ProductFamilyDetail,ProductSkuView,ProductSkuCreate,ProductSkuPatch,ProductStatus} from '@beaha/contracts';
-import {Alert,Busy,Footer,ReadField,Title,Pager,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Footer,ReadField,Title,Pager,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {P,productApi,variantLabel} from './product-api.ts';
@@ -21,8 +21,9 @@ function StatusForm({props,row,label,scope,save,onDone,onCancel,onRefresh}:{prop
 }
 function SkuEditor({props,family,row,onDone,onCancel,onRefresh}:{props:Props;family:ProductFamilyDetail;row?:ProductSkuView;onDone:(ref:string)=>void;onCancel:()=>void;onRefresh:()=>void}){
  const {me,onUnauthorized}=props,[draft,setDraft]=useState(row?fromSku(row):blankSku()),[error,setError]=useState<string|null>(null);
+ const originalDraft=useRef(JSON.stringify(draft));const clearDraft=useUnsavedDraft(JSON.stringify(draft)!==originalDraft.current);
  type Payload=Omit<ProductSkuCreate,'requestKey'>|Omit<ProductSkuPatch,'requestKey'>;
- const m=useLogicalMutation<Payload>(row?P.edit:P.create,p=>row?productApi.patchSku(family.id,row.id,p as ProductSkuPatch,me.csrfToken):productApi.createSku(family.id,p as ProductSkuCreate,me.csrfToken),onDone,onUnauthorized,me.user.id,'sku|'+family.id+'|'+(row?.id??'new'),productApi.operation);
+ const m=useLogicalMutation<Payload>(row?P.edit:P.create,p=>row?productApi.patchSku(family.id,row.id,p as ProductSkuPatch,me.csrfToken):productApi.createSku(family.id,p as ProductSkuCreate,me.csrfToken),ref=>{clearDraft();onDone(ref);},onUnauthorized,me.user.id,'sku|'+family.id+'|'+(row?.id??'new'),productApi.operation);
  if(row?!allowed(me,row.allowedActions,P.edit):!can(me,P.create))return <Unavailable onBack={onCancel}/>;
  const stale=m.error?.code==='STALE_RECORD';
  return <><main className="workspace-content product-content"><Title title={row?'Edit sellable item':'Add sellable item'} subtitle={family.name} back={m.locked?undefined:onCancel}/><form id="sku-form" className="workspace-card admin-form product-form" onSubmit={e=>{e.preventDefault();if(m.locked||stale)return;try{const data=skuPayload(draft);setError(null);if(row){const {active:_active,...fields}=data;m.submit({...fields,expectedVersion:row.version});}else m.submit(data);}catch(e){setError(formInputMessage(e,'Review item details.'));}}}><SkuFields index={0} draft={draft} onChange={s=>{setDraft(s);setError(null);if(!stale)m.clearError();}} disabled={m.locked} error={m.error} showStatus={!row}/></form><Alert value={error?{message:error}:m.error}/>{stale&&<button className="secondary-button" onClick={onRefresh}>Refresh item</button>}<UnknownActions mutation={m}/></main><Footer><button className="secondary-button" disabled={m.locked} onClick={onCancel}>Cancel</button><button className="primary-button" type="submit" form="sku-form" disabled={m.locked||stale}><LoadingLabel active={m.state==='pending'}>Save item</LoadingLabel></button></Footer></>;

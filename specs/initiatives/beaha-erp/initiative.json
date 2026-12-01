@@ -2848,6 +2848,18 @@
           ],
           "review": "Same-agent source review: each read uses the original current-scope owner APIs; never a write retry. Auth result sequencing rejects superseded reads, layout reveal checks current verified sequence and active actor. Privacy suspension stays during hidden tab. Report safe origin narrowing corrected. Full runtime/build/DB/independent visual verification not run per owner directive."
         },
+        "ux_final_source_checkpoint_20261201": {
+          "entry": "e8e2de423991357ecdd552fe379ef05375b75500",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "source_status": "SOURCE_REPAIR_CANDIDATE",
+          "coverage": "All UX-01 through UX-19 have source changes across the existing branch. Fixed locations are read-only in the workspace header; permitted blank entry routes can be restored after location choice, never prior record drafts. Additional supplier, SKU and attendance capture draft guards; corrected product-master success callback arity; focused return-path assertions authored, not executed.",
+          "source_residual": [
+            "UX-14: individual editor and unknown-operation interaction coverage is not exhaustively validated; no claim every possible mutation state is protected.",
+            "UX-15: measured navigation performance remains open; security revalidation is not bypassed.",
+            "UX-17: transient filters extended to major operational directories, not claimed universal across every secondary picker or directory."
+          ],
+          "qa": "All 19 require developer build/typecheck, unit tests, responsive visual and interaction validation, role/branch/warehouse negative checks and integrated independent QA; no runtime or independent reviewer result claimed. Explicit location selection for multi-location users on reload remains intentional. Source fixes do not authorize deployment or merge."
+        },
         "ux_source_reconciliation": {
           "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
           "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",

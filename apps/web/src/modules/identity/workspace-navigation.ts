@@ -74,5 +74,14 @@ export function workspaceLanding(navigation:readonly {path:string;allowedActions
 }
 /** Only return to an authorized feature root after a scope change, never a stale record or draft. */
 export function locationReturnPath(path:string,navigation:readonly {path:string;allowedActions:readonly string[]}[],actions:readonly string[]){
- return navigation.filter(n=>n.path!=='/working-location'&&n.allowedActions.length>0&&n.allowedActions.every(k=>actions.includes(k))&&(path===n.path||path.startsWith(n.path+'/'))).sort((x,y)=>y.path.length-x.path.length)[0]?.path??'/home';
+ const root=navigation.filter(n=>n.path!=='/working-location'&&n.allowedActions.length>0&&n.allowedActions.every(k=>actions.includes(k))&&(path===n.path||path.startsWith(n.path+'/'))).sort((x,y)=>y.path.length-x.path.length)[0]?.path??'/home';
+ // Only stateless creation or stock entry screens may be reopened; never replay a record or draft.
+ const entries:Record<string,readonly string[]>={
+ '/estimates/new':['estimates.view','locations.context','products.pricing.view','customers.lookup','estimates.create'],
+ '/purchases/new':['locations.context','purchases.create','purchases.cost_enter','suppliers.lookup'],
+ '/inventory/inward':['locations.context','inventory.inward'],
+ '/inventory/outward':['locations.context','inventory.outward']
+ };
+ const required=entries[path];
+ return root!=='/home'&&required?.every(a=>actions.includes(a))?path:root;
 }
