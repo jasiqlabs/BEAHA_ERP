@@ -50,8 +50,19 @@ test('policy mismatch and missing report grant are explicit access-change faults
  assert.equal(parseReport(result,item,['reports.complaints.view']).empty,true);
 });
 
-test('Finance DO browser rejects unavailable or unlabeled financial results',()=>{
- const item={key:'FINANCE_DO',columns:[],available:true},actions=['reports.finance_do.view'];
- const result={key:item.key,columns:[],rows:[],totals:[{key:'total',label:'Total',kind:'COUNT',value:'0'}],scopeLabel:'A',snapshotAt:'2026-11-30T00:00:00Z',empty:true,nextCursor:null,amountMeaning:'EXPECTED_FINANCE_NOT_SETTLEMENT'};
- assert.equal(parseReport(result,item,actions).amountMeaning,'EXPECTED_FINANCE_NOT_SETTLEMENT');assert.throws(()=>parseReport(result,{...item,available:false},actions));assert.throws(()=>parseReport({...result,amountMeaning:null},item,actions));assert.throws(()=>parseReport(result,item,[]));
+test('Finance DO browser requires complete conserved results, including configured-empty totals',()=>{
+ const amounts={invoicePayable:'1884800',expectedNet:'1518408',customerDue:'366392',actualCustomer:'316200',remainingCustomer:'50192'};
+ const columns=[['reference','TEXT'],['date','DATE'],['location','TEXT'],['customer','TEXT'],['lender','TEXT'],['doNumber','TEXT'],['rawNetDisbursement','TEXT'],...Object.keys(amounts).map(k=>[k,'MINOR']),['emailStatus','STATUS']].map(([key,kind])=>({key,label:key,kind}));
+ const item={key:'FINANCE_DO',columns,available:true},actions=['reports.finance_do.view'];
+ const totals=(count,values)=>[{key:'total',label:'Total',kind:'COUNT',value:count},...Object.entries(values).map(([key,value])=>({key,label:key,kind:'MINOR',value}))];
+ const zero=Object.fromEntries(Object.keys(amounts).map(k=>[k,'0']));
+ const result={key:item.key,columns,rows:[],totals:totals('0',zero),scopeLabel:'A',snapshotAt:'2026-11-30T00:00:00Z',empty:true,nextCursor:null,amountMeaning:'EXPECTED_FINANCE_NOT_SETTLEMENT'};
+ assert.equal(parseReport(result,item,actions).amountMeaning,'EXPECTED_FINANCE_NOT_SETTLEMENT');
+ assert.throws(()=>parseReport(result,{...item,available:false},actions));assert.throws(()=>parseReport({...result,amountMeaning:null},item,actions));assert.throws(()=>parseReport(result,item,[]));
+ assert.throws(()=>parseReport({...result,columns:[]},item,actions));assert.throws(()=>parseReport({...result,totals:result.totals.slice(0,-1)},item,actions));assert.throws(()=>parseReport({...result,totals:totals('0',amounts)},item,actions));
+ const facts={reference:'INV-1',date:'2026-11-30',location:'Branch A',customer:'Customer',lender:'Lender',doNumber:'DO-1',rawNetDisbursement:'15184.077',emailStatus:'NOT_REQUIRED',...amounts};
+ const full={...result,empty:false,totals:totals('1',amounts),rows:[{rowKey:'1',cells:columns.map(c=>({key:c.key,value:facts[c.key]}))}]};
+ assert.equal(parseReport(full,item,actions).rows.length,1);
+ const corrupt=(key,value)=>({...full,rows:[{rowKey:'1',cells:full.rows[0].cells.map(c=>c.key===key?{...c,value}:c)}]});
+ assert.throws(()=>parseReport(corrupt('remainingCustomer','50193'),item,actions));assert.throws(()=>parseReport(corrupt('rawNetDisbursement',null),item,actions));assert.throws(()=>parseReport(corrupt('customerDue','-1'),item,actions));
 });
