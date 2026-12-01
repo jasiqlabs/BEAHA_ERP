@@ -1,3 +1,4 @@
+import {FormInputFault} from '../../shared/api.ts';
 import type {ProductSkuDraft,ProductSkuView} from '@beaha/contracts';
 import {Field} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
@@ -6,8 +7,8 @@ export const blankSku=():SkuDraft=>({itemCode:'',barcode:'',active:true,attribut
 export const fromSku=(s:ProductSkuView):SkuDraft=>({itemCode:s.itemCode,barcode:s.barcode??'',active:s.active,attributes:Object.entries(s.attributes).map(([name,value])=>({name,value}))});
 export function skuPayload(s:SkuDraft):ProductSkuDraft{
  const names=s.attributes.map(a=>a.name.trim());
- if(names.some((n,i)=>!n||!s.attributes[i]?.value.trim())||new Set(names).size!==names.length)throw Error('Use distinct attribute names and enter each value.');
- if(!s.itemCode.trim())throw Error('Enter an item code for every sellable item.');
+ if(names.some((n,i)=>!n||!s.attributes[i]?.value.trim())||new Set(names).size!==names.length)throw new FormInputFault('Use distinct attribute names and enter each value.');
+ if(!s.itemCode.trim())throw new FormInputFault('Enter an item code for every sellable item.');
  return {itemCode:s.itemCode.trim(),barcode:s.barcode.trim()||null,active:s.active,attributes:Object.fromEntries(s.attributes.map(a=>[a.name.trim(),a.value.trim()]))};
 }
 export function SkuFields({draft,onChange,disabled,error,index,showStatus=true}:{draft:SkuDraft;onChange:(s:SkuDraft)=>void;disabled:boolean;error:Notice|null;index:number;showStatus?:boolean}){
