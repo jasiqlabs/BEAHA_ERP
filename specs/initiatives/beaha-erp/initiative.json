@@ -2809,6 +2809,18 @@
           "coverage": "UX-14: extends existing unsaved editor guards to stock inward/outward, both return workflows, transfer draft and receipt, journal account/draft, lead and complaint forms, delivery booking and wallet credit. Confirmed save callbacks release only their guard; existing backend authority and pending recovery unchanged.",
           "verification": "Same-agent source authoring; readback/re-review pending; no execution under owner restriction."
         },
+        "ux_operational_continuity_pass": {
+          "entry": "29f36bf26a21c9ef5e42faa393824ea3c5216d92",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": [
+            "UX-03: fixed location read cancels on chooser entry/explicit selection and resumes on exit",
+            "UX-14: source re-review corrected transfer receipt callback arity",
+            "UX-17: transient directory filters for stock, purchase, products, employees, locations, transfers and both return histories; cursors reset",
+            "UX-18: honest shared refresh label",
+            "UX-19: skip link, fallback focus, reduced-motion and touch controls"
+          ],
+          "verification": "Same-agent source-only; no execution."
+        },
         "ux_source_reconciliation": {
           "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
           "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",

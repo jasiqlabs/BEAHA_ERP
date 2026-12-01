@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {formInputMessage} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
@@ -16,7 +17,7 @@ import type {Props,Scope} from './inventory-ui.ts';
 const PHYSICAL_PAGE_SIZE=20;
 function Empty({title,children}:{title:string;children?:React.ReactNode}){return <section className="workspace-card admin-empty"><h2>{title}</h2>{children}</section>;}
 function Stock({location,me,onUnauthorized,onNavigate}:Scope){
- const [search,setSearch]=useState(''),[filter,setFilter]=useState(''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
+ const [search,setSearch]=useViewPreference('inventory:search',()=>''),[filter,setFilter]=useViewPreference('inventory:filter',()=>''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
  const cursor=pages.at(-1)??null;
  const result=usePage<InventoryStockView>(JSON.stringify([location.id,me.policyVersion,filter,cursor,rev]),()=>inventoryApi.stock(location.id,filter,cursor),onUnauthorized);
  useActiveReadRefresh(!!result,()=>setRev(n=>n+1),!!result&&!result.error);

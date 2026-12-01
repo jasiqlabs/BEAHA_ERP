@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useCallback,useEffect,useRef,useState} from 'react';
@@ -43,7 +44,7 @@ function LocationPicker({label,value,action,source,onSelect,onUnauthorized,disab
  </section>;
 }
 function Directory({me,onNavigate,onUnauthorized}:Props){
- const [open,setOpen]=useState(false),[location,setLocation]=useState<TransferLocationOption|null>(null),[status,setStatus]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState(''),[number,setNumber]=useState(''),[filters,setFilters]=useState<Filter>({}),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[error,setError]=useState<Notice|null>(null),cursor=pages.at(-1)??null;
+ const [open,setOpen]=useState(false),[location,setLocation]=useViewPreference<TransferLocationOption|null>('transfers:location',()=>null),[status,setStatus]=useViewPreference('transfers:status',()=>''),[from,setFrom]=useViewPreference('transfers:from',()=>''),[to,setTo]=useViewPreference('transfers:to',()=>''),[number,setNumber]=useViewPreference('transfers:number',()=>''),[filters,setFilters]=useViewPreference<Filter>('transfers:filters',()=>({})),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[error,setError]=useState<Notice|null>(null),cursor=pages.at(-1)??null;
  const result=useLoad(JSON.stringify([me.policyVersion,filters,cursor,rev]),()=>transferApi.list(filters,cursor),onUnauthorized);
  useActiveReadRefresh(!!result&&!open,()=>setRev(v=>v+1));
  function apply(){if(from&&to&&from>to){setError({message:'Choose an end date on or after the start date.'});return;}setError(null);setFilters({locationIds:location?.id,state:status||undefined,from:from||undefined,to:to||undefined,numberSearch:number.trim()||undefined});setPages([null]);setRev(v=>v+1);setOpen(false);}
@@ -96,7 +97,7 @@ function ReceiveForm({me,detail,onNavigate,onUnauthorized,onReload}:{me:AuthMe;d
  const [quantities,setQuantities]=useState<Record<string,string>>({}),[scans,setScans]=useState<Record<string,Record<string,string>>>({}),[inputs,setInputs]=useState<Record<string,string>>({}),[feedback,setFeedback]=useState<Record<string,{text:string;bad:boolean}>>({}),[review,setReview]=useState(false),[error,setError]=useState<Notice|null>(null);
  const active=allowed(me,detail,T.receive)&&detail.state==='IN_TRANSIT',go=()=>onNavigate(root+'/'+detail.id);
  const clearReceive=useUnsavedDraft(Object.keys(quantities).length>0||Object.keys(scans).length>0||Object.values(inputs).some(Boolean)||review);
- const mutation=useLogicalMutation<Omit<TransferReceiveInput,'requestKey'>>(T.receive,p=>transferApi.receive(detail.id,p,me.csrfToken),ref=>{clearReceive();go(ref);},onUnauthorized,me.user.id,detail.id,(key,a)=>transferApi.operation(key,a,detail.id));
+ const mutation=useLogicalMutation<Omit<TransferReceiveInput,'requestKey'>>(T.receive,p=>transferApi.receive(detail.id,p,me.csrfToken),()=>{clearReceive();go();},onUnauthorized,me.user.id,detail.id,(key,a)=>transferApi.operation(key,a,detail.id));
  const needsRefresh=['STALE_RECORD','STALE_VERSION','TRANSFER_ALREADY_RECEIVED','TRANSFER_NOT_DISPATCHED','ACCESS_DENIED','NOT_FOUND','GRANT_EXCEEDS_ACCESS'].includes(mutation.error?.code??'');
  function received(line:TransferDetail['lines'][number]){return line.serialized?String(Object.keys(scans[line.lineId]??{}).length):quantities[line.lineId]??'';}
  function exact(line:TransferDetail['lines'][number]){try{return scaled(received(line))===scaled(line.baseQty)&&(!line.serialized||Object.keys(scans[line.lineId]??{}).length===line.units.length);}catch{return false;}}

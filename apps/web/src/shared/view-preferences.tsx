@@ -16,7 +16,7 @@ export function ViewPreferences({children,scope}:{children:ReactNode;scope:strin
  return <Context.Provider value={current.store}>{children}</Context.Provider>;
 }
 export function useViewStore(){return useContext(Context);}
-export function useViewPreference<T>(key:string|null,initial:()=>T){
+export function useViewPreference<T>(key:string|null,initial:()=>T,persist?:(value:T)=>T){
  const store=useViewStore();
  function read(){const previous=key===null?undefined:store?.get(key);return previous===undefined?initial():previous as T;}
  const [state,setState]=useState(()=>({store,key,value:read()}));
@@ -27,6 +27,6 @@ export function useViewPreference<T>(key:string|null,initial:()=>T){
   const value=typeof action==='function'?(action as (old:T)=>T)(previous.value):action;
   return Object.is(previous.value,value)?previous:{...previous,value};
  }),[store,key]);
- useLayoutEffect(()=>{if(key!==null)store?.set(key,current.value);},[store,key,current.value]);
+ useLayoutEffect(()=>{if(key!==null)store?.set(key,persist?persist(current.value):current.value);},[store,key,current.value]);
  return [current.value,setValue] as const;
 }

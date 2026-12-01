@@ -145,12 +145,12 @@ export function App(){
     if(!streamActor||!contextPolicy||workingLocation||path==='/working-location')return;
     let alive=true;
     void locationApi.context().then(v=>{
-      if(!alive||!active.current||loggingOut.current||!contextMatchesPolicy(v,contextPolicy)||!v.fixed)return;
+      if(!alive||!active.current||loggingOut.current||currentPath.current==='/working-location'||!contextMatchesPolicy(v,contextPolicy)||!v.fixed)return;
       const option=[...v.branches,...v.warehouses].find(x=>x.id===v.activeSelection&&x.active);
       if(option)setWorkingLocation(old=>old??{actor:streamActor,policyVersion:contextPolicy,option});
     }).catch(()=>{/* The existing location chooser provides explicit retry and access feedback. */});
     return()=>{alive=false;};
-  },[streamActor,contextPolicy]);
+  },[streamActor,contextPolicy,path==='/working-location',workingLocation]);
   useEffect(()=>{
     if(!streamActor)return;
     let disposed=false;

@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
 import type {AuthMe,LocationOption,PurchaseReturnHistoryDetail,PurchaseReturnHistoryPage,PurchaseReturnHistorySummary} from '@beaha/contracts';
@@ -20,7 +21,7 @@ export function PurchaseReturnHistory(p:Props){
  return ref?<HistoryDetail key={key+':'+ref.toLowerCase()} p={p} refValue={ref.toLowerCase()}/>:<HistoryList key={key} p={p}/>;
 }
 function HistoryList({p}:{p:Props}){
- const location=p.workingLocation,[scope,setScope]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[number,setNumber]=useState(''),[applied,setApplied]=useState<Filters>({}),[revision,setRevision]=useState(0),[page,setPage]=useState<PurchaseReturnHistoryPage|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState<Notice|null>(null),[filterError,setFilterError]=useState<Notice|null>(null);
+ const location=p.workingLocation,[scope,setScope]=useViewPreference('purchase-returns:scope',()=>'all'),[from,setFrom]=useViewPreference('purchase-returns:from',()=>''),[to,setTo]=useViewPreference('purchase-returns:to',()=>''),[number,setNumber]=useViewPreference('purchase-returns:number',()=>''),[applied,setApplied]=useViewPreference<Filters>('purchase-returns:applied',()=>({}),v=>({...v,cursor:undefined})),[revision,setRevision]=useState(0),[page,setPage]=useState<PurchaseReturnHistoryPage|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState<Notice|null>(null),[filterError,setFilterError]=useState<Notice|null>(null);
  const cost=p.me.deliveredActions.includes('purchases.cost_view'),sourceLink=p.me.deliveredActions.includes('purchases.view');
  useEffect(()=>{let current=true;setBusy(true);setPage(null);setError(null);void purchaseReturnHistoryApi.list(applied,cost,sourceLink).then(v=>{if(current)setPage(v);}).catch(e=>{if(current){const n=notice(e);setError(n);if(n.status===401)p.onUnauthorized();}}).finally(()=>{if(current)setBusy(false);});return()=>{current=false;};},[applied,revision,p.me.policyVersion,cost,sourceLink]);
  useActiveReadRefresh(!busy,()=>setRevision(v=>v+1));

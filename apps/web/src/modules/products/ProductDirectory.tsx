@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
@@ -9,7 +10,7 @@ type Filters={kind:''|'GOODS'|'SERVICE';active:string;brand:Choice|null;group:Ch
 const defaults=():Filters=>({kind:'',active:'',brand:null,group:null,category:null});
 export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  const view=can(me,P.view),create=can(me,P.create);
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[filters,setFilters]=useState<Filters>(defaults),[draft,setDraft]=useState<Filters>(defaults),[showFilters,setShowFilters]=useState(false),pages=useCursor();
+ const [search,setSearch]=useViewPreference('products:search',()=>''),[query,setQuery]=useViewPreference('products:query',()=>''),[filters,setFilters]=useViewPreference<Filters>('products:filters',defaults),[draft,setDraft]=useState<Filters>(defaults),[showFilters,setShowFilters]=useState(false),pages=useCursor();
  const q={search:query,kind:filters.kind,active:filters.active,brandId:filters.brand?.id,groupId:filters.group?.id,categoryId:filters.category?.id,cursor:pages.cursor,limit:25};
  const result=useLoad(()=>view?productApi.families(q):Promise.resolve({items:[],nextCursor:null,identifierMatch:{kind:'NONE' as const}}),JSON.stringify([view,q]),onUnauthorized);
  useActiveReadRefresh(view&&!result.busy,result.reload);
