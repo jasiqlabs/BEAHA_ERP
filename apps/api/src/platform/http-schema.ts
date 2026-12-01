@@ -42434,6 +42434,160 @@ export const openApi ={
           }
         ]
       }
+    },
+    "/purchases/legal-options": {
+      "get": {
+        "operationId": "purchaseLegalOptions",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseLegalOptions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "purchases.create",
+                "purchases.edit"
+              ]
+            }
+          },
+          {
+            "name": "invoiceDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -48253,6 +48407,20 @@ export const openApi ={
           "requestKey": {
             "type": "string",
             "format": "uuid"
+          },
+          "supplierRegistrationDisplay": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15
+          },
+          "placeOfSupplyCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{2}$"
           }
         },
         "required": [
@@ -48303,6 +48471,20 @@ export const openApi ={
           "expectedVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "supplierRegistrationDisplay": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15
+          },
+          "placeOfSupplyCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{2}$"
           }
         },
         "required": [
@@ -48533,7 +48715,8 @@ export const openApi ={
           "taxState": {
             "type": "string",
             "enum": [
-              "CONFIG_REQUIRED"
+              "CONFIG_REQUIRED",
+              "REVIEW_REQUIRED"
             ]
           },
           "taxMessage": {
@@ -48551,6 +48734,20 @@ export const openApi ={
             "items": {
               "$ref": "#/components/schemas/PurchaseProposedPayment"
             }
+          },
+          "supplierRegistrationDisplay": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15
+          },
+          "placeOfSupplyCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{2}$"
           }
         },
         "required": [
@@ -60242,6 +60439,52 @@ export const openApi ={
           "items",
           "hasMore"
         ]
+      },
+      "PurchaseLegalOptions": {
+        "type": "object",
+        "properties": {
+          "supplierStates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{2}$"
+            },
+            "maxItems": 100
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "pattern": "^[0-9]{2}$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "locationRegistrationLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "supplierStates",
+          "places",
+          "locationRegistrationLabel"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
