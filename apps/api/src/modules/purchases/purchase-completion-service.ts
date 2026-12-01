@@ -58,13 +58,12 @@ type PolicyProvider=(tx:Tx,a:AuthorizedIdentity,f:Facts)=>Promise<PurchasePolicy
 /** Production provider is the actual BE05 owner; no request/env/mock override. The typed strategy
  * seam permits isolated synthetic verification, not fiscal activation. */
 const currentPolicy:PolicyProvider=async(tx,a,f)=>{
- const verified=await purchaseTaxPolicies(a,f.facts.map(l=>l.line.sku_id),f.doc.invoice_date,tx,{location:f.location,supplierRegistrationDisplay:f.doc.supplier_registration_display,placeOfSupplyCode:f.doc.place_of_supply_code});
+ const verified=await purchaseTaxPolicies(a,f.facts.map(l=>l.line.sku_id),f.doc.invoice_date,tx,{location:f.location,supplierRegistrationDisplay:f.doc.supplier_registration_display??null,placeOfSupplyCode:f.doc.place_of_supply_code??null});
  if(verified.state==='CONFIG_REQUIRED')return verified;
  const bySku=new Map(verified.lines.map(l=>[l.skuId,l]));
  try{
-  const lines=f.facts.map(({line,p})=>{
+  const lines=f.facts.map(({line})=>{
    const rule=bySku.get(line.sku_id);if(!rule)throw required();
-   if(rule.tax.classification==='GST'&&(typeof p.hsn!=='string'||!p.hsn.trim()||p.hsn.length>16))throw new ApiFault(409,{code:'CONFIG_REQUIRED',message:'Complete the product HSN/SAC setup before reviewing this taxable purchase.'});
    return {...calculatePurchaseLine({lineRef:line.id,qty:quantity(line.entered_qty),unitCostMinor:String(line.unit_cost_minor),discountMinor:String(line.discount_minor),policyRef:rule.policyRef,policyVersion:rule.policyVersion,tax:rule.tax},rule.strategy),purchaseRuleRef:rule.ruleRef};
   });
   return {state:'VERIFIED',scope:verified.scope,policySnapshot:verified.policySnapshot,lines};
