@@ -2805,7 +2805,7 @@
       "issues": {
         "SYS-01": {
           "status": "PARTIAL_MITIGATION_SOURCE",
-          "finding": "Shared in-memory operation context lost on forced reload; approved HLD prohibits persistent private browser drafts. Add beforeunload warning while unresolved operations exist, clear when resolved/revoked/logout, and explicit guidance. Existing owner operation status/replay remain authoritative; durable forced-reload recovery across owner-specific APIs requires approved design, not resolved.",
+          "finding": "Shared in-memory operation context lost on forced reload; approved HLD prohibits persistent private browser drafts. Add beforeunload warning while unresolved operations exist, clear when resolved/revoked/logout, and explicit guidance. Existing owner operation status/replay remain authoritative; durable forced-reload recovery across owner-specific APIs requires approved design, not resolved. Shared original-payload in-flight lock now prevents overlapping send/check after component remount; late outcomes cannot mutate a replaced or revoked pending entry. Forced-reload recovery remains unresolved.",
           "qa": "BE01 US003-QA02/04; BE13 US003-QA04/10/13 and analogous original owner recovery cases; no promotion."
         },
         "SYS-02": {
@@ -2836,7 +2836,7 @@
         },
         "SYS-08": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Basic accounts directory uses existing responsive DirectoryTable and StatusBadge. Other comparable list patterns require affected reference comparison; specialized operational layouts preserved."
+          "finding": "Comparable lead, complaint, journal and basic account directories now use shared responsive DirectoryTable with existing authorized columns and actions, and no nested double-card table. Specialized stock/POS/return layouts retained. Actual visual reference comparison and remaining comparable lists not complete."
         },
         "SYS-09": {
           "status": "SOURCE_FIX_AUTHORED",
@@ -2844,13 +2844,13 @@
         },
         "SYS-10": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Sales invoice/receipt and register use shared titles/loaders/errors and explicit refresh; grouped workspace and consistent account listing delivered. Remaining per-reference visual checks and specialized page consistency review."
+          "finding": "Sales invoice/receipt and register use shared titles/loaders/errors and explicit refresh; grouped workspace and consistent account listing delivered. Remaining per-reference visual checks and specialized page consistency review. Shared secondary cell typography and readable action labels added; lead filter selection no longer silently broadens when option searches or failures remove a selected branch/employee."
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Resolve forced reload recovery and scope-filtered server invalidation in approved technical design; finish comparable UI reference QA and finance restart recovery; no formal source acceptance.",
-      "last_source_entry": "e37773c24de0405385681c60baabf64d6672e48f",
-      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests."
+      "next": "Continue approved server-side invalidation and forced reload recovery design, finance restart sweep and remaining per-reference UI checks; no formal source acceptance.",
+      "last_source_entry": "b16e5e93e7556f7aca5b7dd8f9c8b146f3586d35",
+      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted."
     }
   },
   "be01_planning": {
