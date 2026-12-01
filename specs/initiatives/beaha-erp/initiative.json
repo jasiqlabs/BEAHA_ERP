@@ -2804,9 +2804,8 @@
       "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
       "issues": {
         "SYS-01": {
-          "status": "PARTIAL_MITIGATION_SOURCE",
-          "finding": "Shared in-memory operation context lost on forced reload; approved HLD prohibits persistent private browser drafts. Add beforeunload warning while unresolved operations exist, clear when resolved/revoked/logout, and explicit guidance. Existing owner operation status/replay remain authoritative; durable forced-reload recovery across owner-specific APIs requires approved design, not resolved. Shared original-payload in-flight lock now prevents overlapping send/check after component remount; late outcomes cannot mutate a replaced or revoked pending entry. Forced-reload recovery remains unresolved. Explicit status-first retry and generic tab-scoped boolean reminder on interrupted reload/session (no key, account, scope, payload or credential). Denied/expired access purges memory and preserves generic warning. Original receipt/key restoration remains unresolved.",
-          "qa": "BE01 US003-QA02/04; BE13 US003-QA04/10/13 and analogous original owner recovery cases; no promotion."
+          "status": "SOURCE_FIX_AUTHORED_SAFE_DENIAL",
+          "finding": "NFR-06 safe-denial alternative implemented for shared logical mutations: inherited non-sensitive tab flag blocks new submissions, preserves existing original request check/retry, live notice on interruption/revocation, explicit reconciliation acknowledgment required, no private browser data or opaque operation key persistence. This is safe UI denial, not automatic original-receipt discovery or cross-tab/device enforcement. If storage unavailable or tab closed, original owner history/manual reconciliation remains necessary. Actual recovery browser/security QA not run."
         },
         "SYS-02": {
           "status": "SOURCE_FIX_AUTHORED_CORE_OWNERS",
@@ -2817,9 +2816,8 @@
           "finding": "Implemented approved same-origin server policy-event channel, finite non-sensitive ready/recheck, post-commit policy version invalidation, exact-session logout/replacement closure, conservative expiry, bounded connection/reconnect and passive authorization. Current auth/me revalidates permissions and clears changed policy projection across devices. 30s fallback only while channel unavailable; single-instance design. Actual cross-device/revocation/latency/resource and independent QA not executed. Explicit location-owner audience for scoped data hints; policy change closes old audience."
         },
         "SYS-04": {
-          "status": "SOURCE_FIX_AUTHORED_RESTART_RECOVERY_PENDING",
-          "finding": "Finance checkout no longer awaits SMTP/PDF. After the existing transaction commits, only an existing PENDING durable intent is eligible for bounded, deduplicated wake (2 active, 10 waiting). OFF creates no wake. Current actor/scope/recipient/attempt checks preserved. Overflow or restart leaves PENDING for existing authorized manual recovery; automatic restart sweep remains unresolved. Status UI performs at most three automatic read-only checks and explicit refresh. Queue failure logging bound to the originating operation context instead of the pump's context.",
-          "qa": "BE14 US003-QA01/02/04/07 and BE13 US003-QA10; regression authored, not run."
+          "status": "SOURCE_FIX_AUTHORED_AUTHORIZED_RECOVERY",
+          "finding": "Committed checkout independent of SMTP. Existing BE14 latest DLD explicitly requires original current authorized cashier for AUTO and disallows periodic worker. Added exact same-scope CSRF-checked resume POST for saved invoice: untouched PENDING claims once; stale IN_FLIGHT reconciles UNKNOWN without send; FAILED_NOT_SENT/UNKNOWN never retried by AUTO. Cashier checkout and accessible saved invoice status have explicit recovery controls, finance reviewer existing separate retry retained. Internal AUTO does not extend idle. Autonomous unauthenticated restart sweep not implemented because conflicts with later approved original actor/no periodic worker contract. Actual restart/transport/independent QA remains."
         },
         "SYS-05": {
           "status": "SOURCE_FIX_AUTHORED",
@@ -2848,8 +2846,8 @@
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Complete remaining exact configuration and view coverage, forced-reload transaction recovery, finance restart recovery and UI consistency; actual QA gates retained.",
-      "last_source_entry": "c9faf971c9d59834eea44a9e7fefe3a2c9610d24",
+      "next": "Finish remaining configuration hint and comparable UI coverage; reconcile HLD autonomous sweep vs approved BE14 authorization before any unattended sending; actual formal verification retained.",
+      "last_source_entry": "a31177fdb849a647602c1d0e1bf278b4dee5d61e",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
       "review_readback": {
         "source": "d54c008c84bc95c800665dd70097862dc9c3b670",

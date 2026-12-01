@@ -23,7 +23,7 @@ const historyActions=['finance.history.view','sales.invoice.view'];
 export class FinanceEmailDispatch {
  private readonly auth:IdentityAuthService;private readonly env:Env;private readonly sender:Sender;
  constructor(auth:IdentityAuthService,env:Env,sender:Sender=runFinanceSmtp){this.auth=auth;this.env=env;this.sender=sender;}
- private authorize<T>(req:Req,purpose:Purpose,work:(tx:Tx,a:AuthorizedIdentity)=>Promise<T>){return this.auth.authorize(req.token,{actions:purpose==='AUTO'?autoActions:retryActions,mutation:true,csrf:req.csrf},work);}
+ private authorize<T>(req:Req,purpose:Purpose,work:(tx:Tx,a:AuthorizedIdentity)=>Promise<T>){return this.auth.authorize(req.token,{actions:purpose==='AUTO'?autoActions:retryActions,mutation:true,csrf:req.csrf,touchSession:purpose!=='AUTO'},work);}
  /** Minimal read-only status for the original authorized cashier; no history or retry grant. */
  async completionStatus(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:autoActions},async(tx,a)=>{
   await financeSaleAccess(tx,a,saleId,'AUTO');const row=await tx<Row>('finance_invoice_email_intent').where({sale_id:saleId}).first('state');return {status:row?.state??'NOT_REQUIRED' as const};
@@ -45,7 +45,7 @@ export class FinanceEmailDispatch {
    return {status:'PREPARED' as const,snapshot:await financeInvoiceSnapshot(tx,a,saleId,purpose)};
   });
   if(prepared.status!=='PREPARED'){
-   if(prepared.status==='IN_FLIGHT'&&purpose==='RETRY')return this.recover(req,saleId,purpose);
+   if(prepared.status==='IN_FLIGHT')return this.recover(req,saleId,purpose);
    return {status:prepared.status};
   }
   let pdf:Buffer;try{pdf=await renderFinanceInvoice(prepared.snapshot);}catch(error){operationDiagnostic('error','FINANCE_INVOICE_DOCUMENT_UNAVAILABLE',error);return {status:'DOCUMENT_UNAVAILABLE' as const};}

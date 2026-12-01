@@ -51,7 +51,7 @@ test('reload marker is a non-sensitive boolean, not a stored transaction',()=>{
  const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const original=createRecoveryWarning(storage);original.setPending(true);assert.deepEqual([...values],[['beaha-change-unconfirmed','1']]);
  const afterReload=createRecoveryWarning(storage);assert.equal(afterReload.hasInterrupted(),true);afterReload.setPending(false);assert.equal(values.size,1);
- afterReload.dismiss();assert.equal(values.size,0);original.setPending(true);original.preserve();original.setPending(false);assert.equal(original.hasInterrupted(),true);original.dismiss();assert.equal(values.size,0);
+ assert.equal(afterReload.canStartNew(),false);assert.equal(afterReload.acknowledge(false),false);assert.equal(afterReload.canStartNew(),false);afterReload.acknowledge(true);assert.equal(afterReload.canStartNew(),true);assert.equal(values.size,0);original.setPending(true);original.preserve();original.setPending(false);assert.equal(original.hasInterrupted(),true);assert.equal(original.canStartNew(),false);original.acknowledge(true);assert.equal(values.size,0);
 });
 
 test('passive reads cannot manufacture interactive session activity',async()=>{
@@ -62,3 +62,5 @@ test('passive reads cannot manufacture interactive session activity',async()=>{
 test('unbounded JSON reads have a default deadline, explicit caller signal is retained, writes unchanged',async()=>{const original=globalThis.fetch,calls=[];globalThis.fetch=async(_url,init)=>{calls.push(init.signal);return Response.json({});};try{await requestJson('/catalog');const signal=new AbortController().signal;await requestJson('/reports',{signal});await requestJson('/pos/complete',{method:'POST',body:'{}'});assert.ok(calls[0] instanceof AbortSignal);assert.equal(calls[1],signal);assert.equal(calls[2],undefined);}finally{globalThis.fetch=original;}});
 
 test('local refresh hints do not accept arbitrary payloads',()=>{for(const v of ['ready','recheck',{actor:'private'},42])assert.equal(validWorkspaceHint(v),false);});
+
+test('interrupted outcome denies new logical submissions until explicit reconciliation acknowledgment',()=>{const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};const current=createRecoveryWarning(storage);let changes=0;const stop=current.subscribe(()=>changes++);current.setPending(true);current.preserve();current.setPending(false);assert.equal(current.canStartNew(),false);assert.equal(createRecoveryWarning(storage).canStartNew(),false);assert.equal(current.acknowledge(false),false);assert.equal(current.canStartNew(),false);assert.equal(current.acknowledge(true),true);assert.equal(current.canStartNew(),true);assert.equal(changes,4);stop();});

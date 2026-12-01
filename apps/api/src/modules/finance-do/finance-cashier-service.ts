@@ -156,6 +156,12 @@ export class FinanceCashierService{
  }
  async completionEmailStatus(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).completionStatus(req,saleId);}
  async financeHistory(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).history(req,saleId);}
+ async resumeCommittedInvoiceEmail(req:Req,saleId:unknown,raw:unknown){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==0)throw financeFailure('INVALID_INPUT','Check the saved invoice email status before continuing.');
+  // Original cashier with current grants and recorded branch only. AUTO can
+  // claim only untouched PENDING or reconcile an expired attempt as UNKNOWN.
+  const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).process(req,saleId,'AUTO');
+ }
  async recoverInvoiceEmail(req:Req,saleId:unknown,raw:unknown){
   if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==0)throw financeFailure('INVALID_INPUT','Review the invoice email status before continuing.');
   const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).process(req,saleId,'RETRY');

@@ -272,7 +272,7 @@ export class IdentityAuthService {
     const login=unwrap(finished);if(validToken(oldToken))this.policyStreams.revokeSession(sessionDigest(oldToken).toString('hex'));return login;
   }
   /** All protected owner calls must use this transaction, never a cached browser role. */
-  async authorize<T>(token:unknown,options:{exclusive?:boolean;mutation?:boolean;csrf?:unknown;actions?:readonly string[];interactive?:boolean},work:(tx:Tx,actor:AuthorizedIdentity)=>Promise<T>):Promise<T>{
+  async authorize<T>(token:unknown,options:{exclusive?:boolean;mutation?:boolean;csrf?:unknown;actions?:readonly string[];interactive?:boolean;touchSession?:boolean},work:(tx:Tx,actor:AuthorizedIdentity)=>Promise<T>):Promise<T>{
     if(!validToken(token))throw notSignedIn();
     const key=this.sessionKey(),d=sessionDigest(token);
     if(options.mutation&&!csrfMatches(key,token,options.csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
@@ -287,7 +287,7 @@ export class IdentityAuthService {
       if(!a)throw notSignedIn();
       const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),beforeLock=await dbNow(tx);
       if(!candidate||!sessionValid(candidate,a,beforeLock))throw notSignedIn();
-      const active=options.mutation===true||options.interactive===true&&!isPassiveReadRequest();
+      const active=options.touchSession!==false&&(options.mutation===true||options.interactive===true&&!isPassiveReadRequest());
       const writeLock=forceWriteLock||options.mutation===true||shouldTouchSession(candidate,a,beforeLock,active);
       const query=tx<Session>('identity_sessions').where({token_digest:d});
       const row=await (writeLock?query.forUpdate():query.forShare()).first();
