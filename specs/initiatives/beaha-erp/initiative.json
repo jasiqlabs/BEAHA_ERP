@@ -2805,7 +2805,7 @@
       "issues": {
         "SYS-01": {
           "status": "PARTIAL_MITIGATION_SOURCE",
-          "finding": "Shared in-memory operation context lost on forced reload; approved HLD prohibits persistent private browser drafts. Add beforeunload warning while unresolved operations exist, clear when resolved/revoked/logout, and explicit guidance. Existing owner operation status/replay remain authoritative; durable forced-reload recovery across owner-specific APIs requires approved design, not resolved. Shared original-payload in-flight lock now prevents overlapping send/check after component remount; late outcomes cannot mutate a replaced or revoked pending entry. Forced-reload recovery remains unresolved.",
+          "finding": "Shared in-memory operation context lost on forced reload; approved HLD prohibits persistent private browser drafts. Add beforeunload warning while unresolved operations exist, clear when resolved/revoked/logout, and explicit guidance. Existing owner operation status/replay remain authoritative; durable forced-reload recovery across owner-specific APIs requires approved design, not resolved. Shared original-payload in-flight lock now prevents overlapping send/check after component remount; late outcomes cannot mutate a replaced or revoked pending entry. Forced-reload recovery remains unresolved. Explicit status-first retry and generic tab-scoped boolean reminder on interrupted reload/session (no key, account, scope, payload or credential). Denied/expired access purges memory and preserves generic warning. Original receipt/key restoration remains unresolved.",
           "qa": "BE01 US003-QA02/04; BE13 US003-QA04/10/13 and analogous original owner recovery cases; no promotion."
         },
         "SYS-02": {
@@ -2848,8 +2848,8 @@
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Continue approved server-side invalidation and forced reload recovery design, finance restart sweep and remaining per-reference UI checks; no formal source acceptance.",
-      "last_source_entry": "d54c008c84bc95c800665dd70097862dc9c3b670",
+      "next": "Durable forced-reload receipt recovery, cross-device scope-filtered server invalidation and automatic finance email restart sweep require reviewed owner-specific designs. Actual per-reference UI and developer verification remain outstanding.",
+      "last_source_entry": "4d80dd6fba6f3ed43993eb63ddbb71e8e732cd98",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted.",
       "review_readback": {
         "source": "d54c008c84bc95c800665dd70097862dc9c3b670",

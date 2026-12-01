@@ -45,3 +45,11 @@ import {LogicalAttemptLock} from '../src/shared/logical-attempt-lock.ts';
 import {unresolvedFilterSelection} from '../src/modules/identity/form-review.ts';
 test('an original logical payload cannot be sent or checked concurrently across remounts',()=>{const lock=new LogicalAttemptLock(),original={requestKey:'opaque'},other={requestKey:'different'};assert.equal(lock.acquire(original),true);assert.equal(lock.acquire(original),false);assert.equal(lock.acquire(other),true);lock.release(original);assert.equal(lock.acquire(original),true);lock.release(original);lock.release(other);});
 test('filter option disappearance must not silently broaden the selected scope',()=>{assert.equal(unresolvedFilterSelection('',[]),false);assert.equal(unresolvedFilterSelection('branch-a',[{id:'branch-a'}]),false);assert.equal(unresolvedFilterSelection('branch-a',[{id:'branch-b'}]),true);assert.equal(unresolvedFilterSelection('employee-a',[]),true);});
+
+import {createRecoveryWarning} from '../src/modules/identity/recovery-warning.ts';
+test('reload marker is a non-sensitive boolean, not a stored transaction',()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ const original=createRecoveryWarning(storage);original.setPending(true);assert.deepEqual([...values],[['beaha-change-unconfirmed','1']]);
+ const afterReload=createRecoveryWarning(storage);assert.equal(afterReload.hasInterrupted(),true);afterReload.setPending(false);assert.equal(values.size,1);
+ afterReload.dismiss();assert.equal(values.size,0);original.setPending(true);original.preserve();original.setPending(false);assert.equal(original.hasInterrupted(),true);original.dismiss();assert.equal(values.size,0);
+});
