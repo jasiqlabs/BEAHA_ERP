@@ -1,3 +1,5 @@
+import {noteWorkspaceChange,noteWorkspaceEmployeeChange} from '../../platform/workspace-changes.ts';
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,assertSamePayload,invalid,denied,absent,id,stale} from '../identity/public.ts';
@@ -115,7 +117,7 @@ export class AttendanceMarkService{
    if(!row||!eventStageMatches(row,intent,target?.id??null)||row.stored_at||!stageUsable({actorId:row.actor_id,employeeId:row.employee_id,branchId:row.branch_id,expiresAt:row.expires_at,boundAt:row.bound_at,deleteClaimedAt:row.delete_claimed_at},{actorId:a.user.id,employeeId:emp.id,branchId:emp.branchId},now))throw fileUnavailable();
    const n=await tx('attendance_file').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now});if(n!==1)throw fileUnavailable();
   });}catch(e){
-   try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'ATTENDANCE_UNEXPOSED_STAGE_CLEANUP_UNAVAILABLE'}));}
+   try{await this.images.remove(storageRef);}catch(error){operationDiagnostic('error','ATTENDANCE_UNEXPOSED_STAGE_CLEANUP_UNAVAILABLE',error);}
    throw e;
   }
   return {stageId,expiresAt:expiresAt.toISOString()};
@@ -161,6 +163,7 @@ export class AttendanceMarkService{
    else await tx('attendance_mark').insert({...mark,business_date:date,photo_id:stage.id,geofence_result:result,settings_version:policy?.version??null,roster_scheduled:schedule?.scheduled??null,work_start_snapshot:resolvedWorkStart(schedule,emp.workStart,policy?.work_start??null)});
    await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:emp.branchId,event_key:action,target_ref:mark.id,request_key:x.requestKey,safe_changes:JSON.stringify({businessDate:date,geofenceResult:result,settingsVersion:x.settingsVersion,policyVersion:a.policyVersion})});
    await tx('attendance_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,branch_id:emp.branchId,digest:hash,result_kind:intent==='CLOCK_OUT'?'CLOCK_OUT':'MARK',result_ref:mark.id,result_date:date,result_version:null});
+ noteWorkspaceChange(tx,emp.branchId,'attendance');noteWorkspaceEmployeeChange(tx,emp.id,'ownAttendance');
    return confirmed(mark,date);
   });}catch(e){
    if(sqlCode(e)==='23505'&&constraint(e)==='attendance_mark_employee_id_business_date_unique')throw already();

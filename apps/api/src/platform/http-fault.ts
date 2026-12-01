@@ -33,3 +33,26 @@ export function safeHttpError(status: number): {status: number; body: ErrorEnvel
       message: messages[status] ?? 'Something went wrong. Please try again later.'}},
   };
 }
+
+/** Defence at the public boundary, not a substitute for explicit owner
+ * business copy. Refuse recognizable internal diagnostics and identifiers. */
+export function safeBusinessMessage(v:unknown):v is string{
+ return typeof v==='string'&&v.trim().length>0&&v.length<=1000&&!/[\u0000-\u001f\u007f-\u009f]/u.test(v)
+  &&!/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i.test(v)
+  &&!/\b(?:SQLSTATE|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|TypeError|ReferenceError|SyntaxError|RangeError|UnhandledPromiseRejection|stack trace|duplicate key value|foreign key constraint|violates (?:check|unique|not-null) constraint|relation .+ does not exist|cannot read properties of (?:undefined|null))\b/i.test(v)
+  &&!/\b(?:INSERT INTO|DELETE FROM|SELECT .+ FROM|UPDATE .+ SET)\b/.test(v)
+  &&!/(?:postgres(?:ql)?:\/\/|at [\w.$<>]+ \([^)]*:\d+:\d+\)|\bBearer\s+[A-Za-z0-9._-]+)/i.test(v);
+}
+export function publicFault(status:number,details:SafeError):SafeError{
+ const fallback=safeHttpError(status).body.error;
+ return {code:/^[A-Z][A-Z0-9_]{0,79}$/.test(details.code)?details.code:fallback.code,
+  message:safeBusinessMessage(details.message)?details.message:fallback.message,
+  ...(typeof details.field==='string'&&/^[A-Za-z][A-Za-z0-9_.\[\]-]{0,79}$/.test(details.field)?{field:details.field}:{}),
+  ...(typeof details.retryAfterSeconds==='number'&&Number.isSafeInteger(details.retryAfterSeconds)&&details.retryAfterSeconds>=0?{retryAfterSeconds:details.retryAfterSeconds}:{})};
+}
+
+/** Express uses Node's ServerResponse. A late failure must not normally end
+ * a partially delivered document; a finished response must not be disturbed. */
+export function abortIncompleteResponse(response:{writableFinished:boolean;destroyed:boolean;destroy():unknown}):void{
+ if(!response.writableFinished&&!response.destroyed)response.destroy();
+}

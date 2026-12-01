@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {cappedUses} from './discount-usage-count.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,discountRoleOptions,queryActive} from '../identity/public.ts';
@@ -34,6 +35,7 @@ function result(p:Receipt){return {state:'CONFIRMED' as const,resultRef:p.result
 async function record(tx:Tx,a:AuthorizedIdentity,action:string,key:string,hash:Buffer,target:string,version:string,changes:object){
  await tx('discounts_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_id:target,version,request_key:key,safe_changes:JSON.stringify(changes)});
  await tx('discounts_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,digest:hash,result_ref:target,result_version:version});
+ noteWorkspaceChange(tx,null,action===RULE_MANAGE?'discountRules':'coupons');
  return {state:'CONFIRMED' as const,resultRef:target,resultVersion:version};
 }
 export class DiscountService{

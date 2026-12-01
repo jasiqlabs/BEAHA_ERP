@@ -1,3 +1,5 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {AuthMe,PayslipView,PayslipPage,AttendanceReportBranch} from '@beaha/contracts';
@@ -29,8 +31,10 @@ function Detail({id,own,onBack,onUnauthorized}:Props&{id:string;own:boolean;onBa
 }
 export function PayslipHistory(props:Props&{scope?:Scope;onBack:()=>void}){const own=!props.scope;return can(props.me,own)?<History key={props.me.user.id+'|'+props.me.policyVersion+'|'+(props.scope?props.scope.branch.id+'|'+props.scope.p.year+'|'+props.scope.p.month:'own')} {...props}/>:<><Title title="Payslip access unavailable" back={props.onBack}/><p role="alert">Contact your administrator to review your payslip access.</p></>;}
 function History({me,scope,onBack,onUnauthorized}:Props&{scope?:Scope;onBack:()=>void}){
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<string|null>(null);
+ const preferenceKey=scope?'payslips:'+scope.branch.id+':'+scope.p.year+':'+scope.p.month:null;
+ const [search,setSearch]=useViewPreference(preferenceKey?preferenceKey+':search':null,()=>''),[query,setQuery]=useViewPreference(preferenceKey?preferenceKey+':query':null,()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<string|null>(null);
  const cursor=stack.at(-1)??null,r=useLoad<PayslipPage>(()=>scope?payslipApi.list(scope.branch.id,scope.p,{search:query,cursor,limit:25}):payslipApi.own({cursor,limit:25}),query+'|'+(cursor??''),onUnauthorized);
+ useActiveReadRefresh(!selected&&!r.busy,r.refresh);
  if(selected)return <PayslipDetail me={me} id={selected} own={!scope} onBack={()=>setSelected(null)} onUnauthorized={onUnauthorized}/>;
  return <><Title title={scope?'Issued payslips':'My payslips'} subtitle={scope?scope.branch.name+' · '+periodLabel(scope.p):'Your issued salary records'} back={onBack}/>{scope&&<form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);r.refresh();}}><input className="admin-input" aria-label="Search employees" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)} placeholder="Search employees"/><button className="secondary-button">Search</button></form>}<button className="secondary-button" disabled={r.busy} onClick={()=>{setStack([null]);r.refresh();}}>Refresh payslips</button>{r.busy?<Busy/>:r.error?<><Alert value={r.error}/></>:r.data?.items.length?<section className="workspace-card admin-list" aria-label="Issued payslip records">{r.data.items.map(v=><article className="admin-row" key={v.id}><div><strong>{scope?v.employeeName:periodLabel(v)}</strong><p>{scope?periodLabel(v):v.companyName} · {v.branchName}</p><p>Net payable: <strong>{money(v.calculation.netMinor)}</strong></p></div><button className="text-button" onClick={()=>setSelected(v.id)}>View payslip</button></article>)}<Pager count={r.data.items.length} busy={r.busy} previous={stack.length>1} next={!!r.data.nextCursor} onPrevious={()=>setStack(v=>v.slice(0,-1))} onNext={()=>r.data?.nextCursor&&setStack(v=>[...v,r.data!.nextCursor])}/></section>:<section className="workspace-card admin-empty">No issued payslips available.</section>}</>;
 }

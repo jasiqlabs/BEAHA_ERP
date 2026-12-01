@@ -1,6 +1,9 @@
-import {useState} from 'react';
+import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
+import {FormInputFault,formInputMessage} from '../../shared/api.ts';
+import {useState,useRef} from 'react';
 import type {ProductTaxDraft,ProductTaxView} from '@beaha/contracts';
-import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
@@ -22,17 +25,19 @@ function TaxEditor({props,row,onRefresh}:{props:Props;row?:ProductTaxView;onRefr
  const {me,onNavigate,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[draft,setDraft]=useState(()=>initial(row)),[local,setLocal]=useState<Notice|null>(null);
  const back=()=>onNavigate(row?root+'/'+row.id:root);
  const permit=can(me,R.taxView)&&(row?allowed(me,row.allowedActions,R.taxManage):can(me,R.taxManage));
- const m=useLogicalMutation<Save>(R.taxManage,p=>row?pricingApi.patchTax(row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):pricingApi.createTax({name:p.name,draft:p.draft,requestKey:p.requestKey},me.csrfToken),ref=>onNavigate(root+'/'+ref),onUnauthorized,me.user.id,'tax|'+(row?.id??'new'),pricingApi.operation);
+ const taxDraft=JSON.stringify([name,draft]),taxDraftInitial=useRef(taxDraft);
+ const clearDraft=useUnsavedDraft(taxDraft!==taxDraftInitial.current);
+ const m=useLogicalMutation<Save>(R.taxManage,p=>row?pricingApi.patchTax(row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):pricingApi.createTax({name:p.name,draft:p.draft,requestKey:p.requestKey},me.csrfToken),ref=>{clearDraft();onNavigate(root+'/'+ref);},onUnauthorized,me.user.id,'tax|'+(row?.id??'new'),pricingApi.operation);
  const stale=m.error?.code==='STALE_RECORD',locked=m.locked||stale,error=local??m.error;
  function clear(){setLocal(null);if(!stale)m.clearError();}
  function submit(){if(locked||!permit)return;clear();try{
-  if(!name.trim())throw Error('Enter the tax class name.');
+  if(!name.trim())throw new FormInputFault('Enter the tax class name.');
   const gst=draft.classification==='GST',rateBps=gst?percentBps(draft.rates.rateBps):null,cgstBps=gst?percentBps(draft.rates.cgstBps):null,sgstBps=gst?percentBps(draft.rates.sgstBps):null,igstBps=gst?percentBps(draft.rates.igstBps):null;
-  if(draft.effectiveTo&&(!draft.effectiveFrom||draft.effectiveTo<=draft.effectiveFrom))throw Error('End date must be after the start date.');
-  if(rateBps!==null&&cgstBps!==null&&sgstBps!==null&&cgstBps+sgstBps!==rateBps)throw Error('Review the combined GST component rates.');
-  if(rateBps!==null&&igstBps!==null&&igstBps!==rateBps)throw Error('Review the integrated GST rate.');
+  if(draft.effectiveTo&&(!draft.effectiveFrom||draft.effectiveTo<=draft.effectiveFrom))throw new FormInputFault('End date must be after the start date.');
+  if(rateBps!==null&&cgstBps!==null&&sgstBps!==null&&cgstBps+sgstBps!==rateBps)throw new FormInputFault('Review the combined GST component rates.');
+  if(rateBps!==null&&igstBps!==null&&igstBps!==rateBps)throw new FormInputFault('Review the integrated GST rate.');
   m.submit({name:name.trim(),draft:{classification:draft.classification,effectiveFrom:draft.effectiveFrom||null,effectiveTo:draft.effectiveTo||null,rateBps,cgstBps,sgstBps,igstBps,basis:gst?draft.basis||null:null},...(row?{expectedVersion:row.version}:{})});
- }catch(e){setLocal({message:e instanceof Error?e.message:'Review the tax settings.'});}}
+ }catch(e){setLocal({message:formInputMessage(e,'Review the tax settings.')});}}
  const update=(p:Partial<DraftInput>)=>{setDraft(d=>({...d,...p}));clear();};
  if(!permit)return <Unavailable onBack={back}/>;
  return <><main className="workspace-content product-content"><Title title={row?'Edit tax draft':'Create tax class'} subtitle="Configuration only — not an active tax rule" back={m.locked?undefined:back}/>
@@ -61,7 +66,8 @@ function TaxDetail({props,id,edit}:{props:Props;id:string;edit:boolean}){
  <p role="status" className="workspace-note">{row.active?'This is a protected verified revision. Billing also checks the effective dates and current seller configuration.':'Tax setup incomplete. The saved draft cannot be used for billing or treated as a lawful exemption.'}</p></section></main>;
 }
 function TaxDirectory(props:Props){
- const {me,onNavigate,onUnauthorized}=props,[search,setSearch]=useState(''),[q,setQ]=useState(''),pages=useCursor(),data=useLoad(()=>pricingApi.taxes({search:q,cursor:pages.cursor,limit:25}),q+'|'+(pages.cursor??'')+'|'+me.policyVersion,onUnauthorized),rows=data.data?.items??[];
+ const {me,onNavigate,onUnauthorized}=props,[search,setSearch]=useViewPreference('tax:search',()=>''),[q,setQ]=useViewPreference('tax:query',()=>''),pages=useCursor(),data=useLoad(()=>pricingApi.taxes({search:q,cursor:pages.cursor,limit:25}),q+'|'+(pages.cursor??'')+'|'+me.policyVersion,onUnauthorized),rows=data.data?.items??[];
+ useActiveReadRefresh(!data.busy,data.reload);
  return <main className="workspace-content product-content"><Title title="Tax settings" subtitle="Manage tax classifications and view protected verified policies." action={can(me,R.taxManage)&&<button className="primary-button" onClick={()=>onNavigate(root+'/new')}>Create tax class</button>}/><form className="admin-search product-search" onSubmit={e=>{e.preventDefault();setQ(search.trim());pages.reset();data.reload();}}><input className="admin-input" aria-label="Search tax classes" placeholder="Search by name" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" onClick={()=>{setSearch('');setQ('');pages.reset();data.reload();}}>Clear</button></form>
  {data.busy?<Busy/>:data.error?<Retry error={data.error} reload={data.reload}/>:rows.length?<DirectoryTable label="Tax classes" rows={rows} columns={[{key:'name',label:'Tax class',primary:true,render:r=>r.name},{key:'classification',label:'Tax policy',render:r=>r.active?classificationName(r.classification,true)+' · Verified':'Not configured'},{key:'actions',label:'Actions',render:r=><button className="text-button" onClick={()=>onNavigate(root+'/'+r.id)}>Open</button>}]}><Pager count={rows.length} previous={pages.previous} next={!!data.data?.nextCursor} busy={data.busy} onPrevious={pages.back} onNext={()=>data.data?.nextCursor&&pages.next(data.data.nextCursor)}/></DirectoryTable>:<><Empty message="No tax classes found"/>{pages.previous&&<button className="secondary-button" onClick={pages.back}>Previous page</button>}</>}</main>;
 }

@@ -11,5 +11,6 @@ export const financeEmailApi={
  async operation(id:string,key:string){const v=record(await read(provider(id)+'/operations/'+segment(key)));if(v.state==='UNKNOWN')throw new RequestFault(404,{code:'NOT_FOUND',message:'The change is not confirmed yet. Check its status before retrying.'});return confirmed(v,id);},
  completionStatus(id:string){return read(history(id)+'/invoice-email/status').then(parseCompletionEmailStatus);},
  history(sale:SaleSummary){return read(history(sale.id)+'/history').then(v=>parseFinanceHistory(v,sale));},
+ resume(id:string,csrf:string){return write(history(id)+'/invoice-email/resume','POST',{},csrf).then(parseEmailProcess);},
  process(id:string,csrf:string){return write(history(id)+'/invoice-email','POST',{},csrf).then(parseEmailProcess);}
 };

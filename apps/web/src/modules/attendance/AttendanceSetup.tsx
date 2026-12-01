@@ -1,6 +1,7 @@
-import {useEffect,useState} from 'react';
+import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {useEffect,useState,useRef} from 'react';
 import type {AuthMe,AttendanceSettings,AttendanceSettingsInput,AttendanceRosterPage,AttendanceRosterItem,AttendanceRosterInput} from '@beaha/contracts';
-import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation,useUnsavedDraft,confirmDraftDiscard} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {ATT,attendanceApi} from './attendance-api.ts';
 import {LoadingLabel} from '../../shared/Loading.tsx';
@@ -36,7 +37,10 @@ function validNumber(text:string,min:number,max:number,scale:number):number|null
 function SettingsEditor({me,record,onSaved,onBack,onRefresh,onUnauthorized}:Pick<Props,'me'|'onUnauthorized'>&{record:AttendanceSettings;onSaved:()=>void;onBack:()=>void;onRefresh:()=>void}){
  const [enabled,setEnabled]=useState(record.geofenceEnabled),[start,setStart]=useState(record.workStart??''),[lat,setLat]=useState(textNumber(record.latitude)),[lon,setLon]=useState(textNumber(record.longitude)),[radius,setRadius]=useState(textNumber(record.radiusM)),[local,setLocal]=useState<Notice|null>(null);
  const editable=can(me,ATT.settingsManage)&&record.allowedActions.includes(ATT.settingsManage);
- const mutation=useLogicalMutation<Omit<AttendanceSettingsInput,'requestKey'>>(ATT.settingsManage,body=>attendanceApi.saveSettings(record.branchId,body,me.csrfToken),onSaved,onUnauthorized,me.user.id,record.branchId,(key,action)=>attendanceApi.operation(key,action,record.branchId,record.branchId,null));
+ const attendanceDraft=JSON.stringify([enabled,start,lat,lon,radius]),attendanceDraftInitial=useRef(attendanceDraft);
+ const dirtyDraft=attendanceDraft!==attendanceDraftInitial.current,clearSettings=useUnsavedDraft(dirtyDraft);
+ const cancel=()=>{if(confirmDraftDiscard(dirtyDraft)){clearSettings();onBack();}};
+ const mutation=useLogicalMutation<Omit<AttendanceSettingsInput,'requestKey'>>(ATT.settingsManage,body=>attendanceApi.saveSettings(record.branchId,body,me.csrfToken),()=>{clearSettings();onSaved();},onUnauthorized,me.user.id,record.branchId,(key,action)=>attendanceApi.operation(key,action,record.branchId,record.branchId,null));
  const error=local??mutation.error,stale=mutation.error?.code==='STALE_RECORD';
  function change(field:string){if(local?.field===field)setLocal(null);if(mutation.error?.field===field)mutation.clearError();}
  function submit(e:React.FormEvent){e.preventDefault();if(!editable||mutation.locked||stale)return;
@@ -47,7 +51,7 @@ function SettingsEditor({me,record,onSaved,onBack,onRefresh,onUnauthorized}:Pick
   setLocal(null);mutation.submit({geofenceEnabled:enabled,latitude,longitude,radiusM,workStart:start||null,expectedVersion:record.version});
  }
  if(accessLost(mutation.error))return <main className="workspace-content attendance-content"><Title title="Access unavailable" back={onBack}/><Alert value={mutation.error}/></main>;
- return <><main className="workspace-content attendance-content"><Title title="Workplace settings" subtitle={record.branchName+' · '+(editable?'authorized configuration':'read only')} back={mutation.locked?undefined:onBack}/>
+ return <><main className="workspace-content attendance-content"><Title title="Workplace settings" subtitle={record.branchName+' · '+(editable?'authorized configuration':'read only')} back={mutation.locked?undefined:cancel}/>
  {!editable?<section className="workspace-card attendance-form"><ReadField label="Working start" value={record.workStart??'Not configured'}/><ReadField label="Geofence" value={record.geofenceEnabled?'Enabled':'Disabled'}/>{record.geofenceEnabled&&<ReadField label="Radius" value={record.radiusM+' metres'}/>}</section>:
  <form id="attendance-settings-form" className="workspace-card admin-form attendance-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked||stale}>
  <Field id="workStart" label="Working start" error={error}><input id="workStart" className="admin-input" type="time" step="1" value={start} aria-invalid={error?.field==='workStart'} onChange={e=>{setStart(e.target.value);change('workStart');}}/></Field>
@@ -57,7 +61,7 @@ function SettingsEditor({me,record,onSaved,onBack,onRefresh,onUnauthorized}:Pick
  <p className="workspace-note">{enabled?'Location must be within the radius, including reported accuracy.':'Location permission and coordinates are not required.'}</p>
  {error&&!['workStart','geofenceEnabled','latitude','longitude','radiusM'].includes(error.field??'')&&<Alert value={error}/>}
  {stale&&<button className="secondary-button" onClick={onRefresh}>Refresh and review latest settings</button>}{editable&&<UnknownActions mutation={mutation}/>}</main>
- {editable&&<Footer><button className="primary-button" type="submit" form="attendance-settings-form" disabled={mutation.locked||stale}><LoadingLabel active={mutation.state==='pending'}>{mutation.state==='pending'?'Saving…':'Save settings'}</LoadingLabel></button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
+ {editable&&<Footer><button className="primary-button" type="submit" form="attendance-settings-form" disabled={mutation.locked||stale}><LoadingLabel active={mutation.state==='pending'}>{mutation.state==='pending'?'Saving…':'Save settings'}</LoadingLabel></button><button className="secondary-button" disabled={mutation.locked} onClick={cancel}>Cancel</button></Footer>}</>;
 }
 function Settings({branchId,me,onNavigate,onUnauthorized}:Props&{branchId:string}){
  const [saved,setSaved]=useState(false),result=useLoad(()=>attendanceApi.settings(branchId),branchId,onUnauthorized),back=()=>onNavigate(root+'/settings');
@@ -67,7 +71,10 @@ function Settings({branchId,me,onNavigate,onUnauthorized}:Props&{branchId:string
 function RosterEditor({me,row,page,onBack,onSaved,onRefresh,onUnauthorized}:Pick<Props,'me'|'onUnauthorized'>&{row:AttendanceRosterItem;page:AttendanceRosterPage;onBack:()=>void;onSaved:()=>void;onRefresh:()=>void}){
  const [scheduled,setScheduled]=useState(row.scheduled===null?'':row.scheduled?'yes':'no'),[start,setStart]=useState(row.startTime??''),[local,setLocal]=useState<Notice|null>(null);
  const editable=can(me,ATT.rosterManage)&&page.allowedActions.includes(ATT.rosterManage);
- const mutation=useLogicalMutation<Omit<AttendanceRosterInput,'requestKey'>>(ATT.rosterManage,body=>attendanceApi.saveRoster(page.branchId,body,me.csrfToken),onSaved,onUnauthorized,me.user.id,page.branchId+'|'+row.id+'|'+page.businessDate,(key,action)=>attendanceApi.operation(key,action,page.branchId,row.id,page.businessDate));
+ const rosterDraft=JSON.stringify([scheduled,start]),rosterDraftInitial=useRef(rosterDraft);
+ const dirtyDraft=rosterDraft!==rosterDraftInitial.current,clearRoster=useUnsavedDraft(dirtyDraft);
+ const cancel=()=>{if(confirmDraftDiscard(dirtyDraft)){clearRoster();onBack();}};
+ const mutation=useLogicalMutation<Omit<AttendanceRosterInput,'requestKey'>>(ATT.rosterManage,body=>attendanceApi.saveRoster(page.branchId,body,me.csrfToken),()=>{clearRoster();onSaved();},onUnauthorized,me.user.id,page.branchId+'|'+row.id+'|'+page.businessDate,(key,action)=>attendanceApi.operation(key,action,page.branchId,row.id,page.businessDate));
  const error=local??mutation.error,stale=['STALE_RECORD','ROSTER_BRANCH_CHANGED','ROSTER_ELAPSED'].includes(mutation.error?.code??'');
  function submit(e:React.FormEvent){e.preventDefault();if(!editable||mutation.locked||stale)return;
   if(!scheduled){setLocal({field:'scheduled',message:'Choose whether this employee is scheduled.'});return;}
@@ -75,15 +82,15 @@ function RosterEditor({me,row,page,onBack,onSaved,onRefresh,onUnauthorized}:Pick
   setLocal(null);mutation.submit({employeeId:row.id,businessDate:page.businessDate,scheduled:scheduled==='yes',startTime:scheduled==='yes'?(start||null):null,expectedVersion:row.version});
  }
  if(accessLost(mutation.error))return <main className="workspace-content attendance-content"><Title title="Access unavailable" back={onRefresh}/><Alert value={mutation.error}/></main>;
- return <><main className="workspace-content attendance-content"><Title title="Roster" subtitle={page.branchName+' · '+(editable?'Configure an employee’s business date.':'Read only')} back={mutation.locked?undefined:onBack}/>
+ return <><main className="workspace-content attendance-content"><Title title="Roster" subtitle={page.branchName+' · '+(editable?'Configure an employee’s business date.':'Read only')} back={mutation.locked?undefined:cancel}/>
  {!editable?<section className="workspace-card attendance-form"><ReadField label="Employee" value={row.name}/><ReadField label="Business date" value={page.businessDate}/><ReadField label="Scheduled" value={row.scheduled===null?'Schedule not configured':row.scheduled?'Yes':'No'}/><ReadField label="Start time" value={row.startTime??'Not configured'}/></section>:
  <form id="attendance-roster-form" className="workspace-card admin-form attendance-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked||stale}><ReadField label="Employee" value={row.name}/><ReadField label="Business date" value={page.businessDate}/><Field id="scheduled" label="Scheduled" error={error}><select id="scheduled" className="admin-select" value={scheduled} aria-invalid={error?.field==='scheduled'} onChange={e=>{setScheduled(e.target.value);setLocal(null);if(mutation.error?.field)mutation.clearError();}}><option value="">Choose schedule</option><option value="yes">Yes</option><option value="no">No</option></select></Field>{scheduled==='yes'&&<Field id="startTime" label="Start time" error={error}><input id="startTime" className="admin-input" type="time" step="1" value={start} aria-invalid={error?.field==='startTime'} onChange={e=>{setStart(e.target.value);setLocal(null);if(mutation.error?.field==='startTime')mutation.clearError();}}/>{page.workStart&&<p className="workspace-note">Leave blank to use the configured workplace start: {page.workStart}.</p>}</Field>}</fieldset></form>}
  <p className="workspace-note">Only current authorized workplace; elapsed dates cannot be edited. Missing schedule is not absence.</p>{error&&!['scheduled','startTime'].includes(error.field??'')&&<Alert value={error}/>}
  {stale&&<button className="secondary-button" onClick={onRefresh}>Refresh and review latest roster</button>}{editable&&<UnknownActions mutation={mutation}/>}</main>
- {editable&&<Footer><button className="primary-button" form="attendance-roster-form" type="submit" disabled={mutation.locked||stale}><LoadingLabel active={mutation.state==='pending'}>{mutation.state==='pending'?'Saving…':'Save roster'}</LoadingLabel></button><button className="secondary-button" disabled={mutation.locked} onClick={onBack}>Cancel</button></Footer>}</>;
+ {editable&&<Footer><button className="primary-button" form="attendance-roster-form" type="submit" disabled={mutation.locked||stale}><LoadingLabel active={mutation.state==='pending'}>{mutation.state==='pending'?'Saving…':'Save roster'}</LoadingLabel></button><button className="secondary-button" disabled={mutation.locked} onClick={cancel}>Cancel</button></Footer>}</>;
 }
 function RosterRecords({branchId,date,me,onUnauthorized,onChangeDate,onBack}:Pick<Props,'me'|'onUnauthorized'>&{branchId:string;date:string;onChangeDate:()=>void;onBack:()=>void}){
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<AttendanceRosterItem|null>(null),[saved,setSaved]=useState(false);
+ const [search,setSearch]=useViewPreference('roster:'+branchId+':'+date+':search',()=>''),[query,setQuery]=useViewPreference('roster:'+branchId+':'+date+':query',()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<AttendanceRosterItem|null>(null),[saved,setSaved]=useState(false);
  const result=useLoad(()=>attendanceApi.roster(branchId,date,{search:query,cursor:stack.at(-1),limit:25}),branchId+'|'+date+'|'+query+'|'+(stack.at(-1)??''),onUnauthorized);
  const refresh=()=>{setSelected(null);setSaved(false);result.reload();};
  if(selected&&result.data)return <RosterEditor key={selected.id+'|'+selected.version} me={me} row={selected} page={result.data} onBack={()=>setSelected(null)} onSaved={()=>{setSelected(null);setSaved(true);result.reload();}} onRefresh={refresh} onUnauthorized={onUnauthorized}/>;

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,AttendanceMarkContext,AttendanceMarkInput,AttendanceMarkResult,AttendancePosition,AttendanceSelfieStage} from '@beaha/contracts';
-import {Alert,Busy,Footer,Title,ReadField,UnknownActions,notice,useLogicalMutation,hasLogicalOperation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Footer,Title,ReadField,UnknownActions,notice,useLogicalMutation,hasLogicalOperation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {attendanceMarkApi,displayBusinessDate,displayAttendanceTime,OWN_MARK,OWN_CLOCK_OUT,validSelfie} from './attendance-mark-api.ts';
 import {LoadingLabel} from '../../shared/Loading.tsx';
@@ -14,6 +14,7 @@ function MarkForm({me,context,onRefresh,onUnauthorized,onNavigate}:Props&{contex
  const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),fileInput=useRef<HTMLInputElement>(null),live=useRef(true),sequence=useRef(0),locationSequence=useRef(0),cameraSequence=useRef(0),uploadBusy=useRef(false),confirmed=useRef<AttendanceMarkResult|null>(null);
  const [event]=useState(()=>hasLogicalOperation(me.user.id,OWN_MARK,'own-attendance')?'CLOCK_IN' as const:hasLogicalOperation(me.user.id,OWN_CLOCK_OUT,'own-attendance')||context.clockOutAllowed?'CLOCK_OUT' as const:'CLOCK_IN' as const);
  const clockOut=event==='CLOCK_OUT',eventLabel=clockOut?'Clock out':'Clock in',action=clockOut?OWN_CLOCK_OUT:OWN_MARK;
+ useUnsavedDraft(!result&&(!!file||!!stage||uploading||!!position||locating||camera||cameraLoading||confirming));
  const mutation=useLogicalMutation<Omit<AttendanceMarkInput,'requestKey'>>(action,async body=>{const r=await attendanceMarkApi.mark(body,me.csrfToken,event);confirmed.current=r;return r;},()=>{if(confirmed.current)setResult(confirmed.current);setConfirming(false);setPosition(null);setStage(null);setFile(null);},onUnauthorized,me.user.id,'own-attendance',async(key,action)=>{const r=await attendanceMarkApi.operation(key,action);confirmed.current=r;return r;},n=>n.code==='ATTENDANCE_UNAVAILABLE');
  const ready=canMark(me)&&(clockOut?context.clockOutAllowed===true&&context.markState==='MARKED'&&!context.clockedOutAt:context.allowedActions.includes(OWN_MARK)&&context.markState==='NOT_MARKED');
  const stale=['WORKING_DAY_CHANGED','STALE_RECORD','ATTENDANCE_ALREADY_MARKED','ALREADY_CLOCKED_OUT','CLOCK_IN_REQUIRED','CLOCK_OUT_SCOPE_CHANGED'].includes((mutation.error??error)?.code??'');

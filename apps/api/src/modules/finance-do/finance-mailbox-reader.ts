@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {normalizeFinanceSender,normalizeFinanceDo} from './finance-format.ts';
 import {selectFinanceMimeDocument} from './finance-mime-document.ts';
 import type {FinanceMimeSelection,FinanceMimeDocument} from './finance-mime-document.ts';
@@ -50,6 +51,6 @@ export function createFinanceMailboxReader(resolve:ResolveFinanceMailbox,include
     messages.push({authentication:'AUTHENTICATED',authenticatedSender:sender,document,...(includeProvenance?{sourceProof:createFinanceSourceProof(e.messageId,e.revision,document)}:{})});
    }
    check(signal);return {complete:true,messages};
-  }catch{return unavailable();}
+  }catch(error){operationDiagnostic('warn','FINANCE_MAILBOX_UNAVAILABLE',error);return unavailable();}
  }};
 }

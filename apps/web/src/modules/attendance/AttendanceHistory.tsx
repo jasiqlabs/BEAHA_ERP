@@ -1,3 +1,5 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
 import type {AuthMe,AttendanceHistoryRow,AttendanceOwnHistoryPage,AttendanceRecordsPage,AttendanceReportBranch} from '@beaha/contracts';
 import {Alert,Busy,Title,Field,ReadField,Pager,Footer,notice} from '../identity/AdminShared.tsx';
@@ -68,6 +70,7 @@ function Results(props:Props&{filter:Filter;onFilters:()=>void}){
  useEffect(()=>{let live=true;setSelected(null);setState({data:null,error:null,busy:true});const q={from:filter.from,to:filter.to,cursor,limit:25};
  const task=own?attendanceHistoryApi.own(q):attendanceHistoryApi.records({...q,...(filter.branches.length?{branchIds:filter.branches.map(x=>x.id).join(',')}:{}),...(filter.status?{status:filter.status}:{})});
  void task.then(data=>{if(live)setState({data,error:null,busy:false});}).catch(e=>{if(live){const error=notice(e);setState({data:null,error,busy:false});if(error.status===401)onUnauthorized();}});return()=>{live=false;};},[cursor,rev,filter,own,me.policyVersion]);
+ useActiveReadRefresh(!selected&&!state.busy,()=>setRev(n=>n+1));
  if(selected&&!own&&allowed(me,RECORDS))return <Detail row={selected} me={me} onBack={()=>{pending();setRev(x=>x+1);}} onUnauthorized={onUnauthorized}/>;
  const data=state.data,counts=data&&'counts'in data?data.counts:null;
  return <main className="workspace-content attendance-content"><Title title={own?'My attendance history':list?'Attendance records':'Attendance overview'} subtitle={displayBusinessDate(filter.from)+' – '+displayBusinessDate(filter.to)}/>
@@ -81,7 +84,7 @@ export function AttendanceHistory(props:Props){
 }
 function AttendanceHistoryScreen(props:Props){
  const permitted=props.own?allowed(props.me,HISTORY)&&allowed(props.me,'employees.portal.access'):allowed(props.me,RECORDS);
- const [filter,setFilter]=useState<Filter|null>(null),[editing,setEditing]=useState(true);
+ const [filter,setFilter]=useViewPreference<Filter|null>('attendance:'+String(props.own)+':filter',()=>null),[editing,setEditing]=useState(()=>!filter);
  if(!permitted)return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><p role="alert">Contact your administrator to review your attendance permissions.</p></main>;
  if(editing||!filter)return <><div className="attendance-filter-nav"><Tabs {...props}/></div><FilterForm initial={filter??{from:'',to:'',branches:[],status:''}} own={props.own} onApply={f=>{setFilter(f);setEditing(false);}} onCancel={filter?()=>setEditing(false):undefined} onUnauthorized={props.onUnauthorized}/></>;
  return <Results {...props} filter={filter} onFilters={()=>setEditing(true)}/>;

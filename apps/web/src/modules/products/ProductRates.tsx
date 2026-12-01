@@ -1,6 +1,7 @@
-import {useState} from 'react';
+import {formInputMessage} from '../../shared/api.ts';
+import {useState,useRef} from 'react';
 import type {ProductRatePatch,ProductRateView,ProductTaxSummary} from '@beaha/contracts';
-import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {allowed,can,useCursor,useLoad,Retry,Unavailable} from './ProductShared.tsx';
@@ -18,7 +19,9 @@ function RateEditor({props,row,cost,onBack,onRefresh,onConfirmed,confirmed}:{pro
  const saleCan=!cost&&allow(R.view)&&allow(R.edit),minCan=!cost&&allow(R.view)&&allow(R.minimum),costCan=cost&&allow(R.costView)&&allow(R.costEdit),canEdit=saleCan||minCan||costCan;
  const [sale,setSale]=useState(minorToInput(row.saleMinor)),[minimum,setMinimum]=useState(minorToInput(row.minimumMinor)),[purchase,setPurchase]=useState(minorToInput(row.purchaseMinor)),[mrp,setMrp]=useState(minorToInput(row.mrpMinor)),[discount,setDiscount]=useState(row.discountApplicable==null?'':String(row.discountApplicable)),[tax,setTax]=useState<TaxChoice|null>(row.taxClassId&&row.taxClassName?{id:row.taxClassId,name:row.taxClassName}:null),[chooseTax,setChooseTax]=useState(false),[local,setLocal]=useState<Notice|null>(null);
  const action=cost?R.costEdit:saleCan?R.edit:R.minimum;
- const m=useLogicalMutation<Omit<ProductRatePatch,'requestKey'>>(action,p=>pricingApi.saveRate(row.skuId,p,me.csrfToken),onConfirmed,onUnauthorized,me.user.id,'rate|'+row.skuId+'|'+(cost?'cost':'price'),pricingApi.operation);
+ const rateDraft=JSON.stringify([sale,minimum,purchase,mrp,discount,tax?.id]),rateDraftInitial=useRef(rateDraft);
+ const clearDraft=useUnsavedDraft(rateDraft!==rateDraftInitial.current);
+ const m=useLogicalMutation<Omit<ProductRatePatch,'requestKey'>>(action,p=>pricingApi.saveRate(row.skuId,p,me.csrfToken),()=>{clearDraft();onConfirmed();},onUnauthorized,me.user.id,'rate|'+row.skuId+'|'+(cost?'cost':'price'),pricingApi.operation);
  const stale=m.error?.code==='STALE_RECORD',locked=m.locked||stale,error=local??m.error,taxCan=saleCan&&allow(R.taxView);
  const clear=()=>{setLocal(null);if(!stale)m.clearError();};
  function submit(){
@@ -32,7 +35,7 @@ function RateEditor({props,row,cost,onBack,onRefresh,onConfirmed,confirmed}:{pro
    const s=p.saleMinor!==undefined?p.saleMinor:row.saleMinor,n=p.minimumMinor!==undefined?p.minimumMinor:row.minimumMinor;
    if(!cost&&s!==undefined&&n!==undefined){if((s===null)!==(n===null)){setLocal({field:'minimumMinor',message:'Configure selling and minimum prices together, or clear both.'});return;}if(s!==null&&n!==null&&BigInt(n)>BigInt(s)){setLocal({field:'minimumMinor',message:'Minimum price cannot exceed selling price.'});return;}}
    m.submit(p);
-  }catch(e){setLocal({message:e instanceof Error?e.message:'Review the rate details.'});}
+  }catch(e){setLocal({message:formInputMessage(e,'Review the rate details.')});}
  }
  const amount=(field:string,label:string,value:string,set:(s:string)=>void,editable:boolean,current:string|null|undefined)=>editable?<Field label={label+' (INR)'} id={field} error={error}><input className="admin-input" id={field} inputMode="decimal" maxLength={20} disabled={locked} value={value} aria-invalid={error?.field===field} onChange={e=>{set(e.target.value);clear();}} placeholder="Not configured"/></Field>:<ReadField label={label} value={displayMoney(current)}/>;
  return <><main className="workspace-content product-content"><Title title={cost?'Purchase cost':'Selling prices'} subtitle={row.productName+' · '+row.itemCode} back={m.locked?undefined:onBack}/>

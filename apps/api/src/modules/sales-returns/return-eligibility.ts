@@ -38,11 +38,12 @@ export function validateReturnSelection(eligible:readonly EligibleReturnLine[],r
   if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['sourceLineId','baseQty','unitRefs','condition'].includes(k)))return fail('lines','Review the selected return items.');
   const v=value as Record<string,unknown>,sourceLineId=ref(v.sourceLineId),x=source.get(sourceLineId),n=qty(v.baseQty);
   if(!x)return fail('lines','Choose an eligible item from the original invoice.');
-  const condition=v.condition;if(condition!=='RESALABLE'&&condition!=='NON_RESALABLE'&&condition!=='NOT_APPLICABLE'||(x.kind==='SERVICE')!==(condition==='NOT_APPLICABLE'))return fail('condition','Choose the correct item condition.');
+  const condition=v.condition;if(condition!=='RESALABLE'&&condition!=='NON_RESALABLE'&&condition!=='NOT_APPLICABLE')return fail('condition','Choose the correct item condition.');
+  if((x.kind==='SERVICE')!==(condition==='NOT_APPLICABLE'))return fail('condition','Choose the correct item condition.');
   const values=v.unitRefs===undefined?[]:v.unitRefs;if(!Array.isArray(values)||values.length>500)return fail('lines','Review the selected physical items.');
   const allowed=new Set(x.eligibleUnitRefs),unitRefs=values.map(u=>{const k=ref(u);if(!allowed.has(k)||used.has(k)||used.size>=500)return fail('lines','Choose distinct eligible original physical items.');used.add(k);return k;}).sort();
   if(x.serialized?n!==BigInt(unitRefs.length)*scale:unitRefs.length!==0)return fail('quantity','Select the physical items matching the return quantity.');
   const sum=(totals.get(sourceLineId)??0n)+n;if(sum>qty(x.remainingBaseQty,false))return fail('quantity','The return exceeds the remaining eligible quantity.');totals.set(sourceLineId,sum);
-  return {sourceLineId,baseQty:text(n),unitRefs,condition};
+  return {sourceLineId,baseQty:text(n),unitRefs,condition:condition as ReturnCondition};
  });
 }

@@ -32,3 +32,6 @@ export function reviewNeedsRefresh(error:{code?:string}|null):boolean{return err
 export function financeSaleRecoveryRevoked(action:string,payload:Record<string,unknown>,actions:readonly string[]):boolean{
   return action==='sales.pos.complete'&&Object.hasOwn(payload,'financeEvidenceId')&&(!actions.includes('finance.do.lookup')||!actions.includes('sales.pos.payment_record'));
 }
+
+/** An absent selected option must never silently broaden a scoped search. */
+export function unresolvedFilterSelection(selected:string,options:readonly {id:string}[]){return selected!==''&&!options.some(o=>o.id===selected);}

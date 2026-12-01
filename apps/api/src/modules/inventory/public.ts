@@ -23,3 +23,20 @@ export {saleAvailability,salePhysicalMatches} from './inventory-sale-search.ts';
 /** BE16 original sold unit read seam; no stock posting authority. */
 export {eligibleSoldReturnUnits} from './inventory-return-source.ts';
 export type {OriginalSoldUnit} from './inventory-return-source.ts';
+
+/** BE16 nonproduction return stock participant; caller holds the exclusive original sale guard. */
+export {returnUnits} from './inventory-sales-return.ts';
+export type {SalesReturnStockCommand,SalesReturnStockLine} from './inventory-sales-return.ts';
+
+/** BE17 original acquisition and current stock read seam; no posting. */
+export {eligiblePurchaseReturnStock} from './inventory-purchase-return-source.ts';
+export type {PurchaseReturnSourceLine} from './inventory-purchase-return-source.ts';
+
+/** BE17 same-transaction supplier return stock deduction; caller holds original purchase lock. */
+export {removePurchaseReturnStock} from './inventory-purchase-return-stock.ts';
+export type {PurchaseReturnStockLine,PurchaseReturnStockCommand} from './inventory-purchase-return-stock.ts';
+
+export {complaintPhysicalMatches,complaintPhysicalIdentity} from './inventory-complaint-source.ts';
+
+export {inventoryReport} from './inventory-report.ts';
+export {inventoryReportChoices} from './report-choices.ts';

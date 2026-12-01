@@ -1,6 +1,7 @@
+import {formInputMessage} from '../../shared/api.ts';
 import {useRef,useState} from 'react';
 import type {InventoryOutwardCreate,InventoryEntryResult,InventoryOutwardOption,InventoryEligibleUnit} from '@beaha/contracts';
-import {Alert,Busy,Field,Pager,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Pager,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {inventoryApi,I} from './inventory-api.ts';
 import {has,usePage} from './inventory-ui.ts';
@@ -21,13 +22,14 @@ export function OutwardEntry(scope:Scope){
  const [lines,setLines]=useState<OutwardDraft[]>([]),[reason,setReason]=useState(''),[search,setSearch]=useState(''),[filter,setFilter]=useState(''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[review,setReview]=useState(false),[local,setLocal]=useState<Notice|null>(null),[confirmed,setConfirmed]=useState<{receipt:InventoryEntryResult|null}|null>(null);
  const receipt=useRef<InventoryEntryResult|null>(null),seq=useRef(0),cursor=pages.at(-1)??null;
  const options=usePage<InventoryOutwardOption>(JSON.stringify([location.id,me.policyVersion,filter,cursor,rev]),()=>inventoryApi.outwardOptions(location.id,filter,cursor),onUnauthorized);
+ useUnsavedDraft(!confirmed&&(lines.length>0||!!reason.trim()));
  const mutation=useLogicalMutation<Omit<InventoryOutwardCreate,'requestKey'>>(I.outward,async payload=>{const r=await inventoryApi.outward(payload,me.csrfToken);receipt.current=r;return {resultRef:r.entryRef};},()=>{setConfirmed({receipt:receipt.current});setLines([]);setReason('');setReview(false);},onUnauthorized,me.user.id,location.id,inventoryApi.operation);
  const locked=mutation.locked,used=new Set(lines.flatMap(l=>l.selected.map(u=>u.unitRef)));
  function clear(){setLocal(null);mutation.clearError();}
  function add(p:InventoryOutwardOption){if(locked)return;if(lines.length>=100){setLocal({message:'Add no more than 100 stock lines.'});return;}if(!p.units.length){setLocal({message:'This product has no active stock unit.'});return;}const key=++seq.current;setLines(old=>old.length>=100?old:[...old,{key,product:p,unitId:p.units[0].unitId,qty:'1',selected:[]}]);clear();}
  function update(key:number,fn:(l:OutwardDraft)=>OutwardDraft){setLines(old=>old.map(l=>l.key===key?fn(l):l));clear();}
  function toggle(key:number,u:InventoryEligibleUnit){if(locked)return;const selected=lines.find(l=>l.key===key)?.selected.some(x=>x.unitRef===u.unitRef);if(!selected&&used.size>=500){setLocal({message:'Select no more than 500 physical units.'});return;}setLines(old=>{const line=old.find(l=>l.key===key);if(!line)return old;const found=line.selected.some(x=>x.unitRef===u.unitRef);if(!found&&(old.some(l=>l.selected.some(x=>x.unitRef===u.unitRef))||old.reduce((n,l)=>n+l.selected.length,0)>=500))return old;return old.map(l=>l.key===key?{...l,selected:found?l.selected.filter(x=>x.unitRef!==u.unitRef):[...l.selected,u]}:l);});clear();}
- function submit(){if(locked)return;try{const data=prepareOutwardDraft(lines,reason);clear();if(!review){setReview(true);return;}receipt.current=null;mutation.submit({locationId:location.id,...data});}catch(e){setReview(false);setLocal({message:e instanceof Error?e.message:'Review stock details.'});}}
+ function submit(){if(locked)return;try{const data=prepareOutwardDraft(lines,reason);clear();if(!review){setReview(true);return;}receipt.current=null;mutation.submit({locationId:location.id,...data});}catch(e){setReview(false);setLocal({message:formInputMessage(e,'Review stock details.')});}}
  function edit(){if(locked)return;setReview(false);clear();setRev(n=>n+1);}
  function cancel(){if(locked||!window.confirm('Discard this unposted stock entry?'))return;setLines([]);setReason('');setReview(false);clear();}
  if(confirmed)return <section className="workspace-card inv-detail" role="status"><h2>Stock outward confirmed</h2>{confirmed.receipt?<><strong className="inv-quantity">{confirmed.receipt.numberDisplay}</strong>{confirmed.receipt.lines.map((l,i)=><p key={i}>{l.skuName} · {l.baseQty} base units removed</p>)}</>:<p>The original outward entry is confirmed. Refresh authorized stock or movement history to see current records.</p>}<div className="admin-actions">{has(me,I.stock)&&<button className="primary-button" onClick={()=>onNavigate('/inventory')}>View stock</button>}{has(me,I.movements)&&<button className="secondary-button" onClick={()=>onNavigate('/inventory/movements')}>View movements</button>}<button className="secondary-button" onClick={()=>{receipt.current=null;setConfirmed(null);setRev(n=>n+1);}}>New stock removal</button></div></section>;

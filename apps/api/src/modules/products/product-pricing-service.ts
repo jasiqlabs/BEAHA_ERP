@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,denied,id,invalid,stale,nextVersion,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,searchText,prefixPattern,cursorBinding,decodeCursor,encodeCursor} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -63,6 +64,7 @@ export class ProductPricingService{
    const x=await work(tx,a);
    await tx('products_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_kind:targetKind,target_ref:x.ref,context_id:null,request_key:key,safe_changes:JSON.stringify({fields:x.fields,version:x.version,policyVersion:a.policyVersion})});
    await tx('products_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,context_id:null,digest,target_kind:targetKind,target_ref:x.ref,target_version:x.version});
+ if(targetKind==='tax_class')noteWorkspaceChange(tx,null,'tax');else{if(x.fields.includes('purchaseMinor'))noteWorkspaceChange(tx,null,'cost');if(x.fields.some(k=>k!=='purchaseMinor'))noteWorkspaceChange(tx,null,'pricing');}
    return {state:'CONFIRMED' as const,resultRef:x.ref,resultVersion:x.version};
   });}catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e&&e.constraint==='products_tax_class_name_key_key')throw new ApiFault(409,{code:'DUPLICATE_PRODUCT_VALUE',field:'name',message:'This tax classification name is already in use.'});throw e;}
  }

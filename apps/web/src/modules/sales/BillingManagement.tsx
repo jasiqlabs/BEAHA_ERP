@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,BillingSeriesPage,BillingSeriesView} from '@beaha/contracts';
-import {Alert,Field,Title,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Field,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft,confirmDraftDiscard} from '../identity/AdminShared.tsx';
 import {billingApi} from './billing-api.ts';
 import type {BillingCommand} from './billing-api.ts';
 import {validCounter} from './billing-response.ts';
@@ -12,11 +12,13 @@ export function BillingManagement(p:Props){if(![action,'locations.context'].ever
 function BillingArea(p:Props&{branch:LocationOption}){
  const [bindings,setBindings]=useState(false),[cursor,setCursor]=useState<string|undefined>(),[refresh,setRefresh]=useState(0),[page,setPage]=useState<BillingSeriesPage|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[confirmed,setConfirmed]=useState(''),[mode,setMode]=useState<'list'|'create'|'status'|'binding'>('list'),[draft,setDraft]=useState(empty),[selected,setSelected]=useState<BillingSeriesView|null>(null),[binding,setBinding]=useState<BillingSeriesView|null|undefined>(),[bindingError,setBindingError]=useState(''),[local,setLocal]=useState('');
  const feedback=useRef<HTMLDivElement>(null);
- const mutation=useLogicalMutation<BillingCommand>(action,v=>billingApi.execute(v,p.me.csrfToken),()=>{setMode('list');setConfirmed('The original billing setup change is confirmed.');setRefresh(n=>n+1);},p.onUnauthorized,p.me.user.id,p.branch.id,billingApi.operation);
+ const dirtyDraft=mode==='create'&&Object.values(draft).some(Boolean);
+ const clearDraft=useUnsavedDraft(dirtyDraft);
+ const mutation=useLogicalMutation<BillingCommand>(action,v=>billingApi.execute(v,p.me.csrfToken),()=>{clearDraft();setMode('list');setConfirmed('The original billing setup change is confirmed.');setRefresh(n=>n+1);},p.onUnauthorized,p.me.user.id,p.branch.id,billingApi.operation);
  useEffect(()=>{if(mutation.error)feedback.current?.focus();},[mutation.error]);
  useEffect(()=>{let active=true;setBusy(true);setError('');setPage(null);void billingApi.list(p.branch.id,bindings,cursor).then(x=>{if(active)setPage(x);}).catch(e=>{if(active){const n=notice(e);if(n.status===401)p.onUnauthorized();setError(n.message);}}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[p.branch.id,bindings,cursor,refresh]);
  useEffect(()=>{let active=true;if(mode!=='binding'||!selected)return;setBinding(undefined);setBindingError('');void billingApi.binding(p.branch.id,selected.financialYearKey,selected.classification).then(x=>{if(!active)return;if(x.items.length>1||x.nextCursor||x.items.some(r=>r.financialYearKey!==selected.financialYearKey||r.classification!==selected.classification||!r.bindingVersion)){setBindingError('The current branch binding could not be confirmed. Refresh and try again.');return;}setBinding(x.items[0]??null);}).catch(e=>{if(active){const n=notice(e);if(n.status===401)p.onUnauthorized();setBindingError(n.message);}});return()=>{active=false;};},[mode,selected,p.branch.id]);
- function open(next:typeof mode,row:BillingSeriesView|null=null){if(mutation.locked)return;setConfirmed('');setLocal('');mutation.clearError();setSelected(row);setDraft(empty);setMode(next);}
+ function open(next:typeof mode,row:BillingSeriesView|null=null){if(mutation.locked||!confirmDraftDiscard(dirtyDraft))return;clearDraft();setConfirmed('');setLocal('');mutation.clearError();setSelected(row);setDraft(empty);setMode(next);}
  function create(){setLocal('');if(!draft.classification||!draft.financialYearKey.trim()||!draft.seriesKey.trim()||!draft.prefix.trim()||!validCounter(draft.initialNumber)){setLocal('Choose the approved class and enter the financial year, series key, prefix and a positive initial number.');return;}mutation.submit({kind:'create',body:{branchId:p.branch.id,...draft,classification:draft.classification}});}
  function status(){if(selected)mutation.submit({kind:'status',id:selected.id,body:{branchId:p.branch.id,active:!selected.active,expectedVersion:selected.version}});}
  function bind(){if(!selected||binding===undefined||bindingError||binding?.id===selected.id)return;mutation.submit({kind:'binding',body:{branchId:p.branch.id,financialYearKey:selected.financialYearKey,classification:selected.classification,seriesId:selected.id,...(binding?.bindingVersion?{expectedVersion:binding.bindingVersion}:{})}});}

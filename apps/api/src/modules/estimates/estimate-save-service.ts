@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,assertSamePayload,changeDigest,denied,id,invalid,nextVersion,requireActions,requireAdminKeys,stale} from '../identity/public.ts';
 import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public.ts';
@@ -59,6 +60,7 @@ export class EstimateSaveService{
    }else await tx('estimates_document').insert({id:ref,branch_id:branch,state:'OPEN',version,created_by:a.user.id,...p.header});
    await tx('estimates_line').insert(p.rows);
    await tx('estimates_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,branch_id:branch,result_ref:ref,result_version:version,digest:hash});
+ noteWorkspaceChange(tx,branch,'estimate');
    await tx('estimates_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,request_key:x.requestKey,safe_changes:JSON.stringify({event:target?'edited':'created',version,lines:p.rows.length,policyVersion:a.policyVersion,requiresOverride:p.requiresOverride,requiresDiscount:p.requiresDiscount})});
    return confirmed(ref,version);
   });

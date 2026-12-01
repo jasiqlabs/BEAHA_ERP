@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { requireDatabaseUrl, requireNode24, loadApiConfig, ConfigError } from '../src/platform/config.ts';
+import { requireDatabaseUrl, requireNode24, loadApiConfig, ConfigError, requireMigrationRole } from '../src/platform/config.ts';
 const sample = 'postgresql://fixture:synthetic@127.0.0.1/beaha_test_config';
 test('config defaults to local bind with restricted app database only', () => {
   assert.deepEqual(loadApiConfig({ BEAHA_DATABASE_URL: sample }), { databaseUrl: sample, port: 3000, host: '127.0.0.1' });
@@ -27,4 +27,10 @@ test('non-loopback connections require explicit hostname-verified TLS', () => {
   for (const suffix of ['', '?sslmode=disable', '?sslmode=require', '?sslmode=verify-full&sslmode=disable']) assert.throws(() => requireDatabaseUrl(remote + suffix), ConfigError);
   assert.equal(requireDatabaseUrl(remote + '?sslmode=verify-full'), remote + '?sslmode=verify-full');
   assert.equal(requireDatabaseUrl(sample + '?sslmode=disable'), sample + '?sslmode=disable');
+});
+test('migration role preflight accepts only the server-reported authorized role', () => {
+  assert.doesNotThrow(() => requireMigrationRole('beaha_migrator'));
+  for (const role of ['beaha_app','beaha_operator','neondb_owner','postgres','BEAHA_MIGRATOR',undefined,null,{}]) {
+    assert.throws(() => requireMigrationRole(role), e => e instanceof ConfigError && e.message === 'Use only the authorized migration database role.');
+  }
 });

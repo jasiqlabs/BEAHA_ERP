@@ -1,8 +1,10 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
 import type {ProductMasterView,ProductMasterCreate,ProductStatus} from '@beaha/contracts';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
-import {Alert,Busy,Field,Title,Footer,Pager,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Title,Footer,Pager,UnknownActions,useLogicalMutation,useUnsavedDraft,confirmDraftDiscard} from '../identity/AdminShared.tsx';
 import {productApi,P,masterKinds} from './product-api.ts';
 import type {MasterKind} from './product-api.ts';
 import {can,allowed,masterNames,root,useLoad,useCursor,Empty,Retry,Unavailable} from './ProductShared.tsx';
@@ -19,15 +21,17 @@ export function MasterChooser(props:Props){
 function Editor({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView|null;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const {me,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[abbreviation,setAbbreviation]=useState(row?.abbreviation??'');
  const action=row?P.edit:P.create,permitted=row?allowed(me,row.allowedActions,P.edit):can(me,P.create);
- const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
+ const dirtyDraft=name!==(row?.name??'')||abbreviation!==(row?.abbreviation??''),clearDraft=useUnsavedDraft(dirtyDraft);
+ const cancel=()=>{if(confirmDraftDiscard(dirtyDraft)){clearDraft();onCancel();}};
+ const m=useLogicalMutation<Omit<ProductMasterCreate,'requestKey'>&{expectedVersion?:string}>(action,p=>row?productApi.patchMaster(kind,row.id,{...p,expectedVersion:p.expectedVersion!},me.csrfToken):productApi.createMaster(kind,p,me.csrfToken),()=>{clearDraft();onDone();},onUnauthorized,me.user.id,'master|'+kind+'|'+(row?.id??'new'),productApi.operation);
  const stale=m.error?.code==='STALE_RECORD';
  if(!permitted)return <Unavailable onBack={onCancel}/>;
- return <><main className="workspace-content product-content"><Title title={(row?'Edit ':'Create ')+masterNames[kind].single.toLowerCase()} back={m.locked?undefined:onCancel}/>
+ return <><main className="workspace-content product-content"><Title title={(row?'Edit ':'Create ')+masterNames[kind].single.toLowerCase()} back={m.locked?undefined:cancel}/>
  <form id="product-master-form" className="workspace-card admin-form product-form" onSubmit={e=>{e.preventDefault();if(!m.locked&&!stale)m.submit({name,...(kind==='unit'?{abbreviation}:{}),...(row?{expectedVersion:row.version}:{})});}}>
  <Field label={masterNames[kind].single+' name'} id="name" error={m.error}><input id="name" className="admin-input" value={name} onChange={e=>{setName(e.target.value);if(!stale)m.clearError();}} required maxLength={kind==='unit'?80:120} disabled={m.locked} aria-invalid={m.error?.field==='name'}/></Field>
  {kind==='unit'&&<Field label="Abbreviation" id="abbreviation" error={m.error}><input id="abbreviation" className="admin-input" value={abbreviation} onChange={e=>{setAbbreviation(e.target.value);if(!stale)m.clearError();}} required maxLength={16} disabled={m.locked} aria-invalid={m.error?.field==='abbreviation'}/></Field>}</form>
  <Alert value={m.error}/>{stale&&<button className="secondary-button" onClick={onRefresh}>Refresh master list before retrying</button>}<UnknownActions mutation={m}/></main>
- <Footer><button className="secondary-button" disabled={m.locked} onClick={onCancel}>Cancel</button><button type="submit" form="product-master-form" className="primary-button" disabled={m.locked||stale}><LoadingLabel active={m.state==='pending'}>{m.state==='pending'?'Saving…':'Save '+masterNames[kind].single.toLowerCase()}</LoadingLabel></button></Footer></>;
+ <Footer><button className="secondary-button" disabled={m.locked} onClick={cancel}>Cancel</button><button type="submit" form="product-master-form" className="primary-button" disabled={m.locked||stale}><LoadingLabel active={m.state==='pending'}>{m.state==='pending'?'Saving…':'Save '+masterNames[kind].single.toLowerCase()}</LoadingLabel></button></Footer></>;
 }
 function Status({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const [confirm,setConfirm]=useState(false),{me,onUnauthorized}=props,verb=row.active?'Deactivate':'Activate';
@@ -37,8 +41,9 @@ function Status({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:
 }
 export function MasterDirectory(props:Props&{kind:MasterKind}){
  const {me,kind,onNavigate,onUnauthorized}=props,view=can(me,P.view),create=can(me,P.create);
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState(''),[mode,setMode]=useState<'list'|'create'|'edit'|'status'>('list'),[selected,setSelected]=useState<ProductMasterView|null>(null),[confirmed,setConfirmed]=useState(false),pages=useCursor();
+ const [search,setSearch]=useViewPreference('master:'+kind+':search',()=>''),[query,setQuery]=useViewPreference('master:'+kind+':query',()=>''),[status,setStatus]=useViewPreference('master:'+kind+':status',()=>''),[mode,setMode]=useState<'list'|'create'|'edit'|'status'>('list'),[selected,setSelected]=useState<ProductMasterView|null>(null),[confirmed,setConfirmed]=useState(false),pages=useCursor();
  const result=useLoad(()=>view?productApi.masters(kind,{search:query,active:status,cursor:pages.cursor,limit:25}):Promise.resolve({items:[],nextCursor:null}),[view,kind,query,status,pages.cursor].join('|'),onUnauthorized);
+ useActiveReadRefresh(view&&mode==='list'&&!result.busy,result.reload);
  function close(){setMode('list');setSelected(null);}
  function saved(){close();setConfirmed(true);result.reload();}
  function refresh(){close();setConfirmed(false);result.reload();}

@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import type {Knex} from 'knex';
 import {AttendancePrivateImages} from './attendance-private-image.ts';
 /** One bounded app-local sweep; no provider I/O or file operations inside the DB transaction. */
@@ -9,7 +10,7 @@ export class AttendanceStageCleanup{
  constructor(db:Knex,images:AttendancePrivateImages){this.db=db;this.images=images;}
  onModuleInit(){this.timer=setInterval(()=>this.trigger(),15*60*1000);this.timer.unref();}
  async onModuleDestroy(){if(this.timer)clearInterval(this.timer);await this.running;}
- private trigger(){if(this.running)return;this.running=this.sweep().catch(()=>{console.error(JSON.stringify({category:'ATTENDANCE_STAGE_CLEANUP_UNAVAILABLE'}));}).finally(()=>{this.running=undefined;});}
+ private trigger(){if(this.running)return;this.running=this.sweep().catch(()=>{operationDiagnostic('error','ATTENDANCE_STAGE_CLEANUP_UNAVAILABLE');}).finally(()=>{this.running=undefined;});}
  async sweep(){
   // Disabled/unconfigured storage must not generate recurring work or delete evidence.
   try{await this.images.ready();}catch{return;}
@@ -22,7 +23,7 @@ export class AttendanceStageCleanup{
   let failed=false;
   for(const row of rows){
    try{await this.images.remove(row.storage_ref);await this.db('attendance_file').where({id:row.id}).whereNull('bound_at').whereNotNull('delete_claimed_at').whereNull('deleted_at').update({deleted_at:this.db.raw('clock_timestamp()')});}
-   catch{if(!failed){failed=true;console.error(JSON.stringify({category:'ATTENDANCE_STAGE_DELETE_RETRY'}));}}
+   catch{if(!failed){failed=true;operationDiagnostic('error','ATTENDANCE_STAGE_DELETE_RETRY');}}
   }
  }
 }

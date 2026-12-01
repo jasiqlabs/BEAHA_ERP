@@ -7,6 +7,7 @@ const PURPOSE_ACTIONS=Object.freeze([
  'estimates.create','estimates.edit',
  'delivery.bookings.create','delivery.bookings.edit',
  'complaints.lookup','complaints.create','complaints.edit',
+ 'leads.create','leads.edit',
 ] as const);
 export type CustomerPurpose=typeof PURPOSE_ACTIONS[number];
 export function permittedCustomerPurpose(purpose:unknown,actions:readonly string[]):purpose is CustomerPurpose{

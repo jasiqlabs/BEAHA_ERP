@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -33,6 +34,7 @@ async function evidence(tx:Tx,a:AuthorizedIdentity,action:string,key:string,dige
  const r:Receipt={actor_id:a.user.id,action_key:action,request_key:key,branch_id:target.branch,payload_digest:digest,booking_id:target.kind==='BOOKING'?target.id:null,type_id:target.kind==='TYPE'?target.id:null,result_version:target.version};
  await tx('delivery_operation').insert(r);
  await tx('delivery_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_kind:target.kind,target_ref:target.id,branch_id:target.branch,request_key:key,redacted_changes:JSON.stringify(safe)});
+ noteWorkspaceChange(tx,target.branch,'delivery');
  return confirmation(r);
 }
 async function visibleBranch(tx:Tx,a:AuthorizedIdentity,action:string,target:string){

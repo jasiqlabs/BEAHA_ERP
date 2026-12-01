@@ -1,11 +1,12 @@
 import {absent,denied,invalid,id,requireActions,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys,actorLabels} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {resolveScope,purchaseReadLocations} from '../locations/public.ts';
-import {purchaseDraftProducts,purchaseDraftUnits,purchaseDraftLabels} from '../products/public.ts';
+import {resolveScope,purchaseReadLocations,purchaseDraftLegalLocation} from '../locations/public.ts';
+import {purchaseDraftProducts,purchaseDraftUnits,purchaseDraftLabels,purchaseDraftLegalOptions} from '../products/public.ts';
 import {purchaseStockContribution} from '../inventory/public.ts';
+import {PurchaseInputError,parsePurchaseLegalOptions} from './purchase-draft-input.ts';
 type Req={token:unknown};
 type Supplier={id:string;name:string;mobile:string|null;address:string|null;active:boolean;version:string;name_key?:string};
-type Summary={id:string;location_id:string;supplier_id:string;supplier_name:string;supplier_invoice_display:string;invoice_date:string;location_name:string;location_active:boolean;state:'DRAFT'|'COMPLETED';version:string;payable_minor?:string|null;paid_minor?:string|null};
+type Summary={id:string;location_id:string;supplier_id:string;supplier_name:string;supplier_invoice_display:string;invoice_date:string;location_name:string;location_active:boolean;state:'DRAFT'|'COMPLETED';version:string;payable_minor?:string|null;paid_minor?:string|null;supplier_registration_display?:string|null;place_of_supply_code?:string|null};
 type Line={id:string;sku_id:string;unit_id:string;entered_qty:string;base_qty:string;numerator:string;denominator:string;unit_cost_minor:string;discount_minor:string;classification?:'GST'|'LAWFUL_NON_GST';tax_minor?:string;payable_minor?:string;price_tax_snapshot?:{productName:string;unitLabel:string;kind:'GOODS'|'SERVICE';serialized:boolean;taxableMinor?:string;components?:{label:string;amountMinor:string}[]}};
 type Serial={line_id:string;serial_display:string;imeis:string[]};
 type Payment={document_id:string;amount_minor:string;mode_label:string;reference:string|null};
@@ -64,6 +65,14 @@ export class PurchaseDraftRead{
    const row=await tx<Supplier>('purchases_supplier').where({id:target}).first();if(!row)throw absent();return supplierView(a,row);
   });
  }
+ async legalOptions(req:Req,query:unknown){
+  let input:ReturnType<typeof parsePurchaseLegalOptions>;
+  try{input=parsePurchaseLegalOptions(query);}catch(e){if(e instanceof PurchaseInputError)throw invalid(e.field,e.message);throw e;}
+  return this.auth.authorize(req.token,{actions:[input.action,'purchases.cost_enter'],interactive:true},async(tx,a)=>{
+   const location=await purchaseDraftLegalLocation(tx,a,input.action,input.locationId);
+   return purchaseDraftLegalOptions(a,location,input.invoiceDate,tx,input.action);
+  });
+ }
  async products(req:Req,query:unknown){
   const {q,limit,cursor}=pageInput(query,['locationId','search','action']),location=id(q.locationId,'locationId'),search=searchText(q.search);
   const action=q.action==='purchases.create'||q.action==='purchases.edit'?q.action:null;if(!action)throw invalid('action','Choose a valid purchase action.');
@@ -101,7 +110,7 @@ export class PurchaseDraftRead{
   return this.auth.authorize(req.token,{actions:['purchases.view'],interactive:true},async(tx,a)=>{
    // Scope at the document join, then share-lock the header before reading children,
    // preventing a draft edit from mixing old header and new line revisions.
-   const row=await documents(tx,a).where('d.id',target).forShare('d').first() as Summary|undefined;if(!row)throw absent();
+   const row=await documents(tx,a).where('d.id',target).select('d.supplier_registration_display','d.place_of_supply_code').forShare('d').first() as Summary|undefined;if(!row)throw absent();
    const visible=a.actions.includes('purchases.cost_view');
    if(row.state==='COMPLETED')return this.completedDetail(tx,a,row,visible);
    const q=tx('purchases_line').where({document_id:target}).orderBy('ordinal').select('id','sku_id','unit_id','entered_qty','base_qty','numerator','denominator');if(visible)q.select('unit_cost_minor','discount_minor');
@@ -110,7 +119,7 @@ export class PurchaseDraftRead{
    const serialRows=lines.length?await tx<Serial>('purchases_line_serial').whereIn('line_id',lines.map(l=>l.id)).orderBy('serial_display').select('line_id','serial_display','imeis'):[];
    const byLine=new Map<string,{serial:string;imeis:string[]}[]>();for(const s of serialRows){const list=byLine.get(s.line_id)??[];list.push({serial:s.serial_display,imeis:s.imeis});byLine.set(s.line_id,list);}
    const proposals=visible?await tx<Payment>('purchases_payment_draft').where({document_id:target}).orderBy('ordinal').select('amount_minor','mode_label','reference'):undefined;
-   return {...summary(a,row),state:'DRAFT' as const,taxState:'CONFIG_REQUIRED' as const,taxMessage:'Applicable purchase tax policy is not verified. This draft has not posted stock or payments.',
+   return {...summary(a,row),state:'DRAFT' as const,supplierRegistrationDisplay:row.supplier_registration_display??null,placeOfSupplyCode:row.place_of_supply_code??null,taxState:'REVIEW_REQUIRED' as const,taxMessage:'Review the saved purchase for current verified tax and totals. This draft has not posted stock or payments.',
     lines:lines.map(l=>{const p=labels.products.get(l.sku_id),u=labels.units.get(l.unit_id),serials=byLine.get(l.id)??[],baseQty=quantity(l.base_qty),whole=/^[1-9][0-9]*$/.test(baseQty),missing=p?.serialized&&whole?(BigInt(baseQty)>BigInt(serials.length)?(BigInt(baseQty)-BigInt(serials.length)).toString():'0'):null;
      return {skuId:l.sku_id,unitId:l.unit_id,productName:p?p.productName+' · '+p.itemCode:'Product unavailable',unitLabel:u?.name??'Unit unavailable',kind:p?.kind??null,serialized:p?.serialized??null,active:!!p?.skuActive&&!!p.familyActive&&!!u?.active,qty:quantity(l.entered_qty),baseQty,numerator:String(l.numerator),denominator:String(l.denominator),serials,missingUnits:missing,...(visible?{unitCostMinor:String(l.unit_cost_minor),discountMinor:String(l.discount_minor)}:{})};}),
     ...(proposals?{proposedPayments:proposals.map(p=>({amountMinor:String(p.amount_minor),modeLabel:p.mode_label,reference:p.reference}))}:{})};

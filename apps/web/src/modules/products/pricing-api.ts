@@ -1,3 +1,4 @@
+import {FormInputFault} from '../../shared/api.ts';
 import type {ProductRatePatch,ProductRateView,ProductTaxCreate,ProductTaxPatch,ProductTaxSummary,ProductTaxDraftView,ProductTaxView,ProductTaxPage} from '@beaha/contracts';
 import {record,string,boolean,array,page,params,segment,read,write,bad,number} from '../identity/admin-api.ts';
 import {ref,productApi} from './product-api.ts';
@@ -49,6 +50,6 @@ export const pricingApi={
  operation:productApi.operation
 };
 export function minorToInput(minor:string|null|undefined){if(minor==null)return '';const n=BigInt(minor);return (n/100n).toString()+'.'+(n%100n).toString().padStart(2,'0');}
-export function rupeeMinor(value:string,field:string){const v=value.trim();if(!v)return null;if(!/^(0|[1-9][0-9]{0,16})(?:\.[0-9]{1,2})?$/.test(v))throw Error('Enter '+field+' in INR with up to two decimal places.');const [w,f='']=v.split('.'),n=BigInt(w)*100n+BigInt(f.padEnd(2,'0'));if(n>max)throw Error('The '+field+' is too large.');return n.toString();}
-export function percentBps(v:string){const s=rupeeMinor(v,'tax rate');if(s===null)return null;if(BigInt(s)>10000n)throw Error('Enter a tax rate from 0 to 100 percent.');return Number(s);}
+export function rupeeMinor(value:string,field:string){const v=value.trim();if(!v)return null;if(!/^(0|[1-9][0-9]{0,16})(?:\.[0-9]{1,2})?$/.test(v))throw new FormInputFault('Enter '+field+' in INR with up to two decimal places.');const [w,f='']=v.split('.'),n=BigInt(w)*100n+BigInt(f.padEnd(2,'0'));if(n>max)throw new FormInputFault('The '+field+' is too large.');return n.toString();}
+export function percentBps(v:string){const s=rupeeMinor(v,'tax rate');if(s===null)return null;if(BigInt(s)>10000n)throw new FormInputFault('Enter a tax rate from 0 to 100 percent.');return Number(s);}
 export const displayMoney=(v:string|null|undefined)=>v==null?'Not configured':'INR '+minorToInput(v);

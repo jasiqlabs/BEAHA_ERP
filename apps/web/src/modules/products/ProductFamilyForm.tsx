@@ -1,6 +1,7 @@
-import {useState} from 'react';
+import {FormInputFault,formInputMessage} from '../../shared/api.ts';
+import {useState,useRef} from 'react';
 import type {ProductFamilyCreate,ProductFamilyPatch,ProductFamilyDetail} from '@beaha/contracts';
-import {Alert,Field,Footer,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Field,Footer,ReadField,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {P,productApi} from './product-api.ts';
@@ -15,23 +16,25 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh}:{props:Props;ro
  const {me,onUnauthorized}=props;
  const [name,setName]=useState(row?.name??''),[kind,setKind]=useState<'GOODS'|'SERVICE'>(row?.kind??'GOODS'),[brand,setBrand]=useState(choice(row?.brandId??null,row?.brandName??null)),[group,setGroup]=useState(choice(row?.groupId??null,row?.groupName??null)),[category,setCategory]=useState(choice(row?.categoryId??null,row?.categoryName??null)),[tags,setTags]=useState<Choice[]>(row?.tags??[]),[base,setBase]=useState<Choice|null>(()=>row?{id:row.baseUnitId,name:row.baseUnitName,active:row.unitMappings.find(u=>u.unitId===row.baseUnitId)?.active}:null),[serialized,setSerialized]=useState(row?.serialized??false),[hsn,setHsn]=useState(row?.hsn??''),[description,setDescription]=useState(row?.description??''),[units,setUnits]=useState<UnitDraft[]>(()=>row?.unitMappings.filter(u=>u.unitId!==row.baseUnitId).map(u=>({unit:{id:u.unitId,name:u.unitName,active:u.active},numerator:u.numerator,denominator:u.denominator}))??[]),[newUnit,setNewUnit]=useState<Choice|null>(null),[skus,setSkus]=useState([blankSku()]),[step,setStep]=useState(0),[local,setLocal]=useState<Notice|null>(null);
  const action=row?P.edit:P.create,permitted=row?allowed(me,row.allowedActions,P.edit):can(me,P.create);
- const m=useLogicalMutation<Payload>(action,p=>row?productApi.patchFamily(row.id,p as ProductFamilyPatch,me.csrfToken):productApi.createFamily(p as ProductFamilyCreate,me.csrfToken),onDone,onUnauthorized,me.user.id,'family|'+(row?.id??'new'),productApi.operation);
+ const productDraft=JSON.stringify([name,kind,brand?.id,group?.id,category?.id,tags,base?.id,serialized,hsn,description,units,newUnit?.id,skus]),productDraftInitial=useRef(productDraft);
+ const clearDraft=useUnsavedDraft(productDraft!==productDraftInitial.current);
+ const m=useLogicalMutation<Payload>(action,p=>row?productApi.patchFamily(row.id,p as ProductFamilyPatch,me.csrfToken):productApi.createFamily(p as ProductFamilyCreate,me.csrfToken),ref=>{clearDraft();onDone(ref);},onUnauthorized,me.user.id,'family|'+(row?.id??'new'),productApi.operation);
  const stale=m.error?.code==='STALE_RECORD',review= row?2:3, error=local??m.error;
  const clear=()=>{setLocal(null);if(!stale)m.clearError();};
  function baseChange(next:Choice|null){if(next?.id!==base?.id){setUnits([]);setNewUnit(null);}setBase(next);clear();}
  function build():Payload{
-  if(!name.trim())throw Error('Enter the product name.');
-  if(!base)throw Error('Choose the base unit.');
-  if(kind==='SERVICE'&&serialized)throw Error('Services do not use physical serial stock.');
-  if(units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator)))throw Error('Enter positive whole-number unit ratios.');
+  if(!name.trim())throw new FormInputFault('Enter the product name.');
+  if(!base)throw new FormInputFault('Choose the base unit.');
+  if(kind==='SERVICE'&&serialized)throw new FormInputFault('Services do not use physical serial stock.');
+  if(units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator)))throw new FormInputFault('Enter positive whole-number unit ratios.');
   const data={name:name.trim(),kind,brandId:brand?.id??null,groupId:group?.id??null,categoryId:category?.id??null,baseUnitId:base.id,serialized,hsn:hsn.trim()||null,description:description.trim()||null,tagIds:tags.map(t=>t.id),unitMappings:[{unitId:base.id,numerator:'1',denominator:'1'},...units.map(u=>({unitId:u.unit.id,numerator:u.numerator,denominator:u.denominator}))]};
   if(row)return {...data,expectedVersion:row.version};
   const drafts=skus.map(skuPayload);
-  if(!drafts.length)throw Error('Add at least one sellable item.');
+  if(!drafts.length)throw new FormInputFault('Add at least one sellable item.');
   return {...data,skus:drafts};
  }
- function advance(){clear();try{if(step===0&&!name.trim())throw Error('Enter the product name.');if(step===1&&(!base||units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator))))throw Error('Choose a base unit and enter valid positive whole-number ratios.');if(step+1===review)build();setStep(s=>s+1);}catch(e){setLocal({message:e instanceof Error?e.message:'Review the product details.'});}}
- function save(){clear();try{m.submit(build());}catch(e){setLocal({message:e instanceof Error?e.message:'Review the product details.'});}}
+ function advance(){clear();try{if(step===0&&!name.trim())throw new FormInputFault('Enter the product name.');if(step===1&&(!base||units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator))))throw new FormInputFault('Choose a base unit and enter valid positive whole-number ratios.');if(step+1===review)build();setStep(s=>s+1);}catch(e){setLocal({message:formInputMessage(e,'Review the product details.')});}}
+ function save(){clear();try{m.submit(build());}catch(e){setLocal({message:formInputMessage(e,'Review the product details.')});}}
  if(!permitted)return <Unavailable onBack={onCancel}/>;
  const title=step===0?'Product identity':step===1?'Product details':step===review?'Review product':'Sellable SKUs';
  return <><main className="workspace-content product-content"><Title title={title} subtitle={(row?'Edit product':'Create product')+' · Step '+(step+1)+' of '+(review+1)} back={m.locked?undefined:step===0?onCancel:()=>{clear();setStep(v=>v-1);}}/>

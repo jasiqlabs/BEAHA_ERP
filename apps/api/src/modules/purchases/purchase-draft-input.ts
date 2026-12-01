@@ -63,14 +63,21 @@ export function reviewDraftPhysicalCount(kind:'GOODS'|'SERVICE',serialized:boole
  return {required:required.toString(),entered:enteredCount,missing:(required-BigInt(enteredCount)).toString()};
 }
 /** Draft-only shape and exact bounds. No authority, tax quote, payment posting, conversion or stock effects. */
-export type PurchaseDraftBase={supplierId:string;invoiceNumber:string;invoiceKey:string;invoiceDate:string;lines:{skuId:string;unitId:string;qty:string;unitCostMinor:string;discountMinor:string;serials:{serial:string;serialKey:string;imeis:string[]}[];}[];proposedPayments:{amountMinor:string;modeLabel:string;reference:string|null}[];requestKey:string};
+function supplierRegistration(value:unknown){if(value===null||value==='')return null;if(typeof value!=='string')return fail('supplierRegistrationDisplay','Enter the supplier GSTIN from the invoice.');const v=value.trim().toUpperCase();if(!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(v))return fail('supplierRegistrationDisplay','Enter the supplier GSTIN from the invoice.');return v;}
+function purchasePlace(value:unknown){if(value===null||value==='')return null;if(typeof value!=='string'||!/^[0-9]{2}$/.test(value))return fail('placeOfSupplyCode','Choose a configured place of supply.');return value;}
+export function parsePurchaseLegalOptions(value:unknown){
+ const x=fields(value,['locationId','invoiceDate','action']);
+ if(x.action!=='purchases.create'&&x.action!=='purchases.edit')return fail('action','Choose a valid purchase action.');
+ return {locationId:ref(x.locationId,'locationId'),invoiceDate:businessDate(x.invoiceDate),action:x.action as 'purchases.create'|'purchases.edit'};
+}
+export type PurchaseDraftBase={supplierRegistrationDisplay?:string|null;placeOfSupplyCode?:string|null;supplierId:string;invoiceNumber:string;invoiceKey:string;invoiceDate:string;lines:{skuId:string;unitId:string;qty:string;unitCostMinor:string;discountMinor:string;serials:{serial:string;serialKey:string;imeis:string[]}[];}[];proposedPayments:{amountMinor:string;modeLabel:string;reference:string|null}[];requestKey:string};
 export type PurchaseDraftCreate=PurchaseDraftBase&{locationId:string};
 export type PurchaseDraftEdit=PurchaseDraftBase&{expectedVersion:string};
 export function parsePurchaseDraft(value:unknown,mode?:'create'): PurchaseDraftCreate;
 export function parsePurchaseDraft(value:unknown,mode:'edit'): PurchaseDraftEdit;
 export function parsePurchaseDraft(value:unknown,mode:'create'|'edit'='create'): PurchaseDraftCreate | PurchaseDraftEdit {
  if(mode!=='create'&&mode!=='edit')return fail('request','Choose a valid purchase draft operation.');
- const x=fields(value,['supplierId','invoiceNumber','invoiceDate','lines','proposedPayments','requestKey',mode==='create'?'locationId':'expectedVersion']);
+ const x=fields(value,['supplierId','invoiceNumber','invoiceDate','lines','proposedPayments','requestKey',mode==='create'?'locationId':'expectedVersion'],['supplierRegistrationDisplay','placeOfSupplyCode']);
  if(!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>100)return fail('lines','Add between 1 and 100 purchase lines.');
  const serials=new Map<string,Set<string>>(),imeis=new Set<string>();let units=0;
  const lines=x.lines.map(raw=>{
@@ -92,5 +99,5 @@ export function parsePurchaseDraft(value:unknown,mode:'create'|'edit'='create'):
  if(!Array.isArray(x.proposedPayments))return fail('proposedPayments','Review proposed payments.');
  let total=0n;const proposedPayments=x.proposedPayments.map(raw=>{const p=fields(raw,['amountMinor','modeLabel'],['reference'],'proposedPayments'),amount=minor(p.amountMinor,'amountMinor',true);total+=amount;if(total>MAX_MONEY)return fail('proposedPayments','The proposed payment total is too large.');return {amountMinor:amount.toString(),modeLabel:text(p.modeLabel,'modeLabel',80),reference:optionalText(p.reference,'reference',120)};});
  const invoiceNumber=text(x.invoiceNumber,'invoiceNumber',120),invoiceKey=invoiceNumber.toLowerCase();if([...invoiceKey].length>120)return fail('invoiceNumber','Enter an invoice number within the allowed length.');
- return {supplierId:ref(x.supplierId,'supplierId'),invoiceNumber,invoiceKey,invoiceDate:businessDate(x.invoiceDate),lines,proposedPayments,requestKey:ref(x.requestKey,'requestKey'),...(mode==='create'?{locationId:ref(x.locationId,'locationId')}:{expectedVersion:revision(x.expectedVersion)})};
+ return {supplierId:ref(x.supplierId,'supplierId'),invoiceNumber,invoiceKey,invoiceDate:businessDate(x.invoiceDate),lines,proposedPayments,...(Object.hasOwn(x,'supplierRegistrationDisplay')?{supplierRegistrationDisplay:supplierRegistration(x.supplierRegistrationDisplay)}:{}),...(Object.hasOwn(x,'placeOfSupplyCode')?{placeOfSupplyCode:purchasePlace(x.placeOfSupplyCode)}:{}),requestKey:ref(x.requestKey,'requestKey'),...(mode==='create'?{locationId:ref(x.locationId,'locationId')}:{expectedVersion:revision(x.expectedVersion)})};
 }

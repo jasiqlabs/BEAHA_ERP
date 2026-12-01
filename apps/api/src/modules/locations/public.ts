@@ -140,9 +140,9 @@ export async function attendanceOwnBranch(tx:Tx,actor:AuthorizedIdentity,branchI
 }
 
 /** Historical attendance records use the actual recorded workplace, including inactive history. */
-export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'){
- if(action!=='attendance.records.view'&&action!=='attendance.records.selfie_view')throw denied();
- requireActions(actor,'attendance.records.view',action);
+export function attendanceReportBranches(tx:Tx,actor:AuthorizedIdentity,action:'attendance.records.view'|'attendance.records.selfie_view'|'reports.attendance.view'|'reports.workforce.view'){
+ if(!['attendance.records.view','attendance.records.selfie_view','reports.attendance.view','reports.workforce.view'].includes(action))throw denied();
+ requireActions(actor,action,...(action==='attendance.records.selfie_view'?['attendance.records.view']:[]));
  return limitLocations(tx('locations_location as l').select('l.id',workplaceNameColumn(tx),'l.active'),tx,actor);
 }
 export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,branchId:string,action:'attendance.records.view'|'attendance.records.selfie_view'){
@@ -150,8 +150,9 @@ export async function attendanceReportBranch(tx:Tx,actor:AuthorizedIdentity,bran
  if(!row)throw denied();return row;
 }
 /** Current eligible branch memberships only; caller supplies the permitted branch subquery. */
-export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined){
- const q=attendanceReportBranches(tx,actor,'attendance.records.view').where('l.active',true);
+export function attendanceReportGrants(tx:Tx,actor:AuthorizedIdentity,allowedBranches:readonly string[]|undefined,action:'attendance.records.view'|'reports.attendance.view'|'reports.workforce.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view'&&action!=='reports.workforce.view')throw denied();
+ const q=attendanceReportBranches(tx,actor,action).where('l.active',true);
  if(allowedBranches)q.whereIn('l.id',[...allowedBranches]);
  return tx('locations_user_grant as g').join(q.as('b'),'b.id','g.location_id').select('g.user_id','g.location_id');
 }
@@ -193,7 +194,15 @@ export function purchaseReadLocations(tx:Tx,actor:AuthorizedIdentity){
 export async function purchaseCompletionLocation(tx:Tx,actor:AuthorizedIdentity,locationId:string){
  requireActions(actor,'purchases.complete');
  await inventoryInwardLocation(tx,actor,locationId,'purchases.complete');
- const scope=await resolveScopeForPurchaseOwner(actor,'purchases.complete',locationId,'ACTIVE_WRITE',tx);
+ return purchaseLegalLocation(tx,actor,'purchases.complete',locationId);
+}
+export async function purchaseDraftLegalLocation(tx:Tx,actor:AuthorizedIdentity,action:'purchases.create'|'purchases.edit',locationId:string){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return purchaseLegalLocation(tx,actor,action,locationId);
+}
+async function purchaseLegalLocation(tx:Tx,actor:AuthorizedIdentity,action:'purchases.create'|'purchases.edit'|'purchases.complete',locationId:string){
+ const scope=await resolveScopeForPurchaseOwner(actor,action,locationId,'ACTIVE_WRITE',tx);
  const registration=scope.registration?await tx('locations_registration').where({id:scope.registration.id,active:true}).forShare().first('id','version','gstin','legal_name','registered_address','state_code'):undefined;
  return {...scope,registration:registration?{id:String(registration.id),version:String(registration.version),gstin:registration.gstin as string|null,legalName:String(registration.legal_name),registeredAddress:String(registration.registered_address),stateCode:String(registration.state_code)}:null};
 }
@@ -349,4 +358,86 @@ export function estimateReadBranches(tx:Tx,a:AuthorizedIdentity,action:'estimate
  if(!['estimates.view','estimates.print','estimates.history'].includes(action))throw denied();
  requireActions(a,action);
  return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+}
+
+/** BE16 completed return history is scoped to current authorized retail branches,
+ * including inactive historical branches. No implicit warehouse or association scope. */
+export function returnReadBranches(tx:Tx,a:AuthorizedIdentity){
+ requireActions(a,'sales_returns.view','sales_returns.history');
+ return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name'),tx,a);
+}
+
+/** BE17 historical branch and warehouse scope. Association metadata never grants access. */
+export function purchaseReturnReadLocations(tx:Tx,a:AuthorizedIdentity){
+ requireActions(a,'purchase_returns.view','purchase_returns.history');
+ return limitLocations(tx('locations_location as l').whereIn('l.type',['BRANCH','WAREHOUSE']).select('l.id','l.name','l.type'),tx,a);
+}
+
+/** BE18 directory: explicitly granted retail branches, including inactive historical records. */
+export function leadReadBranches(tx:Tx,a:AuthorizedIdentity){
+ requireActions(a,'leads.view');return limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+}
+
+/** Explicit current target grants; caller holds shared policy guard. */
+export async function leadAssignmentBranch(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ requireActions(a,'leads.view','leads.assign');
+ const row=await leadReadBranches(tx,a).where({'l.id':branchId,'l.active':true}).forShare().first();
+ if(!row)throw denied();
+}
+export function leadEligibleBranchUsers(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ requireActions(a,'leads.view');
+ return tx('locations_user_grant as g').join(leadReadBranches(tx,a).where({'l.id':branchId,'l.active':true}).as('b'),'b.id','g.location_id').select('g.user_id');
+}
+
+/** BE19 scoped branch projection; caller holds current identity policy guard. */
+export function complaintBranches(tx:Tx,a:AuthorizedIdentity,action:'complaints.view'|'complaints.create'|'complaints.lookup'|'complaints.edit'|'complaints.resolve'|'complaints.history'|'complaints.dashboard.view',activeOnly=false){
+ if(!['complaints.view','complaints.create','complaints.lookup','complaints.edit','complaints.resolve','complaints.history','complaints.dashboard.view'].includes(action))throw denied();
+ requireActions(a,'complaints.view',action);
+ const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ if(activeOnly)q.where('l.active',true);
+ return q;
+}
+export async function complaintBranch(tx:Tx,a:AuthorizedIdentity,action:Parameters<typeof complaintBranches>[2],branchId:string,write=false){
+ const q=complaintBranches(tx,a,action,write).where('l.id',branchId);
+ const r=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!r)throw denied();return r;
+}
+
+/** BE20: only the current journal branch scope; no warehouse or implicit association. */
+export function journalBranches(tx:Tx,a:AuthorizedIdentity,action:'journals.view'|'journals.create'|'journals.edit'|'journals.accounts.lookup'|'journals.post',activeOnly=false){
+ if(!['journals.view','journals.create','journals.edit','journals.accounts.lookup','journals.post'].includes(action))throw denied();
+ requireActions(a,'journals.view',action);
+ const q=limitLocations(tx('locations_location as l').where('l.type','BRANCH').select('l.id','l.name','l.active'),tx,a);
+ if(activeOnly)q.where('l.active',true);return q;
+}
+export async function journalBranch(tx:Tx,a:AuthorizedIdentity,action:Parameters<typeof journalBranches>[2],branchId:string,write=false){
+ const q=journalBranches(tx,a,action,write).where('l.id',branchId);
+ const row=await (write?q.forShare():q).first() as {id:string;name:string;active:boolean}|undefined;
+ if(!row)throw denied();return row;
+}
+
+import {contextOptions} from './location-grants.ts';
+
+/** BE21 reporting: bounded historical scope, using the same explicit grants as report context.
+ * The report owner supplies a finite approved action; no association or posting grant is inferred. */
+export async function authorizedReportLocations(tx:Tx,a:AuthorizedIdentity,action:string){
+ const allowed=['sales','customer_sales','purchase','supplier_purchase','sales_return','purchase_return','product_inventory','branch_stock','warehouse_stock','stock_transfer','payment_mode','finance_do','wallet','gst','non_gst','estimate','delivery','leads','complaints','attendance','workforce','issued_payroll'];
+ if(!allowed.some(k=>action==='reports.'+k+'.view'))throw denied();
+ requireActions(a,action,...(action==='reports.issued_payroll.view'?['attendance.payroll.view']:[]));
+ const result=await contextOptions(tx,a,undefined,true);
+ return {locations:[...result.branches,...result.warehouses],scopeRevision:result.scopeRevision};
+}
+
+/** Public bounded report scope; report owner must still require its own finite action. */
+export async function reportLocationSelection(tx:Tx,a:AuthorizedIdentity,action:string,refs:readonly string[],branchOnly:boolean){
+ const scope=await authorizedReportLocations(tx,a,action),allowed=new Map(scope.locations.filter(l=>!branchOnly||l.type==='BRANCH').map(l=>[l.id,l]));
+ if(new Set(refs).size!==refs.length||refs.some(r=>!allowed.has(r)))throw denied();return allowed;
+}
+
+/** Scope from actual explicit grants, never association metadata. */
+export async function workspaceStreamScope(tx:Tx,a:AuthorizedIdentity){
+ if(a.role.protected)return {all:true,locations:new Set<string>(),activeLocations:new Set<string>(),activeBranches:new Set<string>()};
+ const rows=await tx('locations_user_grant as g').join('locations_location as l','l.id','g.location_id').where('g.user_id',a.user.id).orderBy('l.id').limit(1001).select('l.id','l.type','l.active') as {id:string;type:string;active:boolean}[];
+ const valid=rows.length<=1000?rows:[];
+ return {all:false,locations:new Set(valid.map(r=>r.id)),activeLocations:new Set(valid.filter(r=>r.active).map(r=>r.id)),activeBranches:new Set(valid.filter(r=>r.active&&r.type==='BRANCH').map(r=>r.id))};
 }

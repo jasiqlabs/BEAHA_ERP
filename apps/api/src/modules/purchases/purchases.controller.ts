@@ -36,6 +36,8 @@ export class PurchaseController{
  historySuppliers(@Req() req:Request,@Query() q:unknown){return this.reader.historySuppliers(read(req),q);}
  @Get(':id/history') @Header('Cache-Control','private, no-store')
  history(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.reader.history(read(req),id,q);}
+ @Get('legal-options') @Header('Cache-Control','private, no-store')
+ legalOptions(@Req() req:Request,@Query() q:unknown){return this.reader.legalOptions(read(req),q);}
  @Get('product-options') @Header('Cache-Control','private, no-store')
  products(@Req() req:Request,@Query() q:unknown){return this.reader.products(read(req),q);}
  @Post() @HttpCode(200) @Header('Cache-Control','private, no-store')

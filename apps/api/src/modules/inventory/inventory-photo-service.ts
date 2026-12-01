@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {resolve,relative,isAbsolute} from 'node:path';
 import {PrivateImages,ImageFault,decodePrivateImage} from '../../platform/private-image.ts';
@@ -75,7 +76,7 @@ export class InventoryPhotoService{
    if(await tx('inventory_photo').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now})!==1)throw badStage();
    await tx('inventory_audit').insert({id:randomUUID(),actor_id:actor,action_key:UPLOAD,location_id:locationId,source_ref:stageId,request_key:stageId,safe_changes:JSON.stringify({event:'staged',policyVersion:a.policyVersion})});
   });}catch(e){
-   try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'INVENTORY_PHOTO_UNEXPOSED_CLEANUP_UNAVAILABLE'}));}
+   try{await this.images.remove(storageRef);}catch{operationDiagnostic('error','INVENTORY_PHOTO_UNEXPOSED_CLEANUP_UNAVAILABLE');}
    throw e;
   }
   return {stageId,expiresAt:expires.toISOString()};

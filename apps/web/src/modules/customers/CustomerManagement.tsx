@@ -1,6 +1,9 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,CustomerMinimal,CustomerPage,LocationOption} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft,confirmDraftDiscard} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {L,locationApi} from '../locations/location-api.ts';
 import {C,customerApi,validMobile} from './customer-api.ts';
@@ -36,21 +39,24 @@ function Lookup({me,branch,onUnauthorized,onNavigate,mobile,setMobile,create}:{s
  return <form className="workspace-card admin-form customer-form" aria-label="Exact mobile lookup" onSubmit={e=>{e.preventDefault();void submit();}}><Field id="mobile" label="Mobile number" error={error}><input id="mobile" type="tel" inputMode="tel" autoComplete="off" maxLength={40} placeholder="Enter mobile number" className="admin-input" aria-invalid={error?.field==='mobile'} value={mobile} disabled={state==='busy'} onChange={e=>{setMobile(e.target.value);setError(null);}}/></Field><p className="workspace-note">Lookup only. Search one exact mobile number.</p>{error&&error.field!=='mobile'&&<Alert value={error}/>}<div className="admin-actions"><button type="submit" className="primary-button" disabled={state==='busy'}>{state==='busy'?'Finding customer…':'Find customer'}</button></div></form>;
 }
 function Directory({branch,me,onUnauthorized,onNavigate,open}:{scope?:never}&Scope&{open:(r:CustomerMinimal)=>void}){
- const [search,setSearch]=useState(''),[q,setQ]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
+ const [search,setSearch]=useViewPreference('customers:search',()=>''),[q,setQ]=useViewPreference('customers:applied',()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
  const cursor=stack.at(-1)??null,requestKey=JSON.stringify([branch.id,me.policyVersion,q,cursor,rev]);
  const [result,setResult]=useState<{key:string;data:CustomerPage|null;error:Notice|null}>({key:'',data:null,error:null});
  useEffect(()=>{let live=true;void customerApi.list(branch.id,q,cursor).then(data=>{if(live)setResult({key:requestKey,data,error:null});}).catch(e=>{if(live){const n=notice(e);setResult({key:requestKey,data:null,error:n});if(n.status===401)onUnauthorized();}});return()=>{live=false;};},[requestKey]);
  const current=result.key===requestKey?result:null;
+ useActiveReadRefresh(!!current,()=>setRev(n=>n+1));
  function apply(value:string){setQ(value.trim());setStack([null]);setRev(n=>n+1);}
  if(current?.error&&(current.error.status===403||current.error.status===404))return <Unavailable onHome={()=>onNavigate('/home')}/>;
  return <><form className="admin-search customer-search" onSubmit={e=>{e.preventDefault();apply(search);}}><input aria-label="Search customers" placeholder="Name prefix or exact mobile" className="admin-input" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button type="submit" className="primary-button">Search</button><button type="button" className="secondary-button" onClick={()=>{setSearch('');apply('');}}>Clear</button></form>
- {!current?<Busy message="Loading customers…"/>:current.error?<section className="workspace-card customer-card"><Alert value={current.error}/><button className="secondary-button" onClick={()=>apply(q)}>Refresh</button></section>:current.data&&<>{current.data.items.length?<section className="workspace-card admin-list customer-list" aria-label="Customer directory">{current.data.items.map(r=><div className="admin-row" key={r.id}><div><strong>{r.name}</strong><p>{r.mobileDisplay}</p></div><button className="secondary-button" onClick={()=>open(r)}>Open</button></div>)}</section>:<section className="workspace-card admin-empty"><h2>No matching customers</h2><p>Try another name or exact mobile number.</p></section>}<Pager count={current.data.items.length} previous={stack.length>1} next={!!current.data.nextCursor} busy={false} onPrevious={()=>setStack(s=>s.length>1?s.slice(0,-1):s)} onNext={()=>{const next=current.data?.nextCursor;if(next)setStack(s=>[...s,next]);}}/></>}</>;
+ {!current?<Busy message="Loading customers…"/>:current.error?<section className="workspace-card customer-card"><Alert value={current.error}/><button className="secondary-button" onClick={()=>apply(q)}>Refresh</button></section>:current.data&&<>{current.data.items.length?<DirectoryTable label="Customers" rows={current.data.items} columns={[{key:'name',label:'Customer',primary:true,render:r=>r.name},{key:'mobile',label:'Mobile',render:r=>r.mobileDisplay},{key:'actions',label:'Actions',render:r=><button type="button" className="text-button" aria-label={'Open customer '+r.name} onClick={()=>open(r)}>Open</button>}]}/>:<section className="workspace-card admin-empty"><h2>No matching customers</h2><p>Try another name or exact mobile number.</p></section>}<Pager count={current.data.items.length} previous={stack.length>1} next={!!current.data.nextCursor} busy={false} onPrevious={()=>setStack(s=>s.length>1?s.slice(0,-1):s)} onNext={()=>{const next=current.data?.nextCursor;if(next)setStack(s=>[...s,next]);}}/></>}</>;
 }
 type Draft={name:string;mobile:string;address:string;locationId:string};
 export function CustomerCreateForm({me,branch,onUnauthorized,onNavigate,mobile,onCancel,onLookup,onDone}:{scope?:never}&Scope&{mobile:string;onCancel:()=>void;onLookup:(mobile:string)=>void;onDone:(item:CustomerMinimal|null)=>void}){
  const [name,setName]=useState(''),[number,setNumber]=useState(mobile),[address,setAddress]=useState(''),[local,setLocal]=useState<Notice|null>(null);
  const [confirmation,setConfirmation]=useState<{item:CustomerMinimal|null}|null>(null);
  const received=useRef<CustomerMinimal|null>(null);
+ const dirtyDraft=!confirmation&&(!!name.trim()||number!==mobile||!!address.trim()),clearDraft=useUnsavedDraft(dirtyDraft);
+ const cancel=()=>{if(confirmDraftDiscard(dirtyDraft)){clearDraft();onCancel();}};
  const mutation=useLogicalMutation<Draft>(C.create,async p=>{received.current=null;const r=await customerApi.create(p,me.csrfToken);received.current=r.customer;return r;},()=>setConfirmation({item:received.current}),onUnauthorized,me.user.id,branch.id,async(key,action)=>{received.current=null;return customerApi.operation(key,action);});
  const error=local??mutation.error;
  function submit(){setLocal(null);mutation.clearError();if(!name.trim()){setLocal({field:'name',message:'Enter a customer name.'});return;}if(!validMobile(number)){setLocal({field:'mobile',message:'Enter a valid 10-digit Indian mobile number.'});return;}mutation.submit({name,mobile:number,address,locationId:branch.id});}
@@ -62,7 +68,7 @@ export function CustomerCreateForm({me,branch,onUnauthorized,onNavigate,mobile,o
  <Field id="address" label="Address (optional)" error={error}><textarea id="address" className="admin-textarea" maxLength={500} autoComplete="off" value={address} onChange={e=>{setAddress(e.target.value);setLocal(null);mutation.clearError();}}/></Field>
  <p className="workspace-note">A customer is shared centrally; no duplicate per branch.</p>
  {error?.code==='DUPLICATE_CUSTOMER_MOBILE'?<section className="customer-inline-error" role="alert"><strong>Mobile already registered</strong><p>No customer was created or changed. Other customer details are not disclosed.</p>{has(me,C.lookup)&&<button type="button" className="secondary-button" onClick={()=>onLookup(number)}>Return to lookup</button>}{!has(me,C.lookup)&&<p>Contact an authorized colleague to look up the customer.</p>}</section>:error&&(!error.field||!['name','mobile','address'].includes(error.field))&&<Alert value={error}/>}
- <div className="admin-actions"><button type="submit" className="primary-button" disabled={mutation.locked}>{mutation.state==='pending'?'Saving customer…':'Save customer'}</button><button type="button" className="secondary-button" disabled={mutation.locked} onClick={onCancel}>Cancel</button></div></fieldset></form><UnknownActions mutation={mutation}/></>;
+ <div className="admin-actions"><button type="submit" className="primary-button" disabled={mutation.locked}>{mutation.state==='pending'?'Saving customer…':'Save customer'}</button><button type="button" className="secondary-button" disabled={mutation.locked} onClick={cancel}>Cancel</button></div></fieldset></form><UnknownActions mutation={mutation}/></>;
 }
 function CustomerArea(props:Scope){
  const {me,branch,onNavigate}=props,[mode,setMode]=useState<Mode>(()=>initial(me)),[mobile,setMobile]=useState(''),[selected,setSelected]=useState<CustomerMinimal|null>(null);

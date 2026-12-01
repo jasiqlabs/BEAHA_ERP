@@ -82,20 +82,20 @@ export async function attendanceOwnHistoryLabels(tx:Tx,actor:AuthorizedIdentity,
  await attendanceOwnHistoryEmployee(tx,actor);return ownAttendanceBranchLabels(tx,actor,refs);
 }
 /** Current roster candidates have active account/profile and explicit branch grant. */
-export function attendanceCurrentReportProfiles(tx:Tx,actor:AuthorizedIdentity,branches:readonly string[]|undefined){
- requireActions(actor,'attendance.records.view');
- const grants=attendanceReportGrants(tx,actor,branches);
- const accounts=attendanceReportAccounts(tx,actor,grants.clone().clearSelect().select('g.user_id'),true);
+export function attendanceCurrentReportProfiles(tx:Tx,actor:AuthorizedIdentity,branches:readonly string[]|undefined,action:'attendance.records.view'|'reports.attendance.view'|'reports.workforce.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view'&&action!=='reports.workforce.view')throw denied();requireActions(actor,action);
+ const grants=attendanceReportGrants(tx,actor,branches,action);
+ const accounts=attendanceReportAccounts(tx,actor,grants.clone().clearSelect().select('g.user_id'),true,action);
  return tx('employees_profile as p').join(grants.as('g'),'g.user_id','p.user_id').join(accounts.as('u'),'u.user_id','p.user_id')
   .where('p.active',true).whereRaw('p.branch_id = g.location_id').select('p.id','p.branch_id');
 }
 /** Only already scope-filtered record page profile references; historical disabled employees retain names. */
-export async function attendanceReportNames(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[]){
- requireActions(actor,'attendance.records.view');
+export async function attendanceReportNames(tx:Tx,actor:AuthorizedIdentity,refs:readonly string[],action:'attendance.records.view'|'reports.attendance.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view')throw denied();requireActions(actor,action);
  if(refs.length>50)throw denied();
  const ids=[...new Set(refs)];if(!ids.length)return new Map<string,string>();
  const profiles=tx('employees_profile').whereIn('id',ids);
- const accounts=attendanceReportAccounts(tx,actor,profiles.clone().select('user_id'));
+ const accounts=attendanceReportAccounts(tx,actor,profiles.clone().select('user_id'),false,action);
  const rows=await tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids).select('p.id','u.name') as {id:string;name:string}[];
  return new Map(rows.map(r=>[r.id,r.name]));
 }
@@ -108,3 +108,36 @@ export async function employeePayrollSelf(tx:Tx,actor:AuthorizedIdentity){
  if(actor.role.protected)throw denied();
  const profile=await employeePortalSelf(tx,actor.user.id);if(!profile)throw denied();return {employeeId:profile.profileId};
 }
+
+import {leadEligibleAccounts} from '../identity/public.ts';
+import {leadEligibleBranchUsers,leadAssignmentBranch} from '../locations/public.ts';
+/** Current profile, account, explicit branch and lead permissions; no HR fields. */
+function eligibleLeadProfiles(tx:Tx,a:AuthorizedIdentity,branchId:string){
+ const accounts=leadEligibleAccounts(tx,a,leadEligibleBranchUsers(tx,a,branchId));
+ return tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').where({'p.branch_id':branchId,'p.active':true}).select('p.id','u.name');
+}
+export async function leadAssignmentOptions(tx:Tx,a:AuthorizedIdentity,branchId:string,search:string){
+ requireActions(a,'leads.view','leads.assign');await leadAssignmentBranch(tx,a,branchId);
+ const q=eligibleLeadProfiles(tx,a,branchId);
+ if(search)q.whereRaw("lower(u.name) LIKE lower(?) ESCAPE '!'",[search.replace(/[!%_]/g,'!$&')+'%']);
+ return q.orderBy('u.name').orderBy('p.id').limit(50) as PromiseLike<{id:string;name:string}[]>;
+}
+export async function leadAssignmentTarget(tx:Tx,a:AuthorizedIdentity,branchId:string,employeeId:string){
+ requireActions(a,'leads.view','leads.assign');await leadAssignmentBranch(tx,a,branchId);
+ const row=await eligibleLeadProfiles(tx,a,branchId).where('p.id',employeeId).forShare('p').first() as {id:string;name:string}|undefined;
+ return row??null;
+}
+/** Only a previously scope-checked stored lead assignee, not a public employee directory. */
+export async function leadAssigneeActive(tx:Tx,a:AuthorizedIdentity,branchId:string,employeeId:string){
+ requireActions(a,'leads.view');return !!await eligibleLeadProfiles(tx,a,branchId).where('p.id',employeeId).first();
+}
+
+/** Only profile names linked to the attendance owner's already scoped fact projection. */
+export function attendanceReportChoiceNames(tx:Tx,a:AuthorizedIdentity,ids:ReturnType<Tx['queryBuilder']>){
+ requireActions(a,'reports.attendance.view');
+ const profiles=tx('employees_profile').whereIn('id',ids);
+ const accounts=attendanceReportAccounts(tx,a,profiles.clone().select('user_id'),false,'reports.attendance.view');
+ return tx('employees_profile as p').join(accounts.as('u'),'u.user_id','p.user_id').whereIn('p.id',ids.clone()).select('p.id','u.name as label');
+}
+
+export {workforceReport} from './workforce-report.ts';

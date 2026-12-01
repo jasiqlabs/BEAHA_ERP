@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload} from '../identity/public.ts';
@@ -52,6 +53,7 @@ export class InventoryOutwardService{
    await tx('inventory_movement').insert(movements);
    await tx('inventory_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:OUTWARD,location_id:loc.id,source_ref:entry,request_key:x.requestKey,safe_changes:JSON.stringify({lines:lines.length,units:units.length,movements:movements.length,policyVersion:a.policyVersion})});
    await tx('inventory_operation').insert({actor_id:a.user.id,action_key:OUTWARD,request_key:x.requestKey,location_id:loc.id,payload_digest:digest,result_ref:entry,result_version:'1'});
+ noteWorkspaceChange(tx,loc.id,'stock');
    return entryResult(tx,entry,loc.id,'OUTWARD');
   });}catch(e){if(e&&typeof e==='object'&&'code'in e&&(e.code==='40001'||e.code==='40P01'))throw new ApiFault(409,{code:'STOCK_RETRY',message:'Stock changed while this entry was being saved. Refresh and review stock.'});throw e;}
  }

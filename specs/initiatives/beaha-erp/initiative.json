@@ -3,17 +3,17 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-batch-3-be16-be18-20261129",
+  "authorized_branch": "feature/beaha-batch-4-be19-be21-20261130",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
-    "approved_pin_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
-    "prior_observed_main_sha": "e5d98db5d263baa1e13800b051bc642308c341a7",
+    "observed_main_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "approved_pin_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "prior_observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
     "status": "NONPRODUCTION_ENGINEERING",
     "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
     "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Owner-directed BATCH_SOURCE_CANDIDATE_ASSEMBLY for BE06–08. Reviewed central four-file policy diff and unchanged actual BE07 contract, exact BE08 approvals; same-agent, no independent central regression. Strict dual story gate and final acceptance retained.",
+    "compatibility_review": "Owner-authorized final BE19–21 SOURCE_FIRST_BATCH_BROWSER_DEFERRED. Reviewed exact central three-file additive policy diff and current product AGENTS/initiative; no executable guard, design, original QA or formal acceptance changes; same-agent, central regression NOT_RUN.",
     "allowed_stages": [
       "prd",
       "hld",
@@ -25,13 +25,13 @@
       "isolated_nonproduction_testing",
       "explicit_manual_test_deployment"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e9790436c302eb4b18a610dd6647b9b995244ccb",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e9790436c302eb4b18a610dd6647b9b995244ccb/AGENTS.md",
-    "limitations": "Named batch source authoring only; runtime and independent acceptance pending, no false PASS or merge/deployment.",
-    "stop_or_rollback": "Block missing source, mandatory visual/source checks, actual failed tests, missing critical facts, incompatible/stale contracts or revoked authority; runtime pending alone not candidate stop. Review exact prior pin before rollback.",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e39cba886c663b5bd94deee2b2715ccdfc8bb88e/AGENTS.md",
+    "limitations": "Named candidate batch source only; actual browser runtime deferred during ChatGPT authoring; locked build/actual responsive visual, complete integrated DB/API/concurrency and independent acceptance remain required. No false PASS or release.",
+    "stop_or_rollback": "Stop affected work for missing actual source/approval, failed feasible test, critical fact, technical enforcement, incompatible contracts or revoked authority; review exact prior pin before rollback. No browser download/recovery for this scope.",
     "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "e5d98db5d263baa1e13800b051bc642308c341a7",
-    "pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "previous_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -1213,6 +1213,25 @@
         "tracker": "85d5f88699d4f7f876db44f0b0aaacb8cb2f8067",
         "scope": "ISOLATED_ACTUAL_ADAPTER_FETCH_FIXTURES"
       }
+    },
+    "source_first_batch_browser_deferred": {
+      "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "entry": "de64a308def1af59c8d4f6ff0f50a858a675561c",
+      "modules": [
+        "BE-19",
+        "BE-20",
+        "BE-21"
+      ],
+      "prior_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "owner_direction": "30 November 2026: improve Harness based on lessons, remove ChatGPT offline UI dependency, update Harness main, continue development.",
+      "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+      "central_regression": "NOT_RUN_POLICY_ONLY",
+      "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+      "final_visual": "REQUIRED",
+      "persistent_qa": "Retain existing approved synthetic QA data and actual ledger; no reset; failed transactions rollback",
+      "scope": "Named nonproduction source candidates only"
     }
   },
   "approval_policy": {
@@ -1248,8 +1267,8 @@
   "prd_review": {
     "status": "DELEGATED_APPROVED",
     "artifact": "prd.md",
-    "sha256": "0dcfe4e7ab2e03855a22c384fe574be5a5aa2288fb8de6e7210f43b32b894197",
-    "revision": "594c5fabb75b3d5b3b7a6cea5992a92148adeedd",
+    "sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
+    "revision": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
     "reviewer": "ChatGPT (GPT-6.2)",
     "method": "SAME_AGENT_ERP_PRODUCT_OWNER_REVIEW_AND_DETERMINISTIC_READBACK",
     "review_date": "2026-11-26",
@@ -1615,7 +1634,40 @@
         "workflow": "At every module entry, read latest client evidence and existing module/task QA mapping, reopen exact protected reference for relevant visual/field mapping, inspect and reuse. If historical question marked pending but new answer exists, reconcile stale status before asking. If source unavailable, search existing Project/Library/authorized records before requesting reupload. Record new information in same canonical record and affected original QA progress; don't add alternate backlog or alter approved task definition without renewed approval."
       }
     },
-    "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129"
+    "current_revision_status": "SCOPED_DELEGATED_APPROVED_20261129",
+    "sales_return_policy_approval_20261130": {
+      "status": "OWNER_APPROVED_DELEGATED_DESIGN_AND_QA",
+      "date": "2026-11-30",
+      "authority": "Explicit owner approval of preceding proposed business rules; delegated spec/design/QA review",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+      "scope": "BE16 FR-028 D04; agreement §8.12",
+      "ordinary_product_rule": "APPROVED",
+      "live_statutory_finance": "VERIFIED_APPLICABLE_POLICY_REQUIRED",
+      "rules": [
+        "full original eligible value",
+        "partial original components",
+        "cumulative rounding and exact conservation",
+        "fully paid authorized settlement",
+        "partial paid verified received cap less prior",
+        "unpaid zero",
+        "finance linked verified policy",
+        "resalable available, damaged unavailable, service no stock",
+        "immutable original, no silent outstanding adjustment or gateway"
+      ],
+      "qa": {
+        "original_ids": 29,
+        "stories": 3,
+        "amended_fixtures": "modules/sales-returns/tasks.md",
+        "execution": "NOT_RUN"
+      },
+      "review": "SAME_AGENT_DELEGATED_DESIGN_NOT_INDEPENDENT",
+      "resolver": "NOT_RUN",
+      "prior_task_digest_discrepancy": {
+        "recorded": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+        "actual": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d",
+        "definitions_identical_to_approved_revision": true
+      }
+    }
   },
   "hld_review": {
     "status": "DELEGATED_APPROVED",
@@ -1707,11 +1759,11 @@
   },
   "next_stage": {
     "stage": "DEVELOPMENT",
-    "module": "BE-16",
-    "story": "US-001",
-    "status": "US001_ELIGIBILITY_CANDIDATE_VERIFIED_FINANCIAL_POLICY_AND_FULL_QA_PENDING",
-    "source_checkpoint": "7474357a9885d6a40421fc609a8033ce617b1429",
-    "next": "US001 eligible read/selection candidate implemented, 17 focused tests, 6 final component viewport/theme groups and 090/091 isolated SQL verified; complete lawful return calculation/review policy when verified, plus actual full app and independent gates. Do not start dependent posting based on unverified entitlement.",
+    "module": "BE-21",
+    "story": "US-003",
+    "status": "CONSOLIDATED_CONDITIONAL_FINANCIAL_SOURCE_WIRED_DEVELOPER_VERIFICATION_PENDING",
+    "source_checkpoint": "50f5fd571171b4c3496b7d82d717c2afcac6cca6",
+    "next": "Developer verification of exact consolidated Batch 4 feature branch: locked Node24 install/build/contract check and full unit suites, fix/retest, authorized isolated migration/privilege prefix through 113, actual restricted app-role API/DB and responsive UI original QA, independent critical review, actual financial/legal/lender configuration and reference approvals or explicit owner disposition of disabled scope, then conditional authorized remote main merge. No ChatGPT live tests or merge.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -1808,21 +1860,73 @@
         "verification": "Git tree and ancestry structural verification only; full locked build, resolver, actual integrated/independent acceptance pending."
       },
       "be16_us001_checkpoint": {
-        "revision": "88be6f8f00defca4e18c5ff94cb0cad4ebc062d5",
-        "status": "ELIGIBILITY_CANDIDATE_TESTED_PARTIALLY_NOT_FORMAL_STORY_COMPLETE",
+        "revision": "5a8a6aaf05b6e8ad05ef5912fcc1505dcf6787a4",
+        "status": "ORDINARY_REVIEW_SOURCE_CANDIDATE_AFFECTED_CHECKS_RECORDED",
         "targeted": {
           "eligibility": 9,
-          "service_adapter": 8,
+          "service_adapter": 9,
           "component_viewport_theme": 6,
           "isolated_sql_migrations": [
             "090",
             "091"
           ],
-          "web_isolated_typecheck": "PASS_PRODUCT_MODE"
+          "web_isolated_typecheck": "PASS_PRODUCT_MODE",
+          "financial_arithmetic": 10,
+          "distinct_focused_total": 33,
+          "service_adapter_current_delta": "8/8 PASS on developer-typed owner source",
+          "financial_isolated_strict_typecheck": "PASS",
+          "financial_review_assembly": 5,
+          "affected_consolidated_run": "24/24 PASS",
+          "financial_review_component_viewport_theme": 6,
+          "financial_review_web_typecheck": "PASS_ISOLATED_PRODUCT_MODE"
         },
         "source_trace": "9 original cases individually dispositioned in sales-returns/tasks.md; all integrated NOT_RUN",
-        "financial_policy": "CONFIG_REQUIRED; no refund/credit entitlement or posting",
-        "remaining": "Lawful return calculation/review policy verification, full locked build, actual app-role HTTP/DB and reference parity, independent review; no claim of SOURCE_COMPLETE."
+        "financial_policy": "Trusted resolver seam, actual prior money assembly and review fingerprint candidate implemented. Current HTTP controller unregistered resolver and CONFIG_REQUIRED; no approval or settlement activation.",
+        "remaining": "Actual normal full prefix and app role HTTP/DB, positive provisioning/retirement and race checks, full reference parity, independent and statutory/finance activation. Exact-sale operator provisioning retained; no current posting.",
+        "policy_approval": {
+          "status": "OWNER_APPROVED_DELEGATED_DESIGN_AND_QA",
+          "date": "2026-11-30",
+          "authority": "Explicit owner approval of preceding proposed business rules; delegated spec/design/QA review",
+          "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "scope": "BE16 FR-028 D04; agreement §8.12",
+          "ordinary_product_rule": "APPROVED",
+          "live_statutory_finance": "VERIFIED_APPLICABLE_POLICY_REQUIRED",
+          "rules": [
+            "full original eligible value",
+            "partial original components",
+            "cumulative rounding and exact conservation",
+            "fully paid authorized settlement",
+            "partial paid verified received cap less prior",
+            "unpaid zero",
+            "finance linked verified policy",
+            "resalable available, damaged unavailable, service no stock",
+            "immutable original, no silent outstanding adjustment or gateway"
+          ],
+          "qa": {
+            "original_ids": 29,
+            "stories": 3,
+            "amended_fixtures": "modules/sales-returns/tasks.md",
+            "execution": "NOT_RUN"
+          },
+          "review": "SAME_AGENT_DELEGATED_DESIGN_NOT_INDEPENDENT",
+          "resolver": "NOT_RUN",
+          "prior_task_digest_discrepancy": {
+            "recorded": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+            "actual": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d",
+            "definitions_identical_to_approved_revision": true
+          }
+        },
+        "latest_affected": {
+          "backend_tests": "15/15 PASS Node22 exact blobs",
+          "web": "30/30 scenario groups PASS component-local, 18 screenshots, 2 inspected",
+          "web_targeted_typecheck": "PASS isolated product mode",
+          "migration_092": "ROLLBACK_CONTAINED_PASS_AFTER_TEMP_FIXTURE_REFERENCES_GRANT; initial 42501 recorded; table and grant absent after rollback",
+          "source_trace": "9 original cases current candidate source dispositions; integrated NOT_RUN",
+          "independent": "NOT_PERFORMED",
+          "statutory_finance": "NOT_ACTIVATED",
+          "full_locked_build": "NOT_RUN",
+          "resolver": "NOT_RUN"
+        }
       },
       "execution_strategy": {
         "status": "OWNER_APPROVED_LEAN_EXECUTION",
@@ -1842,8 +1946,1172 @@
         ],
         "reuse": "Existing owner facades, shared UI/security, 12-part verified offline bundle, exact unchanged approval/review/test evidence; no repeat without affected delta.",
         "prevention": "Early strict targeted types, actual SQL/Knex compatibility and ordered migration numbers, contract generation check, only affected regressions, no duplicate trackers or unnecessary screenshots.",
-        "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy."
+        "handoff": "One consolidated developer verification handoff after three modules; preserve actual unavailable runtime/independent gates, no automatic merge/deploy.",
+        "owner_refinement_20261130": "Story-sized source-first pass; ordered backend review/minimum affected gate then Web review; one consolidated affected verification block after substantive implementation, rerun only affected failures, preserve prior evidence; no micro-edit/test/documentation loops. Genuine business approval gates remain.",
+        "owner_refinement_source_trace_20261130": "Superseded: skip live React/Chromium only; retain feasible type/unit/API/contract and isolated Neon checks. Two distinct individual QA traces (forward functional and reverse adversarial/integrity), third cross-layer self-review, fix and retrace affected cases, no repeated unchanged tests. Prior actual evidence retained; reconcile missing second trace once before handoff.",
+        "owner_refinement_story_test_timing_20261130": "Owner requests source-first full story before consolidated tests and QA traces, module integration at module completion; reuse unchanged evidence, minimum necessary defect-specific checks only; retain Harness review/gates and prior explicit visual execution exclusion."
+      },
+      "be16_us002_checkpoint": {
+        "status": "COMPLETION_CANDIDATE_AFFECTED_CHECKS_RECORDED",
+        "entry": "3cbc6c818cb77d1ca7e6ee5f8b89fb9de7b6aa66",
+        "inventory_source_blob": "0fa22dc4922625d043aea6d14ffe3b87bb9c7a90",
+        "inventory_test_blob": "c48f84729e6b708d57ad0a47418b92a177a26aa0",
+        "inventory_tests": "6/6 PASS synthetic boundaries Node22.16",
+        "wallet": "existing creditForReturn verified source contract",
+        "independent": "NOT_PERFORMED",
+        "full_typecheck": "NOT_RUN full locked backend and Web build",
+        "integrated_qa": "NOT_RUN",
+        "formal_predecessor": "PENDING",
+        "next": "US003 bounded history candidate: read-only scoped completed return register/detail and permitted recovery trace using current immutable BE16 aggregate; approved responsive reference and original QA. Retain US002 operational authority, full locked build, real integrated DB and independent gates; no actual posting or merge/deploy.",
+        "financial_source_blob": "52cb670f8334109ecc3eccd9cb0c9cf90f261d25",
+        "plan_blob": "5cbde8a9b19c530d78ce0c18758589f22f55e12b",
+        "plan_test_blob": "c542b93b9d1f21f25b500199054d79d18af5ae0a",
+        "affected_tests": "8/8 PASS Node22.16 (3 new; 5 changed regression); prior unchanged evidence retained",
+        "locked_composition": "SOURCE_ONLY_NOT_RUN",
+        "posting": "NOT_ACTIVATED",
+        "aggregate_migration_blob": "73071ca64232bf22c6fe17ee231b7bc37fa3c170",
+        "coordinator_blob": "a5555486c1768ea1db3cd2b57a6796dfa72253de",
+        "coordinator_test_blob": "a052df4e1372e42c0403ff973269349821ef06d7",
+        "coordinator_tests": "5/5 PASS exact source/test blobs, Node22.16 synthetic boundaries",
+        "database": "ROLLBACK_CONTAINED_094_AND_PRIVILEGE_SCHEMA_CHECK_PASS; normal prefix/app transaction NOT_RUN",
+        "posting_authority": "IMPLEMENTED_PROTECTED_EXACT_EFFECT_NO_EVIDENCE_SEEDED",
+        "http": "COMPLETE_AND_STATUS_REGISTERED_SOURCE_CANDIDATE",
+        "web": "14/14 PASS component-local synthetic Fetch and theme shell, 14 screenshots, 2 visually inspected, no page errors/overflow",
+        "source_revision": "e7c9367ef3e7e9a51f90b1e971d9d1fa45cb7949",
+        "web_targeted_typecheck": "PASS actual product compiler options; extra noUncheckedIndexedAccess not configured flagged existing helpers",
+        "posting_activation": "NOT_ACTIVATED; exact-effect authority provision and legal/accounting/refund verification required"
+      },
+      "be16_us003_checkpoint": {
+        "status": "HISTORY_SOURCE_CANDIDATE_CODE_TRACE_RECORDED",
+        "entry": "84205ae58f4bad14a496555a5c5c13cbe1829446",
+        "source_revision": "aafbd339136d2518176fa8f3924353b03518bdf5",
+        "source_cases": "7/7 SOURCE_VERIFIED candidate manual walkthrough; all integrated NOT_RUN",
+        "fix": "Multiline reason, uppercase ref, year 0000 aligned in affected source",
+        "runtime": "NOT_RUN_OWNER_DIRECTED_SOURCE_TRACE_ONLY",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "approval": "Existing delegated history/DLD/UIUX, no independent or production acceptance",
+        "remaining": "Full locked build/contract/types/unit, clean migration and app-role integrated QA, actual legal/financial/posting authority, independent review.",
+        "next": "BE17 Purchase Returns US001: exact approved scope and actual purchase/inventory owner dependency delta, source-first candidate authoring and original QA code traces only under current owner direction; no live Chromium/runtime repetition. Formal BE16 and batch verification gates retained."
+      },
+      "be17_us001_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
+        "entry": "68ded585100bfbfb34c26a423ba913f650bb76ab",
+        "source_revision": "0035f2add5dd785c95bb01495ca103f2e3cd9387",
+        "purchase_blob": "872a124fa9492d683a8f982cc0f365cf6945ebfd",
+        "inventory_blob": "e90b560073cfbbe6815a18982d492b20d086c3a5",
+        "test_blob": "e5de4b75d6799fa6e791eab65504a931d1dd33de",
+        "focused": "6/6 PASS Node22.16 synthetic boundaries; affected changed inventory 3/3 PASS",
+        "types": "Isolated strict tsc synthetic declarations initially TS7006; fixed and PASS; full locked NOT_RUN",
+        "database": "Actual rollback-contained Neon acquisition/current availability and unique constraint fixture PASS, no persisted changes; integrated app-role and full prefix NOT_RUN",
+        "qa": "10 original IDs have separate forward/reverse source dispositions, QA09 prefix/architecture runtime NOT_RUN, all integrated NOT_RUN",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "BE17 US002 full completion candidate: verified policy/fail-closed calculation, BE07 stock owner and atomic settlement/operation, guarded API/approved Web; story-level affected verification then US003; module-end integrated locked prefix/privileges/build/HTTP/DB; no live React/Chromium.",
+        "cumulative_policy_blob": "c9e0ee3c9a9160fa1f6d96abfbb88438a9500612",
+        "cumulative_test_blob": "22e921b87ef09d616b10f963a3eef54dceeec1be",
+        "cumulative_tests": "7/7 PASS exact source/test git hashes, Node22.16; isolated pure-policy strict tsc5.8.3 PASS",
+        "schema": "096/097 and SELECT-only grants: actual rollback-contained Neon SQL/action/privilege/trigger assertions passed; not full prefix/runtime",
+        "api": "Lookup/detail/read-only quote registered; CONFIG_REQUIRED; no posting",
+        "web": "Responsive source candidate; live React/Chromium NOT_RUN_OWNER_DIRECTED",
+        "contracts": "Committed exact OpenAPI and generated TS equal existing generator logic; actual npm invocation NOT_RUN",
+        "receiving_tests": "4/4 PASS exact service/parser blobs, synthetic earlier-owner/HTTP boundaries",
+        "receiving_test_blob": "ae473270eabe8562df9f024762a251f652e4e6ff",
+        "app_role": "QA branch beaha_app lacks prior purchase/inventory grants; actual integration pending authorized full prefix/privilege setup at module end; no persisted changes"
+      },
+      "be17_us002_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
+        "entry": "b635c34ab7828bcb9b724a74bc45c20790bc2181",
+        "stock_blob": "f17d9574982a778f773751335e444e3cf8724b37",
+        "financial_blob": "12f15957e8b00564e0f5909d4a0a32893e798fdb",
+        "completion_blob": "a28987d3111ff6994cabf23e51f60d14290b6a0d",
+        "migration_blob": "62bfff7d449f84db6597eb3cf94b523afe2ea8bd",
+        "policy": "Protected exact-source and effect evidence only; no rows seeded/actual posting; statutory and supplier settlement authority required.",
+        "qa": "12 original forward and reverse source traces recorded; integrated NOT_RUN",
+        "independent": "NOT_PERFORMED",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "next": "BE17 US003 scoped immutable return history list/detail, replay recovery Web, story verification then module integration; retain actual posting authority gate and visual exclusion.",
+        "source_revision": "c932918a9bed7be6d25e2f44ca64af282e288b02",
+        "financial_tests": "5/5 PASS exact Node22.16 source/test hashes",
+        "receiving_parser_tests": "6/6 PASS exact changed service/parser/test with synthetic boundary",
+        "neon": "Actual 096–098 schema/action/privilege/trigger assertions and rollback passed on isolated branch; no business posting or concurrency",
+        "review": "Same-agent, pending independent"
+      },
+      "be17_us003_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
+        "entry": "484b20634d779f7364b86ecc3a765c0f99d8164e",
+        "history_blob": "5d3b03b29dbd6edc84352321f541f0d1595da644",
+        "migration_blob": "76caa64de3ad70dbf12fced6d1ee39836ff3c165",
+        "web_blob": "4f04dbabb4a3e2b31aa04667599402ee751878a2",
+        "api_parser_blob": "b66273cce411f3a9b57a5dfe776564cb919a89a5",
+        "qa": "7 original forward/reverse source traces recorded in qa.md; integrated NOT_RUN",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "BE18 Leads candidate entry after verifying actual prerequisites and exact approvals; retain BE17 full locked app-role integration, concurrency, independent and legal authority gates for formal closure. No live React/Chromium.",
+        "source_revision": "854fb935c858b4d5d1186563839ec06c39e44bb7",
+        "history_tests": "6 new + 6 affected PASS Node22.16 exact source and test, synthetic boundary",
+        "history_test_blob": "96668d4d4366abf3641b404fec702ea9e4af637f",
+        "final_parser_blob": "27792497a89a2885b6a1ee349a43023c465498f5",
+        "neon": "Actual contained synthetic completed purchase/serialized+service return/settlement/immutable+duplicate+FK+late failure rollback PASS as migrator; exact combined SQL 04ad1dc8d8f68ca49c561c8881fe920746aa1607"
+      },
+      "be17_module_verification": {
+        "status": "SOURCE_CANDIDATE_CHECKS_RECORDED_NOT_FORMALLY_CLEARED",
+        "entry": "854fb935c858b4d5d1186563839ec06c39e44bb7",
+        "qa": "29 original IDs dual source dispositions; no integrated pass",
+        "evidence_path": "specs/initiatives/beaha-erp/modules/purchase-returns/qa.md",
+        "actual_current": "12/12 affected Node tests, contract structural equality, isolated Neon business fixture and rollback PASS",
+        "pending": "Locked full build/unit/architecture/resolver/db_guard, full prior prefix/app role grants, real authenticated HTTP and concurrent transaction tests, independent qualified reviewer, legal posting authority, UAT/release; visual owner excluded.",
+        "next": "BE18 Leads candidate entry after verifying actual prerequisites and exact approvals; retain BE17 full locked app-role integration, concurrency, independent and legal authority gates for formal closure. No live React/Chromium."
+      },
+      "be18_us001_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
+        "entry": "33f1dc81bc355821fe3db98d7fa281ba5e99e45b",
+        "approved_revision": "aecd2c4ee007332da5d58d36565ff5793538a673",
+        "qa": "9 original forward/reverse source dispositions; actual integrated NOT_RUN",
+        "independent": "NOT_PERFORMED",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "next": "BE18 US002 employee assignment and explicit follow-up vertical source, one consolidated story check and 12 original dual walkthroughs; no live React/Chromium. Full app-role integration and independent verification retained.",
+        "source_revision": "7132cca09dfea3966479eb6c54497e6e1ccb5e81",
+        "input_tests": "5/5 PASS actual Node22.16 exact input/test blobs; synthetic earlier owner adapters",
+        "input_test_blob": "5ab37d301febc9d4146bf2175e6ffab89bbecdcf",
+        "contracts": "Exact structural generated OpenAPI and TS equality; actual npm command NOT_RUN",
+        "neon": "Actual isolated migration/grants/manual inquiry, duplicate/invalid/immutable/branch/missing operation negative and rollback PASS as migrator; SQL 6b32410617c088fbf58a3dfa58fa0ad94cee3ebb"
+      },
+      "be18_us002_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
+        "entry": "fa8d53b26ae719a94cacabf7265770e2cd7c0c06",
+        "source": "Assignment/followup/status shared transition core; UI and API",
+        "qa": "12 original forward/reverse dispositions recorded; real integrated NOT_RUN",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "BE18 US003 complete edit and status/filter experience, consolidated affected verification, eight original dual source traces, then module/batch integration and handoff.",
+        "source_revision": "5d4722a1bf06bee517dee366297461347db589b7",
+        "input_tests": "8/8 PASS exact Node22.16 input/test",
+        "neon": "Actual 100/101 isolated lifecycle/eligibility/negative/rollback PASS SQL 8839fcdcb6e9d179f0cdd18658c5c960a3050ee9"
+      },
+      "be18_us003_checkpoint": {
+        "status": "VERTICAL_SOURCE_CANDIDATE_CHECKS_RECORDED",
+        "entry": "9cbb9b4aa9b9e8633b6a13821169ac5bcd012e26",
+        "qa": "8 original dual source dispositions",
+        "visual": "NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_PERFORMED",
+        "next": "Reconcile earlier BE16 dual source traces once, consolidate BE16–18 batch handoff and record actual remaining integration/authority/independent gates; no main merge/deployment.",
+        "source_revision": "2a74af7a49874cfbedd9937c2617167e1ca1c40c",
+        "input_web_tests": "13/13 PASS Node22.16 exact hashes; synthetic adapters",
+        "neon": "Actual isolated 100–102 upgrade/edit/lifecycle/rollback PASS 621aadc4445a7a54a6dddd3c95909e30e533fb51; extra sales count denied"
+      },
+      "be18_module_verification": {
+        "status": "SOURCE_CANDIDATE_CHECKS_RECORDED_NOT_FORMALLY_CLEARED",
+        "qa": "29 original IDs dual source dispositions",
+        "evidence_path": "specs/initiatives/beaha-erp/modules/leads/qa.md",
+        "pending": "Locked build, full prior app-role grants, authenticated HTTP/concurrency, independent review and owner acceptance. Visual owner excluded."
+      },
+      "be16_module_verification": {
+        "status": "SOURCE_CANDIDATE_DUAL_TRACES_RECORDED",
+        "entry": "969435f7a793ec427adf6ac802dd9636de24a160",
+        "qa": "29 original cases forward and reverse source dispositions in tasks.md and qa.md; integrated NOT_RUN",
+        "receipt_test": "3/3 PASS actual Node22.16 exact source/test hashes",
+        "independent": "NOT_PERFORMED"
+      },
+      "handoff": {
+        "status": "SOURCE_CANDIDATE_HANDOFF_READY",
+        "entry": "969435f7a793ec427adf6ac802dd9636de24a160",
+        "stories_source": 9,
+        "original_qa_dual_source": 87,
+        "integrated_qa": "NOT_RUN",
+        "scope": [
+          "BE-16",
+          "BE-17",
+          "BE-18"
+        ],
+        "main_observed": "dd604748e2a1fd975bf7767efd8992969d1904f5",
+        "main_compare": {
+          "ahead": 35,
+          "behind": 2,
+          "merge_base": "2a3e62a259d78868b3e7008bd2f0f5710eef7fd2",
+          "main_only_file_delta": 0
+        },
+        "formal": "PENDING full locked compile/units/contracts/architecture/resolver/db_guard, complete isolated migration/grant prefix, authenticated integration/concurrency, separate independent review, verified financial posting authority and applicable acceptance",
+        "visual": "NOT_RUN_OWNER_DIRECTED for new affected surfaces; prior evidence retained",
+        "merge": "NOT_AUTHORIZED",
+        "next": "Developer handoff: on authorized Batch3 branch compare latest main/warehouse, build exact locked Node24 toolchain, run registered units/contracts/architecture and complete isolated migration/grant prefix, authenticated integration and concurrency QA; fix/retest actual failures, independently review and obtain applicable financial authority and approval before any merge/release. No automatic merge/deployment."
+      },
+      "post_handoff_user_review": {
+        "entry": "0e903598354ee24dab3a664e36d1cf0f7f27925a",
+        "scope": "BE16–18 user journeys, targeted BE18 status selector correction; no claim of exhaustive integrated acceptance",
+        "finding": "Status-only actor offered scheduling without separate follow-up permission",
+        "affected": [
+          "BE18/US-002-QA03",
+          "BE18/US-002-QA07",
+          "BE18/US-002-QA11",
+          "BE18/US-003-QA01",
+          "BE18/US-003-QA03",
+          "BE18/US-003-QA07"
+        ],
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "verification": "Actual targeted Node22.16.0 extracted-function check (exact committed states and leadStatusChoices lines from 7703a471dd8a50ec8ea311647f15d61788be4d5f, synthetic type alias and initial-selection harness): node --experimental-strip-types --test status.test.mjs — 2/2 PASS, 0 fail. Four choices without scheduling, five with scheduling; already scheduled status cannot default to an unavailable choice. Full registered lead-web suite and actual React interaction NOT_RUN; local repository checkout unavailable (GitHub DNS resolution failed), Node24 locked application build not executed. Same-agent review only.",
+        "source_revision": "7703a471dd8a50ec8ea311647f15d61788be4d5f"
+      },
+      "rule_audit": {
+        "entry": "baf9131391771b29739c0770946936df579a7192",
+        "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "scope": "BE16–18 requirements/source/rule review, not exhaustive executed integration",
+        "finding": "BE16 stale eligibility-only readiness checker rejects correct completed schema",
+        "source_test": "4/4 Node22.16 isolated catalog adapter tests PASS; exact blob IDs to be checked",
+        "database": "QA branch PG18.7 has no Knex ledger or BE16–18 tables; no mutations",
+        "pending": "Complete locked Node24 build, full prefix and least privilege app role, authenticated HTTP and concurrency; CRITICAL independent review and legal authority, owner UAT. No claim of full QA PASS.",
+        "readiness_repair": {
+          "source_revision": "c46e8a9008f4c23e0ee51b77627633048668ef2e",
+          "tests": "4/4 PASS exact committed source/test hashes"
+        },
+        "database_authority": {
+          "entry": "c46e8a9008f4c23e0ee51b77627633048668ef2e",
+          "change": "Forward migration 103, exact existing deferred aggregate guard strengthened; readiness requires migration",
+          "test": "Actual Neon PG18.7 synthetic temporary SQL trigger component: 1 positive + 8 check_violation negatives; rollback and unchanged public catalog verified. Full migration/app role/concurrency NOT_RUN."
+        }
+      },
+      "persistent_qa": {
+        "owner_direction": "Use actual integrated schema and keep successful QA records; no cleanup after each case",
+        "entry": "626eaa06e2d32325e417ab54fe5168fdbbe75376",
+        "project": "beahea-erp",
+        "branch": "qa-be13-series-20261128",
+        "database": "beaha_test_manual_demo",
+        "baseline": {
+          "postgres": "18.7",
+          "migration_count": 10,
+          "last_migration": "010_locations_lifecycle_actions.mjs",
+          "public_tables": 19,
+          "existing_users": 2,
+          "locations": 0,
+          "migrator_owned": true
+        },
+        "status": "PERSISTENT_LOCATION_FIXTURES_RETAINED_FULL_PREFIX_PENDING",
+        "data_policy": "Retain successful synthetic records; failed transactions rollback; never use production or reset persistent QA; separate fresh-only tests.",
+        "verification": "Actual read-only Neon catalog; no persistent changes made; full locked Node24 migration and ordered privileges, actual API and DB business integration pending.",
+        "limitation": "Existing local Node24 binary but no repository/locked dependencies or direct database connection from shell; no existing BEAHA Vercel project found; exact approved Knex migration CLI NOT_RUN. No alternative deployment or fabricated migration ledger.",
+        "latest_preflight": {
+          "entry": "b87f47f6a0519fbc6f68acea7cb07a1318d548e6",
+          "role": "beaha_app",
+          "migration_count": 10,
+          "last_migration": "010_locations_lifecycle_actions.mjs",
+          "migration_locks": 0,
+          "public_tables": 19,
+          "users": 2,
+          "locations": 0,
+          "baseline_privileges": {
+            "identity_users_select": true,
+            "locations_select": true,
+            "locations_id_insert": true,
+            "locations_delete": false,
+            "locations_truncate": false,
+            "migrator_member": false,
+            "operator_member": false
+          },
+          "verified": "Actual Neon read-only preflight, no data/schema changes."
+        },
+        "runtime_recovery": {
+          "node": "24.11.1",
+          "source": "Existing Playwright driver Node binary; no browser execution.",
+          "tests": "6/6 PASS: four exact committed readiness tests (source e7ecdda23eda84e3d02425653b703cec14f6e111, test 5d0e4a4af22c55b709922fb9518e16944b531d0c), two extracted lead-status logic tests with synthetic type/initial selection. Not full locked application test."
+        },
+        "next": "Use full locked source and Node24 environment with authorized persistent demo migration connection; npm ci, npm run build, npm run db:migrate, apply exact missing privilege files in order as migrator, then restricted app role health/HTTP/DB scenarios retaining records. No destructive fresh-only tests on demo.",
+        "retained_location_fixtures": {
+          "entry": "dd68ca59a1271d5095fcf053bdd3c9f42cb2bd12",
+          "method": "Actual Neon SQL fixture setup using existing migration 007 schema and effective beaha_app role; not an authenticated API operation; no fabricated operation receipt or audit event.",
+          "fixtures": [
+            {
+              "type": "BRANCH",
+              "name": "QA Persistent Retail A"
+            },
+            {
+              "type": "BRANCH",
+              "name": "QA Persistent Retail B"
+            },
+            {
+              "type": "WAREHOUSE",
+              "name": "QA Persistent Warehouse A"
+            },
+            {
+              "type": "WAREHOUSE",
+              "name": "QA Persistent Warehouse B"
+            }
+          ],
+          "positive": "4 retained and independently read back; active/version1/unregistered; no tax registration or permissions fabricated.",
+          "negative": "Actual duplicate normalized name rejected with unique_violation; invalid type and normalized name rejected with check_violation; negative inserts absent.",
+          "readback": {
+            "existing_users": "2",
+            "total_locations": "4",
+            "rejected_fixture_rows": "0",
+            "application_audit_events": "0"
+          },
+          "future": "Use these synthetic location fixtures in application-role journeys after complete migration/grants; do not reset or delete. Validate actual create/audit and scope grant flows separately through API once available."
+        },
+        "migration_role_guard": {
+          "entry": "506f41f94ad1ef479c465863fcfddc0befa5b47c",
+          "finding": "Existing migration CLI checked server version but did not check effective database role before DDL, risking incorrect object ownership.",
+          "repair": "Require server-reported beaha_migrator before invoking existing Knex migrations; safe error, no credentials or role value echoed. Existing separate connections, migration ordering and privileges unchanged.",
+          "tests": "Actual Node24.11.1 config.test.mjs 6/6 PASS (5 existing config tests and new authorized role/8 negative inputs); exact committed source/test Git blob IDs 58aaf10a8a4800f0633c0518f005b63836dbc4a1 / 7effaca84c10f8dbd83804b69d8501a9565a4251 verified by git hash-object before exact-file rerun. Actual Neon read-only role query returned beaha_migrator, beaha_app, beaha_operator. Full compiled migration CLI and locked application NOT_RUN.",
+          "limitation": "Shell git ls-remote failed DNS; no cached Knex or pg; no existing BEAHA Vercel/Render environment located. No new infrastructure or alternate ledger.",
+          "source_revision": "b837f44a2094308119e1dd6aa59d121770f920a8"
+        }
+      },
+      "main_sync": {
+        "entry": "ac926d1a3a42e609cd93a4bf0d935f01ae5e0502",
+        "main": "dd604748e2a1fd975bf7767efd8992969d1904f5",
+        "merge": "40dfed8a96957246e316c51b2080fb2f07a083b7",
+        "main_incoming": 0,
+        "main_delta_files": 0,
+        "feature_ahead_at_sync": 44
+      },
+      "whole_system_role_audit": {
+        "entry": "40dfed8a96957246e316c51b2080fb2f07a083b7",
+        "scope": "Shared session/navigation/role policy source review, exact D02 and BE18 default grant gap; not all-role runtime acceptance",
+        "finding": "Missing approved Lead template grants",
+        "repair": "104_leads_default_permissions.mjs and readiness, six conservative defaults for untouched never-assigned templates only",
+        "actual": "Read-only Neon selection on 12 templates: six candidate pairs, current ledger 10 and lead actions 0, 2 users and 4 locations retained",
+        "remaining": "Full locked migrations and privileges, role-by-role authenticated Web/API/DB tests, independent security and financial review. Public source archive download attempt unavailable in shell; no replacement migration ledger."
       }
+    },
+    "batch_4": {
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "base": "cf18ddf19c59c138f83f98109bc6e909dd929e58",
+      "main": "dd604748e2a1fd975bf7767efd8992969d1904f5",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "scope": [
+        "BE-19",
+        "BE-20",
+        "BE-21"
+      ],
+      "planned_following": [
+        "BE-20",
+        "BE-21"
+      ],
+      "predecessor_acceptance": "PENDING",
+      "approval_blobs": "Exact approved planning/DLD/UIUX Git blobs matched; resolver and SHA256 NOT_RUN",
+      "story": "US-003",
+      "progress": "Final owner-directed code-trace-only role/workflow audit closed on existing BE19/20/21 source candidate. 113 prior original/approved-added dual source dispositions retained, 103 paths/10 partial; targeted remaining questions reviewed, no newly confirmed actionable source defect. Prior fixes and focused evidence retained; no tests run in this continuation. Finance DO explicitly unavailable pending verified receiving.",
+      "remaining": "Consolidated Batch 3/4 developer verification: exact Node24 locked build/full units/contracts/architecture/resolver/db_guard; actual migrations/grants 011–112 preserving authorized persistent QA fixtures; app-role HTTP/SQL and cross-module verification of all 113 Batch 4 original/approved-added cases, race/rollback, mixed-load performance, independent and responsive/reference QA. Fix/retest actual failures. Finance DO remains fail-closed until verified BE14 owner facts and Q28 approval. No unauthorized merge/deployment; no repeating unchanged source checks.",
+      "test_evidence": "Actual Node v24.11.1 (existing Playwright driver executable, no browser): node --test apps/api/test/complaint-input.test.mjs, 5 tests passed / 0 failed. Exact committed Git blobs verified locally via git hash-object: input d1c8b0ef820ad53bf1152c9a51fd75f14dfc75aa and test 8d89d855b04957775cdac910758b592788e80fb7. Synthetic identity/customer boundary adapters only; full application compile, real owners, routes, DB, Web and independent review NOT_RUN. First local copy had a line-break mismatch; corrected to exact committed blob before final rerun.",
+      "linkage_test_evidence": "Actual Node24.11.1 local exact-file linkage test: 5/5 PASS, 0 fail. Git hash-object verified linkage f31df4ac5b42e4c15d9bc07a426049e88bf78705, test 2ab10d085467f945612e1ac03227403a1681071e. Uses synthetic owner adapters; validates manual/no owner lookup, call order/no money, wrong scope and missing action, mismatch and forged identifiers. No actual owner query/API/DB integration claimed. Added architecture regression for approved draft owner dependencies; full architecture suite NOT_RUN (locked TypeScript dependencies unavailable).",
+      "mode": "SOURCE_FIRST_BATCH_BROWSER_DEFERRED",
+      "current_module": "BE-21",
+      "source_checkpoint": "ac16b01db94b641ae4d09064688085b150113aeb",
+      "us001_review": {
+        "revision": "dab83bdcf4934df5ccaec042df13b76eea1c2816",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "original_cases": 12,
+        "source_reviewed": 11,
+        "partial_source": 1,
+        "integrated": "NOT_RUN",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "actual_input_tests": {
+          "node": "22.16.0",
+          "pass": 6,
+          "fail": 0,
+          "source_blob": "f6c3b177356298c4972d47a41716c6c7046ad847",
+          "test_blob": "f3bcaeb0de1f03def8e83630cded7dc0eb8a72ab",
+          "scope": "Exact source and registered test with synthetic identity/customer boundaries, no actual application/runtime."
+        },
+        "actual_linkage": "Prior 5/5 unchanged; not rerun",
+        "source_fixes": "Human-readable field validation, inline Web field feedback, retained selected lookup clarity, reset prior company on new selection",
+        "remaining": "Actual QA10 AST/locked boot, full migrated scoped app-role HTTP/DB, concurrency, real responsive visual, independent; no formal source acceptance."
+      },
+      "us002": {
+        "revision": "d2507a1ccbe12a0af7a23a65447cda5a8d92cc96",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "original_qa": 9,
+        "dual_source_reviewed": 9,
+        "backend_input": "7/7 PASS exact Node22.16 source/test, synthetic owner boundaries",
+        "web_api": "3/3 PASS exact four blobs, synthetic fetch",
+        "contracts": "Exact structural schema/JSON/TS equality; npm command NOT_RUN",
+        "neon": "Actual read-only persistent app role: ledger 10 through 010, complaint table absent, 4 locations and 2 users retained; 011–106 not applied",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "integrated": "NOT_RUN",
+        "remaining": "Locked build/units/architecture/resolver/db_guard; actual migration/grants, app-role HTTP, race/replay and rollback, independent QA; US003 source next."
+      },
+      "us003": {
+        "revision": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "original_qa": 8,
+        "dual_source_reviewed": 8,
+        "backend": "8/8 exact input tests PASS, synthetic owner adapters",
+        "web_api": "6/6 exact Web adapter tests PASS, synthetic fetch",
+        "contracts": "Exact structural schema/JSON/TS equality",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "integrated": "NOT_RUN"
+      },
+      "be19_module": {
+        "status": "SOURCE_CANDIDATE_CHECKS_RECORDED_NOT_FORMALLY_CLEARED",
+        "stories": 3,
+        "original_qa": 29,
+        "source_reviewed": 28,
+        "partial_source": 1,
+        "source_revision": "999dad61b3fa32279adc5c1413c113e82e4cbc38",
+        "remaining": "Full locked build/units, actual migration/grants 011–107, app role HTTP/DB/race/replay/rollback, D07, architecture/resolver/db_guard, actual responsive visual and independent QA."
+      },
+      "be20_entry": {
+        "status": "INPUT_CANDIDATE_IN_PROGRESS",
+        "approved_revision": "546acdc4f22b679a9463ee99428a858a55d823e8",
+        "approval": "Exact module/DLD/UIUX/reference blobs and immutable task definition text matched; resolver NOT_RUN",
+        "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+        "test": "Local Node22.16 7/7 input tests synthetic identity boundary; exact commit blob readback required",
+        "remaining": "US001 migration/service/route/Web/QA not complete; US002 posting, US003 correction, BE21 pending; full locked build and persistent integration pending"
+      },
+      "be20_us001": {
+        "revision": "28d746e663bc05022e24aadfe68c263dd8857f32",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "original_qa": 9,
+        "dual_source_reviewed": 8,
+        "partial_source": 1,
+        "input": "7/7 exact Node22.16 source/test synthetic identity",
+        "web_api": "3/3 exact Node22.16 Web API + shared request source, synthetic fetch",
+        "contracts": "Exact structural schema/JSON/TS equality",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "migration": "108 authored; actual migration/grants NOT_RUN, persistent demo prefix through 010 unchanged",
+        "integrated": "NOT_RUN",
+        "remaining": "Full locked build/units/architecture/resolver/db_guard, actual complete prefix/HTTP/DB, races/rollback, independent and visual; US002 next."
+      },
+      "be20_us002": {
+        "revision": "646555cf642b84f2b5991930bb910dd5420eb757",
+        "original_qa": 13,
+        "dual_source_reviewed": 12,
+        "partial_source": 1,
+        "backend_input": "9/9 actual exact Node22.16",
+        "web_api": "4/4 actual exact Node22.16 synthetic fetch",
+        "review": "SAME_AGENT_NOT_INDEPENDENT",
+        "migration": "109 authored not executed",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "integrated": "NOT_RUN"
+      },
+      "be20_us003": {
+        "revision": "970d5fc8c70806152ec1ee63f47a97682255d00e",
+        "original_qa": 10,
+        "dual_source_reviewed": 10,
+        "web_api": "5/5 actual exact Node22.16 synthetic fetch",
+        "backend_input": "9/9 retained unchanged",
+        "migration": "110 authored not executed",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "review": "SAME_AGENT_NOT_INDEPENDENT",
+        "integrated": "NOT_RUN"
+      },
+      "be20_module": {
+        "status": "SOURCE_CANDIDATE_CHECKS_RECORDED_NOT_FORMALLY_CLEARED",
+        "stories": 3,
+        "original_qa": 32,
+        "source_reviewed": 30,
+        "partial_source": 2,
+        "source_revision": "970d5fc8c70806152ec1ee63f47a97682255d00e",
+        "remaining": "Full locked build and tests, actual migration/grants 011–110, authenticated role/DB/direct bypass/race/rollback and independent/visual QA."
+      },
+      "be21_entry": {
+        "revision": "c1c3002ad38e366a746547684f3985dca417d79a",
+        "approved_baseline": "d61369df927633a310c09dbbfbff6ec9ed40984b",
+        "current_artifacts": "Original module/DLD/UIUX baseline byte-prefix equal plus draft BW07 appendix; exact accepted SVG; Q28 excluded",
+        "test": "6/6 actual Node22.16 exact source/test synthetic identity boundary",
+        "review": "SAME_AGENT_NOT_INDEPENDENT",
+        "status": "PRIVATE_SOURCE_PREPARATION",
+        "remaining": "Actual owner-specific projections, independent current authorization and repeatable read, bounded query wiring, catalog/dashboard/report API and Web, 48 original QA and 4 draft BW07 cases; finance receiving gate, full integration/independent/visual."
+      },
+      "be21_affected_review": {
+        "status": "IN_PROGRESS",
+        "revision": "be3a3b5c7b47ad2b28f9b4c9d2996118d8f3daaa",
+        "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+        "focused_tests": {
+          "node": "22.16.0",
+          "command": "node --experimental-strip-types --test apps/api/test/report-presentation.test.mjs",
+          "pass": 7,
+          "fail": 0,
+          "source_blob": "65529c4a9bf50d2baa52f1edb833637ae220ec8a",
+          "test_blob": "e46983bf71422e2f13b91da016bc4c290c720fb0",
+          "scope": "Exact source/test pure DTO; not actual HTTP or SQL"
+        },
+        "original_integrated_qa": "0/48 executed",
+        "source_evidence": "Grouped source observations recorded, not individual dual trace completion",
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "tasks_revision": "6f728e8f836f3fbdbcffd1d20a01067a2373033f",
+        "remaining": "Complete same-scope grouped and stock drilldown, original QA dual traces, exact locked build, actual migration/grants and app-role SQL/HTTP integration, independent QA and performance. Finance verified receiving source and BW07 draft remain pending; owner-directed visual deferral."
+      },
+      "be21_case_review": {
+        "status": "BE21_19_CATEGORY_SOURCE_CANDIDATE_CASE_PATHS_RECORDED_NOT_FORMALLY_CLOSED",
+        "revision": "90b8e8631a179bb5f0ff8ef91dc186840f37af19",
+        "tasks_revision": "4a1c0abda86e6748f448451251a2e69de8adba56",
+        "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "stories": 3,
+        "registry": 20,
+        "data_projection_candidates": 19,
+        "finance_do": "UNAVAILABLE_PENDING_VERIFIED_RECEIVING",
+        "original_qa": {
+          "total": 48,
+          "path": 41,
+          "partial": 7,
+          "integrated_pass": 0,
+          "integrated": "NOT_RUN",
+          "partial_ids": [
+            "US-001-QA10",
+            "US-002-QA01",
+            "US-002-QA12",
+            "US-003-QA02",
+            "US-003-QA11",
+            "US-003-QA12",
+            "US-003-QA13"
+          ]
+        },
+        "bw07": {
+          "additional_approved_cases": 4,
+          "approval_revision": "78136917c8d8a6b4f242ca4a08a2b2268818469d",
+          "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+          "integrated": "NOT_RUN"
+        },
+        "focused": {
+          "node": "22.16.0",
+          "backend": {
+            "pass": 9,
+            "fail": 0,
+            "source_blob": "150bc1b8ed2fcf85c025b329cf6e268b4bfc67ac",
+            "test_blob": "9cbad99420293680d39e9324415ec1bf3aae68de",
+            "scope": "Exact pure presentation source and test"
+          },
+          "web": {
+            "pass": 3,
+            "fail": 0,
+            "source_blob": "0822932f006fcc7ad0d085719da7cc30781b7c21",
+            "test_blob": "412fc3998003a7bb7a261faf5d9f4c0edf6d54b0",
+            "scope": "Exact report API/test; isolated parser primitive copies, synthetic transport; no actual Web interaction"
+          },
+          "retained_unchanged": "6 policy + 4 reader, not rerun"
+        },
+        "neon": {
+          "project": "beahea-erp",
+          "branch": "qa-be13-series-20261128",
+          "database": "beaha_test_manual_demo",
+          "role": "beaha_app",
+          "server": "18.7",
+          "ledger": 10,
+          "last_migration": "010_locations_lifecycle_actions.mjs",
+          "retained_locations": 4,
+          "retained_users": 2,
+          "report_actions": 0,
+          "sales_schema": false,
+          "complaints_schema": false,
+          "mutation": "NONE",
+          "remaining": "Locked runner and migration/privilege prefix 011–111; no manual fake ledger."
+        },
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "build": "NOT_RUN_FULL_LOCKED_ENVIRONMENT_UNAVAILABLE",
+        "release": "NOT_AUTHORIZED_NOT_DEPLOYED",
+        "merge": "NOT_AUTHORIZED",
+        "superseded_by_bw07_receiving": "66497baa9800aaf3c82d3587e171609c5ba62aaa"
+      },
+      "bw07_receiving": {
+        "status": "SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS_NOT_FORMALLY_ACCEPTED",
+        "approval_revision": "78136917c8d8a6b4f242ca4a08a2b2268818469d",
+        "scope": "Existing BW07 QA12/25/14/15 exact delegated design; workforce and issued payroll only, no finance activation.",
+        "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+        "source_revision": "66497baa9800aaf3c82d3587e171609c5ba62aaa",
+        "tasks_revision": "23778b95e6a786c786f9b805740b639cf6926146",
+        "registry": 22,
+        "data_projection_candidates": 21,
+        "finance_do": "UNAVAILABLE_PENDING_VERIFIED_RECEIVING",
+        "added_cases": 4,
+        "source_paths": 4,
+        "integrated": "NOT_RUN",
+        "migration": "112_reports_workforce_actions.mjs not applied",
+        "permissions": "Explicit workforce report view; issued payroll report view plus attendance.payroll.view; no default grants",
+        "focused": {
+          "node": "22.16.0",
+          "pass": 26,
+          "fail": 0,
+          "policy": {
+            "pass": 7,
+            "source_blob": "6151ec3a883f3bef8ffdd929215176f6a21b4cbf",
+            "test_blob": "5e254d3cb47306acd76a82d7f3f7b3ca6bcd471f"
+          },
+          "presentation": {
+            "pass": 10,
+            "source_blob": "a65de1826f230146195bbb25431f9ec4ec88ba80",
+            "test_blob": "d860f71fa72845242155a76a09015f334db6f530"
+          },
+          "reader": {
+            "pass": 5,
+            "source_blob": "d091b7ddefa7f15c3221fa4cdfd97803bca5697a",
+            "wrapper_blob": "3ac76e0c3a863a401a0c0ef4872b9c013c43870d",
+            "test_blob": "c10df593fd231f0584ff855e728f92638c0068f0"
+          },
+          "web": {
+            "pass": 4,
+            "source_blob": "60076d25b7003ae58d89cca004d6699d9f9e3edf",
+            "test_blob": "d4899ff5096d012ea81ccf540150b12e48ef6eae"
+          },
+          "scope": "Exact matching source/test blobs, pure DTO and boundary doubles, no actual owner SQL/HTTP/React"
+        },
+        "contract_comparison": {
+          "result": "EXACT_EQUAL",
+          "method": "Actual remote API-owned schema and shared artifacts compared using generator logic in connector",
+          "blobs": [
+            "4f6fdfafa156afc77bb3042542c523b94c137b87",
+            "23563ee568248b4f839f8f1f7381f5ff14064366",
+            "9852ea69ede7d5da7ca4b72a1dfa08d57844050b"
+          ],
+          "full_cli": "NOT_RUN"
+        },
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "build": "NOT_RUN_FULL_LOCKED_ENVIRONMENT_UNAVAILABLE"
+      },
+      "consolidated_handoff": {
+        "status": "DEVELOPER_VERIFICATION_HANDOFF_CANDIDATE_NOT_FORMALLY_ACCEPTED",
+        "scope": "Stacked Batch 3 + Batch 4",
+        "branch": "feature/beaha-batch-4-be19-be21-20261130",
+        "source_revision": "ac16b01db94b641ae4d09064688085b150113aeb",
+        "tasks_revision": "0e564d819eadb0fa89517b837c56bd8401f46a47",
+        "original_and_added_qa": {
+          "total": 52,
+          "path": 45,
+          "partial": 7,
+          "integrated_pass": 0,
+          "integrated": "NOT_RUN"
+        },
+        "next": "Consolidated Batch 3/4 developer verification: exact Node24 locked build/full units/contracts/architecture/resolver/db_guard; actual migrations/grants 011–112 preserving authorized persistent QA fixtures; app-role HTTP/SQL and cross-module verification of all 113 Batch 4 original/approved-added cases, race/rollback, mixed-load performance, independent and responsive/reference QA. Fix/retest actual failures. Finance DO remains fail-closed until verified BE14 owner facts and Q28 approval. No unauthorized merge/deployment; no repeating unchanged source checks.",
+        "main_comparison": {
+          "at_source_revision": "66497baa9800aaf3c82d3587e171609c5ba62aaa",
+          "ahead": 141,
+          "behind": 0
+        },
+        "merge": "NOT_AUTHORIZED",
+        "deployment": "NOT_AUTHORIZED",
+        "neon": "Actual current read-only preflight through 010; 4 locations, 2 users, zero final-batch actions, no complaint/journal/payslip tables; no mutation",
+        "batch4_qa": {
+          "total": 113,
+          "source_reviewed": 103,
+          "partial": 10,
+          "integrated": "NOT_RUN"
+        }
+      },
+      "role_workflow_audit": {
+        "entry": "6fd4e4e078525280ba69e0244b64ac5e56e3020e",
+        "source_revision": "ac16b01db94b641ae4d09064688085b150113aeb",
+        "review": "SAME_AGENT_SOURCE_ONLY",
+        "role_templates_reviewed": 12,
+        "custom_role_scope": "Explicit current actions and assigned locations; no implicit title grants",
+        "fixes": [
+          "BE19 stale action/count and empty-list grant validation plus identity refresh",
+          "BE20 same-status command rejection before mutation; journal stale-action and empty-list grant checks plus identity refresh",
+          "BE21 stale policy typed error, explicit view grant on every result, identity refresh and safe invalid nested route"
+        ],
+        "affected_tests": {
+          "backend_journal_input": {
+            "pass": 10
+          },
+          "web_journal_api": {
+            "pass": 6
+          },
+          "web_complaint_api": {
+            "pass": 7
+          },
+          "web_report_api": {
+            "pass": 5
+          },
+          "total_pass": 28,
+          "fail": 0,
+          "node": "22.16.0",
+          "scope": "Exact changed source/test blobs, focused local boundary doubles/extracted helpers/mocked or synthetic transport; no actual role login, full build or integrated DB"
+        },
+        "qa_retained": {
+          "total": 113,
+          "source_reviewed": 103,
+          "partial": 10,
+          "integrated": "NOT_RUN"
+        },
+        "neon": {
+          "database": "beaha_test_manual_demo",
+          "branch": "qa-be13-series-20261128",
+          "role": "beaha_app",
+          "server": "18.7",
+          "migration_count": 10,
+          "latest": "010_locations_lifecycle_actions.mjs",
+          "locations": 4,
+          "users": 2,
+          "batch4_actions": 0,
+          "complaint_journal_payslip_schema": "ABSENT",
+          "mutation": false
+        },
+        "tasks_revisions": {
+          "complaints": "88d6a2eb73d966de1678fd22ae0dcdbb877bb38d",
+          "journals": "f4ed34315f29400f8610ee5e085d23e0c392f69b",
+          "reporting": "0e564d819eadb0fa89517b837c56bd8401f46a47"
+        },
+        "visual": "VISUAL_NOT_RUN_OWNER_DIRECTED",
+        "independent": "NOT_RUN",
+        "next": "Consolidated Batch 3/4 developer verification: exact Node24 locked build/full units/contracts/architecture/resolver/db_guard; actual migrations/grants 011–112 preserving authorized persistent QA fixtures; app-role HTTP/SQL and cross-module verification of all 113 Batch 4 original/approved-added cases, race/rollback, mixed-load performance, independent and responsive/reference QA. Fix/retest actual failures. Finance DO remains fail-closed until verified BE14 owner facts and Q28 approval. No unauthorized merge/deployment; no repeating unchanged source checks."
+      },
+      "final_source_only_audit": {
+        "entry": "3209230a2997882bd959c0f84dd1914cd4108ccd",
+        "source_revision": "ac16b01db94b641ae4d09064688085b150113aeb",
+        "owner_scope_revision": "66d5331b67d790ea4bdd297597da8d95df834ef9",
+        "tasks_revision": "325e909ea67650f085d83957248c2fac9d97d319",
+        "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "status": "MANUAL_REVIEW_CLOSED_NOT_FORMALLY_ACCEPTED",
+        "method": "Retain existing dual QA source traces, inspect ten remaining partial cases against actual Web/API/backend/database source; no live frontend/backend/test runner/build/database query/migration execution in this continuation.",
+        "role_templates": 12,
+        "custom_location_role_scope": "Explicit current actions and location grants, no implicit access by role name.",
+        "qa": {
+          "total": 113,
+          "source_paths": 103,
+          "partial": 10,
+          "integrated": "NOT_RUN"
+        },
+        "new_confirmed_defects": 0,
+        "previous_repairs_retained": true,
+        "previous_test_evidence": "Historical affected 28/28 only, no new tests executed.",
+        "conditional": "Finance DO verified owner receiving and Q28 approval still required.",
+        "independent": "NOT_RUN",
+        "formal_acceptance": "PENDING",
+        "central_harness_change": "NOT_REQUIRED_FOR_BOUNDED_MANUAL_AUDIT",
+        "merge": "NOT_AUTHORIZED",
+        "deployment": "NOT_AUTHORIZED"
+      }
+    },
+    "purchase_mutation_recovery_followup": {
+      "entry": "ecff6f42559067b04543d0dfc156a7ba6720be30",
+      "source_revision": "f64fb85fdabe3990f100986b5bb69e139749812f",
+      "regression_revision": "a23f3ba7c4806d0e489df50cce1f89c27eeaae8e",
+      "tasks_revision": "322258bdae9483dc116e4894e1588279d4a77685",
+      "status": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+      "tests": "NOT_RUN_OWNER_DIRECTED",
+      "remaining_financial_authority": "Existing D04 purchase-specific policy and legal input authorization, D05 verified lender allocation and Q28 receiving approval unchanged; no assumed financial default or activated workflow."
+    },
+    "financial_source_candidate_followup": {
+      "entry": "2c30ee01e56629eb0f88b1214251f8d74ed01a9d",
+      "source_checkpoint": "27db496121babe465f84ffb503c04aa159686b16",
+      "purchase_arithmetic": "aee856f53a494c4bd3a75f8e72e8cce4ba52f27a",
+      "purchase_tests": "5410b9c48e141e6ab34d3ccb47db296c2e37fa46",
+      "purchase_tasks": "4879eb42e6a31eabb6821a4c7cbc1c8c32922a43",
+      "finance_owner_projection": "a325e578e6598572c09386ffb6276e51886eb74c",
+      "finance_tasks": "5261467b22e0cf632e22b26c27182f4b6d3f361f",
+      "reporting_tasks": "c0fef418111924612105856416e70bc8d3ea278f",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
+      "tests": "NOT_RUN_OWNER_DIRECTED",
+      "status": "PARTIAL_FINANCIAL_SOURCE_CANDIDATES_COMMITTED",
+      "remaining": "Exact approved purchase-specific protected policy, legal draft facts and actual posting integration; verified BE14 and Q28 receiving/reference approval and report wiring. Existing fail-closed gates unchanged; not final handoff."
+    },
+    "purchase_historical_receipt_followup": {
+      "entry": "890d787940e2888e4d5009c0344042eff298f865",
+      "source_revision": "fa00c74be5684cdb3705bd6a374e6f47d2d35062",
+      "regression_revision": "bc227a094f51b744416d7d3c78a00eb8ff0401cd",
+      "tasks_revision": "ad7dd5c41e4882d6a2fb2098e3d079f6889bee8b",
+      "scope": "BE08 US001-QA04/08 and US003-QA04 historical operation status; current location, action, cost and payment permission; no new writes",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
+      "tests": "NOT_RUN_OWNER_DIRECTED",
+      "remaining": "D04 approved lawful purchase calculation and actual legal authority; D05 verified lender facts and Q28 report receiving; no formal cleared handoff"
+    },
+    "consolidated_application_review": {
+      "entry": "8ae127544419cd4d2616d404cc7aef48627fab40",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "scope": "BE01–21 all batches, cross-module workflows and all default/custom role classes",
+      "status": "CROSS_OWNER_SOURCE_REVIEW_RECORDED_EXHAUSTIVE_CURRENT_CASE_RECONCILIATION_PARTIAL",
+      "source_fix": "550b7f43dd93f148a6bfc456b2f292f09b4f335d",
+      "regression": "c298736facf1c4a9e73a3e594bf5b1afbc6f26ee",
+      "regression_execution": "NOT_RUN_OWNER_DIRECTED",
+      "owner_direction": "7a9e0f14a309db56857b840365f3e7bbbbcdf606",
+      "purchase_tasks": "a2aa1bce2aacc2d1ebe5d12a8b9a448414ef4e3b",
+      "consolidated_tasks": "6901b54687426b4a6a85c3817ce786635aaa85ca",
+      "main_at_entry": {
+        "ahead": 164,
+        "behind": 0
+      },
+      "batch3_at_entry": {
+        "base": "cf18ddf19c59c138f83f98109bc6e909dd929e58",
+        "ahead": 117,
+        "behind": 0
+      },
+      "new_defects_fixed": 1,
+      "new_tests_executed": 0,
+      "prior_original_case_evidence": "Retained per-module; not fresh exhaustive independent current-source audit or integrated pass",
+      "conditional_gates": [
+        "D04 products.purchaseTaxPolicies unconditionally CONFIG_REQUIRED pending approved and implemented lawful purchase strategy; purchase completion/return positive workflow not operational yet",
+        "D04 actual POS lawful policy/registration/series/print and verified exact return authority",
+        "D05 verified lender mapping, incoming source and Finance DO report receiving/Q28"
+      ],
+      "handoff": "DEVELOPER_VERIFICATION_CANDIDATE_NOT_FORMALLY_ACCEPTED",
+      "merge": "DEVELOPER_CONDITIONAL_AFTER_REQUIRED_VERIFICATION_AND_OWNER_AUTHORITY_ONLY",
+      "deployment": "NOT_AUTHORIZED",
+      "independent": "NOT_RUN",
+      "current_conditional_gates": [
+        "D04 purchase conditional supported strategy now implemented; actual verified product/purchase legal policy and registration configuration remain required, actual purchase/return execution not verified",
+        "D04 POS lawful policy/registration/series/print and verified exact return authority",
+        "D05 verified lender mapping, incoming source and exact BE14/Q28 receiving/reference approval; finance report source wiring implemented, disabled by default"
+      ],
+      "superseding_source_checkpoint": "1dc03e45264c1e9e4ac8591472792e8e47695e82"
+    },
+    "conditional_financial_source_integration_20261201": {
+      "entry": "89c0c3ffe832884ce09dec86b4a67b44f597a012",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "technical_approval": "2e43d607d7a692b8e269b4bb645c64b25ccb7e10",
+      "source_checkpoint": "1dc03e45264c1e9e4ac8591472792e8e47695e82",
+      "task_checkpoint": "b616b07be9ac6fd6af1cce9cb69a433676b05287",
+      "status": "CONDITIONAL_SUPPORTED_ENVELOPE_IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+      "purchase": {
+        "policy": "Actual protected BE05 current verified rule, migration 113 and least privilege; no seeded policy",
+        "workflow": "Scoped legal options, draft saved legal facts, typed contracts and Web; exact paise rule selection and signed reviewed quote through existing atomic stock/serial/payment posting",
+        "remaining": "Actual approved legal basis, rates, applicable registration, legal proof and protected provision; unsupported statutory variants require separate approved change; runtime positive and negative purchase/return integration not executed"
+      },
+      "finance": {
+        "workflow": "22 report categories source-wired; Finance DO conditional public owner adapter, catalog/read/choices/presentation/browser, exact amount conservation and scoped historical data",
+        "remaining": "Actual lender sender/mailbox/sample/monetary and receipt proof, BE14 exact case and Q28 sample receiving/reference approval; deployment receiving attestation unset by default and no live enablement"
+      },
+      "tests": "Regression cases added or adjusted, execution NOT_RUN_OWNER_DIRECTED; exact generator transformation applied to HTTP/JSON/TS contracts; npm command NOT_RUN",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
+      "handoff": "DEVELOPER_VERIFICATION_CANDIDATE_NOT_FORMAL_ACCEPTANCE",
+      "merge": "DEVELOPER_ONLY_AFTER_REQUIRED_GATES_AND_OWNER_AUTHORITY",
+      "deployment": "NOT_AUTHORIZED"
+    },
+    "final_integrity_audit_20261201": {
+      "entry": "46b1cbfd0591e8d9c05325093ae61ee2dfbdcc91",
+      "source_checkpoint": "127bfec4f11f48d845077d08e4eb6a86cd1d9108",
+      "tracker_checkpoint": "a30e00349d3fae79cfa56471df5074025bf5078e",
+      "purchase": "Unapplied migration 113 corrected, exact SKU current tax class and component shape checked",
+      "finance": "Browser report requires complete typed columns, totals and amount conservation",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
+      "tests": "NOT_RUN_OWNER_DIRECTED",
+      "remaining": "Full build/unit, migration and actual integrated QA, legal/provider setup and exact approvals, formal tracker status reconciliation after evidence. No claim of exhaustive original-case retrace or source acceptance."
+    },
+    "whole_system_nfr_audit_20261201": {
+      "entry": "6cdfedd742ce46d08a6954f93dd66bfd733dd7c2",
+      "source_checkpoint": "50f5fd571171b4c3496b7d82d717c2afcac6cca6",
+      "tracker_checkpoint": "3ce6e87ec24835eb67590d98166937d26a390aae",
+      "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "modules": "BE01–BE21 (21); 22 reporting categories",
+      "status": "CROSS_CUTTING_SOURCE_REVIEW_AND_IDENTIFIED_FIXES_COMMITTED_NOT_FULL_ACCEPTANCE",
+      "scope": "Canonical requirements, prior cross-owner evidence, all module controller families, selected domain paths, primary and selected secondary Web pages, shared security/errors/logging/recovery",
+      "changes": "Shared correlated safe diagnostics, actor/retry metrics, readiness/provider/private-image diagnostics, security headers, safe stream abort, typed UI validation and safe error messages, accessible field focus, screen fallback, deduplicated report-navigation list",
+      "tests": "NOT_RUN_OWNER_DIRECTED; regression cases authored",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT; no exhaustive case retrace or full clone duplicate analysis",
+      "remaining": [
+        "Locked Node24 build/unit/contracts/architecture and fixes",
+        "Migrations and restricted DB grants through 113; integrated positive/negative role/location/concurrency/rollback QA",
+        "Actual responsive/accessibility and reference verification",
+        "D07 measured performance/recovery; log collection/retention/alerts; dependency security and full duplicate scan",
+        "Actual financial/statutory/lender setup and BE14/Q28 approvals; independent review and formal tracker reconciliation"
+      ],
+      "merge": "Conditional developer only after gates; no deployment"
+    },
+    "system_issue_register_20261201": {
+      "whole_application_user_experience_review_20261201": {
+        "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
+        "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "status": "FIXES_IN_PROGRESS_SOURCE_ONLY",
+        "ux_transaction_guard_pass": {
+          "entry": "e2fc24f94ccca51f518bf386cdd879211626c13b",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": "UX-14: extends existing unsaved editor guards to stock inward/outward, both return workflows, transfer draft and receipt, journal account/draft, lead and complaint forms, delivery booking and wallet credit. Confirmed save callbacks release only their guard; existing backend authority and pending recovery unchanged.",
+          "verification": "Same-agent source authoring; readback/re-review pending; no execution under owner restriction."
+        },
+        "ux_operational_continuity_pass": {
+          "entry": "29f36bf26a21c9ef5e42faa393824ea3c5216d92",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": [
+            "UX-03: fixed location read cancels on chooser entry/explicit selection and resumes on exit",
+            "UX-14: source re-review corrected transfer receipt callback arity",
+            "UX-17: transient directory filters for stock, purchase, products, employees, locations, transfers and both return histories; cursors reset",
+            "UX-18: honest shared refresh label",
+            "UX-19: skip link, fallback focus, reduced-motion and touch controls"
+          ],
+          "verification": "Same-agent source-only; no execution."
+        },
+        "ux_report_and_directory_pass": {
+          "entry": "d8a3610dae26cd24d49ec80783fd354c44169932",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": [
+            "UX-16: report visits get individual non-business view routes; group drilldowns preserve exact in-memory filters and parent route, no record IDs in new routes; expired view reopens only through current authorized reports",
+            "UX-17: extends transient filters to sales, estimates, leads, complaints, journals, accounts, delivery; fresh data, cursors reset"
+          ],
+          "verification": "Same-agent source only. Actual browser Back, scope changes and report result reconciliation NOT_RUN."
+        },
+        "ux_setup_editor_pass": {
+          "entry": "2672c4ebc816b440cd0bbc6a0bf7d97b0a3d99a6",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": "UX-14 setup editors: product family/master/rates/tax, employee creation and workplace/salary edit, payroll policy, attendance settings/roster, customer creation, location/legal registration/link, finance-provider mapping/source configuration, discount/coupon and billing setup. Guard is local; no new persistence or backend posting/activation.",
+          "review": "Readback and type/interaction verification pending; no execution."
+        },
+        "ux_access_refresh_pass": {
+          "entry": "ccc29c7d2f4881909797e517bfc4c893d7d35b0d",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": [
+            "UX-11: explicit dashboard and invoice/receipt hierarchy, approved parent return remains",
+            "UX-15: protect private screen until committed authorized React state; supersede in-flight access checks on hide/pagehide and policy hint; no skipping server access checks or measured latency claim",
+            "UX-18: shared active read refresh now covers users, roles, locations, employees in addition to prior operational subscribers",
+            "UX-19: focus visibility strengthened"
+          ],
+          "review": "Same-agent source review: each read uses the original current-scope owner APIs; never a write retry. Auth result sequencing rejects superseded reads, layout reveal checks current verified sequence and active actor. Privacy suspension stays during hidden tab. Report safe origin narrowing corrected. Full runtime/build/DB/independent visual verification not run per owner directive."
+        },
+        "ux_remaining_workflow_source_pass_20261201": {
+          "entry": "8435ff2167ad90a1b5b9a7ffd7c418a393623a21",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "status": "SOURCE_REPAIRS_AUTHORED_PENDING_RUNTIME",
+          "findings": [
+            "UX-03/05: explicit location confirmation verifies selected active option exactly against server response and current policy.",
+            "UX-14: local discard handling for attendance settings/roster/payroll policy, billing series and wallet credit; serial photo staging protected before navigation/reload. Security failures and successful mutations retain existing recovery.",
+            "UX-15: focus/visibility coalesces only masked in-flight access checks; history, reconnect, policy and stream events force revalidation. No performance measurement.",
+            "UX-17: applied filters/period selection retained in attendance, payroll/payslips, roster, product masters, tax, serials, discount/coupon directories within existing actor/policy/location memory store; no cached result rows. Product master automatic refresh only while list visible."
+          ],
+          "review": "Same-agent source changes, no runtime/build/tests/DB/migrations or independent review. Existing 19 UX and 10 SYS entries and original QA IDs preserved. Actual acceptance remains pending."
+        },
+        "ux_transaction_usability_rereview_20261201": {
+          "entry": "b9a062d7c3cf346b66b1453e7b90e40c22f06371",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "status": "SOURCE_REPAIRS_AUTHORED",
+          "reference_blobs": [
+            "cddcca63a4c81698b06ffe90ad6bee94713d5237 (BE13 S01/S02/S22 mobile cart, authoritative review only)",
+            "BE05 accepted product UIUX and shared BE01 pattern"
+          ],
+          "findings": [
+            "UX-14: local Cancel in product-master, customer creation and finance provider editor bypassed shared route guard; local confirmation now checks that editor alone, clears own token before authorized continuation. Product image reorder/staging and account lifecycle confirmation also covered; successful callbacks release own token.",
+            "UX-17: finance provider main directory filter/search continuity, not mapping-copy picker.",
+            "UX-13/19: persistent mobile cart summary shows actual line count and server reviewed payable only when present; jump to cart and back to product search with focus, no new pricing rule; shared action targets and alert wrapping."
+          ],
+          "review": "Same-agent source changes only; no actual runtime, tests/build, DB or independent review. Shared route guard and backend mutation/role/location contracts unchanged. Need verify mobile sticky positioning and all cancel/unknown-result cases on actual browser."
+        },
+        "ux_expert_rereview_20261201": {
+          "entry": "390493d810703059839abb4da117266fac12a6ea",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "review_type": "same-agent UIUX source re-review; actual browser excluded",
+          "status": "SOURCE_REFINEMENTS_COMMITTED_PENDING_VISUAL_AND_INTEGRATED_QA",
+          "reference": "BE01 accepted desktop/tablet/mobile reference blobs ee72f45e046a37280bb142085d97390abdb73da3, 1cbfd279c1ec58f7432c1e6e627db525eab09b85, 97dcc1d2e08dec2153a9ca71f407b4a1a37b2524; BE21 reporting-v1.svg 33b4217e855f1c8ea0be6ab7522241893f756b7f Q01/Q03/Q04/Q25-Q27 source inspected",
+          "findings_and_changes": [
+            "UX-08: preserve sidebar group preferences across navigation; open active group when route changes.",
+            "UX-13/06: narrow viewport location shown in dedicated header row with readable type/name and fixed state; no hidden location selection or rights change.",
+            "UX-02/16: show applied period and authorized scope in dashboard and report view independently of draft filters; ISO local date formed from explicit parts; report scope validation guidance.",
+            "UX-17/19: tablet report cards rather than forcing wide table scrolling; mobile/tablet readable field labels; full-width report links and theme-aware text, scope checkbox touch size."
+          ],
+          "remaining": "Runtime visual/interaction parity, actual performance, full directory and editor coverage, and independent integrated QA remain unverified. No runtime/build/test/DB/migration execution. Existing source dispositions and statutory gates unchanged."
+        },
+        "ux_final_source_checkpoint_20261201": {
+          "entry": "e8e2de423991357ecdd552fe379ef05375b75500",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "source_status": "SOURCE_REPAIR_CANDIDATE",
+          "coverage": "All UX-01 through UX-19 have source changes across the existing branch. Fixed locations are read-only in the workspace header; permitted blank entry routes can be restored after location choice, never prior record drafts. Additional supplier, SKU and attendance capture draft guards; corrected product-master success callback arity; focused return-path assertions authored, not executed.",
+          "source_residual": [
+            "UX-14: individual editor and unknown-operation interaction coverage is not exhaustively validated; no claim every possible mutation state is protected.",
+            "UX-15: measured navigation performance remains open; security revalidation is not bypassed.",
+            "UX-17: transient filters extended to major operational directories, not claimed universal across every secondary picker or directory."
+          ],
+          "qa": "All 19 require developer build/typecheck, unit tests, responsive visual and interaction validation, role/branch/warehouse negative checks and integrated independent QA; no runtime or independent reviewer result claimed. Explicit location selection for multi-location users on reload remains intentional. Source fixes do not authorize deployment or merge."
+        },
+        "ux_source_reconciliation": {
+          "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
+          "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",
+          "fixed_source": [
+            "UX-01",
+            "UX-02",
+            "UX-04",
+            "UX-06",
+            "UX-07",
+            "UX-08",
+            "UX-09",
+            "UX-10",
+            "UX-12",
+            "UX-13"
+          ],
+          "partial": [
+            "UX-03: fixed scope auto-init, multi-scope remains explicit",
+            "UX-05: safe feature-root return, not draft reassignment",
+            "UX-11: group/feature title and authorized parent return link; record-specific breadcrumb labels not exhaustively traced",
+            "UX-14: guarded selected critical editors; other mutable journeys need review",
+            "UX-15: redundant same-route navigation rejected, access suspension retained; performance unmeasured",
+            "UX-16: authorized report routes and bounded scoped filter continuity; grouped drilldown still local, prior visits can be evicted",
+            "UX-17: four directory search/filter states, first page fetched fresh; remaining lists not done",
+            "UX-18: shared read-only refresh hint, subscribed consumers only",
+            "UX-19: heading focus after access reveal; actual accessibility pending"
+          ],
+          "review": "Source readback correction: a delayed fixed location initialization must not remount unrelated editors; preference provider is keyed by actor/policy, replaces only its store on location change, and hooks reset their selections on store/key change. Report visit counter prevents preference-key reuse after bounded eviction. Authorized parent route derives only from filtered navigation; no new rights. Existing fail-closed privacy/auth recheck retained. Full build/unit/visual/browser/integration/independent review NOT_RUN under owner source-only restriction. No production readiness declaration."
+        },
+        "view_continuity_pass": {
+          "entry": "ec38a60481adf24a7f0c83a96056b5bc1ab5ac8d",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [],
+          "partial": [
+            "UX-16: actual dashboard/hub/report routes and scoped transient filter restoration, explicit report origin return; internal grouped drilldown remains local",
+            "UX-17: user, role, customer and catalog directory search/applied filters retained on returning; no stale cursor or row cache, remaining directories and pagination continuity still open"
+          ],
+          "review": "ViewPreferences keyed by actor, policy and working location; bounded in-memory selections only, no persisted records, drafts or browser filter parameters. Report paths resolve only existing report keys and require current authorized catalog membership; report filter changes still use existing owner API and scope validation. Named filter selection is indicated without exposing raw ID. Report access failure clears preferences. Browser history uses existing App route guard. New report visits deliberately use source filter defaults. Account disclosure explicitly hidden when closed. Source self-review only; build, runtime, independent QA NOT_RUN."
+        },
+        "draft_and_account_pass": {
+          "entry": "45d8d3acb76c804a86ee22c51ec5a8c709bae561",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [
+            "UX-04",
+            "UX-12"
+          ],
+          "partial": [
+            "UX-14: guarded POS, estimate, purchase draft, user/role editors and location assignment; other mutable editors and exact browser interaction coverage still require review",
+            "UX-16: guarded indexed Back/Forward when canceling unfinished work; report selection/filter continuity not yet implemented"
+          ],
+          "review": "Mounted-editor registry contains symbols only; successful estimate/user/role/grant mutations release their own guard before route changes; purchase/confirmed POS render clean; policy revocation still clears protected UI and never waits for discard prompt. Native unload/confirm and non-sensitive browser position metadata; no draft persistence or replay. Legacy history entry rejection returns to current path with a new history entry. Header account disclosure uses same existing profile/logout and closes on outside click, Escape, route and privacy suspension. User detail setup guidance shown only where row grant and current action both authorize location assignment. Identity US-003/004/006/007, BE02 assignment, BE08 draft, BE13 POS, BE15 estimate affected; exact original-case retest and independent review NOT_RUN. No backend permissions, schema or transaction changes."
+        },
+        "landing_location_pass": {
+          "entry": "121a291181b37dda134021a75b6f1174c0dc56f7",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [
+            "UX-01",
+            "UX-06"
+          ],
+          "partial": [
+            "UX-02: login now opens authorized reports dashboard for management template when granted",
+            "UX-03: server-designated fixed scope initializes through passive current-policy read; multi-location selection deliberately not persisted",
+            "UX-05: explicit chooser returns to currently allowed feature root; no old draft reassignment; full unsaved editor protection pending"
+          ],
+          "review": "Existing identity_roles.template_key immutable in migration 001; auth/me prioritizes only already delivered routes and does not change grants or response schema. Renamed default roles use same template identity; custom roles use existing permitted route order preference; no operational route -> home. Client rechecks required action list. Location context options verified active/fixed/policy; no private browser storage. Prior invalidated selection is not auto-replaced. WorkingLocation confirmation reuses current server context endpoint and safe root return. Auth service uses passive-read request flag; shared requestJson labels GET passive. Identity US-003-QA01/07/08 and BE02 current scope/switch original cases affected. Regression cases authored, not executed. Same-agent review, not independent.",
+          "remaining": "Actual full build/role login, scope switch, revoked location, responsive and accessibility verification; UX-04/12/14/15/16/17 and residual shell issues remain."
+        },
+        "workspace_shell_pass": {
+          "entry": "bc8de1f706767c397ec207c9a110972233f819fe",
+          "scope": "Owner-approved existing-scope shared workspace refinements; I03/I04 and FR034/035. No business/API/permission changes.",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [
+            "UX-07",
+            "UX-08",
+            "UX-09",
+            "UX-10",
+            "UX-13"
+          ],
+          "partial": [
+            "UX-02: authorized dashboard shortcut; landing pending",
+            "UX-11: parent group and feature title, not record breadcrumb",
+            "UX-18: refresh hint for subscribed read-only consumers",
+            "UX-19: focus after access reveal; runtime keyboard verification pending"
+          ],
+          "remaining": [
+            "UX-01",
+            "UX-03",
+            "UX-04",
+            "UX-05",
+            "UX-06",
+            "UX-12",
+            "UX-14",
+            "UX-15",
+            "UX-16",
+            "UX-17"
+          ],
+          "review": "Same-agent source review only. Existing navigation permission filter precedes search/grouping; compact rail is not search-filtered; drawer closes on suspension; refresh is local read hint only. Identity US-003-QA01/04/05/07/08 affected; no original QA promotion.",
+          "reference_blobs": [
+            "ee72f45e046a37280bb142085d97390abdb73da3",
+            "1cbfd279c1ec58f7432c1e6e627db525eab09b85",
+            "97dcc1d2e08dec2153a9ca71f407b4a1a37b2524"
+          ],
+          "runtime": "NOT_RUN_OWNER_DIRECTED; no build/tests/DB/browser, independent review or merge/deploy."
+        },
+        "review": "SAME_AGENT_SOURCE_REVIEW_NOT_INDEPENDENT",
+        "scope": "Whole-application journey and shared shell, PRD D02/D08/FR006/034/035 and BRD BR-L03; selected operational consumers; not exhaustive per-screen render or original QA retrace.",
+        "findings": {
+          "UX-01": "High approved landing gap: App authenticated() always /home; PRD D02/D08 and BRD §5 role landings. Preserve current grants; no title-derived rights.",
+          "UX-02": "High: Workspace duplicates navigation; actual dashboard within /reports. Improve approved FR006 role-scoped entry using existing report data only.",
+          "UX-03": "High: workingLocation starts null and is lost on reload; verify approved lifecycle and fixed scope, never guess posting location or persist private data.",
+          "UX-04": "Medium: guide existing admin account, location assignment and employee profile journeys; no public registration.",
+          "UX-05": "Medium: WorkingLocation confirm always returns /home; safe permitted return to original task, no draft reassignment.",
+          "UX-06": "Medium: fixed single location still disabled radio and confirmation steps; evaluate C2 approved fixed-scope pattern.",
+          "UX-07": "High: tablet CSS hides nav labels and expansion control; expandable touch-friendly labeled rail.",
+          "UX-08": "Medium refinement: all groups always expanded; consider collapse preserving active context.",
+          "UX-09": "Medium: repeated glyphs for different routes; improve semantic distinctions.",
+          "UX-10": "Medium refinement: long authorized sidebar without search; menu-only local filter if approved; no business-data search expansion.",
+          "UX-11": "Medium: parent-only header and generic Back; consistent human-readable parent hierarchy.",
+          "UX-12": "Medium refinement: duplicate profile entries, sign-out only on profile; improve account access preserving safe logout.",
+          "UX-13": "Medium: mobile header hides active feature title in favor of brand.",
+          "UX-14": "High BR-L03: App navigate/pop no shared unsaved-input guard; POS cart and editors local state; safe voluntary leave protection, never override security revocation or confirmed transaction recovery.",
+          "UX-15": "High UX risk unmeasured: navigate calls refresh(true,true), suspend hides workspace; preserve fail-closed authorization while reviewing latency/feedback.",
+          "UX-16": "Medium: ReportWorkspace selection/filter state not history-bound; safe Back and filter continuity.",
+          "UX-17": "Medium: route keys remount operational lists; preserve permitted transient list context and clear on policy/location change.",
+          "UX-18": "Medium: stale banner says use Refresh, no shared refresh action; safe active-read refresh only.",
+          "UX-19": "Medium: no explicit App/Workspace route-transition focus management."
+        },
+        "remaining": "Prior SYS-01–10 retained. UX-01–19 source improvements committed, including additional operational continuity and draft protection. Actual full role-template/custom-role journeys, approved screen/reference parity, desktop/tablet/mobile light/dark/system accessibility, forms/dialog/PDF behavior, measured performance and integrated independent QA remain unverified. No build/test/runtime/DB/migration execution. No new requirements or QA IDs, merge/deploy. Use existing evidence and verify affected scenarios at the authorized developer checkpoint."
+      },
+      "entry": "b353a9e965b6ea5fd004ca9afb2a76abebe76bdc",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
+      "issues": {
+        "SYS-01": {
+          "status": "SOURCE_FIX_AUTHORED_SAFE_DENIAL",
+          "finding": "NFR-06 safe-denial alternative implemented for shared logical mutations: inherited non-sensitive tab flag blocks new submissions, preserves existing original request check/retry, live notice on interruption/revocation, explicit reconciliation acknowledgment required, no private browser data or opaque operation key persistence. This is safe UI denial, not automatic original-receipt discovery or cross-tab/device enforcement. If storage unavailable or tab closed, original owner history/manual reconciliation remains necessary. Actual recovery browser/security QA not run."
+        },
+        "SYS-02": {
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Approved single-instance scope-filtered SSE implemented and wired to current core transaction owner receipts plus product master/rates/cost/tax, customer/supplier, discount/coupon, attendance setup, payroll issue/policy, finance provider/settings. Explicit branch/warehouse and action scopes, active branch catalog/customer scope, self attendance/payslip targeted to exact employee profile. Commit-only publication, no business payload, coalescing and pending-while-busy handling, initial connect/reconnect/focus read, stale banner and bounded disconnected fallback. Existing read-only consumers across stock/catalog/wallet/sales/purchases/transfers/returns/estimates/delivery/leads/complaints/journals/reports/customer/product/config/attendance/payroll/payslip wired; no write form remount. Remaining exhaustive per-case owner coverage, actual latency p95, proxy/resources and independent review not executed; no claim measured 2s.",
+          "qa": "NFR-07/08; BE01 US003-QA03/04/07/09 and affected owner cases. Authored targeted regressions session-policy.test.mjs; NOT_RUN_OWNER_DIRECTED."
+        },
+        "SYS-03": {
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Implemented approved same-origin server policy-event channel, finite non-sensitive ready/recheck, post-commit policy version invalidation, exact-session logout/replacement closure, conservative expiry, bounded connection/reconnect and passive authorization. Current auth/me revalidates permissions and clears changed policy projection across devices. 30s fallback only while channel unavailable; single-instance design. Actual cross-device/revocation/latency/resource and independent QA not executed. Explicit location-owner audience for scoped data hints; policy change closes old audience."
+        },
+        "SYS-04": {
+          "status": "SOURCE_FIX_AUTHORED_AUTHORIZED_RECOVERY",
+          "finding": "Committed checkout independent of SMTP. Existing BE14 latest DLD explicitly requires original current authorized cashier for AUTO and disallows periodic worker. Added exact same-scope CSRF-checked resume POST for saved invoice: untouched PENDING claims once; stale IN_FLIGHT reconciles UNKNOWN without send; FAILED_NOT_SENT/UNKNOWN never retried by AUTO. Cashier checkout and accessible saved invoice status have explicit recovery controls, finance reviewer existing separate retry retained. Internal AUTO does not extend idle. Autonomous unauthenticated restart sweep not implemented because conflicts with later approved original actor/no periodic worker contract. Actual restart/transport/independent QA remains."
+        },
+        "SYS-05": {
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Sales detail Back destination must be current authorized register/POS or Home. No API/permission changes; existing sales-register-filter test extended.",
+          "qa": "BE13 US003-QA12/13 affected permission navigation, no integrated promotion."
+        },
+        "SYS-06": {
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "All offered navigation grouped into business areas; permissions checked before grouping; no new route/grant."
+        },
+        "SYS-07": {
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Added semantic SVG icons and descriptions for all current offered routes; retained fallback and accessible names."
+        },
+        "SYS-08": {
+          "status": "SOURCE_FIX_AUTHORED_COMPARABLE_DIRECTORIES",
+          "finding": "Shared responsive DirectoryTable now used for comparable supplier, purchase, stock-transfer, delivery, estimate, sales-register, lead, complaint, account and journal directories in addition to existing identity/location/employee directories. All existing scoped fields, business refs, amounts only under cost permission, cursor paging and original available actions preserved. Specialized POS, scanning, report and transaction-editor layouts intentionally remain domain-owned. Actual reference matching and responsive/accessibility interaction QA unexecuted. Customer directory also uses shared responsive listing; existing specialized money/return/report/attendance patterns kept."
+        },
+        "SYS-09": {
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Permission-derived compact grouped home shortcuts; preserves approved I03 without invented KPI data or role grants. Reporting remains separate authorized feature."
+        },
+        "SYS-10": {
+          "status": "SOURCE_FIX_AUTHORED_SHARED_PATTERNS",
+          "finding": "Shared headings, loading/errors, coherent operational refresh/search, grouped home, directory typography/status/action spacing and responsive amount cells; delivery invalid date ranges locally prevented with safe message, no stale metrics shown while invalid. Existing specialized UI patterns preserved; remaining per-reference visual verification deferred per owner, no claim exact visual match or exhaustive all screen review. Changed-source readback corrected transfer directory JSX and responsive recovery acknowledgment."
+        }
+      },
+      "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
+      "next": "Developer locked build/unit, exact source review residuals and integrated QA including original receipt safe-denial limitations, scope-filtered SSE across actual devices/proxy and finance explicit restart recovery; automatic unattended sending needs explicit design authority. No formal acceptance.",
+      "last_source_entry": "9da314be647ba396b906992b3c6c756bffca9026",
+      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
+      "review_readback": {
+        "source": "9da314be647ba396b906992b3c6c756bffca9026",
+        "disposition": "Same-agent source review of committed invalidation, recovery and directory work; Node24 parameter-property and transfer JSX defects corrected in 2309536. No executed tests, runtime, independent or visual claims. Original receipt restoration across forced reload/closed tab/storage unavailable, full cross-device scope latency, autonomous finance email sweep (requires reviewed authority), and exhaustive per-case UI/integration acceptance not complete."
+      }
+    },
+    "developer_handoff_verification_20261201": {
+      "entry_checkpoint": "a5aaf41fab6a84055eeab3b274bb3cb49a5afefe",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "runtime": "Node v24.21.0, npm 11.19.0 (Windows), PostgreSQL 18",
+      "fixes_applied": [
+        "Removed duplicate noteWorkspaceChange import in purchase-draft-service.ts; replaced constructor parameter properties in purchase-completion-service.ts with explicit fields for Node 24 strip-only compatibility.",
+        "Fixed TypeScript strict typing in complaint-input.ts, complaint-service.ts, complaint-linkage.ts, lead-input.ts, lead-service.ts, journal-service.ts, product-purchase-policy.ts, inventory-purchase-return-stock.ts, inventory-sales-return.ts, purchase-return-completion.ts, return-completion.ts, return-eligibility.ts, complaint-api.ts, purchase-return-api.ts, and ReportManagement.tsx.",
+        "Updated inventory-readiness.ts to require sold_sale_ref and sold_line_ref UPDATE privileges granted by 064_sales_completion.sql.",
+        "Aligned unit test boundaries and assertions in architecture-prefix.test.mjs, finance-prepare-review.test.mjs, purchase-return-history.test.mjs, purchase-return-integration.test.mjs, return-completion.test.mjs, and session-policy.test.mjs."
+      ],
+      "verification": {
+        "npm_ci": "PASS (163 packages installed, 0 vulnerabilities)",
+        "npm_audit": "PASS (0 vulnerabilities in full and production trees)",
+        "npm_run_build": "PASS (contracts:check + @beaha/api tsc + @beaha/web tsc & vite build)",
+        "test_backend_unit": "PASS (1013 total: 1008 pass, 0 fail, 5 Windows POSIX directory-permission skips)",
+        "test_web_unit": "PASS (184 total: 184 pass, 0 fail, 0 skipped)",
+        "test_backend_pg": "PASS (1/1 on disposable PostgreSQL beaha_test_handoff_pg)",
+        "test_backend_pg_auth": "NOT_RUN (beaha_migrator/beaha_operator/beaha_app role passwords not in workspace; migration, operator bootstrap, and app-role readiness verified via SET ROLE on disposable PostgreSQL beaha_test_mig_handoff)",
+        "migrations_and_privileges": "PASS on disposable beaha_test_mig_handoff: 113/113 Knex migrations (001-113) + 67/67 privilege SQL scripts as beaha_migrator; provisionProtectedAdministrator as beaha_operator; 23/23 module readiness checks true as restricted beaha_app",
+        "http_security_and_responsive_ui": "PASS: NestJS API booted on 127.0.0.1:3099 (/api/v1/health/live 200 no-store, /api/v1/auth/me 401 no-store, forged Origin rejected 403 ORIGIN_DENIED); production web bundle rendered in headless Chrome at 1440x900, 768x1024, and 390x844 with 0 page errors and 0 horizontal overflow"
+      },
+      "retained_gates": [
+        "D04/D05 statutory tax and finance-DO lender activation inputs remain explicitly fail-closed CONFIG_REQUIRED until client evidence and approvals.",
+        "Native Linux POSIX 0700 image/sandbox tests (5 Windows platform skips) and auth-service.pg.test.mjs with direct role credentials remain for Linux/credentialed staging QA."
+      ]
     }
   },
   "be01_planning": {
@@ -4281,13 +5549,14 @@
         },
         "uiux_review_checkpoint": {
           "status": "DELEGATED_APPROVED",
-          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
-          "sha256": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003",
+          "reviewed_head": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "sha256": "4f402ca10558fad239ce54d7e16b68ab098d214ce449af7db4dd275473da13ac",
           "states": 12,
           "rendered_static_panels": 72,
           "qa_case_client_bindings": 81,
           "reference_lines": 168,
-          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT"
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "supersedes": "c871b02daa622f1c21d9b9e166f9d0ee3b12e3efa4fced4771661cf39000b003"
         },
         "dependency_re_review": {
           "status": "STRUCTURAL_PLAN_CHECK_PASSED_SOURCE_NOT_RUN",
@@ -4310,22 +5579,23 @@
         },
         "dld_final": {
           "status": "DELEGATED_APPROVED",
-          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
-          "sha256": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6",
-          "supersedes": "108be645a88830e0f224bbe25572dc68d1847d0443d209463366bc8626ea0556"
+          "reviewed_head": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "sha256": "30f5f41598850e412981d6b1d6f582f45ad138d0cf4a16d7c2e6431cb42536fe",
+          "supersedes": "979737420bca8c22aa6707aeb4473fbd1767fe441a4c458cddb3071a7044f3b6"
         },
         "planning_approval": {
           "status": "DELEGATED_APPROVED",
-          "reviewed_head": "2643dc670695648e728035b29efb0867ad12906e",
-          "sha256": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e",
-          "task_definitions_sha256": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+          "reviewed_head": "7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "sha256": "fcf73300b2bb22e2aa65847cc02321bccf0c7ea3bce7a148b3f257f65fa71182",
+          "task_definitions_sha256": "f045656f2ecceec0d477f531c924c28e04a8603ece9a7f56b7a093ab704c0aff",
           "ready_stories": [],
           "blocked_stories": [
             "US-001",
             "US-002",
             "US-003"
           ],
-          "execution": "NOT_STARTED"
+          "execution": "IN_PROGRESS_CANDIDATE_NOT_ACCEPTED",
+          "supersedes": "1b555be62d335d2fc1d1dbfd8b0adbbabca5bf7b5ee02086642b093e430d793e"
         },
         "visual_final": {
           "asset": "specs/initiatives/beaha-erp/modules/sales-returns/uiux-assets/sales-returns-v1.svg",
@@ -4345,6 +5615,39 @@
           "qa_execution": "NOT_RUN",
           "approval_and_dependency_status": "UNCHANGED",
           "mandatory_before_affected_source": "Read current evidence; re-review exact affected designs and QA if new facts change approved behavior; open applicable protected reference and create approved redacted fixture; no repeated question."
+        },
+        "sales_return_policy_approval_20261130": {
+          "status": "OWNER_APPROVED_DELEGATED_DESIGN_AND_QA",
+          "date": "2026-11-30",
+          "authority": "Explicit owner approval of preceding proposed business rules; delegated spec/design/QA review",
+          "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "scope": "BE16 FR-028 D04; agreement §8.12",
+          "ordinary_product_rule": "APPROVED",
+          "live_statutory_finance": "VERIFIED_APPLICABLE_POLICY_REQUIRED",
+          "rules": [
+            "full original eligible value",
+            "partial original components",
+            "cumulative rounding and exact conservation",
+            "fully paid authorized settlement",
+            "partial paid verified received cap less prior",
+            "unpaid zero",
+            "finance linked verified policy",
+            "resalable available, damaged unavailable, service no stock",
+            "immutable original, no silent outstanding adjustment or gateway"
+          ],
+          "qa": {
+            "original_ids": 29,
+            "stories": 3,
+            "amended_fixtures": "modules/sales-returns/tasks.md",
+            "execution": "NOT_RUN"
+          },
+          "review": "SAME_AGENT_DELEGATED_DESIGN_NOT_INDEPENDENT",
+          "resolver": "NOT_RUN",
+          "prior_task_digest_discrepancy": {
+            "recorded": "77683ac5f4a21976312e504352fbeb8ba14db19d8e5831038a3f7d7d06b8174a",
+            "actual": "ada6cc00c0626ba436928b786bdc05a7dca7422b693f4bd0d593cb9a19b6c97d",
+            "definitions_identical_to_approved_revision": true
+          }
         }
       },
       {
@@ -5983,16 +7286,25 @@
       }
     },
     "bw07": {
-      "revision": "ffacbdc4993b29547bfcc953335ad644bf290238",
-      "missing_actual_owners": [
-        "BE16 sales returns",
-        "BE17 purchase returns",
-        "BE18 leads",
-        "BE19 complaints",
-        "BE20 notifications"
-      ],
-      "design": "Updated draft receiving scope, 4 additional acceptance cases; exact owner contracts and visual acceptance pending",
-      "next": "Complete actual BE16–20 in their authorized development sequence, then BE21; no premature report source"
+      "revision": "66497baa9800aaf3c82d3587e171609c5ba62aaa",
+      "missing_actual_owners": [],
+      "design": "Scoped BW07 exact delegated design and actual BE21 receiving source implemented; Finance DO conditional separate",
+      "next": "Consolidated actual integrated scope/workforce/payroll/stock verification and visual/independent gates",
+      "historical_entry": {
+        "revision": "ffacbdc4993b29547bfcc953335ad644bf290238",
+        "missing_actual_owners": [
+          "BE16 sales returns",
+          "BE17 purchase returns",
+          "BE18 leads",
+          "BE19 complaints",
+          "BE20 notifications"
+        ],
+        "design": "Updated draft receiving scope, 4 additional acceptance cases; exact owner contracts and visual acceptance pending",
+        "next": "Complete actual BE16–20 in their authorized development sequence, then BE21; no premature report source"
+      },
+      "approval_revision": "78136917c8d8a6b4f242ca4a08a2b2268818469d",
+      "tasks_revision": "23778b95e6a786c786f9b805740b639cf6926146",
+      "source_disposition": "SOURCE_CANDIDATE_NOT_FORMALLY_ACCEPTED"
     },
     "bw08": {
       "revision": "ffacbdc4993b29547bfcc953335ad644bf290238",

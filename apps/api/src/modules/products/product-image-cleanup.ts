@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import type {Knex} from 'knex';
 import type {PrivateImages} from '../../platform/private-image.ts';
 /** Only expired, never-bound stages; committed images are retained. */
@@ -5,7 +6,7 @@ export class ProductImageCleanup{
  private timer:ReturnType<typeof setInterval>|undefined;
  private running:Promise<void>|undefined;
  constructor(private readonly db:Knex,private readonly images:PrivateImages){}
- onModuleInit(){this.timer=setInterval(()=>{if(this.running)return;this.running=this.sweep().catch(()=>{console.error(JSON.stringify({category:'PRODUCT_IMAGE_CLEANUP_UNAVAILABLE'}));}).finally(()=>{this.running=undefined;});},15*60*1000);this.timer.unref();}
+ onModuleInit(){this.timer=setInterval(()=>{if(this.running)return;this.running=this.sweep().catch(()=>{operationDiagnostic('error','PRODUCT_IMAGE_CLEANUP_UNAVAILABLE');}).finally(()=>{this.running=undefined;});},15*60*1000);this.timer.unref();}
  async onModuleDestroy(){if(this.timer)clearInterval(this.timer);await this.running;}
  async sweep(){
   try{await this.images.directory();}catch{return;}
@@ -15,6 +16,6 @@ export class ProductImageCleanup{
    if(ids.length)await tx('products_image').whereIn('id',ids).whereNull('bound_at').whereNull('delete_claimed_at').update({delete_claimed_at:tx.raw('clock_timestamp()')});return due;
   });
   let failed=false;
-  for(const row of rows){try{await this.images.remove(row.storage_ref);await this.db('products_image').where({id:row.id}).whereNull('bound_at').whereNotNull('delete_claimed_at').whereNull('deleted_at').update({deleted_at:this.db.raw('clock_timestamp()')});}catch{if(!failed){failed=true;console.error(JSON.stringify({category:'PRODUCT_IMAGE_STAGE_DELETE_RETRY'}));}}}
+  for(const row of rows){try{await this.images.remove(row.storage_ref);await this.db('products_image').where({id:row.id}).whereNull('bound_at').whereNotNull('delete_claimed_at').whereNull('deleted_at').update({deleted_at:this.db.raw('clock_timestamp()')});}catch{if(!failed){failed=true;operationDiagnostic('error','PRODUCT_IMAGE_STAGE_DELETE_RETRY');}}}
  }
 }

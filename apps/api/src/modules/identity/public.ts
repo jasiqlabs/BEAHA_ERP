@@ -70,8 +70,8 @@ export function attendanceEligibleAccounts(tx:Tx,actor:AuthorizedIdentity,action
 }
 
 /** Only the employee owner supplies user references from already-scoped attendance facts. */
-export function attendanceReportAccounts(tx:Tx,actor:AuthorizedIdentity,allowedUsers:Knex.QueryBuilder,activeOnly=false){
- requireActions(actor,'attendance.records.view');
+export function attendanceReportAccounts(tx:Tx,actor:AuthorizedIdentity,allowedUsers:Knex.QueryBuilder,activeOnly=false,action:'attendance.records.view'|'reports.attendance.view'|'reports.workforce.view'='attendance.records.view'){
+ if(action!=='attendance.records.view'&&action!=='reports.attendance.view'&&!(action==='reports.workforce.view'&&activeOnly))throw denied();requireActions(actor,action);
  const q=tx('identity_users as u').join('identity_roles as r','r.id','u.role_id')
   .whereIn('u.id',allowedUsers).select('u.id as user_id','u.display_name as name');
  if(activeOnly)q.where({'u.active':true,'r.active':true,'r.protected':false});
@@ -90,4 +90,14 @@ export function discountRoleOptions(tx:Tx,a:AuthorizedIdentity,manage=false){
  const q=tx('identity_roles as r').select('r.id','r.name','r.active');
  if(manage)q.where('r.active',true);
  return q;
+}
+
+/** Minimal current account eligibility for already scoped employee profiles. */
+export function leadEligibleAccounts(tx:Tx,a:AuthorizedIdentity,allowedUsers:Knex.QueryBuilder){
+ requireActions(a,'leads.view');
+ return tx('identity_users as u').join('identity_roles as r','r.id','u.role_id').whereIn('u.id',allowedUsers)
+ .where({'u.active':true,'r.active':true,'r.protected':false})
+ .whereExists(function(){this.select('g.action_key').from('identity_role_actions as g').join('identity_actions as ia','ia.action_key','g.action_key').whereRaw('g.role_id=r.id').where({'g.action_key':'leads.view','ia.delivered':true});})
+ .whereExists(function(){this.select('g.action_key').from('identity_role_actions as g').join('identity_actions as ia','ia.action_key','g.action_key').whereRaw('g.role_id=r.id').where('ia.delivered',true).whereIn('g.action_key',['leads.create','leads.edit','leads.followup','leads.status']);})
+ .select('u.id as user_id','u.display_name as name');
 }

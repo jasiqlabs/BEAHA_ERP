@@ -13,14 +13,17 @@ export class FinanceCashierController{
  async complete(@Req() req:Request,@Body() body:unknown){
   requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);
   const context={token:browserCookie(req.headers),csrf:req.headers['x-csrf-token']};
-  const result=await this.service.complete(context,body);
-  if(result.state==='CONFIRMED')await this.service.submitCommittedInvoice(context,result.saleRef);
-  return result;
+  return this.service.complete(context,body);
  }
  @Get('sales/:id/invoice-email/status') @Header('Cache-Control','private, no-store')
  async completionEmailStatus(@Req() req:Request,@Param('id') id:string){return this.service.completionEmailStatus({token:browserCookie(req.headers)},id);}
  @Get('sales/:id/history') @Header('Cache-Control','private, no-store')
  async history(@Req() req:Request,@Param('id') id:string){return this.service.financeHistory({token:browserCookie(req.headers)},id);}
+ @Post('sales/:id/invoice-email/resume') @HttpCode(200) @Header('Cache-Control','private, no-store')
+ async resumeInvoiceEmail(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){
+  requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);
+  return this.service.resumeCommittedInvoiceEmail({token:browserCookie(req.headers),csrf:req.headers['x-csrf-token']},id,body);
+ }
  @Post('sales/:id/invoice-email') @HttpCode(200) @Header('Cache-Control','private, no-store')
  async invoiceEmail(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){
   requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);

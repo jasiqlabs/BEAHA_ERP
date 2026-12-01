@@ -1,18 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
+import {operationDiagnostic,bindObservedActor,recordTransactionRetry,isPassiveReadRequest} from '../../platform/request-observability.ts';
 import { configuredProvider } from './otp-provider.ts';
 import { createOtpAvailability } from './otp-availability.ts';
 import { sessionValid, shouldTouchSession } from './session-policy.ts';
+import {PolicyStreams} from './policy-streams.ts';
+import type {PolicyStreamResponse} from './policy-streams.ts';
+import {beginWorkspaceChanges,finishWorkspaceChanges} from '../../platform/workspace-changes.ts';
+import type {WorkspaceChange,WorkspaceStreamScope} from '../../platform/workspace-changes.ts';
 import { cleanupExpiredSecurityRecords } from './auth-retention.ts';
 import type { OtpProvider } from './otp-provider.ts';
 import { OTP_POLICY as P, neutralMessage, unavailable, invalidCode, waitFault, normalizeMobile, requireCode, requireFlow, secret, digest, subjectKey, verifier, equal, newOtp, newSession, sessionDigest, csrfToken, csrfMatches, sealReference, openReference, windowCounter, neutralRelease, sourceAddress } from './otp-policy.ts';
 
 type Tx = Knex.Transaction;
 type PortalCheck=(tx:Tx,userId:string)=>Promise<boolean>;
+type StreamScopeResolver=(tx:Tx,actor:AuthorizedIdentity)=>Promise<WorkspaceStreamScope>;
 type Env = Readonly<Record<string,string|undefined>>;
 type User = {id:string;display_name:string;mobile_e164:string;role_id:string;active:boolean;security_version:string;version:string};
-type Role = {id:string;name:string;active:boolean;protected:boolean;auth_epoch:string};
+type Role = {id:string;name:string;active:boolean;protected:boolean;auth_epoch:string;template_key?:string|null};
 type Actor = {user:User;role:Role};
 export type AuthorizedIdentity = Readonly<Actor & { actions:readonly string[]; policyVersion:string }>;
 type Guard = {id:number;policy_version:string;bootstrapped_at:Date|null};
@@ -44,11 +50,31 @@ function notSignedIn(){return new ApiFault(401,{code:'SIGN_IN_REQUIRED',message:
 function safeSelf(a:Actor,actions:string[]=[]):Self{return {id:a.user.id,name:a.user.display_name,mobileDisplay:a.user.mobile_e164,roleName:a.role.name,canUseOperations:false};}
 function validToken(token:unknown):token is string{return typeof token==='string'&&/^[A-Za-z0-9_-]{43}$/.test(token);}
 async function dbNow(tx:Tx):Promise<Date>{const r=await tx.raw('SELECT clock_timestamp() AS current_time');const n=r.rows[0]?.current_time;if(!(n instanceof Date))throw unavailable();return n;}
+/** Presentation preference only. The list has already been constructed from current delivered grants. */
+function prioritizeLanding<T extends {path:string}>(navigation:T[],templateKey?:string|null):T[]{
+ const preferences:Record<string,readonly string[]>={
+  master_admin:['/reports'],admin_general_manager:['/reports'],branch_manager:['/reports'],
+  cashier:['/pos','/sales','/estimates'],sales_executive:['/catalog','/leads','/estimates'],
+  warehouse_operator:['/inventory','/stock-transfers'],purchase_operator:['/purchases'],
+  accountant:['/reports','/journals','/journals/accounts'],customer_service:['/complaints'],
+  delivery_executive:['/delivery'],hr_attendance_admin:['/employees','/attendance'],employee:['/attendance','/employee-portal','/attendance/me/payslips']
+ };
+ const fallback=['/reports','/pos','/inventory','/purchases','/catalog','/leads','/complaints','/delivery','/employees','/attendance','/journals','/sales','/estimates','/customers','/stock-transfers','/employee-portal','/attendance/me/payslips'];
+ const candidates=[...(templateKey&&Object.hasOwn(preferences,templateKey)?preferences[templateKey]:[]),...fallback];
+ const preferred=candidates.map(path=>navigation.find(x=>x.path===path)).find(x=>x!==undefined);
+ return preferred?[preferred,...navigation.filter(x=>x!==preferred)]:navigation;
+}
+function reportNavigation(actions:readonly string[]){
+ const candidates=["reports.sales.view","reports.customer_sales.view","reports.purchase.view","reports.supplier_purchase.view","reports.sales_return.view","reports.purchase_return.view","reports.product_inventory.view","reports.branch_stock.view","reports.warehouse_stock.view","reports.stock_transfer.view","reports.payment_mode.view","reports.finance_do.view","reports.wallet.view","reports.gst.view","reports.non_gst.view","reports.estimate.view","reports.delivery.view","reports.leads.view","reports.complaints.view","reports.attendance.view","reports.workforce.view",...(actions.includes("attendance.payroll.view")?["reports.issued_payroll.view"]:[])];
+ const action=candidates.find(k=>actions.includes(k));
+ return action?[{label:'Reports',path:'/reports',allowedActions:[action]}]:[];
+}
 async function txRetry<T>(db:Knex,fn:(tx:Tx)=>Promise<T>):Promise<T>{
   for(let retry=0;;retry++){
     try{return await db.transaction(fn);}
     catch(e:unknown){const code=e&&typeof e==='object'&&'code' in e?e.code:undefined;
       if(retry>=2||(code!=='40001'&&code!=='40P01'))throw e;
+      recordTransactionRetry();
       await new Promise<void>(resolve=>setTimeout(resolve,10+Math.random()*30));}
   }
 }
@@ -90,6 +116,8 @@ async function createSession(tx:Tx,a:Actor,c:Challenge,now:Date,k:Keys,oldToken:
   return {token,user:safeSelf(a,await actionsFor(tx,a)),csrfToken:csrfToken(k.csrf,token)};
 }
 export class IdentityAuthService {
+  private readonly policyStreams=new PolicyStreams();
+  onModuleDestroy(){this.policyStreams.shutdown();}
   private readonly db:Knex;
   private readonly env:Env;
   private readonly keys:Keys|undefined;
@@ -99,8 +127,9 @@ export class IdentityAuthService {
   private nextCleanupAt=0;
   readonly origin:string;
   private readonly portalCheck:PortalCheck|undefined;
-  constructor(db:Knex,env:Env,portalCheck?:PortalCheck){
-    this.portalCheck=portalCheck;
+  private readonly streamScope:StreamScopeResolver|undefined;
+  constructor(db:Knex,env:Env,portalCheck?:PortalCheck,streamScope?:StreamScopeResolver){
+    this.portalCheck=portalCheck;this.streamScope=streamScope;
     this.db=db;this.env=env;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
     this.sendUnavailable=this.provider&&env.AISENSY_API_KEY!=='local-dev'?createOtpAvailability(this.provider.kind):undefined;
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
@@ -110,7 +139,7 @@ export class IdentityAuthService {
   private sessionKey(){if(!this.csrfKey||!this.origin)throw unavailable();return this.csrfKey;}
   private async maybeCleanup(){
     const now=performance.now();if(now<this.nextCleanupAt)return;this.nextCleanupAt=now+60000;
-    try{await cleanupExpiredSecurityRecords(this.db);}catch{console.error(JSON.stringify({severity:'error',category:'IDENTITY_RETENTION_FAILED',correlation:randomUUID()}));}
+    try{await cleanupExpiredSecurityRecords(this.db);}catch(error){operationDiagnostic('error','IDENTITY_RETENTION_FAILED',error);}
   }
   private async admit(source:string,kind:'send'|'verify',k:Keys){
     const ip=sourceAddress(source);
@@ -180,7 +209,7 @@ export class IdentityAuthService {
     }));
     // External work happens after commit, never under a lock. Shadow flows never call provider.
     const result=issue.actor?await p.send(issue.actor.user.mobile_e164,issue.actor.user.display_name,issue.code):{kind:'accepted' as const};
-    if(issue.actor&&result.kind!=='accepted')console.warn(JSON.stringify({category:'OTP_SEND_UNCONFIRMED',outcome:result.kind,provider:p.kind,correlation:randomUUID()}));
+    if(issue.actor&&result.kind!=='accepted')operationDiagnostic('warn','OTP_SEND_UNCONFIRMED',undefined,p.kind,result.kind);
     await txRetry(this.db,async tx=>{
       const s=await tx<Subject>('identity_otp_subject').where({subject_key:issue.key}).forUpdate().first();
       if(s?.current_challenge_id!==issue.id)return;
@@ -237,10 +266,10 @@ export class IdentityAuthService {
       return value({claim,challenge:c,actor,reference});
     });
     if('fault' in initial){if(p.kind==='msg91'&&initial.fault.status===401)await neutralRelease(started);throw initial.fault;}
-    if('token' in initial.value)return initial.value;
+    if('token' in initial.value){if(validToken(oldToken))this.policyStreams.revokeSession(sessionDigest(oldToken).toString('hex'));return initial.value;}
     const remote=initial.value;
     const outcome=await p.verify(remote.actor.user.mobile_e164,remote.reference,code);
-    if(outcome==='unknown'||outcome==='unavailable')console.warn(JSON.stringify({category:'OTP_VERIFY_UNCONFIRMED',provider:p.kind,correlation:randomUUID()}));
+    if(outcome==='unknown'||outcome==='unavailable')operationDiagnostic('warn','OTP_VERIFY_UNCONFIRMED',undefined,p.kind,outcome);
     const finished=await txRetry(this.db,async(tx):Promise<Decision<Login>>=>{
       await guard(tx);
       const a=await actorFor(tx,{id:remote.actor.user.id});
@@ -255,15 +284,17 @@ export class IdentityAuthService {
       return fault(invalidCode());
     });
     if('fault' in finished)await neutralRelease(started);
-    return unwrap(finished);
+    const login=unwrap(finished);if(validToken(oldToken))this.policyStreams.revokeSession(sessionDigest(oldToken).toString('hex'));return login;
   }
   /** All protected owner calls must use this transaction, never a cached browser role. */
-  async authorize<T>(token:unknown,options:{exclusive?:boolean;mutation?:boolean;csrf?:unknown;actions?:readonly string[];interactive?:boolean},work:(tx:Tx,actor:AuthorizedIdentity)=>Promise<T>):Promise<T>{
+  async authorize<T>(token:unknown,options:{exclusive?:boolean;mutation?:boolean;csrf?:unknown;actions?:readonly string[];interactive?:boolean;touchSession?:boolean},work:(tx:Tx,actor:AuthorizedIdentity)=>Promise<T>):Promise<T>{
     if(!validToken(token))throw notSignedIn();
     const key=this.sessionKey(),d=sessionDigest(token);
     if(options.mutation&&!csrfMatches(key,token,options.csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
     const retryForTouch=Symbol('retry-session-touch');
+    let policyChanged=false,committedChanges:WorkspaceChange[]=[];
     const run=(forceWriteLock:boolean)=>txRetry(this.db,async tx=>{
+      policyChanged=false;committedChanges=[];
       const g=await guard(tx,options.exclusive===true);
       const hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
       if(!hint)throw notSignedIn();
@@ -271,28 +302,50 @@ export class IdentityAuthService {
       if(!a)throw notSignedIn();
       const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),beforeLock=await dbNow(tx);
       if(!candidate||!sessionValid(candidate,a,beforeLock))throw notSignedIn();
-      const active=options.interactive===true||options.mutation===true;
+      const active=options.touchSession!==false&&(options.mutation===true||options.interactive===true&&!isPassiveReadRequest());
       const writeLock=forceWriteLock||options.mutation===true||shouldTouchSession(candidate,a,beforeLock,active);
       const query=tx<Session>('identity_sessions').where({token_digest:d});
       const row=await (writeLock?query.forUpdate():query.forShare()).first();
       const now=await dbNow(tx); // A lock wait must never extend an expired session.
       if(!row||!sessionValid(row,a,now))throw notSignedIn();
+      bindObservedActor(digest(key,'operation-observability-actor',a.user.id).toString('hex').slice(0,32));
       const touch=shouldTouchSession(row,a,now,active);
       // Never upgrade a shared row lock in place: roll back before owner work and retry once.
       if(touch&&!writeLock)throw retryForTouch;
       const actions=await actionsFor(tx,a,this.portalCheck);
       if(options.actions?.some(action=>!actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'You do not have permission to perform this action. Contact your administrator.'});
       if(touch)await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
-      return work(tx,{...a,actions,policyVersion:String(g.policy_version)});
+      const collected=options.mutation?beginWorkspaceChanges(tx):undefined;
+      try{
+        const result=await work(tx,{...a,actions,policyVersion:String(g.policy_version)});
+        if(options.exclusive&&options.mutation){const next=await tx<Guard>('identity_security_guard').where({id:1}).first('policy_version');policyChanged=!!next&&String(next.policy_version)!==String(g.policy_version);}
+        committedChanges=collected?[...collected.values()]:[];
+        return result;
+      }finally{if(collected)finishWorkspaceChanges(tx);}
     });
-    try{return await run(false);}catch(error){if(error!==retryForTouch)throw error;return run(true);}
+    let result:T;try{result=await run(false);}catch(error){if(error!==retryForTouch)throw error;result=await run(true);}
+    if(policyChanged)this.policyStreams.invalidatePolicy();
+    else if(committedChanges.length)this.policyStreams.publish(committedChanges);
+    return result;
+  }
+  async openPolicyStream(token:unknown,response:PolicyStreamResponse){
+    if(!validToken(token))throw notSignedIn();
+    const epoch=this.policyStreams.epoch,session=sessionDigest(token).toString('hex');
+    const binding=await this.authorize(token,{interactive:false},async(tx,a)=>{
+      const row=await tx<Session>('identity_sessions').where({token_digest:sessionDigest(token)}).first('expires_at','last_seen_at');
+      if(!row)throw notSignedIn();
+      const scope=this.streamScope?await this.streamScope(tx,a):{all:false,locations:new Set<string>()};
+      const checked=await dbNow(tx);
+      return {session,actor:a.user.id,epoch,ttlMs:Math.max(0,Math.min(row.expires_at.getTime(),row.last_seen_at.getTime()+1800000)-checked.getTime()),audience:{actions:[...a.actions],scope}};
+    });
+    if(this.policyStreams.attach(response,binding)==='full')throw new ApiFault(503,{code:'LIVE_REFRESH_UNAVAILABLE',message:'Live updates are temporarily unavailable. Use Refresh to check the latest information.'});
   }
   async me(token:unknown,interactive=false){
     if(!validToken(token))throw notSignedIn();
     const key=this.sessionKey();
     return this.authorize(token,{interactive},async(_tx,a)=>({
       user:safeSelf(a,[...a.actions]),csrfToken:csrfToken(key,token),policyVersion:a.policyVersion,
-      deliveredActions:[...a.actions],navigation:[...(a.actions.includes('finance.providers.view')?[{label:'Finance providers',path:'/administration/finance-providers',allowedActions:['finance.providers.view']}]:[]),...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[]),...(['employees.view','employees.create'].some(k=>a.actions.includes(k))?[{label:'Employees',path:'/employees',allowedActions:[['employees.view','employees.create'].find(k=>a.actions.includes(k))!]}]:[]),...(['attendance.records.view','attendance.settings.view','attendance.roster.view','attendance.own.mark','attendance.own.history'].some(k=>a.actions.includes(k))?[{label:'Attendance',path:'/attendance',allowedActions:[['attendance.records.view','attendance.settings.view','attendance.roster.view','attendance.own.mark','attendance.own.history'].find(k=>a.actions.includes(k))!]}]:[]),...(['products.master.view','products.master.create'].some(k=>a.actions.includes(k))?[{label:'Products',path:'/products',allowedActions:[['products.master.view','products.master.create'].find(k=>a.actions.includes(k))!]}]:[]),...(['sales_returns.view','sales_returns.lookup','locations.context'].every(k=>a.actions.includes(k))?[{label:'Sales returns',path:'/sales-returns',allowedActions:['sales_returns.view','sales_returns.lookup','locations.context']}]:[]),...(a.actions.includes('estimates.view')&&a.actions.includes('locations.context')?[{label:'Estimates',path:'/estimates',allowedActions:['estimates.view','locations.context']}]:[]),...(a.actions.includes('sales.history.view')&&a.actions.includes('locations.context')?[{label:'Sales register',path:'/sales',allowedActions:['sales.history.view','locations.context']}]:[]),...(a.actions.includes('sales.billing.manage')&&a.actions.includes('locations.context')?[{label:'Billing setup',path:'/billing/series',allowedActions:['sales.billing.manage','locations.context']}]:[]),...(['sales.pos.view','sales.pos.quote','products.pricing.view','customers.lookup','locations.context'].every(k=>a.actions.includes(k))?[{label:'Point of sale',path:'/pos',allowedActions:['sales.pos.view','sales.pos.quote','products.pricing.view','customers.lookup','locations.context']}]:[]),...(a.actions.includes('products.catalog.view')&&a.actions.includes('locations.context')?[{label:'Catalog',path:'/catalog',allowedActions:['products.catalog.view','locations.context']}]:[]),...(['customers.view','customers.lookup','customers.create','customers.edit','customers.correct_mobile'].some(k=>a.actions.includes(k))&&a.actions.includes('locations.context')?[{label:'Customers',path:'/customers',allowedActions:['locations.context',['customers.view','customers.lookup','customers.create','customers.edit','customers.correct_mobile'].find(k=>a.actions.includes(k))!]}]:[]),...(['inventory.stock.view','inventory.inward','inventory.movement.view','inventory.outward','inventory.serial.view'].some(k=>a.actions.includes(k))&&a.actions.includes('locations.context')?[{label:'Inventory',path:'/inventory',allowedActions:['locations.context',['inventory.stock.view','inventory.inward','inventory.movement.view','inventory.outward','inventory.serial.view'].find(k=>a.actions.includes(k))!]}]:[]),...(['purchases.view','purchases.create','suppliers.view','suppliers.create'].some(k=>a.actions.includes(k))&&a.actions.includes('locations.context')?[{label:'Purchases',path:'/purchases',allowedActions:['locations.context',['purchases.view','purchases.create','suppliers.view','suppliers.create'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('customers.lookup')&&a.actions.includes('locations.context')&&['wallet.credit','wallet.balance_view','wallet.history_view'].some(k=>a.actions.includes(k))?[{label:'Store credit',path:'/wallet',allowedActions:['customers.lookup','locations.context',['wallet.credit','wallet.balance_view','wallet.history_view'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('discounts.rules.view')?[{label:'Discount rules',path:'/discounts',allowedActions:['discounts.rules.view']}]:[]),...(a.actions.includes('discounts.coupons.view')?[{label:'Coupons',path:'/coupons',allowedActions:['discounts.coupons.view']}]:[]),...(['delivery.dashboard.view','delivery.bookings.view','delivery.bookings.create','delivery.types.view'].some(k=>a.actions.includes(k))?[{label:'Delivery',path:'/delivery',allowedActions:[['delivery.dashboard.view','delivery.bookings.view','delivery.bookings.create','delivery.types.view'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('stock_transfers.view')?[{label:'Stock transfers',path:'/stock-transfers',allowedActions:['stock_transfers.view']}]:[]),...(a.actions.includes('attendance.payroll.view')?[{label:'Monthly payroll',path:'/attendance/payroll',allowedActions:['attendance.payroll.view']}]:[]),...(a.actions.includes('attendance.payroll_policy.view')?[{label:'Payroll settings',path:'/attendance/payroll/policy',allowedActions:['attendance.payroll_policy.view']}]:[]),...(a.actions.includes('products.tax.view')?[{label:'Tax settings',path:'/tax-policies',allowedActions:['products.tax.view']}]:[]),...(a.actions.includes('attendance.own.payslips')&&a.actions.includes('employees.portal.access')?[{label:'My payslips',path:'/attendance/me/payslips',allowedActions:['employees.portal.access','attendance.own.payslips']}]:[]),...(a.actions.includes('employees.portal.access')?[{label:'Employee portal',path:'/employee-portal',allowedActions:['employees.portal.access']}]:[]),...(a.actions.includes('locations.context')?[{label:'Working location',path:'/working-location',allowedActions:['locations.context']}]:[])],
+      deliveredActions:[...a.actions],navigation:prioritizeLanding([...reportNavigation(a.actions),...(a.actions.includes('finance.providers.view')?[{label:'Finance providers',path:'/administration/finance-providers',allowedActions:['finance.providers.view']}]:[]),...(a.actions.includes('identity.users.view')?[{label:'Users',path:'/administration/users',allowedActions:['identity.users.view']}]:[]),...(a.actions.includes('identity.roles.view')?[{label:'Roles',path:'/administration/roles',allowedActions:['identity.roles.view']}]:[]),...(['locations.view','locations.create','locations.registration.view','locations.registration.manage'].some(k=>a.actions.includes(k))?[{label:'Locations',path:'/administration/locations',allowedActions:[['locations.view','locations.create','locations.registration.view','locations.registration.manage'].find(k=>a.actions.includes(k))!]}]:[]),...(['employees.view','employees.create'].some(k=>a.actions.includes(k))?[{label:'Employees',path:'/employees',allowedActions:[['employees.view','employees.create'].find(k=>a.actions.includes(k))!]}]:[]),...(['attendance.records.view','attendance.settings.view','attendance.roster.view','attendance.own.mark','attendance.own.history'].some(k=>a.actions.includes(k))?[{label:'Attendance',path:'/attendance',allowedActions:[['attendance.records.view','attendance.settings.view','attendance.roster.view','attendance.own.mark','attendance.own.history'].find(k=>a.actions.includes(k))!]}]:[]),...(['products.master.view','products.master.create'].some(k=>a.actions.includes(k))?[{label:'Products',path:'/products',allowedActions:[['products.master.view','products.master.create'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('leads.view')?[{label:'Leads',path:'/leads',allowedActions:['leads.view']}]:[]),...(a.actions.includes('complaints.view')?[{label:'Complaints',path:'/complaints',allowedActions:['complaints.view']}]:[]),...(a.actions.includes('journals.view')?[{label:'Manual journals',path:'/journals',allowedActions:['journals.view']}]:[]),...(a.actions.includes('journals.accounts.view')?[{label:'Basic accounts',path:'/journals/accounts',allowedActions:['journals.accounts.view']}]:[]),...(['purchase_returns.view','purchase_returns.lookup','locations.context'].every(k=>a.actions.includes(k))?[{label:'Purchase returns',path:'/purchase-returns',allowedActions:['purchase_returns.view','purchase_returns.lookup','locations.context']}]:[]),...(['purchase_returns.view','purchase_returns.history'].every(k=>a.actions.includes(k))?[{label:'Purchase return history',path:'/purchase-returns/history',allowedActions:['purchase_returns.view','purchase_returns.history']}]:[]),...(['sales_returns.view','sales_returns.lookup','locations.context'].every(k=>a.actions.includes(k))?[{label:'Sales returns',path:'/sales-returns',allowedActions:['sales_returns.view','sales_returns.lookup','locations.context']}]:[]),...(['sales_returns.view','sales_returns.history'].every(k=>a.actions.includes(k))?[{label:'Sales return history',path:'/sales-returns/history',allowedActions:['sales_returns.view','sales_returns.history']}]:[]),...(a.actions.includes('estimates.view')&&a.actions.includes('locations.context')?[{label:'Estimates',path:'/estimates',allowedActions:['estimates.view','locations.context']}]:[]),...(a.actions.includes('sales.history.view')&&a.actions.includes('locations.context')?[{label:'Sales register',path:'/sales',allowedActions:['sales.history.view','locations.context']}]:[]),...(a.actions.includes('sales.billing.manage')&&a.actions.includes('locations.context')?[{label:'Billing setup',path:'/billing/series',allowedActions:['sales.billing.manage','locations.context']}]:[]),...(['sales.pos.view','sales.pos.quote','products.pricing.view','customers.lookup','locations.context'].every(k=>a.actions.includes(k))?[{label:'Point of sale',path:'/pos',allowedActions:['sales.pos.view','sales.pos.quote','products.pricing.view','customers.lookup','locations.context']}]:[]),...(a.actions.includes('products.catalog.view')&&a.actions.includes('locations.context')?[{label:'Catalog',path:'/catalog',allowedActions:['products.catalog.view','locations.context']}]:[]),...(['customers.view','customers.lookup','customers.create','customers.edit','customers.correct_mobile'].some(k=>a.actions.includes(k))&&a.actions.includes('locations.context')?[{label:'Customers',path:'/customers',allowedActions:['locations.context',['customers.view','customers.lookup','customers.create','customers.edit','customers.correct_mobile'].find(k=>a.actions.includes(k))!]}]:[]),...(['inventory.stock.view','inventory.inward','inventory.movement.view','inventory.outward','inventory.serial.view'].some(k=>a.actions.includes(k))&&a.actions.includes('locations.context')?[{label:'Inventory',path:'/inventory',allowedActions:['locations.context',['inventory.stock.view','inventory.inward','inventory.movement.view','inventory.outward','inventory.serial.view'].find(k=>a.actions.includes(k))!]}]:[]),...(['purchases.view','purchases.create','suppliers.view','suppliers.create'].some(k=>a.actions.includes(k))&&a.actions.includes('locations.context')?[{label:'Purchases',path:'/purchases',allowedActions:['locations.context',['purchases.view','purchases.create','suppliers.view','suppliers.create'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('customers.lookup')&&a.actions.includes('locations.context')&&['wallet.credit','wallet.balance_view','wallet.history_view'].some(k=>a.actions.includes(k))?[{label:'Store credit',path:'/wallet',allowedActions:['customers.lookup','locations.context',['wallet.credit','wallet.balance_view','wallet.history_view'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('discounts.rules.view')?[{label:'Discount rules',path:'/discounts',allowedActions:['discounts.rules.view']}]:[]),...(a.actions.includes('discounts.coupons.view')?[{label:'Coupons',path:'/coupons',allowedActions:['discounts.coupons.view']}]:[]),...(['delivery.dashboard.view','delivery.bookings.view','delivery.bookings.create','delivery.types.view'].some(k=>a.actions.includes(k))?[{label:'Delivery',path:'/delivery',allowedActions:[['delivery.dashboard.view','delivery.bookings.view','delivery.bookings.create','delivery.types.view'].find(k=>a.actions.includes(k))!]}]:[]),...(a.actions.includes('stock_transfers.view')?[{label:'Stock transfers',path:'/stock-transfers',allowedActions:['stock_transfers.view']}]:[]),...(a.actions.includes('attendance.payroll.view')?[{label:'Monthly payroll',path:'/attendance/payroll',allowedActions:['attendance.payroll.view']}]:[]),...(a.actions.includes('attendance.payroll_policy.view')?[{label:'Payroll settings',path:'/attendance/payroll/policy',allowedActions:['attendance.payroll_policy.view']}]:[]),...(a.actions.includes('products.tax.view')?[{label:'Tax settings',path:'/tax-policies',allowedActions:['products.tax.view']}]:[]),...(a.actions.includes('attendance.own.payslips')&&a.actions.includes('employees.portal.access')?[{label:'My payslips',path:'/attendance/me/payslips',allowedActions:['employees.portal.access','attendance.own.payslips']}]:[]),...(a.actions.includes('employees.portal.access')?[{label:'Employee portal',path:'/employee-portal',allowedActions:['employees.portal.access']}]:[]),...(a.actions.includes('locations.context')?[{label:'Working location',path:'/working-location',allowedActions:['locations.context']}]:[])],a.role.template_key),
     }));
   }
   async logout(token:unknown,csrf:unknown){
@@ -309,5 +362,6 @@ export class IdentityAuthService {
       if(!csrfMatches(k,token,csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
       await tx('identity_sessions').where({token_digest:d}).update({revoked_at:now});
     });
+    this.policyStreams.revokeSession(d.toString('hex'));
   }
 }

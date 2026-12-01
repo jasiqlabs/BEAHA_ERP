@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ProductImageLinks,ProductSkuView,ProductImageView} from '@beaha/contracts';
-import {Alert,Busy,Footer,Title,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Footer,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {P,productApi,validProductImage} from './product-api.ts';
@@ -21,7 +21,8 @@ function ImageEditor({props,sku,initial,onDone,onCancel,onRefresh}:{props:Props;
  const {me,onUnauthorized}=props,canView=can(me,P.imageView),edit=allowed(me,sku.allowedActions,P.edit)&&can(me,P.imageUpload);
  const [items,setItems]=useState<Item[]>(()=>initial.map(i=>({id:i.id,source:'existing'}))),[uploading,setUploading]=useState(false),[uploadError,setUploadError]=useState<Notice|null>(null);
  const alive=useRef(true),inFlight=useRef(false);useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
- const m=useLogicalMutation<Omit<ProductImageLinks,'requestKey'>>(P.imageUpload,p=>productApi.linkImages(sku.id,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'images|'+sku.id,productApi.operation);
+ const clearDraft=useUnsavedDraft(edit&&(uploading||items.length!==initial.length||items.some((item,index)=>item.source==='stage'||item.id!==initial[index]?.id)));
+ const m=useLogicalMutation<Omit<ProductImageLinks,'requestKey'>>(P.imageUpload,p=>productApi.linkImages(sku.id,p,me.csrfToken),()=>{clearDraft();onDone();},onUnauthorized,me.user.id,'images|'+sku.id,productApi.operation);
  const stale=m.error?.code==='STALE_RECORD',locked=m.locked||uploading||!edit||stale;
  async function stage(file:File){
   if(inFlight.current||locked||items.length>=6)return;setUploadError(null);

@@ -164,14 +164,27 @@ export async function purchaseDraftLabels(actor:AuthorizedIdentity,tx:Tx,lines:r
 }
 
 /** Purchase quote owner facts, no master cost exposure or price mutation. Existing D04 activation gate remains authoritative. */
-export async function purchaseTaxPolicies(actor:AuthorizedIdentity,skuIds:readonly string[],businessDate:string,tx:Tx){
+import {readVerifiedPurchaseRule,readPurchaseLegalOptions} from './product-purchase-policy.ts';
+import type {PurchaseLegalContext,PurchaseLegalLocation} from './product-purchase-policy.ts';
+export async function purchaseTaxPolicies(actor:AuthorizedIdentity,skuIds:readonly string[],businessDate:string,tx:Tx,context?:PurchaseLegalContext){
  requireActions(actor,'purchases.complete','purchases.cost_view','purchases.cost_enter');
  const ids=[...new Set(skuIds.map(s=>id(s,'skuId')))].sort();if(!ids.length||ids.length>100)throw invalid('lines','Review purchase lines.');
  const rates=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare().select('sku_id','tax_class_id') as {sku_id:string;tax_class_id:string|null}[];
  const classes=[...new Set(rates.map(r=>r.tax_class_id).filter((v):v is string=>v!==null))].sort();
- for(const c of classes)await getTaxPolicy(c,businessDate,tx);
- // No verified strategy exists in BE05. No configuration or synthetic fallback is read from request or env.
- return {state:'CONFIG_REQUIRED' as const,message:'Verified purchase tax and registration setup is required before completion.'};
+ const missing={state:'CONFIG_REQUIRED' as const,message:'Verified purchase tax and registration setup is required before completion.'};
+ const policies=new Map<string,Extract<Awaited<ReturnType<typeof getTaxPolicy>>,{state:'CONFIGURED'}>>();
+ for(const c of classes){const p=await getTaxPolicy(c,businessDate,tx);if(p.state==='CONFIGURED')policies.set(c,p);}
+ if(!context||rates.length!==ids.length||rates.some(r=>!r.tax_class_id||!policies.has(r.tax_class_id)))return missing;
+ const rules=new Map<string,NonNullable<Awaited<ReturnType<typeof readVerifiedPurchaseRule>>>>();
+ for(const p of policies.values()){const rule=await readVerifiedPurchaseRule(tx,p,context,businessDate);if(!rule)return missing;rules.set(p.policyId,rule);}
+ const lines=rates.map(r=>({skuId:r.sku_id,...rules.get(policies.get(r.tax_class_id!)!.policyId)!}));
+ const scope=lines[0]?.scope;if(!scope||lines.some(l=>l.scope!==scope))return missing;
+ return {state:'VERIFIED' as const,scope,lines,policySnapshot:{kind:'VERIFIED_PURCHASE_V1',businessDate,location:context.location,ruleRefs:[...rules.keys()].map(k=>rules.get(k)!.ruleRef),rules:[...rules.values()]}};
+}
+export async function purchaseDraftLegalOptions(actor:AuthorizedIdentity,location:PurchaseLegalLocation,businessDate:string,tx:Tx,action:'purchases.create'|'purchases.edit'){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return readPurchaseLegalOptions(tx,location,businessDate);
 }
 
 /** Movement labels only, never catalog rates or serial authority. */
@@ -373,4 +386,38 @@ async function eligibleDiscountSkuRefs(tx:Tx,skuIds:readonly string[]){
  const ids=[...new Set(skuIds.map(x=>id(x,'skuId')))];
  const rows=await saleOptionsQuery(tx).clearSelect().whereIn('s.id',ids).where('r.discount_applicable',true).whereNotNull('r.minimum_minor').where('r.sale_minor','>',0).select('s.id as skuId') as {skuId:string}[];
  return rows.map(row=>row.skuId);
+}
+
+/** BE18 purpose-bound active SKU identity only, no valuation or stock. */
+export function leadInterestProducts(a:AuthorizedIdentity,tx:Tx,action:'leads.create'|'leads.edit'){
+ if(action!=='leads.create'&&action!=='leads.edit')throw denied();requireActions(a,'leads.view',action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').where({'s.active':true,'f.active':true}).select('s.id','s.item_code as itemCode','f.name as productName');
+}
+
+/** BE19 scoped product identity, not a price, tax or unrestricted master projection. */
+export async function complaintProductIdentity(tx:Tx,a:AuthorizedIdentity,branchValue:string,skuValue:string,purpose:'complaints.lookup'|'complaints.create'|'complaints.edit'){
+ if(!['complaints.lookup','complaints.create','complaints.edit'].includes(purpose))throw denied();
+ requireActions(a,'complaints.view','complaints.lookup',purpose);
+ const scope=await resolveScope(a,purpose,id(branchValue,'branchId'),purpose==='complaints.lookup'?'CURRENT_READ':'ACTIVE_WRITE',tx);
+ if(scope.type!=='BRANCH')throw denied();
+ const skuId=id(skuValue,'skuId');
+ const hint=await tx('products_sku').where({id:skuId}).first('family_id');if(!hint)throw absent();
+ const f=await tx('products_family').where({id:hint.family_id}).select('id','name','brand_id','category_id').forShare().first();if(!f)throw absent();
+ const s=await tx('products_sku').where({id:skuId,family_id:f.id}).select('id').forShare().first();if(!s)throw absent();
+ const brand=f.brand_id?await tx('products_brand').where({id:f.brand_id}).first('name'):null;
+ const category=f.category_id?await tx('products_category').where({id:f.category_id}).first('name'):null;
+ return {skuId:String(s.id),productName:String(f.name),brandName:brand?String(brand.name):null,categoryName:category?String(category.name):null};
+}
+
+/** Report-only labels for actual inventory/transfer owner facts. No price or cost projection. */
+export function reportStockProducts(actor:AuthorizedIdentity,tx:Tx,action:string){
+ if(!['reports.product_inventory.view','reports.branch_stock.view','reports.warehouse_stock.view','reports.stock_transfer.view'].includes(action))throw denied();requireActions(actor,action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').join('products_unit as u','u.id','f.base_unit_id').where('f.kind','GOODS').select('s.id as sku_id','f.id as family_id','s.item_code','f.name as product_name','u.name as unit_label');
+}
+
+/** Names/item codes for already report-scoped SKU references, no pricing/stock or standalone catalog grant. */
+export function reportSkuChoiceNames(tx:Tx,a:AuthorizedIdentity,action:string,ids:ReturnType<Tx['queryBuilder']>){
+ if(!['reports.sales.view','reports.customer_sales.view','reports.purchase.view','reports.supplier_purchase.view','reports.sales_return.view','reports.purchase_return.view','reports.product_inventory.view','reports.branch_stock.view','reports.warehouse_stock.view','reports.stock_transfer.view','reports.gst.view','reports.non_gst.view','reports.estimate.view','reports.complaints.view'].includes(action))throw denied();
+ requireActions(a,action);
+ return tx('products_sku as s').join('products_family as f','f.id','s.family_id').whereIn('s.id',ids).select('s.id',tx.raw("concat_ws(' · ',f.name,s.item_code) AS label"));
 }

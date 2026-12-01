@@ -1,3 +1,4 @@
+import {safeDisplayMessage} from '../../shared/api.ts';
 import type {EstimateProduct,EstimateProductsPage,EstimateQuoteResult,EstimateSummary,EstimatePage,EstimateDetail,EstimateConfirmed,EstimateQuoteInput,EstimateSavedLine,EstimateConversionContext} from '@beaha/contracts';
 import {bad,obj,text,ref,minor,quantity,list,unique,parsePosProduct,parseCustomer} from '../sales/pos-response-common.ts';
 function cursor(v:unknown,count:number){if(v===null)return null;const s=text(v,4096);if(!count||!/^[A-Za-z0-9_-]+$/.test(s))return bad();return s;}
@@ -19,7 +20,7 @@ export function parseEstimateQuote(v:unknown,keys:readonly string[]):EstimateQuo
   const x=obj(v,[...common,'message','netInclusiveMinor',...(state==='PLACE_REQUIRED'?['placeOptions']:[])]);if(!Array.isArray(x.allowedActions)||x.allowedActions.length)return bad();
   const lines=list(x.lines,100,z=>{const l=obj(z,['lineKey',...baseKeys,'netInclusiveMinor']),b=base(l),netInclusiveMinor=minor(l.netInclusiveMinor);if(BigInt(b.grossMinor)!==BigInt(b.itemDiscountMinor)+BigInt(b.billDiscountMinor)+BigInt(netInclusiveMinor))return bad();return {...b,lineKey:text(l.lineKey,120),netInclusiveMinor};});
   if(!lines.length||lines.length!==keys.length||lines.some((l,i)=>l.lineKey!==keys[i]))return bad();const netInclusiveMinor=minor(x.netInclusiveMinor);if(BigInt(netInclusiveMinor)!==sum(lines,'netInclusiveMinor'))return bad();
-  const p={...commercialTotals(lines,x),lines,netInclusiveMinor,message:text(x.message),allowedActions:[] as string[]};return state==='PLACE_REQUIRED'?{...p,status:state,placeOptions:choices(x.placeOptions)}:{...p,status:state};
+  const p={...commercialTotals(lines,x),lines,netInclusiveMinor,message:safeDisplayMessage(text(x.message),'Review the estimate setup with your administrator.'),allowedActions:[] as string[]};return state==='PLACE_REQUIRED'?{...p,status:state,placeOptions:choices(x.placeOptions)}:{...p,status:state};
  }
  const x=obj(v,[...common,'classification','taxableMinor','cgstMinor','sgstMinor','igstMinor','taxMinor','preRoundMinor','roundingMinor','payableMinor','fingerprint','expiresAt','placeOfSupplyCode','placeOptions']);
  if(x.status!=='REVIEWED'||x.classification!=='GST'&&x.classification!=='LAWFUL_NON_GST'||!Array.isArray(x.allowedActions)||x.allowedActions.length)return bad();

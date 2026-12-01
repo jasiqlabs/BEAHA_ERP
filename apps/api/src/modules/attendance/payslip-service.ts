@@ -1,3 +1,4 @@
+import {noteWorkspaceChange,noteWorkspaceEmployeeChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,assertSamePayload,id,absent,stale,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
@@ -41,6 +42,7 @@ export class PayslipService{
    await tx('attendance_payslip').insert({id:ref,employee_id:x.employeeId,branch_id:x.branchId,period_start:period.first,policy_version:v.policyVersion,salary_profile_version:fresh.salaryProfileVersion,eligible_from:v.eligibleFrom,eligible_to:v.eligibleTo,company_name:v.companyName,employee_name:v.employeeName,branch_name:v.branchName,base_monthly_minor:c.baseMonthlyMinor,gross_minor:c.grossMinor,working_days:c.workingDays,present_days:c.presentDays,absent_days:c.absentDays,allowed_absences:c.allowedAbsences,excess_absences:c.excessAbsences,late_days:c.lateDays,deduction_basis_points:c.deductionBasisPoints,deduction_minor:c.deductionMinor,net_minor:c.netMinor,review_fingerprint:Buffer.from(v.reviewFingerprint,'hex'),issued_by:a.user.id});
    await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:x.branchId,event_key:PAY_ISSUE,target_ref:ref,request_key:x.requestKey,safe_changes:JSON.stringify({period:period.first,issued:true})});
    await tx('attendance_operation').insert({actor_id:a.user.id,action_key:PAY_ISSUE,request_key:x.requestKey,branch_id:x.branchId,digest:hash,result_kind:'PAYSLIP',result_ref:ref,result_date:period.first,result_version:null});
+ noteWorkspaceChange(tx,x.branchId,'payroll');noteWorkspaceEmployeeChange(tx,x.employeeId,'ownPayslip');
    return {state:'CONFIRMED' as const,resultRef:ref,branchId:x.branchId,employeeId:x.employeeId,resultDate:period.first};
   });}catch(e){
    if(code(e)==='23505'&&constraint(e)==='attendance_operation_pkey')return this.auth.authorize(req.token,{actions:issueActions,interactive:true},async(tx,a)=>{const previous=await receipt(tx,a,x.requestKey,hash);if(!previous)throw issueUnavailable();return previous;});

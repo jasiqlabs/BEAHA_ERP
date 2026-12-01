@@ -38,3 +38,12 @@ export function reconcileFinanceReviewPayments(review:ReturnType<typeof calculat
  if(proposed>due)return {status:'PAYMENT_EXCEEDS_DOWN_PAYMENT' as const};
  return {...review,proposedCustomerPaymentMinor:proposed.toString(),remainingCustomerDownPaymentMinor:(due-proposed).toString()};
 }
+
+/** Posted report values: no inference from raw lender amounts or email state.
+ * The stored expected allocation is not a confirmed lender settlement. */
+export function financeReportAmounts(payableValue:unknown,expectedValue:unknown,actualValue:unknown){
+ function minor(v:unknown){if(typeof v!=='string'||!/^(0|[1-9][0-9]{0,18})$/.test(v)||BigInt(v)>MAX)throw new Error('Finance report stored amount invariant');return BigInt(v);}
+ const payable=minor(payableValue),expected=minor(expectedValue),actual=minor(actualValue);
+ if(expected<=0n||expected+actual>payable)throw new Error('Finance report amount conservation invariant');
+ return {invoicePayable:String(payable),expectedNet:String(expected),customerDue:String(payable-expected),actualCustomer:String(actual),remainingCustomer:String(payable-expected-actual)};
+}

@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {createHash} from 'node:crypto';
 import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public.ts';
 import {absent,id} from '../identity/public.ts';
@@ -22,9 +23,9 @@ const historyActions=['finance.history.view','sales.invoice.view'];
 export class FinanceEmailDispatch {
  private readonly auth:IdentityAuthService;private readonly env:Env;private readonly sender:Sender;
  constructor(auth:IdentityAuthService,env:Env,sender:Sender=runFinanceSmtp){this.auth=auth;this.env=env;this.sender=sender;}
- private authorize<T>(req:Req,purpose:Purpose,work:(tx:Tx,a:AuthorizedIdentity)=>Promise<T>){return this.auth.authorize(req.token,{actions:purpose==='AUTO'?autoActions:retryActions,mutation:true,csrf:req.csrf},work);}
+ private authorize<T>(req:Req,purpose:Purpose,work:(tx:Tx,a:AuthorizedIdentity)=>Promise<T>){return this.auth.authorize(req.token,{actions:purpose==='AUTO'?autoActions:retryActions,mutation:true,csrf:req.csrf,touchSession:purpose!=='AUTO'},work);}
  /** Minimal read-only status for the original authorized cashier; no history or retry grant. */
- async completionStatus(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:autoActions,interactive:true},async(tx,a)=>{
+ async completionStatus(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:autoActions},async(tx,a)=>{
   await financeSaleAccess(tx,a,saleId,'AUTO');const row=await tx<Row>('finance_invoice_email_intent').where({sale_id:saleId}).first('state');return {status:row?.state??'NOT_REQUIRED' as const};
  });}
  async history(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:historyActions,interactive:true},async(tx,a)=>{
@@ -44,10 +45,10 @@ export class FinanceEmailDispatch {
    return {status:'PREPARED' as const,snapshot:await financeInvoiceSnapshot(tx,a,saleId,purpose)};
   });
   if(prepared.status!=='PREPARED'){
-   if(prepared.status==='IN_FLIGHT'&&purpose==='RETRY')return this.recover(req,saleId,purpose);
+   if(prepared.status==='IN_FLIGHT')return this.recover(req,saleId,purpose);
    return {status:prepared.status};
   }
-  let pdf:Buffer;try{pdf=await renderFinanceInvoice(prepared.snapshot);}catch{return {status:'DOCUMENT_UNAVAILABLE' as const};}
+  let pdf:Buffer;try{pdf=await renderFinanceInvoice(prepared.snapshot);}catch(error){operationDiagnostic('error','FINANCE_INVOICE_DOCUMENT_UNAVAILABLE',error);return {status:'DOCUMENT_UNAVAILABLE' as const};}
   try{
    const claim=await this.authorize(req,purpose,async(tx,a)=>{
     await financeSaleAccess(tx,a,saleId,purpose);const initial=await tx<Row>('finance_invoice_email_intent').where({sale_id:saleId}).first();if(!initial)return {status:'NOT_REQUIRED' as const};
@@ -67,7 +68,7 @@ export class FinanceEmailDispatch {
     return {status:'CLAIMED' as const,attempt:next.attempts,destination:dest};
    });
    if(claim.status!=='CLAIMED')return {status:claim.status};
-   let outcome:EmailOutcome='UNKNOWN';try{outcome=await this.sender(claim.destination,pdf,AbortSignal.timeout(20000));}catch{/* ambiguous provider outcome, never retry automatically */}
+   let outcome:EmailOutcome='UNKNOWN';try{outcome=await this.sender(claim.destination,pdf,AbortSignal.timeout(20000));}catch(error){operationDiagnostic('warn','FINANCE_EMAIL_OUTCOME_UNKNOWN',error);/* ambiguous provider outcome, never retry automatically */}
    return await this.authorize(req,purpose,async(tx,a)=>{
     await financeSaleAccess(tx,a,saleId,purpose);const row=await tx<Row>('finance_invoice_email_intent').where({sale_id:saleId}).forUpdate().first();if(!row)throw absent();
     // Exact attempt and state are the authoritative compare-and-set. A stale

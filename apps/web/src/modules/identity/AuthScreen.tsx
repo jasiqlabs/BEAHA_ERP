@@ -18,7 +18,7 @@ function localMobile(value:string):string{
 function notice(e:unknown):Notice {
   if(e instanceof RequestFault){
     // Only the API's approved safe business envelope is used, never raw transport error text.
-    return {message:e.details.message,field:e.details.field,retry:e.details.retryAfterSeconds};
+    return {message:e.details.message+(e.details.supportRef?' Support reference: '+e.details.supportRef:''),field:e.details.field,retry:e.details.retryAfterSeconds};
   }
   return {message:'The request could not be confirmed. Check your connection and try again.'};
 }
