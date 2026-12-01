@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {subscribeWorkspaceHint} from '../shared/workspace-invalidation.ts';
+import {subscribeWorkspaceHint,notifyLocalWorkspace} from '../shared/workspace-invalidation.ts';
+import {connectPolicyStream} from '../shared/policy-stream.ts';
 import type {AuthMe,LocationOption} from '@beaha/contracts';
 import {AuthScreen} from '../modules/identity/AuthScreen.tsx';
 import {OwnPayslips} from '../modules/attendance/Payslips.tsx';
@@ -67,7 +68,7 @@ export function App(){
   const [workingLocation,setWorkingLocation]=useState<{actor:string;policyVersion:string;option:LocationOption}|null>(null);
   const [appearance,setAppearance]=useState<Appearance>(readAppearance),[working,setWorking]=useState(false);
   const sequence=useRef(0),active=useRef(false),loggingOut=useRef(logoutPending()),csrf=useRef('');
-  const lastInteractive=useRef(0),refreshing=useRef(false);
+  const lastInteractive=useRef(0),refreshing=useRef(false),policyStreamReady=useRef(false);
   function suspend(){document.documentElement.dataset.privateSuspended='true';}
   function reveal(){delete document.documentElement.dataset.privateSuspended;}
   const refresh=useCallback(async(interactive=false,hide=true)=>{
@@ -109,12 +110,20 @@ export function App(){
     // Defer until the confirmed mutation callback has completed its navigation.
     const unsubscribe=subscribeWorkspaceHint(hint=>{if(hint==='policy')queueMicrotask(()=>{if(active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false&&!refreshing.current)restore();});});
     // Bounded active-tab fallback; a read-only check never extends session idle time.
-    const policyTimer=window.setInterval(()=>{if(active.current&&!loggingOut.current&&!refreshing.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,false);},30000);
+    const policyTimer=window.setInterval(()=>{if(!policyStreamReady.current&&active.current&&!loggingOut.current&&!refreshing.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,false);},30000);
     // Reconnect is another access-validation boundary. No activity credit is granted.
     window.addEventListener('online',restore);window.addEventListener('focus',restore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
     document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);
     return ()=>{unsubscribe();window.clearInterval(policyTimer);window.removeEventListener('online',restore);window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
   },[refresh]);
+  const streamActor=screen==='private'?me?.user.id:undefined;
+  useEffect(()=>{
+    if(!streamActor)return;
+    let disposed=false;
+    const recheck=()=>{if(!disposed&&active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,true);};
+    const stop=connectPolicyStream({onReady(reconnect){policyStreamReady.current=true;if(reconnect){recheck();notifyLocalWorkspace('read');}},onLost(){policyStreamReady.current=false;},onRecheck(){policyStreamReady.current=false;recheck();}});
+    return ()=>{disposed=true;policyStreamReady.current=false;stop();};
+  },[streamActor,refresh]);
   function authenticated(current:AuthMe){
     setWorkingLocation(null);
     clearLogicalOperations();

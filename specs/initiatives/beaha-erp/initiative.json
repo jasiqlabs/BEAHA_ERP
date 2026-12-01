@@ -2810,11 +2810,11 @@
         },
         "SYS-02": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Scoped inventory/stock/movement, catalog, wallet and sales register read views now refresh on confirmed same-browser mutations, focus/reconnect and bounded 15-second active-only fallback; leads/complaints/journals use event/focus refresh. No private payload or IDs cross tabs, no background polling of every branch, no form/cart remount. Cross-device scope-safe server hints and approved 2s p95 remain unimplemented/unmeasured. Purchase/supplier directory, transfer directory, delivery list+metrics, estimates and reports/dashboard now use targeted existing authorized revalidation on focus/online/local hints; explicit refresh on purchase, transfer, delivery and dashboard. No auto refresh of purchase pickers or write/review forms. Stock/catalog/wallet can recover from read failure on a later focus/hint without recurring failure polling. Default JSON read deadline 30s where no explicit signal. Source-only; server-sent scope hints and NFR-07 2s remain unresolved."
+          "finding": "Scoped inventory/stock/movement, catalog, wallet and sales register read views now refresh on confirmed same-browser mutations, focus/reconnect and bounded 15-second active-only fallback; leads/complaints/journals use event/focus refresh. No private payload or IDs cross tabs, no background polling of every branch, no form/cart remount. Cross-device scope-safe server hints and approved 2s p95 remain unimplemented/unmeasured. Purchase/supplier directory, transfer directory, delivery list+metrics, estimates and reports/dashboard now use targeted existing authorized revalidation on focus/online/local hints; explicit refresh on purchase, transfer, delivery and dashboard. No auto refresh of purchase pickers or write/review forms. Stock/catalog/wallet can recover from read failure on a later focus/hint without recurring failure polling. Default JSON read deadline 30s where no explicit signal. Source-only; server-sent scope hints and NFR-07 2s remain unresolved. Server-side policy channel delivered; business-location hints still outstanding, no global business-event leakage."
         },
         "SYS-03": {
-          "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Current policy rechecked on cross-tab policy hints and noninteractive 30-second visible/online active-tab fallback with existing overlapping-request guard; no session idle extension; existing backend authorization still authoritative. Server-side push invalidation across devices and measured latency remain pending. Same-tab policy changes also request revalidation after the confirmed mutation callback; concurrent existing auth check is retained. Security regression in active-view fallback corrected: shared browser JSON GET/HEAD are passive except explicit interactive /auth/me; request-local backend flag suppresses only session idle touch, never authorization/expiry/CSRF. Mutations remain active. BE01 US003-QA03/04/09 regression authored, NOT_RUN."
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Implemented approved same-origin server policy-event channel, finite non-sensitive ready/recheck, post-commit policy version invalidation, exact-session logout/replacement closure, conservative expiry, bounded connection/reconnect and passive authorization. Current auth/me revalidates permissions and clears changed policy projection across devices. 30s fallback only while channel unavailable; single-instance design. Actual cross-device/revocation/latency/resource and independent QA not executed."
         },
         "SYS-04": {
           "status": "SOURCE_FIX_AUTHORED_RESTART_RECOVERY_PENDING",
@@ -2848,8 +2848,8 @@
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Durable forced-reload receipt recovery, cross-device scope-filtered server invalidation and automatic finance email restart sweep require reviewed owner-specific designs. Actual per-reference UI and developer verification remain outstanding.",
-      "last_source_entry": "5393f408de9e6ecd4cab0445d2edf4caf79d46c2",
+      "next": "Implement owner-scoped business read hints, durable forced-reload receipt recovery and finance restart design; complete UI consistency and actual developer QA gates.",
+      "last_source_entry": "88aa612bb4ba12aa47a5c4d171d7bba3f4aef64c",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
       "review_readback": {
         "source": "d54c008c84bc95c800665dd70097862dc9c3b670",

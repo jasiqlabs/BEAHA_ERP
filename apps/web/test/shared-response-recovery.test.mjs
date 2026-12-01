@@ -60,3 +60,5 @@ test('passive reads cannot manufacture interactive session activity',async()=>{
 });
 
 test('unbounded JSON reads have a default deadline, explicit caller signal is retained, writes unchanged',async()=>{const original=globalThis.fetch,calls=[];globalThis.fetch=async(_url,init)=>{calls.push(init.signal);return Response.json({});};try{await requestJson('/catalog');const signal=new AbortController().signal;await requestJson('/reports',{signal});await requestJson('/pos/complete',{method:'POST',body:'{}'});assert.ok(calls[0] instanceof AbortSignal);assert.equal(calls[1],signal);assert.equal(calls[2],undefined);}finally{globalThis.fetch=original;}});
+
+test('local refresh hints do not accept arbitrary payloads',()=>{for(const v of ['ready','recheck',{actor:'private'},42])assert.equal(validWorkspaceHint(v),false);});

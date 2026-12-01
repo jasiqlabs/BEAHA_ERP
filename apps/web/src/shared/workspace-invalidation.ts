@@ -5,10 +5,11 @@ const channelName='beaha-workspace-refresh-v1';
 const eventName='beaha-workspace-refresh';
 export const policyMutationHint=(action:string):WorkspaceHint=>/^(?:identity\.users\.|identity\.roles\.|locations\.|employees\.)/.test(action)?'policy':'read';
 export const validWorkspaceHint=(v:unknown):v is WorkspaceHint=>v==='read'||v==='policy';
+export function notifyLocalWorkspace(hint:WorkspaceHint){if(typeof window!=='undefined'&&validWorkspaceHint(hint))try{window.dispatchEvent(new CustomEvent(eventName,{detail:hint}));}catch{/* authoritative reads remain available */}}
 export function publishWorkspaceHint(action:string){
  if(typeof window==='undefined')return;
  const hint=policyMutationHint(action);
- try{window.dispatchEvent(new CustomEvent(eventName,{detail:hint}));}catch{/* reads remain authoritative */}
+ notifyLocalWorkspace(hint);
  try{if(typeof BroadcastChannel!=='undefined'){const channel=new BroadcastChannel(channelName);try{channel.postMessage(hint);}finally{channel.close();}}}catch{/* focus/manual refresh remains available */}
 }
 export function subscribeWorkspaceHint(callback:(hint:WorkspaceHint)=>void,includeLocal=true):()=>void{

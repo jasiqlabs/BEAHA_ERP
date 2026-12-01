@@ -34,3 +34,9 @@ test('cookie is exact, rejects duplicates, no Domain or plaintext storage',()=>{
   assert.equal(sessionCookie('',0),'__Host-beaha_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax');
   assert.throws(()=>sessionCookie('bad',28800));
 });
+
+import {PolicyStreams} from '../src/modules/identity/policy-streams.ts';
+import {EventEmitter} from 'node:events';
+function streamResponse(){const r=Object.assign(new EventEmitter(),{chunks:[],headers:{},destroyed:false,writableEnded:false,setHeader(k,v){this.headers[k]=v;},flushHeaders(){},write(v){this.chunks.push(v);return true;},end(){this.writableEnded=true;this.emit('close');},destroy(){this.destroyed=true;this.emit('close');}});return r;}
+test('policy stream caps connections, does not expose identifiers, and closes revoked sessions',()=>{const h=new PolicyStreams(2,1),a=streamResponse(),b=streamResponse(),c=streamResponse();try{const x={session:'digest-a',actor:'actor-a',ttlMs:60000,epoch:h.epoch};assert.equal(h.attach(a,x),'attached');assert.equal(h.attach(c,x),'full');assert.equal(h.attach(b,{...x,session:'digest-b',actor:'actor-b'}),'attached');h.revokeSession('digest-a');assert.equal(a.writableEnded,true);assert.equal(b.writableEnded,false);assert.equal(h.size,1);assert.equal(a.chunks.join('').includes('digest-a'),false);h.invalidatePolicy();assert.equal(b.writableEnded,true);assert.equal(h.size,0);assert.equal(h.attach(c,x),'closed');assert.match(c.chunks.join(''),/recheck/);}finally{h.shutdown();}});
+test('policy streams release capacity on client disconnect and shutdown',()=>{const h=new PolicyStreams(1,1),a=streamResponse(),b=streamResponse();const x={session:'digest',actor:'actor',ttlMs:60000,epoch:h.epoch};try{assert.equal(h.attach(a,x),'attached');a.emit('close');assert.equal(h.size,0);assert.equal(h.attach(b,x),'attached');h.shutdown();assert.equal(b.writableEnded,true);assert.equal(h.size,0);}finally{h.shutdown();}});
