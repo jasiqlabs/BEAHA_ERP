@@ -1761,9 +1761,9 @@
     "stage": "DEVELOPMENT",
     "module": "BE-21",
     "story": "US-003",
-    "status": "CONSOLIDATED_BE01_21_CROSS_OWNER_SOURCE_REVIEW_PARTIAL_FORMAL_GATES_PENDING",
-    "source_checkpoint": "a23f3ba7c4806d0e489df50cce1f89c27eeaae8e",
-    "next": "Resume only outstanding exact current source cases and missing approved financial policy/return/finance authority; developer verification candidate is the consolidated Batch 4 branch. No repeat unchanged evidence. Developer Node24 locked build, full unit checks, fix/retest, actual required isolated migration/role/integration, independent review and conditional owner-authorized remote main merge. No ChatGPT live tests or merge.",
+    "status": "CONSOLIDATED_CONDITIONAL_FINANCIAL_SOURCE_WIRED_DEVELOPER_VERIFICATION_PENDING",
+    "source_checkpoint": "1dc03e45264c1e9e4ac8591472792e8e47695e82",
+    "next": "Developer verification of exact consolidated Batch 4 feature branch: locked Node24 install/build/contract check and full unit suites, fix/retest, authorized isolated migration/privilege prefix through 113, actual restricted app-role API/DB and responsive UI original QA, independent critical review, actual financial/legal/lender configuration and reference approvals or explicit owner disposition of disabled scope, then conditional authorized remote main merge. No ChatGPT live tests or merge.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
       "base": "0e7966bff5c2c1f0d3ad6e03d794ed78937b2e9a",
@@ -2736,7 +2736,36 @@
       "handoff": "DEVELOPER_VERIFICATION_CANDIDATE_NOT_FORMALLY_ACCEPTED",
       "merge": "DEVELOPER_CONDITIONAL_AFTER_REQUIRED_VERIFICATION_AND_OWNER_AUTHORITY_ONLY",
       "deployment": "NOT_AUTHORIZED",
-      "independent": "NOT_RUN"
+      "independent": "NOT_RUN",
+      "current_conditional_gates": [
+        "D04 purchase conditional supported strategy now implemented; actual verified product/purchase legal policy and registration configuration remain required, actual purchase/return execution not verified",
+        "D04 POS lawful policy/registration/series/print and verified exact return authority",
+        "D05 verified lender mapping, incoming source and exact BE14/Q28 receiving/reference approval; finance report source wiring implemented, disabled by default"
+      ],
+      "superseding_source_checkpoint": "1dc03e45264c1e9e4ac8591472792e8e47695e82"
+    },
+    "conditional_financial_source_integration_20261201": {
+      "entry": "89c0c3ffe832884ce09dec86b4a67b44f597a012",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "technical_approval": "2e43d607d7a692b8e269b4bb645c64b25ccb7e10",
+      "source_checkpoint": "1dc03e45264c1e9e4ac8591472792e8e47695e82",
+      "task_checkpoint": "b616b07be9ac6fd6af1cce9cb69a433676b05287",
+      "status": "CONDITIONAL_SUPPORTED_ENVELOPE_IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+      "purchase": {
+        "policy": "Actual protected BE05 current verified rule, migration 113 and least privilege; no seeded policy",
+        "workflow": "Scoped legal options, draft saved legal facts, typed contracts and Web; exact paise rule selection and signed reviewed quote through existing atomic stock/serial/payment posting",
+        "remaining": "Actual approved legal basis, rates, applicable registration, legal proof and protected provision; unsupported statutory variants require separate approved change; runtime positive and negative purchase/return integration not executed"
+      },
+      "finance": {
+        "workflow": "22 report categories source-wired; Finance DO conditional public owner adapter, catalog/read/choices/presentation/browser, exact amount conservation and scoped historical data",
+        "remaining": "Actual lender sender/mailbox/sample/monetary and receipt proof, BE14 exact case and Q28 sample receiving/reference approval; deployment receiving attestation unset by default and no live enablement"
+      },
+      "tests": "Regression cases added or adjusted, execution NOT_RUN_OWNER_DIRECTED; exact generator transformation applied to HTTP/JSON/TS contracts; npm command NOT_RUN",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
+      "handoff": "DEVELOPER_VERIFICATION_CANDIDATE_NOT_FORMAL_ACCEPTANCE",
+      "merge": "DEVELOPER_ONLY_AFTER_REQUIRED_GATES_AND_OWNER_AUTHORITY",
+      "deployment": "NOT_AUTHORIZED"
     }
   },
   "be01_planning": {
