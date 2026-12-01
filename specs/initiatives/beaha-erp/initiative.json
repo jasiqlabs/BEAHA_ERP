@@ -2848,6 +2848,21 @@
           ],
           "review": "Same-agent source review: each read uses the original current-scope owner APIs; never a write retry. Auth result sequencing rejects superseded reads, layout reveal checks current verified sequence and active actor. Privacy suspension stays during hidden tab. Report safe origin narrowing corrected. Full runtime/build/DB/independent visual verification not run per owner directive."
         },
+        "ux_transaction_usability_rereview_20261201": {
+          "entry": "b9a062d7c3cf346b66b1453e7b90e40c22f06371",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "status": "SOURCE_REPAIRS_AUTHORED",
+          "reference_blobs": [
+            "cddcca63a4c81698b06ffe90ad6bee94713d5237 (BE13 S01/S02/S22 mobile cart, authoritative review only)",
+            "BE05 accepted product UIUX and shared BE01 pattern"
+          ],
+          "findings": [
+            "UX-14: local Cancel in product-master, customer creation and finance provider editor bypassed shared route guard; local confirmation now checks that editor alone, clears own token before authorized continuation. Product image reorder/staging and account lifecycle confirmation also covered; successful callbacks release own token.",
+            "UX-17: finance provider main directory filter/search continuity, not mapping-copy picker.",
+            "UX-13/19: persistent mobile cart summary shows actual line count and server reviewed payable only when present; jump to cart and back to product search with focus, no new pricing rule; shared action targets and alert wrapping."
+          ],
+          "review": "Same-agent source changes only; no actual runtime, tests/build, DB or independent review. Shared route guard and backend mutation/role/location contracts unchanged. Need verify mobile sticky positioning and all cancel/unknown-result cases on actual browser."
+        },
         "ux_expert_rereview_20261201": {
           "entry": "390493d810703059839abb4da117266fac12a6ea",
           "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",

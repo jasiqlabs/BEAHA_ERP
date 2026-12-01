@@ -135,9 +135,10 @@ function Lifecycle({me,id,onNavigate,onUnauthorized,mobileChange}:Props&{id:stri
  const {user,pending,error,load}=useUser(id,onUnauthorized);
  const [mobile,setMobile]=useState(''),[confirmed,setConfirmed]=useState(false),[localError,setLocalError]=useState<Notice|null>(null);
  const portal=useEmployeePortalReview(!mobileChange&&user&&!user.active&&user.roleActive&&user.employeePortal?{mode:'user-activate',userId:id}:null,onUnauthorized);
+ const clearDraft=useUnsavedDraft(!!mobile.trim()||confirmed);
  const mutation=useLogicalMutation<Omit<UserEdit,'requestKey'>|Omit<UserStatus,'requestKey'>>(mobileChange?P.userEdit:P.userStatus,async payload=>{
   const saved=mobileChange?await identityApi.editUser(id,payload as UserEdit,me.csrfToken):await identityApi.userStatus(id,payload as UserStatus,me.csrfToken);return {resultRef:saved.id};
- },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,base+'/'+id+(mobileChange?'/mobile':'/status'));
+ },ref=>{clearDraft();onNavigate(base+'/'+ref);},onUnauthorized,me.user.id,base+'/'+id+(mobileChange?'/mobile':'/status'));
  if(pending)return <main className="workspace-content"><Busy/></main>;
  const allowed=user&&(mobileChange?may(me,P.userEdit)&&user.allowedActions.includes(P.userEdit)&&(me.user.id!==id||user.protected):may(me,P.userStatus)&&user.allowedActions.includes(P.userStatus)&&!user.protected);
  if(!user||!allowed||accessUnavailable(mutation.error))return <main className="workspace-content"><Title title="Action unavailable" back={()=>onNavigate(base+'/'+id)}/><Alert value={mutation.error??error??{message:user?.protected&&!mobileChange?'This administrator is protected. Its required access cannot be removed.':'You do not have permission to perform this action.'}}/></main>;

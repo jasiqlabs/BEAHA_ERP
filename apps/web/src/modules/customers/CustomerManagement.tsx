@@ -3,7 +3,7 @@ import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,CustomerMinimal,CustomerPage,LocationOption} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft,confirmDraftDiscard} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {L,locationApi} from '../locations/location-api.ts';
 import {C,customerApi,validMobile} from './customer-api.ts';
@@ -55,7 +55,8 @@ export function CustomerCreateForm({me,branch,onUnauthorized,onNavigate,mobile,o
  const [name,setName]=useState(''),[number,setNumber]=useState(mobile),[address,setAddress]=useState(''),[local,setLocal]=useState<Notice|null>(null);
  const [confirmation,setConfirmation]=useState<{item:CustomerMinimal|null}|null>(null);
  const received=useRef<CustomerMinimal|null>(null);
- useUnsavedDraft(!confirmation&&(!!name.trim()||number!==mobile||!!address.trim()));
+ const dirtyDraft=!confirmation&&(!!name.trim()||number!==mobile||!!address.trim()),clearDraft=useUnsavedDraft(dirtyDraft);
+ const cancel=()=>{if(confirmDraftDiscard(dirtyDraft)){clearDraft();onCancel();}};
  const mutation=useLogicalMutation<Draft>(C.create,async p=>{received.current=null;const r=await customerApi.create(p,me.csrfToken);received.current=r.customer;return r;},()=>setConfirmation({item:received.current}),onUnauthorized,me.user.id,branch.id,async(key,action)=>{received.current=null;return customerApi.operation(key,action);});
  const error=local??mutation.error;
  function submit(){setLocal(null);mutation.clearError();if(!name.trim()){setLocal({field:'name',message:'Enter a customer name.'});return;}if(!validMobile(number)){setLocal({field:'mobile',message:'Enter a valid 10-digit Indian mobile number.'});return;}mutation.submit({name,mobile:number,address,locationId:branch.id});}
@@ -67,7 +68,7 @@ export function CustomerCreateForm({me,branch,onUnauthorized,onNavigate,mobile,o
  <Field id="address" label="Address (optional)" error={error}><textarea id="address" className="admin-textarea" maxLength={500} autoComplete="off" value={address} onChange={e=>{setAddress(e.target.value);setLocal(null);mutation.clearError();}}/></Field>
  <p className="workspace-note">A customer is shared centrally; no duplicate per branch.</p>
  {error?.code==='DUPLICATE_CUSTOMER_MOBILE'?<section className="customer-inline-error" role="alert"><strong>Mobile already registered</strong><p>No customer was created or changed. Other customer details are not disclosed.</p>{has(me,C.lookup)&&<button type="button" className="secondary-button" onClick={()=>onLookup(number)}>Return to lookup</button>}{!has(me,C.lookup)&&<p>Contact an authorized colleague to look up the customer.</p>}</section>:error&&(!error.field||!['name','mobile','address'].includes(error.field))&&<Alert value={error}/>}
- <div className="admin-actions"><button type="submit" className="primary-button" disabled={mutation.locked}>{mutation.state==='pending'?'Saving customer…':'Save customer'}</button><button type="button" className="secondary-button" disabled={mutation.locked} onClick={onCancel}>Cancel</button></div></fieldset></form><UnknownActions mutation={mutation}/></>;
+ <div className="admin-actions"><button type="submit" className="primary-button" disabled={mutation.locked}>{mutation.state==='pending'?'Saving customer…':'Save customer'}</button><button type="button" className="secondary-button" disabled={mutation.locked} onClick={cancel}>Cancel</button></div></fieldset></form><UnknownActions mutation={mutation}/></>;
 }
 function CustomerArea(props:Scope){
  const {me,branch,onNavigate}=props,[mode,setMode]=useState<Mode>(()=>initial(me)),[mobile,setMobile]=useState(''),[selected,setSelected]=useState<CustomerMinimal|null>(null);

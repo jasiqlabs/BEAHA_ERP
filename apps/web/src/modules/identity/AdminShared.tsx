@@ -23,9 +23,10 @@ export function useUnsavedDraft(dirty:boolean){
  // Confirmed mutation callbacks can release their own guard before navigating.
  return useCallback(()=>setDraftDirty(token.current,false),[]);
 }
-export function confirmDraftLeave(){
- return !dirtyEditors.size||window.confirm('You have unfinished changes. Leave without saving them? If a submission was not confirmed, check its status before trying again.');
+export function confirmDraftDiscard(dirty:boolean){
+ return !dirty||window.confirm('You have unfinished changes. Leave without saving them? If a submission was not confirmed, check its status before trying again.');
 }
+export function confirmDraftLeave(){return confirmDraftDiscard(dirtyEditors.size>0);}
 
 export type Notice={message:string;field?:string;code?:string;status?:number;supportRef?:string};
 export function notice(e:unknown):Notice{
