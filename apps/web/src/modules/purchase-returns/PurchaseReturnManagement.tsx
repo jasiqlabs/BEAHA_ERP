@@ -1,3 +1,4 @@
+import {FormInputFault,formInputMessage} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,PurchaseReturnEligibleDetail,PurchaseReturnEligibleLine,PurchaseReturnInvoiceCandidate,PurchaseReturnReviewResult,PurchaseReturnSelection,PurchaseReturnCompleteInput,PurchaseReturnConfirmed,PurchaseReturnReviewInput,PurchaseReturnSettlement} from '@beaha/contracts';
 import {Alert,Busy,Field,ReadField,Title,notice,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
@@ -11,10 +12,10 @@ const blank=():Draft=>({qty:'',units:{}});
 export function selectedPurchaseItems(lines:PurchaseReturnEligibleLine[],draft:Record<string,Draft>):PurchaseReturnSelection[]{
  const result:PurchaseReturnSelection[]=[];
  for(const l of lines){const d=draft[l.sourceLineId]??blank();if(l.serialized){const unitRefs=l.eligibleUnits.filter(u=>d.units[u.unitRef]).map(u=>u.unitRef).sort();if(unitRefs.length)result.push({sourceLineId:l.sourceLineId,baseQty:String(unitRefs.length),unitRefs});continue;}
-  if(!d.qty.trim())continue;const q=scaledQuantity(d.qty.trim());if(q===null||q===0n)throw new Error('Enter a positive quantity with up to six decimal places.');if(q>scaledQuantity(l.eligibleBaseQty)!)throw new Error('The selected quantity exceeds the eligible quantity for '+l.productName+'.');
+  if(!d.qty.trim())continue;const q=scaledQuantity(d.qty.trim());if(q===null||q===0n)throw new FormInputFault('Enter a positive quantity with up to six decimal places.');if(q>scaledQuantity(l.eligibleBaseQty)!)throw new FormInputFault('The selected quantity exceeds the eligible quantity for '+l.productName+'.');
   result.push({sourceLineId:l.sourceLineId,baseQty:quantityText(q),unitRefs:[]});
  }
- if(!result.length||result.length>100||result.reduce((n,l)=>n+l.unitRefs.length,0)>500)throw new Error('Select between 1 and 100 original items, with no more than 500 physical units.');
+ if(!result.length||result.length>100||result.reduce((n,l)=>n+l.unitRefs.length,0)>500)throw new FormInputFault('Select between 1 and 100 original items, with no more than 500 physical units.');
  return result;
 }
 export function PurchaseReturnManagement(p:Props){
@@ -46,15 +47,15 @@ function ReturnWorkspace(p:Props&{location:LocationOption}){
  function changedSettlement(){setSettlementDirty(true);setConfirmOpen(false);setError(null);mutation.clearError();}
  function entries():PurchaseReturnSettlement[]{
   const r=refund.trim()?rupeesToMinor(refund.trim()):'0',c=credit.trim()?rupeesToMinor(credit.trim()):'0';
-  if(r===null||c===null)throw new Error('Enter valid supplier refund and credit amounts with up to two decimal places.');
-  if(r!=='0'&&!canRefund||c!=='0'&&!canCredit)throw new Error('Permission is required for this supplier settlement.');
-  if(review?.status==='REVIEWED'&&BigInt(r)+BigInt(c)>BigInt(review.maximumSettlementMinor))throw new Error('The supplier refund and credit exceed the verified eligible amount.');
+  if(r===null||c===null)throw new FormInputFault('Enter valid supplier refund and credit amounts with up to two decimal places.');
+  if(r!=='0'&&!canRefund||c!=='0'&&!canCredit)throw new FormInputFault('Permission is required for this supplier settlement.');
+  if(review?.status==='REVIEWED'&&BigInt(r)+BigInt(c)>BigInt(review.maximumSettlementMinor))throw new FormInputFault('The supplier refund and credit exceed the verified eligible amount.');
   const out:PurchaseReturnSettlement[]=[];
   if(r!=='0')out.push({kind:'SUPPLIER_REFUND',amountMinor:r,...(refundMode.trim()?{modeLabel:refundMode.trim()}:{}),...(refundRef.trim()?{reference:refundRef.trim()}: {})});
   if(c!=='0')out.push({kind:'SUPPLIER_CREDIT',amountMinor:c,...(creditRef.trim()?{reference:creditRef.trim()}: {})});
   return out;
  }
- function submit(){if(!canReview||!detail||active.current||mutation.locked)return;setConfirmOpen(false);mutation.clearError();let input:PurchaseReturnReviewInput;try{const lines=selectedPurchaseItems(detail.lines,draft);if(!reason.trim())throw new Error('Enter the reason for this return.');input={locationId:p.location.id,originalPurchaseRef:detail.purchaseRef,lines,reason:reason.trim(),settlement:entries()};}catch(e){setError({message:e instanceof Error?e.message:'Review the selected items.'});setSettlementDirty(true);return;}
+ function submit(){if(!canReview||!detail||active.current||mutation.locked)return;setConfirmOpen(false);mutation.clearError();let input:PurchaseReturnReviewInput;try{const lines=selectedPurchaseItems(detail.lines,draft);if(!reason.trim())throw new FormInputFault('Enter the reason for this return.');input={locationId:p.location.id,originalPurchaseRef:detail.purchaseRef,lines,reason:reason.trim(),settlement:entries()};}catch(e){setError({message:formInputMessage(e,'Review the selected items.')});setSettlementDirty(true);return;}
   void run(()=>purchaseReturnApi.review(input,detail.invoiceDisplay,p.me.csrfToken),v=>{setReview(v);setReviewInput(v.status==='REVIEWED'?input:null);setSettlementDirty(false);});
  }
  function confirmReturn(){if(busy||!confirmOpen||!canComplete||settlementDirty||!detail||review?.status!=='REVIEWED'||!reviewInput||mutation.error)return;
