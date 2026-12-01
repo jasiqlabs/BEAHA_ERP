@@ -67,5 +67,5 @@ export function observeHttpFailure(req:RequestLike,status:number,code:string,err
  * finite safe metadata are accepted, never arbitrary log objects. */
 export function operationDiagnostic(level:'warn'|'error',event:string,error?:unknown,provider?:unknown,outcome?:unknown){
  const o=scope.getStore();
- write(level,{category:category(event),supportRef:o?.supportRef??ref(),operation:o?.operation??'background',...(error===undefined?{}:{cause:failureCategory(error)}),...(provider==='aisensy'||provider==='msg91'?{provider}:{}),...(typeof outcome==='string'&&/^[a-z_]{1,32}$/.test(outcome)?{outcome}:{})});
+ write(level,{category:category(event),supportRef:o?.supportRef??ref(),operation:o?.operation??'background',...(error===undefined?{}:{cause:failureCategory(error)}),...(provider==='aisensy'||provider==='msg91'?{provider}:{}),...(typeof outcome==='string'&&['accepted','rejected','unknown','unavailable','match','no_match'].includes(outcome)?{outcome}:{})});
 }
