@@ -60,7 +60,7 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
     return()=>observer.disconnect();
   },[menu]);
   useEffect(()=>{const mq=window.matchMedia('(min-width: 1024px)');const close=()=>{if(mq.matches)setMenu(false);};mq.addEventListener('change',close);return()=>mq.removeEventListener('change',close);},[]);
-  useEffect(()=>{setMenu(false);setSearch('');setGroupOverrides({});if(accountMenu.current)accountMenu.current.open=false;},[path]);
+  useEffect(()=>{setMenu(false);setSearch('');if(accountMenu.current)accountMenu.current.open=false;},[path]);
   const groups=groupWorkspaceNavigation(me.navigation,me.deliveredActions),nav=groups.flatMap(g=>g.items);
   const profile=path==='/profile',home=path==='/home';
   const saleDetail=/^\/sales\/[0-9a-f-]{36}(\/receipts)?$/i.exec(path);
@@ -68,7 +68,8 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
   function go(to:string){setMenu(false);if(accountMenu.current)accountMenu.current.open=false;onNavigate(to);}
   const activeNav=nav.filter(n=>path===n.path||path.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0];
   const activeGroup=groups.find(g=>g.items.some(n=>n.path===activeNav?.path));
-  const currentTitle=home?'Workspace':profile?'My profile':saleDetail?(saleDetail[1]?'Recorded receipts':'Recorded invoice'):path==='/reports'?'Dashboard':activeNav?.label??'Workspace';
+  useEffect(()=>{if(activeGroup)setGroupOverrides(v=>v[activeGroup.label]===true?v:{...v,[activeGroup.label]:true});},[activeGroup?.label,path]);
+  const currentTitle=home?'Workspace':profile?'My profile':saleDetail?(saleDetail[1]?'Recorded receipts':'Recorded invoice'):path==='/reports'?'Dashboard':path==='/reports/catalog'?'Reports':activeNav?.label??'Workspace';
   const compact=tablet||collapsed;
   const query=search.trim().toLocaleLowerCase();
   function links(rail:boolean){

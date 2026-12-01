@@ -2848,6 +2848,20 @@
           ],
           "review": "Same-agent source review: each read uses the original current-scope owner APIs; never a write retry. Auth result sequencing rejects superseded reads, layout reveal checks current verified sequence and active actor. Privacy suspension stays during hidden tab. Report safe origin narrowing corrected. Full runtime/build/DB/independent visual verification not run per owner directive."
         },
+        "ux_expert_rereview_20261201": {
+          "entry": "390493d810703059839abb4da117266fac12a6ea",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "review_type": "same-agent UIUX source re-review; actual browser excluded",
+          "status": "SOURCE_REFINEMENTS_COMMITTED_PENDING_VISUAL_AND_INTEGRATED_QA",
+          "reference": "BE01 accepted desktop/tablet/mobile reference blobs ee72f45e046a37280bb142085d97390abdb73da3, 1cbfd279c1ec58f7432c1e6e627db525eab09b85, 97dcc1d2e08dec2153a9ca71f407b4a1a37b2524; BE21 reporting-v1.svg 33b4217e855f1c8ea0be6ab7522241893f756b7f Q01/Q03/Q04/Q25-Q27 source inspected",
+          "findings_and_changes": [
+            "UX-08: preserve sidebar group preferences across navigation; open active group when route changes.",
+            "UX-13/06: narrow viewport location shown in dedicated header row with readable type/name and fixed state; no hidden location selection or rights change.",
+            "UX-02/16: show applied period and authorized scope in dashboard and report view independently of draft filters; ISO local date formed from explicit parts; report scope validation guidance.",
+            "UX-17/19: tablet report cards rather than forcing wide table scrolling; mobile/tablet readable field labels; full-width report links and theme-aware text, scope checkbox touch size."
+          ],
+          "remaining": "Runtime visual/interaction parity, actual performance, full directory and editor coverage, and independent integrated QA remain unverified. No runtime/build/test/DB/migration execution. Existing source dispositions and statutory gates unchanged."
+        },
         "ux_final_source_checkpoint_20261201": {
           "entry": "e8e2de423991357ecdd552fe379ef05375b75500",
           "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
