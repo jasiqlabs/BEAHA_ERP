@@ -44,6 +44,7 @@ function cell(v:unknown,c:ReportColumn):ReportCell{
 }
 export function parseReport(v:unknown,item:ReportCatalogItem,actions:readonly string[]):ReportResult{
  const r=record(v),k=key(r.key);if(k!==item.key)return bad();
+ if(k==='FINANCE_DO'&&(!item.available||r.amountMeaning!=='EXPECTED_FINANCE_NOT_SETTLEMENT'))return bad();
  if(!actions.includes('reports.'+k.toLowerCase()+'.view')||k==='ISSUED_PAYROLL'&&!actions.includes('attendance.payroll.view'))throw new RequestFault(403,{code:'REPORT_ACCESS_CHANGED',message:'Your report access changed. Refresh your permissions.'});
  const cols=columns(r.columns);if(cols.some(c=>!item.columns.some(x=>x.key===c.key&&x.kind===c.kind)))return bad();
  const rows=unique(bounded(r.rows,50,v=>{const x=record(v),rowKey=integer(x.rowKey),cells=bounded(x.cells,20,y=>{const c=cols.find(c=>c.key===record(y).key);return c?cell(y,c):bad();});if(cells.length!==cols.length||new Set(cells.map(c=>c.key)).size!==cols.length)return bad();
