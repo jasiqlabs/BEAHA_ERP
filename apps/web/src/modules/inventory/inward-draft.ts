@@ -1,3 +1,4 @@
+import {FormInputFault} from '../../shared/api.ts';
 import type {InventoryInwardOption,InventoryUnitOption,InventoryInwardLine} from '@beaha/contracts';
 export type PhysicalDraft={serial:string;imeis:string;photoStageId?:string;expiresAt?:string};
 export type LineDraft={key:number;product:InventoryInwardOption;unitId:string;qty:string;physical:PhysicalDraft[]};
@@ -11,7 +12,7 @@ export function converted(qty:string,unit:InventoryUnitOption|undefined):{value:
  return {value:(base/SCALE).toString()+(rest?'.'+rest:''),count:base%SCALE===0n?base/SCALE:null};
 }
 export function prepareDraft(lines:LineDraft[],reason:string):{lines:InventoryInwardLine[];reason:string}{
- const fail=(message:string):never=>{throw Error(message);};
+ const fail=(message:string):never=>{throw new FormInputFault(message);};
  if(!reason.trim()||[...reason.trim()].length>500||/[\u0000-\u001f\u007f]/u.test(reason.trim()))return fail('Enter a reason, up to 500 characters.');
  if(!lines.length||lines.length>100)return fail('Add between 1 and 100 stock lines.');
  if(lines.reduce((n,l)=>n+l.physical.length,0)>500)return fail('Enter no more than 500 physical units per stock entry.');
