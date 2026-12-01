@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,assertSamePayload,changeDigest,denied,nextVersion} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -32,6 +33,7 @@ export async function appendWalletMovement(tx:Tx,a:AuthorizedIdentity,x:{custome
  const entry:Entry={id:ref,customer_id:x.customerId,location_id:x.locationId,actor_id:a.user.id,amount_minor:calc.amountMinor,account_version:version,source_kind:x.sourceKind,source_ref:x.sourceRef,payload_digest:x.digest};
  await tx('wallet_entry').insert({...entry,kind:x.direction,balance_after_minor:calc.balanceMinor});
  await tx('wallet_operation').insert({actor_id:a.user.id,action_key:x.action,request_key:x.requestKey,location_id:x.locationId,payload_digest:x.digest,entry_id:ref});
+ noteWorkspaceChange(tx,x.locationId,'wallet');
  await tx('wallet_audit').insert({id:randomUUID(),actor_id:a.user.id,location_id:x.locationId,entry_id:ref,event_key:x.action,request_key:x.requestKey});
  return entry;
 }

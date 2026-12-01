@@ -7,12 +7,15 @@ import { createOtpAvailability } from './otp-availability.ts';
 import { sessionValid, shouldTouchSession } from './session-policy.ts';
 import {PolicyStreams} from './policy-streams.ts';
 import type {PolicyStreamResponse} from './policy-streams.ts';
+import {beginWorkspaceChanges,finishWorkspaceChanges} from '../../platform/workspace-changes.ts';
+import type {WorkspaceChange,WorkspaceStreamScope} from '../../platform/workspace-changes.ts';
 import { cleanupExpiredSecurityRecords } from './auth-retention.ts';
 import type { OtpProvider } from './otp-provider.ts';
 import { OTP_POLICY as P, neutralMessage, unavailable, invalidCode, waitFault, normalizeMobile, requireCode, requireFlow, secret, digest, subjectKey, verifier, equal, newOtp, newSession, sessionDigest, csrfToken, csrfMatches, sealReference, openReference, windowCounter, neutralRelease, sourceAddress } from './otp-policy.ts';
 
 type Tx = Knex.Transaction;
 type PortalCheck=(tx:Tx,userId:string)=>Promise<boolean>;
+type StreamScopeResolver=(tx:Tx,actor:AuthorizedIdentity)=>Promise<WorkspaceStreamScope>;
 type Env = Readonly<Record<string,string|undefined>>;
 type User = {id:string;display_name:string;mobile_e164:string;role_id:string;active:boolean;security_version:string;version:string};
 type Role = {id:string;name:string;active:boolean;protected:boolean;auth_epoch:string};
@@ -110,7 +113,7 @@ export class IdentityAuthService {
   private nextCleanupAt=0;
   readonly origin:string;
   private readonly portalCheck:PortalCheck|undefined;
-  constructor(db:Knex,env:Env,portalCheck?:PortalCheck){
+  constructor(db:Knex,env:Env,portalCheck?:PortalCheck,private readonly streamScope?:StreamScopeResolver){
     this.portalCheck=portalCheck;
     this.db=db;this.env=env;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
     this.sendUnavailable=this.provider&&env.AISENSY_API_KEY!=='local-dev'?createOtpAvailability(this.provider.kind):undefined;
@@ -274,9 +277,9 @@ export class IdentityAuthService {
     const key=this.sessionKey(),d=sessionDigest(token);
     if(options.mutation&&!csrfMatches(key,token,options.csrf))throw new ApiFault(403,{code:'CSRF_DENIED',message:'Refresh this page and try again.'});
     const retryForTouch=Symbol('retry-session-touch');
-    let policyChanged=false;
+    let policyChanged=false,committedChanges:WorkspaceChange[]=[];
     const run=(forceWriteLock:boolean)=>txRetry(this.db,async tx=>{
-      policyChanged=false;
+      policyChanged=false;committedChanges=[];
       const g=await guard(tx,options.exclusive===true);
       const hint=await tx<Session>('identity_sessions').where({token_digest:d}).first('user_id');
       if(!hint)throw notSignedIn();
@@ -297,21 +300,28 @@ export class IdentityAuthService {
       const actions=await actionsFor(tx,a,this.portalCheck);
       if(options.actions?.some(action=>!actions.includes(action)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'You do not have permission to perform this action. Contact your administrator.'});
       if(touch)await tx('identity_sessions').where({token_digest:d}).update({last_seen_at:now});
-      const result=await work(tx,{...a,actions,policyVersion:String(g.policy_version)});
-      if(options.exclusive&&options.mutation){const next=await tx<Guard>('identity_security_guard').where({id:1}).first('policy_version');policyChanged=!!next&&String(next.policy_version)!==String(g.policy_version);}
-      return result;
+      const collected=options.mutation?beginWorkspaceChanges(tx):undefined;
+      try{
+        const result=await work(tx,{...a,actions,policyVersion:String(g.policy_version)});
+        if(options.exclusive&&options.mutation){const next=await tx<Guard>('identity_security_guard').where({id:1}).first('policy_version');policyChanged=!!next&&String(next.policy_version)!==String(g.policy_version);}
+        committedChanges=collected?[...collected.values()]:[];
+        return result;
+      }finally{if(collected)finishWorkspaceChanges(tx);}
     });
     let result:T;try{result=await run(false);}catch(error){if(error!==retryForTouch)throw error;result=await run(true);}
     if(policyChanged)this.policyStreams.invalidatePolicy();
+    else if(committedChanges.length)this.policyStreams.publish(committedChanges);
     return result;
   }
   async openPolicyStream(token:unknown,response:PolicyStreamResponse){
     if(!validToken(token))throw notSignedIn();
     const epoch=this.policyStreams.epoch,session=sessionDigest(token).toString('hex');
     const binding=await this.authorize(token,{interactive:false},async(tx,a)=>{
-      const row=await tx<Session>('identity_sessions').where({token_digest:sessionDigest(token)}).first('expires_at','last_seen_at');const now=await dbNow(tx);
+      const row=await tx<Session>('identity_sessions').where({token_digest:sessionDigest(token)}).first('expires_at','last_seen_at');
       if(!row)throw notSignedIn();
-      return {session,actor:a.user.id,epoch,ttlMs:Math.max(0,Math.min(row.expires_at.getTime(),row.last_seen_at.getTime()+1800000)-now.getTime())};
+      const scope=this.streamScope?await this.streamScope(tx,a):{all:false,locations:new Set<string>()};
+      const checked=await dbNow(tx);
+      return {session,actor:a.user.id,epoch,ttlMs:Math.max(0,Math.min(row.expires_at.getTime(),row.last_seen_at.getTime()+1800000)-checked.getTime()),audience:{actions:[...a.actions],scope}};
     });
     if(this.policyStreams.attach(response,binding)==='full')throw new ApiFault(503,{code:'LIVE_REFRESH_UNAVAILABLE',message:'Live updates are temporarily unavailable. Use Refresh to check the latest information.'});
   }

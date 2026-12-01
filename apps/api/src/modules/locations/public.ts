@@ -433,3 +433,10 @@ export async function reportLocationSelection(tx:Tx,a:AuthorizedIdentity,action:
  const scope=await authorizedReportLocations(tx,a,action),allowed=new Map(scope.locations.filter(l=>!branchOnly||l.type==='BRANCH').map(l=>[l.id,l]));
  if(new Set(refs).size!==refs.length||refs.some(r=>!allowed.has(r)))throw denied();return allowed;
 }
+
+/** Scope from actual explicit grants, never association metadata. */
+export async function workspaceStreamScope(tx:Tx,a:AuthorizedIdentity){
+ if(a.role.protected)return {all:true,locations:new Set<string>()};
+ const ids=await tx('locations_user_grant').where({user_id:a.user.id}).orderBy('location_id').limit(1001).pluck('location_id') as string[];
+ return {all:false,locations:new Set(ids.length<=1000?ids:[])};
+}

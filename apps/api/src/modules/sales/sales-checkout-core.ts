@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {denied,requireActions,requireAdminKeys,stale} from '../identity/public.ts';
@@ -153,6 +154,7 @@ export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:
  if(p.delivery)await createForSale(p.delivery,tx);
  const result=await saleOperationStatus(tx,a,command.requestKey);
  if(result.state!=='CONFIRMED'||(x.deliveryRequired&&result.deliveryOutcome!=='CONFIRMED'))throw stale();
+ noteWorkspaceChange(tx,x.branchId,'sale','stock');
  // Caller exposes result only after the enclosing identity-authorized Tx commits.
  return result;
 }

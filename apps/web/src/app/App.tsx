@@ -121,7 +121,7 @@ export function App(){
     if(!streamActor)return;
     let disposed=false;
     const recheck=()=>{if(!disposed&&active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,true);};
-    const stop=connectPolicyStream({onReady(reconnect){policyStreamReady.current=true;if(reconnect){recheck();notifyLocalWorkspace('read');}},onLost(){policyStreamReady.current=false;},onRecheck(){policyStreamReady.current=false;recheck();}});
+    const stop=connectPolicyStream({onReady(reconnect){policyStreamReady.current=true;if(reconnect){recheck();notifyLocalWorkspace('read');}},onLost(){policyStreamReady.current=false;},onRecheck(){policyStreamReady.current=false;recheck();},onRead(){if(!disposed&&active.current&&!loggingOut.current)notifyLocalWorkspace('read');}});
     return ()=>{disposed=true;policyStreamReady.current=false;stop();};
   },[streamActor,refresh]);
   function authenticated(current:AuthMe){
