@@ -1,3 +1,4 @@
+import {FormInputFault,formInputMessage} from '../../shared/api.ts';
 import {useState} from 'react';
 import type {ProductFamilyCreate,ProductFamilyPatch,ProductFamilyDetail} from '@beaha/contracts';
 import {Alert,Field,Footer,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
@@ -20,18 +21,18 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh}:{props:Props;ro
  const clear=()=>{setLocal(null);if(!stale)m.clearError();};
  function baseChange(next:Choice|null){if(next?.id!==base?.id){setUnits([]);setNewUnit(null);}setBase(next);clear();}
  function build():Payload{
-  if(!name.trim())throw Error('Enter the product name.');
-  if(!base)throw Error('Choose the base unit.');
-  if(kind==='SERVICE'&&serialized)throw Error('Services do not use physical serial stock.');
-  if(units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator)))throw Error('Enter positive whole-number unit ratios.');
+  if(!name.trim())throw new FormInputFault('Enter the product name.');
+  if(!base)throw new FormInputFault('Choose the base unit.');
+  if(kind==='SERVICE'&&serialized)throw new FormInputFault('Services do not use physical serial stock.');
+  if(units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator)))throw new FormInputFault('Enter positive whole-number unit ratios.');
   const data={name:name.trim(),kind,brandId:brand?.id??null,groupId:group?.id??null,categoryId:category?.id??null,baseUnitId:base.id,serialized,hsn:hsn.trim()||null,description:description.trim()||null,tagIds:tags.map(t=>t.id),unitMappings:[{unitId:base.id,numerator:'1',denominator:'1'},...units.map(u=>({unitId:u.unit.id,numerator:u.numerator,denominator:u.denominator}))]};
   if(row)return {...data,expectedVersion:row.version};
   const drafts=skus.map(skuPayload);
-  if(!drafts.length)throw Error('Add at least one sellable item.');
+  if(!drafts.length)throw new FormInputFault('Add at least one sellable item.');
   return {...data,skus:drafts};
  }
- function advance(){clear();try{if(step===0&&!name.trim())throw Error('Enter the product name.');if(step===1&&(!base||units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator))))throw Error('Choose a base unit and enter valid positive whole-number ratios.');if(step+1===review)build();setStep(s=>s+1);}catch(e){setLocal({message:e instanceof Error?e.message:'Review the product details.'});}}
- function save(){clear();try{m.submit(build());}catch(e){setLocal({message:e instanceof Error?e.message:'Review the product details.'});}}
+ function advance(){clear();try{if(step===0&&!name.trim())throw new FormInputFault('Enter the product name.');if(step===1&&(!base||units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator))))throw new FormInputFault('Choose a base unit and enter valid positive whole-number ratios.');if(step+1===review)build();setStep(s=>s+1);}catch(e){setLocal({message:formInputMessage(e,'Review the product details.')});}}
+ function save(){clear();try{m.submit(build());}catch(e){setLocal({message:formInputMessage(e,'Review the product details.')});}}
  if(!permitted)return <Unavailable onBack={onCancel}/>;
  const title=step===0?'Product identity':step===1?'Product details':step===review?'Review product':'Sellable SKUs';
  return <><main className="workspace-content product-content"><Title title={title} subtitle={(row?'Edit product':'Create product')+' · Step '+(step+1)+' of '+(review+1)} back={m.locked?undefined:step===0?onCancel:()=>{clear();setStep(v=>v-1);}}/>
