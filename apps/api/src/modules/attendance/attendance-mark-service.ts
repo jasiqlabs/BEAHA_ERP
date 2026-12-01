@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,assertSamePayload,invalid,denied,absent,id,stale} from '../identity/public.ts';
@@ -115,7 +116,7 @@ export class AttendanceMarkService{
    if(!row||!eventStageMatches(row,intent,target?.id??null)||row.stored_at||!stageUsable({actorId:row.actor_id,employeeId:row.employee_id,branchId:row.branch_id,expiresAt:row.expires_at,boundAt:row.bound_at,deleteClaimedAt:row.delete_claimed_at},{actorId:a.user.id,employeeId:emp.id,branchId:emp.branchId},now))throw fileUnavailable();
    const n=await tx('attendance_file').where({id:stageId}).whereNull('stored_at').whereNull('delete_claimed_at').update({stored_at:now});if(n!==1)throw fileUnavailable();
   });}catch(e){
-   try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'ATTENDANCE_UNEXPOSED_STAGE_CLEANUP_UNAVAILABLE'}));}
+   try{await this.images.remove(storageRef);}catch(error){operationDiagnostic('error','ATTENDANCE_UNEXPOSED_STAGE_CLEANUP_UNAVAILABLE',error);}
    throw e;
   }
   return {stageId,expiresAt:expiresAt.toISOString()};
