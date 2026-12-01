@@ -104,9 +104,10 @@ export function App(){
     function interactive(e:Event){
       if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
     }
-    window.addEventListener('focus',restore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
+    // Reconnect is another access-validation boundary. No activity credit is granted.
+    window.addEventListener('online',restore);window.addEventListener('focus',restore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
     document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);
-    return ()=>{window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
+    return ()=>{window.removeEventListener('online',restore);window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
   },[refresh]);
   function authenticated(current:AuthMe){
     setWorkingLocation(null);

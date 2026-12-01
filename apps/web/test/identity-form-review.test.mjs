@@ -47,3 +47,12 @@ test('BE14 US002-QA03/04/09: revoked finance or payment access discards only fin
   }
   assert.equal(financeSaleRecoveryRevoked('finance.providers.manage',finance,[]),false);
 });
+
+import {groupWorkspaceNavigation} from '../src/modules/identity/workspace-navigation.ts';
+test('workspace grouping retains only current permitted features, including custom-role subsets',()=>{
+ const items=[{path:'/pos',allowedActions:['pos','branch']},{path:'/inventory',allowedActions:['stock']},{path:'/reports',allowedActions:['report']},{path:'/future',allowedActions:['future']},{path:'/denied',allowedActions:[]},{path:'/inventory',allowedActions:['stock']}];
+ const groups=groupWorkspaceNavigation(items,['stock','report','future','pos']);
+ assert.deepEqual(groups.map(g=>g.label),['Stock & purchasing','Accounts & reports','Other permitted features']);
+ assert.deepEqual(groups.flatMap(g=>g.items.map(n=>n.path)),['/inventory','/reports','/future']);
+ assert.deepEqual(groupWorkspaceNavigation(items,[]),[]);
+});

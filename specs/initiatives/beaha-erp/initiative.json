@@ -2809,12 +2809,12 @@
           "qa": "BE01 US003-QA02/04; BE13 US003-QA04/10/13 and analogous original owner recovery cases; no promotion."
         },
         "SYS-02": {
-          "status": "OPEN",
-          "finding": "Active operational view freshness NFR-07"
+          "status": "PARTIAL_SOURCE_FIX",
+          "finding": "Inventory stock/detail/movements, catalog list/detail and wallet balance now revalidate on focus/visible/reconnect through existing authorized reads; explicit refresh controls; no polling or form/cart remount. Continuous active-view cross-user invalidation and 2s p95 not satisfied."
         },
         "SYS-03": {
-          "status": "OPEN",
-          "finding": "Stale open-view permission projection"
+          "status": "PARTIAL_SOURCE_FIX",
+          "finding": "Reconnect now revalidates current identity through existing noninteractive auth/me; immediate server authorization unchanged. Continuous active-view policy invalidation remains unresolved."
         },
         "SYS-04": {
           "status": "OPEN",
@@ -2826,28 +2826,30 @@
           "qa": "BE13 US003-QA12/13 affected permission navigation, no integrated promotion."
         },
         "SYS-06": {
-          "status": "OPEN",
-          "finding": "Flat sidebar grouping"
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "All offered navigation grouped into business areas; permissions checked before grouping; no new route/grant."
         },
         "SYS-07": {
-          "status": "OPEN",
-          "finding": "Repeated generic module icons"
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Added semantic SVG icons and descriptions for all current offered routes; retained fallback and accessible names."
         },
         "SYS-08": {
-          "status": "OPEN_REVIEW",
-          "finding": "Listing pattern consistency"
+          "status": "PARTIAL_SOURCE_FIX",
+          "finding": "Basic accounts directory uses existing responsive DirectoryTable and StatusBadge. Other comparable list patterns require affected reference comparison; specialized operational layouts preserved."
         },
         "SYS-09": {
-          "status": "OPEN_REVIEW",
-          "finding": "Role-oriented landing within approved designs"
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Permission-derived compact grouped home shortcuts; preserves approved I03 without invented KPI data or role grants. Reporting remains separate authorized feature."
         },
         "SYS-10": {
-          "status": "OPEN_REVIEW",
-          "finding": "Page interaction consistency"
+          "status": "PARTIAL_SOURCE_FIX",
+          "finding": "Sales invoice/receipt detail adopts shared Title/Busy/Alert; other page patterns still need reference-based review."
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Resolve SYS01 durable recovery design under approved privacy constraints; continue dependency-ready scoped issues. Source-only mitigation not full acceptance."
+      "next": "Complete secure durable recovery and active invalidation design, finance post-commit recovery and remaining comparable page consistency. Full runtime and independent verification deferred per owner; no source acceptance.",
+      "last_source_entry": "76aaaa48a5053b99ceb9138ccf9f7a8d568d88b1",
+      "evidence": "BE01 US003 QA01/02/05, BE07/BE05 catalog and inventory read paths, BE11 wallet read, BE13 invoice/receipt and BE20 J01 list; existing test file extends permission grouping regression. Source-only review; actual original integrated QA not promoted."
     }
   },
   "be01_planning": {
