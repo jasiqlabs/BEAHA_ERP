@@ -14,3 +14,13 @@ test('BE21 receiving candidate separates expected finance, actual collections an
  assert.equal(financeReportAmounts('10000','10000','0').remainingCustomer,'0');
  for(const values of [['10000','10001','0'],['10000','9000','1001'],['10000','0','0'],['10000','5000.5','0'],['10000','5000','-1'],['9223372036854775808','5000','0']])assert.throws(()=>financeReportAmounts(...values));
 });
+
+test('Finance DO report requires exact deployment attestation, explicit grant and verified historical provider proof',async()=>{
+ const {financeReportReceivingApproved,financeReportAvailable,FINANCE_REPORT_RECEIVING_REVISION}=await import('../src/modules/finance-do/finance-report.ts');
+ assert.equal(financeReportReceivingApproved({}),false);assert.equal(financeReportReceivingApproved({BEAHA_FINANCE_REPORT_RECEIVING_REVISION:'true'}),false);assert.equal(financeReportReceivingApproved({BEAHA_FINANCE_REPORT_RECEIVING_REVISION:FINANCE_REPORT_RECEIVING_REVISION}),true);
+ const a={actions:['reports.finance_do.view']};let calls=0;
+ const tx=proof=>table=>{assert.equal(table,'finance_provider_revision as r');calls++;return {join(){return this;},where(){return this;},first:async()=>proof};};
+ assert.equal(await financeReportAvailable(tx(undefined),a,false),false);assert.equal(calls,0);
+ await assert.rejects(financeReportAvailable(tx(undefined),{actions:[]},true));assert.equal(calls,0);
+ assert.equal(await financeReportAvailable(tx(undefined),a,true),false);assert.equal(await financeReportAvailable(tx({provider_id:id(1)}),a,true),true);
+});
