@@ -39,7 +39,8 @@ export function safeHttpError(status: number): {status: number; body: ErrorEnvel
 export function safeBusinessMessage(v:unknown):v is string{
  return typeof v==='string'&&v.trim().length>0&&v.length<=1000&&!/[\u0000-\u001f\u007f-\u009f]/u.test(v)
   &&!/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i.test(v)
-  &&!/\b(?:SQLSTATE|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|TypeError|ReferenceError|SyntaxError|RangeError|UnhandledPromiseRejection|stack trace|duplicate key value|foreign key constraint|violates (?:check|unique|not-null) constraint|relation .+ does not exist|cannot read properties of (?:undefined|null)|INSERT INTO|DELETE FROM|SELECT .+ FROM|UPDATE .+ SET)\b/i.test(v)
+  &&!/\b(?:SQLSTATE|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|TypeError|ReferenceError|SyntaxError|RangeError|UnhandledPromiseRejection|stack trace|duplicate key value|foreign key constraint|violates (?:check|unique|not-null) constraint|relation .+ does not exist|cannot read properties of (?:undefined|null))\b/i.test(v)
+  &&!/\b(?:INSERT INTO|DELETE FROM|SELECT .+ FROM|UPDATE .+ SET)\b/.test(v)
   &&!/(?:postgres(?:ql)?:\/\/|at [\w.$<>]+ \([^)]*:\d+:\d+\)|\bBearer\s+[A-Za-z0-9._-]+)/i.test(v);
 }
 export function publicFault(status:number,details:SafeError):SafeError{
