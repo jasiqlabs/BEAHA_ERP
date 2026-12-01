@@ -19,6 +19,9 @@ export class SafeHttpErrorFilter implements ExceptionFilter {
     const supportRef=observeHttpFailure(http.getRequest(),mapped.status,mapped.body.error.code,exception);
     if(mapped.status>=500) mapped.body.error.supportRef=supportRef;
     const response = http.getResponse();
+    // A stream or already-started response cannot be replaced with JSON.
+    // The correlated operation still records the failure; terminate safely.
+    if(adapter.isHeadersSent(response)){adapter.end(response);return;}
     adapter.setHeader(response, 'Cache-Control', 'no-store');
     if (mapped.body.error.retryAfterSeconds !== undefined) adapter.setHeader(response, 'Retry-After', String(mapped.body.error.retryAfterSeconds));
     adapter.reply(response, mapped.body, mapped.status);
