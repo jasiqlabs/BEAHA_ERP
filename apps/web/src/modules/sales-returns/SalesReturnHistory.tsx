@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
 import type {AuthMe,LocationOption,ReturnHistoryDetail,ReturnHistoryPage,ReturnHistorySummary} from '@beaha/contracts';
 import {Alert,Busy,Field,ReadField,Title,notice} from '../identity/AdminShared.tsx';
@@ -20,6 +21,7 @@ export function SalesReturnHistory(p:Props){
 function HistoryList({p}:{p:Props}){
  const branch=p.workingLocation?.type==='BRANCH'?p.workingLocation:undefined,[scope,setScope]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[number,setNumber]=useState(''),[applied,setApplied]=useState<Filters>({}),[revision,setRevision]=useState(0),[page,setPage]=useState<ReturnHistoryPage|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState<Notice|null>(null),[filterError,setFilterError]=useState<Notice|null>(null);
  useEffect(()=>{let current=true;setBusy(true);setPage(null);setError(null);void returnHistoryApi.list(applied).then(v=>{if(current)setPage(v);}).catch(e=>{if(current){const n=notice(e);setError(n);if(n.status===401)p.onUnauthorized();}}).finally(()=>{if(current)setBusy(false);});return()=>{current=false;};},[applied,revision,p.me.policyVersion]);
+ useActiveReadRefresh(!busy,()=>setRevision(v=>v+1));
  function apply(){if(busy)return;const q=number.trim();if(!date(from)||!date(to)||from&&to&&from>to){setFilterError({message:'Choose a valid date range.'});return;}if(q&&(!/^[1-9][0-9]{0,18}$/.test(q)||BigInt(q)>9223372036854775807n)){setFilterError({message:'Enter a valid return number.'});return;}if(scope==='branch'&&!branch){setFilterError({message:'Choose an assigned branch.'});return;}setFilterError(null);setApplied({...(scope==='branch'&&branch?{branchIds:branch.id}:{}),...(from?{from}:{}),...(to?{to}:{}),...(q?{numberSearch:q}:{})});}
  const canStart=['sales_returns.view','sales_returns.lookup','locations.context'].every(k=>p.me.deliveredActions.includes(k));
  return <main className="workspace-content return-page"><Title title="Sales return history" subtitle="Recorded returns in your currently assigned branches" back={()=>p.onNavigate('/home')} action={canStart?<button className="primary-button" onClick={()=>p.onNavigate('/sales-returns')}>New return</button>:undefined}/>

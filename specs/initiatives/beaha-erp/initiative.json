@@ -2808,8 +2808,9 @@
           "finding": "NFR-06 safe-denial alternative implemented for shared logical mutations: inherited non-sensitive tab flag blocks new submissions, preserves existing original request check/retry, live notice on interruption/revocation, explicit reconciliation acknowledgment required, no private browser data or opaque operation key persistence. This is safe UI denial, not automatic original-receipt discovery or cross-tab/device enforcement. If storage unavailable or tab closed, original owner history/manual reconciliation remains necessary. Actual recovery browser/security QA not run."
         },
         "SYS-02": {
-          "status": "SOURCE_FIX_AUTHORED_CORE_OWNERS",
-          "finding": "Committed owner receipt paths emit transaction-local scope-filtered hints for manual inventory, purchases/drafts, ordinary/finance/estimate sale, wallet, STN, delivery bookings, estimates, leads, complaints, journals/accounts, returns and attendance marks. Location owner explicit grants plus matching read action filter the audience; no payload or association-derived grant. Busy reads retain pending refresh. Core source path delivered; exact configuration/master/attendance-payroll event coverage and measured 2s p95 remain unverified. Same-agent forward: receipt -> successful transaction -> authorized hint -> existing API. Reverse: rollback or retry never publishes intermediate state; unrelated branch or missing read grant cannot receive matching hint; backend remains authoritative. Regression source in session-policy.test.mjs, NOT_RUN. Same-tab only business notifications, server scope for cross-tab hints; disconnected state clearly labeled and bounded fallback stops while connected. Additional actual owner receipt integrations for product master/rates/cost/tax, shared customer and supplier directories, discount/coupon settings, attendance setup, payroll issuance/policy, finance provider/email settings. Explicit location grant plus active branch/type and exact read action where applicable; no global operational event, no self-payslip event to another employee. Negative audience regression authored."
+          "status": "SOURCE_FIX_AUTHORED",
+          "finding": "Approved single-instance scope-filtered SSE implemented and wired to current core transaction owner receipts plus product master/rates/cost/tax, customer/supplier, discount/coupon, attendance setup, payroll issue/policy, finance provider/settings. Explicit branch/warehouse and action scopes, active branch catalog/customer scope, self attendance/payslip targeted to exact employee profile. Commit-only publication, no business payload, coalescing and pending-while-busy handling, initial connect/reconnect/focus read, stale banner and bounded disconnected fallback. Existing read-only consumers across stock/catalog/wallet/sales/purchases/transfers/returns/estimates/delivery/leads/complaints/journals/reports/customer/product/config/attendance/payroll/payslip wired; no write form remount. Remaining exhaustive per-case owner coverage, actual latency p95, proxy/resources and independent review not executed; no claim measured 2s.",
+          "qa": "NFR-07/08; BE01 US003-QA03/04/07/09 and affected owner cases. Authored targeted regressions session-policy.test.mjs; NOT_RUN_OWNER_DIRECTED."
         },
         "SYS-03": {
           "status": "SOURCE_FIX_AUTHORED",
@@ -2834,7 +2835,7 @@
         },
         "SYS-08": {
           "status": "SOURCE_FIX_AUTHORED_COMPARABLE_DIRECTORIES",
-          "finding": "Shared responsive DirectoryTable now used for comparable supplier, purchase, stock-transfer, delivery, estimate, sales-register, lead, complaint, account and journal directories in addition to existing identity/location/employee directories. All existing scoped fields, business refs, amounts only under cost permission, cursor paging and original available actions preserved. Specialized POS, scanning, report and transaction-editor layouts intentionally remain domain-owned. Actual reference matching and responsive/accessibility interaction QA unexecuted."
+          "finding": "Shared responsive DirectoryTable now used for comparable supplier, purchase, stock-transfer, delivery, estimate, sales-register, lead, complaint, account and journal directories in addition to existing identity/location/employee directories. All existing scoped fields, business refs, amounts only under cost permission, cursor paging and original available actions preserved. Specialized POS, scanning, report and transaction-editor layouts intentionally remain domain-owned. Actual reference matching and responsive/accessibility interaction QA unexecuted. Customer directory also uses shared responsive listing; existing specialized money/return/report/attendance patterns kept."
         },
         "SYS-09": {
           "status": "SOURCE_FIX_AUTHORED",
@@ -2846,12 +2847,12 @@
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Complete affected read-only consumers and final changed-source review; measured NFR latency and formal developer QA remain outstanding.",
-      "last_source_entry": "230953618729ffe05093a4e230508288f5c18be8",
+      "next": "Developer locked build/unit, exact source review residuals and integrated QA including original receipt safe-denial limitations, scope-filtered SSE across actual devices/proxy and finance explicit restart recovery; automatic unattended sending needs explicit design authority. No formal acceptance.",
+      "last_source_entry": "9da314be647ba396b906992b3c6c756bffca9026",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
       "review_readback": {
-        "source": "87ae063d9246ce2cb53b0544b5506b24e869f7d4",
-        "disposition": "Same-agent readback repaired Node24 strip-types-incompatible constructor parameter properties and malformed transfer JSX; added connection status and stopped polling while live. No actual build/test/independent review."
+        "source": "9da314be647ba396b906992b3c6c756bffca9026",
+        "disposition": "Same-agent source review of committed invalidation, recovery and directory work; Node24 parameter-property and transfer JSX defects corrected in 2309536. No executed tests, runtime, independent or visual claims. Original receipt restoration across forced reload/closed tab/storage unavailable, full cross-device scope latency, autonomous finance email sweep (requires reviewed authority), and exhaustive per-case UI/integration acceptance not complete."
       }
     }
   },

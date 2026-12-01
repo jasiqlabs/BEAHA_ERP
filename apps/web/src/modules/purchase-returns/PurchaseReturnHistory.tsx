@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
 import type {AuthMe,LocationOption,PurchaseReturnHistoryDetail,PurchaseReturnHistoryPage,PurchaseReturnHistorySummary} from '@beaha/contracts';
 import {Alert,Busy,Field,ReadField,Title,notice} from '../identity/AdminShared.tsx';
@@ -22,6 +23,7 @@ function HistoryList({p}:{p:Props}){
  const location=p.workingLocation,[scope,setScope]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[number,setNumber]=useState(''),[applied,setApplied]=useState<Filters>({}),[revision,setRevision]=useState(0),[page,setPage]=useState<PurchaseReturnHistoryPage|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState<Notice|null>(null),[filterError,setFilterError]=useState<Notice|null>(null);
  const cost=p.me.deliveredActions.includes('purchases.cost_view'),sourceLink=p.me.deliveredActions.includes('purchases.view');
  useEffect(()=>{let current=true;setBusy(true);setPage(null);setError(null);void purchaseReturnHistoryApi.list(applied,cost,sourceLink).then(v=>{if(current)setPage(v);}).catch(e=>{if(current){const n=notice(e);setError(n);if(n.status===401)p.onUnauthorized();}}).finally(()=>{if(current)setBusy(false);});return()=>{current=false;};},[applied,revision,p.me.policyVersion,cost,sourceLink]);
+ useActiveReadRefresh(!busy,()=>setRevision(v=>v+1));
  function apply(){if(busy)return;const q=number.trim();if(!date(from)||!date(to)||from&&to&&from>to){setFilterError({message:'Choose a valid date range.'});return;}if(q.length>120){setFilterError({message:'Enter a valid original supplier invoice or return number.'});return;}if(scope==='location'&&!location){setFilterError({message:'Choose an assigned branch or warehouse.'});return;}setFilterError(null);setApplied({...(scope==='location'&&location?{locationIds:location.id}:{}),...(from?{from}:{}),...(to?{to}:{}),...(q?{numberSearch:q}:{})});}
  const canStart=['purchase_returns.view','purchase_returns.lookup','locations.context'].every(k=>p.me.deliveredActions.includes(k));
  return <main className="workspace-content return-page"><Title title="Purchase return history" subtitle="Recorded returns in your assigned branches and warehouses" back={()=>p.onNavigate('/home')} action={canStart?<button className="primary-button" onClick={()=>p.onNavigate('/purchase-returns')}>New return</button>:undefined}/>
