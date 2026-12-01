@@ -50,6 +50,10 @@ export async function requestJson(path: string, init: RequestInit = {}): Promise
   }
   const headers = new Headers(init.headers);
   headers.set('Accept','application/json');
+  // JSON reads may be triggered by passive invalidation or reconnect. Only
+  // the trusted UI activity path explicitly marks /auth/me interactive.
+  const method=(init.method??'GET').toUpperCase();
+  if((method==='GET'||method==='HEAD')&&!(path==='/auth/me'&&headers.get('X-BEAHA-Activity')==='interactive'))headers.set('X-BEAHA-Activity','passive');
   if (init.body != null && !(init.body instanceof FormData)) headers.set('Content-Type','application/json');
   let result: Response;
   try {

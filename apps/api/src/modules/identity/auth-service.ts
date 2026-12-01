@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
-import {operationDiagnostic,bindObservedActor,recordTransactionRetry} from '../../platform/request-observability.ts';
+import {operationDiagnostic,bindObservedActor,recordTransactionRetry,isPassiveReadRequest} from '../../platform/request-observability.ts';
 import { configuredProvider } from './otp-provider.ts';
 import { createOtpAvailability } from './otp-availability.ts';
 import { sessionValid, shouldTouchSession } from './session-policy.ts';
@@ -278,7 +278,7 @@ export class IdentityAuthService {
       if(!a)throw notSignedIn();
       const candidate=await tx<Session>('identity_sessions').where({token_digest:d}).first(),beforeLock=await dbNow(tx);
       if(!candidate||!sessionValid(candidate,a,beforeLock))throw notSignedIn();
-      const active=options.interactive===true||options.mutation===true;
+      const active=options.mutation===true||options.interactive===true&&!isPassiveReadRequest();
       const writeLock=forceWriteLock||options.mutation===true||shouldTouchSession(candidate,a,beforeLock,active);
       const query=tx<Session>('identity_sessions').where({token_digest:d});
       const row=await (writeLock?query.forUpdate():query.forShare()).first();

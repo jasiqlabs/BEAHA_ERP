@@ -53,3 +53,8 @@ test('reload marker is a non-sensitive boolean, not a stored transaction',()=>{
  const afterReload=createRecoveryWarning(storage);assert.equal(afterReload.hasInterrupted(),true);afterReload.setPending(false);assert.equal(values.size,1);
  afterReload.dismiss();assert.equal(values.size,0);original.setPending(true);original.preserve();original.setPending(false);assert.equal(original.hasInterrupted(),true);original.dismiss();assert.equal(values.size,0);
 });
+
+test('passive reads cannot manufacture interactive session activity',async()=>{
+ const original=globalThis.fetch,calls=[];globalThis.fetch=async(url,init)=>{calls.push([url,new Headers(init.headers).get('X-BEAHA-Activity')]);return Response.json({});};
+ try{await requestJson('/catalog');await requestJson('/wallet/customers/opaque/balance');await requestJson('/auth/me');await requestJson('/auth/me',{headers:{'X-BEAHA-Activity':'interactive'}});await requestJson('/sales',{headers:{'X-BEAHA-Activity':'interactive'}});await requestJson('/pos/complete',{method:'POST',body:'{}'});assert.deepEqual(calls.map(x=>x[1]),['passive','passive','passive','interactive','passive',null]);}finally{globalThis.fetch=original;}
+});

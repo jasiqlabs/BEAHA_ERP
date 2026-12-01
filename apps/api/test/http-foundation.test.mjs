@@ -48,3 +48,13 @@ test('late failures abort incomplete responses without disturbing finished or de
  abortIncompleteResponse(response);assert.equal(aborted,1);
  abortIncompleteResponse({writableFinished:true,destroyed:false,destroy(){assert.fail('finished response must remain intact');}});
 });
+
+import {isPassiveReadRequest,observeHttp as observeActivity} from '../src/platform/request-observability.ts';
+test('passive read classification is request local and cannot suppress mutation activity',async()=>{
+ const {EventEmitter}=await import('node:events');
+ for(const [method,headers,expected] of [['GET',{'x-beaha-activity':'passive'},true],['HEAD',{'x-beaha-activity':'passive'},true],['GET',{'x-beaha-activity':'interactive'},false],['GET',{},false],['POST',{'x-beaha-activity':'passive'},false],['PATCH',{'x-beaha-activity':'passive'},false]]){
+  const res=Object.assign(new EventEmitter(),{statusCode:200});
+  await new Promise((resolve,reject)=>observeActivity({url:'/api/v1/health',method,headers},res,()=>{Promise.resolve().then(()=>{assert.equal(isPassiveReadRequest(),expected);res.emit('finish');resolve();}).catch(reject);}));
+  assert.equal(isPassiveReadRequest(),false);
+ }
+});

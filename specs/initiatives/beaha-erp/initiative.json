@@ -2814,7 +2814,7 @@
         },
         "SYS-03": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Current policy rechecked on cross-tab policy hints and noninteractive 30-second visible/online active-tab fallback with existing overlapping-request guard; no session idle extension; existing backend authorization still authoritative. Server-side push invalidation across devices and measured latency remain pending. Same-tab policy changes also request revalidation after the confirmed mutation callback; concurrent existing auth check is retained."
+          "finding": "Current policy rechecked on cross-tab policy hints and noninteractive 30-second visible/online active-tab fallback with existing overlapping-request guard; no session idle extension; existing backend authorization still authoritative. Server-side push invalidation across devices and measured latency remain pending. Same-tab policy changes also request revalidation after the confirmed mutation callback; concurrent existing auth check is retained. Security regression in active-view fallback corrected: shared browser JSON GET/HEAD are passive except explicit interactive /auth/me; request-local backend flag suppresses only session idle touch, never authorization/expiry/CSRF. Mutations remain active. BE01 US003-QA03/04/09 regression authored, NOT_RUN."
         },
         "SYS-04": {
           "status": "SOURCE_FIX_AUTHORED_RESTART_RECOVERY_PENDING",
@@ -2849,7 +2849,7 @@
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
       "next": "Durable forced-reload receipt recovery, cross-device scope-filtered server invalidation and automatic finance email restart sweep require reviewed owner-specific designs. Actual per-reference UI and developer verification remain outstanding.",
-      "last_source_entry": "4d80dd6fba6f3ed43993eb63ddbb71e8e732cd98",
+      "last_source_entry": "d0cdb141bc5e87d4eaa7eec2d1b803e0f3716ca6",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted.",
       "review_readback": {
         "source": "d54c008c84bc95c800665dd70097862dc9c3b670",

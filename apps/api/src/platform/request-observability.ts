@@ -4,10 +4,10 @@ import { performance } from 'node:perf_hooks';
 
 /** One bounded, redacted operational event per API request. Never log request
  * URLs, headers, cookies, bodies, arbitrary error messages, SQL or user data. */
-type RequestLike={method?:unknown;url?:unknown;route?:{path?:unknown}};
+type RequestLike={method?:unknown;url?:unknown;route?:{path?:unknown};headers?:Readonly<Record<string,unknown>>};
 type ResponseLike={statusCode:number;once:(event:'finish'|'close',listener:()=>void)=>unknown};
 type Level='info'|'warn'|'error';
-type Observation={supportRef:string;operation:string;method:string;started:number;failure?:{category:string;cause:string;status:number};finished?:boolean;actorRef?:string;transactionRetries?:number;attached:boolean};
+type Observation={supportRef:string;operation:string;method:string;started:number;failure?:{category:string;cause:string;status:number};finished?:boolean;actorRef?:string;transactionRetries?:number;attached:boolean;passiveRead:boolean};
 const scope=new AsyncLocalStorage<Observation>();
 const requests=new WeakMap<object,Observation>();
 const methods=new Set(['GET','HEAD','POST','PATCH','PUT','DELETE','OPTIONS']);
@@ -32,7 +32,7 @@ function create(req:RequestLike,attached:boolean):Observation{
  // are never copied into diagnostics.
  const path=typeof req.url==='string'?req.url.split('?',1)[0]:'';
  const group=/^\/api\/v1\/([a-z-]+)(?:\/|$)/.exec(path)?.[1];
- return {supportRef:ref(),method:typeof req.method==='string'&&methods.has(req.method)?req.method:'OTHER',operation:group&&groups.has(group)?group:'unmatched',started:performance.now(),attached};
+ return {supportRef:ref(),method:typeof req.method==='string'&&methods.has(req.method)?req.method:'OTHER',operation:group&&groups.has(group)?group:'unmatched',started:performance.now(),attached,passiveRead:(req.method==='GET'||req.method==='HEAD')&&req.headers?.['x-beaha-activity']==='passive'};
 }
 function operation(req:RequestLike,o:Observation){
  // Express route.path is the registered template, not the requested URL.
@@ -59,6 +59,9 @@ export function observeHttp(req:RequestLike,res:ResponseLike,next:()=>void){
 export function bindObservedActor(actorRef:string){
  const o=scope.getStore();if(o&&/^[a-f0-9]{32}$/.test(actorRef))o.actorRef=actorRef;
 }
+/** A passive read may suppress session touch only; never relax auth, scope,
+ * CSRF, expiry or business checks. Mutations cannot be classified passive. */
+export function isPassiveReadRequest(){return scope.getStore()?.passiveRead===true;}
 export function recordTransactionRetry(){
  const o=scope.getStore();if(o)o.transactionRetries=Math.min((o.transactionRetries??0)+1,999);
 }
