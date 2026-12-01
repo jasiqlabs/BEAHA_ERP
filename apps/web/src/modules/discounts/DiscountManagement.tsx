@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
@@ -27,7 +28,7 @@ function Failure({error,retry}:{error:Notice;retry:()=>void}){return <Panel titl
 function Unavailable({go}:{go:()=>void}){return <main className="workspace-content discount-page"><Empty title="Configuration unavailable"><p role="alert">This page or action is unavailable within your current access.</p><button className="secondary-button" type="button" onClick={go}>Return to list</button></Empty></main>;}
 function Tabs({me,kind,go}:{me:AuthMe;kind:Kind;go:(p:string)=>void}){return has(me,D.ruleView)&&has(me,D.couponView)?<nav className="discount-tabs" aria-label="Promotion configuration"><button type="button" className="secondary-button" aria-current={kind==='rule'?'page':undefined} onClick={()=>go('/discounts')}>Rules</button><button type="button" className="secondary-button" aria-current={kind==='coupon'?'page':undefined} onClick={()=>go('/coupons')}>Coupons</button></nav>:null;}
 function Directory({me,kind,onNavigate,onUnauthorized}:Props&{kind:Kind}){
- const [search,setSearch]=useState(''),[application,setApplication]=useState(''),[active,setActive]=useState(''),[filters,setFilters]=useState<{search?:string;application?:string;active?:string}>({}),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),cursor=pages.at(-1)??null;
+ const [search,setSearch]=useViewPreference('discounts:'+kind+':search',()=>''),[application,setApplication]=useViewPreference('discounts:'+kind+':application',()=>''),[active,setActive]=useViewPreference('discounts:'+kind+':active',()=>''),[filters,setFilters]=useViewPreference<{search?:string;application?:string;active?:string}>('discounts:'+kind+':filters',()=>({})),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),cursor=pages.at(-1)??null;
  const r=useLoad<Page<View>>(JSON.stringify([kind,me.policyVersion,filters,cursor,rev]),()=>kind==='rule'?discountApi.rules(filters,cursor):discountApi.coupons(filters,cursor),onUnauthorized);
  useActiveReadRefresh(!!r,()=>setRev(v=>v+1));
  function apply(){setFilters({search:search.trim()||undefined,application:kind==='rule'?application||undefined:undefined,active:active||undefined});setPages([null]);setRev(v=>v+1);}

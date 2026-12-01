@@ -2848,6 +2848,18 @@
           ],
           "review": "Same-agent source review: each read uses the original current-scope owner APIs; never a write retry. Auth result sequencing rejects superseded reads, layout reveal checks current verified sequence and active actor. Privacy suspension stays during hidden tab. Report safe origin narrowing corrected. Full runtime/build/DB/independent visual verification not run per owner directive."
         },
+        "ux_remaining_workflow_source_pass_20261201": {
+          "entry": "8435ff2167ad90a1b5b9a7ffd7c418a393623a21",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "status": "SOURCE_REPAIRS_AUTHORED_PENDING_RUNTIME",
+          "findings": [
+            "UX-03/05: explicit location confirmation verifies selected active option exactly against server response and current policy.",
+            "UX-14: local discard handling for attendance settings/roster/payroll policy, billing series and wallet credit; serial photo staging protected before navigation/reload. Security failures and successful mutations retain existing recovery.",
+            "UX-15: focus/visibility coalesces only masked in-flight access checks; history, reconnect, policy and stream events force revalidation. No performance measurement.",
+            "UX-17: applied filters/period selection retained in attendance, payroll/payslips, roster, product masters, tax, serials, discount/coupon directories within existing actor/policy/location memory store; no cached result rows. Product master automatic refresh only while list visible."
+          ],
+          "review": "Same-agent source changes, no runtime/build/tests/DB/migrations or independent review. Existing 19 UX and 10 SYS entries and original QA IDs preserved. Actual acceptance remains pending."
+        },
         "ux_transaction_usability_rereview_20261201": {
           "entry": "b9a062d7c3cf346b66b1453e7b90e40c22f06371",
           "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
@@ -3015,7 +3027,7 @@
           "UX-18": "Medium: stale banner says use Refresh, no shared refresh action; safe active-read refresh only.",
           "UX-19": "Medium: no explicit App/Workspace route-transition focus management."
         },
-        "remaining": "Prior SYS-01–10 retained. Role-template/custom-role journeys, full approved screen/reference coverage, desktop/tablet/mobile light/dark/system visual/accessibility, forms/filters/dialog/PDF consistency, measured performance not verified. No build/test/runtime/DB/migration/independent QA. Record findings only; no UI source change, new requirement or QA IDs, merge/deploy. Next: repair approved confirmed findings, review refinements against exact references before editing."
+        "remaining": "Prior SYS-01–10 retained. UX-01–19 source improvements committed, including additional operational continuity and draft protection. Actual full role-template/custom-role journeys, approved screen/reference parity, desktop/tablet/mobile light/dark/system accessibility, forms/dialog/PDF behavior, measured performance and integrated independent QA remain unverified. No build/test/runtime/DB/migration execution. No new requirements or QA IDs, merge/deploy. Use existing evidence and verify affected scenarios at the authorized developer checkpoint."
       },
       "entry": "b353a9e965b6ea5fd004ca9afb2a76abebe76bdc",
       "branch": "feature/beaha-batch-4-be19-be21-20261130",

@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
 import type {ProductMasterView,ProductMasterCreate,ProductStatus} from '@beaha/contracts';
@@ -40,9 +41,9 @@ function Status({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:
 }
 export function MasterDirectory(props:Props&{kind:MasterKind}){
  const {me,kind,onNavigate,onUnauthorized}=props,view=can(me,P.view),create=can(me,P.create);
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState(''),[mode,setMode]=useState<'list'|'create'|'edit'|'status'>('list'),[selected,setSelected]=useState<ProductMasterView|null>(null),[confirmed,setConfirmed]=useState(false),pages=useCursor();
+ const [search,setSearch]=useViewPreference('master:'+kind+':search',()=>''),[query,setQuery]=useViewPreference('master:'+kind+':query',()=>''),[status,setStatus]=useViewPreference('master:'+kind+':status',()=>''),[mode,setMode]=useState<'list'|'create'|'edit'|'status'>('list'),[selected,setSelected]=useState<ProductMasterView|null>(null),[confirmed,setConfirmed]=useState(false),pages=useCursor();
  const result=useLoad(()=>view?productApi.masters(kind,{search:query,active:status,cursor:pages.cursor,limit:25}):Promise.resolve({items:[],nextCursor:null}),[view,kind,query,status,pages.cursor].join('|'),onUnauthorized);
- useActiveReadRefresh(view&&!result.busy,result.reload);
+ useActiveReadRefresh(view&&mode==='list'&&!result.busy,result.reload);
  function close(){setMode('list');setSelected(null);}
  function saved(){close();setConfirmed(true);result.reload();}
  function refresh(){close();setConfirmed(false);result.reload();}

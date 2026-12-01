@@ -108,43 +108,47 @@ export function App(){
   useEffect(()=>{applyAppearance(appearance);},[appearance]);
   useEffect(()=>{
     if(loggingOut.current){setScreen('logout');}else{history.replaceState(navState(),'',location.href);void refresh();}
-    function restore(){
+    function restore(force=false){
       if(logoutPending()){
         loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;
         suspend();verifiedActor.current='';clearLogicalOperations();setWorkingLocation(null);setMe(null);csrf.current='';setScreen('logout');
         return;
       }
-      if(loggingOut.current||!active.current)return;void refresh(false,true);
+      if(loggingOut.current||!active.current)return;
+      // Focus and visibility can arrive together. Coalesce only an already masked access check.
+      if(!force&&refreshing.current&&document.documentElement.dataset.privateSuspended==='true')return;
+      void refresh(false,true);
     }
     function hidden(){if(document.visibilityState==='hidden'&&active.current){suspend();++sequence.current;refreshing.current=false;}else if(document.visibilityState==='visible'&&active.current)restore();}
     function pagehide(){if(active.current){suspend();++sequence.current;refreshing.current=false;}}
-    function pageshow(e:PageTransitionEvent){if(e.persisted)restore();}
+    function pageshow(e:PageTransitionEvent){if(e.persisted)restore(true);}
+    const focusRestore=()=>restore(),onlineRestore=()=>restore(true);
     function pop(){
       if(loggingOut.current){rememberLogoutPending();return;}
       const target=initialRoute(),state=history.state;
       const index=state?.beahaNavigation===navMarker.current&&Number.isSafeInteger(state.beahaPosition)?state.beahaPosition as number:null;
-      if(returningIndex.current!==null){const expected=returningIndex.current;returningIndex.current=null;if(index===expected){restore();return;}}
+      if(returningIndex.current!==null){const expected=returningIndex.current;returningIndex.current=null;if(index===expected){restore(true);return;}}
       if(active.current&&target!==currentPath.current&&!confirmDraftLeave()){
         if(index!==null&&index!==navIndex.current){returningIndex.current=navIndex.current;history.go(navIndex.current-index);}
-        else{navMarker.current=Math.random().toString(36).slice(2);navIndex.current=0;history.pushState(navState(),'',currentPath.current);restore();}
+        else{navMarker.current=Math.random().toString(36).slice(2);navIndex.current=0;history.pushState(navState(),'',currentPath.current);restore(true);}
         return;
       }
       if(index!==null)navIndex.current=index;
       else if(active.current){navMarker.current=Math.random().toString(36).slice(2);navIndex.current=0;history.replaceState(navState(),'',location.href);}
-      returnFromLocation.current=null;currentPath.current=target;setPath(target);restore();
+      returnFromLocation.current=null;currentPath.current=target;setPath(target);restore(true);
     }
     function interactive(e:Event){
       if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
     }
     // Local and remote changes send only a hint. Auth/me remains authority.
     // Defer until the confirmed mutation callback has completed its navigation.
-    const unsubscribe=subscribeWorkspaceHint(hint=>{if(hint==='policy')queueMicrotask(()=>{if(active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false)restore();});});
+    const unsubscribe=subscribeWorkspaceHint(hint=>{if(hint==='policy')queueMicrotask(()=>{if(active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false)restore(true);});});
     // Bounded active-tab fallback; a read-only check never extends session idle time.
     const policyTimer=window.setInterval(()=>{if(!policyStreamReady.current&&active.current&&!loggingOut.current&&!refreshing.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,false);},30000);
     // Reconnect is another access-validation boundary. No activity credit is granted.
-    window.addEventListener('online',restore);window.addEventListener('focus',restore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
+    window.addEventListener('online',onlineRestore);window.addEventListener('focus',focusRestore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
     document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);
-    return ()=>{unsubscribe();window.clearInterval(policyTimer);window.removeEventListener('online',restore);window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
+    return ()=>{unsubscribe();window.clearInterval(policyTimer);window.removeEventListener('online',onlineRestore);window.removeEventListener('focus',focusRestore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
   },[refresh]);
   const streamActor=screen==='private'?me?.user.id:undefined;
   const contextPolicy=screen==='private'&&me?.deliveredActions.includes('locations.context')?me.policyVersion:undefined;

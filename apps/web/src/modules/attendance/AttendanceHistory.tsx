@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
 import type {AuthMe,AttendanceHistoryRow,AttendanceOwnHistoryPage,AttendanceRecordsPage,AttendanceReportBranch} from '@beaha/contracts';
@@ -83,7 +84,7 @@ export function AttendanceHistory(props:Props){
 }
 function AttendanceHistoryScreen(props:Props){
  const permitted=props.own?allowed(props.me,HISTORY)&&allowed(props.me,'employees.portal.access'):allowed(props.me,RECORDS);
- const [filter,setFilter]=useState<Filter|null>(null),[editing,setEditing]=useState(true);
+ const [filter,setFilter]=useViewPreference<Filter|null>('attendance:'+String(props.own)+':filter',()=>null),[editing,setEditing]=useState(()=>!filter);
  if(!permitted)return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><p role="alert">Contact your administrator to review your attendance permissions.</p></main>;
  if(editing||!filter)return <><div className="attendance-filter-nav"><Tabs {...props}/></div><FilterForm initial={filter??{from:'',to:'',branches:[],status:''}} own={props.own} onApply={f=>{setFilter(f);setEditing(false);}} onCancel={filter?()=>setEditing(false):undefined} onUnauthorized={props.onUnauthorized}/></>;
  return <Results {...props} filter={filter} onFilters={()=>setEditing(true)}/>;

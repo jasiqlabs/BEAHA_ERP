@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -30,7 +31,8 @@ function Detail({id,own,onBack,onUnauthorized}:Props&{id:string;own:boolean;onBa
 }
 export function PayslipHistory(props:Props&{scope?:Scope;onBack:()=>void}){const own=!props.scope;return can(props.me,own)?<History key={props.me.user.id+'|'+props.me.policyVersion+'|'+(props.scope?props.scope.branch.id+'|'+props.scope.p.year+'|'+props.scope.p.month:'own')} {...props}/>:<><Title title="Payslip access unavailable" back={props.onBack}/><p role="alert">Contact your administrator to review your payslip access.</p></>;}
 function History({me,scope,onBack,onUnauthorized}:Props&{scope?:Scope;onBack:()=>void}){
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<string|null>(null);
+ const preferenceKey=scope?'payslips:'+scope.branch.id+':'+scope.p.year+':'+scope.p.month:null;
+ const [search,setSearch]=useViewPreference(preferenceKey?preferenceKey+':search':null,()=>''),[query,setQuery]=useViewPreference(preferenceKey?preferenceKey+':query':null,()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<string|null>(null);
  const cursor=stack.at(-1)??null,r=useLoad<PayslipPage>(()=>scope?payslipApi.list(scope.branch.id,scope.p,{search:query,cursor,limit:25}):payslipApi.own({cursor,limit:25}),query+'|'+(cursor??''),onUnauthorized);
  useActiveReadRefresh(!selected&&!r.busy,r.refresh);
  if(selected)return <PayslipDetail me={me} id={selected} own={!scope} onBack={()=>setSelected(null)} onUnauthorized={onUnauthorized}/>;
