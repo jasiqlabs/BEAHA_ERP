@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
 import {RequestFault,safeDisplayMessage,safeSupportReference} from '../../shared/api.ts';
 import {identityApi} from './admin-api.ts';
@@ -16,7 +16,23 @@ export function Busy({message}:{message?:string}={}){return <LoadingState classN
 export function Footer({children}:{children:ReactNode}){return <footer className="workspace-footer admin-footer">{children}</footer>;}
 export function Title({title,subtitle,back,action}:{title:string;subtitle?:string;back?:()=>void;action?:ReactNode}){return <div className="admin-page-heading"><div className="admin-title-row"><div>{back&&<button type="button" className="text-button admin-back" onClick={back}><span aria-hidden="true">← </span>Back</button>}<h1>{title}</h1>{subtitle&&<p className="workspace-subtitle">{subtitle}</p>}</div>{action&&<div className="admin-heading-action">{action}</div>}</div></div>;}
 export function Pager({previous,next,onPrevious,onNext,busy,count}:{previous:boolean;next:boolean;onPrevious:()=>void;onNext:()=>void;busy:boolean;count:number}){return <div className="admin-pager"><span>{count} current results</span><div><button type="button" className="secondary-button" disabled={!previous||busy} onClick={onPrevious}>Previous</button><button type="button" className="secondary-button" disabled={!next||busy} onClick={onNext}>Next</button></div></div>;}
-export function Field({label,id,error,children}:{label:string;id:string;error?:Notice|null;children:ReactNode}){return <div className="admin-field"><label htmlFor={id}>{label}</label>{children}{error?.field===id&&<p role="alert" className="field-error">{safeDisplayMessage(error.message)}</p>}</div>;}
+export function Field({label,id,error,children}:{label:string;id:string;error?:Notice|null;children:ReactNode}){
+ const wrapper=useRef<HTMLDivElement>(null),feedbackId=useId(),invalid=error?.field===id;
+ useEffect(()=>{
+  if(!invalid)return;
+  const input=document.getElementById(id);
+  if(!input||!wrapper.current?.contains(input)||!(input instanceof HTMLElement))return;
+  const previousInvalid=input.getAttribute('aria-invalid'),previousDescription=input.getAttribute('aria-describedby');
+  input.setAttribute('aria-invalid','true');
+  input.setAttribute('aria-describedby',[previousDescription,feedbackId].filter(Boolean).join(' '));
+  if(!input.matches(':disabled,[aria-disabled="true"]')&&input.getClientRects().length)input.focus();
+  return ()=>{
+   if(previousInvalid===null)input.removeAttribute('aria-invalid');else input.setAttribute('aria-invalid',previousInvalid);
+   if(previousDescription===null)input.removeAttribute('aria-describedby');else input.setAttribute('aria-describedby',previousDescription);
+  };
+ },[invalid,id,feedbackId]);
+ return <div ref={wrapper} className="admin-field"><label htmlFor={id}>{label}</label>{children}{invalid&&error&&<p id={feedbackId} role="alert" className="field-error">{safeDisplayMessage(error.message)}</p>}</div>;
+}
 export function ReadField({label,value}:{label:string;value:string}){return <div className="admin-field admin-read-field"><span className="field-label">{label}</span><div className="readonly-value">{value}</div></div>;}
 export function History({load,onUnauthorized}:{onUnauthorized?:()=>void;load:(cursor:string|null)=>Promise<{items:{at:string;actorDisplay:string;actionLabel:string;summary:string}[];nextCursor:string|null}>}){
  const [rows,setRows]=useState<{at:string;actorDisplay:string;actionLabel:string;summary:string}[]>([]),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
