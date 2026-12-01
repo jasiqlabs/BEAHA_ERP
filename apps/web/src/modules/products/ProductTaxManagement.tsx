@@ -1,3 +1,4 @@
+import {FormInputFault,formInputMessage} from '../../shared/api.ts';
 import {useState} from 'react';
 import type {ProductTaxDraft,ProductTaxView} from '@beaha/contracts';
 import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
@@ -26,13 +27,13 @@ function TaxEditor({props,row,onRefresh}:{props:Props;row?:ProductTaxView;onRefr
  const stale=m.error?.code==='STALE_RECORD',locked=m.locked||stale,error=local??m.error;
  function clear(){setLocal(null);if(!stale)m.clearError();}
  function submit(){if(locked||!permit)return;clear();try{
-  if(!name.trim())throw Error('Enter the tax class name.');
+  if(!name.trim())throw new FormInputFault('Enter the tax class name.');
   const gst=draft.classification==='GST',rateBps=gst?percentBps(draft.rates.rateBps):null,cgstBps=gst?percentBps(draft.rates.cgstBps):null,sgstBps=gst?percentBps(draft.rates.sgstBps):null,igstBps=gst?percentBps(draft.rates.igstBps):null;
-  if(draft.effectiveTo&&(!draft.effectiveFrom||draft.effectiveTo<=draft.effectiveFrom))throw Error('End date must be after the start date.');
-  if(rateBps!==null&&cgstBps!==null&&sgstBps!==null&&cgstBps+sgstBps!==rateBps)throw Error('Review the combined GST component rates.');
-  if(rateBps!==null&&igstBps!==null&&igstBps!==rateBps)throw Error('Review the integrated GST rate.');
+  if(draft.effectiveTo&&(!draft.effectiveFrom||draft.effectiveTo<=draft.effectiveFrom))throw new FormInputFault('End date must be after the start date.');
+  if(rateBps!==null&&cgstBps!==null&&sgstBps!==null&&cgstBps+sgstBps!==rateBps)throw new FormInputFault('Review the combined GST component rates.');
+  if(rateBps!==null&&igstBps!==null&&igstBps!==rateBps)throw new FormInputFault('Review the integrated GST rate.');
   m.submit({name:name.trim(),draft:{classification:draft.classification,effectiveFrom:draft.effectiveFrom||null,effectiveTo:draft.effectiveTo||null,rateBps,cgstBps,sgstBps,igstBps,basis:gst?draft.basis||null:null},...(row?{expectedVersion:row.version}:{})});
- }catch(e){setLocal({message:e instanceof Error?e.message:'Review the tax settings.'});}}
+ }catch(e){setLocal({message:formInputMessage(e,'Review the tax settings.')});}}
  const update=(p:Partial<DraftInput>)=>{setDraft(d=>({...d,...p}));clear();};
  if(!permit)return <Unavailable onBack={back}/>;
  return <><main className="workspace-content product-content"><Title title={row?'Edit tax draft':'Create tax class'} subtitle="Configuration only — not an active tax rule" back={m.locked?undefined:back}/>
