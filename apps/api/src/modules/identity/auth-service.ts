@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
-import {operationDiagnostic} from '../../platform/request-observability.ts';
+import {operationDiagnostic,bindObservedActor,recordTransactionRetry} from '../../platform/request-observability.ts';
 import { configuredProvider } from './otp-provider.ts';
 import { createOtpAvailability } from './otp-availability.ts';
 import { sessionValid, shouldTouchSession } from './session-policy.ts';
@@ -50,6 +50,7 @@ async function txRetry<T>(db:Knex,fn:(tx:Tx)=>Promise<T>):Promise<T>{
     try{return await db.transaction(fn);}
     catch(e:unknown){const code=e&&typeof e==='object'&&'code' in e?e.code:undefined;
       if(retry>=2||(code!=='40001'&&code!=='40P01'))throw e;
+      recordTransactionRetry();
       await new Promise<void>(resolve=>setTimeout(resolve,10+Math.random()*30));}
   }
 }
@@ -278,6 +279,7 @@ export class IdentityAuthService {
       const row=await (writeLock?query.forUpdate():query.forShare()).first();
       const now=await dbNow(tx); // A lock wait must never extend an expired session.
       if(!row||!sessionValid(row,a,now))throw notSignedIn();
+      bindObservedActor(digest(key,'operation-observability-actor',a.user.id).toString('hex').slice(0,32));
       const touch=shouldTouchSession(row,a,now,active);
       // Never upgrade a shared row lock in place: roll back before owner work and retry once.
       if(touch&&!writeLock)throw retryForTouch;
