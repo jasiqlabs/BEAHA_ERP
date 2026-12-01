@@ -1,3 +1,4 @@
+import {safeDisplayMessage} from '../../shared/api.ts';
 import {matchesReturnReceipt} from './return-receipt.ts';
 import type {ReturnReceiptExpectation} from './return-receipt.ts';
 import type {ReturnInvoiceCandidates,ReturnInvoiceCandidate,ReturnEligibleDetail,ReturnEligibleLine,ReturnEligibleUnit,ReturnReviewInput,ReturnReviewResult,ReturnSelection,ReturnFinancialAllocation,ReturnCompleteInput,ReturnConfirmed,ReturnOperationResult,ReturnHistorySummary,ReturnHistoryPage,ReturnHistoryDetail,ReturnHistoryLine,ReturnHistorySettlement} from '@beaha/contracts';
@@ -33,7 +34,7 @@ function selection(v:unknown):ReturnSelection{const x=record(v),unitRefs=array(x
 export function parseReturnReview(v:unknown,input:ReturnReviewInput,invoiceDisplay:string):ReturnReviewResult{
  const x=record(v),selected=array(x.selection,selection),expected=input.lines.map(selection);
  if(x.invoiceDisplay!==invoiceDisplay||JSON.stringify(selected)!==JSON.stringify(expected))return bad();
- if(x.status==='CONFIG_REQUIRED')return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected};
+ if(x.status==='CONFIG_REQUIRED')return {status:x.status,invoiceDisplay,message:safeDisplayMessage(label(x.message),'Review the return with your administrator.'),selection:selected};
  if(x.status!=='REVIEWED')return bad();
  const returnMinor=minor(x.returnMinor),documentRoundingMinor=x.documentRoundingMinor===undefined?'0':signedMinor(x.documentRoundingMinor),maximumSettlementMinor=minor(x.maximumSettlementMinor),fingerprint=string(x.fingerprint),expiresAt=string(x.expiresAt),token=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(fingerprint);
  if(!token||!Number.isSafeInteger(Number(token[1]))||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)!==Number(token[1])||BigInt(maximumSettlementMinor)>BigInt(returnMinor))return bad();
@@ -43,7 +44,7 @@ export function parseReturnReview(v:unknown,input:ReturnReviewInput,invoiceDispl
   return {sourceLineId,amounts:{baseQty,grossMinor,discountMinor,preTaxDiscountMinor,postTaxDiscountMinor,taxableMinor,cgstMinor,sgstMinor,igstMinor,linePayableMinor}};
  });
  if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((sum,a)=>sum+BigInt(a.amounts.linePayableMinor),0n)+BigInt(documentRoundingMinor)!==BigInt(returnMinor))return bad();
- return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected,returnMinor,...(documentRoundingMinor==='0'?{}:{documentRoundingMinor}),maximumSettlementMinor,allocations,fingerprint,expiresAt};
+ return {status:x.status,invoiceDisplay,message:safeDisplayMessage(label(x.message),'Review the return with your administrator.'),selection:selected,returnMinor,...(documentRoundingMinor==='0'?{}:{documentRoundingMinor}),maximumSettlementMinor,allocations,fingerprint,expiresAt};
 }
 export function parseReturnOperation(v:unknown):ReturnOperationResult{
  const x=record(v);if(x.state==='UNKNOWN')return {state:'UNKNOWN'};if(x.state!=='CONFIRMED')return bad();
