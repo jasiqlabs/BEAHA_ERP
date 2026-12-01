@@ -7,7 +7,7 @@ import { performance } from 'node:perf_hooks';
 type RequestLike={method?:unknown;url?:unknown;route?:{path?:unknown}};
 type ResponseLike={statusCode:number;once:(event:'finish'|'close',listener:()=>void)=>unknown};
 type Level='info'|'warn'|'error';
-type Observation={supportRef:string;operation:string;method:string;started:number;failure?:{category:string;cause:string};actorRef?:string;transactionRetries?:number;attached:boolean};
+type Observation={supportRef:string;operation:string;method:string;started:number;failure?:{category:string;cause:string;status:number};finished?:boolean;actorRef?:string;transactionRetries?:number;attached:boolean};
 const scope=new AsyncLocalStorage<Observation>();
 const requests=new WeakMap<object,Observation>();
 const methods=new Set(['GET','HEAD','POST','PATCH','PUT','DELETE','OPTIONS']);
@@ -44,12 +44,12 @@ export function observeHttp(req:RequestLike,res:ResponseLike,next:()=>void){
  const o=create(req,true);requests.set(req,o);
  let done=false;
  function finish(aborted:boolean){
-  if(done)return;done=true;
+  if(done)return;done=true;o.finished=true;
   const status=aborted?499:res.statusCode;
   // Successful infrastructure probes are intentionally omitted; failures
   // remain visible. No unbounded in-process metrics or retry worker.
-  if(o.operation==='health'&&status<400)return;
-  write(status>=500?'error':status>=400?'warn':'info',{category:'HTTP_OPERATION',supportRef:o.supportRef,method:o.method,operation:operation(req,o),status,durationMs:Math.max(0,Math.round(performance.now()-o.started)),...(o.actorRef?{actorRef:o.actorRef}:{}),...(o.transactionRetries?{transactionRetries:o.transactionRetries}:{}),...(o.failure?{failure:o.failure.category,cause:o.failure.cause}:{})});
+  if(o.operation==='health'&&status<400&&!o.failure)return;
+  write(status>=500||(o.failure?.status??0)>=500?'error':status>=400||o.failure?'warn':'info',{category:'HTTP_OPERATION',supportRef:o.supportRef,method:o.method,operation:operation(req,o),status,durationMs:Math.max(0,Math.round(performance.now()-o.started)),...(o.actorRef?{actorRef:o.actorRef}:{}),...(o.transactionRetries?{transactionRetries:o.transactionRetries}:{}),...(o.failure?{failure:o.failure.category,cause:o.failure.cause,failureStatus:o.failure.status}:{})});
  }
  res.once('finish',()=>finish(false));res.once('close',()=>finish(true));
  scope.run(o,next);
@@ -66,7 +66,8 @@ export function recordTransactionRetry(){
 }
 export function observeHttpFailure(req:RequestLike,status:number,code:string,error:unknown){
  const o=requests.get(req)??create(req,false);
- o.failure={category:category(code),cause:status>=500?failureCategory(error):'EXPECTED'};
+ o.failure={category:category(code),cause:status>=500?failureCategory(error):'EXPECTED',status};
+ if(o.finished)write(status>=500?'error':'warn',{category:'HTTP_AFTER_RESPONSE_FAILED',supportRef:o.supportRef,method:o.method,operation:operation(req,o),failure:o.failure.category,cause:o.failure.cause,failureStatus:status});
  if(!o.attached)write(status>=500?'error':'warn',{category:'HTTP_OPERATION',supportRef:o.supportRef,method:o.method,operation:operation(req,o),status,durationMs:0,failure:o.failure.category,cause:o.failure.cause});
  return o.supportRef;
 }
