@@ -21,7 +21,7 @@ const error=(status,code)=>e=>e instanceof ApiFault&&e.status===status&&e.safe.c
 function fixture(script,a=actor){
  const pending=[...script],calls=[];
  function terminal(table,method,args=[]){calls.push({table,method,args});const next=pending.shift();assert.ok(next,'Unexpected '+table+' '+method);assert.equal(table,next[0]);assert.equal(method,next[1]);if(next[2] instanceof Error)throw next[2];return next[2];}
- function tx(table){const q={};for(const method of ['where','whereIn','select','orderBy','forShare','forUpdate'])q[method]=(...args)=>{calls.push({table,method,args});return q;};q.first=async(...args)=>terminal(table,'first',args);q.insert=(...args)=>{calls.push({table,method:'insert',args});return Promise.resolve().then(()=>terminal(table,'inserted'));};q.update=(...args)=>terminal(table,'update',args);q.del=()=>terminal(table,'delete');q.then=(yes,no)=>Promise.resolve().then(()=>terminal(table,'rows')).then(yes,no);return q;}
+ function tx(table){const q={};for(const method of ['where','whereIn','whereRaw','select','orderBy','forShare','forUpdate','join','distinct','limit'])q[method]=(...args)=>{calls.push({table,method,args});return q;};q.first=async(...args)=>terminal(table,'first',args);q.insert=(...args)=>{calls.push({table,method:'insert',args});return Promise.resolve().then(()=>terminal(table,'inserted'));};q.update=(...args)=>terminal(table,'update',args);q.del=()=>terminal(table,'delete');q.then=(yes,no)=>Promise.resolve().then(()=>terminal(table,'rows')).then(yes,no);return q;}
  tx.raw=async(sql,args=[])=>terminal('advisory','raw',[sql,args]);tx.fn={now:()=>new Date('2026-11-28T00:00:00Z')};
  const auth={authorize:async(token,options,work)=>{assert.equal(token,req.token);if(options.mutation)assert.equal(options.csrf,req.csrf);if(options.actions.some(k=>!a.actions.includes(k)))throw new ApiFault(403,{code:'ACCESS_DENIED',message:'Denied'});return work(tx,a);}};
  return {tx,service:new PurchaseDraftService(auth,env),completion:new PurchaseCompletionService(auth,env),calls,done(){assert.deepEqual(pending,[]);},noWrites(){assert.ok(!calls.some(c=>['insert','update','delete'].includes(c.method)));},inserted(table){return calls.find(c=>c.table===table&&c.method==='insert')?.args[0];}};
@@ -84,4 +84,10 @@ test('QA04/08 same-key purchase and supplier mutation retries recover an inactiv
  }
  const newDraft=fixture([prior,inactive]);await assert.rejects(newDraft.service.createDraft(req,body),error(403,'ACCESS_DENIED'));newDraft.done();newDraft.noWrites();
  const newSupplier=fixture([prior,inactive]);await assert.rejects(newSupplier.service.createSupplier(req,{name:'New',requestKey:key,contextLocationId:loc}),error(403,'ACCESS_DENIED'));newSupplier.done();newSupplier.noWrites();
+});
+
+test('draft legal facts require verified options at the current location and date; never post stock',async()=>{
+ const options=['products_verified_purchase_rule as r','rows',[{supplier_state_code:'27',place_of_supply_code:'27',place_of_supply_label:'Fixture state'}]],legal={supplierRegistrationDisplay:'27ABCDE1234F1Z5',placeOfSupplyCode:'27'};
+ const f=fixture([prior,scope,advisory,prior,scope,options,supplierLock,...products,...write]);await f.service.createDraft(req,{...body,...legal});assert.equal(f.inserted('purchases_document').supplier_registration_display,legal.supplierRegistrationDisplay);assert.equal(f.inserted('purchases_document').place_of_supply_code,'27');assert.ok(!f.calls.some(c=>c.table.startsWith('inventory_')));f.done();
+ const g=fixture([prior,scope,advisory,prior,scope,['products_verified_purchase_rule as r','rows',[]]]);await assert.rejects(g.service.createDraft(req,{...body,...legal}),error(422,'VALIDATION'));g.noWrites();g.done();
 });
