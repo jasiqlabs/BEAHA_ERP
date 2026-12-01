@@ -57,7 +57,8 @@ export async function requestJson(path: string, init: RequestInit = {}): Promise
   if (init.body != null && !(init.body instanceof FormData)) headers.set('Content-Type','application/json');
   let result: Response;
   try {
-    result = await fetch('/api/v1'+path,{...init,headers,credentials:'same-origin',cache:'no-store',redirect:'error'});
+    const signal=init.signal??((method==='GET'||method==='HEAD')?AbortSignal.timeout(30000):undefined);
+    result = await fetch('/api/v1'+path,{...init,signal,headers,credentials:'same-origin',cache:'no-store',redirect:'error'});
   } catch {
     throw new RequestFault(0,{code:'NETWORK',message:'The request could not be confirmed. Check your connection before trying again.'});
   }

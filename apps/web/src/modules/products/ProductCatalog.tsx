@@ -21,7 +21,7 @@ function List({scope,me,onNavigate,onUnauthorized}:Props&{scope:CatalogScope}){
  const master=can(me,C.master);
  const q:CatalogQuery={search:applied,kind:filters.kind||undefined,brandId:master?filters.brand?.id:undefined,categoryId:master?filters.category?.id:undefined,groupId:master?filters.group?.id:undefined,active:master?filters.active:true,limit:25,cursor:pages.cursor};
  const result=useLoad(()=>catalogApi.list(scope,q),JSON.stringify([scope.locationId,scope.policyVersion,q]),onUnauthorized);
- useActiveReadRefresh(!result.busy&&!result.error,result.reload,true);
+ useActiveReadRefresh(!result.busy,result.reload,!result.error);
  function apply(){setApplied(search.trim());pages.reset();result.reload();}
  function clear(){setSearch('');setApplied('');setDraft(initial());setFilters(initial());setShowFilters(false);pages.reset();result.reload();}
  return <><form className="catalog-search admin-search" onSubmit={e=>{e.preventDefault();apply();}}><input className="admin-input" aria-label="Search catalog" placeholder="Product, brand, category, item code or barcode" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button className="primary-button" type="submit">Search</button><button type="button" className="secondary-button" aria-expanded={showFilters} onClick={()=>{setDraft(filters);setShowFilters(v=>!v);}}>Filters</button><button type="button" className="secondary-button" onClick={clear}>Clear</button><button type="button" className="secondary-button" disabled={result.busy} onClick={result.reload}>Refresh</button></form>
@@ -35,7 +35,7 @@ function List({scope,me,onNavigate,onUnauthorized}:Props&{scope:CatalogScope}){
 }
 function Detail({scope,skuId,onUnauthorized}:Props&{scope:CatalogScope;skuId:string}){
  const result=useLoad(()=>catalogApi.detail(scope,skuId),scope.locationId+'|'+scope.policyVersion+'|'+skuId,onUnauthorized);
- useActiveReadRefresh(!result.busy&&!result.error,result.reload,true);
+ useActiveReadRefresh(!result.busy,result.reload,!result.error);
  if(result.busy)return <Busy message="Loading product…"/>;if(result.error)return <Retry error={result.error} reload={result.reload}/>;if(!result.data)return null;
  const item=result.data.item,rows=[['Item code',item.itemCode],['Barcode',item.barcode??'Not assigned'],['Type',item.kind==='GOODS'?'Goods':'Service'],['Unit',item.unitLabel],['Brand',item.brandName??'Not assigned'],['Category',item.categoryName??'Not assigned'],['Group',item.groupName??'Not assigned'],['Selling price',price(item)],['Availability',item.availability==='CURRENT'?item.availableQty+' '+item.unitLabel+' available':'Availability unavailable']];
  return <section className="workspace-card catalog-panel"><Description item={item}/><button type="button" className="secondary-button" onClick={result.reload}>Refresh product</button><dl className="catalog-detail">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{!item.active?<p role="status">Inactive item. Cannot select for billing.</p>:!item.priceConfigured?<p role="status">Price not configured. Cannot select for billing.</p>:null}</section>;

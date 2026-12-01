@@ -2810,7 +2810,7 @@
         },
         "SYS-02": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Scoped inventory/stock/movement, catalog, wallet and sales register read views now refresh on confirmed same-browser mutations, focus/reconnect and bounded 15-second active-only fallback; leads/complaints/journals use event/focus refresh. No private payload or IDs cross tabs, no background polling of every branch, no form/cart remount. Cross-device scope-safe server hints and approved 2s p95 remain unimplemented/unmeasured."
+          "finding": "Scoped inventory/stock/movement, catalog, wallet and sales register read views now refresh on confirmed same-browser mutations, focus/reconnect and bounded 15-second active-only fallback; leads/complaints/journals use event/focus refresh. No private payload or IDs cross tabs, no background polling of every branch, no form/cart remount. Cross-device scope-safe server hints and approved 2s p95 remain unimplemented/unmeasured. Purchase/supplier directory, transfer directory, delivery list+metrics, estimates and reports/dashboard now use targeted existing authorized revalidation on focus/online/local hints; explicit refresh on purchase, transfer, delivery and dashboard. No auto refresh of purchase pickers or write/review forms. Stock/catalog/wallet can recover from read failure on a later focus/hint without recurring failure polling. Default JSON read deadline 30s where no explicit signal. Source-only; server-sent scope hints and NFR-07 2s remain unresolved."
         },
         "SYS-03": {
           "status": "PARTIAL_SOURCE_FIX",
@@ -2844,13 +2844,13 @@
         },
         "SYS-10": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Sales invoice/receipt and register use shared titles/loaders/errors and explicit refresh; grouped workspace and consistent account listing delivered. Remaining per-reference visual checks and specialized page consistency review. Shared secondary cell typography and readable action labels added; lead filter selection no longer silently broadens when option searches or failures remove a selected branch/employee."
+          "finding": "Sales invoice/receipt and register use shared titles/loaders/errors and explicit refresh; grouped workspace and consistent account listing delivered. Remaining per-reference visual checks and specialized page consistency review. Shared secondary cell typography and readable action labels added; lead filter selection no longer silently broadens when option searches or failures remove a selected branch/employee. Consistent refresh affordances on comparable operational read views; actual reference/visual QA remains required."
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
       "next": "Durable forced-reload receipt recovery, cross-device scope-filtered server invalidation and automatic finance email restart sweep require reviewed owner-specific designs. Actual per-reference UI and developer verification remain outstanding.",
-      "last_source_entry": "d0cdb141bc5e87d4eaa7eec2d1b803e0f3716ca6",
-      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted.",
+      "last_source_entry": "5393f408de9e6ecd4cab0445d2edf4caf79d46c2",
+      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
       "review_readback": {
         "source": "d54c008c84bc95c800665dd70097862dc9c3b670",
         "disposition": "Same-agent readback of lock, lead filter and comparable directory changes; no runtime or independent verification. Remaining technical design conflicts: forced-reload owner receipt discovery without persistent private data; scope-filtered server-sent invalidation and NFR-07 measured 2s; durable finance restart executor authority (HLD requires bounded sweep, current BE14 DLD says no periodic worker). No broadened permissions, persisted private payloads or invented worker principal."

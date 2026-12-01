@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,EstimateDetail,EstimatePage,CustomerMinimal} from '@beaha/contracts';
 import {estimateApi} from './estimate-api.ts';
@@ -39,6 +40,7 @@ function Directory(p:Props){
  function clear(){
   setNumber('');setFrom('');setTo('');setState('');setBranchOnly(false);setMobile('');setCustomer(null);setLookupError('');setFilterError('');setQ({});
  }
+ useActiveReadRefresh(!busy&&!lookupBusy,()=>setRev(v=>v+1));
  return <main className="workspace-content estimate-page">
   <Title title="Estimates" subtitle={history?'Authorized estimates and quotation history':'Open estimates and quotations'} action={canWrite(p,'estimates.create')&&<button className="primary-button" onClick={()=>p.onNavigate('/estimates/new')}>New estimate</button>}/>
   <form className="workspace-card estimate-panel" onSubmit={e=>{e.preventDefault();filters();}}>

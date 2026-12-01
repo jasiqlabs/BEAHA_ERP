@@ -38,7 +38,7 @@ function WalletCustomer({me,branch,customer,onBack,onUnauthorized}:Scoped&{custo
  const accept=(v:WalletCreditReceipt)=>{setReceipt(v);if(canBalance)setBalance(v.currentBalance??null);return {resultRef:v.entryRef};};
  const mutation=useLogicalMutation<{locationId:string;amountMinor:string}>(W.credit,async p=>accept(await walletApi.credit(customer.id,p,me.csrfToken,canBalance)),()=>{setStage('confirmed');setInput('');},onUnauthorized,me.user.id,scope,async(k,a)=>accept(await walletApi.operation(k,a,canBalance)));
  useEffect(()=>{if(mutation.state==='idle'||mutation.state==='pending')setChecked(false);if(mutation.state==='unknown')reviewHeading.current?.focus({preventScroll:true});},[mutation.state]);
- useActiveReadRefresh(canBalance&&stage==='wallet'&&!history&&!mutation.locked&&!loading&&!balanceError,()=>setRev(n=>n+1),true);
+ useActiveReadRefresh(canBalance&&stage==='wallet'&&!history&&!mutation.locked&&!loading,()=>setRev(n=>n+1),!balanceError);
  const revoked=mutation.error?.status===403||mutation.error?.code==='ACCESS_DENIED'||balanceError?.status===403||balanceError?.status===404;
  const amount=inrMinor(input),projected=amount&&balance?illustrativeBalance(balance.balanceMinor,amount):null;
  function review(){if(!amount){setError({message:'Enter a positive INR amount with up to two decimal places.'});return;}if(canBalance&&balance&&projected===null){setError({message:'The resulting store credit exceeds the supported amount. Enter a smaller amount.'});return;}setError(null);mutation.clearError();setStage('review');}
