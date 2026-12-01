@@ -2809,7 +2809,7 @@
         },
         "SYS-02": {
           "status": "SOURCE_FIX_AUTHORED_CORE_OWNERS",
-          "finding": "Committed owner receipt paths emit transaction-local scope-filtered hints for manual inventory, purchases/drafts, ordinary/finance/estimate sale, wallet, STN, delivery bookings, estimates, leads, complaints, journals/accounts, returns and attendance marks. Location owner explicit grants plus matching read action filter the audience; no payload or association-derived grant. Busy reads retain pending refresh. Core source path delivered; exact configuration/master/attendance-payroll event coverage and measured 2s p95 remain unverified. Same-agent forward: receipt -> successful transaction -> authorized hint -> existing API. Reverse: rollback or retry never publishes intermediate state; unrelated branch or missing read grant cannot receive matching hint; backend remains authoritative. Regression source in session-policy.test.mjs, NOT_RUN. Same-tab only business notifications, server scope for cross-tab hints; disconnected state clearly labeled and bounded fallback stops while connected."
+          "finding": "Committed owner receipt paths emit transaction-local scope-filtered hints for manual inventory, purchases/drafts, ordinary/finance/estimate sale, wallet, STN, delivery bookings, estimates, leads, complaints, journals/accounts, returns and attendance marks. Location owner explicit grants plus matching read action filter the audience; no payload or association-derived grant. Busy reads retain pending refresh. Core source path delivered; exact configuration/master/attendance-payroll event coverage and measured 2s p95 remain unverified. Same-agent forward: receipt -> successful transaction -> authorized hint -> existing API. Reverse: rollback or retry never publishes intermediate state; unrelated branch or missing read grant cannot receive matching hint; backend remains authoritative. Regression source in session-policy.test.mjs, NOT_RUN. Same-tab only business notifications, server scope for cross-tab hints; disconnected state clearly labeled and bounded fallback stops while connected. Additional actual owner receipt integrations for product master/rates/cost/tax, shared customer and supplier directories, discount/coupon settings, attendance setup, payroll issuance/policy, finance provider/email settings. Explicit location grant plus active branch/type and exact read action where applicable; no global operational event, no self-payslip event to another employee. Negative audience regression authored."
         },
         "SYS-03": {
           "status": "SOURCE_FIX_AUTHORED",
@@ -2846,8 +2846,8 @@
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Consolidated changed-source readback; complete exact remaining configuration/owner scope hints and actual formal release gates.",
-      "last_source_entry": "87ae063d9246ce2cb53b0544b5506b24e869f7d4",
+      "next": "Complete affected read-only consumers and final changed-source review; measured NFR latency and formal developer QA remain outstanding.",
+      "last_source_entry": "230953618729ffe05093a4e230508288f5c18be8",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
       "review_readback": {
         "source": "87ae063d9246ce2cb53b0544b5506b24e869f7d4",

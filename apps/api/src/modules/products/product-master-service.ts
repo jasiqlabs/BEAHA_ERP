@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,id,invalid,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,pageInput,searchText,queryActive,prefixPattern,cursorBinding,decodeCursor,encodeCursor} from '../identity/public.ts';
@@ -90,6 +91,7 @@ export class ProductMasterService{
    const x=await work(tx,a);
    await tx('products_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_kind:kind,target_ref:x.ref,context_id:null,request_key:key,safe_changes:JSON.stringify({fields:x.fields,version:x.version,policyVersion:a.policyVersion})});
    await tx('products_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,context_id:null,digest,target_kind:kind,target_ref:x.ref,target_version:x.version});
+ noteWorkspaceChange(tx,null,'master','catalog');
    return {state:'CONFIRMED',resultRef:x.ref,resultVersion:x.version};
   });}catch(e){return mapWriteError(e);}
  }

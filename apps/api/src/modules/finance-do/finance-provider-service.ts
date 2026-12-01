@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,assertSamePayload,changeDigest,cursorBinding,decodeCursor,denied,encodeCursor,id,invalid,pageInput,prefixPattern,requireActions,requireAdminKeys,searchText,stale} from '../identity/public.ts';
 import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public.ts';
@@ -45,7 +46,7 @@ async function persist(tx:Tx,a:AuthorizedIdentity,p:Provider,old:Provider|null,e
  else await tx('finance_provider').insert({id:p.id,code:p.code,current_revision:p.revision});
  await tx('finance_provider_revision').insert({provider_id:p.id,revision:p.revision,name:p.name,status:p.status,format_labels:p.format?JSON.stringify(p.format.labels):null,layout_rules:JSON.stringify(p.layoutRules),source_setup:p.sourceSetup?JSON.stringify(p.sourceSetup):null,...(activation?{source_review_revision:activation.reviewedRevision,finance_policy_revision:activation.policyRevision}:{}),created_by:a.user.id});
  const row={actor_id:a.user.id,action_key:MANAGE,request_key:key,provider_id:p.id,result_revision:p.revision,payload_digest:digest,event};
- await tx('finance_provider_operation').insert(row);return confirmed(row);
+ await tx('finance_provider_operation').insert(row);noteWorkspaceChange(tx,null,'financeProvider');return confirmed(row);
 }
 /** Provider configuration owner; enablement requires current verified source and protected policy. */
 export class FinanceProviderService{

@@ -436,7 +436,8 @@ export async function reportLocationSelection(tx:Tx,a:AuthorizedIdentity,action:
 
 /** Scope from actual explicit grants, never association metadata. */
 export async function workspaceStreamScope(tx:Tx,a:AuthorizedIdentity){
- if(a.role.protected)return {all:true,locations:new Set<string>()};
- const ids=await tx('locations_user_grant').where({user_id:a.user.id}).orderBy('location_id').limit(1001).pluck('location_id') as string[];
- return {all:false,locations:new Set(ids.length<=1000?ids:[])};
+ if(a.role.protected)return {all:true,locations:new Set<string>(),activeLocations:new Set<string>(),activeBranches:new Set<string>()};
+ const rows=await tx('locations_user_grant as g').join('locations_location as l','l.id','g.location_id').where('g.user_id',a.user.id).orderBy('l.id').limit(1001).select('l.id','l.type','l.active') as {id:string;type:string;active:boolean}[];
+ const valid=rows.length<=1000?rows:[];
+ return {all:false,locations:new Set(valid.map(r=>r.id)),activeLocations:new Set(valid.filter(r=>r.active).map(r=>r.id)),activeBranches:new Set(valid.filter(r=>r.active&&r.type==='BRANCH').map(r=>r.id))};
 }

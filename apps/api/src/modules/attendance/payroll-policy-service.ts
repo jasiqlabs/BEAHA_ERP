@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {IdentityAuthService,requireAdminKeys,changeDigest,assertSamePayload,id,absent,stale,nextVersion,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
@@ -60,6 +61,7 @@ export class PayrollPolicyService{
    await tx('attendance_payroll_policy').insert({branch_id:branchId,period_start:period.first,version,...values(x.policy),recorded_by:a.user.id});
    await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:branchId,event_key:PAY_POLICY_MANAGE,target_ref:branchId,request_key:x.requestKey,safe_changes:JSON.stringify({period:period.first,version,policyChanged:true,policyVersion:a.policyVersion})});
    await tx('attendance_operation').insert({actor_id:a.user.id,action_key:PAY_POLICY_MANAGE,request_key:x.requestKey,branch_id:branchId,digest:hash,result_kind:'PAYROLL_POLICY',result_ref:branchId,result_date:period.first,result_version:version});
+ noteWorkspaceChange(tx,branchId,'payrollPolicy');
    return {state:'CONFIRMED' as const,resultRef:branchId,resultVersion:version,branchId,resultDate:period.first};
   });}catch(e){
    if(code(e)==='23505'&&constraint(e)==='attendance_operation_pkey')return this.auth.authorize(req.token,{actions,interactive:true},async(tx,a)=>{const previous=await receipt(tx,a,x.requestKey,hash);if(!previous)throw stale();return previous;});

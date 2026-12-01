@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
@@ -107,6 +108,7 @@ export class CustomerService{
       // Audit contains field names, revision and policy version, not raw customer PII.
       await tx('customers_audit').insert({id:randomUUID(),actor_id:a.user.id,customer_id:target,context_location_id:scope.id,event_key:A.create,changed_fields:JSON.stringify({fields:x.address===null?['name','mobile']:['name','mobile','address'],version:'1',policyVersion:a.policyVersion}),request_key:x.requestKey});
       await tx('customers_operation').insert({actor_id:a.user.id,action_key:A.create,request_key:x.requestKey,payload_digest:hash,result_ref:target,result_version:'1',location_id:scope.id});
+ noteWorkspaceChange(tx,null,'customer');
       return customerCreateConfirmation({result_ref:target,result_version:'1'},await readRecord(tx,target),a.actions);
     });}catch(e){return duplicate(e);}
   }
@@ -150,6 +152,7 @@ export class CustomerService{
       const changed={fields:Object.keys(patch).map(k=>k==='mobile_e164'?'mobile':k),version,policyVersion:a.policyVersion,...(patch.mobile_e164!==undefined?{previousMobile:minimalCustomer(row).mobileDisplay,newMobile:minimalCustomer({...row,mobile_e164:patch.mobile_e164}).mobileDisplay}:{})};
       await tx('customers_audit').insert({id:randomUUID(),actor_id:a.user.id,customer_id:target,context_location_id:scope.id,event_key:action,changed_fields:JSON.stringify(changed),request_key:x.requestKey});
       await tx('customers_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,payload_digest:hash,result_ref:target,result_version:version,location_id:scope.id});
+ noteWorkspaceChange(tx,null,'customer');
       return operationConfirmation({result_ref:target,result_version:version});
     });}catch(e){return duplicate(e);}
   }

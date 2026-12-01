@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import { randomUUID } from 'node:crypto';
 import { ApiFault } from '../../platform/http-fault.ts';
 import { IdentityAuthService, requireAdminKeys, changeDigest, assertSamePayload, id, invalid, absent, denied, stale, nextVersion, pageInput, cursorBinding, decodeCursor, encodeCursor, searchText, prefixPattern } from '../identity/public.ts';
@@ -50,6 +51,7 @@ async function previous(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,dige
 async function finish(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,digest:Buffer,branchId:string,resultRef:string,resultDate:string|null,resultVersion:string,changes:Record<string,unknown>){
  await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:branchId,event_key:action,target_ref:resultRef,request_key:key,safe_changes:JSON.stringify({...changes,resultVersion,policyVersion:a.policyVersion})});
  await tx('attendance_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,branch_id:branchId,digest,result_kind:action===ATT.settingsManage?'SETTINGS':'ROSTER',result_ref:resultRef,result_date:resultDate,result_version:resultVersion});
+ noteWorkspaceChange(tx,branchId,'attendanceSetup','attendance');
  return {state:'CONFIRMED' as const,resultRef,resultVersion,branchId,resultDate};
 }
 export class AttendanceSetupService{
