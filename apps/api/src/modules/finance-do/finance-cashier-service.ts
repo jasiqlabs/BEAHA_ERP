@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {verifyFinanceSaleQuote,completeSale} from '../sales/public.ts';
@@ -95,7 +96,7 @@ export class FinanceCashierService{
     const amounts=reconcileFinanceReviewPayments(calculateFinanceReview(quote.payableMinor,fields.netDisbursement,policy),quote.proposedOrdinaryMinor);
     if(amounts.status!=='REVIEW_READY')return amounts;
     return {status:'REVIEW_READY' as const,evidenceId,expiresAt:new Date(expiry).toISOString(),providerName:provider.name,sourceFields:fields,amounts};
-   }catch{return {status:'LOOKUP_UNAVAILABLE' as const};}
+   }catch(error){operationDiagnostic('error','FINANCE_REVIEW_UNAVAILABLE',error);return {status:'LOOKUP_UNAVAILABLE' as const};}
   });
  }
  /** Actual finance completion composition. The sales owner retains its single transaction and operation key. */
@@ -135,7 +136,7 @@ export class FinanceCashierService{
  /** Post-commit submission is separate from the financial result. */
  async submitCommittedInvoice(req:Req,saleId:string){
   try{const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');await new FinanceEmailDispatch(this.auth,this.env).process(req,saleId,'AUTO');}
-  catch{console.error(JSON.stringify({severity:'error',category:'FINANCE_INVOICE_EMAIL_POST_COMMIT'}));}
+  catch(error){operationDiagnostic('error','FINANCE_INVOICE_EMAIL_POST_COMMIT',error);}
  }
  async completionEmailStatus(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).completionStatus(req,saleId);}
  async financeHistory(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).history(req,saleId);}
