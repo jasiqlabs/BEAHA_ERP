@@ -164,14 +164,27 @@ export async function purchaseDraftLabels(actor:AuthorizedIdentity,tx:Tx,lines:r
 }
 
 /** Purchase quote owner facts, no master cost exposure or price mutation. Existing D04 activation gate remains authoritative. */
-export async function purchaseTaxPolicies(actor:AuthorizedIdentity,skuIds:readonly string[],businessDate:string,tx:Tx){
+import {readVerifiedPurchaseRule,readPurchaseLegalOptions} from './product-purchase-policy.ts';
+import type {PurchaseLegalContext,PurchaseLegalLocation} from './product-purchase-policy.ts';
+export async function purchaseTaxPolicies(actor:AuthorizedIdentity,skuIds:readonly string[],businessDate:string,tx:Tx,context?:PurchaseLegalContext){
  requireActions(actor,'purchases.complete','purchases.cost_view','purchases.cost_enter');
  const ids=[...new Set(skuIds.map(s=>id(s,'skuId')))].sort();if(!ids.length||ids.length>100)throw invalid('lines','Review purchase lines.');
  const rates=await tx('products_rate').whereIn('sku_id',ids).orderBy('sku_id').forShare().select('sku_id','tax_class_id') as {sku_id:string;tax_class_id:string|null}[];
  const classes=[...new Set(rates.map(r=>r.tax_class_id).filter((v):v is string=>v!==null))].sort();
- for(const c of classes)await getTaxPolicy(c,businessDate,tx);
- // No verified strategy exists in BE05. No configuration or synthetic fallback is read from request or env.
- return {state:'CONFIG_REQUIRED' as const,message:'Verified purchase tax and registration setup is required before completion.'};
+ const missing={state:'CONFIG_REQUIRED' as const,message:'Verified purchase tax and registration setup is required before completion.'};
+ const policies=new Map<string,Extract<Awaited<ReturnType<typeof getTaxPolicy>>,{state:'CONFIGURED'}>>();
+ for(const c of classes){const p=await getTaxPolicy(c,businessDate,tx);if(p.state==='CONFIGURED')policies.set(c,p);}
+ if(!context||rates.length!==ids.length||rates.some(r=>!r.tax_class_id||!policies.has(r.tax_class_id)))return missing;
+ const rules=new Map<string,NonNullable<Awaited<ReturnType<typeof readVerifiedPurchaseRule>>>>();
+ for(const p of policies.values()){const rule=await readVerifiedPurchaseRule(tx,p,context,businessDate);if(!rule)return missing;rules.set(p.policyId,rule);}
+ const lines=rates.map(r=>({skuId:r.sku_id,...rules.get(policies.get(r.tax_class_id!)!.policyId)!}));
+ const scope=lines[0]?.scope;if(!scope||lines.some(l=>l.scope!==scope))return missing;
+ return {state:'VERIFIED' as const,scope,lines,policySnapshot:{kind:'VERIFIED_PURCHASE_V1',businessDate,location:context.location,ruleRefs:[...rules.keys()].map(k=>rules.get(k)!.ruleRef),rules:[...rules.values()]}};
+}
+export async function purchaseDraftLegalOptions(actor:AuthorizedIdentity,location:PurchaseLegalLocation,businessDate:string,tx:Tx,action:'purchases.create'|'purchases.edit'){
+ if(action!=='purchases.create'&&action!=='purchases.edit')throw denied();
+ requireActions(actor,action,'purchases.cost_enter');
+ return readPurchaseLegalOptions(tx,location,businessDate);
 }
 
 /** Movement labels only, never catalog rates or serial authority. */
