@@ -1762,7 +1762,7 @@
     "module": "BE-21",
     "story": "US-003",
     "status": "CONSOLIDATED_CONDITIONAL_FINANCIAL_SOURCE_WIRED_DEVELOPER_VERIFICATION_PENDING",
-    "source_checkpoint": "127bfec4f11f48d845077d08e4eb6a86cd1d9108",
+    "source_checkpoint": "50f5fd571171b4c3496b7d82d717c2afcac6cca6",
     "next": "Developer verification of exact consolidated Batch 4 feature branch: locked Node24 install/build/contract check and full unit suites, fix/retest, authorized isolated migration/privilege prefix through 113, actual restricted app-role API/DB and responsive UI original QA, independent critical review, actual financial/legal/lender configuration and reference approvals or explicit owner disposition of disabled scope, then conditional authorized remote main merge. No ChatGPT live tests or merge.",
     "batch_3": {
       "branch": "feature/beaha-batch-3-be16-be18-20261129",
@@ -2776,6 +2776,26 @@
       "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT",
       "tests": "NOT_RUN_OWNER_DIRECTED",
       "remaining": "Full build/unit, migration and actual integrated QA, legal/provider setup and exact approvals, formal tracker status reconciliation after evidence. No claim of exhaustive original-case retrace or source acceptance."
+    },
+    "whole_system_nfr_audit_20261201": {
+      "entry": "6cdfedd742ce46d08a6954f93dd66bfd733dd7c2",
+      "source_checkpoint": "50f5fd571171b4c3496b7d82d717c2afcac6cca6",
+      "tracker_checkpoint": "3ce6e87ec24835eb67590d98166937d26a390aae",
+      "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "modules": "BE01–BE21 (21); 22 reporting categories",
+      "status": "CROSS_CUTTING_SOURCE_REVIEW_AND_IDENTIFIED_FIXES_COMMITTED_NOT_FULL_ACCEPTANCE",
+      "scope": "Canonical requirements, prior cross-owner evidence, all module controller families, selected domain paths, primary and selected secondary Web pages, shared security/errors/logging/recovery",
+      "changes": "Shared correlated safe diagnostics, actor/retry metrics, readiness/provider/private-image diagnostics, security headers, safe stream abort, typed UI validation and safe error messages, accessible field focus, screen fallback, deduplicated report-navigation list",
+      "tests": "NOT_RUN_OWNER_DIRECTED; regression cases authored",
+      "review": "SAME_AGENT_SOURCE_ONLY_NOT_INDEPENDENT; no exhaustive case retrace or full clone duplicate analysis",
+      "remaining": [
+        "Locked Node24 build/unit/contracts/architecture and fixes",
+        "Migrations and restricted DB grants through 113; integrated positive/negative role/location/concurrency/rollback QA",
+        "Actual responsive/accessibility and reference verification",
+        "D07 measured performance/recovery; log collection/retention/alerts; dependency security and full duplicate scan",
+        "Actual financial/statutory/lender setup and BE14/Q28 approvals; independent review and formal tracker reconciliation"
+      ],
+      "merge": "Conditional developer only after gates; no deployment"
     }
   },
   "be01_planning": {
