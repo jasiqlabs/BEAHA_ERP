@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,cursorBinding,decodeCursor,encodeCursor,prefixPattern} from '../identity/public.ts';
@@ -80,7 +81,7 @@ export class CustomerService{
       const now=Date.now();
       if(now-this.lastLookupLimitDiagnosticAt>=60000){
         this.lastLookupLimitDiagnosticAt=now;
-        console.warn(JSON.stringify({severity:'warn',category:'CUSTOMER_LOOKUP_RATE_LIMITED'}));
+        operationDiagnostic('warn','CUSTOMER_LOOKUP_RATE_LIMITED');
       }
       throw lookupWait();
     }
