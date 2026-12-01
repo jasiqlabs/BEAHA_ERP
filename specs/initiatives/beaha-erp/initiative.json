@@ -2810,11 +2810,11 @@
         },
         "SYS-02": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Inventory stock/detail/movements, catalog list/detail and wallet balance now revalidate on focus/visible/reconnect through existing authorized reads; explicit refresh controls; no polling or form/cart remount. Continuous active-view cross-user invalidation and 2s p95 not satisfied."
+          "finding": "Scoped inventory/stock/movement, catalog, wallet and sales register read views now refresh on confirmed same-browser mutations, focus/reconnect and bounded 15-second active-only fallback; leads/complaints/journals use event/focus refresh. No private payload or IDs cross tabs, no background polling of every branch, no form/cart remount. Cross-device scope-safe server hints and approved 2s p95 remain unimplemented/unmeasured."
         },
         "SYS-03": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Reconnect now revalidates current identity through existing noninteractive auth/me; immediate server authorization unchanged. Continuous active-view policy invalidation remains unresolved."
+          "finding": "Current policy rechecked on cross-tab policy hints and noninteractive 30-second visible/online active-tab fallback with existing overlapping-request guard; no session idle extension; existing backend authorization still authoritative. Server-side push invalidation across devices and measured latency remain pending."
         },
         "SYS-04": {
           "status": "SOURCE_FIX_AUTHORED_RESTART_RECOVERY_PENDING",
@@ -2844,13 +2844,13 @@
         },
         "SYS-10": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Sales invoice/receipt detail adopts shared Title/Busy/Alert; other page patterns still need reference-based review."
+          "finding": "Sales invoice/receipt and register use shared titles/loaders/errors and explicit refresh; grouped workspace and consistent account listing delivered. Remaining per-reference visual checks and specialized page consistency review."
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Durable forced-reload recovery, continuous scoped invalidation, pending-email restart sweep design and remaining UI reference QA; no source acceptance.",
-      "last_source_entry": "e268d214321c1edef3bf5fa793f3bb8bbde2abcf",
-      "evidence": "BE01 US003 QA01/02/05, BE07/BE05 catalog and inventory read paths, BE11 wallet read, BE13 invoice/receipt and BE20 J01 list; existing test file extends permission grouping regression. Source-only review; actual original integrated QA not promoted."
+      "next": "Resolve forced reload recovery and scope-filtered server invalidation in approved technical design; finish comparable UI reference QA and finance restart recovery; no formal source acceptance.",
+      "last_source_entry": "e37773c24de0405385681c60baabf64d6672e48f",
+      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests."
     }
   },
   "be01_planning": {

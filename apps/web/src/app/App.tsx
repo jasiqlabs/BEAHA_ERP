@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {subscribeWorkspaceHint} from '../shared/workspace-invalidation.ts';
 import type {AuthMe,LocationOption} from '@beaha/contracts';
 import {AuthScreen} from '../modules/identity/AuthScreen.tsx';
 import {OwnPayslips} from '../modules/attendance/Payslips.tsx';
@@ -104,10 +105,14 @@ export function App(){
     function interactive(e:Event){
       if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
     }
+    // Remote tabs send only a hint. Existing authenticated API remains authority.
+    const unsubscribe=subscribeWorkspaceHint(hint=>{if(hint==='policy'&&document.visibilityState==='visible'&&navigator.onLine!==false&&!refreshing.current)restore();},false);
+    // Bounded active-tab fallback; a read-only check never extends session idle time.
+    const policyTimer=window.setInterval(()=>{if(active.current&&!loggingOut.current&&!refreshing.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,false);},30000);
     // Reconnect is another access-validation boundary. No activity credit is granted.
     window.addEventListener('online',restore);window.addEventListener('focus',restore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
     document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);
-    return ()=>{window.removeEventListener('online',restore);window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
+    return ()=>{unsubscribe();window.clearInterval(policyTimer);window.removeEventListener('online',restore);window.removeEventListener('focus',restore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
   },[refresh]);
   function authenticated(current:AuthMe){
     setWorkingLocation(null);

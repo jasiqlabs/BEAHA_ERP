@@ -1,0 +1,22 @@
+/** Browser-local invalidation hints contain no business data, actor, branch,
+ * request key or record ID. They are never authority and are not persisted. */
+export type WorkspaceHint='read'|'policy';
+const channelName='beaha-workspace-refresh-v1';
+const eventName='beaha-workspace-refresh';
+export const policyMutationHint=(action:string):WorkspaceHint=>/^(?:identity\.users\.|identity\.roles\.|locations\.|employees\.)/.test(action)?'policy':'read';
+export const validWorkspaceHint=(v:unknown):v is WorkspaceHint=>v==='read'||v==='policy';
+export function publishWorkspaceHint(action:string){
+ if(typeof window==='undefined')return;
+ const hint=policyMutationHint(action);
+ try{window.dispatchEvent(new CustomEvent(eventName,{detail:hint}));}catch{/* reads remain authoritative */}
+ try{if(typeof BroadcastChannel!=='undefined'){const channel=new BroadcastChannel(channelName);try{channel.postMessage(hint);}finally{channel.close();}}}catch{/* focus/manual refresh remains available */}
+}
+export function subscribeWorkspaceHint(callback:(hint:WorkspaceHint)=>void,includeLocal=true):()=>void{
+ if(typeof window==='undefined')return ()=>{};
+ const receive=(v:unknown)=>{if(validWorkspaceHint(v))callback(v);};
+ const local=(event:Event)=>receive((event as CustomEvent<unknown>).detail);
+ if(includeLocal)window.addEventListener(eventName,local);
+ let channel:BroadcastChannel|undefined;
+ try{if(typeof BroadcastChannel!=='undefined'){channel=new BroadcastChannel(channelName);channel.onmessage=e=>receive(e.data);}}catch{/* optional browser capability */}
+ return ()=>{if(includeLocal)window.removeEventListener(eventName,local);channel?.close();};
+}

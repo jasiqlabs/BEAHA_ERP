@@ -2,6 +2,7 @@ import {useEffect,useId,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
 import {RequestFault,safeDisplayMessage,safeSupportReference} from '../../shared/api.ts';
 import {identityApi} from './admin-api.ts';
+import {publishWorkspaceHint} from '../../shared/workspace-invalidation.ts';
 import {financeSaleRecoveryRevoked} from './form-review.ts';
 import './admin.css';
 import {LoadingState,LoadingLabel} from '../../shared/Loading.tsx';
@@ -83,14 +84,14 @@ export function useLogicalMutation<T extends object>(action:string,execute:(payl
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  async function send(payload:T&{requestKey:string}){
   if(busy.current||pendingOperations.get(key)?.payload!==payload)return;busy.current=true;setState('pending');setError(null);
-  try{const result=await execute(payload);if(!mounted.current)return;removePending(key);saved.current=null;setState('idle');onConfirmed(result.resultRef);}
+  try{const result=await execute(payload);publishWorkspaceHint(action);if(!mounted.current)return;removePending(key);saved.current=null;setState('idle');onConfirmed(result.resultRef);}
   catch(e){if(!mounted.current)return;const n=notice(e);setError(n);if(n.status===401){removePending(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.status===0||((n.status??500)>=500&&!definitiveRejection?.(n))){setState('unknown');}else{removePending(key);saved.current=null;setState('idle');}}
   finally{busy.current=false;}
  }
  function submit(payload:T){if(busy.current||saved.current||pendingOperations.has(key))return;if(pendingOperations.size>=32){setError({message:'Resolve an earlier unconfirmed change before starting another.'});return;}try{const next={...payload,requestKey:crypto.randomUUID()};pendingOperations.set(key,{actor,action,payload:next});syncUnloadProtection();saved.current=next;void send(next);}catch{setError({message:'A secure request could not be created. Use the approved secure application connection.'});}}
  async function check(){
   if(busy.current||!saved.current||pendingOperations.get(key)?.payload!==saved.current)return;busy.current=true;setState('checking');setError(null);
-  try{const r=await checkOperation(saved.current.requestKey,action,saved.current);if(!mounted.current)return;removePending(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
+  try{const r=await checkOperation(saved.current.requestKey,action,saved.current);publishWorkspaceHint(action);if(!mounted.current)return;removePending(key);saved.current=null;setState('idle');onConfirmed(r.resultRef);}
   catch(e){if(!mounted.current)return;const n=notice(e);if(n.status===401){removePending(key);saved.current=null;setState('idle');onUnauthorized();}else if(n.code==='ACCESS_DENIED'||n.code==='GRANT_EXCEEDS_ACCESS'){removePending(key);saved.current=null;setState('idle');setError(n);}else{setState('unknown');setError(n.status===404?{message:'The change is not confirmed yet. Check again or retry the same request.'}:n);}}
   finally{busy.current=false;}
  }

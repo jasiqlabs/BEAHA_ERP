@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,ComplaintCreate,ComplaintEdit,ComplaintResolve,ComplaintDetail,ComplaintPage,ComplaintLookupCandidate,ComplaintHistoryPage,LeadBranchOption} from '@beaha/contracts';
 import {Title,Field,ReadField,Alert,Busy,notice,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
@@ -32,6 +33,7 @@ function Directory({p}:{p:Props}){
  }
  function reset(){setSearch('');setFrom('');setTo('');setState('');setProduct('');setBrand('');setCategory('');setSelected([]);setFilterError(null);setPrior([]);setCursor(undefined);setQuery({});setRev(v=>v+1);}
  function toggleBranch(b:LeadBranchOption){setSelected(old=>old.some(x=>x.id===b.id)?old.filter(x=>x.id!==b.id):old.length<100?[...old,b]:old);}
+ useActiveReadRefresh(!busy&&!error,()=>setRev(v=>v+1));
  return <main className="workspace-content return-page"><Title title="Complaints" subtitle="Complaint records across your assigned branches" back={()=>p.onNavigate('/home')} action={has(p,'complaints.create')?<button className="primary-button" onClick={()=>p.onNavigate(ROOT+'/new')}>Register complaint</button>:undefined}/>
  <form className="workspace-card return-panel" onSubmit={e=>{e.preventDefault();apply();}}><h2>Filters</h2><Alert value={filterError}/>
  <Field label="Search customer, product, device or complaint number" id="complaint-search"><input id="complaint-search" className="admin-input" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/></Field>

@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState,useRef} from 'react';
 import type {AuthMe,LocationOption,LeadCreate,LeadEdit,LeadBranchOption,LeadDetail,LeadPage,LeadStatus,LeadProductOption,LeadHistoryPage,LeadAssignment,LeadFollowup,LeadStatusChange,LeadEmployeeOption,CustomerMinimal} from '@beaha/contracts';
 import {Title,Field,ReadField,Alert,Busy,notice,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
@@ -29,6 +30,7 @@ function Directory({p}:{p:Props}){
  function apply(){if(busy||branchBusy||employeeBusy)return;if(from&&!validDay(from)||to&&!validDay(to)||from&&to&&from>to||followupFrom&&!validDay(followupFrom)||followupTo&&!validDay(followupTo)||followupFrom&&followupTo&&followupFrom>followupTo){setErr({message:'Choose valid inquiry and follow-up date ranges.'});return;}
   setFilter({...(scope?{branchIds:scope}:{}),...(search.trim()?{search:search.trim()}:{}),...(status?{status:status as LeadStatus}:{}),...(from?{from}:{}),...(to?{to}:{}),...(employee?{employeeId:employee}:{}),...(followupFrom?{followupFrom}:{}),...(followupTo?{followupTo}:{})});
  }
+ useActiveReadRefresh(!busy&&!err,()=>setRev(v=>v+1));
  return <main className="workspace-content return-page"><Title title="Leads" subtitle="Authorized inquiries across assigned branches" back={()=>p.onNavigate('/home')} action={canCreate(p)?<button className="primary-button" onClick={()=>p.onNavigate(ROOT+'/new')}>New inquiry</button>:undefined}/>
  <form className="workspace-card return-panel" onSubmit={e=>{e.preventDefault();apply();}}><h2>Search inquiries</h2><div className="return-grid">
  <Field label="Name or full mobile number" id="lead-search"><input id="lead-search" className="admin-input" maxLength={120} value={search} disabled={busy} onChange={e=>setSearch(e.target.value)}/></Field>

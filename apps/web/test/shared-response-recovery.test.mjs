@@ -33,3 +33,10 @@ test('browser displays only approved guidance and validated support references',
   assert.equal(formInputMessage(new TypeError('Cannot read properties of undefined'),'Review details.'),'Review details.');
  }finally{globalThis.fetch=original;}
 });
+
+import {policyMutationHint,validWorkspaceHint} from '../src/shared/workspace-invalidation.ts';
+test('workspace hints contain only a finite non-sensitive category',()=>{
+ for(const action of ['identity.roles.edit','identity.users.change_status','locations.assign_scope','employees.edit'])assert.equal(policyMutationHint(action),'policy');
+ for(const action of ['sales.pos.complete','wallet.credit','purchases.complete','journals.post',''])assert.equal(policyMutationHint(action),'read');
+ assert.equal(validWorkspaceHint('policy'),true);assert.equal(validWorkspaceHint('read'),true);for(const v of [{branchId:'private'},'sales.pos.complete','anything',null])assert.equal(validWorkspaceHint(v),false);
+});
