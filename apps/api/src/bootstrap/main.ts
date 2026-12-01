@@ -117,12 +117,6 @@ async function main() {
   try {
     app = await NestFactory.create<NestExpressApplication>(ApplicationModule, { logger: false, abortOnError: false });
     app.use(observeHttp);
-    (app as NestExpressApplication).useBodyParser('raw',{type:['image/jpeg','image/png'],limit:'5mb',inflate:false});
-    // A valid 500-physical-unit entry can exceed Express's ordinary 100 KiB JSON cap.
-    // Scope the larger bounded parser to stock inward and purchase draft writes; retain the
-    // ordinary cap for every other JSON endpoint. Unsupported content stays rejected.
-    (app as NestExpressApplication).useBodyParser('json',{limit:'1mb',inflate:false,type:(req:{method?:string;url?:string;headers:Record<string,unknown>})=>((req.method==='POST'&&(['/api/v1/inventory/inward','/api/v1/purchases'].includes(req.url?.split('?')[0]??'')||/^\/api\/v1\/finance-do\/providers\/[0-9a-f-]{36}\/test-format$/i.test(req.url?.split('?')[0]??'')))||(req.method==='PATCH'&&/^\/api\/v1\/purchases\/[0-9a-f-]{36}$/i.test(req.url?.split('?')[0]??'')))&&typeof req.headers['content-type']==='string'&&/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'])});
-    (app as NestExpressApplication).useBodyParser('json',{limit:'100kb'});
     const server = app.getHttpAdapter().getInstance();
     server.disable('x-powered-by');
     app.use((_request:unknown,response:{setHeader(name:string,value:string):void},next:()=>void)=>{
@@ -131,6 +125,12 @@ async function main() {
       response.setHeader('Referrer-Policy','no-referrer');
       next();
     });
+    (app as NestExpressApplication).useBodyParser('raw',{type:['image/jpeg','image/png'],limit:'5mb',inflate:false});
+    // A valid 500-physical-unit entry can exceed Express's ordinary 100 KiB JSON cap.
+    // Scope the larger bounded parser to stock inward and purchase draft writes; retain the
+    // ordinary cap for every other JSON endpoint. Unsupported content stays rejected.
+    (app as NestExpressApplication).useBodyParser('json',{limit:'1mb',inflate:false,type:(req:{method?:string;url?:string;headers:Record<string,unknown>})=>((req.method==='POST'&&(['/api/v1/inventory/inward','/api/v1/purchases'].includes(req.url?.split('?')[0]??'')||/^\/api\/v1\/finance-do\/providers\/[0-9a-f-]{36}\/test-format$/i.test(req.url?.split('?')[0]??'')))||(req.method==='PATCH'&&/^\/api\/v1\/purchases\/[0-9a-f-]{36}$/i.test(req.url?.split('?')[0]??'')))&&typeof req.headers['content-type']==='string'&&/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'])});
+    (app as NestExpressApplication).useBodyParser('json',{limit:'100kb'});
     // No client-supplied forwarded IP trusted by default. Explicit exact proxy IPs only.
     const proxies = (process.env.BEAHA_TRUSTED_PROXY_IPS ?? '').split(',').map(x=>x.trim()).filter(Boolean);
     if (proxies.some(x=>!isIP(x))) throw new ConfigError('Configure exact trusted proxy IP addresses.');
