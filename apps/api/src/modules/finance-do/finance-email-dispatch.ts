@@ -25,7 +25,7 @@ export class FinanceEmailDispatch {
  constructor(auth:IdentityAuthService,env:Env,sender:Sender=runFinanceSmtp){this.auth=auth;this.env=env;this.sender=sender;}
  private authorize<T>(req:Req,purpose:Purpose,work:(tx:Tx,a:AuthorizedIdentity)=>Promise<T>){return this.auth.authorize(req.token,{actions:purpose==='AUTO'?autoActions:retryActions,mutation:true,csrf:req.csrf},work);}
  /** Minimal read-only status for the original authorized cashier; no history or retry grant. */
- async completionStatus(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:autoActions,interactive:true},async(tx,a)=>{
+ async completionStatus(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:autoActions},async(tx,a)=>{
   await financeSaleAccess(tx,a,saleId,'AUTO');const row=await tx<Row>('finance_invoice_email_intent').where({sale_id:saleId}).first('state');return {status:row?.state??'NOT_REQUIRED' as const};
  });}
  async history(req:Req,value:unknown){const saleId=id(value,'saleId');return this.auth.authorize(req.token,{actions:historyActions,interactive:true},async(tx,a)=>{

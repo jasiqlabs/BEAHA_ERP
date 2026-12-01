@@ -2817,8 +2817,9 @@
           "finding": "Reconnect now revalidates current identity through existing noninteractive auth/me; immediate server authorization unchanged. Continuous active-view policy invalidation remains unresolved."
         },
         "SYS-04": {
-          "status": "OPEN",
-          "finding": "Checkout awaits post-commit finance dispatch; actual design explicitly no periodic worker, review appropriate bounded solution against approved design"
+          "status": "SOURCE_FIX_AUTHORED_RESTART_RECOVERY_PENDING",
+          "finding": "Finance checkout no longer awaits SMTP/PDF. After the existing transaction commits, only an existing PENDING durable intent is eligible for bounded, deduplicated wake (2 active, 10 waiting). OFF creates no wake. Current actor/scope/recipient/attempt checks preserved. Overflow or restart leaves PENDING for existing authorized manual recovery; automatic restart sweep remains unresolved. Status UI performs at most three automatic read-only checks and explicit refresh.",
+          "qa": "BE14 US003-QA01/02/04/07 and BE13 US003-QA10; regression authored, not run."
         },
         "SYS-05": {
           "status": "SOURCE_FIX_AUTHORED",
@@ -2847,8 +2848,8 @@
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
-      "next": "Complete secure durable recovery and active invalidation design, finance post-commit recovery and remaining comparable page consistency. Full runtime and independent verification deferred per owner; no source acceptance.",
-      "last_source_entry": "76aaaa48a5053b99ceb9138ccf9f7a8d568d88b1",
+      "next": "Durable forced-reload recovery, continuous scoped invalidation, pending-email restart sweep design and remaining UI reference QA; no source acceptance.",
+      "last_source_entry": "e268d214321c1edef3bf5fa793f3bb8bbde2abcf",
       "evidence": "BE01 US003 QA01/02/05, BE07/BE05 catalog and inventory read paths, BE11 wallet read, BE13 invoice/receipt and BE20 J01 list; existing test file extends permission grouping regression. Source-only review; actual original integrated QA not promoted."
     }
   },

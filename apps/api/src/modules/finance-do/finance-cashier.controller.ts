@@ -13,9 +13,7 @@ export class FinanceCashierController{
  async complete(@Req() req:Request,@Body() body:unknown){
   requireOrigin(req.headers.origin,this.auth.origin,req.headers['sec-fetch-site'],req.headers['content-type']);
   const context={token:browserCookie(req.headers),csrf:req.headers['x-csrf-token']};
-  const result=await this.service.complete(context,body);
-  if(result.state==='CONFIRMED')await this.service.submitCommittedInvoice(context,result.saleRef);
-  return result;
+  return this.service.complete(context,body);
  }
  @Get('sales/:id/invoice-email/status') @Header('Cache-Control','private, no-store')
  async completionEmailStatus(@Req() req:Request,@Param('id') id:string){return this.service.completionEmailStatus({token:browserCookie(req.headers)},id);}

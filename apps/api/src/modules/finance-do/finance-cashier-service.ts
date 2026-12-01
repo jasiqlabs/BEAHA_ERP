@@ -19,6 +19,7 @@ import {calculateFinanceReview,reconcileFinanceReviewPayments} from './finance-r
 import {normalizeFinanceEvidenceFields} from './finance-verification-policy.ts';
 import {parseFinanceIdentityRule,financeIdentityMappingMatches} from './finance-source-identity.ts';
 import type {FinanceIdentityRule} from './finance-source-identity.ts';
+import {FinancePostCommitWake} from './finance-post-commit-wake.ts';
 const ACTIONS=['finance.do.lookup','sales.pos.view','sales.pos.quote','sales.pos.payment_record','products.pricing.view','customers.lookup'] as const;
 type Env=Readonly<Record<string,string|undefined>>;
 type Req={token:unknown;csrf?:unknown};
@@ -49,6 +50,8 @@ const financeFailure=(code:string,message:string)=>new ApiFault(409,{code,messag
 /** Finance owner; same sales transaction and no live lender or transport calls. */
 export class FinanceCashierService{
  private readonly auth:IdentityAuthService;private readonly env:Env;private readonly policy:CashierFinancePolicyAuthority;
+ private readonly emailWake=new FinancePostCommitWake();
+ async onModuleDestroy(){await this.emailWake.close();}
  constructor(auth:IdentityAuthService,env:Env,policy:CashierFinancePolicyAuthority=readApprovedFinancePolicy){this.auth=auth;this.env=env;this.policy=policy;}
  /** Branch-authorized directory; only minimal eligible provider identities.
   * Page by immutable ID so ineligible entries cannot create an unbounded scan.
@@ -107,7 +110,7 @@ export class FinanceCashierService{
   const evidenceId=x.evidenceId.toLowerCase(),branch=(x.quoteInput as Record<string,unknown>).branchId;if(!uuid(branch))throw financeFailure('INVALID_INPUT','Choose the current branch.');
   const command={quoteInput:structuredClone(x.quoteInput),reviewedFingerprint:x.reviewedFingerprint,requestKey:x.requestKey.toLowerCase()};
   const actions=[...ACTIONS,'sales.pos.complete'];
-  return this.auth.authorize(req.token,{actions,mutation:true,csrf:req.csrf},async(tx,a)=>{
+  const committed=await this.auth.authorize(req.token,{actions,mutation:true,csrf:req.csrf},async(tx,a)=>{
    const historical=await resolveScope(a,'finance.do.lookup',branch.toLowerCase(),'HISTORICAL_READ',tx);if(historical.type!=='BRANCH'||historical.id!==branch.toLowerCase())throw financeFailure('FINANCE_UNAVAILABLE','Finance billing is unavailable for this branch.');
    const stale=()=>financeFailure('STALE_REVIEW','The finance review has changed or expired. Review the current bill again.');
    const participant:FinanceSaleParticipant={source:{kind:'FINANCE_DO',evidenceId},lock:async(current,actor,input,fingerprint)=>{
@@ -130,13 +133,26 @@ export class FinanceCashierService{
      return {source:{kind:'FINANCE_DO',evidenceId},expectedFinanceMinor:amounts.expectedFinanceMinor,assemble:async(saleId,ownerTx)=>{if(ownerTx!==tx||expiry<=Date.now())throw stale();await insertFinanceDoUse(tx,use,saleId);}};
     }};
    }};
-   return completeSale(a,command,tx,this.env,participant);
+   const result=await completeSale(a,command,tx,this.env,participant);
+   // Existing intent is inserted by the owner trigger in this transaction.
+   // OFF has no intent and never occupies a wake slot.
+   const wake=result.state==='CONFIRMED'&&!!await tx('finance_invoice_email_intent').where({sale_id:result.saleRef,state:'PENDING'}).first('sale_id');
+   return {result,wake};
   });
+  // Commit precedes scheduling; PDF/SMTP cannot delay the sale response.
+  if(committed.wake&&committed.result.state==='CONFIRMED'){
+   try{this.submitCommittedInvoice(req,committed.result.saleRef);}
+   catch(error){operationDiagnostic('error','FINANCE_INVOICE_EMAIL_POST_COMMIT',error);}
+  }
+  return committed.result;
  }
- /** Post-commit submission is separate from the financial result. */
- async submitCommittedInvoice(req:Req,saleId:string){
-  try{const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');await new FinanceEmailDispatch(this.auth,this.env).process(req,saleId,'AUTO');}
-  catch(error){operationDiagnostic('error','FINANCE_INVOICE_EMAIL_POST_COMMIT',error);}
+ private submitCommittedInvoice(req:Req,saleId:string){
+  const context={token:req.token,csrf:req.csrf};
+  const accepted=this.emailWake.enqueue(saleId,async()=>{
+   const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');
+   await new FinanceEmailDispatch(this.auth,this.env).process(context,saleId,'AUTO');
+  });
+  if(!accepted)operationDiagnostic('warn','FINANCE_EMAIL_WAKE_PENDING_CAPACITY');
  }
  async completionEmailStatus(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).completionStatus(req,saleId);}
  async financeHistory(req:Req,saleId:unknown){const {FinanceEmailDispatch}=await import('./finance-email-dispatch.ts');return new FinanceEmailDispatch(this.auth,this.env).history(req,saleId);}
