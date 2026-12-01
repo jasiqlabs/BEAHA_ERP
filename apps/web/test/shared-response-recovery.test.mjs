@@ -41,6 +41,7 @@ test('workspace hints contain only a finite non-sensitive category',()=>{
  assert.equal(validWorkspaceHint('policy'),true);assert.equal(validWorkspaceHint('read'),true);for(const v of [{branchId:'private'},'sales.pos.complete','anything',null])assert.equal(validWorkspaceHint(v),false);
 });
 
-import {LogicalAttemptLock,unresolvedFilterSelection} from '../src/shared/logical-attempt-lock.ts';
+import {LogicalAttemptLock} from '../src/shared/logical-attempt-lock.ts';
+import {unresolvedFilterSelection} from '../src/modules/identity/form-review.ts';
 test('an original logical payload cannot be sent or checked concurrently across remounts',()=>{const lock=new LogicalAttemptLock(),original={requestKey:'opaque'},other={requestKey:'different'};assert.equal(lock.acquire(original),true);assert.equal(lock.acquire(original),false);assert.equal(lock.acquire(other),true);lock.release(original);assert.equal(lock.acquire(original),true);lock.release(original);lock.release(other);});
 test('filter option disappearance must not silently broaden the selected scope',()=>{assert.equal(unresolvedFilterSelection('',[]),false);assert.equal(unresolvedFilterSelection('branch-a',[{id:'branch-a'}]),false);assert.equal(unresolvedFilterSelection('branch-a',[{id:'branch-b'}]),true);assert.equal(unresolvedFilterSelection('employee-a',[]),true);});

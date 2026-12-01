@@ -105,8 +105,9 @@ export function App(){
     function interactive(e:Event){
       if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
     }
-    // Remote tabs send only a hint. Existing authenticated API remains authority.
-    const unsubscribe=subscribeWorkspaceHint(hint=>{if(hint==='policy'&&document.visibilityState==='visible'&&navigator.onLine!==false&&!refreshing.current)restore();},false);
+    // Local and remote changes send only a hint. Auth/me remains authority.
+    // Defer until the confirmed mutation callback has completed its navigation.
+    const unsubscribe=subscribeWorkspaceHint(hint=>{if(hint==='policy')queueMicrotask(()=>{if(active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false&&!refreshing.current)restore();});});
     // Bounded active-tab fallback; a read-only check never extends session idle time.
     const policyTimer=window.setInterval(()=>{if(active.current&&!loggingOut.current&&!refreshing.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,false);},30000);
     // Reconnect is another access-validation boundary. No activity credit is granted.

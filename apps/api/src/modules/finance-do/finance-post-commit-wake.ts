@@ -12,7 +12,7 @@ export class FinancePostCommitWake {
   if(this.closed)return false;
   if(this.active.has(key)||this.waiting.some(w=>w.key===key))return true;
   if(this.waiting.length>=10)return false;
-  this.waiting.push({key,run:AsyncResource.bind(run)});
+  this.waiting.push({key,run:AsyncResource.bind(async()=>{try{await run();}catch(error){operationDiagnostic('error','FINANCE_INVOICE_EMAIL_POST_COMMIT',error);}})});
   this.schedule();
   return true;
  }
@@ -25,7 +25,7 @@ export class FinancePostCommitWake {
   if(this.closed)return;
   while(this.waiting.length&&this.active.size<2){
    const w=this.waiting.shift()!;
-   const running=Promise.resolve().then(w.run).catch(error=>operationDiagnostic('error','FINANCE_INVOICE_EMAIL_POST_COMMIT',error)).finally(()=>{this.active.delete(w.key);this.schedule();});
+   const running=Promise.resolve().then(w.run).finally(()=>{this.active.delete(w.key);this.schedule();});
    this.active.set(w.key,running);
   }
  }

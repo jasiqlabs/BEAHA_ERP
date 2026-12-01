@@ -2814,11 +2814,11 @@
         },
         "SYS-03": {
           "status": "PARTIAL_SOURCE_FIX",
-          "finding": "Current policy rechecked on cross-tab policy hints and noninteractive 30-second visible/online active-tab fallback with existing overlapping-request guard; no session idle extension; existing backend authorization still authoritative. Server-side push invalidation across devices and measured latency remain pending."
+          "finding": "Current policy rechecked on cross-tab policy hints and noninteractive 30-second visible/online active-tab fallback with existing overlapping-request guard; no session idle extension; existing backend authorization still authoritative. Server-side push invalidation across devices and measured latency remain pending. Same-tab policy changes also request revalidation after the confirmed mutation callback; concurrent existing auth check is retained."
         },
         "SYS-04": {
           "status": "SOURCE_FIX_AUTHORED_RESTART_RECOVERY_PENDING",
-          "finding": "Finance checkout no longer awaits SMTP/PDF. After the existing transaction commits, only an existing PENDING durable intent is eligible for bounded, deduplicated wake (2 active, 10 waiting). OFF creates no wake. Current actor/scope/recipient/attempt checks preserved. Overflow or restart leaves PENDING for existing authorized manual recovery; automatic restart sweep remains unresolved. Status UI performs at most three automatic read-only checks and explicit refresh.",
+          "finding": "Finance checkout no longer awaits SMTP/PDF. After the existing transaction commits, only an existing PENDING durable intent is eligible for bounded, deduplicated wake (2 active, 10 waiting). OFF creates no wake. Current actor/scope/recipient/attempt checks preserved. Overflow or restart leaves PENDING for existing authorized manual recovery; automatic restart sweep remains unresolved. Status UI performs at most three automatic read-only checks and explicit refresh. Queue failure logging bound to the originating operation context instead of the pump's context.",
           "qa": "BE14 US003-QA01/02/04/07 and BE13 US003-QA10; regression authored, not run."
         },
         "SYS-05": {
@@ -2849,8 +2849,12 @@
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
       "next": "Continue approved server-side invalidation and forced reload recovery design, finance restart sweep and remaining per-reference UI checks; no formal source acceptance.",
-      "last_source_entry": "b16e5e93e7556f7aca5b7dd8f9c8b146f3586d35",
-      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted."
+      "last_source_entry": "d54c008c84bc95c800665dd70097862dc9c3b670",
+      "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted.",
+      "review_readback": {
+        "source": "d54c008c84bc95c800665dd70097862dc9c3b670",
+        "disposition": "Same-agent readback of lock, lead filter and comparable directory changes; no runtime or independent verification. Remaining technical design conflicts: forced-reload owner receipt discovery without persistent private data; scope-filtered server-sent invalidation and NFR-07 measured 2s; durable finance restart executor authority (HLD requires bounded sweep, current BE14 DLD says no periodic worker). No broadened permissions, persisted private payloads or invented worker principal."
+      }
     }
   },
   "be01_planning": {
