@@ -1,3 +1,4 @@
+import {formInputMessage} from '../../shared/api.ts';
 import {useState} from 'react';
 import type {ProductRatePatch,ProductRateView,ProductTaxSummary} from '@beaha/contracts';
 import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
@@ -32,7 +33,7 @@ function RateEditor({props,row,cost,onBack,onRefresh,onConfirmed,confirmed}:{pro
    const s=p.saleMinor!==undefined?p.saleMinor:row.saleMinor,n=p.minimumMinor!==undefined?p.minimumMinor:row.minimumMinor;
    if(!cost&&s!==undefined&&n!==undefined){if((s===null)!==(n===null)){setLocal({field:'minimumMinor',message:'Configure selling and minimum prices together, or clear both.'});return;}if(s!==null&&n!==null&&BigInt(n)>BigInt(s)){setLocal({field:'minimumMinor',message:'Minimum price cannot exceed selling price.'});return;}}
    m.submit(p);
-  }catch(e){setLocal({message:e instanceof Error?e.message:'Review the rate details.'});}
+  }catch(e){setLocal({message:formInputMessage(e,'Review the rate details.')});}
  }
  const amount=(field:string,label:string,value:string,set:(s:string)=>void,editable:boolean,current:string|null|undefined)=>editable?<Field label={label+' (INR)'} id={field} error={error}><input className="admin-input" id={field} inputMode="decimal" maxLength={20} disabled={locked} value={value} aria-invalid={error?.field===field} onChange={e=>{set(e.target.value);clear();}} placeholder="Not configured"/></Field>:<ReadField label={label} value={displayMoney(current)}/>;
  return <><main className="workspace-content product-content"><Title title={cost?'Purchase cost':'Selling prices'} subtitle={row.productName+' · '+row.itemCode} back={m.locked?undefined:onBack}/>
