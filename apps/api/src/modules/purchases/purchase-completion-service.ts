@@ -6,7 +6,7 @@ import {purchaseCompletionLocation,resolveScope} from '../locations/public.ts';
 import {preparePurchaseDraftLines,purchaseTaxPolicies} from '../products/public.ts';
 import {addPurchaseStock} from '../inventory/public.ts';
 import {PurchaseInputError,reviewDraftPhysicalCount} from './purchase-draft-input.ts';
-import {PurchaseQuoteError,reconcileVerifiedQuote} from './purchase-quote-policy.ts';
+import {PurchaseQuoteError,reconcileVerifiedQuote,calculatePurchaseLine} from './purchase-quote-policy.ts';
 import type {PurchasePolicyResult} from './purchase-quote-policy.ts';
 type Req={token:unknown;csrf?:unknown};
 type Header={id:string;location_id:string;supplier_id:string;supplier_invoice_display:string;supplier_invoice_key:string;invoice_date:string;state:string;version:string;supplier_registration_display:string|null;place_of_supply_code:string|null};
@@ -57,7 +57,19 @@ type Facts=Awaited<ReturnType<typeof loadFacts>>;
 type PolicyProvider=(tx:Tx,a:AuthorizedIdentity,f:Facts)=>Promise<PurchasePolicyResult>;
 /** Production provider is the actual BE05 owner; no request/env/mock override. The typed strategy
  * seam permits isolated synthetic verification, not fiscal activation. */
-const currentPolicy:PolicyProvider=(tx,a,f)=>purchaseTaxPolicies(a,f.facts.map(l=>l.line.sku_id),f.doc.invoice_date,tx);
+const currentPolicy:PolicyProvider=async(tx,a,f)=>{
+ const verified=await purchaseTaxPolicies(a,f.facts.map(l=>l.line.sku_id),f.doc.invoice_date,tx,{location:f.location,supplierRegistrationDisplay:f.doc.supplier_registration_display,placeOfSupplyCode:f.doc.place_of_supply_code});
+ if(verified.state==='CONFIG_REQUIRED')return verified;
+ const bySku=new Map(verified.lines.map(l=>[l.skuId,l]));
+ try{
+  const lines=f.facts.map(({line,p})=>{
+   const rule=bySku.get(line.sku_id);if(!rule)throw required();
+   if(rule.tax.classification==='GST'&&(typeof p.hsn!=='string'||!p.hsn.trim()||p.hsn.length>16))throw new ApiFault(409,{code:'CONFIG_REQUIRED',message:'Complete the product HSN/SAC setup before reviewing this taxable purchase.'});
+   return {...calculatePurchaseLine({lineRef:line.id,qty:quantity(line.entered_qty),unitCostMinor:String(line.unit_cost_minor),discountMinor:String(line.discount_minor),policyRef:rule.policyRef,policyVersion:rule.policyVersion,tax:rule.tax},rule.strategy),purchaseRuleRef:rule.ruleRef};
+  });
+  return {state:'VERIFIED',scope:verified.scope,policySnapshot:verified.policySnapshot,lines};
+ }catch(e){if(e instanceof PurchaseQuoteError)throw invalid('lines',e.message);throw e;}
+};
 async function reviewed(tx:Tx,a:AuthorizedIdentity,f:Facts,provider:PolicyProvider,key:Buffer){
  const policy=await provider(tx,a,f);
  if(policy.state==='CONFIG_REQUIRED')return {state:'CONFIG_REQUIRED' as const,message:policy.message};
@@ -115,7 +127,7 @@ export class PurchaseCompletionService{
    }
    for(const [i,{line,p}] of f.facts.entries()){
     const v=q.policy.lines[i];
-    const n=await tx('purchases_line').where({id:line.id,document_id:target}).update({classification:v.classification,policy_ref:v.policyRef,policy_version:v.policyVersion,tax_minor:v.taxMinor,payable_minor:v.payableMinor,price_tax_snapshot:JSON.stringify({productName:p.skuName,unitLabel:p.unitLabel,kind:p.kind,serialized:p.serialized,taxableMinor:v.taxableMinor,components:v.components,skuVersion:p.skuVersion,familyVersion:p.familyVersion})});
+    const n=await tx('purchases_line').where({id:line.id,document_id:target}).update({classification:v.classification,policy_ref:v.policyRef,policy_version:v.policyVersion,tax_minor:v.taxMinor,payable_minor:v.payableMinor,price_tax_snapshot:JSON.stringify({productName:p.skuName,unitLabel:p.unitLabel,kind:p.kind,serialized:p.serialized,taxableMinor:v.taxableMinor,components:v.components,...(v.purchaseRuleRef?{purchaseRuleRef:v.purchaseRuleRef}:{}),skuVersion:p.skuVersion,familyVersion:p.familyVersion})});
     if(n!==1)throw stale();
    }
    for(let i=0;i<f.payments.length;i+=500)await tx('purchases_payment').insert(f.payments.slice(i,i+500).map(p=>({id:randomUUID(),document_id:target,ordinal:p.ordinal,amount_minor:p.amount_minor,mode_label:p.mode_label,recorded_reference:p.reference})));
