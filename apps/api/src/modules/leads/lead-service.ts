@@ -10,7 +10,7 @@ import {leadAssignmentOptions,leadAssignmentTarget,leadAssigneeActive} from '../
 import {leadContact,leadDate,LEAD_STATES,leadFields,leadAssignment,leadFollowup,leadStatusChange} from './lead-input.ts';
 import type {LeadStatus} from './lead-input.ts';
 type Row={id:string;branch_id:string;branch_name:string;branch_active:boolean;customer_id:string|null;customer_name:string;mobile_e164:string;alternate_mobile_e164:string|null;inquiry_date:string;interest_sku_id:string|null;interest_text:string|null;interest_label_snapshot:string;expected_timeline:string;notes:string|null;assigned_employee_id:string|null;assigned_name_snapshot:string|null;followup_at:Date|null;status:LeadStatus;version:string};
-type Op={branch_id:string;result_ref:string;result_version:string;payload_digest:Buffer;customer_lookup_required:boolean};
+type Op={actor_id:string;action_key:string;request_key:string;branch_id:string;result_ref:string;result_version:string;payload_digest:Buffer;customer_lookup_required:boolean};
 const ACTION='leads.create';
 async function branch(tx:Tx,a:AuthorizedIdentity,action:string,ref:string,historical=false){try{const scope=await resolveScope(a,action,ref,historical?'HISTORICAL_READ':'ACTIVE_WRITE',tx);if(scope.type!=='BRANCH')throw denied();return scope;}catch(e){if(e instanceof ApiFault&&e.status===404)throw denied();throw e;}}
 function directory(tx:Tx,a:AuthorizedIdentity){requireActions(a,'leads.view');return tx('leads_inquiry as i').join(leadReadBranches(tx,a).as('b'),'b.id','i.branch_id');}

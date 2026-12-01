@@ -22,6 +22,9 @@ export function complaintVersion(v:unknown){
  if(typeof v!=='string'||!/^[1-9][0-9]{0,18}$/.test(v)||BigInt(v)>9223372036854775807n)throw invalid('expectedVersion','Refresh the complaint and try again.');
  return v;
 }
+export type ComplaintContactBase={name:string;mobile:string;address:string;productName:string;kind:ComplaintKind;description:string;customerId:string|null;skuId:string|null;brandName:string|null;companyName:string|null;categoryName:string|null;unitId:string|null;serial:string|null;imei:string|null;sourceSaleId:string|null;requestKey:string};
+export function complaintContact(raw:unknown,create:true):ComplaintContactBase&{branchId:string};
+export function complaintContact(raw:unknown,create:false):ComplaintContactBase&{expectedVersion:string};
 export function complaintContact(raw:unknown,create:boolean){
  const x=fields(raw,['name','mobile','address','productName','kind','description','requestKey',create?'branchId':'expectedVersion'],['customerId','skuId','brandName','companyName','categoryName','unitId','serial','imei','sourceSaleId']);
  if(!COMPLAINT_KINDS.some(k=>k===x.kind))throw invalid('kind','Choose Warranty or Service.');

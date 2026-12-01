@@ -9,7 +9,7 @@ import {complaintProductIdentity} from '../products/public.ts';
 import {complaintSaleIdentity,complaintInvoiceLink} from '../sales/public.ts';
 import {complaintContact,complaintLookup,complaintResolution,complaintFilters,complaintFilterFields} from './complaint-input.ts';
 import {verifyComplaintContact} from './complaint-linkage.ts';
-type Op={branch_id:string;result_ref:string;result_version:string;payload_digest:Buffer;lookup_required:boolean;customer_lookup_required:boolean};
+type Op={actor_id:string;action_key:ComplaintAction;request_key:string;branch_id:string;result_ref:string;result_version:string;payload_digest:Buffer;lookup_required:boolean;customer_lookup_required:boolean};
 type Row={id:string;number:string;branch_id:string;branch_name:string;branch_active:boolean;customer_id:string|null;customer_name:string;mobile_e164:string;address:string;sku_id:string|null;product_name:string;brand_name:string|null;company_name:string|null;category_name:string|null;unit_id:string|null;serial_display:string|null;imei_display:string|null;source_sale_id:string|null;complaint_kind:'WARRANTY'|'SERVICE';state:'PENDING'|'RESOLVED';description:string;version:string;created_at:Date;cursor_at:string};
 const action='complaints.create' as const;
 type ComplaintAction='complaints.create'|'complaints.edit'|'complaints.resolve';

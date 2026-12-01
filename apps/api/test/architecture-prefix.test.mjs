@@ -216,7 +216,7 @@ test('BE15 save candidate consumes only the named public location and sales owne
 test('purchase return owner consumes only original purchase, inventory and identity/scope public contracts',()=>{
  const valid=[['modules/purchase-returns/service.ts',"import '../purchases/public.ts'; import '../inventory/public.ts'; import '../identity/public.ts'; import '../locations/public.ts';"],['modules/purchases/public.ts','export const p=1;'],['modules/inventory/public.ts','export const i=1;'],['modules/identity/public.ts','export const a=1;'],['modules/locations/public.ts','export const l=1;']];
  assert.deepEqual(verify(valid),[]);
- const bad=verify([['modules/purchase-returns/service.ts',"import '../purchases/private.ts'; import '../sales-returns/service.ts'; import '../complaints/public.ts';"],['modules/purchases/private.ts','export const p=1;'],['modules/sales-returns/service.ts','export const s=1;'],['modules/complaints/public.ts','export const l=1;']]);
+ const bad=verify([['modules/purchase-returns/service.ts',"import '../purchases/private.ts'; import '../sales-returns/service.ts'; import '../future/public.ts';"],['modules/purchases/private.ts','export const p=1;'],['modules/sales-returns/service.ts','export const s=1;'],['modules/future/public.ts','export const l=1;']]);
  assert.equal(bad.filter(x=>x.includes('forbidden owner dependency')).length,3);
  assert.ok(bad.some(x=>x.includes('undelivered source owner')));
 });

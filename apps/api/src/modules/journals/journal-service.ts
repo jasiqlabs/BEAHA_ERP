@@ -8,7 +8,7 @@ import type {JournalLineInput} from './journal-input.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 
 type Action='journals.accounts.create'|'journals.accounts.edit'|'journals.accounts.change_status'|'journals.create'|'journals.edit'|'journals.post';
-type Op={actor_id:string;action_key:Action;branch_id:string|null;digest:Buffer;result_kind:'ACCOUNT'|'JOURNAL';result_ref:string;result_version:string;additional_edit:boolean};
+type Op={actor_id:string;action_key:Action;request_key:string;branch_id:string|null;digest:Buffer;result_kind:'ACCOUNT'|'JOURNAL';result_ref:string;result_version:string;additional_edit:boolean};
 type Account={id:string;code:string;code_key:string;name:string;active:boolean;version:string};
 type Journal={id:string;branch_id:string;branch_name:string;branch_active:boolean;reference_date:string;narration:string;state:'DRAFT'|'POSTED';number:string|null;version:string;correction_of:string|null;debit_minor:string;credit_minor:string};
 const actions:readonly Action[]=['journals.accounts.create','journals.accounts.edit','journals.accounts.change_status','journals.create','journals.edit','journals.post'];

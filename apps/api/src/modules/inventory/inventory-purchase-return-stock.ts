@@ -8,7 +8,8 @@ import {quantityScaled,quantityText} from './inventory-input.ts';
 export type PurchaseReturnStockLine={lineRef:string;sourceLineRef:string;skuId:string;kind:'GOODS'|'SERVICE';serialized:boolean;baseQty:string;unitRef:string|null};
 export type PurchaseReturnStockCommand={returnRef:string;originalPurchaseRef:string;locationId:string;lines:readonly PurchaseReturnStockLine[]};
 type Journal={line_ref:string;sku_id:string;unit_id:string|null;base_qty:string;available_delta:string;from_state:string|null;to_state:string|null};
-type Balance={sku_id:string;available_qty:string;version:string};
+type JournalQuery=Journal&{source_kind:string;source_ref:string;location_id:string};
+type Balance={location_id:string;sku_id:string;available_qty:string;version:string};
 type Unit={id:string;sku_id:string;location_id:string;state:string;version:string};
 const action='purchase_returns.complete';
 const conflict=()=>new ApiFault(409,{code:'RETURN_STOCK_CONFLICT',field:'lines',message:'The available stock or original physical items have changed. Refresh and review the purchase return.'});
@@ -44,7 +45,7 @@ export async function removePurchaseReturnStock(tx:Tx,a:AuthorizedIdentity,input
  const skuIds=[...deltas.keys()].sort(),unitIds=[...physical.keys()].sort();
  try{
   if(await tx('inventory_movement').where({source_kind:'PURCHASE_RETURN',source_ref:returnRef}).first('id'))throw conflict();
-  const original=await tx<Journal>('inventory_movement').where({source_kind:'PURCHASE',source_ref:purchaseRef,location_id:locationId}).whereIn('line_ref',sourceIds).orderBy('line_ref').orderBy('unit_id').select('line_ref','sku_id','unit_id','base_qty','available_delta','from_state','to_state').limit(601);
+  const original=await tx<JournalQuery>('inventory_movement').where({source_kind:'PURCHASE',source_ref:purchaseRef,location_id:locationId}).whereIn('line_ref',sourceIds).orderBy('line_ref').orderBy('unit_id').select('line_ref','sku_id','unit_id','base_qty','available_delta','from_state','to_state').limit(601);
   if(original.length>600)throw conflict();
   const byLine=new Map<string,Journal[]>();for(const m of original){const rows=byLine.get(m.line_ref)??[];rows.push(m);byLine.set(m.line_ref,rows);}
   for(const sourceId of sourceIds){const fact=x.sources.get(sourceId)!,rows=byLine.get(sourceId)??[];

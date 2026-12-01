@@ -5,8 +5,8 @@ import {customerSnapshot} from '../customers/public.ts';
 import {complaintProductIdentity} from '../products/public.ts';
 import {complaintPhysicalIdentity} from '../inventory/public.ts';
 import {complaintSaleIdentity} from '../sales/public.ts';
-import type {complaintContact} from './complaint-input.ts';
-type Contact=ReturnType<typeof complaintContact>;
+import type {ComplaintContactBase} from './complaint-input.ts';
+type Contact=ComplaintContactBase;
 /** Validate refs and return safe complaint snapshots; caller holds current identity transaction.
  * Do not enable an HTTP write until the complaint owner transaction and audit exist. */
 export async function verifyComplaintContact(tx:Tx,a:AuthorizedIdentity,branchId:string,x:Contact,purpose:'complaints.create'|'complaints.edit'){

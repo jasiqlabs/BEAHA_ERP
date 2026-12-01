@@ -18,6 +18,7 @@ export function prepareSettlement(raw,actions){const entries=raw,refundMinor=Str
 export async function prepareLockedReturnCompletion(tx,a,input){tx.trace.push('locked-source');if(tx.fail==='source')throw Error('source failed');return tx.prepared;}
 export async function creditForReturn(input,tx){tx.trace.push('wallet');if(tx.fail==='wallet')throw Error('wallet failed');tx.credit=input;return {status:'CONFIRMED',entryRef:tx.walletEntry,amountMinor:input.amountMinor};}
 export async function returnUnits(tx,a,input){tx.trace.push('inventory');if(tx.fail==='inventory')throw Error('inventory failed');tx.stock=input;return {lines:input.lines.map(v=>({lineRef:v.lineRef,movementRefs:v.kind==='GOODS'?['movement']:[]}))};}
+export function noteWorkspaceChange(){}
 `;
 const hook=registerHooks({resolve(s,c,n){if(c.parentURL===owner)return s.startsWith('node:')?n(s,c):{url:'data:text/javascript,'+encodeURIComponent(boundary),shortCircuit:true};return n(s,c);}});
 const {completeReturnCandidate,returnOperationStatus}=await import(owner);hook.deregister();

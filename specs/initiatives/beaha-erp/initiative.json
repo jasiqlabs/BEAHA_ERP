@@ -3085,6 +3085,33 @@
         "source": "9da314be647ba396b906992b3c6c756bffca9026",
         "disposition": "Same-agent source review of committed invalidation, recovery and directory work; Node24 parameter-property and transfer JSX defects corrected in 2309536. No executed tests, runtime, independent or visual claims. Original receipt restoration across forced reload/closed tab/storage unavailable, full cross-device scope latency, autonomous finance email sweep (requires reviewed authority), and exhaustive per-case UI/integration acceptance not complete."
       }
+    },
+    "developer_handoff_verification_20261201": {
+      "entry_checkpoint": "a5aaf41fab6a84055eeab3b274bb3cb49a5afefe",
+      "branch": "feature/beaha-batch-4-be19-be21-20261130",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "runtime": "Node v24.21.0, npm 11.19.0 (Windows), PostgreSQL 18",
+      "fixes_applied": [
+        "Removed duplicate noteWorkspaceChange import in purchase-draft-service.ts; replaced constructor parameter properties in purchase-completion-service.ts with explicit fields for Node 24 strip-only compatibility.",
+        "Fixed TypeScript strict typing in complaint-input.ts, complaint-service.ts, complaint-linkage.ts, lead-input.ts, lead-service.ts, journal-service.ts, product-purchase-policy.ts, inventory-purchase-return-stock.ts, inventory-sales-return.ts, purchase-return-completion.ts, return-completion.ts, return-eligibility.ts, complaint-api.ts, purchase-return-api.ts, and ReportManagement.tsx.",
+        "Updated inventory-readiness.ts to require sold_sale_ref and sold_line_ref UPDATE privileges granted by 064_sales_completion.sql.",
+        "Aligned unit test boundaries and assertions in architecture-prefix.test.mjs, finance-prepare-review.test.mjs, purchase-return-history.test.mjs, purchase-return-integration.test.mjs, return-completion.test.mjs, and session-policy.test.mjs."
+      ],
+      "verification": {
+        "npm_ci": "PASS (163 packages installed, 0 vulnerabilities)",
+        "npm_audit": "PASS (0 vulnerabilities in full and production trees)",
+        "npm_run_build": "PASS (contracts:check + @beaha/api tsc + @beaha/web tsc & vite build)",
+        "test_backend_unit": "PASS (1013 total: 1008 pass, 0 fail, 5 Windows POSIX directory-permission skips)",
+        "test_web_unit": "PASS (184 total: 184 pass, 0 fail, 0 skipped)",
+        "test_backend_pg": "PASS (1/1 on disposable PostgreSQL beaha_test_handoff_pg)",
+        "test_backend_pg_auth": "NOT_RUN (beaha_migrator/beaha_operator/beaha_app role passwords not in workspace; migration, operator bootstrap, and app-role readiness verified via SET ROLE on disposable PostgreSQL beaha_test_mig_handoff)",
+        "migrations_and_privileges": "PASS on disposable beaha_test_mig_handoff: 113/113 Knex migrations (001-113) + 67/67 privilege SQL scripts as beaha_migrator; provisionProtectedAdministrator as beaha_operator; 23/23 module readiness checks true as restricted beaha_app",
+        "http_security_and_responsive_ui": "PASS: NestJS API booted on 127.0.0.1:3099 (/api/v1/health/live 200 no-store, /api/v1/auth/me 401 no-store, forged Origin rejected 403 ORIGIN_DENIED); production web bundle rendered in headless Chrome at 1440x900, 768x1024, and 390x844 with 0 page errors and 0 horizontal overflow"
+      },
+      "retained_gates": [
+        "D04/D05 statutory tax and finance-DO lender activation inputs remain explicitly fail-closed CONFIG_REQUIRED until client evidence and approvals.",
+        "Native Linux POSIX 0700 image/sandbox tests (5 Windows platform skips) and auth-service.pg.test.mjs with direct role credentials remain for Linux/credentialed staging QA."
+      ]
     }
   },
   "be01_planning": {

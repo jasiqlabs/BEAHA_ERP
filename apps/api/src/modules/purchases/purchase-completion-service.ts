@@ -81,7 +81,10 @@ async function reviewed(tx:Tx,a:AuthorizedIdentity,f:Facts,provider:PolicyProvid
  return {state:'REVIEWED' as const,policy,legalScope,fingerprint,totals};
 }
 export class PurchaseCompletionService{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>,private readonly policy:PolicyProvider=currentPolicy){}
+ private readonly auth:IdentityAuthService;
+ private readonly env:Readonly<Record<string,string|undefined>>;
+ private readonly policy:PolicyProvider;
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,policy:PolicyProvider=currentPolicy){this.auth=auth;this.env=env;this.policy=policy;}
  async quote(req:Req,targetValue:unknown,body:unknown){
   const target=id(targetValue,'purchaseId'),expected=version(bodyObject(body,['expectedVersion']).expectedVersion),key=requireAdminKeys(this.env).operation;
   return this.auth.authorize(req.token,{actions:grants,mutation:true,csrf:req.csrf},async(tx,a)=>{

@@ -11,6 +11,7 @@ export function pageInput(raw){return {q:raw,limit:25,cursor:raw.cursor};}
 export const searchText=v=>v??'',requireAdminKeys=()=>({cursor:Buffer.alloc(32,1)}),cursorBinding=()=>'',decodeCursor=()=>undefined,encodeCursor=()=> 'next';
 export function purchaseReturnReadLocations(tx,a){return {as(){return {locations:a.locations};},whereIn(k,values){return Promise.resolve(a.locations.filter(v=>values.includes(v)).map(id=>({id})));}};}
 export class RequestFault extends Error{constructor(status,details){super(details.message);this.status=status;this.details=details;}}
+export const safeDisplayMessage=(v,fallback)=>typeof v==='string'&&v.trim()?v:fallback;
 export const bad=()=>{throw fault('BAD_RESPONSE')};export function record(v){if(!v||typeof v!=='object'||Array.isArray(v))return bad();return v;}export function string(v){if(typeof v!=='string')return bad();return v;}export function boolean(v){if(typeof v!=='boolean')return bad();return v;}export function array(v,p){if(!Array.isArray(v))return bad();return v.map(p);}export const params=()=>'',segment=v=>v,read=bad,write=bad;
 `;
 const hook=registerHooks({resolve(s,c,n){if(c.parentURL===servicePath&&s.startsWith('../')||c.parentURL===webPath&&['../identity/admin-api.ts','../../shared/api.ts'].includes(s))return {url:'data:text/javascript,'+encodeURIComponent(boundary),shortCircuit:true};return n(s,c);}});

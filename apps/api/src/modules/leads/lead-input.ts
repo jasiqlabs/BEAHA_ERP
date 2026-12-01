@@ -20,6 +20,9 @@ function mobile(v:unknown,field:string,optional=false){
  try{return normalizeCustomerMobile(v);}catch(e){if(e instanceof CustomerInputError)throw invalid(field,e.message);throw e;}
 }
 export function leadVersion(v:unknown){if(typeof v!=='string'||!/^[1-9][0-9]{0,18}$/.test(v)||BigInt(v)>9223372036854775807n)throw invalid('expectedVersion','Refresh the inquiry and try again.');return v;}
+type LeadContactBase={name:string;mobile:string;alternateMobile:string|null;inquiryDate:string;expectedTimeline:string;notes:string|null;customerId:string|null;interestSkuId:string|null;interestText:string|null;requestKey:string};
+export function leadContact(raw:unknown,create:true):LeadContactBase&{branchId:string};
+export function leadContact(raw:unknown,create:false):LeadContactBase&{expectedVersion:string;customerLinkSpecified:boolean};
 export function leadContact(raw:unknown,create:boolean){
  const required=['name','mobile','inquiryDate','expectedTimeline','requestKey',create?'branchId':'expectedVersion'];
  const x=leadFields(raw,required,['customerId','alternateMobile','interestSkuId','interestText','notes']);

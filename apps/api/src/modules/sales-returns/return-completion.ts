@@ -16,7 +16,8 @@ const ACTION='sales_returns.complete',REFUND='sales_returns.refund_record',CREDI
 type Prepared=Awaited<ReturnType<typeof prepareLockedReturnCompletion>>;
 type Command={branchId:string;originalSaleRef:string;lines:unknown;reason:unknown;settlement:unknown;reviewedFingerprint:unknown;requestKey:string};
 type Operation={branch_id:string;return_id:string;payload_digest:Buffer};
-type Header={id:string;number:string;posted_at:Date;total_minor:string;refund_minor:string;credit_minor:string;original_invoice_snapshot:{invoiceDisplay?:unknown}};
+type OperationRow=Operation&{actor_id:string;action_key:string;request_key:string};
+type Header={id:string;branch_id:string;posted_by:string;assembly_state:string;number:string;posted_at:Date;total_minor:string;refund_minor:string;credit_minor:string;original_invoice_snapshot:{invoiceDisplay?:unknown}};
 /** Server-only receiving seam: a qualified posting
  * policy owner must verify the exact proposed effects, actual refund evidence,
  * applicable accounting/document treatment and original sale before approval.
@@ -41,7 +42,7 @@ async function settlementScope(tx:Tx,a:AuthorizedIdentity,branchId:string,refund
  if(BigInt(credit)>0n){requireActions(a,CREDIT,'wallet.credit','customers.lookup');await scoped(tx,a,branchId,CREDIT,mode);}
 }
 async function prior(tx:Tx,a:AuthorizedIdentity,key:string){
- return tx<Operation>('sales_returns_operation').where({actor_id:a.user.id,action_key:ACTION,request_key:key}).first('branch_id','return_id','payload_digest');
+ return tx<OperationRow>('sales_returns_operation').where({actor_id:a.user.id,action_key:ACTION,request_key:key}).first('branch_id','return_id','payload_digest');
 }
 async function outcome(tx:Tx,a:AuthorizedIdentity,op:Operation){
  await scoped(tx,a,op.branch_id,ACTION,'HISTORICAL_READ');

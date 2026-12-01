@@ -82,9 +82,11 @@ export function parsePurchaseReturnHistoryPage(v:unknown,cost:boolean,sourceLink
 export function parsePurchaseReturnHistoryDetail(v:unknown,ref:string,cost:boolean,sourceLink:boolean):PurchaseReturnHistoryDetail{
  const x=record(v),head=historySummary(v,cost,sourceLink),reason=string(x.reason);
  if(head.returnRef!==ref||!reason.trim()||[...reason.trim()].length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\p{Surrogate}]/u.test(reason)||['originalPayableMinor','originalPaidMinor','settlements'].some(k=>(x[k]!==undefined)!==cost))return bad();
- const lines=array(x.lines,(v):PurchaseReturnHistoryLine=>{const l=record(v),ordinal=l.ordinal,kind=l.kind,serialized=boolean(l.serialized),originalBaseQty=qty(l.originalBaseQty,true),baseQty=qty(l.baseQty,true);
-  if(typeof ordinal!=='number'||!Number.isInteger(ordinal)||ordinal<1||ordinal>600||kind!=='GOODS'&&kind!=='SERVICE'||kind==='SERVICE'&&serialized||serialized&&baseQty!=='1'||scaledQuantity(baseQty)!>scaledQuantity(originalBaseQty)!||(l.amounts!==undefined)!==cost)return bad();
-  const core={ordinal,kind,serialized,productName:label(l.productName),unitLabel:label(l.unitLabel,80),baseQty,originalBaseQty};
+ const lines=array(x.lines,(v):PurchaseReturnHistoryLine=>{const l=record(v),ordinal=l.ordinal,rawKind=l.kind,serialized=boolean(l.serialized),originalBaseQty=qty(l.originalBaseQty,true),baseQty=qty(l.baseQty,true);
+  if(rawKind!=='GOODS'&&rawKind!=='SERVICE')return bad();
+  const kind=rawKind;
+  if(typeof ordinal!=='number'||!Number.isInteger(ordinal)||ordinal<1||ordinal>600||kind==='SERVICE'&&serialized||serialized&&baseQty!=='1'||scaledQuantity(baseQty)!>scaledQuantity(originalBaseQty)!||(l.amounts!==undefined)!==cost)return bad();
+  const core:PurchaseReturnHistoryLine={ordinal,kind,serialized,productName:label(l.productName),unitLabel:label(l.unitLabel,80),baseQty,originalBaseQty};
   if(!cost)return core;
   const a=record(l.amounts),grossMinor=minor(a.grossMinor),discountMinor=minor(a.discountMinor),taxableMinor=minor(a.taxableMinor),taxMinor=minor(a.taxMinor),payableMinor=minor(a.payableMinor),components=array(a.components,v=>{const z=record(v);return {label:label(z.label,80),amountMinor:minor(z.amountMinor)};});
   if(components.length>16||components.reduce((n,z)=>n+BigInt(z.amountMinor),0n)!==BigInt(taxMinor)||BigInt(taxableMinor)+BigInt(taxMinor)!==BigInt(payableMinor)||![BigInt(taxableMinor)+BigInt(discountMinor),BigInt(payableMinor)+BigInt(discountMinor)].includes(BigInt(grossMinor)))return bad();

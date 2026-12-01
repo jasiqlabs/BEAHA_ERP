@@ -17,7 +17,8 @@ type PostingRow={verification_ref:string;original_purchase_id:string;location_id
 type PriorRow={source_purchase_line_id:string;base_qty:string;gross_minor:string;discount_minor:string;taxable_minor:string;tax_minor:string;payable_minor:string;row_count:string};
 type PriorComponent={source_purchase_line_id:string;ordinal:string;label:string;amount_minor:string;row_count:string};
 type Operation={location_id:string;return_id:string;payload_digest:Buffer};
-type Header={id:string;number:string;posted_at:Date;total_minor:string;refund_minor:string;credit_minor:string;original_invoice_snapshot:{invoiceDisplay?:unknown}};
+type OperationRow=Operation&{actor_id:string;action_key:string;request_key:string};
+type Header={id:string;location_id:string;posted_by:string;assembly_state:string;number:string;posted_at:Date;total_minor:string;refund_minor:string;credit_minor:string;original_invoice_snapshot:{invoiceDisplay?:unknown}};
 type Prepared=ReturnType<typeof preparePurchaseReturn>;
 const hex=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
 const config=()=>new ApiFault(409,{code:'RETURN_CONFIG_REQUIRED',message:'Verified supplier return and settlement rules are required. No purchase return has been saved.'});
@@ -87,7 +88,7 @@ function parse(raw:unknown){
  if(!Array.isArray(q.lines)||!q.lines.length||q.lines.length>100||typeof x.reviewedFingerprint!=='string'||!/^v1\.[1-9][0-9]{0,15}\.[0-9a-f]{64}$/.test(x.reviewedFingerprint))throw invalid('review','Review the selected purchase return items again.');
  return {locationId:id(q.locationId,'locationId'),originalPurchaseRef:id(q.originalPurchaseRef,'originalPurchaseRef'),lines:q.lines,reason:purchaseReturnReason(q.reason),settlement:q.settlement,reviewedFingerprint:x.reviewedFingerprint,requestKey:id(x.requestKey,'requestKey')};
 }
-async function prior(tx:Tx,a:AuthorizedIdentity,key:string){return tx<Operation>('purchase_returns_operation').where({actor_id:a.user.id,action_key:ACTION,request_key:key}).first('location_id','return_id','payload_digest');}
+async function prior(tx:Tx,a:AuthorizedIdentity,key:string){return tx<OperationRow>('purchase_returns_operation').where({actor_id:a.user.id,action_key:ACTION,request_key:key}).first('location_id','return_id','payload_digest');}
 async function outcome(tx:Tx,a:AuthorizedIdentity,op:Operation){
  await scoped(tx,a,op.location_id,ACTION,'HISTORICAL_READ');
  const h=await tx<Header>('purchase_returns_document').where({id:op.return_id,location_id:op.location_id,posted_by:a.user.id,assembly_state:'COMPLETED'}).first('id','number','posted_at','total_minor','refund_minor','credit_minor','original_invoice_snapshot');
