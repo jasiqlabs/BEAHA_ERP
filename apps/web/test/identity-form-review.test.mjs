@@ -48,11 +48,26 @@ test('BE14 US002-QA03/04/09: revoked finance or payment access discards only fin
   assert.equal(financeSaleRecoveryRevoked('finance.providers.manage',finance,[]),false);
 });
 
-import {groupWorkspaceNavigation} from '../src/modules/identity/workspace-navigation.ts';
+import {groupWorkspaceNavigation,workspaceLanding,locationReturnPath} from '../src/modules/identity/workspace-navigation.ts';
 test('workspace grouping retains only current permitted features, including custom-role subsets',()=>{
  const items=[{path:'/pos',allowedActions:['pos','branch']},{path:'/inventory',allowedActions:['stock']},{path:'/reports',allowedActions:['report']},{path:'/future',allowedActions:['future']},{path:'/denied',allowedActions:[]},{path:'/inventory',allowedActions:['stock']}];
  const groups=groupWorkspaceNavigation(items,['stock','report','future','pos']);
  assert.deepEqual(groups.map(g=>g.label),['Stock & purchasing','Accounts & reports','Other permitted features']);
  assert.deepEqual(groups.flatMap(g=>g.items.map(n=>n.path)),['/inventory','/reports','/future']);
  assert.deepEqual(groupWorkspaceNavigation(items,[]),[]);
+});
+
+test('US-003-QA01/07/08: role launch is ordered by authoritative menu and denied entries never launch',()=>{
+ const n=[{path:'/pos',allowedActions:['pos','branch']},{path:'/reports',allowedActions:['report']},{path:'/administration/users',allowedActions:['users']},{path:'/working-location',allowedActions:['branch']}];
+ assert.equal(workspaceLanding(n,['pos','branch','report']),'/pos');
+ assert.equal(workspaceLanding(n,['report']),'/reports');
+ assert.equal(workspaceLanding(n,['users','branch']),'/home');
+ assert.equal(workspaceLanding(n,[]),'/home');
+});
+test('BE02 scope switch returns only to currently authorized feature root, not former record',()=>{
+ const n=[{path:'/sales',allowedActions:['sales']},{path:'/sales-returns/history',allowedActions:['returns']},{path:'/working-location',allowedActions:['branch']}];
+ assert.equal(locationReturnPath('/sales/old-record',n,['sales']),'/sales');
+ assert.equal(locationReturnPath('/sales-returns/history/old-record',n,['returns']),'/sales-returns/history');
+ assert.equal(locationReturnPath('/sales/old-record',n,['branch']),'/home');
+ assert.equal(locationReturnPath('/working-location',n,['branch']),'/home');
 });

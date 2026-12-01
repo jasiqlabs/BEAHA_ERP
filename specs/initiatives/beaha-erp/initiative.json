@@ -2802,6 +2802,21 @@
         "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
         "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
         "status": "FIXES_IN_PROGRESS_SOURCE_ONLY",
+        "landing_location_pass": {
+          "entry": "121a291181b37dda134021a75b6f1174c0dc56f7",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [
+            "UX-01",
+            "UX-06"
+          ],
+          "partial": [
+            "UX-02: login now opens authorized reports dashboard for management template when granted",
+            "UX-03: server-designated fixed scope initializes through passive current-policy read; multi-location selection deliberately not persisted",
+            "UX-05: explicit chooser returns to currently allowed feature root; no old draft reassignment; full unsaved editor protection pending"
+          ],
+          "review": "Existing identity_roles.template_key immutable in migration 001; auth/me prioritizes only already delivered routes and does not change grants or response schema. Renamed default roles use same template identity; custom roles use existing permitted route order preference; no operational route -> home. Client rechecks required action list. Location context options verified active/fixed/policy; no private browser storage. Prior invalidated selection is not auto-replaced. WorkingLocation confirmation reuses current server context endpoint and safe root return. Auth service uses passive-read request flag; shared requestJson labels GET passive. Identity US-003-QA01/07/08 and BE02 current scope/switch original cases affected. Regression cases authored, not executed. Same-agent review, not independent.",
+          "remaining": "Actual full build/role login, scope switch, revoked location, responsive and accessibility verification; UX-04/12/14/15/16/17 and residual shell issues remain."
+        },
         "workspace_shell_pass": {
           "entry": "bc8de1f706767c397ec207c9a110972233f819fe",
           "scope": "Owner-approved existing-scope shared workspace refinements; I03/I04 and FR034/035. No business/API/permission changes.",

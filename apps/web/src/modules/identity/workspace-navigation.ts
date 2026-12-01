@@ -66,3 +66,13 @@ export function groupWorkspaceNavigation<T extends {path:string;allowedActions:r
  if(rest.length)result.push({label:'Other permitted features',items:rest});
  return result;
 }
+
+/** Auth/me places the preferred operational feature first. Never launch an ungranted path. */
+const launchable=new Set(['/reports','/pos','/inventory','/purchases','/catalog','/leads','/complaints','/delivery','/employees','/attendance','/journals','/journals/accounts','/sales','/estimates','/customers','/stock-transfers','/employee-portal','/attendance/me/payslips']);
+export function workspaceLanding(navigation:readonly {path:string;allowedActions:readonly string[]}[],actions:readonly string[]){
+ return navigation.find(n=>launchable.has(n.path)&&n.allowedActions.length>0&&n.allowedActions.every(k=>actions.includes(k)))?.path??'/home';
+}
+/** Only return to an authorized feature root after a scope change, never a stale record or draft. */
+export function locationReturnPath(path:string,navigation:readonly {path:string;allowedActions:readonly string[]}[],actions:readonly string[]){
+ return navigation.filter(n=>n.path!=='/working-location'&&n.allowedActions.length>0&&n.allowedActions.every(k=>actions.includes(k))&&(path===n.path||path.startsWith(n.path+'/'))).sort((x,y)=>y.path.length-x.path.length)[0]?.path??'/home';
+}
