@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { ApiFault } from '../../platform/http-fault.ts';
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import { configuredProvider } from './otp-provider.ts';
 import { createOtpAvailability } from './otp-availability.ts';
 import { sessionValid, shouldTouchSession } from './session-policy.ts';
@@ -110,7 +111,7 @@ export class IdentityAuthService {
   private sessionKey(){if(!this.csrfKey||!this.origin)throw unavailable();return this.csrfKey;}
   private async maybeCleanup(){
     const now=performance.now();if(now<this.nextCleanupAt)return;this.nextCleanupAt=now+60000;
-    try{await cleanupExpiredSecurityRecords(this.db);}catch{console.error(JSON.stringify({severity:'error',category:'IDENTITY_RETENTION_FAILED',correlation:randomUUID()}));}
+    try{await cleanupExpiredSecurityRecords(this.db);}catch(error){operationDiagnostic('error','IDENTITY_RETENTION_FAILED',error);}
   }
   private async admit(source:string,kind:'send'|'verify',k:Keys){
     const ip=sourceAddress(source);
@@ -180,7 +181,7 @@ export class IdentityAuthService {
     }));
     // External work happens after commit, never under a lock. Shadow flows never call provider.
     const result=issue.actor?await p.send(issue.actor.user.mobile_e164,issue.actor.user.display_name,issue.code):{kind:'accepted' as const};
-    if(issue.actor&&result.kind!=='accepted')console.warn(JSON.stringify({category:'OTP_SEND_UNCONFIRMED',outcome:result.kind,provider:p.kind,correlation:randomUUID()}));
+    if(issue.actor&&result.kind!=='accepted')operationDiagnostic('warn','OTP_SEND_UNCONFIRMED',undefined,p.kind,result.kind);
     await txRetry(this.db,async tx=>{
       const s=await tx<Subject>('identity_otp_subject').where({subject_key:issue.key}).forUpdate().first();
       if(s?.current_challenge_id!==issue.id)return;
@@ -240,7 +241,7 @@ export class IdentityAuthService {
     if('token' in initial.value)return initial.value;
     const remote=initial.value;
     const outcome=await p.verify(remote.actor.user.mobile_e164,remote.reference,code);
-    if(outcome==='unknown'||outcome==='unavailable')console.warn(JSON.stringify({category:'OTP_VERIFY_UNCONFIRMED',provider:p.kind,correlation:randomUUID()}));
+    if(outcome==='unknown'||outcome==='unavailable')operationDiagnostic('warn','OTP_VERIFY_UNCONFIRMED',undefined,p.kind,outcome);
     const finished=await txRetry(this.db,async(tx):Promise<Decision<Login>>=>{
       await guard(tx);
       const a=await actorFor(tx,{id:remote.actor.user.id});
