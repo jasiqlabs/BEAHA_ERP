@@ -1,3 +1,4 @@
+import {safeDisplayMessage} from '../../shared/api.ts';
 import type {PurchaseReturnInvoiceCandidate,PurchaseReturnInvoiceCandidates,PurchaseReturnEligibleUnit,PurchaseReturnEligibleLine,PurchaseReturnEligibleDetail,PurchaseReturnSelection,PurchaseReturnReviewInput,PurchaseReturnReviewResult,PurchaseReturnAllocation,PurchaseReturnCompleteInput,PurchaseReturnConfirmed,PurchaseReturnOperationResult,PurchaseReturnHistorySummary,PurchaseReturnHistoryPage,PurchaseReturnHistoryDetail,PurchaseReturnHistoryLine,PurchaseReturnHistorySettlement} from '@beaha/contracts';
 import {array,bad,boolean,params,read,record,segment,string,write} from '../identity/admin-api.ts';
 import {RequestFault} from '../../shared/api.ts';
@@ -29,7 +30,7 @@ function selection(v:unknown):PurchaseReturnSelection{const x=record(v),unitRefs
 export function parsePurchaseReturnReview(v:unknown,input:PurchaseReturnReviewInput,invoiceDisplay:string):PurchaseReturnReviewResult{
  const x=record(v),selected=array(x.selection,selection),expected=input.lines.map(selection);
  if(x.invoiceDisplay!==invoiceDisplay||JSON.stringify(selected)!==JSON.stringify(expected))return bad();
- if(x.status==='CONFIG_REQUIRED')return {status:x.status,invoiceDisplay,message:label(x.message),selection:selected};
+ if(x.status==='CONFIG_REQUIRED')return {status:x.status,invoiceDisplay,message:safeDisplayMessage(label(x.message),'Review the purchase return with your administrator.'),selection:selected};
  if(x.status!=='REVIEWED')return bad();
  const returnMinor=minor(x.returnMinor),maximumSettlementMinor=minor(x.maximumSettlementMinor),refundMinor=minor(x.refundMinor),creditMinor=minor(x.creditMinor),fingerprint=string(x.fingerprint),expiresAt=string(x.expiresAt),token=/^v1\.([1-9][0-9]{0,15})\.([0-9a-f]{64})$/.exec(fingerprint);
  const proposed=(kind:string)=>input.settlement.filter(e=>e.kind===kind).reduce((n,e)=>n+BigInt(minor(e.amountMinor)),0n);
@@ -40,7 +41,7 @@ export function parsePurchaseReturnReview(v:unknown,input:PurchaseReturnReviewIn
   return {sourceLineId,amounts:{baseQty,grossMinor,discountMinor,taxableMinor,taxMinor,payableMinor,components}};
  });
  if(allocations.length!==requested.size||!distinct(allocations.map(a=>a.sourceLineId))||allocations.reduce((n,a)=>n+BigInt(a.amounts.payableMinor),0n)!==BigInt(returnMinor))return bad();
- return {status:x.status,invoiceDisplay,selection:selected,returnMinor,maximumSettlementMinor,refundMinor,creditMinor,allocations,message:label(x.message),fingerprint,expiresAt};
+ return {status:x.status,invoiceDisplay,selection:selected,returnMinor,maximumSettlementMinor,refundMinor,creditMinor,allocations,message:safeDisplayMessage(label(x.message),'Review the purchase return with your administrator.'),fingerprint,expiresAt};
 }
 type ExpectedPurchaseReturn={invoiceDisplay:string;totalMinor:string;refundMinor:string;creditMinor:string};
 export function parsePurchaseReturnOperation(v:unknown,expected?:ExpectedPurchaseReturn):PurchaseReturnOperationResult{
