@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {id,invalid,denied,stale,requireActions,requireAdminKeys,changeDigest,assertSamePayload} from '../identity/public.ts';
@@ -96,6 +97,7 @@ export async function completeReturnCandidate(tx:Tx,a:AuthorizedIdentity,raw:unk
  await tx('sales_returns_line').insert(rows.map(v=>v.record));
  if(plan.entries.length)await tx('sales_returns_settlement').insert(plan.entries.map((v,i)=>({id:randomUUID(),return_id:returnRef,ordinal:i+1,kind:v.kind,amount_minor:v.amountMinor,recorded_mode_label:v.modeLabel??null,reference_display:v.reference??null,wallet_entry_ref:v.kind==='INTERNAL_STORE_CREDIT'?walletEntry:null})));
  await tx('sales_returns_operation').insert({actor_id:a.user.id,action_key:ACTION,request_key:x.requestKey,branch_id:source.branchId,return_id:returnRef,payload_digest:digest});
+ noteWorkspaceChange(tx,source.branchId,'salesReturn','sale','stock');
  await tx('sales_returns_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:ACTION,request_key:x.requestKey,branch_id:source.branchId,return_id:returnRef,safe_changes:{lineCount:rows.length,totalMinor:plan.totalMinor,refundMinor:plan.refundMinor,creditMinor:plan.creditMinor}});
  const updated=await tx('sales_returns_document').where({id:returnRef,assembly_state:'ASSEMBLING'}).update({assembly_state:'COMPLETED'});if(updated!==1)throw stale();
  return outcome(tx,a,{branch_id:source.branchId,return_id:returnRef,payload_digest:digest});

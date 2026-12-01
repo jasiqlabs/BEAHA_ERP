@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,assertSamePayload,changeDigest,denied,id,invalid,nextVersion,requireActions,requireAdminKeys,stale} from '../identity/public.ts';
 import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public.ts';
@@ -63,6 +64,7 @@ export class EstimateConversionService{
    if(result.state!=='CONFIRMED'||result.expectedFinanceMinor!==undefined)throw stale();
    if(await tx('estimates_document').where({id:target,branch_id:x.branchId,customer_id:x.customerId,state:'OPEN',version}).update({state:'CONVERTED',version:resultVersion,completed_sale_ref:result.saleRef,converted_at:tx.fn.now(),updated_at:tx.fn.now()})!==1)throw stale();
    await tx('estimates_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,branch_id:x.branchId,result_ref:target,result_version:resultVersion,digest:hash});
+ noteWorkspaceChange(tx,x.branchId,'estimate');
    await tx('estimates_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,request_key:key,safe_changes:JSON.stringify({event:'converted',version:resultVersion,requiredGrants,policyVersion:a.policyVersion})});
    return result;
   });

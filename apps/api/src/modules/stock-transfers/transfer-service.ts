@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -32,6 +33,7 @@ async function record(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,d:Docu
  const version=String(d.version),event=action===CREATE?'CREATE':action===EDIT?'EDIT':action===DISPATCH?'DISPATCH':'RECEIVE',leg=action===RECEIVE?d.destination_id:d.source_id;
  await tx('stock_transfers_history').insert({id:randomUUID(),stn_id:d.id,action:event,actor_id:a.user.id,authorized_leg_location_id:leg,version,request_key:key,safe_changes:JSON.stringify(safeChanges)});
  await tx('stock_transfers_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,authorized_leg_location_id:leg,digest:hash,result_ref:d.id,result_version:version});
+ noteWorkspaceChange(tx,d.source_id,'transfer');noteWorkspaceChange(tx,d.destination_id,'transfer');if(action===DISPATCH||action===RECEIVE)noteWorkspaceChange(tx,leg,'stock');
  const p=await previous(tx,a,action,key);if(!p)throw new Error('Transfer operation not recorded');return result(tx,a,action,p,d);
 }
 async function insertLines(tx:Tx,target:string,lines:readonly TransferPrepared[]){

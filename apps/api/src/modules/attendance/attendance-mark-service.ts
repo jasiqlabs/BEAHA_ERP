@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
@@ -162,6 +163,7 @@ export class AttendanceMarkService{
    else await tx('attendance_mark').insert({...mark,business_date:date,photo_id:stage.id,geofence_result:result,settings_version:policy?.version??null,roster_scheduled:schedule?.scheduled??null,work_start_snapshot:resolvedWorkStart(schedule,emp.workStart,policy?.work_start??null)});
    await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:emp.branchId,event_key:action,target_ref:mark.id,request_key:x.requestKey,safe_changes:JSON.stringify({businessDate:date,geofenceResult:result,settingsVersion:x.settingsVersion,policyVersion:a.policyVersion})});
    await tx('attendance_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,branch_id:emp.branchId,digest:hash,result_kind:intent==='CLOCK_OUT'?'CLOCK_OUT':'MARK',result_ref:mark.id,result_date:date,result_version:null});
+ noteWorkspaceChange(tx,emp.branchId,'attendance');
    return confirmed(mark,date);
   });}catch(e){
    if(sqlCode(e)==='23505'&&constraint(e)==='attendance_mark_employee_id_business_date_unique')throw already();

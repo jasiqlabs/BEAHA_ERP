@@ -154,7 +154,7 @@ export async function completeWithVerifiedPolicy(tx:Tx,a:AuthorizedIdentity,raw:
  if(p.delivery)await createForSale(p.delivery,tx);
  const result=await saleOperationStatus(tx,a,command.requestKey);
  if(result.state!=='CONFIRMED'||(x.deliveryRequired&&result.deliveryOutcome!=='CONFIRMED'))throw stale();
- noteWorkspaceChange(tx,x.branchId,'sale','stock');
+ noteWorkspaceChange(tx,x.branchId,'sale');if(p.priced.some(v=>v.kind==='GOODS'))noteWorkspaceChange(tx,x.branchId,'stock');
  // Caller exposes result only after the enclosing identity-authorized Tx commits.
  return result;
 }

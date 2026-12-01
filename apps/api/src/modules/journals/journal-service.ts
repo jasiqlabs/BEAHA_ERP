@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,queryActive,stale,nextVersion,actorLabels} from '../identity/public.ts';
@@ -24,6 +25,7 @@ async function record(tx:Tx,a:AuthorizedIdentity,action:Action,key:string,branch
  const kind=accountAction(action)?'ACCOUNT':'JOURNAL';
  await tx('journals_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:branch,action,target_kind:kind,target_ref:ref,version,request_key:key,redacted_changes:JSON.stringify({fields,policyVersion:a.policyVersion})});
  await tx('journals_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,branch_id:branch,digest,result_kind:kind,result_ref:ref,result_version:version,additional_edit:additionalEdit});
+ noteWorkspaceChange(tx,branch,branch===null?'accounts':'journal');
  return receipt(ref,version);
 }
 export async function journalOperation(tx:Tx,a:AuthorizedIdentity,key:unknown,raw:unknown){

@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {assertSamePayload,changeDigest,denied,id,invalid,requireActions,requireAdminKeys,stale} from '../identity/public.ts';
@@ -130,6 +131,7 @@ export async function completePurchaseReturn(tx:Tx,a:AuthorizedIdentity,raw:unkn
  await tx('purchase_returns_line').insert(rows.map(v=>v.record));
  if(entries.length)await tx('purchase_returns_settlement').insert(entries.map((v,i)=>({id:randomUUID(),return_id:returnRef,ordinal:i+1,kind:v.kind,amount_minor:v.amountMinor,recorded_mode_label:v.modeLabel??null,reference_display:v.reference??null})));
  await tx('purchase_returns_operation').insert({actor_id:a.user.id,action_key:ACTION,request_key:x.requestKey,location_id:source.locationId,return_id:returnRef,payload_digest:digest});
+ noteWorkspaceChange(tx,source.locationId,'purchaseReturn','purchase','stock');
  await tx('purchase_returns_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:ACTION,request_key:x.requestKey,location_id:source.locationId,return_id:returnRef,safe_changes:JSON.stringify({lineCount:rows.length,totalMinor:p.returnMinor,refundMinor:p.refundMinor,creditMinor:p.creditMinor,policyVersion:a.policyVersion})});
  const changed=await tx('purchase_returns_document').where({id:returnRef,assembly_state:'ASSEMBLING'}).update({assembly_state:'COMPLETED'});if(changed!==1)throw stale();
  return outcome(tx,a,{location_id:source.locationId,return_id:returnRef,payload_digest:digest});

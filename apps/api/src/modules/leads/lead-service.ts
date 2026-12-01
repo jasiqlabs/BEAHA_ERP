@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -78,6 +79,7 @@ export async function createLead(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Read
  const ref=randomUUID();await tx('leads_inquiry').insert({id:ref,branch_id:branchId,customer_id:x.customerId,customer_name:x.name,mobile_e164:x.mobile,alternate_mobile_e164:x.alternateMobile,inquiry_date:x.inquiryDate,interest_sku_id:x.interestSkuId,interest_text:x.interestText,interest_label_snapshot:label,expected_timeline:x.expectedTimeline,notes:x.notes,created_by:a.user.id});
  await tx('leads_history').insert({id:randomUUID(),lead_id:ref,branch_id:branchId,actor_id:a.user.id,action:'CREATE',version:'1',prior_state:null,new_state:JSON.stringify({status:'NEW',assignedEmployeeId:null,assignedName:null,followupAt:null}),safe_changes:JSON.stringify({fields:['contact','inquiryDate','interest','expectedTimeline','notes'],policyVersion:a.policyVersion}),request_key:x.requestKey});
  await tx('leads_operation').insert({actor_id:a.user.id,action_key:ACTION,request_key:x.requestKey,branch_id:branchId,payload_digest:digest,result_ref:ref,result_version:'1',customer_lookup_required:!!x.customerId});
+ noteWorkspaceChange(tx,branchId,'lead');
  return confirmed({result_ref:ref,result_version:'1'});
 }
 export async function leadHistory(tx:Tx,a:AuthorizedIdentity,ref:unknown,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
@@ -131,6 +133,7 @@ export async function changeLead(tx:Tx,a:AuthorizedIdentity,target:unknown,actio
  const event=action==='leads.edit'?'EDIT':action==='leads.assign'?'ASSIGN':action==='leads.followup'?'FOLLOWUP':'STATUS';
  await tx('leads_history').insert({id:randomUUID(),lead_id:ref,branch_id:row.branch_id,actor_id:a.user.id,action:event,version,prior_state:JSON.stringify(state(row)),new_state:JSON.stringify(state({...row,...patch})),safe_changes:JSON.stringify({fields:Object.keys(patch),policyVersion:a.policyVersion}),request_key:x.requestKey});
  await tx('leads_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,branch_id:row.branch_id,payload_digest:digest,result_ref:ref,result_version:version,customer_lookup_required:'customerLinkSpecified'in x&&x.customerLinkSpecified===true});
+ noteWorkspaceChange(tx,row.branch_id,'lead');
  return confirmed({result_ref:ref,result_version:version});
 }
 

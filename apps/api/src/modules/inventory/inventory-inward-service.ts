@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,requireActions,changeDigest,assertSamePayload} from '../identity/public.ts';
@@ -139,6 +140,7 @@ export class InventoryInwardService{
    await tx('inventory_movement').insert(movements);
    await tx('inventory_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:INWARD,location_id:location.id,source_ref:entry,request_key:x.requestKey,safe_changes:JSON.stringify({lines:lines.length,units:newUnits.length,movements:movements.length,policyVersion:a.policyVersion})});
    await tx('inventory_operation').insert({actor_id:a.user.id,action_key:INWARD,request_key:x.requestKey,location_id:location.id,payload_digest:digest,result_ref:entry,result_version:'1'});
+ noteWorkspaceChange(tx,location.id,'stock');
    return entryResult(tx,entry,location.id);
   });}catch(e){return mapStockWriteError(e);}
  }

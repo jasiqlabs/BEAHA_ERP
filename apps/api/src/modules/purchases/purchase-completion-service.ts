@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
@@ -135,6 +136,7 @@ export class PurchaseCompletionService{
    const n=await tx('purchases_document').where({id:target,state:'DRAFT',version:doc.version}).update({state:'COMPLETED',version:v,legal_scope_key:q.legalScope,registration_snapshot:JSON.stringify({locationName:location.name,registration:location.registration,supplierRegistration:doc.supplier_registration_display,placeOfSupply:doc.place_of_supply_code}),supplier_snapshot:JSON.stringify({name:f.supplier.name,mobile:f.supplier.mobile,address:f.supplier.address}),approved_policy_snapshot:JSON.stringify(q.policy.policySnapshot),payable_minor:q.totals.payableMinor,paid_minor:q.totals.paidMinor,completed_at:tx.fn.now(),completed_by:a.user.id,updated_at:tx.fn.now()});
    if(n!==1)throw stale();
    await tx('purchases_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,location_id:location.id,payload_digest:hash,result_ref:target,result_version:v});
+ noteWorkspaceChange(tx,location.id,'purchase','stock');
    await tx('purchases_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_ref:target,location_id:location.id,request_key:x.requestKey,safe_changes:JSON.stringify({fields:['state','lines','recordedPayments','stock'],version:v,policyVersion:a.policyVersion,paymentPermissionRequired:f.payments.length>0})});
    return receipt(target,v);
   });}catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='23505'&&'constraint'in e&&e.constraint==='purchases_completed_invoice_unique')throw new ApiFault(409,{code:'DUPLICATE_PURCHASE_INVOICE',field:'invoiceNumber',message:'A purchase with this supplier invoice has already been completed.'});throw e;}

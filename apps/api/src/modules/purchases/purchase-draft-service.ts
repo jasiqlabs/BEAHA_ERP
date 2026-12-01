@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -36,6 +37,7 @@ async function receipt(tx:Tx,a:AuthorizedIdentity,action:MutationAction,key:stri
 }
 async function record(tx:Tx,a:AuthorizedIdentity,action:MutationAction,key:string,location:string|null,target:string,version:string,hash:Buffer,fields:readonly string[],paymentPermissionRequired=false){
  await tx('purchases_operation').insert({actor_id:a.user.id,action_key:action,request_key:key,location_id:location,payload_digest:hash,result_ref:target,result_version:version});
+ noteWorkspaceChange(tx,location,'purchase');
  await tx('purchases_audit').insert({id:randomUUID(),actor_id:a.user.id,action_key:action,target_ref:target,location_id:location,request_key:key,safe_changes:JSON.stringify({fields,version,policyVersion:a.policyVersion,paymentPermissionRequired})});
  return confirmed(target,version);
 }

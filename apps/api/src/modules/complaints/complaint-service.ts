@@ -1,3 +1,4 @@
+import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,requireActions,requireAdminKeys,changeDigest,assertSamePayload,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,stale,nextVersion} from '../identity/public.ts';
@@ -40,6 +41,7 @@ export async function createComplaint(tx:Tx,a:AuthorizedIdentity,raw:unknown,env
  await tx('complaints_record').insert({id:ref,branch_id:branchId,...data,created_by:a.user.id});
  await tx('complaints_history').insert({id:randomUUID(),complaint_id:ref,branch_id:branchId,actor_id:a.user.id,action:'CREATE',version:'1',request_key:x.requestKey,safe_changes:JSON.stringify({fields:['contact','product','device','kind','description'],policyVersion:a.policyVersion,verifiedLink:lookupRequired})});
  await tx('complaints_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,branch_id:branchId,payload_digest:digest,result_ref:ref,result_version:'1',lookup_required:lookupRequired,customer_lookup_required:customerLookupRequired});
+ noteWorkspaceChange(tx,branchId,'complaint');
  return receipt({result_ref:ref,result_version:'1'});
 }
 function directory(tx:Tx,a:AuthorizedIdentity){return tx('complaints_record as c').join(complaintBranches(tx,a,'complaints.view').as('b'),'b.id','c.branch_id');}
@@ -177,6 +179,7 @@ export async function changeComplaint(tx:Tx,a:AuthorizedIdentity,target:unknown,
  if(resolve)await tx('complaints_resolution').insert({complaint_id:ref,branch_id:branchId,notes:resolve.notes,resolved_by:a.user.id});
  await tx('complaints_history').insert({id:randomUUID(),complaint_id:ref,branch_id:branchId,actor_id:a.user.id,action:edit?'EDIT':'RESOLVE',version,request_key:x.requestKey,safe_changes:JSON.stringify({fields:edit?['contact','product','device','kind','description']:['state','resolution'],policyVersion:a.policyVersion})});
  await tx('complaints_operation').insert({actor_id:a.user.id,action_key:command,request_key:x.requestKey,branch_id:branchId,payload_digest:digest,result_ref:ref,result_version:version,lookup_required:lookupRequired,customer_lookup_required:customerLookupRequired});
+ noteWorkspaceChange(tx,branchId,'complaint');
  return receipt({result_ref:ref,result_version:version});
 }
 
