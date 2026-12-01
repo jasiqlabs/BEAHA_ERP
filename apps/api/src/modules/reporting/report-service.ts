@@ -9,6 +9,7 @@ import {availableReportAdapter} from './report-adapters.ts';
 import {ScopedReportReader} from './scoped-report-reader.ts';
 import {reportChoiceInput,choiceReader} from './report-choices.ts';
 import {presentReport,reportColumns} from './report-presentation.ts';
+import {financeReportAvailable,financeReportReceivingApproved} from '../finance-do/public.ts';
 const keys=Object.keys(REPORTS) as ReportKey[];
 function localToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function unavailable(e:unknown):never{if(e instanceof ApiFault)throw e;const code=e&&typeof e==='object'&&'code'in e?e.code:null;
@@ -17,24 +18,26 @@ function unavailable(e:unknown):never{if(e instanceof ApiFault)throw e;const cod
 }
 export class ReportService{
  private readonly reader:ScopedReportReader;
- constructor(private readonly auth:IdentityAuthService,db:Knex,env:Readonly<Record<string,string|undefined>>=process.env){this.reader=new ScopedReportReader(auth,db,env);}
+ private readonly financeReceivingApproved:boolean;
+ constructor(private readonly auth:IdentityAuthService,db:Knex,env:Readonly<Record<string,string|undefined>>=process.env){this.reader=new ScopedReportReader(auth,db,env);this.financeReceivingApproved=financeReportReceivingApproved(env);}
  async catalog(token:unknown){
   return this.auth.authorize(token,{interactive:true},async(tx,a)=>{
    const allowed=keys.filter(k=>reportRequiredActions(k).every(action=>a.actions.includes(action)));
    if(!allowed.length)throw denied();
    // All report actions share the same current explicit location grant set.
    const scope=await authorizedReportLocations(tx,a,reportAction(allowed[0]!));
-   return {reports:allowed.map(key=>({key,label:REPORTS[key].label,locationType:REPORTS[key].location,dated:REPORTS[key].dated,dimensions:[...REPORTS[key].dimensions],columns:reportColumns(key,a.actions),available:key!=='FINANCE_DO'})),locations:scope.locations,scopeRevision:scope.scopeRevision,policyVersion:a.policyVersion};
+   const financeReady=allowed.includes('FINANCE_DO')&&await financeReportAvailable(tx,a,this.financeReceivingApproved);
+   return {reports:allowed.map(key=>({key,label:REPORTS[key].label,locationType:REPORTS[key].location,dated:REPORTS[key].dated,dimensions:[...REPORTS[key].dimensions],columns:reportColumns(key,a.actions,false,financeReady),available:key!=='FINANCE_DO'||financeReady})),locations:scope.locations,scopeRevision:scope.scopeRevision,policyVersion:a.policyVersion};
   });
  }
  async read(token:unknown,value:unknown,raw:unknown){
-  const key=reportKey(value),today=localToday(),input=reportInput(key,raw,today),owner=availableReportAdapter(key);if(!owner)throw denied();
+  const key=reportKey(value),today=localToday(),input=reportInput(key,raw,today),owner=availableReportAdapter(key,this.financeReceivingApproved);if(!owner)throw denied();
   try{const r=await this.reader.read(token,key,raw,today,owner);return presentReport(key,r,!!input.dimensions.skuId);}
   catch(e){return unavailable(e);}
  }
  async choices(token:unknown,value:unknown,raw:unknown){
   const key=reportKey(value),input=reportChoiceInput(key,raw);
-  try{const result=await this.reader.read(token,key,input.filter,localToday(),choiceReader(key,input.field,input.search));return {items:result.rows,hasMore:result.amountMeaning==='MORE_OPTIONS'};}catch(e){return unavailable(e);}
+  try{const result=await this.reader.read(token,key,input.filter,localToday(),choiceReader(key,input.field,input.search,this.financeReceivingApproved));return {items:result.rows,hasMore:result.amountMeaning==='MORE_OPTIONS'};}catch(e){return unavailable(e);}
  }
  async dashboard(token:unknown,raw:unknown){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw invalid('request','Choose valid dashboard filters.');
