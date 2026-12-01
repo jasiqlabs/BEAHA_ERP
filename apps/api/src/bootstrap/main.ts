@@ -14,6 +14,7 @@ import {ReportsController} from '../modules/reporting/reports.controller.ts';
 import {ReportService} from '../modules/reporting/report-service.ts';
 const REPORT_DATABASE=Symbol('BEAHA_REPORT_DATABASE');
 import { SafeHttpErrorFilter } from '../platform/errors.ts';
+import { observeHttp,operationDiagnostic } from '../platform/request-observability.ts';
 import { HealthController } from './health.controller.ts';
 import { AuthController } from '../modules/identity/auth.controller.ts';
 import { IdentityAuthService } from '../modules/identity/auth-service.ts';
@@ -115,6 +116,7 @@ async function main() {
   let app: NestExpressApplication | undefined;
   try {
     app = await NestFactory.create<NestExpressApplication>(ApplicationModule, { logger: false, abortOnError: false });
+    app.use(observeHttp);
     (app as NestExpressApplication).useBodyParser('raw',{type:['image/jpeg','image/png'],limit:'5mb',inflate:false});
     // A valid 500-physical-unit entry can exceed Express's ordinary 100 KiB JSON cap.
     // Scope the larger bounded parser to stock inward and purchase draft writes; retain the
@@ -146,7 +148,7 @@ async function main() {
       });
     }
     await app.listen(config.port, config.host);
-    console.info(JSON.stringify({ category: 'API_STARTED' }));
+    console.info(JSON.stringify({at:new Date().toISOString(),severity:'info',category:'API_STARTED'}));
   } catch (error) {
     if (app) await app.close();
     else await Promise.all([db.destroy(),reportDb.destroy()]);
@@ -155,6 +157,6 @@ async function main() {
 }
 main().catch((error: unknown) => {
   if (error && typeof error === 'object' && 'code' in error && error.code==='EADDRINUSE') console.error('Port is already in use by another process. Stop the existing process or change BEAHA_PORT.');
-  else console.error(error instanceof ConfigError ? error.message : 'API startup failed. Check the protected configuration and runtime.');
+  else operationDiagnostic('error',error instanceof ConfigError?'STARTUP_CONFIG_REQUIRED':'STARTUP_FAILED',error);
   process.exitCode = 1;
 });
