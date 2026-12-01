@@ -122,3 +122,5 @@
 .workspace-account-popover button{min-height:44px;border:0;background:transparent;color:var(--text);text-align:left;display:flex;align-items:center;gap:8px;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:14px}
 .workspace-account-popover button:hover{background:var(--action-soft)}
 @media(max-width:767px){.workspace-account-menu summary .workspace-account-label,.workspace-account-menu summary>.workspace-icon{display:none}.workspace-account-menu summary .workspace-avatar{display:grid}}
+
+.workspace-account-menu:not([open]) .workspace-account-popover{display:none}

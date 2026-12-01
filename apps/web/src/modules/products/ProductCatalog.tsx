@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
 import type {LocationOption,ProductCatalogView} from '@beaha/contracts';
@@ -17,7 +18,7 @@ const initial=():Filters=>({kind:'',active:true,brand:null,category:null,group:n
 const price=(item:ProductCatalogView)=>!Object.hasOwn(item,'sellingPriceMinor')?'Price restricted':displayMoney(item.sellingPriceMinor);
 function Description({item}:{item:ProductCatalogView}){return <div className="catalog-description"><strong>{item.name}</strong><span>{item.variantLabel} · {item.itemCode}</span><span>{[item.brandName,item.categoryName,item.groupName].filter(Boolean).join(' · ')||item.kind}</span>{!item.active&&<span className="workspace-note">Inactive · historical only</span>}</div>;}
 function List({scope,me,onNavigate,onUnauthorized}:Props&{scope:CatalogScope}){
- const [search,setSearch]=useState(''),[applied,setApplied]=useState(''),[showFilters,setShowFilters]=useState(false),[draft,setDraft]=useState<Filters>(initial),[filters,setFilters]=useState<Filters>(initial),pages=useCursor();
+ const [search,setSearch]=useViewPreference('catalog:search',()=>''),[applied,setApplied]=useViewPreference('catalog:applied-search',()=>''),[showFilters,setShowFilters]=useState(false),[draft,setDraft]=useState<Filters>(initial),[filters,setFilters]=useViewPreference<Filters>('catalog:filters',initial),pages=useCursor();
  const master=can(me,C.master);
  const q:CatalogQuery={search:applied,kind:filters.kind||undefined,brandId:master?filters.brand?.id:undefined,categoryId:master?filters.category?.id:undefined,groupId:master?filters.group?.id:undefined,active:master?filters.active:true,limit:25,cursor:pages.cursor};
  const result=useLoad(()=>catalogApi.list(scope,q),JSON.stringify([scope.locationId,scope.policyVersion,q]),onUnauthorized);

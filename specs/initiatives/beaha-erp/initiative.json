@@ -2802,6 +2802,16 @@
         "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
         "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
         "status": "FIXES_IN_PROGRESS_SOURCE_ONLY",
+        "view_continuity_pass": {
+          "entry": "ec38a60481adf24a7f0c83a96056b5bc1ab5ac8d",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [],
+          "partial": [
+            "UX-16: actual dashboard/hub/report routes and scoped transient filter restoration, explicit report origin return; internal grouped drilldown remains local",
+            "UX-17: user, role, customer and catalog directory search/applied filters retained on returning; no stale cursor or row cache, remaining directories and pagination continuity still open"
+          ],
+          "review": "ViewPreferences keyed by actor, policy and working location; bounded in-memory selections only, no persisted records, drafts or browser filter parameters. Report paths resolve only existing report keys and require current authorized catalog membership; report filter changes still use existing owner API and scope validation. Named filter selection is indicated without exposing raw ID. Report access failure clears preferences. Browser history uses existing App route guard. New report visits deliberately use source filter defaults. Account disclosure explicitly hidden when closed. Source self-review only; build, runtime, independent QA NOT_RUN."
+        },
         "draft_and_account_pass": {
           "entry": "45d8d3acb76c804a86ee22c51ec5a8c709bae561",
           "source_status": "SOURCE_AUTHORED",

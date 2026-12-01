@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
@@ -13,7 +14,7 @@ type Props={me:AuthMe;path:string;onNavigate:(p:string)=>void;onUnauthorized:()=
 const has=(me:AuthMe,...keys:string[])=>keys.every(k=>me.deliveredActions.includes(k));
 const labels=(reg:ActionRegistry,keys:string[])=>reg.groups.flatMap(g=>g.features.flatMap(f=>f.actions)).filter(a=>keys.includes(a.key)).map(a=>a.label);
 function RoleDirectory({me,onNavigate,onUnauthorized}:Props){
- const [search,setSearch]=useState(''),[active,setActive]=useState(''),[filter,setFilter]=useState({search:'',active:''}),[items,setItems]=useState<RoleSummary[]>([]),[stack,setStack]=useState<(string|null)[]>([null]),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null),[show,setShow]=useState(false),[accessError,setAccessError]=useState<Notice|null>(null);
+ const [search,setSearch]=useViewPreference('roles:search',()=>''),[active,setActive]=useViewPreference('roles:status',()=>''),[filter,setFilter]=useViewPreference('roles:applied',()=>({search:'',active:''})),[items,setItems]=useState<RoleSummary[]>([]),[stack,setStack]=useState<(string|null)[]>([null]),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null),[show,setShow]=useState(false),[accessError,setAccessError]=useState<Notice|null>(null);
  const seq=useRef(0);
  const load=useCallback(async()=>{const n=++seq.current;setPending(true);setError(null);setItems([]);setNext(null);try{const p=await roleApi.roles({...filter,cursor:stack.at(-1),limit:25});if(n===seq.current){setItems(p.items);setNext(p.nextCursor);setAccessError(null);}}catch(e){if(n===seq.current){const v=notice(e);setError(v);if(v.status===401||v.status===403||v.status===404){setAccessError(v);setShow(false);}if(v.status===401)onUnauthorized();}}finally{if(n===seq.current)setPending(false);}},[filter,stack,onUnauthorized]);
  useEffect(()=>{void load();return()=>{seq.current++;};},[load]);

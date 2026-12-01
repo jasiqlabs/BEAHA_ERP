@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
@@ -38,7 +39,7 @@ function Lookup({me,branch,onUnauthorized,onNavigate,mobile,setMobile,create}:{s
  return <form className="workspace-card admin-form customer-form" aria-label="Exact mobile lookup" onSubmit={e=>{e.preventDefault();void submit();}}><Field id="mobile" label="Mobile number" error={error}><input id="mobile" type="tel" inputMode="tel" autoComplete="off" maxLength={40} placeholder="Enter mobile number" className="admin-input" aria-invalid={error?.field==='mobile'} value={mobile} disabled={state==='busy'} onChange={e=>{setMobile(e.target.value);setError(null);}}/></Field><p className="workspace-note">Lookup only. Search one exact mobile number.</p>{error&&error.field!=='mobile'&&<Alert value={error}/>}<div className="admin-actions"><button type="submit" className="primary-button" disabled={state==='busy'}>{state==='busy'?'Finding customer…':'Find customer'}</button></div></form>;
 }
 function Directory({branch,me,onUnauthorized,onNavigate,open}:{scope?:never}&Scope&{open:(r:CustomerMinimal)=>void}){
- const [search,setSearch]=useState(''),[q,setQ]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
+ const [search,setSearch]=useViewPreference('customers:search',()=>''),[q,setQ]=useViewPreference('customers:applied',()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
  const cursor=stack.at(-1)??null,requestKey=JSON.stringify([branch.id,me.policyVersion,q,cursor,rev]);
  const [result,setResult]=useState<{key:string;data:CustomerPage|null;error:Notice|null}>({key:'',data:null,error:null});
  useEffect(()=>{let live=true;void customerApi.list(branch.id,q,cursor).then(data=>{if(live)setResult({key:requestKey,data,error:null});}).catch(e=>{if(live){const n=notice(e);setResult({key:requestKey,data:null,error:n});if(n.status===401)onUnauthorized();}});return()=>{live=false;};},[requestKey]);
