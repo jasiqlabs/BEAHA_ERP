@@ -1,7 +1,7 @@
 /** Purchase financial validation; amounts originate only from the verified owner strategy.
  * No statutory calculation, assumed rate, retail rounding or caller-supplied quote. */
 export class PurchaseQuoteError extends Error{}
-export type VerifiedLine={lineRef:string;classification:'GST'|'LAWFUL_NON_GST';policyRef:string;policyVersion:string;taxableMinor:string;taxMinor:string;payableMinor:string;components:readonly {label:string;amountMinor:string}[]};
+export type VerifiedLine={lineRef:string;classification:'GST'|'LAWFUL_NON_GST';policyRef:string;policyVersion:string;purchaseRuleRef?:string;taxableMinor:string;taxMinor:string;payableMinor:string;components:readonly {label:string;amountMinor:string}[]};
 export type VerifiedPurchasePolicy={state:'VERIFIED';scope:'REGISTRATION'|'LOCATION';policySnapshot:Readonly<Record<string,unknown>>;lines:readonly VerifiedLine[]};
 export type PurchasePolicyResult=VerifiedPurchasePolicy|{state:'CONFIG_REQUIRED';message:string};
 const max=9223372036854775807n;
