@@ -2,6 +2,7 @@ import type {Knex} from 'knex';
 import {denied,invalid,prefixPattern,id} from '../identity/public.ts';
 import {authorizedReportLocations} from '../locations/public.ts';
 import {saleReportChoices} from '../sales/public.ts';
+import {financeDoReportChoices} from '../finance-do/public.ts';
 import {purchaseReportChoices} from '../purchases/public.ts';
 import {saleReturnReportChoices} from '../sales-returns/public.ts';
 import {purchaseReturnReportChoices} from '../purchase-returns/public.ts';
@@ -23,16 +24,17 @@ export function reportChoiceInput(key:ReportKey,raw:unknown){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw invalid('request','Choose a report filter.');
  const q=raw as Record<string,unknown>;
  if(Object.keys(q).some(k=>!['field','search','locationIds','from','to'].includes(k)))throw invalid('request','Choose a valid report filter.');
- if(typeof q.field!=='string'||!named.includes(q.field)||!(REPORTS[key].dimensions as readonly string[]).includes(q.field)||key==='FINANCE_DO')throw denied();
+ if(typeof q.field!=='string'||!named.includes(q.field)||!(REPORTS[key].dimensions as readonly string[]).includes(q.field))throw denied();
  const search=q.search===undefined?'':q.search;if(typeof search!=='string'||[...search].length>120||/[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u.test(search))throw invalid('search','Enter a valid search term.');
  const filter={...(q.locationIds!==undefined?{locationIds:q.locationIds}:{}),...(q.from!==undefined?{from:q.from}:{}),...(q.to!==undefined?{to:q.to}:{}),limit:'50'};
  return {field:q.field,search:search.trim(),filter};
 }
-export function choiceReader(key:ReportKey,field:string,search:string):ReportRead{return async(tx,a,refs,input)=>{
+export function choiceReader(key:ReportKey,field:string,search:string,financeReceivingApproved=false):ReportRead{return async(tx,a,refs,input)=>{
  const range={from:input.from??'',to:input.to??''},scope=await authorizedReportLocations(tx,a,reportAction(key)),chosen=new Set(refs),branches=scope.locations.filter(l=>l.type==='BRANCH'&&chosen.has(l.id)).map(l=>l.id);
  const sources:Knex.QueryBuilder[]=[];
  const add=(v:{query:Knex.QueryBuilder})=>sources.push(v.query);
  switch(key){
+ case 'FINANCE_DO':if(field!=='customerId')throw denied();add(await financeDoReportChoices(tx,a,branches,range,financeReceivingApproved));break;
  case 'SALES':case 'CUSTOMER_SALES':add(await saleReportChoices(tx,a,key,field,branches,range));break;
  case 'PURCHASE':case 'SUPPLIER_PURCHASE':add(await purchaseReportChoices(tx,a,key,field,refs,range));break;
  case 'SALES_RETURN':add(await saleReturnReportChoices(tx,a,key,field,branches,range));break;
