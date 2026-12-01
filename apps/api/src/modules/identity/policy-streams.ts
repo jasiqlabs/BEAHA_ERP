@@ -17,7 +17,9 @@ export class PolicyStreams {
  private stopped=false;
  get epoch(){return this.revision;}
  get size(){return this.entries.size;}
- constructor(private readonly capacity=128,private readonly perActor=4){}
+ private readonly capacity:number;
+ private readonly perActor:number;
+ constructor(capacity=128,perActor=4){this.capacity=capacity;this.perActor=perActor;}
  attach(response:PolicyStreamResponse,binding:{session:string;actor:string;ttlMs:number;epoch:number;audience?:WorkspaceStreamAudience}):'attached'|'full'|'closed'{
   if(this.stopped||response.destroyed||response.writableEnded)return 'closed';
   if(this.entries.size>=this.capacity||[...this.entries].filter(e=>e.actor===binding.actor).length>=this.perActor)return 'full';

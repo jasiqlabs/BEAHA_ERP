@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {subscribeWorkspaceHint,notifyLocalWorkspace} from '../shared/workspace-invalidation.ts';
+import {subscribeWorkspaceHint,notifyLocalWorkspace,setWorkspaceLiveConnected} from '../shared/workspace-invalidation.ts';
 import {connectPolicyStream} from '../shared/policy-stream.ts';
 import type {AuthMe,LocationOption} from '@beaha/contracts';
 import {AuthScreen} from '../modules/identity/AuthScreen.tsx';
@@ -121,8 +121,8 @@ export function App(){
     if(!streamActor)return;
     let disposed=false;
     const recheck=()=>{if(!disposed&&active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,true);};
-    const stop=connectPolicyStream({onReady(reconnect){policyStreamReady.current=true;if(reconnect){recheck();notifyLocalWorkspace('read');}},onLost(){policyStreamReady.current=false;},onRecheck(){policyStreamReady.current=false;recheck();},onRead(){if(!disposed&&active.current&&!loggingOut.current)notifyLocalWorkspace('read');}});
-    return ()=>{disposed=true;policyStreamReady.current=false;stop();};
+    const stop=connectPolicyStream({onReady(reconnect){policyStreamReady.current=true;setWorkspaceLiveConnected(true);if(reconnect){recheck();notifyLocalWorkspace('read');}},onLost(){policyStreamReady.current=false;setWorkspaceLiveConnected(false);},onRecheck(){policyStreamReady.current=false;setWorkspaceLiveConnected(false);recheck();},onRead(){if(!disposed&&active.current&&!loggingOut.current)notifyLocalWorkspace('read');}});
+    return ()=>{disposed=true;policyStreamReady.current=false;setWorkspaceLiveConnected(false);stop();};
   },[streamActor,refresh]);
   function authenticated(current:AuthMe){
     setWorkingLocation(null);

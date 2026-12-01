@@ -10,6 +10,8 @@ export function publishWorkspaceHint(action:string){
  if(typeof window==='undefined')return;
  const hint=policyMutationHint(action);
  notifyLocalWorkspace(hint);
+ // Business hints cross devices/tabs only through the server's scoped stream.
+ if(hint!=='policy')return;
  try{if(typeof BroadcastChannel!=='undefined'){const channel=new BroadcastChannel(channelName);try{channel.postMessage(hint);}finally{channel.close();}}}catch{/* focus/manual refresh remains available */}
 }
 export function subscribeWorkspaceHint(callback:(hint:WorkspaceHint)=>void,includeLocal=true):()=>void{
@@ -18,6 +20,12 @@ export function subscribeWorkspaceHint(callback:(hint:WorkspaceHint)=>void,inclu
  const local=(event:Event)=>receive((event as CustomEvent<unknown>).detail);
  if(includeLocal)window.addEventListener(eventName,local);
  let channel:BroadcastChannel|undefined;
- try{if(typeof BroadcastChannel!=='undefined'){channel=new BroadcastChannel(channelName);channel.onmessage=e=>receive(e.data);}}catch{/* optional browser capability */}
+ try{if(typeof BroadcastChannel!=='undefined'){channel=new BroadcastChannel(channelName);channel.onmessage=e=>{if(e.data==='policy')receive(e.data);};}}catch{/* optional browser capability */}
  return ()=>{if(includeLocal)window.removeEventListener(eventName,local);channel?.close();};
 }
+
+let liveConnected=false;
+const connectionListeners=new Set<()=>void>();
+export function setWorkspaceLiveConnected(value:boolean){if(liveConnected===value)return;liveConnected=value;for(const listen of connectionListeners)listen();}
+export function workspaceLiveConnected(){return liveConnected;}
+export function subscribeWorkspaceConnection(listener:()=>void){connectionListeners.add(listener);return ()=>{connectionListeners.delete(listener);};}

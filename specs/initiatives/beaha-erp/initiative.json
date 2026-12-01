@@ -2809,7 +2809,7 @@
         },
         "SYS-02": {
           "status": "SOURCE_FIX_AUTHORED_CORE_OWNERS",
-          "finding": "Committed owner receipt paths emit transaction-local scope-filtered hints for manual inventory, purchases/drafts, ordinary/finance/estimate sale, wallet, STN, delivery bookings, estimates, leads, complaints, journals/accounts, returns and attendance marks. Location owner explicit grants plus matching read action filter the audience; no payload or association-derived grant. Busy reads retain pending refresh. Core source path delivered; exact configuration/master/attendance-payroll event coverage and measured 2s p95 remain unverified. Same-agent forward: receipt -> successful transaction -> authorized hint -> existing API. Reverse: rollback or retry never publishes intermediate state; unrelated branch or missing read grant cannot receive matching hint; backend remains authoritative. Regression source in session-policy.test.mjs, NOT_RUN."
+          "finding": "Committed owner receipt paths emit transaction-local scope-filtered hints for manual inventory, purchases/drafts, ordinary/finance/estimate sale, wallet, STN, delivery bookings, estimates, leads, complaints, journals/accounts, returns and attendance marks. Location owner explicit grants plus matching read action filter the audience; no payload or association-derived grant. Busy reads retain pending refresh. Core source path delivered; exact configuration/master/attendance-payroll event coverage and measured 2s p95 remain unverified. Same-agent forward: receipt -> successful transaction -> authorized hint -> existing API. Reverse: rollback or retry never publishes intermediate state; unrelated branch or missing read grant cannot receive matching hint; backend remains authoritative. Regression source in session-policy.test.mjs, NOT_RUN. Same-tab only business notifications, server scope for cross-tab hints; disconnected state clearly labeled and bounded fallback stops while connected."
         },
         "SYS-03": {
           "status": "SOURCE_FIX_AUTHORED",
@@ -2842,16 +2842,16 @@
         },
         "SYS-10": {
           "status": "SOURCE_FIX_AUTHORED_SHARED_PATTERNS",
-          "finding": "Shared headings, loading/errors, coherent operational refresh/search, grouped home, directory typography/status/action spacing and responsive amount cells; delivery invalid date ranges locally prevented with safe message, no stale metrics shown while invalid. Existing specialized UI patterns preserved; remaining per-reference visual verification deferred per owner, no claim exact visual match or exhaustive all screen review."
+          "finding": "Shared headings, loading/errors, coherent operational refresh/search, grouped home, directory typography/status/action spacing and responsive amount cells; delivery invalid date ranges locally prevented with safe message, no stale metrics shown while invalid. Existing specialized UI patterns preserved; remaining per-reference visual verification deferred per owner, no claim exact visual match or exhaustive all screen review. Changed-source readback corrected transfer directory JSX and responsive recovery acknowledgment."
         }
       },
       "tests": "NOT_RUN_OWNER_DIRECTED; no live frontend/backend/database/build",
       "next": "Consolidated changed-source readback; complete exact remaining configuration/owner scope hints and actual formal release gates.",
-      "last_source_entry": "1d1081dd0c1a4c62f31599460f0b020fd7986987",
+      "last_source_entry": "87ae063d9246ce2cb53b0544b5506b24e869f7d4",
       "evidence": "Source-only: finite local read/policy hint; existing authorized reads and noninteractive auth/me; active view timers removed on unmount/busy; regression source in shared-response-recovery.test.mjs. No live tests. Additional shared logical lock, explicit lead filter selection and comparable list reuse; BE18 US001-QA03/04/07, BE19 US001-QA03/04, BE20 US001-QA03/04; actual original integrated cases not promoted. BE08 purchase list, BE09 transfer directory, BE12 delivery list/dashboard, BE15 estimate directory, BE21 report/dashboard existing authorized reads and scope; no source acceptance or QA promotion.",
       "review_readback": {
-        "source": "d54c008c84bc95c800665dd70097862dc9c3b670",
-        "disposition": "Same-agent readback of lock, lead filter and comparable directory changes; no runtime or independent verification. Remaining technical design conflicts: forced-reload owner receipt discovery without persistent private data; scope-filtered server-sent invalidation and NFR-07 measured 2s; durable finance restart executor authority (HLD requires bounded sweep, current BE14 DLD says no periodic worker). No broadened permissions, persisted private payloads or invented worker principal."
+        "source": "87ae063d9246ce2cb53b0544b5506b24e869f7d4",
+        "disposition": "Same-agent readback repaired Node24 strip-types-incompatible constructor parameter properties and malformed transfer JSX; added connection status and stopped polling while live. No actual build/test/independent review."
       }
     }
   },

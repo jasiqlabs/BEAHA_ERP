@@ -113,8 +113,9 @@ export class IdentityAuthService {
   private nextCleanupAt=0;
   readonly origin:string;
   private readonly portalCheck:PortalCheck|undefined;
-  constructor(db:Knex,env:Env,portalCheck?:PortalCheck,private readonly streamScope?:StreamScopeResolver){
-    this.portalCheck=portalCheck;
+  private readonly streamScope:StreamScopeResolver|undefined;
+  constructor(db:Knex,env:Env,portalCheck?:PortalCheck,streamScope?:StreamScopeResolver){
+    this.portalCheck=portalCheck;this.streamScope=streamScope;
     this.db=db;this.env=env;this.keys=keys(env);this.provider=configuredProvider(env);this.csrfKey=secret(env.AUTH_CSRF_HMAC_KEY);
     this.sendUnavailable=this.provider&&env.AISENSY_API_KEY!=='local-dev'?createOtpAvailability(this.provider.kind):undefined;
     const candidate=env.BEAHA_PUBLIC_ORIGIN??'';
