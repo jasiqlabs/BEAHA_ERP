@@ -1,3 +1,4 @@
+import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState,useRef} from 'react';
 import type {Dispatch,SetStateAction} from 'react';
@@ -38,7 +39,7 @@ export function JournalManagement(p:Props){
  return <Unavailable p={p}/>;
 }
 function Accounts({p}:{p:Props}){
- const [search,setSearch]=useState(''),[status,setStatus]=useState(''),[applied,setApplied]=useState<{search:string;active?:boolean}>({search:''}),pg=useCursor();
+ const [search,setSearch]=useViewPreference('accounts:search',()=>''),[status,setStatus]=useViewPreference('accounts:status',()=>''),[applied,setApplied]=useViewPreference<{search:string;active?:boolean}>('accounts:applied',()=>({search:''})),pg=useCursor();
  const load=useLoad<JournalAccountPage>(p,()=>journalApi.accounts(applied.search,applied.active,pg.cursor,p.me.deliveredActions),JSON.stringify([applied,pg.cursor]));
  useActiveReadRefresh(!load.busy&&!load.error,load.retry);
  return <main className="workspace-content return-page"><Title title="Basic accounts" subtitle="Manage account identities used in manual journals" back={()=>p.onNavigate('/home')} action={has(p,'journals.accounts.create')?<button className="primary-button" onClick={()=>p.onNavigate(ACCOUNTS+'/new')}>New account</button>:undefined}/>
@@ -71,7 +72,7 @@ function BranchPicker({p,action,selected,onChange,disabled=false,multiple=false}
 }
 function Totals({value}:{value:{debitMinor:string;creditMinor:string;differenceMinor:string}}){return <div className="return-grid"><ReadField label="Debit total" value={money(value.debitMinor)}/><ReadField label="Credit total" value={money(value.creditMinor)}/><ReadField label="Debit less credit" value={money(value.differenceMinor)}/></div>;}
 function Directory({p}:{p:Props}){
- const [search,setSearch]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState(''),[state,setState]=useState<''|'DRAFT'|'POSTED'>(''),[branches,setBranches]=useState<LeadBranchOption[]>([]),[applied,setApplied]=useState<JournalFilters>({}),[error,setError]=useState<Notice|null>(null),pg=useCursor();
+ const [search,setSearch]=useViewPreference('journals:search',()=>''),[from,setFrom]=useViewPreference('journals:from',()=>''),[to,setTo]=useViewPreference('journals:to',()=>''),[state,setState]=useViewPreference<''|'DRAFT'|'POSTED'>('journals:state',()=>''),[branches,setBranches]=useViewPreference<LeadBranchOption[]>('journals:branches',()=>[]),[applied,setApplied]=useViewPreference<JournalFilters>('journals:applied',()=>({})),[error,setError]=useState<Notice|null>(null),pg=useCursor();
  const load=useLoad<JournalPage>(p,()=>journalApi.list(applied,pg.cursor,p.me.deliveredActions),JSON.stringify([applied,pg.cursor]));
  useActiveReadRefresh(!load.busy&&!load.error,load.retry);
  return <main className="workspace-content return-page"><Title title="Manual journals" subtitle="Authorized branch records · drafts are not posted" back={()=>p.onNavigate('/home')} action={has(p,'journals.create','journals.accounts.lookup')?<button className="primary-button" onClick={()=>p.onNavigate(ROOT+'/new')}>New journal</button>:undefined}/>

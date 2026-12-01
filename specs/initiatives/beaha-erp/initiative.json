@@ -2821,6 +2821,15 @@
           ],
           "verification": "Same-agent source-only; no execution."
         },
+        "ux_report_and_directory_pass": {
+          "entry": "d8a3610dae26cd24d49ec80783fd354c44169932",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": [
+            "UX-16: report visits get individual non-business view routes; group drilldowns preserve exact in-memory filters and parent route, no record IDs in new routes; expired view reopens only through current authorized reports",
+            "UX-17: extends transient filters to sales, estimates, leads, complaints, journals, accounts, delivery; fresh data, cursors reset"
+          ],
+          "verification": "Same-agent source only. Actual browser Back, scope changes and report result reconciliation NOT_RUN."
+        },
         "ux_source_reconciliation": {
           "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
           "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",
