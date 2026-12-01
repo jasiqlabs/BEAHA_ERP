@@ -1,8 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,requireActions} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {resolveScope} from '../locations/public.ts';
-import {preparePurchaseDraftLines} from '../products/public.ts';
+import {resolveScope,purchaseDraftLegalLocation} from '../locations/public.ts';
+import {preparePurchaseDraftLines,purchaseDraftLegalOptions} from '../products/public.ts';
 import {PurchaseInputError,parseSupplierBasics,parseSupplierStatus,parsePurchaseDraft,reviewDraftPhysicalCount,type PurchaseDraftCreate,type PurchaseDraftEdit} from './purchase-draft-input.ts';
 
 type Request={token:unknown;csrf?:unknown};
@@ -12,7 +12,7 @@ type MutationAction=SupplierAction|DraftAction|'purchases.complete';
 type Receipt={actor_id:string;action_key:MutationAction;request_key:string;location_id:string|null;payload_digest:Buffer;result_ref:string;result_version:string};
 type Draft=PurchaseDraftCreate|PurchaseDraftEdit;
 type SupplierInput=ReturnType<typeof parseSupplierBasics>|ReturnType<typeof parseSupplierStatus>;
-type Document={id:string;location_id:string;state:string;version:string};
+type Document={id:string;location_id:string;state:string;version:string;supplier_registration_display?:string|null;place_of_supply_code?:string|null};
 const mutationActions:readonly string[]=['suppliers.create','suppliers.edit','suppliers.status','purchases.create','purchases.edit','purchases.complete'];
 function parse<T>(work:()=>T):T{try{return work();}catch(e){if(e instanceof PurchaseInputError)throw invalid(e.field,e.message);throw e;}}
 function confirmed(ref:string,version:string){return {state:'CONFIRMED' as const,resultRef:ref,resultVersion:version};}
@@ -60,6 +60,17 @@ async function insertProposals(tx:Tx,target:string,payments:Draft['proposedPayme
 }
 function sameProposals(previous:readonly {amount_minor:string;mode_label:string;reference:string|null}[],next:Draft['proposedPayments']){
  return previous.length===next.length&&previous.every((p,i)=>String(p.amount_minor)===next[i].amountMinor&&p.mode_label===next[i].modeLabel&&p.reference===next[i].reference);
+}
+async function draftLegalPatch(tx:Tx,a:AuthorizedIdentity,action:DraftAction,location:string,x:Draft,previous?:Document){
+ const patch:{supplier_registration_display?:string|null;place_of_supply_code?:string|null}={};
+ if(x.supplierRegistrationDisplay!==undefined&&x.supplierRegistrationDisplay!==(previous?.supplier_registration_display??null))patch.supplier_registration_display=x.supplierRegistrationDisplay;
+ if(x.placeOfSupplyCode!==undefined&&x.placeOfSupplyCode!==(previous?.place_of_supply_code??null))patch.place_of_supply_code=x.placeOfSupplyCode;
+ if(patch.supplier_registration_display||patch.place_of_supply_code){
+  const scope=await purchaseDraftLegalLocation(tx,a,action,location),options=await purchaseDraftLegalOptions(a,scope,x.invoiceDate,tx,action);
+  if(patch.supplier_registration_display&&!options.supplierStates.includes(patch.supplier_registration_display.slice(0,2)))throw invalid('supplierRegistrationDisplay','Choose a supplier registration state covered by verified purchase setup.');
+  if(patch.place_of_supply_code&&!options.places.some(p=>p.code===patch.place_of_supply_code))throw invalid('placeOfSupplyCode','Choose a place of supply covered by verified purchase setup.');
+ }
+ return patch;
 }
 async function lockSupplier(tx:Tx,supplierId:string){
  const row=await tx('purchases_supplier').where({id:supplierId,active:true}).forShare().first('id');
@@ -122,11 +133,12 @@ export class PurchaseDraftService{
    await guardKey(tx,a,action,x.requestKey);
    const prior=await receipt(tx,a,action,x.requestKey);
    if(prior)return recover(prior);
+   const legal=await draftLegalPatch(tx,a,action,location,x);
    await lockSupplier(tx,x.supplierId);
    const prepared=await prepareLines(tx,a,action,x),target=randomUUID();
-   await tx('purchases_document').insert({id:target,location_id:location,supplier_id:x.supplierId,supplier_invoice_display:x.invoiceNumber,invoice_date:x.invoiceDate,created_by:a.user.id});
+   await tx('purchases_document').insert({id:target,location_id:location,supplier_id:x.supplierId,supplier_invoice_display:x.invoiceNumber,invoice_date:x.invoiceDate,created_by:a.user.id,...legal});
    await insertLines(tx,target,prepared);await insertProposals(tx,target,x.proposedPayments);
-   return record(tx,a,action,x.requestKey,location,target,'1',hash,['supplier','invoice','lines',...(x.proposedPayments.length?['proposedPayments']:[])],x.proposedPayments.length>0);
+   return record(tx,a,action,x.requestKey,location,target,'1',hash,['supplier','invoice','lines',...(Object.keys(legal).length?['legalFacts']:[]),...(x.proposedPayments.length?['proposedPayments']:[])],x.proposedPayments.length>0);
   });
  }
  async editDraft(req:Request,targetValue:unknown,body:unknown){
@@ -158,15 +170,16 @@ export class PurchaseDraftService{
    const changed=!sameProposals(previous,x.proposedPayments);
    const paymentPermissionRequired=changed||((previous.length>0||x.proposedPayments.length>0)&&!a.actions.includes('purchases.cost_view'));
    if(paymentPermissionRequired)requireActions(a,'purchases.payment_record');
+   const legal=await draftLegalPatch(tx,a,action,location,x,row);
    await lockSupplier(tx,x.supplierId);const prepared=await prepareLines(tx,a,action,x);
    const version=nextVersion(String(row.version));
-   const n=await tx('purchases_document').where({id:target,location_id:location,state:'DRAFT',version:x.expectedVersion}).update({supplier_id:x.supplierId,supplier_invoice_display:x.invoiceNumber,invoice_date:x.invoiceDate,version,updated_at:tx.fn.now()});
+   const n=await tx('purchases_document').where({id:target,location_id:location,state:'DRAFT',version:x.expectedVersion}).update({supplier_id:x.supplierId,supplier_invoice_display:x.invoiceNumber,invoice_date:x.invoiceDate,version,updated_at:tx.fn.now(),...legal});
    if(n!==1)throw stale();
    await tx('purchases_line_serial').whereIn('line_id',tx('purchases_line').where({document_id:target}).select('id')).del();
    await tx('purchases_line').where({document_id:target}).del();
    await insertLines(tx,target,prepared);
    if(changed){await tx('purchases_payment_draft').where({document_id:target}).del();await insertProposals(tx,target,x.proposedPayments);}
-   return record(tx,a,action,x.requestKey,location,target,version,hash,['supplier','invoice','lines',...(changed?['proposedPayments']:[])],paymentPermissionRequired);
+   return record(tx,a,action,x.requestKey,location,target,version,hash,['supplier','invoice','lines',...(Object.keys(legal).length?['legalFacts']:[]),...(changed?['proposedPayments']:[])],paymentPermissionRequired);
   });
  }
  async operationStatus(req:Request,keyValue:unknown,query:unknown){
