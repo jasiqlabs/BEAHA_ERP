@@ -54,8 +54,6 @@ export function observeHttp(req:RequestLike,res:ResponseLike,next:()=>void){
  res.once('finish',()=>finish(false));res.once('close',()=>finish(true));
  scope.run(o,next);
 }
-/** Called by the one global exception filter. Safe fallback also covers
- * parser failures before middleware and requests without a normal finish. */
 /** The identity owner supplies a domain-separated keyed opaque reference
  * only after the current session is validated. Never a mobile, token or user UUID. */
 export function bindObservedActor(actorRef:string){
@@ -64,6 +62,7 @@ export function bindObservedActor(actorRef:string){
 export function recordTransactionRetry(){
  const o=scope.getStore();if(o)o.transactionRetries=Math.min((o.transactionRetries??0)+1,999);
 }
+/** Global exception filter, including parser failures and late response failures. */
 export function observeHttpFailure(req:RequestLike,status:number,code:string,error:unknown){
  const o=requests.get(req)??create(req,false);
  o.failure={category:category(code),cause:status>=500?failureCategory(error):'EXPECTED',status};
