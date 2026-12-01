@@ -64,3 +64,12 @@ test('workforce and issued payroll aggregates expose only approved summary field
  const result=presentReport('ISSUED_PAYROLL',{...payroll,actions:['reports.issued_payroll.view','attendance.payroll.view']},false);
  assert.equal(result.totals.find(t=>t.key==='net').value,'800');assert.ok(!JSON.stringify(result).includes('Private Name'));assert.equal(result.rows[0].detailPath,undefined);
 });
+
+test('Finance DO report requires receiving meaning, grant and complete conserved facts',()=>{
+ const amounts={invoicePayable:'1884800',expectedNet:'1518408',customerDue:'366392',actualCustomer:'316200',remainingCustomer:'50192'};
+ const row={id,reference:'INV-1',date:'2026-11-30',location:'Branch A',customer:'Fixture Customer',lender:'Fixture Lender',doNumber:'DO-001',rawNetDisbursement:'15184.08',emailStatus:'NOT_REQUIRED',...amounts,privateEmail:'secret@example.test'};
+ const input={...common,actions:['reports.finance_do.view'],rows:[row],totals:{total:'1',...amounts},amountMeaning:'EXPECTED_FINANCE_NOT_SETTLEMENT'};
+ const p=presentReport('FINANCE_DO',input,false);assert.equal(p.columns.length,13);assert.equal(p.totals.length,6);assert.equal(p.rows[0].cells.find(c=>c.key==='remainingCustomer').value,'50192');assert.ok(!JSON.stringify(p).includes('secret@example.test'));assert.equal(p.rows[0].detailPath,undefined);
+ for(const change of [{actions:[]},{amountMeaning:null},{totals:{total:'1'}},{rows:[{...row,actualCustomer:'316201'}]}])assert.throws(()=>presentReport('FINANCE_DO',{...input,...change},false));
+ assert.deepEqual(reportColumns('FINANCE_DO',input.actions,false,false),[]);
+});
