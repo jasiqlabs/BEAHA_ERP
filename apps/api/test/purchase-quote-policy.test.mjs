@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reconcileVerifiedQuote,calculatePurchaseLine} from '../src/modules/purchases/purchase-quote-policy.ts';
+import {verifiedPurchaseRule} from '../src/modules/products/product-purchase-policy.ts';
 // Synthetic verified result only: tests reconciliation, not statutory calculation or activation.
 const line={lineRef:'fixture-line',classification:'GST',policyRef:'fixture-policy',policyVersion:'1',taxableMinor:'1123662',taxMinor:'202260',payableMinor:'1325922',components:[{label:'Component A',amountMinor:'101130'},{label:'Component B',amountMinor:'101130'}]};
 const policy={state:'VERIFIED',scope:'REGISTRATION',policySnapshot:{fixture:true},lines:[line]};
@@ -33,4 +34,18 @@ test('total component tie is explicit and components reconcile exactly',()=>{
  for(const [key,expected] of [['TOTAL_HALF_UP_CGST_FIRST',['1','0']],['TOTAL_HALF_UP_SGST_FIRST',['0','1']]]){
   const l=calculatePurchaseLine(line,{...candidate,taxRounding:key});assert.deepEqual(l.components.map(c=>c.amountMinor),expected);assert.equal(l.payableMinor,'7');assert.equal(l.taxMinor,'1');
  }
+});
+
+test('protected purchase rule must match current location, registration, shared policy and invoice facts',()=>{
+ const id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
+ const tax={policyId:id(1),classId:id(2),classVersion:'1',revision:'1',classification:'GST',basis:'INCLUSIVE',rateBps:1800,cgstBps:900,sgstBps:900,igstBps:1800,strategyKey:'INCL_REDUCING_UP_CGST_UP',effectiveFrom:'2026-01-01',effectiveTo:null};
+ const ctx={location:{id:id(3),registration:{id:id(4),version:'1',gstin:'27ABCDE1234F1Z5',legalName:'Fixture',stateCode:'27'}},supplierRegistrationDisplay:'27ABCDE1234F1Z5',placeOfSupplyCode:'27'};
+ const rule={id:id(5),tax_policy_id:id(1),tax_policy_revision:'1',location_id:id(3),registration_id:id(4),registration_version:'1',supplier_state_code:'27',place_of_supply_code:'27',place_of_supply_label:'Fixture state',scope_kind:'REGISTRATION',supply_mode:'INTRA_STATE',basis:'INCLUSIVE',discount_treatment:'REDUCES_TAXABLE_VALUE',gross_rounding:'EXACT_PAISE',tax_rounding:'COMPONENT_HALF_UP',verification_ref:'a'.repeat(64),legal_basis_ref:'Synthetic verification only'};
+ const v=verifiedPurchaseRule(rule,tax,ctx);assert.equal(v.ruleRef,id(5));assert.deepEqual(v.tax,arithmeticLine.tax);assert.deepEqual(v.strategy,candidate);
+ assert.equal(calculatePurchaseLine(arithmeticLine,v.strategy).payableMinor,'1325922');
+ for(const patch of [{location_id:id(7)},{registration_version:'2'},{tax_policy_revision:'2'},{supplier_state_code:'29'},{place_of_supply_code:'29'},{supply_mode:'INTER_STATE'},{verification_ref:'unverified'},{legal_basis_ref:''},{tax_rounding:'AUTO'}])assert.equal(verifiedPurchaseRule({...rule,...patch},tax,ctx),null);
+ assert.equal(verifiedPurchaseRule(undefined,tax,ctx),null);assert.equal(verifiedPurchaseRule(rule,tax,{...ctx,supplierRegistrationDisplay:null}),null);
+ const interstate=verifiedPurchaseRule({...rule,supplier_state_code:'29',supply_mode:'INTER_STATE'},tax,{...ctx,supplierRegistrationDisplay:'29ABCDE1234F1Z5'});assert.equal(interstate.tax.igstBps,1800);assert.equal(interstate.tax.cgstBps,0);
+ const nonGst={...tax,classification:'LAWFUL_NON_GST'},unregistered={location:{id:id(3),registration:null},supplierRegistrationDisplay:null,placeOfSupplyCode:null};assert.equal(verifiedPurchaseRule(rule,nonGst,ctx),null);
+ assert.deepEqual(verifiedPurchaseRule({...rule,registration_id:null,registration_version:null,supplier_state_code:null,place_of_supply_code:null,scope_kind:'LOCATION',supply_mode:'LAWFUL_NON_GST'},nonGst,unregistered).tax,{classification:'LAWFUL_NON_GST'});
 });
