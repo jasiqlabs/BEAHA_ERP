@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
@@ -18,6 +19,7 @@ function RoleDirectory({me,onNavigate,onUnauthorized}:Props){
  const seq=useRef(0);
  const load=useCallback(async()=>{const n=++seq.current;setPending(true);setError(null);setItems([]);setNext(null);try{const p=await roleApi.roles({...filter,cursor:stack.at(-1),limit:25});if(n===seq.current){setItems(p.items);setNext(p.nextCursor);setAccessError(null);}}catch(e){if(n===seq.current){const v=notice(e);setError(v);if(v.status===401||v.status===403||v.status===404){setAccessError(v);setShow(false);}if(v.status===401)onUnauthorized();}}finally{if(n===seq.current)setPending(false);}},[filter,stack,onUnauthorized]);
  useEffect(()=>{void load();return()=>{seq.current++;};},[load]);
+ useActiveReadRefresh(!pending,()=>{void load();});
  function apply(e:FormEvent){e.preventDefault();setFilter({search,active});setStack([null]);setShow(false);}
  if(accessError)return <main className="workspace-content"><Title title="Roles & permissions"/><Alert value={error??accessError}/><button className="secondary-button" disabled={pending} onClick={()=>setStack([null])}>Refresh</button></main>;
  return <><main className="workspace-content"><Title title="Roles & permissions" subtitle="Manage delivered permissions and role assignments" action={has(me,P.roleCreate,P.roleGrants)&&<button className="primary-button" onClick={()=>onNavigate(base+'/new')}>Create role</button>}/><form className="admin-search" onSubmit={apply}><input className="admin-input" aria-label="Search role" placeholder="Search role" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" aria-expanded={show} onClick={()=>setShow(v=>!v)}>Filters</button></form>

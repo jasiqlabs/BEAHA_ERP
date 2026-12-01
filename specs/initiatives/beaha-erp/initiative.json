@@ -2836,6 +2836,18 @@
           "coverage": "UX-14 setup editors: product family/master/rates/tax, employee creation and workplace/salary edit, payroll policy, attendance settings/roster, customer creation, location/legal registration/link, finance-provider mapping/source configuration, discount/coupon and billing setup. Guard is local; no new persistence or backend posting/activation.",
           "review": "Readback and type/interaction verification pending; no execution."
         },
+        "ux_access_refresh_pass": {
+          "entry": "ccc29c7d2f4881909797e517bfc4c893d7d35b0d",
+          "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+          "source_status": "SOURCE_AUTHORED",
+          "coverage": [
+            "UX-11: explicit dashboard and invoice/receipt hierarchy, approved parent return remains",
+            "UX-15: protect private screen until committed authorized React state; supersede in-flight access checks on hide/pagehide and policy hint; no skipping server access checks or measured latency claim",
+            "UX-18: shared active read refresh now covers users, roles, locations, employees in addition to prior operational subscribers",
+            "UX-19: focus visibility strengthened"
+          ],
+          "review": "Same-agent source review: each read uses the original current-scope owner APIs; never a write retry. Auth result sequencing rejects superseded reads, layout reveal checks current verified sequence and active actor. Privacy suspension stays during hidden tab. Report safe origin narrowing corrected. Full runtime/build/DB/independent visual verification not run per owner directive."
+        },
         "ux_source_reconciliation": {
           "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
           "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",

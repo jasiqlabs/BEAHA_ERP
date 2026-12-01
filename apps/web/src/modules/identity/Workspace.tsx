@@ -68,7 +68,7 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
   function go(to:string){setMenu(false);if(accountMenu.current)accountMenu.current.open=false;onNavigate(to);}
   const activeNav=nav.filter(n=>path===n.path||path.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0];
   const activeGroup=groups.find(g=>g.items.some(n=>n.path===activeNav?.path));
-  const currentTitle=home?'Workspace':profile?'My profile':activeNav?.label??(saleDetail?(saleDetail[1]?'Recorded receipts':'Recorded invoice'):'Workspace');
+  const currentTitle=home?'Workspace':profile?'My profile':saleDetail?(saleDetail[1]?'Recorded receipts':'Recorded invoice'):path==='/reports'?'Dashboard':activeNav?.label??'Workspace';
   const compact=tablet||collapsed;
   const query=search.trim().toLocaleLowerCase();
   function links(rail:boolean){

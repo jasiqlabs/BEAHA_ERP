@@ -129,3 +129,5 @@
 
 .workspace-skip{position:fixed;left:12px;top:12px;z-index:50;transform:translateY(-150%);background:var(--surface);color:var(--action);padding:12px 16px;border:2px solid var(--action);border-radius:8px;font-weight:650}.workspace-skip:focus{transform:none}.workspace-main:focus{outline:none}.workspace-header .working-location-label{min-height:44px}.workspace-parent-link{min-height:44px;color:var(--action)}
 @media(prefers-reduced-motion:reduce){.workspace *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.workspace-header-title{align-self:center}.workspace-header-title .workspace-parent-link{min-height:44px}.workspace-parent-link:focus-visible,.workspace-skip:focus-visible{outline:2px solid var(--action);outline-offset:3px}

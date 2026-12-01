@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel,LoadingState} from '../../shared/Loading.tsx';
@@ -27,6 +28,7 @@ function Directory({me,onNavigate,onUnauthorized}:Props){
   catch(e){if(id!==sequence.current)return;const n=notice(e);setError(n);if(n.status===401||n.status===403||n.status===404){setRoleOptions([]);setShowFilters(false);setAccessError(n);}if(n.status===401)onUnauthorized();}finally{if(id===sequence.current)setPending(false);}
  },[onUnauthorized]);
  useEffect(()=>{void load(applied,stack[stack.length-1]);return()=>{sequence.current++;};},[applied,stack,load]);
+ useActiveReadRefresh(!pending,()=>{void load(applied,stack[stack.length-1]);});
  function apply(e?:FormEvent){e?.preventDefault();setApplied({...filters});setStack([null]);setShowFilters(false);}
  function clear(){setFilters(emptyFilters);setApplied({...emptyFilters});setStack([null]);}
  if(accessError)return <main className="workspace-content"><Title title="Users"/><Alert value={error??accessError}/><button className="secondary-button" disabled={pending} onClick={()=>setStack([null])}>Refresh list</button></main>;

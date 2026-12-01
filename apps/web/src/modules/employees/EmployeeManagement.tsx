@@ -1,3 +1,4 @@
+import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel,LoadingState} from '../../shared/Loading.tsx';
@@ -33,6 +34,7 @@ function Directory({me,onNavigate,onUnauthorized}:Props){
  const [search,setSearch]=useViewPreference('employees:search',()=>''),[query,setQuery]=useViewPreference('employees:query',()=>''),[filter,setFilter]=useState(false),[branch,setBranch]=useViewPreference<EmployeeBranchOption|null>('employees:branch',()=>null),[status,setStatus]=useViewPreference('employees:status',()=>''),[draftBranch,setDraftBranch]=useState<EmployeeBranchOption|null>(null),[draftStatus,setDraftStatus]=useState(''),[cursor,setCursor]=useState<string|null>(null),[previous,setPrevious]=useState<(string|null)[]>([]),[accessError,setAccessError]=useState<Notice|null>(null);
  const load=useLoad<EmployeePage>(()=>canView?employeeApi.list({search:query,branchIds:branch?.id,active:status,cursor,limit:25}):Promise.resolve({items:[],nextCursor:null}),[canView,query,branch?.id,status,cursor].join('|'),onUnauthorized);
  useEffect(()=>{if(denied(load.error))setAccessError(load.error);else if(load.data)setAccessError(null);},[load.error,load.data]);
+ useActiveReadRefresh(canView&&!load.busy,load.reload);
  function apply(s:string,b:EmployeeBranchOption|null,st:string){setQuery(s.trim());setBranch(b);setStatus(st);setCursor(null);setPrevious([]);load.reload();}
  if(canView&&(accessError||denied(load.error)))return <main className="workspace-content"><Title title="Employees"/><Alert value={load.error??accessError}/><button className="secondary-button" disabled={load.busy} onClick={load.reload}>Refresh</button></main>;
  return <><main className="workspace-content"><Title title="Employees" subtitle="Profiles in your authorized branches and warehouses" action={canCreate&&<button className="primary-button" onClick={()=>onNavigate(root+'/new')}>Create profile</button>}/>
