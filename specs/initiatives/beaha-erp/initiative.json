@@ -2802,6 +2802,34 @@
         "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
         "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
         "status": "FIXES_IN_PROGRESS_SOURCE_ONLY",
+        "ux_source_reconciliation": {
+          "entry": "d262ab302423ff02659a9426e9778b7152b5200b",
+          "source_status": "SOURCE_AUTHORED_PENDING_RUNTIME",
+          "fixed_source": [
+            "UX-01",
+            "UX-02",
+            "UX-04",
+            "UX-06",
+            "UX-07",
+            "UX-08",
+            "UX-09",
+            "UX-10",
+            "UX-12",
+            "UX-13"
+          ],
+          "partial": [
+            "UX-03: fixed scope auto-init, multi-scope remains explicit",
+            "UX-05: safe feature-root return, not draft reassignment",
+            "UX-11: group/feature title and authorized parent return link; record-specific breadcrumb labels not exhaustively traced",
+            "UX-14: guarded selected critical editors; other mutable journeys need review",
+            "UX-15: redundant same-route navigation rejected, access suspension retained; performance unmeasured",
+            "UX-16: authorized report routes and bounded scoped filter continuity; grouped drilldown still local, prior visits can be evicted",
+            "UX-17: four directory search/filter states, first page fetched fresh; remaining lists not done",
+            "UX-18: shared read-only refresh hint, subscribed consumers only",
+            "UX-19: heading focus after access reveal; actual accessibility pending"
+          ],
+          "review": "Source readback correction: a delayed fixed location initialization must not remount unrelated editors; preference provider is keyed by actor/policy, replaces only its store on location change, and hooks reset their selections on store/key change. Report visit counter prevents preference-key reuse after bounded eviction. Authorized parent route derives only from filtered navigation; no new rights. Existing fail-closed privacy/auth recheck retained. Full build/unit/visual/browser/integration/independent review NOT_RUN under owner source-only restriction. No production readiness declaration."
+        },
         "view_continuity_pass": {
           "entry": "ec38a60481adf24a7f0c83a96056b5bc1ab5ac8d",
           "source_status": "SOURCE_AUTHORED",

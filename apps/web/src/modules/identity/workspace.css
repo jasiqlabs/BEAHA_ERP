@@ -124,3 +124,5 @@
 @media(max-width:767px){.workspace-account-menu summary .workspace-account-label,.workspace-account-menu summary>.workspace-icon{display:none}.workspace-account-menu summary .workspace-avatar{display:grid}}
 
 .workspace-account-menu:not([open]) .workspace-account-popover{display:none}
+
+.workspace-parent-link{display:inline-flex;align-items:center;gap:4px;justify-self:start;padding:0;border:0;background:transparent;color:var(--primary);font:inherit;font-size:11px;font-weight:600;min-height:24px;text-align:left;cursor:pointer}.workspace-parent-link .workspace-icon{width:12px;height:12px;transform:rotate(180deg)}.workspace-parent-link:hover{text-decoration:underline}@media(max-width:767px){.workspace-parent-link{min-height:32px;font-size:10px}}
