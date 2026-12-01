@@ -50,3 +50,9 @@ export function publicFault(status:number,details:SafeError):SafeError{
   ...(typeof details.field==='string'&&/^[A-Za-z][A-Za-z0-9_.\[\]-]{0,79}$/.test(details.field)?{field:details.field}:{}),
   ...(typeof details.retryAfterSeconds==='number'&&Number.isSafeInteger(details.retryAfterSeconds)&&details.retryAfterSeconds>=0?{retryAfterSeconds:details.retryAfterSeconds}:{})};
 }
+
+/** Express uses Node's ServerResponse. A late failure must not normally end
+ * a partially delivered document; a finished response must not be disturbed. */
+export function abortIncompleteResponse(response:{writableFinished:boolean;destroyed:boolean;destroy():unknown}):void{
+ if(!response.writableFinished&&!response.destroyed)response.destroy();
+}

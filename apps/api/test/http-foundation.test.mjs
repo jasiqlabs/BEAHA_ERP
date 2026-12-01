@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { safeHttpError, ApiFault, publicFault } from '../src/platform/http-fault.ts';
+import { safeHttpError, ApiFault, publicFault, abortIncompleteResponse } from '../src/platform/http-fault.ts';
 import { denyUndeliveredLocationScope } from '../src/platform/location-scope.ts';
 test('approved error envelope and safe fallback', () => {
   assert.deepEqual(safeHttpError(403), {status:403,body:{error:{code:'HTTP_403',message:'You do not have permission for this action.'}}});
@@ -39,4 +39,12 @@ test('request diagnostics correlate failures, exclude sensitive data, and emit o
   const fallback=observeHttpFailure({url:'/api/v1/auth/otp/request',method:'POST'},500,'UNEXPECTED',new TypeError('private'));assert.equal(out.at(-1).supportRef,fallback);assert.equal(out.at(-1).cause,'TYPE_ERROR');
   const lateReq={url:'/api/v1/sales/example',method:'GET'},late=Object.assign(new EventEmitter(),{statusCode:200});observeHttp(lateReq,late,()=>{});observeHttpFailure(lateReq,500,'UNEXPECTED',new Error('private'));late.emit('finish');assert.equal(out.at(-1).status,200);assert.equal(out.at(-1).failureStatus,500);assert.equal(out.at(-1).severity,'error');observeHttpFailure(lateReq,500,'UNEXPECTED',new Error('private'));assert.equal(out.at(-1).category,'HTTP_AFTER_RESPONSE_FAILED');
  }finally{Object.assign(console,original);}
+});
+
+test('late failures abort incomplete responses without disturbing finished or destroyed responses',()=>{
+ let aborted=0;
+ const response={writableFinished:false,destroyed:false,destroy(){aborted++;this.destroyed=true;}};
+ abortIncompleteResponse(response);assert.equal(aborted,1);
+ abortIncompleteResponse(response);assert.equal(aborted,1);
+ abortIncompleteResponse({writableFinished:true,destroyed:false,destroy(){assert.fail('finished response must remain intact');}});
 });

@@ -1,7 +1,7 @@
 import { Catch, HttpException } from '@nestjs/common';
 import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import type { HttpAdapterHost } from '@nestjs/core';
-import { ApiFault, safeHttpError, publicFault } from './http-fault.ts';
+import { ApiFault, safeHttpError, publicFault, abortIncompleteResponse } from './http-fault.ts';
 import { observeHttpFailure } from './request-observability.ts';
 
 @Catch()
@@ -20,8 +20,9 @@ export class SafeHttpErrorFilter implements ExceptionFilter {
     if(mapped.status>=500) mapped.body.error.supportRef=supportRef;
     const response = http.getResponse();
     // A stream or already-started response cannot be replaced with JSON.
-    // The correlated operation still records the failure; terminate safely.
-    if(adapter.isHeadersSent(response)){adapter.end(response);return;}
+    // A normal end could falsely confirm a truncated PDF or export. Abort an
+    // incomplete stream; leave an already-finished response/socket alone.
+    if(adapter.isHeadersSent(response)){abortIncompleteResponse(response);return;}
     adapter.setHeader(response, 'Cache-Control', 'no-store');
     if (mapped.body.error.retryAfterSeconds !== undefined) adapter.setHeader(response, 'Retry-After', String(mapped.body.error.retryAfterSeconds));
     adapter.reply(response, mapped.body, mapped.status);
