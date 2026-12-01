@@ -5,7 +5,7 @@ import type {EstimateConversionContext,AuthMe,LocationOption,CustomerMinimal,Pos
 import {posApi,posError,validMobile} from './pos-api.ts';
 import {displayMinor,displaySignedMinor,positiveQty,rupeesToMinor} from './pos-response.ts';
 import {CustomerCreateForm} from '../customers/CustomerManagement.tsx';
-import {hasLogicalOperation,useLogicalMutation,UnknownActions} from '../identity/AdminShared.tsx';
+import {hasLogicalOperation,useLogicalMutation,UnknownActions,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import {PosDiscountPicker} from './PosDiscountPicker.tsx';
 import {posSessionKey,resumeCustomerCreation} from './pos-session.ts';
 import {PosCheckoutFields,checkoutInput,emptyDelivery} from './PosCheckoutFields.tsx';
@@ -24,6 +24,7 @@ function Cart(p:Props&{branch:LocationOption}){
  const canComplete=p.me.deliveredActions.includes('sales.pos.complete');
  const [placeCode,setPlaceCode]=useState(''),[placeChoices,setPlaceChoices]=useState<PosPlaceOption[]>([]);
  const [billRule,setBillRule]=useState<PosDiscountOption|undefined>();
+ useUnsavedDraft(!confirmed&&(cart.length>0||!!customer||!!mobile.trim()||payments.length>0||delivery.required||!!couponDraft.trim()||!!coupon||!!billRule||!!placeCode));
  const canCreateCustomer=!p.estimateConversion&&p.me.deliveredActions.includes('customers.create');
  const [createRequested,setCreateOpen]=useState(()=>resumeCustomerCreation(canCreateCustomer,()=>hasLogicalOperation(p.me.user.id,'customers.create',p.branch.id)));
  const createOpen=canCreateCustomer&&createRequested;

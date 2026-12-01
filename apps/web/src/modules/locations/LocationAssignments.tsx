@@ -1,7 +1,7 @@
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {useEffect,useState} from 'react';
 import type {AuthMe,GrantView,GrantInput,GrantOption} from '@beaha/contracts';
-import {Alert,Busy,Title,Footer,UnknownActions,useLogicalMutation,notice} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Footer,UnknownActions,useLogicalMutation,useUnsavedDraft,notice} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {L,locationApi,scopeUnavailable,assignmentNeedsRefresh} from './location-api.ts';
 import './locations.css';
@@ -11,7 +11,8 @@ function Editor({data,me,id,onNavigate,onUnauthorized,onRefresh}:Props&{data:Gra
  const all=[...data.branches,...data.warehouses],initial=all.filter(x=>x.assigned).map(x=>x.id);
  const [selected,setSelected]=useState(initial),[review,setReview]=useState(false);
  const add=all.filter(x=>selected.includes(x.id)&&!x.assigned),remove=all.filter(x=>!selected.includes(x.id)&&x.assigned);
- const mutation=useLogicalMutation<Omit<GrantInput,'requestKey'>>(L.assign,async p=>({resultRef:(await locationApi.saveGrants(id,p,me.csrfToken)).userId}),ref=>onNavigate(back(ref)),onUnauthorized,me.user.id,id,locationApi.operation);
+ const clearDraft=useUnsavedDraft(add.length>0||remove.length>0);
+ const mutation=useLogicalMutation<Omit<GrantInput,'requestKey'>>(L.assign,async p=>({resultRef:(await locationApi.saveGrants(id,p,me.csrfToken)).userId}),ref=>{clearDraft();onNavigate(back(ref));},onUnauthorized,me.user.id,id,locationApi.operation);
  const stale=assignmentNeedsRefresh(mutation.error);
  function group(title:string,items:GrantOption[]){return <section className="workspace-card admin-form"><h2>{title}</h2>{items.length?items.map(x=><label className="admin-check" key={x.id}><input type="checkbox" checked={selected.includes(x.id)} disabled={mutation.locked||(!x.active&&!x.assigned)} onChange={e=>{setReview(false);setSelected(v=>e.target.checked?[...v,x.id]:v.filter(i=>i!==x.id));}}/>{x.name}{!x.active&&' — inactive, historical access'}</label>):<p>No permitted locations in this group.</p>}</section>;}
  if(stale)return <main className="workspace-content"><Title title="Review assignments again" back={()=>onNavigate('/administration/users')}/><section className="workspace-card admin-form"><p role="alert">Assignments or your access have changed. Refresh the current selection and review it again before saving.</p><button className="primary-button" onClick={onRefresh}>Refresh current assignments</button></section></main>;

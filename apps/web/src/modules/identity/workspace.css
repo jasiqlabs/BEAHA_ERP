@@ -109,3 +109,16 @@
 @media(min-width:768px) and (max-width:1023px){.workspace-header .workspace-menu{display:grid}.workspace-drawer .drawer-close{display:grid}}
 @media(max-width:767px){.workspace-header-context{display:none}.workspace-header-title strong{font-size:13px}.workspace-header-actions{max-width:58%}.workspace-header .working-location-label{max-width:min(145px,32vw)}.workspace-welcome{gap:12px}.workspace-dashboard-link{width:100%}.workspace-nav-search input{font-size:16px}}
 @media(max-width:380px){.workspace-header-title strong{font-size:12px}.workspace-header .working-location-label{max-width:100px}.workspace-header-actions{max-width:58%}}
+
+/* Account disclosure: accessible native summary, existing profile and logout handlers. */
+.workspace-account-menu{position:relative;flex:none;min-width:0}
+.workspace-account-menu summary{list-style:none;cursor:pointer;min-height:44px;white-space:nowrap}
+.workspace-account-menu summary::-webkit-details-marker{display:none}
+.workspace-account-menu summary>.workspace-icon{width:14px;height:14px}
+.workspace-account-popover{position:absolute;top:calc(100% + 8px);right:0;width:min(250px,calc(100vw - 24px));background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:0 14px 30px rgba(15,23,42,.16);display:grid;gap:4px;z-index:7}
+.workspace-account-identity{padding:9px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;display:grid;gap:4px;overflow-wrap:anywhere}
+.workspace-account-identity strong{font-size:14px}
+.workspace-account-identity small{color:var(--secondary);font-size:12px}
+.workspace-account-popover button{min-height:44px;border:0;background:transparent;color:var(--text);text-align:left;display:flex;align-items:center;gap:8px;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:14px}
+.workspace-account-popover button:hover{background:var(--action-soft)}
+@media(max-width:767px){.workspace-account-menu summary .workspace-account-label,.workspace-account-menu summary>.workspace-icon{display:none}.workspace-account-menu summary .workspace-avatar{display:grid}}

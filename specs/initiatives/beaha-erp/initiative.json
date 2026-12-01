@@ -2802,6 +2802,19 @@
         "entry": "8a312e57636c3741a3c59f123154843eb5dde3f8",
         "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
         "status": "FIXES_IN_PROGRESS_SOURCE_ONLY",
+        "draft_and_account_pass": {
+          "entry": "45d8d3acb76c804a86ee22c51ec5a8c709bae561",
+          "source_status": "SOURCE_AUTHORED",
+          "fixed_source": [
+            "UX-04",
+            "UX-12"
+          ],
+          "partial": [
+            "UX-14: guarded POS, estimate, purchase draft, user/role editors and location assignment; other mutable editors and exact browser interaction coverage still require review",
+            "UX-16: guarded indexed Back/Forward when canceling unfinished work; report selection/filter continuity not yet implemented"
+          ],
+          "review": "Mounted-editor registry contains symbols only; successful estimate/user/role/grant mutations release their own guard before route changes; purchase/confirmed POS render clean; policy revocation still clears protected UI and never waits for discard prompt. Native unload/confirm and non-sensitive browser position metadata; no draft persistence or replay. Legacy history entry rejection returns to current path with a new history entry. Header account disclosure uses same existing profile/logout and closes on outside click, Escape, route and privacy suspension. User detail setup guidance shown only where row grant and current action both authorize location assignment. Identity US-003/004/006/007, BE02 assignment, BE08 draft, BE13 POS, BE15 estimate affected; exact original-case retest and independent review NOT_RUN. No backend permissions, schema or transaction changes."
+        },
         "landing_location_pass": {
           "entry": "121a291181b37dda134021a75b6f1174c0dc56f7",
           "source_status": "SOURCE_AUTHORED",

@@ -1,8 +1,8 @@
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {AuthMe,LocationOption,SupplierView,SupplierOption,PurchaseProductOption,PurchaseSummary,PurchaseLocationOption,PurchaseDraftDetail,PurchaseLineInput,PurchaseProposedPayment,PurchaseSerialInput,SupplierCreate,SupplierEdit,PurchaseDraftCreate,PurchaseDraftEdit} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,Footer,History} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft,Footer,History} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {locationApi} from '../locations/location-api.ts';
 import {P,purchaseApi} from './purchase-api.ts';
@@ -59,6 +59,8 @@ function DraftForm({me,location,onNavigate,onUnauthorized,record}:{record?:Purch
  const [supplierRegistration,setSupplierRegistration]=useState(record?.supplierRegistrationDisplay??''),[place,setPlace]=useState(record?.placeOfSupplyCode??''),[legalRev,setLegalRev]=useState(0);
  const legal=useLoad(JSON.stringify([me.policyVersion,location.id,action,date,legalRev]),()=>/^\d{4}-\d{2}-\d{2}$/.test(date)?purchaseApi.legalOptions(location.id,action,date):Promise.resolve(null),onUnauthorized),options=legal?.data;
  const [picker,setPicker]=useState<'supplier'|'product'|null>(null),[error,setError]=useState<Notice|null>(null),[saved,setSaved]=useState<string|null>(null),[remove,setRemove]=useState<number|null>(null);
+ const draftFingerprint=JSON.stringify([supplier?.id,invoice,date,supplierRegistration,place,lines.map(l=>[l.product.skuId,l.unitId,l.qty,l.cost,l.discount,l.serials]),payments]);
+ const initialDraft=useRef(draftFingerprint);useUnsavedDraft(!saved&&draftFingerprint!==initialDraft.current);
  const m=useLogicalMutation<Omit<PurchaseDraftCreate,'requestKey'>|Omit<PurchaseDraftEdit,'requestKey'>>(action,p=>record&&'expectedVersion'in p?purchaseApi.edit(record.id,p,me.csrfToken):'locationId'in p?purchaseApi.create(p,me.csrfToken):Promise.reject(new Error('Unavailable draft request')),setSaved,onUnauthorized,me.user.id,location.id+'|'+(record?.id??'new'),purchaseApi.operation);
  const patch=(i:number,changes:Partial<EditLine>)=>setLines(v=>v.map((l,n)=>n===i?{...l,...changes}:l));
  function converted(l:EditLine){const u=l.product.units.find(u=>u.unitId===l.unitId);return u?convertedQuantity(l.qty,u.numerator,u.denominator):null;}

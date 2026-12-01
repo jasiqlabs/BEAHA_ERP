@@ -5,7 +5,7 @@ import type {EstimateAction} from './estimate-api.ts';
 import {displayMinor,displaySignedMinor,positiveQty,rupeesToMinor} from '../sales/pos-response.ts';
 import {posError,validMobile} from '../sales/pos-api.ts';
 import {PosDiscountPicker} from '../sales/PosDiscountPicker.tsx';
-import {Alert,Busy,Field,Footer,Title,UnknownActions,useLogicalMutation} from '../identity/AdminShared.tsx';
+import {Alert,Busy,Field,Footer,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 type DraftLine={key:string;skuId:string;label:string;units:{unitId:string;name:string}[];unitId:string;qty:string;override:string;rate?:string|null;rule?:PosDiscountOption};
 type Selected={id:string;name:string;mobileDisplay?:string};
 type Props={me:AuthMe;branch:LocationOption;existing?:EstimateDetail;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
@@ -19,7 +19,9 @@ export function EstimateEditor(p:Props){
  const live=useRef(true),lookupSeq=useRef(0),reviewSeq=useRef(0),inFlight=useRef(false);useEffect(()=>{live.current=true;return()=>{live.current=false;lookupSeq.current++;reviewSeq.current++;};},[]);
  const canOverride=p.me.deliveredActions.includes('sales.pos.price_override'),canDiscount=p.me.deliveredActions.includes('discounts.apply');
  const loadDiscounts=useCallback((branch:string,application:'ITEM'|'BILL',skuIds:readonly string[],q:string,cursor?:string)=>estimateApi.discounts(action,branch,application,skuIds,q,cursor),[action]);
- const mutation=useLogicalMutation<Omit<EstimateSaveInput,'requestKey'>&{expectedVersion?:string}>(action,async body=>p.existing?estimateApi.edit(p.existing.id,{...body,expectedVersion:body.expectedVersion!},p.me.csrfToken):estimateApi.create(body,p.me.csrfToken),ref=>p.onNavigate('/estimates/'+ref),p.onUnauthorized,p.me.user.id,p.existing?.id??p.branch.id,estimateApi.operation);
+ const draftFingerprint=JSON.stringify([customer?.id,mobile,date,notes,place,billRule?.id,lines.map(l=>[l.key,l.skuId,l.unitId,l.qty,l.override,l.rule?.id])]);
+ const initialDraft=useRef(draftFingerprint),clearDraft=useUnsavedDraft(draftFingerprint!==initialDraft.current);
+ const mutation=useLogicalMutation<Omit<EstimateSaveInput,'requestKey'>&{expectedVersion?:string}>(action,async body=>p.existing?estimateApi.edit(p.existing.id,{...body,expectedVersion:body.expectedVersion!},p.me.csrfToken):estimateApi.create(body,p.me.csrfToken),ref=>{clearDraft();p.onNavigate('/estimates/'+ref);},p.onUnauthorized,p.me.user.id,p.existing?.id??p.branch.id,estimateApi.operation);
  const staleRecord=mutation.state==='idle'&&mutation.error?.code==='STALE_RECORD';
  useEffect(()=>{if(mutation.state==='idle'&&mutation.error)setReview(null);},[mutation.state,mutation.error]);
  function changed(){reviewSeq.current++;setReview(null);setError('');mutation.clearError();}

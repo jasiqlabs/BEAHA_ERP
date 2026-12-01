@@ -6,7 +6,7 @@ import type {AuthMe,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOp
 import {identityApi,permissions as P} from './admin-api.ts';
 import {useEmployeePortalReview,EmployeePortalReviewPanel} from './EmployeePortalReview.tsx';
 import {LocationAssignments} from '../locations/LocationAssignments.tsx';
-import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation} from './AdminShared.tsx';
+import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from './AdminShared.tsx';
 import type {Notice} from './AdminShared.tsx';
 import {accessUnavailable,rebaseField,eligibleRoleChoices,replacementRole} from './form-review.ts';
 
@@ -58,12 +58,14 @@ function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
  const history=useCallback((cursor:string|null)=>identityApi.userHistory(id,cursor),[id]);
  if(pending)return <main className="workspace-content"><Busy/></main>;
  if(!user)return <main className="workspace-content"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={error}/><button className="secondary-button" onClick={()=>void load()}>Refresh</button></main>;
+ const canAssignLocations=user.allowedActions.includes('locations.assign_scope')&&may(me,'identity.users.view','locations.assign_scope')&&me.user.id!==id;
  const editable=user.allowedActions.includes(P.userEdit)&&may(me,P.userEdit),status=user.allowedActions.includes(P.userStatus)&&may(me,P.userStatus)&&!user.protected&&(user.active||user.roleActive),mobile=editable&&(me.user.id!==user.id||user.protected);
  return <><main className="workspace-content"><Title title="User details" subtitle={user.name+' · '+(user.protected?'Protected':user.active?'Active':'Inactive')} back={()=>onNavigate(base)}/>
  <section className="workspace-card admin-form"><ReadField label="Name" value={user.name}/><ReadField label="Mobile number" value={user.mobileDisplay}/><ReadField label="Role" value={user.role.name}/><ReadField label="Status" value={user.active?'Active':'Inactive'}/>{!user.roleActive&&<p className="workspace-note">The assigned role is inactive. Sign-in is unavailable.{!user.active&&' Select an active role before activating this user.'}</p>}</section>
  {user.protected&&<p className="workspace-note">Protected administrator cannot be deactivated or reassigned.</p>}
+ {canAssignLocations&&<section className="workspace-card admin-form"><h2>Working access</h2><p>Review branch and warehouse assignments before this account starts location-based work. The assigned role determines which actions are available.</p><div className="admin-actions"><button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/locations')}>Review location access</button></div></section>}
  {user.allowedActions.includes(P.userHistory)&&<History load={history} onUnauthorized={onUnauthorized}/>}
- </main>{(editable||status||user.allowedActions.includes('locations.assign_scope'))&&<Footer>{user.allowedActions.includes('locations.assign_scope')&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/locations')}>Location assignments</button>}{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
+ </main>{(editable||status)&&<Footer>{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
 }
 function RolePicker({value,onChange,disabled,allowUnchanged=false}:{value:string;onChange:(v:string,option?:RoleOption)=>void;disabled:boolean;allowUnchanged?:boolean}){
  const [items,setItems]=useState<RoleOption[]>([]),[search,setSearch]=useState(''),[applied,setApplied]=useState(''),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
@@ -90,10 +92,11 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  const canAssign=may(me,P.userAssign)&&(!editing||!!baseUser?.allowedActions.includes(P.userAssign));
  useEffect(()=>{if(user&&!baseUser){setBaseUser(user);setName(user.name);setMobile(user.mobileDisplay);setRoleId('');setActive(user.active);}},[user,baseUser]);
  const permitted=editing?!!baseUser?.allowedActions.includes(P.userEdit)&&may(me,P.userEdit):may(me,P.userCreate,P.userAssign);
+ const clearDraft=useUnsavedDraft(!!permitted&&(editing?!!baseUser&&(name.trim()!==baseUser.name||!!replacementRole(roleId,baseUser.role.id)):!!name.trim()||!!mobile.trim()||!!roleId||!active));
  const mutation=useLogicalMutation<FormPayload>(editing?P.userEdit:P.userCreate,async payload=>{
   const saved=editing?await identityApi.editUser(id!,payload as UserEdit,me.csrfToken):await identityApi.createUser(payload as UserCreate,me.csrfToken);
   return {resultRef:saved.id};
- },ref=>onNavigate(base+'/'+ref),onUnauthorized,me.user.id,editing?base+'/'+id+'/edit':base+'/new');
+ },ref=>{clearDraft();onNavigate(base+'/'+ref);},onUnauthorized,me.user.id,editing?base+'/'+id+'/edit':base+'/new');
  function submit(e:FormEvent){
   e.preventDefault();if(!permitted||mutation.locked||pending||mutation.error?.code==='STALE_RECORD'||!portal.ready)return;setLocalError(null);mutation.clearError();
   if(!name.trim()){setLocalError({field:'name',message:'Enter a name.'});document.getElementById('name')?.focus();return;}
@@ -118,7 +121,7 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  {!editing&&<label className="admin-check"><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/>Active account</label>}
  </fieldset></form>
  <EmployeePortalReviewPanel portal={portal} onReviewAssignments={me.deliveredActions.includes('identity.users.view')&&me.deliveredActions.includes('locations.assign_scope')?u=>onNavigate('/administration/users/'+u+'/locations'):undefined} onReviewProfile={me.deliveredActions.includes('employees.view')?()=>onNavigate('/employees'):undefined} disabled={mutation.locked||mutation.error?.code==='STALE_RECORD'}/>
- {editing&&<p className="workspace-note">Change mobile separately after identity verification.</p>}{!editing&&<p className="workspace-note">Only authorized roles can be assigned.</p>}
+ {editing&&<p className="workspace-note">Change mobile separately after identity verification.</p>}{!editing&&<p className="workspace-note">Only authorized roles can be assigned. After saving, review location access in the account details if permitted. The user signs in with their registered mobile number.</p>}
  {msg&&!['name','mobile','roleId'].includes(msg.field??'')&&<Alert value={msg}/>}
  {mutation.error?.code==='STALE_RECORD'&&<button className="secondary-button" disabled={pending} onClick={()=>void refreshRecord()}>Refresh and review latest details</button>}
  {review&&baseUser&&<section className="workspace-card"><h2>Latest saved details</h2><p>{baseUser.name} · {baseUser.role.name}</p><p>Your draft has been retained. Review it before saving.</p></section>}

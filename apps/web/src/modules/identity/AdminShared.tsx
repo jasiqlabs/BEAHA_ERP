@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState} from 'react';
+import {useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
 import {RequestFault,safeDisplayMessage,safeSupportReference} from '../../shared/api.ts';
 import {identityApi} from './admin-api.ts';
@@ -8,6 +8,24 @@ import {LogicalAttemptLock} from '../../shared/logical-attempt-lock.ts';
 import {financeSaleRecoveryRevoked} from './form-review.ts';
 import './admin.css';
 import {LoadingState,LoadingLabel} from '../../shared/Loading.tsx';
+
+// This registry contains only mounted-editor tokens, never draft payloads or private records.
+const dirtyEditors=new Set<symbol>();
+function draftUnload(e:BeforeUnloadEvent){if(dirtyEditors.size){e.preventDefault();e.returnValue='';}}
+function setDraftDirty(token:symbol,dirty:boolean){
+ if(dirty)dirtyEditors.add(token);else dirtyEditors.delete(token);
+ if(dirtyEditors.size)window.addEventListener('beforeunload',draftUnload);
+ else window.removeEventListener('beforeunload',draftUnload);
+}
+export function useUnsavedDraft(dirty:boolean){
+ const token=useRef(Symbol());
+ useLayoutEffect(()=>{const key=token.current;setDraftDirty(key,dirty);return()=>setDraftDirty(key,false);},[dirty]);
+ // Confirmed mutation callbacks can release their own guard before navigating.
+ return useCallback(()=>setDraftDirty(token.current,false),[]);
+}
+export function confirmDraftLeave(){
+ return !dirtyEditors.size||window.confirm('You have unfinished changes. Leave without saving them? If a submission was not confirmed, check its status before trying again.');
+}
 
 export type Notice={message:string;field?:string;code?:string;status?:number;supportRef?:string};
 export function notice(e:unknown):Notice{
