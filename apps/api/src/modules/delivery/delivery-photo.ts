@@ -1,3 +1,4 @@
+import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {resolve,relative,isAbsolute} from 'node:path';
 import {PrivateImages,ImageFault,decodePrivateImage} from '../../platform/private-image.ts';
@@ -55,7 +56,7 @@ export class DeliveryPhotoService{
    if(!row||row.stored_at!==null||row.bound_at!==null||row.bound_booking_id!==null||row.deletion_claimed_at!==null||row.deleted_at!==null||row.expires_at<=now)throw stageError();
    if(await tx('delivery_photo').where({id:stageId}).whereNull('stored_at').whereNull('deletion_claimed_at').update({stored_at:now})!==1)throw stageError();
    await tx('delivery_audit').insert({id:randomUUID(),actor_id:actor,action_key:D.photoUpload,target_kind:'PHOTO',target_ref:stageId,branch_id:branch,request_key:stageId,redacted_changes:JSON.stringify({event:'staged'})});
-  });}catch(e){try{await this.images.remove(storageRef);}catch{console.error(JSON.stringify({category:'DELIVERY_PHOTO_UNEXPOSED_CLEANUP_UNAVAILABLE'}));}throw e;}
+  });}catch(e){try{await this.images.remove(storageRef);}catch{operationDiagnostic('error','DELIVERY_PHOTO_UNEXPOSED_CLEANUP_UNAVAILABLE');}throw e;}
   return {stageId,expiresAt:expires.toISOString()};
  }
  async current(req:DeliveryReq,targetValue:unknown){
