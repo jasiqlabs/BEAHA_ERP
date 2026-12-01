@@ -11,8 +11,8 @@ type Observation={supportRef:string;operation:string;method:string;started:numbe
 const scope=new AsyncLocalStorage<Observation>();
 const requests=new WeakMap<object,Observation>();
 const methods=new Set(['GET','HEAD','POST','PATCH','PUT','DELETE','OPTIONS']);
-const groups=new Set(['auth','identity','locations','employees','attendance','payroll','products','product-masters','product-tax','customers','inventory','purchases','suppliers','stock-transfers','discounts','coupons','wallet','delivery','pos','sales','billing','finance-do','estimates','sales-returns','purchase-returns','leads','complaints','journals','reports','dashboard','health']);
-const diagnosticCodes=new Set(['23502','23503','23505','23514','23P01','40001','40P01','55P03','57014','53300','57P01','ECONNRESET','ECONNREFUSED','ETIMEDOUT','EPIPE','ENOTFOUND']);
+const groups=new Set(['auth','identity','locations','employees','attendance','payroll','products','product-masters','product-tax','tax-policies','catalog','customers','inventory','purchases','suppliers','stock-transfers','discounts','coupons','wallet','delivery','pos','sales','billing','finance-do','estimates','sales-returns','purchase-returns','leads','complaints','journals','reports','dashboard','health']);
+const diagnosticCodes=new Set(['23502','23503','23505','23514','23P01','40001','40P01','55P03','57014','53300','57P01','ECONNRESET','ECONNREFUSED','ETIMEDOUT','EPIPE','ENOTFOUND','EADDRINUSE']);
 const ref=()=>randomBytes(6).toString('hex').toUpperCase();
 const category=(v:unknown)=>typeof v==='string'&&/^[A-Z][A-Z0-9_]{0,79}$/.test(v)?v:'UNEXPECTED';
 export function failureCategory(error:unknown){
