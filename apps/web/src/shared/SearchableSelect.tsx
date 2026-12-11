@@ -4,7 +4,7 @@ import {useViewStore} from './view-preferences.tsx';
 import './searchable-select.css';
 
 type Option={id:string;name:string};
-type Page<T>={items:T[];nextCursor:string|null};
+type Page<T>={items:T[];nextCursor:string|null;hasMore?:boolean};
 type Props<T extends Option>={id?:string;label:string;value:string;placeholder:string;searchPlaceholder?:string;disabled?:boolean;load:(search:string,cursor:string|null)=>Promise<Page<T>>;onChange:(id:string,option?:T)=>void;onError?:(error:unknown)=>void;errorMessage?:(error:unknown)=>string;optionLabel?:(option:T)=>string;selectedLabel?:string;clearLabel?:string};
 
 /** A single field with search inside its dropdown. Results are scoped server reads,
@@ -14,15 +14,15 @@ export function SearchableSelect<T extends Option>(props:Props<T>){
  const scope=useViewStore();
  const uid=useId(),id=props.id??uid,panelId=uid+'-panel',labelId=uid+'-label';
  const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),input=useRef<HTMLInputElement>(null),seq=useRef(0),latest=useRef(props);
- const [open,setOpen]=useState(false),[search,setSearch]=useState(''),[selected,setSelected]=useState<T|undefined>(),[result,setResult]=useState<{query:string;items:T[];next:string|null}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),[retry,setRetry]=useState(0);
+ const [open,setOpen]=useState(false),[search,setSearch]=useState(''),[selected,setSelected]=useState<T|undefined>(),[result,setResult]=useState<{query:string;items:T[];next:string|null;hasMore?:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),[retry,setRetry]=useState(0);
  useLayoutEffect(()=>{latest.current=props;},[props]);
  const term=search.trim(),current=result?.query===term?result:null;
- const display=selected?.id===value?selected.name:current?.items.find(row=>row.id===value)?.name??selectedLabel;
+ const display=selected?.id===value?(props.optionLabel?.(selected)??selected.name):selectedLabel??current?.items.find(row=>row.id===value)?.name;
  function close(restore=false){seq.current++;setOpen(false);setResult(null);setError(null);setBusy(false);if(restore)trigger.current?.focus({preventScroll:true});}
  function choose(row?:T){setSelected(row);props.onChange(row?.id??'',row);close(true);}
  function request(query:string,cursor:string|null){
   const token=++seq.current;setBusy(true);setError(null);
-  void latest.current.load(query,cursor).then(page=>{if(token!==seq.current)return;setResult(old=>({query,items:cursor&&old?.query===query?[...new Map([...old.items,...page.items].map(row=>[row.id,row])).values()]:page.items,next:page.nextCursor}));}).catch(e=>{if(token!==seq.current)return;setResult(null);setSelected(undefined);setError(latest.current.errorMessage?.(e)??'Unable to load options. Try again.');latest.current.onError?.(e);}).finally(()=>{if(token===seq.current)setBusy(false);});
+  void latest.current.load(query,cursor).then(page=>{if(token!==seq.current)return;setResult(old=>({query,items:cursor&&old?.query===query?[...new Map([...old.items,...page.items].map(row=>[row.id,row])).values()]:page.items,next:page.nextCursor,hasMore:page.hasMore}));}).catch(e=>{if(token!==seq.current)return;setResult(null);setSelected(undefined);setError(latest.current.errorMessage?.(e)??'Unable to load options. Try again.');latest.current.onError?.(e);}).finally(()=>{if(token===seq.current)setBusy(false);});
  }
  useEffect(()=>{
   if(!open||disabled)return;
@@ -41,5 +41,6 @@ export function SearchableSelect<T extends Option>(props:Props<T>){
  {clearLabel&&<button type="button" className="searchable-select-option" aria-pressed={!value} onClick={()=>choose()}>{clearLabel}</button>}
  {error?<div className="searchable-select-state" role="alert">{error}<button type="button" className="text-button" onClick={()=>setRetry(n=>n+1)}>Retry</button></div>:busy&&!current?<p className="searchable-select-state" role="status">Searching…</p>:current?.items.length===0?<p className="searchable-select-state" role="status">No matching options.</p>:null}
  {current?.items.map(row=><button key={row.id} type="button" className="searchable-select-option" aria-pressed={row.id===value} onClick={()=>choose(row)}>{props.optionLabel?.(row)??row.name}</button>)}
+ {current?.hasMore&&!current.next&&<p className="searchable-select-state">More matches available. Narrow your search.</p>}
  {current?.next&&<button type="button" className="searchable-select-more text-button" disabled={busy} onClick={()=>request(term,current.next)}> {busy?'Loading…':'Load more options'}</button>}</div></div>}</div>;
 }
