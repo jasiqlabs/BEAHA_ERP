@@ -7561,5 +7561,18 @@
       "fix": "Clear menu search, group overrides and scroll position on exact working-location ID change, expand all authorized groups by default, preserve manual collapse/search, refresh auth/me once per actual switch, clarify permission-bound visibility. No server RBAC, role templates, grants, migrations or business behavior changed.",
       "verification": "13/13 focused tests PASS, Node22.16.0, node --experimental-strip-types --test test/working-location-preference.test.mjs, exact matching blobs: a071873584e6d9cd6077c220232f54ef13d1f784, f0c8ef9658a175ae9b98c5d5606c47f8f6981c9b, 8f468f12715692d82de54ecddc6fcf6d7efa02ee. New tests cover default expansion, explicit collapse, search/rail, completeness of permitted groups and exclusion of ungranted routes. Same-agent source review. Full locked build, live Admin 2 auth/me and grants, browser verification, original BE01/02 QA and independent acceptance NOT_RUN; local GitHub DNS unavailable. Verify missing expected modules against actual delivered role permissions before any explicit administrator-approved grant changes."
     }
+  },
+  "people_payroll_uiux_20261211": {
+    "authority": "Owner requested review and proposal only, then explicitly requested separate branch from main and commit the agreed plan; no code, merge or deployment authority.",
+    "branch": "feature/beaha-people-payroll-uiux-20261211",
+    "base": "96faeab58b37641106b52b8eca014b82024b8bca",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "artifact": "specs/initiatives/beaha-erp/people-payroll-uiux-plan.md",
+    "plan_commit": "859da01e98ab264db1d2d91839a0f04767b16c1f",
+    "plan_blob": "d6a6f90fddf16add80a74b1eb250316622ea7515",
+    "status": "DOCUMENTED_PROPOSAL",
+    "scope": "BE-03 employee and BE-04 attendance/roster/basic payroll/payslip/self-service UIUX; related BE-02 location-master and BE-01/shared navigation presentation only. Reuse existing User Management tables, forms, filters, action menus, summary components, searchable selects and global context. Preserve original business logic, scope and grants.",
+    "review": "Same-agent source and approved requirements/design review, eight owner screenshots and conceptual layout discussion; new reference asset acceptance and applicable planning approval pending. No actual runtime or independent QA.",
+    "next": "After explicit implementation authorization, reconcile exact affected canonical UIUX references/tasks/QA, obtain applicable design approval, review backend contracts and implement with shared component regression. No CI, merge or deployment."
   }
 }
