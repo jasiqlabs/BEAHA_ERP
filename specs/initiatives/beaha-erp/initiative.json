@@ -7349,9 +7349,9 @@
     "artifact": "specs/initiatives/beaha-erp/enterprise-uiux-guide.md",
     "guide_commit": "33a576e51d45b88b7bc8a299af070edaeedbb855",
     "guide_blob": "3ed95eb8022ec6dafe08daf3867036677fbd3d1b",
-    "status": "ADMINISTRATION_PILOT_SOURCE_UPDATED_COMPONENT_AND_SQL_CHECKS_PASSED_FULL_REGRESSION_PENDING",
+    "status": "ADMINISTRATION_REFERENCE_CORRECTION_IMPLEMENTED_FOCUSED_TESTS_PASS_INTEGRATED_ACCEPTANCE_PENDING",
     "review": "Same-agent source review, not independent. Existing shared DirectoryTable, Workspace, AdminShared, theme and accepted identity/location reference patterns reviewed. Three TSX changes reverse to byte-identical baseline after removing added classes; original CSS prefix identical, new selectors scoped to enterprise-admin. Existing Open handlers, API calls and permissions preserved. No backend, migration, authentication, financial or inventory change.",
-    "next": "Local developer: checkout exact feature head with locked Node24 dependencies; build and run complete unit suites including committed admin-record-actions and directory-summary tests. Apply authorized migrations to a dedicated QA database, then run real application list/detail/create/edit/menu/working-context integration, original QA forward/reverse traces, role/scope revocation and cursor binding tests, concurrency/load and independent release review. No merge or deployment authorized.",
+    "next": "Same branch: full locked Node24 contracts/build/unit suites, fully migrated authorized QA application, actual reference comparison for five directories and detail/create/edit, real filters/authorization/revocation/cursors, original QA scenarios, concurrency/load and independent release review. No merge/deployment authorized.",
     "source_revision": "a94b5bfa7bf80ae651800a90e211fcb2d7dc3cc7",
     "source_changes": [
       "apps/web/src/modules/identity/UserManagement.tsx",
@@ -7429,6 +7429,35 @@
         "original_QA": "NOT_RUN full original-case dual traces.",
         "independent": "NOT_RUN",
         "release": "NOT_AUTHORIZED; no main merge, deployment manually triggered, CI or migration executed."
+      }
+    },
+    "reference_correction_20261211": {
+      "authority": "Owner supplied nine current screenshots and requested reference fidelity, instant menus, functional filters, no regressions.",
+      "source_revision": "71bba232969d8a6627829104af37cf6bb67ec5ca",
+      "design_revision": "73af1c701a031a9419899f9ef6b2289bf9a644bd",
+      "backend_revisions": [
+        "f0ef9447ea004771b58c4fbb857a301ca0c905a1",
+        "acef7bab5e6e85ae4f581d1d82e051738032c7c5"
+      ],
+      "contract_revision": "1bbf1350f38bc1878fcb860c0897576c17ae67c9",
+      "implemented": [
+        "Tinted icon KPI cards, visible unified filter panels, compact tables/detail cards, avatar/status, searchable role permissions, authorized assignment summaries and creation dates.",
+        "Synchronous menu uses bounded authorized list metadata; no click-time request; existing destination and mutations recheck permissions, state, scope, version and CSRF. Missing metadata fails closed.",
+        "Users role/status/type/authorized branch and warehouse/date; roles status/type; branches/warehouses status/legal registration/opposite associated location; registrations status/GST/state. Filtered summaries, bounded paging and cursor binding. Association is not access grant.",
+        "No new migration, dependency, auth flow, unsupported lifecycle fields or generic delete. API schema and generated contracts synchronized."
+      ],
+      "verification": {
+        "component": "PASS 15/15 viewport-theme groups (1440/1024/768/390/320 x Light/Dark/System), exact committed menu/filter/KPI/table/controls components with synthetic fixture shell, stub icon/notice/API boundaries and selected styles; no overflow, selections/apply, synchronous five actions, zero click requests, protected view-only, navigation, policy/privacy close, Escape and focus. Initial focus restoration failure fixed and rerun. Node22.16, React19.3.0, esbuild0.25.12, Chromium144. Handler median 5.5ms/max11.4ms, not live API or full app.",
+        "backend": "PASS 5/5 focused Node22 tests exact directory-summary.ts 5788cae6440adc01e8c803b1574ee47de1767905 and http-fault.ts 1d9c91f196c2f0af99e18098300fef547faa8931; strict flag/counts/cloned query/sort/calendar validation. Not full committed suites or actual DB.",
+        "contracts": "PASS exact remote byte equivalence schema serialization/openapi.json and generator algorithm/index.ts across 236 paths; full npm script not run.",
+        "evidence_hashes": {
+          "results": "1c9fcb44158a371e926cefca5d91893e1b4568f0f85e740ba30f2741ce50f93c",
+          "desktop": "82d5b1a8356dc0d52c6a4cc2fe591160815481f803e07d01f8201db9f2ba75fb",
+          "mobile": "ae0339dc2c1e9618e121bf610ec498aa6ceedfb18bff1b6931555778579de183"
+        },
+        "review": "Same-agent review and actual isolated desktop/mobile capture inspection; no independent QA or full application visual acceptance.",
+        "full_build": "NOT_RUN checkout DNS unavailable, locked Node24 stack unavailable.",
+        "integration": "NOT_RUN fully migrated QA API/DB, original scenario traces, all-module regression, concurrency/load or independent QA; existing QA migration gap remains. No production access/writes, migration, CI, merge or deployment."
       }
     }
   }
