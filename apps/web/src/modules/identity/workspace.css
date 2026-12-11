@@ -141,3 +141,5 @@
 @media(max-width:767px){.workspace-header .working-location-label{min-height:44px}.workspace-header .working-location-label>span{flex:1;min-width:0}.workspace-header .working-location-label>.workspace-icon:first-child{flex:none}.workspace-header .working-location-fixed{min-height:44px}.workspace-header .working-location-label:focus-visible{outline-offset:1px}}
 
 .workspace-main:has(.enterprise-admin .admin-back) .workspace-parent-link{display:none}
+
+.workspace-nav-item{display:grid;min-width:0}.workspace-nav-item>button{width:100%;min-width:0}.workspace-nav-subheading{font-size:11px;font-weight:650;color:#b9c9e0;margin:8px 10px 2px;letter-spacing:.01em}.workspace-nav-subitem .nav-label{min-width:0;white-space:normal;overflow-wrap:anywhere}.workspace-sidebar:not(.workspace-collapsed) .workspace-nav-subitem>button,.workspace-drawer .workspace-nav-subitem>button{padding-inline-start:16px}@media(min-width:768px) and (max-width:1023px){.workspace-sidebar .workspace-nav-subitem>button{padding-inline-start:0}}.workspace-collapsed .workspace-sidebar .workspace-nav-subitem>button{padding-inline-start:0}

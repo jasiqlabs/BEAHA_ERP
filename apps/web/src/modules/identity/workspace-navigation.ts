@@ -34,12 +34,18 @@ const sections=[
   ],
   [
     "People & payroll",
-    "/employee-portal",
-    "/attendance",
-    "/attendance/me/payslips",
     "/employees",
+    "/attendance",
+    "/attendance/records",
+    "/attendance/roster",
     "/attendance/payroll",
-    "/attendance/payroll/policy"
+    "/attendance/payroll/payslips",
+    "/attendance/settings",
+    "/attendance/payroll/policy",
+    "/employee-portal",
+    "/attendance/mark",
+    "/attendance/history",
+    "/attendance/me/payslips"
   ],
   [
     "Accounts & reports",
@@ -52,6 +58,9 @@ const sections=[
     "/administration/users",
     "/administration/roles",
     "/administration/locations",
+    "/administration/locations/branches",
+    "/administration/locations/warehouses",
+    "/administration/locations/registrations",
     "/billing/series",
     "/tax-policies",
     "/administration/finance-providers"
@@ -67,6 +76,63 @@ export function groupWorkspaceNavigation<T extends {path:string;allowedActions:r
  return result;
 }
 
+
+type NavigationRoot={path:string;allowedActions:readonly string[]};
+type MenuEntry=NavigationRoot&{label:string};
+/** Expand only existing delivered parents into existing action-gated screen routes.
+ * This is presentation, never server authorization or an additional role grant. */
+export function workspaceSubmenuEntries(navigation:readonly NavigationRoot[],actions:readonly string[]):MenuEntry[]{
+ const has=(a:string)=>actions.includes(a);
+ const parent=(path:string)=>navigation.some(n=>n.path===path&&n.allowedActions.length>0&&n.allowedActions.every(has));
+ const entries:MenuEntry[]=[];
+ const add=(path:string,label:string,...required:string[])=>{if(required.every(has))entries.push({path,label,allowedActions:required});};
+ if(parent('/attendance')){
+  add('/attendance/records','Attendance records','attendance.records.view');
+  add('/attendance/roster','Roster & schedules','attendance.roster.view');
+  add('/attendance/settings','Workplace settings','attendance.settings.view');
+  add('/attendance/mark','Clock in / out','employees.portal.access','attendance.own.mark');
+  add('/attendance/history','My attendance','employees.portal.access','attendance.own.history');
+ }
+ if(parent('/attendance/payroll'))add('/attendance/payroll/payslips','Issued payslips','attendance.payroll.view');
+ if(parent('/administration/locations')){
+  const locationAction=['locations.view','locations.create'].find(has);
+  const registrationAction=['locations.registration.view','locations.registration.manage'].find(has);
+  if(locationAction){
+   add('/administration/locations/branches','Branches',locationAction);
+   add('/administration/locations/warehouses','Warehouses',locationAction);
+  }
+  if(registrationAction)add('/administration/locations/registrations','Legal registrations',registrationAction);
+ }
+ return entries;
+}
+export function workspaceMenuNavigation(navigation:readonly MenuEntry[],actions:readonly string[]):MenuEntry[]{
+ const sub=workspaceSubmenuEntries(navigation,actions);
+ const permitted=navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>actions.includes(a)));
+ const roots=permitted.filter(n=>!(n.path==='/attendance'&&sub.some(s=>s.path.startsWith('/attendance/')&&!s.path.startsWith('/attendance/payroll')))&&!(n.path==='/administration/locations'&&sub.some(s=>s.path.startsWith(n.path+'/'))));
+ return [...roots.map(n=>n.path==='/employees'?{...n,label:'Employee directory'}:n),...sub.filter(n=>!roots.some(r=>r.path===n.path))];
+}
+export function workspaceMenuSubgroup(path:string):string{
+ if(path==='/employees')return 'Employees';
+ if(['/attendance','/attendance/records','/attendance/roster'].includes(path))return 'Attendance';
+ if(['/attendance/payroll','/attendance/payroll/payslips'].includes(path))return 'Payroll';
+ if(['/attendance/settings','/attendance/payroll/policy'].includes(path))return 'HR settings';
+ if(['/employee-portal','/attendance/mark','/attendance/history','/attendance/me/payslips'].includes(path))return 'My workspace';
+ if(path.startsWith('/administration/locations/'))return 'Locations';
+ return '';
+}
+/** Legacy root URLs keep the exact destination priority used by App. */
+export function workspaceMenuActivePath(path:string,actions:readonly string[]){
+ if(path==='/attendance'){
+  if(actions.includes('attendance.own.mark'))return '/attendance/mark';
+  if(actions.includes('attendance.records.view'))return '/attendance/records';
+  if(actions.includes('attendance.own.history'))return '/attendance/history';
+  if(actions.includes('attendance.settings.view'))return '/attendance/settings';
+  if(actions.includes('attendance.roster.view'))return '/attendance/roster';
+ }
+ if(path==='/administration/locations')return actions.includes('locations.view')||actions.includes('locations.create')?path+'/branches':path+'/registrations';
+ return path;
+}
+
 /** Auth/me places the preferred operational feature first. Never launch an ungranted path. */
 const launchable=new Set(['/reports','/pos','/inventory','/purchases','/catalog','/leads','/complaints','/delivery','/employees','/attendance','/journals','/journals/accounts','/sales','/estimates','/customers','/stock-transfers','/employee-portal','/attendance/me/payslips']);
 export function workspaceLanding(navigation:readonly {path:string;allowedActions:readonly string[]}[],actions:readonly string[]){
@@ -75,7 +141,7 @@ export function workspaceLanding(navigation:readonly {path:string;allowedActions
 /** Only return to an authorized feature root after a scope change, never a stale record or draft. */
 export function locationReturnPath(path:string,navigation:readonly {path:string;allowedActions:readonly string[]}[],actions:readonly string[]){
  if(path==='/home'||path==='/profile')return path;
- const root=navigation.filter(n=>n.path!=='/working-location'&&n.allowedActions.length>0&&n.allowedActions.every(k=>actions.includes(k))&&(path===n.path||path.startsWith(n.path+'/'))).sort((x,y)=>y.path.length-x.path.length)[0]?.path??'/home';
+ const root=[...navigation,...workspaceSubmenuEntries(navigation,actions)].filter(n=>n.path!=='/working-location'&&n.allowedActions.length>0&&n.allowedActions.every(k=>actions.includes(k))&&(path===n.path||path.startsWith(n.path+'/'))).sort((x,y)=>y.path.length-x.path.length)[0]?.path??'/home';
  // Only stateless creation or stock entry screens may be reopened; never replay a record or draft.
  const entries:Record<string,readonly string[]>={
  '/estimates/new':['estimates.view','locations.context','products.pricing.view','customers.lookup','estimates.create'],

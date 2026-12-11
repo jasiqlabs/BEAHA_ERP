@@ -2,7 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 're
 import {subscribeWorkspaceConnection,workspaceLiveConnected,notifyLocalWorkspace} from '../../shared/workspace-invalidation.ts';
 import {WorkspaceIcon,navIcon,navDescription} from '../../shared/WorkspaceIcon.tsx';
 import type {AuthMe} from '@beaha/contracts';
-import {groupWorkspaceNavigation,workspaceMenuGroupExpanded} from './workspace-navigation.ts';
+import {groupWorkspaceNavigation,workspaceMenuGroupExpanded,workspaceMenuNavigation,workspaceMenuSubgroup,workspaceMenuActivePath} from './workspace-navigation.ts';
 import {recoveryWarning} from './recovery-warning.ts';
 import './workspace.css';
 
@@ -63,22 +63,24 @@ export function Workspace({me,path,appearance,onAppearance,onNavigate,onSignOut,
   },[menu]);
   useEffect(()=>{const mq=window.matchMedia('(min-width: 1024px)');const close=()=>{if(mq.matches)setMenu(false);};mq.addEventListener('change',close);return()=>mq.removeEventListener('change',close);},[]);
   useEffect(()=>{setMenu(false);setSearch('');if(accountMenu.current)accountMenu.current.open=false;},[path]);
-  const groups=groupWorkspaceNavigation(me.navigation,me.deliveredActions),nav=groups.flatMap(g=>g.items);
+  const authorizedRoots=groupWorkspaceNavigation(me.navigation,me.deliveredActions).flatMap(g=>g.items);
+  const groups=groupWorkspaceNavigation(workspaceMenuNavigation(me.navigation,me.deliveredActions),me.deliveredActions),nav=groups.flatMap(g=>g.items);
   const profile=path==='/profile',home=path==='/home';
   const saleDetail=/^\/sales\/[0-9a-f-]{36}(\/receipts)?$/i.exec(path);
-  const allowed=(saleDetail&&me.deliveredActions.includes(saleDetail[1]?'sales.receipt.view':'sales.invoice.view'))||nav.some(n=>path===n.path||path.startsWith(n.path+'/'))||(me.deliveredActions.includes('discounts.coupons.usage_view')&&/^\/coupons\/[0-9a-f-]{36}\/usage$/i.test(path));
+  const allowed=(saleDetail&&me.deliveredActions.includes(saleDetail[1]?'sales.receipt.view':'sales.invoice.view'))||authorizedRoots.some(n=>path===n.path||path.startsWith(n.path+'/'))||(me.deliveredActions.includes('discounts.coupons.usage_view')&&/^\/coupons\/[0-9a-f-]{36}\/usage$/i.test(path));
   function go(to:string){setMenu(false);if(accountMenu.current)accountMenu.current.open=false;onNavigate(to);}
-  const activeNav=nav.filter(n=>path===n.path||path.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0];
+  const menuPath=workspaceMenuActivePath(path,me.deliveredActions);
+  const activeNav=nav.filter(n=>menuPath===n.path||menuPath.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0]??authorizedRoots.filter(n=>path===n.path||path.startsWith(n.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0];
   const activeGroup=groups.find(g=>g.items.some(n=>n.path===activeNav?.path));
   useEffect(()=>{if(activeGroup)setGroupOverrides(v=>v[activeGroup.label]===true?v:{...v,[activeGroup.label]:true});},[activeGroup?.label,path]);
   const currentTitle=home?'Workspace':profile?'My profile':saleDetail?(saleDetail[1]?'Recorded receipts':'Recorded invoice'):path==='/reports'?'Dashboard':path==='/reports/catalog'?'Reports':activeNav?.label??'Workspace';
   const compact=tablet||collapsed;
   const query=search.trim().toLocaleLowerCase();
   function links(rail:boolean){
-    const visible=rail||!query?groups:groups.map(g=>({...g,items:g.items.filter(n=>(g.label+' '+n.label+' '+navDescription(n.path)).toLocaleLowerCase().includes(query))})).filter(g=>g.items.length);
+    const visible=rail||!query?groups:groups.map(g=>({...g,items:g.items.filter(n=>(g.label+' '+workspaceMenuSubgroup(n.path)+' '+n.label+' '+navDescription(n.path)).toLocaleLowerCase().includes(query))})).filter(g=>g.items.length);
     return <>{!rail&&<div className="workspace-nav-search"><WorkspaceIcon name="search"/><input type="search" aria-label="Find a menu" placeholder="Find a menu" value={search} onChange={e=>setSearch(e.target.value)}/></div>}<div className="workspace-nav-section"><button type="button" className={home?'selected':''} aria-label="Home" title="Home" aria-current={home?'page':undefined} onClick={()=>go('/home')}><WorkspaceIcon name="home"/><span className="nav-label">Home</span></button></div>{visible.map(g=>{
       const expanded=workspaceMenuGroupExpanded(rail,query,groupOverrides[g.label]);
-      return <div className="workspace-nav-section" key={g.label}>{!rail&&<button type="button" className="workspace-group-toggle" aria-expanded={expanded} disabled={!!query} onClick={()=>setGroupOverrides(v=>({...v,[g.label]:!expanded}))}><span>{g.label}</span><WorkspaceIcon name={expanded?'chevronDown':'chevron'}/></button>}{expanded&&g.items.map(n=><button type="button" key={n.path} className={activeNav?.path===n.path?'selected':''} aria-current={activeNav?.path===n.path?'page':undefined} aria-label={n.label} title={n.label} onClick={()=>go(n.path)}><WorkspaceIcon name={navIcon(n.path)}/><span className="nav-label">{n.label}</span></button>)}</div>;
+      return <div className="workspace-nav-section" key={g.label}>{!rail&&<button type="button" className="workspace-group-toggle" aria-expanded={expanded} disabled={!!query} onClick={()=>setGroupOverrides(v=>({...v,[g.label]:!expanded}))}><span>{g.label}</span><WorkspaceIcon name={expanded?'chevronDown':'chevron'}/></button>}{expanded&&g.items.map((n,i)=><div className={'workspace-nav-item'+(workspaceMenuSubgroup(n.path)?' workspace-nav-subitem':'')} key={n.path}>{!rail&&workspaceMenuSubgroup(n.path)&&(i===0||workspaceMenuSubgroup(g.items[i-1].path)!==workspaceMenuSubgroup(n.path))&&<span className="workspace-nav-subheading">{workspaceMenuSubgroup(n.path)}</span>}<button type="button" className={activeNav?.path===n.path?'selected':''} aria-current={activeNav?.path===n.path?'page':undefined} aria-label={n.label} title={n.label} onClick={()=>go(n.path)}><WorkspaceIcon name={navIcon(n.path)}/><span className="nav-label">{n.label}</span></button></div>)}</div>;
     })}{!rail&&query&&!visible.length&&<p className="workspace-nav-empty" role="status">No matching menus.</p>}</>;
   }
   const brand=<div className="workspace-brand"><span className="workspace-brand-mark"><WorkspaceIcon name="brand"/></span><span className="nav-label">BEAHA ERP<small>Retail management</small></span></div>;
