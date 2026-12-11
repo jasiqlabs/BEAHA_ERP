@@ -86,6 +86,7 @@ function Directory({p}:{p:Props}){
 function ChooseBranch({p}:{p:Props}){
  const [selected,setSelected]=useState<LeadBranchOption[]>([]),[branch,setBranch]=useState<LeadBranchOption|null>(()=>p.workingLocation?.active&&p.workingLocation.type==='BRANCH'?{id:p.workingLocation.id,name:p.workingLocation.name,active:true}:null);
  if(branch)return <DraftForm p={p} branch={branch}/>;
+ if(p.me.deliveredActions.includes('locations.context'))return <main className="workspace-content return-page"><Title title="New manual journal" subtitle="Choose an authorized working branch" back={()=>p.onNavigate(ROOT)}/><section className="workspace-card return-panel"><p>Manual journal entry requires an active retail branch.</p><button type="button" className="primary-button" onClick={()=>p.onNavigate('/working-location')}>Choose working branch</button></section></main>;
  return <main className="workspace-content return-page"><Title title="New manual journal" subtitle="Choose the branch for this entry" back={()=>p.onNavigate(ROOT)}/><section className="workspace-card return-panel"><BranchPicker p={p} action="journals.create" selected={selected} onChange={setSelected}/><button className="primary-button" disabled={!selected.length} onClick={()=>setBranch(selected[0]??null)}>Continue</button></section></main>;
 }
 function JournalRecord({p,id,edit,post,correct}:{p:Props;id:string;edit:boolean;post:boolean;correct:boolean}){

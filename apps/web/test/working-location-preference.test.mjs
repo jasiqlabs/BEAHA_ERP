@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clearWorkingLocationPreference,readWorkingLocationPreference,rememberWorkingLocation,confirmedWorkingLocation,locationChangeBlocked} from '../src/modules/locations/working-location-preference.ts';
+import {locationReturnPath} from '../src/modules/identity/workspace-navigation.ts';
+import {clearWorkingLocationPreference,readWorkingLocationPreference,rememberWorkingLocation,confirmedWorkingLocation,locationChangeBlocked} from '../src/shared/working-location-preference.ts';
 const actor='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
 const a={id:'20000000-0000-4000-8000-000000000001',name:'Branch A',type:'BRANCH',active:true};
 const w={id:'20000000-0000-4000-8000-000000000002',name:'Warehouse W',type:'WAREHOUSE',active:true};
@@ -39,4 +40,16 @@ test('inherited uncertainty blocks switching but permits initial read context fo
  assert.equal(locationChangeBlocked(false,true,undefined,a.id),false);
  assert.equal(locationChangeBlocked(false,true,a.id,a.id),false);
  assert.equal(locationChangeBlocked(false,false,a.id,w.id),false);
+});
+test('location switch preserves home, profile and permitted blank entries but never reopens a prior record',()=>{
+ const navigation=[{path:'/sales',allowedActions:['sales.history.view']},{path:'/delivery',allowedActions:['delivery.bookings.view']},{path:'/journals',allowedActions:['journals.view']}];
+ const actions=['sales.history.view','delivery.bookings.view','delivery.bookings.create','journals.view','journals.create','journals.accounts.lookup'];
+ assert.equal(locationReturnPath('/home',navigation,actions),'/home');
+ assert.equal(locationReturnPath('/profile',navigation,actions),'/profile');
+ assert.equal(locationReturnPath('/sales/old-record',navigation,actions),'/sales');
+ assert.equal(locationReturnPath('/delivery/new',navigation,actions),'/delivery/new');
+ assert.equal(locationReturnPath('/delivery/old-record/edit',navigation,actions),'/delivery');
+ assert.equal(locationReturnPath('/journals/new',navigation,actions),'/journals/new');
+ assert.equal(locationReturnPath('/journals/new',navigation,actions.filter(a=>a!=='journals.accounts.lookup')),'/journals');
+ assert.equal(locationReturnPath('/sales/old-record',navigation,[]),'/home');
 });

@@ -4,7 +4,7 @@ import {RequestFault,safeDisplayMessage,safeSupportReference} from '../../shared
 import {identityApi} from './admin-api.ts';
 import {publishWorkspaceHint} from '../../shared/workspace-invalidation.ts';
 import {recoveryWarning} from './recovery-warning.ts';
-import {locationChangeBlocked} from '../locations/working-location-preference.ts';
+import {locationChangeBlocked} from '../../shared/working-location-preference.ts';
 import {LogicalAttemptLock} from '../../shared/logical-attempt-lock.ts';
 import {financeSaleRecoveryRevoked} from './form-review.ts';
 import './admin.css';
