@@ -63,10 +63,10 @@ Review every applicable screen in all 21 approved modules. The following are int
 | BE09 Stock transfers | Default source where appropriate; retain explicit source/destination and authorized dispatch/receipt flows |
 | BE10 Discounts and coupons | Preserve configured rule applicability and redemption controls; only default approved location-specific filters |
 | BE11 Wallet | Preserve authorized branch/customer access and original financial ownership |
-| BE12 Estimates | Default eligible branch; preserve existing estimate and conversion ownership |
+| BE12 Delivery | Default applicable branch scope; preserve assignment and dispatch ownership |
 | BE13 Sales/POS/billing | Use selected eligible branch and applicable statutory/billing configuration; never warehouse retail posting |
 | BE14 Finance DO | Use selected eligible branch; preserve lender/provider controls and original transaction relationships |
-| BE15 Delivery | Default applicable branch scope; preserve assignment and dispatch ownership |
+| BE15 Estimates | Default eligible branch; preserve existing estimate and conversion ownership |
 | BE16 Sales returns | Preserve original invoice ownership, eligibility and authorized return rules |
 | BE17 Purchase returns | Preserve original purchase ownership, eligibility and authorized return rules |
 | BE18 Leads | Apply eligible branch context without reassigning records |
@@ -74,7 +74,7 @@ Review every applicable screen in all 21 approved modules. The following are int
 | BE20 Basic accounts/manual journals | Default only where the approved account/journal contract is location-scoped; preserve financial ownership and balancing |
 | BE21 Reports and dashboard | Default eligible reports to selected location; retain authorized analytical/multi-location filters |
 
-The module IDs must be reconciled with the current HLD and original tasks before implementation. Remove only redundant operational location fields after verifying all routes, payloads, permissions, and positive/negative cases. Keep a visible context label if needed for safe operation.
+Module IDs are aligned to the current HLD; reconcile exact original task and QA IDs before implementation. Remove only redundant operational location fields after verifying all routes, payloads, permissions, and positive/negative cases. Keep a visible context label if needed for safe operation.
 
 ## 5. Explicit location controls that must remain
 
