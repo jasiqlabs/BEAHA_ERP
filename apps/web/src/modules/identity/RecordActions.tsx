@@ -9,7 +9,7 @@ function actionIcon(a:RecordAction){return a.danger?'close':a.label.startsWith('
 export function RecordActions({name,onNavigate,scopeKey,actions}:Props){
  const trigger=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLDialogElement>(null),labelId=useId(),lastScope=useRef(scopeKey);
  const [opened,setOpened]=useState(false);
- function close(){if(dialog.current?.open)dialog.current.close();setOpened(false);}
+ function close(){if(dialog.current?.open){dialog.current.close();if(document.documentElement.dataset.privateSuspended!=='true')trigger.current?.focus({preventScroll:true});}setOpened(false);}
  function position(){
   const d=dialog.current,a=trigger.current;if(!d||!a)return;
   const rect=a.getBoundingClientRect(),pad=12,w=d.offsetWidth,h=d.offsetHeight;
