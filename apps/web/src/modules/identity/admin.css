@@ -69,3 +69,27 @@
 /* Shared form actions: consistent 44px targets and safe wrapping across modules. */
 .admin-back{min-height:44px}.admin-pager button{min-height:44px}.admin-actions>button,.admin-heading-action button{min-height:44px;max-width:100%;overflow-wrap:anywhere}.admin-alert{overflow-wrap:anywhere}.admin-alert>div{margin-top:6px;font-size:12px;color:var(--secondary)}
 @media(min-width:768px) and (max-width:1023px){.admin-form{gap:16px;padding:20px}.admin-title-row{flex-wrap:wrap}.admin-heading-action{max-width:100%}}
+
+/* BEAHA enterprise Administration pilot: existing accepted directory/detail/form patterns.
+ * Scoped to the pilot routes; no shared behavior or other module styling changes. */
+.enterprise-admin .directory-table th{padding-block:12px}
+.enterprise-admin .directory-table td{padding-block:6px}
+.enterprise-admin .directory-table th.directory-actions{width:96px}
+.enterprise-admin .directory-table .directory-actions{padding-inline:8px}
+.enterprise-admin .directory-table .directory-actions .enterprise-record-open{
+ display:inline-flex;align-items:center;justify-content:center;position:relative;
+ min-width:44px;min-height:44px;padding:6px 8px;max-width:none;
+ white-space:nowrap;overflow-wrap:normal;border-radius:8px
+}
+.enterprise-admin .directory-table .directory-actions .enterprise-record-open:hover{background:var(--action-soft)}
+.enterprise-admin>.workspace-card+.workspace-card{margin-top:16px}
+.enterprise-admin>.admin-history{margin-top:16px}
+.enterprise-admin>.admin-form>h2{font-size:20px;line-height:1.35}
+.enterprise-admin form:is(#location-form,#registration-form){max-width:800px}
+@container directory (max-width:850px){
+ .enterprise-admin .directory-table td{padding-block:8px}
+ .enterprise-admin .directory-table .directory-actions{padding-inline:0}
+}
+@media(max-width:767px){
+ .enterprise-admin>.workspace-card+.workspace-card,.enterprise-admin>.admin-history{margin-top:12px}
+}
