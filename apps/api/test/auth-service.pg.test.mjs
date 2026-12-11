@@ -39,7 +39,7 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     const version=await owner.raw('SHOW server_version_num');assert.match(String(version.rows[0].server_version_num),/^(17|18)[0-9]{4}$/);
     const existing=await owner.raw("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') AND schemaname NOT LIKE 'pg_%'");
     assert.equal(existing.rows[0].n,0);
-    for(const name of ['001_identity_foundation.mjs','002_identity_auth.mjs','003_identity_users.mjs','004_identity_lifecycle.mjs','005_identity_roles.mjs','006_identity_role_status.mjs'])await owner.migrate.up({name,directory:fileURLToPath(new URL('../../../database/migrations/',import.meta.url)),loadExtensions:['.mjs']});
+    for(const name of ['001_identity_foundation.mjs','002_identity_auth.mjs','003_identity_users.mjs','004_identity_lifecycle.mjs','005_identity_roles.mjs','006_identity_role_status.mjs','114_identity_session_duration.mjs'])await owner.migrate.up({name,directory:fileURLToPath(new URL('../../../database/migrations/',import.meta.url)),loadExtensions:['.mjs']});
     for(const name of ['001_identity_foundation.sql','002_identity_auth.sql','003_identity_users.sql','004_identity_lifecycle.sql','005_identity_roles.sql','006_identity_role_status.sql'])await owner.raw(readFileSync(new URL('../../../database/privileges/'+name,import.meta.url),'utf8'));
     assert.equal(await provisionProtectedAdministrator(op,'Synthetic operator',mobile),'INITIALIZED');
     const svc=new IdentityAuthService(db,env);
@@ -52,6 +52,8 @@ test('US-002 real service on disposable PostgreSQL with synthetic provider trans
     const signed=attempts.filter(a=>a.status==='fulfilled');assert.equal(signed.length,1);
     const login=signed[0].value;assert.equal((await svc.me(login.token)).user.mobileDisplay,mobile);
     assert.equal((await owner('identity_sessions').count('* as n').first()).n,'1');
+    const sessionRow=await owner('identity_sessions').first('issued_at','expires_at');
+    assert.equal(sessionRow.expires_at.getTime()-sessionRow.issued_at.getTime(),43200000);
     const disabled=new IdentityAuthService(db,{...env,OTP_PROVIDER_ACTIVATED:'false'});
     assert.equal((await disabled.me(login.token)).user.id,login.user.id);
     await assert.rejects(disabled.request(mobile,'127.0.0.1'),e=>e.status===503);
