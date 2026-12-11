@@ -7341,7 +7341,7 @@
     }
   },
   "enterprise_uiux_20261211": {
-    "authority": "Owner 11 December 2026: create a separate feature branch and first add the preceding enterprise UI/UX guide. Documentation-only authorization; no application implementation or visual approval implied.",
+    "authority": "Owner 11 December 2026: create a separate feature branch and first add the preceding enterprise UI/UX guide. Documentation-only authorization; no application implementation or visual approval implied. Subsequent owner instruction: implement points 1–9 in this same branch, preserving all behavior, security, stability and performance.",
     "branch": "feature/beaha-enterprise-uiux-20261211",
     "base": "72a2f01f9b8a1625e6c40330fb32693f9c834c4a",
     "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
@@ -7349,8 +7349,38 @@
     "artifact": "specs/initiatives/beaha-erp/enterprise-uiux-guide.md",
     "guide_commit": "33a576e51d45b88b7bc8a299af070edaeedbb855",
     "guide_blob": "3ed95eb8022ec6dafe08daf3867036677fbd3d1b",
-    "status": "DRAFT_DESIGN_REVIEW_REQUIRED_DOCUMENTATION_ONLY",
-    "review": "Same-agent documentation review against seven owner screenshots and current product rules; not independent. No runtime, source inventory, resolver, exact reference approval or test PASS. Raw screenshots not committed.",
-    "next": "Review actual shared components and screen inventory; prepare and approve high-fidelity Administration reference designs and existing QA mappings before authorized implementation. Existing Batch 4 next_stage and approval records unchanged."
+    "status": "PILOT_PRESENTATION_SLICE_COMPONENT_CHECKED_FULL_DESIGN_AND_QA_PENDING",
+    "review": "Same-agent source review, not independent. Existing shared DirectoryTable, Workspace, AdminShared, theme and accepted identity/location reference patterns reviewed. Three TSX changes reverse to byte-identical baseline after removing added classes; original CSS prefix identical, new selectors scoped to enterprise-admin. Existing Open handlers, API calls and permissions preserved. No backend, migration, authentication, financial or inventory change.",
+    "next": "Complete/accept visual references, including mobile working-location visibility and menu anchoring. Review existing-scope typed backend contracts for authorized aggregates before pagination and branch/warehouse analytical filters, cursor binding, distinct counting, separate scope predicates and bounded queries. No synthetic KPI or full-page data fetching. Derive menus from actual server-authorized actions, not role titles or invented row permissions. Complete page implementation, required original QA dual traces, locked build, full runtime regression, performance/security checks and independent QA before production readiness. Existing Batch 4 next_stage and approvals unchanged.",
+    "source_revision": "a94b5bfa7bf80ae651800a90e211fcb2d7dc3cc7",
+    "source_changes": [
+      "apps/web/src/modules/identity/UserManagement.tsx",
+      "apps/web/src/modules/identity/RoleManagement.tsx",
+      "apps/web/src/modules/locations/LocationManagement.tsx",
+      "apps/web/src/modules/identity/admin.css"
+    ],
+    "draft_reference": {
+      "path": "specs/initiatives/beaha-erp/modules/identity/uiux-assets/enterprise-admin-reference.html",
+      "commit": "ee390c989a0b10e6dd8d642453f31ae424bcaf5f",
+      "blob": "343265ea21ed144c833693593f4fdafca413c72d",
+      "sha256": "b75b2270a8dd0cd289e5996c97c878b4185f0db9d99b9b7a70940c87f477cb10",
+      "status": "DRAFT_NOT_ACCEPTED",
+      "evidence": "180 static layout combinations: 5 sections x 3 page types x 4 widths x 3 themes, no horizontal overflow; desktop list and mobile dark captures inspected. Synthetic design fixtures only. Mobile working-location visibility and menu anchoring need further refinement; complete all state references before acceptance."
+    },
+    "verification": {
+      "component": "PASS_LIMITED_ISOLATED_FIXTURE_75_CASES",
+      "runtime": "Node 22.16, React 19.3.0, esbuild 0.25.12, Chromium 144.0.7559.96; approved offline archive SHA256 11ec03b2fdbe9a89592073278fc3c1dc9313e78b5e1bcfefc35c1111235f840a; exact DirectoryTable source/theme/directory styles, tested CSS suffix and limited baseline workspace/auth/admin styles with synthetic callbacks. 5 layouts x 5 widths x 3 themes. Checked action sizing, nowrap, cell containment, page overflow, form width, detail gap and correct record callback; no browser page errors. Desktop/mobile captures inspected. Not actual page/API verification.",
+      "evidence_hashes": {
+        "fixture": "cf175b7a571518bd2e7f53dcb98074ec68ba7b27c78d9a797e4bc61053d62f52",
+        "check": "f60567e10caee63acdaebe72efb53fa28ed10926c2dd3881261903d3cf77a77e",
+        "results": "0dfb791af335fad4728ac43fc0ca0bcd45c304836a88047604517c433abb88dc",
+        "desktop": "a8a311b3767d39e3fdacf945b54e17c0667096c8db0058ec163d21066640dd75",
+        "mobile": "a5902d04b70d30e5ca074c4a30e1a2789d066681a161d4f94187b8c240460ea6"
+      },
+      "full_build": "NOT_RUN GitHub checkout DNS unavailable in execution shell; connector source access available.",
+      "original_QA": "NOT_RUN full page/runtime integration and original QA dual traces",
+      "security_performance": "NOT_RUN full system security, load and performance verification",
+      "independent": "NOT_RUN"
+    }
   }
 }
