@@ -2,11 +2,10 @@ import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {directorySummary,parseSummaryFlag,parseDirectorySort,directoryDate} from '../../platform/directory-summary.ts';
 import type {Knex} from 'knex';
-import {scopeTarget} from './public.ts';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
 import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus,roleCreateInput,roleEditInput,assertRoleMutable,assertAssignmentRevision,exceeds,roleStatusInput,assertRoleStatus} from './identity-admin-policy.ts';
-import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser,visibleRole,allActions} from './identity-admin-common.ts';
+import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser,visibleRole,allActions,assertVisibleScopeTarget} from './identity-admin-common.ts';
 import type {AdminRole,AdminUser,Tx} from './identity-admin-common.ts';
 import {PORTAL} from './employee-portal-contract.ts';
 import type {PortalHook,PortalTarget,PortalBinding,PortalReview} from './employee-portal-contract.ts';
@@ -151,8 +150,11 @@ export class IdentityAdminService{
   }
   async user(req:IdentityRequest,value:unknown){
     const target=id(value);
-    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{const {user,role}=await visibleUser(tx,actor,target);const result={...detail(user,role,actor),...(this.portal?{employeePortal:await hasPortal(tx,role)}:{})};
-      if(actor.actions.includes('locations.assign_scope')){try{await scopeTarget(tx,actor,target);result.allowedActions.push('locations.assign_scope');}catch(e){if(!(e instanceof ApiFault)||![403,404,409].includes(e.status))throw e;}}
+    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{
+      const {user,role}=await visibleUser(tx,actor,target);
+      const grants=this.portal&&!role.protected?await roleGrants(tx,role):undefined;
+      const result={...detail(user,role,actor),...(this.portal?{employeePortal:!!grants?.some(g=>g.action_key===PORTAL)}:{})};
+      if(actor.actions.includes('locations.assign_scope')){try{await assertVisibleScopeTarget(tx,actor,user,role,grants);result.allowedActions.push('locations.assign_scope');}catch(e){if(!(e instanceof ApiFault)||![403,404,409].includes(e.status))throw e;}}
       return result;});
   }
   async options(req:IdentityRequest,input:unknown){

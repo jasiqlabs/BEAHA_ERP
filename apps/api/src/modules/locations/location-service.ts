@@ -8,7 +8,7 @@ import {directorySummary} from '../../platform/directory-summary.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,bumpPolicy,id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {LocationInputError,parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix,parseLocationAssociation,associationPair,requireAssociationChange} from './location-input.ts';
-import {L,limitLocations,limitRegistrations,scopedLocation,visibleRegistration,registrationManageContext,currentGrantContext,locationView,registrationView} from './location-policy.ts';
+import {L,limitLocations,limitRegistrations,scopedLocation,visibleRegistration,registrationManageContext,registrationManageContextForVisible,currentGrantContext,locationView,registrationView} from './location-policy.ts';
 import type {LocationRow,RegistrationRow} from './location-policy.ts';
 
 type Request={token:unknown;csrf?:unknown};
@@ -169,7 +169,7 @@ export class LocationService{
  }
  async registration(req:Request,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
-   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();const row=await visibleRegistration(tx,actor,target);let manage=false;if(actor.actions.includes(L.registrationManage)){try{await registrationManageContext(tx,actor,target);manage=true;}catch(e){if(!(e instanceof ApiFault)||![403,404].includes(e.status))throw e;}}return {...registrationView(row),allowedActions:[...(actor.actions.includes(L.registrationView)?[L.registrationView]:[]),...(manage?[L.registrationManage]:[])]};
+   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();const row=await visibleRegistration(tx,actor,target);let manage=false;if(actor.actions.includes(L.registrationManage)){try{await registrationManageContextForVisible(tx,actor,row);manage=true;}catch(e){if(!(e instanceof ApiFault)||![403,404].includes(e.status))throw e;}}return {...registrationView(row),allowedActions:[...(actor.actions.includes(L.registrationView)?[L.registrationView]:[]),...(manage?[L.registrationManage]:[])]};
   });
  }
  async saveRegistration(req:Request,body:unknown,value?:unknown){

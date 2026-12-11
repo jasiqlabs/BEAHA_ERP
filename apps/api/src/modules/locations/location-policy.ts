@@ -23,7 +23,12 @@ export async function visibleRegistration(tx:Tx,actor:AuthorizedIdentity,id:stri
  if(!row)throw absent();return row;
 }
 export async function registrationManageContext(tx:Tx,actor:AuthorizedIdentity,id:string):Promise<string[]>{
- requireActions(actor,L.registrationManage);await visibleRegistration(tx,actor,id);
+ requireActions(actor,L.registrationManage);const row=await visibleRegistration(tx,actor,id);
+ return registrationManageContextForVisible(tx,actor,row);
+}
+/** Caller has already performed visibleRegistration in the same authorization transaction. */
+export async function registrationManageContextForVisible(tx:Tx,actor:AuthorizedIdentity,row:RegistrationRow):Promise<string[]>{
+ requireActions(actor,L.registrationManage);const id=row.id;
  const linked=await tx('locations_location').where({registration_id:id}).orderBy('id').limit(1001).pluck('id') as string[];
  if(linked.length>1000)throw denied();
  if(!actor.role.protected){if(!linked.length)return currentGrantContext(tx,actor);const granted=await tx('locations_user_grant').where({user_id:actor.user.id}).whereIn('location_id',linked).pluck('location_id') as string[];if(granted.length!==linked.length)throw denied();}
