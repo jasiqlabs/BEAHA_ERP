@@ -119,7 +119,7 @@ export function App(){
     if(loggingOut.current){setScreen('logout');}else{history.replaceState(navState(),'',location.href);void refresh();}
     function restore(force=false){
       if(logoutPending()){
-        loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;
+        loggingOut.current=true;active.current=false;pendingInteraction.current=null;++sequence.current;refreshing.current=false;
         suspend();verifiedActor.current='';clearLogicalOperations();setWorkingLocation(null);setMe(null);csrf.current='';setScreen('logout');
         return;
       }
@@ -186,7 +186,7 @@ export function App(){
   function authenticated(current:AuthMe){
     setWorkingLocation(null);
     clearLogicalOperations();
-    ++sequence.current;verifiedSequence.current=sequence.current;verifiedActor.current=current.user.id+':'+current.policyVersion;refreshing.current=false;loggingOut.current=false;active.current=true;csrf.current=current.csrfToken;lastInteractive.current=Date.now();
+    ++sequence.current;verifiedSequence.current=sequence.current;verifiedActor.current=current.user.id+':'+current.policyVersion;refreshing.current=false;loggingOut.current=false;active.current=true;csrf.current=current.csrfToken;pendingInteraction.current=null;lastInteractive.current=Date.now();
     const landing=workspaceLanding(current.navigation,current.deliveredActions);
     returnFromLocation.current=null;returningIndex.current=null;navMarker.current=Math.random().toString(36).slice(2);navIndex.current=0;setMe(current);currentPath.current=landing;setPath(landing);history.replaceState(navState(),'',landing);setScreen('private');
   }
@@ -200,7 +200,7 @@ export function App(){
     returnFromLocation.current=null;setWorkingLocation(null);
     if(working)return;
     clearLogicalOperations();
-    suspend();verifiedActor.current='';loggingOut.current=true;active.current=false;++sequence.current;refreshing.current=false;setMe(null);setScreen('logout');setWorking(true);
+    suspend();verifiedActor.current='';loggingOut.current=true;active.current=false;pendingInteraction.current=null;++sequence.current;refreshing.current=false;setMe(null);setScreen('logout');setWorking(true);
     // Preserve logout uncertainty across Back/reload until the server confirms it.
     rememberLogoutPending();
     try{
