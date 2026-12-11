@@ -139,3 +139,5 @@
 
 /* Keep location scope distinct and reachable on phone without hiding it in Account. */
 @media(max-width:767px){.workspace-header .working-location-label{min-height:44px}.workspace-header .working-location-label>span{flex:1;min-width:0}.workspace-header .working-location-label>.workspace-icon:first-child{flex:none}.workspace-header .working-location-fixed{min-height:44px}.workspace-header .working-location-label:focus-visible{outline-offset:1px}}
+
+.workspace-main:has(.enterprise-admin .admin-back) .workspace-parent-link{display:none}
