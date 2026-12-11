@@ -89,3 +89,12 @@ function AttendanceMarkScreen(props:Props){
  if(!state.data)return <main className="workspace-content attendance-content"><Title title="Clock in / out"/>{state.busy?<Busy/>:<><Alert value={state.error}/><button className="secondary-button" onClick={refresh}>Refresh attendance</button></>}</main>;
  return <MarkForm key={revision+'|'+state.data.businessDate+'|'+state.data.settingsVersion} {...props} context={state.data} onRefresh={refresh}/>;
 }
+
+/** Read-only attendance-owned self-service overview. The mark screen remains the mutation owner. */
+export function AttendancePortalSummary({me,onUnauthorized}:Pick<Props,'me'|'onUnauthorized'>){
+ const allowed=canMark(me),[revision,setRevision]=useState(0);
+ const [state,setState]=useState<{data:AttendanceMarkContext|null;error:Notice|null;busy:boolean}>({data:null,error:null,busy:true});
+ useEffect(()=>{let live=true;setState({data:null,error:null,busy:allowed});if(allowed)void attendanceMarkApi.context().then(data=>{if(live)setState({data,error:null,busy:false});}).catch(e=>{if(live){const error=notice(e);setState({data:null,error,busy:false});if(error.status===401)onUnauthorized();}});return()=>{live=false;};},[allowed,revision,me.policyVersion,me.user.id]);
+ if(!allowed)return null;
+ return <section className="workspace-card employee-attendance-summary" aria-label="Today's attendance"><h2>Today's attendance</h2>{state.busy?<Busy/>:state.error?<><Alert value={state.error}/><button type="button" className="secondary-button" onClick={()=>setRevision(n=>n+1)}>Refresh attendance</button></>:state.data?<><strong>{state.data.clockedOutAt?'Clocked out':state.data.markState==='MARKED'?'Clocked in':'Not yet marked'}</strong><p className="workspace-note">{displayBusinessDate(state.data.businessDate)} · {state.data.branchName}</p><div className="employee-attendance-grid"><ReadField label="Clock-in" value={state.data.markedAt?displayAttendanceTime(state.data.markedAt):'Not recorded'}/><ReadField label="Clock-out" value={state.data.clockedOutAt?displayAttendanceTime(state.data.clockedOutAt):'Not recorded'}/><ReadField label="Working start" value={state.data.workStart??'Not configured'}/></div></>:null}</section>;
+}

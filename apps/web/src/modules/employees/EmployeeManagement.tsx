@@ -4,7 +4,7 @@ import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel,LoadingState} from '../../shared/Loading.tsx';
-import {useCallback,useEffect,useState} from 'react';
+import {useRef,useCallback,useEffect,useState} from 'react';
 import type {AuthMe,LocationOption,EmployeeSummary,EmployeeBranchOption,EmployeeAccountOption,EmployeeDetail,EmployeePage,EmployeeCreate,EmployeePatch,EmployeeStatus} from '@beaha/contracts';
 import {Alert,Busy,Title,Footer,Pager,Field,ReadField,History,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
@@ -50,18 +50,20 @@ function Directory({me,onNavigate,onUnauthorized,workingLocation}:Props){
  ]}><Pager count={load.data.items.length} previous={previous.length>0} next={!!load.data.nextCursor} busy={load.busy} onPrevious={()=>{setCursor(previous.at(-1)??null);setPrevious(v=>v.slice(0,-1));}} onNext={()=>{setPrevious(v=>[...v,cursor]);setCursor(load.data!.nextCursor);}}/></DirectoryTable>:<section className="workspace-card admin-empty"><h2>No employee profiles available</h2><p>{query?'Try another search.':'No permitted profiles match this selection.'}</p>{previous.length>0&&<button className="secondary-button" onClick={()=>{setCursor(previous.at(-1)??null);setPrevious(v=>v.slice(0,-1));}}>Previous page</button>}</section>}</>:<p className="workspace-note">You can create a profile, but do not have permission to view the directory.</p>}</main>
  </>;
 }
-function Create({me,onNavigate,onUnauthorized}:Props){
+function Create({me,onNavigate,onUnauthorized,workingLocation}:Props){
  const [branch,setBranch]=useState<EmployeeBranchOption|null>(null),[account,setAccount]=useState<EmployeeAccountOption|null>(null),[validation,setValidation]=useState<Notice|null>(null),[confirmed,setConfirmed]=useState(false);
  const canSalary=me.deliveredActions.includes(E.salaryView)&&me.deliveredActions.includes(E.salaryManage),[salaryEnabled,setSalaryEnabled]=useState(false),[salary,setSalary]=useState(emptySalary);
  useEffect(()=>{if(!canSalary){setSalaryEnabled(false);setSalary(emptySalary());}},[canSalary]);
- const clearCreate=useUnsavedDraft(!confirmed&&(!!branch||!!account||salaryEnabled));
+ const branchTouched=useRef(false);
+ const clearCreate=useUnsavedDraft(!confirmed&&((branchTouched.current&&!!branch)||!!account||salaryEnabled));
  const mutation=useLogicalMutation<Omit<EmployeeCreate,'requestKey'>>(E.create,p=>employeeApi.create(p,me.csrfToken),ref=>{clearCreate();if(me.deliveredActions.includes(E.view))onNavigate(root+'/'+ref);else setConfirmed(true);},onUnauthorized,me.user.id,'new',employeeApi.operation);
+ useEffect(()=>{if(confirmed||!workingLocation?.active||!me.deliveredActions.includes(E.create)||mutation.locked)return;let live=true;void employeeApi.branches({action:E.create,search:workingLocation.name,cursor:null,limit:25}).then(p=>{if(live&&!branchTouched.current){const found=p.items.find(row=>row.id===workingLocation.id&&row.active);if(found)setBranch(old=>old??found);}}).catch(e=>{if(live&&notice(e).status===401)onUnauthorized();});return()=>{live=false;};},[workingLocation?.id,me.user.id,me.policyVersion,mutation.locked,confirmed]);
  const error=validation??mutation.error;
  const hardDenied=denied(mutation.error)&&!mutation.error?.field;
  if(confirmed)return <main className="workspace-content"><Title title="Employee profile created"/><p role="status">The server confirmed this change.</p><button className="secondary-button" onClick={()=>onNavigate(root)}>Return to employees</button></main>;
  if(!me.deliveredActions.includes(E.create)||hardDenied)return <main className="workspace-content"><Title title="Access denied" back={()=>onNavigate(root)}/><Alert value={mutation.error??{message:'You do not have permission to create employee profiles.'}}/></main>;
  return <><main className="workspace-content"><Title title="Create employee profile" subtitle="Select an existing eligible user account." back={mutation.locked?undefined:()=>onNavigate(root)}/>
- <section className="workspace-card people-form-card"><h2>Employment information</h2><div className="people-form-grid"><PagedPicker label="Assigned workplace" id="branchId" selected={branch} onSelect={r=>{setBranch(r);setAccount(null);setSalaryEnabled(false);setSalary(emptySalary());setValidation(null);mutation.clearError();}} scope="create-branch" load={(search,cursor)=>employeeApi.branches({action:E.create,search,cursor,limit:25})} disabled={mutation.locked} onUnauthorized={onUnauthorized}/>
+ <section className="workspace-card people-form-card"><h2>Employment information</h2><div className="people-form-grid"><PagedPicker label="Assigned workplace" id="branchId" selected={branch} onSelect={r=>{branchTouched.current=true;setBranch(r);setAccount(null);setSalaryEnabled(false);setSalary(emptySalary());setValidation(null);mutation.clearError();}} scope="create-branch" load={(search,cursor)=>employeeApi.branches({action:E.create,search,cursor,limit:25})} disabled={mutation.locked} onUnauthorized={onUnauthorized}/>
  {branch?<PagedPicker key={branch.id} label="User account" id="userId" selected={account} onSelect={r=>{if(account?.id!==r?.id){setSalaryEnabled(false);setSalary(emptySalary());}setAccount(r);setValidation(null);mutation.clearError();}} scope={branch.id} disabled={mutation.locked} load={(search,cursor)=>employeeApi.accounts({branchId:branch.id,search,cursor,limit:25})} render={r=>r.name+' · '+r.roleName} onUnauthorized={onUnauthorized}/>:<Field label="User account" id="userId"><button type="button" id="userId" className="secondary-button employee-choose" disabled>Select workplace first</button></Field>}</div>
  {account&&<p className="employee-help">{account.mobileDisplay} · {account.roleName}</p>}
  <p className="employee-help">No new user account or location grant is created.</p>{canSalary&&<SalarySettingsForm embedded enabled={salaryEnabled} onEnabled={setSalaryEnabled} fields={salary} onFields={v=>{setSalary(v);setValidation(null);if(!mutation.locked&&mutation.error?.field)mutation.clearError();}} disabled={mutation.locked||!account} error={error}/>}</section>
