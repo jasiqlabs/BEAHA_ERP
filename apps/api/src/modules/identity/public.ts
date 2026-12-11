@@ -6,8 +6,8 @@ export {requireAdminKeys,bumpPolicy,changeDigest} from './identity-admin-common.
 export {id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from './identity-admin-policy.ts';
 export {browserCookie} from './session-policy.ts';
 export {requireOrigin} from './otp-policy.ts';
-import {visibleUser,roleGrants,assertVisibleScopeTarget} from './identity-admin-common.ts';
-import {requireActions,assertCeiling,denied,inactiveRole} from './identity-admin-policy.ts';
+import {visibleUser,assertVisibleScopeTarget} from './identity-admin-common.ts';
+import {requireActions,denied} from './identity-admin-policy.ts';
 import type {Tx} from './identity-admin-common.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
 /** Identity owner validates the target account; no private row or role is exported. */
