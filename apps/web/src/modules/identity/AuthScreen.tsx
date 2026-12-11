@@ -95,7 +95,7 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
   async function check(){
     await run('check',async()=>{
       try{onAuthenticated(await api.me());}
-      catch(e){setFailure(e);if(e instanceof RequestFault&&e.status===401){const next=deadline?.resendAt??Date.now();changeNumber();setError({message:'Sign-in was not confirmed. Request a fresh code when available.'});setWaitUntil(old=>Math.max(old,next));setNow(Date.now());}}
+      catch(e){setFailure(e,'verify');if(e instanceof RequestFault&&e.status===401){const next=deadline?.resendAt??Date.now();changeNumber();setError({message:'Sign-in was not confirmed. Request a fresh code when available.'});setWaitUntil(old=>Math.max(old,next));setNow(Date.now());}}
     });
   }
   const title=phase==='mobile'?'Sign in':phase==='code'||phase==='check'?'Verify code':phase==='unavailable'?'Sign in unavailable':phase==='rateLimit'?'Request limit reached':'Code request not confirmed';
@@ -118,7 +118,7 @@ export function AuthScreen({onAuthenticated,api=authApi,initialMessage}:{onAuthe
         </div>}
         <div className={'auth-input-group'+(error?.field==='code'?' invalid':'')}><input ref={input} id="code" aria-invalid={error?.field==='code'} aria-describedby="code-guidance" autoComplete="one-time-code" inputMode="numeric" type="text" maxLength={6} placeholder="Enter 6-digit code" value={code} onChange={e=>setCode(e.target.value)} disabled={pending}/></div>
       </div>
-      <div className="auth-feedback" id="code-guidance">{error&&<p role="alert">{error.message}</p>}{pending&&<p role="status">Please wait. Do not submit again.</p>}{!expiresLeft?<p>This code has expired. Request a fresh code from sign in.</p>:<p>{resendLeft?'Resend in '+otpTimeLabel(resendLeft):'Resend available'} · Change number</p>}{waitLeft>0&&<p>Request another code in {otpTimeLabel(waitLeft)}. You can still verify a valid code.</p>}{verifyWaitLeft>0&&<p>Try verification again in {otpTimeLabel(verifyWaitLeft)}.</p>}</div>
+      <div className="auth-feedback" id="code-guidance">{error&&<p role="alert">{error.message}</p>}{pending&&<p role="status">Please wait. Do not submit again.</p>}{!expiresLeft?<p>This code has expired. Request a fresh code from sign in.</p>:<p>{waitLeft?'New code temporarily unavailable':resendLeft?'Resend in '+otpTimeLabel(resendLeft):'Resend available'} · Change number</p>}{waitLeft>0&&<p>Request another code in {otpTimeLabel(waitLeft)}.{!verifyWaitLeft&&expiresLeft>0?' You can still verify a valid code.':''}</p>}{verifyWaitLeft>0&&<p>Try verification again in {otpTimeLabel(verifyWaitLeft)}.</p>}</div>
       <div className="auth-secondary"><button type="button" className="text-button" disabled={pending||resendLeft>0||waitLeft>0||!expiresLeft} onClick={resend}><LoadingLabel active={pendingAction==='resend'}>{pendingAction==='resend'?'Resending…':resendLeft?'Resend unavailable':'Resend code'}</LoadingLabel></button><button type="button" className="text-button" disabled={pending} onClick={changeNumber}>Change number</button></div>
       <button className="primary-button" type="submit" disabled={pending||verifyWaitLeft>0||!expiresLeft}><LoadingLabel active={pendingAction==='verify'}>{pendingAction==='verify'?'Verifying…':'Verify'}</LoadingLabel></button>
     </form>}
