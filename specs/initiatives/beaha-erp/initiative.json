@@ -7522,5 +7522,19 @@
       },
       "release": "No CI, migration, database writes, main merge or deployment."
     }
+  },
+  "global_location_switcher_20261211": {
+    "authority": "Owner requested separate feature branch and preceding design document; documentation-only checkpoint. No application implementation or release authorization inferred.",
+    "branch": "feature/beaha-global-location-switcher-20261211",
+    "base": "b36ba5ad8f0dd7859b1a7ee283045880637c4a8e",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "artifact": "specs/initiatives/beaha-erp/global-location-switcher.md",
+    "guide_commit": "b83f01d0fa1368bcd64d8aa7eab0c5a88f2add02",
+    "guide_blob": "0f37f273ac1219df61ea8d1d436a9c0c3edf759d",
+    "status": "DOCUMENTED_PROPOSAL",
+    "scope": "Existing-scope header working-location UX, single permitted location auto-selection, optional warehouse, applicable BE01–21 operational defaults; preserve transaction, administrative, reporting controls and independent authorization.",
+    "review": "Same-agent HLD/source compatibility review of proposal only; no exact visual acceptance, implementation or independent verification.",
+    "verification": "Documentation only; runtime and integrated QA NOT_RUN; no changes to original approvals or QA IDs.",
+    "next": "On owner-authorized continuation, inventory actual selectors and contracts in all modules, reconcile original QA, approve applicable references and implement/review/test in existing branch. No merge, deployment or CI."
   }
 }
