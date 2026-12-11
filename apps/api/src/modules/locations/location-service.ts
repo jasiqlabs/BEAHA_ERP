@@ -58,6 +58,14 @@ export class LocationService{
   return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
    const binding=cursorBinding(keys.cursor,actor,'locations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
    const q=limitLocations(tx<LocationRow>('locations_location as l').select('l.*'),tx,actor);
+   if(x.associatedLocationId){
+     if(!('type'in x)||!x.type)throw invalid('type','Choose a location type.');
+     const other=await scopedLocation(tx,actor,x.associatedLocationId);
+     if(other.type===x.type)throw invalid('associatedLocationId','Choose an associated location of the other type.');
+     await requireAssociationSchema(tx);
+     const own=x.type==='BRANCH'?'branch_id':'warehouse_id',related=x.type==='BRANCH'?'warehouse_id':'branch_id';
+     q.whereIn('l.id',tx('locations_warehouse_association').where({[related]:other.id,linked:true}).select(own));
+   }
    if(x.registrationLink){requireActions(actor,L.registrationView);if(x.registrationLink==='linked')q.whereNotNull('l.registration_id');else q.whereNull('l.registration_id');}
    if('type'in x&&x.type)q.where('l.type',x.type);if(x.status)q.where('l.active',x.status==='active');
    if(x.search)q.whereRaw("l.name_key LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);

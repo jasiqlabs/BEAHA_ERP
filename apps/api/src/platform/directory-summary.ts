@@ -35,3 +35,14 @@ export function parseDirectorySort(value:unknown):'asc'|'desc' {
  if(value==='desc')return 'desc';
  throw new ApiFault(422,{code:'VALIDATION',field:'sort',message:'Choose a valid name sort order.'});
 }
+
+/** Explicit IST calendar dates; never rely on DB or browser session timezone. */
+export function directoryDate(value:unknown,field:'createdFrom'|'createdTo'):string|undefined{
+ if(value===undefined)return undefined;
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01'){
+  throw new ApiFault(422,{code:'VALIDATION',field,message:'Choose a valid created date.'});
+ }
+ const parsed=new Date(value+'T00:00:00Z');
+ if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==value)throw new ApiFault(422,{code:'VALIDATION',field,message:'Choose a valid created date.'});
+ return value;
+}

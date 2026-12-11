@@ -38,3 +38,16 @@ test('directory sorting is strictly allowlisted and ascending is backward compat
  assert.equal(parseDirectoryQuery({sort:'desc'},'registrations',true).sort,'desc');
  assert.throws(()=>parseDirectoryQuery({sort:'desc'},'locations'));assert.throws(()=>parseDirectoryQuery({sort:['asc','desc']},'registrations',true));
 });
+
+test('reference directory date range and association filters validate actual inputs',async()=>{
+ const {directoryDate}=await import('../src/platform/directory-summary.ts');
+ assert.equal(directoryDate(undefined,'createdFrom'),undefined);
+ assert.equal(directoryDate('2024-02-29','createdFrom'),'2024-02-29');
+ for(const bad of ['2026-02-29','2026-13-01','2026-1-01','0000-01-01','2026-12-32',[]])assert.throws(()=>directoryDate(bad,'createdTo'));
+ const id='15c68f16-0b4c-43cb-8f5e-000000000002';
+ assert.equal(parseDirectoryQuery({type:'WAREHOUSE',associatedLocationId:id},'locations',true).associatedLocationId,id);
+ assert.throws(()=>parseDirectoryQuery({associatedLocationId:id},'registrations',true));
+ assert.throws(()=>parseDirectoryQuery({registrationLink:'other'},'locations',true));
+ assert.throws(()=>parseDirectoryQuery({stateCode:'ABC'},'registrations',true));
+ assert.throws(()=>parseDirectoryQuery({gstStatus:[]},'registrations',true));
+});

@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {directorySummary,parseSummaryFlag,parseDirectorySort} from '../../platform/directory-summary.ts';
+import {directorySummary,parseSummaryFlag,parseDirectorySort,directoryDate} from '../../platform/directory-summary.ts';
 import type {Knex} from 'knex';
 import {scopeTarget} from './public.ts';
 import {IdentityAuthService} from './auth-service.ts';
@@ -13,6 +13,7 @@ import type {PortalHook,PortalTarget,PortalBinding,PortalReview} from './employe
 
 export type IdentityRequest={token:unknown;csrf?:unknown};
 /** Injected location-owner projection; no identity dependency on location storage. */
+export type AdminLocationSummary=(tx:Tx,actor:AuthorizedIdentity,userIds:readonly string[])=>Promise<Map<string,{branches:number;warehouses:number;firstBranch:string|null;firstWarehouse:string|null}>>;
 export type AdminLocationUsers=(tx:Tx,actor:AuthorizedIdentity,filters:{branchId?:string;warehouseId?:string})=>Promise<{userIds:Knex.QueryBuilder}>;
 function summary(u:AdminUser,r:AdminRole,full=false){return {id:u.id,name:u.display_name,mobileDisplay:full?u.mobile_e164:maskMobile(u.mobile_e164),role:{id:r.id,name:r.name},active:u.active,version:String(u.version),protected:r.protected};}
 function userAllowedActions(u:Pick<AdminUser,'id'>,r:Pick<AdminRole,'protected'>,actor:AuthorizedIdentity){
@@ -71,8 +72,9 @@ export class IdentityAdminService{
   private readonly env:Readonly<Record<string,string|undefined>>;
   private readonly portal:PortalHook|undefined;
   private readonly locationUsers:AdminLocationUsers|undefined;
-  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,portal?:PortalHook,locationUsers?:AdminLocationUsers){
-    this.auth=auth;this.env=env;this.portal=portal;this.locationUsers=locationUsers;
+  private readonly locationSummary:AdminLocationSummary|undefined;
+  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,portal?:PortalHook,locationUsers?:AdminLocationUsers,locationSummary?:AdminLocationSummary){
+    this.auth=auth;this.env=env;this.portal=portal;this.locationUsers=locationUsers;this.locationSummary=locationSummary;
   }
   private receivingPortal():PortalHook{if(!this.portal)throw new ApiFault(503,{code:'PORTAL_UNAVAILABLE',message:'Employee portal setup is temporarily unavailable. Contact your administrator.'});return this.portal;}
   private async bindPortal(tx:Tx,actor:AuthorizedIdentity,targets:PortalTarget[],bindings:PortalBinding[]|undefined,key:string,action:string){
@@ -110,9 +112,11 @@ export class IdentityAdminService{
     });
   }
   async users(req:IdentityRequest,input:unknown){
-    const {q,limit,cursor}=pageInput(input,['search','roleId','active','includeSummary','branchId','warehouseId','sort','protected']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),protectedOnly=queryActive(q.protected),includeSummary=parseSummaryFlag(q.includeSummary),sort=parseDirectorySort(q.sort),branchId=q.branchId===undefined?undefined:id(q.branchId,'branchId'),warehouseId=q.warehouseId===undefined?undefined:id(q.warehouseId,'warehouseId'),keys=requireAdminKeys(this.env);
+    const {q,limit,cursor}=pageInput(input,['search','roleId','active','includeSummary','branchId','warehouseId','sort','protected','createdFrom','createdTo']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),protectedOnly=queryActive(q.protected),includeSummary=parseSummaryFlag(q.includeSummary),sort=parseDirectorySort(q.sort),branchId=q.branchId===undefined?undefined:id(q.branchId,'branchId'),warehouseId=q.warehouseId===undefined?undefined:id(q.warehouseId,'warehouseId'),keys=requireAdminKeys(this.env);
+    const createdFrom=directoryDate(q.createdFrom,'createdFrom'),createdTo=directoryDate(q.createdTo,'createdTo');
+    if(createdFrom&&createdTo&&createdFrom>createdTo)throw invalid('createdTo','End date must be on or after the start date.');
     return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{
-      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit,...(protectedOnly!==undefined?{protected:protectedOnly}:{}),...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{}),...(sort==='desc'?{sort}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit,...(createdFrom?{createdFrom}:{}),...(createdTo?{createdTo}:{}),...(protectedOnly!==undefined?{protected:protectedOnly}:{}),...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{}),...(sort==='desc'?{sort}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const query=limitRoleQuery(tx('identity_users as u').join('identity_roles as r','r.id','u.role_id').select('u.*','r.name as role_name','r.protected as role_protected','r.active as role_active'),actor,'r');
       if(branchId||warehouseId){
         if(!actor.role.protected||!actor.actions.includes('locations.view'))throw denied();
@@ -122,6 +126,8 @@ export class IdentityAdminService{
       }
       if(protectedOnly!==undefined)query.where('r.protected',protectedOnly);if(roleId)query.where('u.role_id',roleId);if(active!==undefined)query.where('u.active',active);
       if(search){const mobile=mobilePrefix(search);query.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhere('u.mobile_e164','like',mobile+'%');});}
+      if(createdFrom)query.whereRaw('u.created_at >= ?::timestamptz',[createdFrom+'T00:00:00+05:30']);
+      if(createdTo)query.whereRaw("u.created_at < ?::timestamptz + interval '24 hours'",[createdTo+'T00:00:00+05:30']);
       const totals=includeSummary?await directorySummary(tx,query,'u'):undefined;
       if(anchor)query.whereRaw(sort==='desc'?'(u.display_name,u.id) < (?,?::uuid)':'(u.display_name,u.id) > (?,?::uuid)',anchor);
       const rows=await query.orderBy('u.display_name',sort).orderBy('u.id',sort).limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean;role_active:boolean}>;
@@ -131,12 +137,13 @@ export class IdentityAdminService{
         const sensitive=await tx('identity_role_actions as g').join('identity_actions as a','a.action_key','g.action_key').whereIn('g.role_id',[...new Set(visible.map(row=>row.role_id))]).where({'a.delivered':true,'a.sensitive':true}).distinct('g.role_id') as {role_id:string}[];
         for(const row of sensitive)sensitiveRoles.add(row.role_id);
       }
+      const assignmentSummary=includeSummary&&actor.role.protected&&actor.actions.includes('locations.view')&&this.locationSummary?await this.locationSummary(tx,actor,visible.filter(row=>!row.role_protected).map(row=>row.id)):undefined;
       const items=visible.map(row=>{
         const base={id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected};
         if(!includeSummary)return base;
         const allowedActions=userAllowedActions(row,{protected:row.role_protected},actor);
         if(canAssign&&!row.role_protected&&row.id!==actor.user.id&&row.active&&row.role_active&&!sensitiveRoles.has(row.role_id))allowedActions.push('locations.assign_scope');
-        return {...base,roleActive:row.role_active,allowedActions};
+        return {...base,roleActive:row.role_active,allowedActions,createdAt:new Date(row.created_at).toISOString(),...(assignmentSummary?{locationSummary:row.role_protected?{allLocations:true,branches:0,warehouses:0,firstBranch:null,firstWarehouse:null}:{allLocations:false,...(assignmentSummary.get(row.id)??{branches:0,warehouses:0,firstBranch:null,firstWarehouse:null})}}:{})};
       });
       const last=rows.length>limit?rows[limit-1]:undefined;
       return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null,...(totals?{summary:totals,locationFiltersAvailable:actor.role.protected&&actor.actions.includes('locations.view')&&!!this.locationUsers}:{})};

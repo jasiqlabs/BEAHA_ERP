@@ -455,3 +455,13 @@ export async function adminLocationUsers(tx:Tx,actor:AuthorizedIdentity,filters:
  if(branchId&&warehouseId)userIds.whereIn('g.user_id',tx('locations_user_grant').where({location_id:warehouseId}).select('user_id'));
  return {userIds};
 }
+
+/** Bounded display-only assignment summary. Not a grant or an operational context. */
+export async function adminUserLocationSummary(tx:Tx,actor:AuthorizedIdentity,userIds:readonly string[]){
+ requireActions(actor,'identity.users.view','locations.view');if(!actor.role.protected||userIds.length>50)throw denied();
+ const result=new Map<string,{branches:number;warehouses:number;firstBranch:string|null;firstWarehouse:string|null}>();
+ if(!userIds.length)return result;
+ const rows=await tx('locations_user_grant as g').join('locations_location as l','l.id','g.location_id').whereIn('g.user_id',userIds).select('g.user_id').select(tx.raw("count(*) FILTER (WHERE l.type='BRANCH') AS branches, count(*) FILTER (WHERE l.type='WAREHOUSE') AS warehouses, min(l.name) FILTER (WHERE l.type='BRANCH') AS first_branch, min(l.name) FILTER (WHERE l.type='WAREHOUSE') AS first_warehouse")).groupBy('g.user_id') as {user_id:string;branches:string;warehouses:string;first_branch:string|null;first_warehouse:string|null}[];
+ for(const row of rows)result.set(row.user_id,{branches:Number(row.branches),warehouses:Number(row.warehouses),firstBranch:row.first_branch,firstWarehouse:row.first_warehouse});
+ return result;
+}
