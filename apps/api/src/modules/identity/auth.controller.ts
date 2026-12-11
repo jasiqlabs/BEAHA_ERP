@@ -3,7 +3,7 @@ import { IdentityAuthService } from './auth-service.ts';
 import type {PolicyStreamResponse} from './policy-streams.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import { requireBody, requireOrigin, sourceAddress } from './otp-policy.ts';
-import { browserCookie, sessionCookie, activeMeRequest } from './session-policy.ts';
+import { browserCookie, sessionCookie, activeMeRequest, SESSION_MAX_SECONDS } from './session-policy.ts';
 
 type Request = {headers:Record<string,string|string[]|undefined>;socket:{remoteAddress?:string};ip?:string};
 type Response = {setHeader(name:string,value:string):void};
@@ -20,7 +20,7 @@ export class AuthController{
   async verify(@Req() req:Request,@Body() body:unknown,@Res({passthrough:true}) res:Response){
     this.check(req);const b=requireBody(body,['flowRef','code']);
     const result=await this.auth.verify(b.flowRef,b.code,this.source(req),browserCookie(req.headers));
-    res.setHeader('Set-Cookie',sessionCookie(result.token,28800));
+    res.setHeader('Set-Cookie',sessionCookie(result.token,SESSION_MAX_SECONDS));
     return {user:result.user,csrfToken:result.csrfToken};
   }
   @Get('me') @Header('Cache-Control','no-store') me(@Req() req:Request){return this.auth.me(browserCookie(req.headers),activeMeRequest(req.headers));}
