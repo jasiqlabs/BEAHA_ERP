@@ -1,5 +1,5 @@
 import type {LocationView,LocationPage,LocationCreate,LocationPatch,RegistrationView,RegistrationPage,RegistrationCreate,RegistrationPatch,RegistrationLink,LocationOperationReceipt,GrantView,GrantInput,GrantResult,LocationContext,LocationOption,GrantOption,LocationStatus,LocationHistoryPage,LocationAssociationOption,LocationAssociationPage,LocationAssociationInput} from '@beaha/contracts';
-import {record,string,boolean,array,page,params,segment,read,write,bad,auditSummary} from '../identity/admin-api.ts';
+import {record,string,boolean,array,page,directoryPage,params,segment,read,write,bad,auditSummary} from '../identity/admin-api.ts';
 export const L={view:'locations.view',create:'locations.create',edit:'locations.edit',registrationView:'locations.registration.view',registrationManage:'locations.registration.manage',assign:'locations.assign_scope',context:'locations.context',status:'locations.change_status',history:'locations.history',associationManage:'locations.associations.manage'} as const;
 const nullable=(v:unknown)=>v===null?null:string(v);
 function locationView(v:unknown):LocationView{
@@ -20,13 +20,13 @@ export function assignmentNeedsRefresh(error:{code?:string}|null):boolean{return
 export function contextMatchesPolicy(context:{policyVersion:string},current:string):boolean{return context.policyVersion===current;}
 type Query=Record<string,string|number|boolean|undefined|null>;
 export const locationApi={
- async list(q:Query):Promise<LocationPage>{return page(await read('/locations'+params(q)),locationView);},
+ async list(q:Query):Promise<LocationPage>{return directoryPage(await read('/locations'+params(q)),locationView);},
  async detail(id:string){return locationView(await read('/locations/'+segment(id)));},
  async associations(id:string,type:LocationView['type'],cursor:string|null):Promise<LocationAssociationPage>{const result=page(await read('/locations/'+segment(id)+'/associations'+params({cursor})),associationOption);if(result.items.some(x=>x.type===type||x.id===id)||new Set(result.items.map(x=>x.id)).size!==result.items.length)return bad();return result;},
  async setAssociation(id:string,otherId:string,body:LocationAssociationInput,csrf:string):Promise<LocationView>{const result=locationView(await write('/locations/'+segment(id)+'/associations/'+segment(otherId),'PUT',body,csrf));if(result.id!==id)return bad();return result;},
  async create(body:LocationCreate,csrf:string){return locationView(await write('/locations','POST',body,csrf));},
  async edit(id:string,body:LocationPatch,csrf:string){return locationView(await write('/locations/'+segment(id),'PATCH',body,csrf));},
- async registrations(q:Query):Promise<RegistrationPage>{return page(await read('/locations/registrations'+params(q)),registrationView);},
+ async registrations(q:Query):Promise<RegistrationPage>{return directoryPage(await read('/locations/registrations'+params(q)),registrationView);},
  async registration(id:string){return registrationView(await read('/locations/registrations/'+segment(id)));},
  async createRegistration(body:RegistrationCreate,csrf:string){return registrationView(await write('/locations/registrations','POST',body,csrf));},
  async editRegistration(id:string,body:RegistrationPatch,csrf:string){return registrationView(await write('/locations/registrations/'+segment(id),'PATCH',body,csrf));},

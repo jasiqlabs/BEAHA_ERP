@@ -119,7 +119,7 @@ export class IdentityAdminService{
       const rows=await query.orderBy('u.display_name').orderBy('u.id').limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean}>;
       const items=rows.slice(0,limit).map(row=>({id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected}));
       const last=rows.length>limit?rows[limit-1]:undefined;
-      return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null,...(totals?{summary:totals}:{})};
+      return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null,...(totals?{summary:totals,locationFiltersAvailable:actor.role.protected&&actor.actions.includes('locations.view')&&!!this.locationUsers}:{})};
     });
   }
   async user(req:IdentityRequest,value:unknown){

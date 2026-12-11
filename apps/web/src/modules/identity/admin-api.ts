@@ -16,12 +16,14 @@ export function userSummary(v:unknown):UserSummary{const x=record(v);return {id:
 export function userDetail(v:unknown):UserDetail{const x=record(v);return {...userSummary(x),roleActive:boolean(x.roleActive),allowedActions:array(x.allowedActions,string),createdAt:string(x.createdAt),updatedAt:string(x.updatedAt),...(Object.hasOwn(x,'employeePortal')?{employeePortal:boolean(x.employeePortal)}:{})};}
 export function auditSummary(v:unknown):AuditSummary{const x=record(v);return {at:string(x.at),actorDisplay:string(x.actorDisplay),actionLabel:string(x.actionLabel),summary:string(x.summary)};}
 export function page<T>(v:unknown,parse:(x:unknown)=>T):{items:T[];nextCursor:string|null}{const x=record(v);return {items:array(x.items,parse),nextCursor:x.nextCursor===null?null:string(x.nextCursor)};}
+export function directoryPage<T>(v:unknown,parse:(x:unknown)=>T){const x=record(v),base=page(v,parse);if(!Object.hasOwn(x,'summary'))return base;const y=record(x.summary),total=number(y.total),active=number(y.active),inactive=number(y.inactive);if(active+inactive!==total)return bad();return {...base,summary:{total,active,inactive}};}
+export function userPage(v:unknown):UserPage{const x=record(v);return {...directoryPage(v,userSummary),...(Object.hasOwn(x,'locationFiltersAvailable')?{locationFiltersAvailable:boolean(x.locationFiltersAvailable)}:{})};}
 export function params(q:Record<string,string|number|boolean|undefined|null>){const out=new URLSearchParams();for(const [k,v] of Object.entries(q))if(v!==undefined&&v!==null&&v!=='')out.set(k,String(v));return out.size?'?'+out.toString():'';}
 export function segment(v:string){if(!/^[0-9a-f-]{36}$/i.test(v))throw new RequestFault(404,{code:'NOT_FOUND',message:'This record is unavailable. Return to the list and refresh.'});return v;}
 export async function read(path:string){return requestJson(path,{signal:AbortSignal.timeout(12000)});}
 export async function write(path:string,method:'POST'|'PATCH'|'PUT',body:object,csrf:string){return requestJson(path,{method,body:JSON.stringify(body),headers:{'X-CSRF-Token':csrf},signal:AbortSignal.timeout(20000)});}
 export const identityApi={
- async users(q:Record<string,string|number|boolean|undefined|null>):Promise<UserPage>{return page(await read('/identity/users'+params(q)),userSummary);},
+ async users(q:Record<string,string|number|boolean|undefined|null>):Promise<UserPage>{return userPage(await read('/identity/users'+params(q)));},
  async user(id:string):Promise<UserDetail>{return userDetail(await read('/identity/users/'+segment(id)));},
  async options(q:Record<string,string|number|boolean|undefined|null>):Promise<RoleOptionPage>{return page(await read('/identity/role-options'+params(q)),roleOption);},
  async createUser(body:UserCreate,csrf:string){return userDetail(await write('/identity/users','POST',body,csrf));},
@@ -35,7 +37,7 @@ export function roleSummary(v:unknown):RoleSummary{const x=record(v);return {id:
 export function roleDetail(v:unknown):RoleDetail{const x=record(v);return {...roleSummary(x),actionKeys:array(x.actionKeys,string),allowedActions:array(x.allowedActions,string),template:string(x.template)};}
 export function actionRegistry(v:unknown):ActionRegistry{const x=record(v);return {groups:array(x.groups,g=>{const y=record(g);return {moduleLabel:string(y.moduleLabel),features:array(y.features,f=>{const z=record(f);return {label:string(z.label),actions:array(z.actions,a=>{const q=record(a);return {key:string(q.key),label:string(q.label),kind:string(q.kind),assignable:boolean(q.assignable)};})};})};})};}
 export const roleApi={
- async roles(q:Record<string,string|number|boolean|undefined|null>):Promise<RolePage>{return page(await read('/identity/roles'+params(q)),roleSummary);},
+ async roles(q:Record<string,string|number|boolean|undefined|null>):Promise<RolePage>{return directoryPage(await read('/identity/roles'+params(q)),roleSummary);},
  async role(id:string){return roleDetail(await read('/identity/roles/'+segment(id)));},
  async actions(){return actionRegistry(await read('/identity/actions'));},
  async createRole(body:RoleCreate,csrf:string){return roleDetail(await write('/identity/roles','POST',body,csrf));},
