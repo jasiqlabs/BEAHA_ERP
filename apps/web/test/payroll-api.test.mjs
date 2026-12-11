@@ -13,7 +13,7 @@ test('issued payroll summary supports exact totals across multiple employees and
  const v={count:3,grossMinor:'18446744073709551614',deductionMinor:'300',netMinor:'18446744073709551314'};
  assert.deepEqual(parseIssuedPayrollSummary(v),v);
  assert.equal(aggregateMoney('2970000'),'₹29,700.00');
- assert.equal(aggregateMoney('18446744073709551614'),'₹18,44,67,44,07,37,09,55,161.14');
+ assert.equal(aggregateMoney('18446744073709551614'),'₹1,84,46,74,40,73,70,95,516.14');
  assert.deepEqual(parseIssuedPayrollSummary({count:0,grossMinor:'0',deductionMinor:'0',netMinor:'0'}),{count:0,grossMinor:'0',deductionMinor:'0',netMinor:'0'});
  for(const patch of [{count:-1},{count:0},{grossMinor:'01'},{deductionMinor:'-1'},{netMinor:'1'},{grossMinor:'1'.repeat(41)}])assert.throws(()=>parseIssuedPayrollSummary({...v,...patch}));
 });

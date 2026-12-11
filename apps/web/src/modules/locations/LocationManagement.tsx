@@ -120,7 +120,7 @@ function AssociationPage({row,choices,disabled,onChoose,onUnauthorized}:{row:Loc
  const items=load.data?.items.filter(x=>x.id!==row.id&&x.type===opposite&&(!choices||x.active))??[];
  useDebouncedSearch(search,query,value=>{setQuery(value);setCursor(null);setStack([]);},choices&&!disabled&&!scopeUnavailable(load.error));
  if(scopeUnavailable(load.error))return <p role="alert">Related locations are unavailable with your current access.</p>;
- return <section className="workspace-card admin-form" aria-label={choices?'Choose '+kind.toLowerCase():'Related '+kind.toLowerCase()+' locations'}>
+ return <section className="workspace-card admin-form location-association-card" aria-label={choices?'Choose '+kind.toLowerCase():'Related '+kind.toLowerCase()+' locations'}>
  <h2>{choices?'Select a '+kind.toLowerCase():row.type==='BRANCH'?'Related warehouses':'Related branches'}</h2>
  {!choices&&<p className="workspace-note">Only related locations you are authorized to view are shown. An association does not grant access or move stock.</p>}
  {choices&&<div className="admin-search"><input className="admin-input" aria-label={'Search '+kind.toLowerCase()+' names'} value={search} onChange={e=>setSearch(e.target.value)} maxLength={120} disabled={disabled}/></div>}

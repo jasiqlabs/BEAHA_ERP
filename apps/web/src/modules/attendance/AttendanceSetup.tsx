@@ -117,6 +117,6 @@ export function AttendanceSetup(props:Props){
  const purpose:Purpose=parts[1]==='roster'?'roster':parts[1]==='settings'?'settings':can(me,ATT.settingsView)?'settings':'roster';
  const branchId=parts[2],allowed=can(me,purpose==='settings'?ATT.settingsView:ATT.rosterView);
  if(!allowed||parts.length>3||(parts[1]&&parts[1]!=='settings'&&parts[1]!=='roster')||(branchId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(branchId)))return <main className="workspace-content attendance-content"><Title title="Access unavailable" back={()=>onNavigate(root)}/><p role="alert">This attendance action is not available with your current access.</p></main>;
- if(!branchId)return <Branches {...props} purpose={purpose}/>;
+ if(!branchId)return <Branches key={purpose+'|'+(props.workingLocation?.id??'')} {...props} purpose={purpose}/>;
  return purpose==='settings'?<Settings {...props} branchId={branchId}/>:<Roster {...props} branchId={branchId}/>;
 }
