@@ -7524,17 +7524,35 @@
     }
   },
   "global_location_switcher_20261211": {
-    "authority": "Owner requested separate feature branch and preceding design document; documentation-only checkpoint. No application implementation or release authorization inferred.",
+    "authority": "Owner requested the separate branch and design first, then explicitly directed safe implementation in the same branch on 11 December 2026. No merge or release authority.",
     "branch": "feature/beaha-global-location-switcher-20261211",
     "base": "b36ba5ad8f0dd7859b1a7ee283045880637c4a8e",
     "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
     "artifact": "specs/initiatives/beaha-erp/global-location-switcher.md",
     "guide_commit": "b83f01d0fa1368bcd64d8aa7eab0c5a88f2add02",
     "guide_blob": "0f37f273ac1219df61ea8d1d436a9c0c3edf759d",
-    "status": "DOCUMENTED_PROPOSAL",
+    "status": "SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
     "scope": "Existing-scope header working-location UX, single permitted location auto-selection, optional warehouse, applicable BE01–21 operational defaults; preserve transaction, administrative, reporting controls and independent authorization.",
-    "review": "Same-agent HLD/source compatibility review of proposal only; no exact visual acceptance, implementation or independent verification.",
-    "verification": "Documentation only; runtime and integrated QA NOT_RUN; no changes to original approvals or QA IDs.",
-    "next": "On owner-authorized continuation, inventory actual selectors and contracts in all modules, reconcile original QA, approve applicable references and implement/review/test in existing branch. No merge, deployment or CI."
+    "review": "Same-agent source and contract review, not independent review. Existing server location resolution, authorization, transaction ownership and database unchanged. Global searchable header dialog; fixed sole location; actor-bound tab preference; preserve draft and pending recovery, revalidate prior scope before discarding recovery; safe route roots and approved blank entry routes. Location defaults in affected modules; explicit transfer endpoints, analytical filters, admin grants, employee assignments and history controls retained. Existing roles without context action retain eligible explicit controls. Visual inspection not performed.",
+    "verification": {
+      "focused": "PASS 11/11, exit 0, node --experimental-strip-types --test test/working-location-preference.test.mjs; isolated exact source blobs copied via authenticated connector; Node 22.16.0, not locked Node24.",
+      "blobs": {
+        "helper": "f0c8ef9658a175ae9b98c5d5606c47f8f6981c9b",
+        "navigation": "945ca8babea9cb13b3847e8adc446d956c5579b8",
+        "test": "63b796556b00350a9bb05d6775e71ca542b23fce"
+      },
+      "full_build": "NOT_RUN; GitHub DNS prevents full local checkout; Node24 unavailable.",
+      "integration": "NOT_RUN actual browser desktop/tablet/mobile, role/scope API and DB regression, end-to-end original QA, performance or independent QA. Focused test does not exercise React integration or server.",
+      "original_QA": "Original approvals and QA IDs unchanged; BE02 US-002-QA01/02/04/05/06/07/09/10 affected paths source-reviewed only; unchanged assignment and permission tests require regression. All module acceptance gates remain pending."
+    },
+    "next": "Local developer on exact branch: locked Node24 npm ci; npm run build; npm run test:backend:unit; npm run test:web:unit; actual original QA and single/multi-location UI, stock, billing, returns, transfers, delivery, reports, role revocation, pending recovery and responsive regression; independent review before merge. No CI, deployment, migration, database writes or main merge.",
+    "source_revision": "a969208ca1ce5230dd99b6990e7dc4f5f7bf08d6",
+    "implementation_commits": [
+      "c8d24d0f45f47db30b708a0ce27ce1232fe78a13",
+      "c78379be3516794a5ee0f43703565b8de8c5c750",
+      "12bcefba16a37440190e86042a9bdd7a67921f36",
+      "14cc2dab1b2133d75811d9d10c1f173306ad03de",
+      "a969208ca1ce5230dd99b6990e7dc4f5f7bf08d6"
+    ]
   }
 }
