@@ -1,5 +1,6 @@
 import type { AuthMe, AuthResult, OtpFlow, Self, NavItem } from '@beaha/contracts';
 import { requestJson, RequestFault } from '../../shared/api.ts';
+import {sessionReadRetryable} from './form-review.ts';
 function obj(v:unknown):v is Record<string,unknown>{return !!v&&typeof v==='object'&&!Array.isArray(v);}
 function strings(v:unknown):v is string[]{return Array.isArray(v)&&v.every(x=>typeof x==='string');}
 function invalid():never{throw new RequestFault(0,{code:'INVALID_RESPONSE',message:'The response could not be confirmed.'});}
@@ -31,7 +32,16 @@ export const authApi={
   async request(mobile:string){return flow(await post('/auth/otp/request',{mobile}));},
   async resend(flowRef:string){return flow(await post('/auth/otp/resend',{flowRef}));},
   async verify(flowRef:string,code:string){return authResult(await post('/auth/otp/verify',{flowRef,code}));},
-  async me(interactive=false){return me(await requestJson('/auth/me',{signal:AbortSignal.timeout(12000),headers:interactive?{'X-BEAHA-Activity':'interactive'}:{}}));},
+  async me(interactive=false){
+    const read=()=>requestJson('/auth/me',{signal:AbortSignal.timeout(12000),headers:interactive?{'X-BEAHA-Activity':'interactive'}:{}}).then(me);
+    try{return await read();}catch(error){
+      // One recovery attempt for a transient session-read failure only. No OTP,
+      // logout, or business mutation is replayed, and a 401 is authoritative.
+      if(!(error instanceof RequestFault)||!sessionReadRetryable(error.status,error.details.code))throw error;
+      await new Promise<void>(resolve=>setTimeout(resolve,250));
+      return read();
+    }
+  },
   async logout(csrf:string){await post('/auth/logout',{},csrf);},
 };
 export type AuthApi=typeof authApi;
