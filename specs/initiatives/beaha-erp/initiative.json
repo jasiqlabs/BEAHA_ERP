@@ -7563,16 +7563,38 @@
     }
   },
   "people_payroll_uiux_20261211": {
-    "authority": "Owner requested review and proposal only, then explicitly requested separate branch from main and commit the agreed plan; no code, merge or deployment authority.",
+    "authority": "Owner requested design-only proposal and separate branch; subsequently explicitly authorized implementing the proposed UI improvements safely on this branch. No merge, release, new business or permission authority.",
     "branch": "feature/beaha-people-payroll-uiux-20261211",
     "base": "96faeab58b37641106b52b8eca014b82024b8bca",
     "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
     "artifact": "specs/initiatives/beaha-erp/people-payroll-uiux-plan.md",
     "plan_commit": "859da01e98ab264db1d2d91839a0f04767b16c1f",
     "plan_blob": "d6a6f90fddf16add80a74b1eb250316622ea7515",
-    "status": "DOCUMENTED_PROPOSAL",
+    "status": "SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
     "scope": "BE-03 employee and BE-04 attendance/roster/basic payroll/payslip/self-service UIUX; related BE-02 location-master and BE-01/shared navigation presentation only. Reuse existing User Management tables, forms, filters, action menus, summary components, searchable selects and global context. Preserve original business logic, scope and grants.",
-    "review": "Same-agent source and approved requirements/design review, eight owner screenshots and conceptual layout discussion; new reference asset acceptance and applicable planning approval pending. No actual runtime or independent QA.",
-    "next": "After explicit implementation authorization, reconcile exact affected canonical UIUX references/tasks/QA, obtain applicable design approval, review backend contracts and implement with shared component regression. No CI, merge or deployment."
+    "review": "Same-agent source and contract review only, no independent verification. Existing User Management DirectoryTable, SearchableSelect, RecordActions, DetailActions, StatusBadge, form/feedback components reused; no new library, server API, schema, backend permissions or payroll arithmetic. BE03 grouped create/edit and scoped directory, action menu, authorized workplace suggestion, identity-linked account picker and portal; BE04 direct attendance records with authoritative existing counts, inline date/status/workplace filters, shared roster/payroll/payslip tables and compact workplace/period selection, policy/workplace grouped sections, self attendance read via existing attendance-owned context API through App composition. BE02 separate branch/warehouse/registration submenu destinations, retain existing improved master forms and tables. Sidebar derivation requires delivered parent and action permission; original authorization root check retained. Explicit workspace selection wins over late suggestion, existing draft/mutation guards retained. Prior approved PRD/HLD/task definitions unchanged.",
+    "next": "Local developer on exact branch: required Node24 npm ci; npm run build; npm run test:backend:unit; npm run test:web:unit; run actual affected UI/role/scope, original case, payroll/attendance/security and other module regressions, verify existing user/role/location menus and layouts. Fix findings and record actual evidence before merge; no CI, merge or deployment.",
+    "source_revision": "13ab2d43d69293064bb2f0549c31e51de61ef39e",
+    "implementation_commits": [
+      "498090370a69104a56409fab8c72a58d8d9c3d72",
+      "bf5cbafd7ae83adf5723c985c453b4255ecdac4b",
+      "24bf44ce489a53b8580a53c58b24e8b61239b876",
+      "6e82bcc36f6e4f0b8e836e298d0ed829e676c945",
+      "65ed61c5bc5e3c2b65d2ce0406c875129509001b",
+      "b3807993459edfa6cc902a069dd9cec5306f1ecb",
+      "13ab2d43d69293064bb2f0549c31e51de61ef39e"
+    ],
+    "verification": {
+      "focused": "PASS 15/15, exit 0, node --experimental-strip-types --test test/working-location-preference.test.mjs; isolated Node 22.16.0 execution of exact source and test blobs copied via authenticated connector. Includes old location recovery and new action-specific menu and location return paths.",
+      "blobs": {
+        "navigation": "3d7bf256f9839f3e17447440d05609696e76fbb7",
+        "preference": "f0c8ef9658a175ae9b98c5d5606c47f8f6981c9b",
+        "test": "86b657cafbdbc2f53dcac7a859c3a65d9924041a"
+      },
+      "full_build": "NOT_RUN: GitHub DNS prevents full local checkout; Node24 unavailable. No full TypeScript/React build or complete web/backend suite.",
+      "integration": "NOT_RUN actual browser desktop/tablet/mobile/light-dark-system, real API/DB, role/salary/privacy, attendance camera/location and payroll issuance/printing workflows, performance measurements, independent QA; focused tests do not cover React rendering or backend.",
+      "original_QA": "BE03 US-001–005 and BE04 US-001–007 existing QA and related BE01/02 cases remain canonical. Affected source paths reviewed; full per-case forward/reverse trace, new visual reference acceptance and runtime evidence not complete. No original QA PASS claimed."
+    },
+    "remaining": "Employee and payroll aggregate KPI totals omitted because current page contracts do not expose authoritative aggregate totals; no fabricated totals or new backend API. Employee-specific cross-module attendance/payslip tabs not added without verified scoped contract; existing attendance and payslip navigation remains. Existing master directories/forms and some contextual tabs retained rather than rewrite working controls; direct workplace open uses explicit confirmed choice. New exact responsive visual acceptance, full regression and independent review outstanding."
   }
 }
