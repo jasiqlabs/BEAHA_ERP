@@ -1,3 +1,4 @@
+import {IssuedPayrollSummary} from './IssuedPayrollSummary.tsx';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
@@ -13,7 +14,7 @@ import {displayBusinessDate,displayAttendanceTime} from './attendance-mark-api.t
 import {payslipApi} from './payslip-api.ts';
 import './attendance.css';
 const can=(me:AuthMe,own:boolean)=>own?me.deliveredActions.includes(PAY.own)&&me.deliveredActions.includes('employees.portal.access'):me.deliveredActions.includes(PAY.view);
-type Scope={branch:AttendanceReportBranch;p:Period};
+type Scope={branch:AttendanceReportBranch;p:Period;employeeId?:string;employeeName?:string};
 type Props={me:AuthMe;onUnauthorized:()=>void};
 function useLoad<T>(load:()=>Promise<T>,key:string,onUnauthorized:()=>void){
  const [revision,setRevision]=useState(0),[state,setState]=useState<{token:string;data:T|null;error:Notice|null;busy:boolean}>({token:'',data:null,error:null,busy:true});const token=key+'|'+revision;
@@ -31,15 +32,15 @@ function Detail({id,own,onBack,onUnauthorized}:Props&{id:string;own:boolean;onBa
  const v=print??r.data;
  return <><Title title="Issued payslip" back={onBack}/><Alert value={error??r.error}/>{r.busy?<Busy/>:hidden||r.error?<button className="secondary-button" onClick={()=>{setHidden(false);setError(null);r.refresh();}}>Refresh payslip</button>:v?<><Slip v={v}/>{print&&createPortal(<div className="payslip-print-authorized" aria-hidden="true"><Slip v={print}/></div>,document.body)}<div className="admin-actions payslip-controls"><button className="primary-button" disabled={printing} onClick={()=>void prepare()}>{printing?'Checking access…':'Print / Save PDF'}</button></div></>:null}</>;
 }
-export function PayslipHistory(props:Props&{scope?:Scope;onBack:()=>void}){const own=!props.scope;return can(props.me,own)?<History key={props.me.user.id+'|'+props.me.policyVersion+'|'+(props.scope?props.scope.branch.id+'|'+props.scope.p.year+'|'+props.scope.p.month:'own')} {...props}/>:<><Title title="Payslip access unavailable" back={props.onBack}/><p role="alert">Contact your administrator to review your payslip access.</p></>;}
+export function PayslipHistory(props:Props&{scope?:Scope;onBack:()=>void}){const own=!props.scope;return can(props.me,own)?<History key={props.me.user.id+'|'+props.me.policyVersion+'|'+(props.scope?props.scope.branch.id+'|'+props.scope.p.year+'|'+props.scope.p.month+'|'+(props.scope.employeeId??''):'own')} {...props}/>:<><Title title="Payslip access unavailable" back={props.onBack}/><p role="alert">Contact your administrator to review your payslip access.</p></>;}
 function History({me,scope,onBack,onUnauthorized}:Props&{scope?:Scope;onBack:()=>void}){
- const preferenceKey=scope?'payslips:'+scope.branch.id+':'+scope.p.year+':'+scope.p.month:null;
+ const preferenceKey=scope?'payslips:'+scope.branch.id+':'+scope.p.year+':'+scope.p.month+':'+(scope.employeeId??''):null;
  const [search,setSearch]=useViewPreference(preferenceKey?preferenceKey+':search':null,()=>''),[query,setQuery]=useViewPreference(preferenceKey?preferenceKey+':query':null,()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<string|null>(null);
- const cursor=stack.at(-1)??null,r=useLoad<PayslipPage>(()=>scope?payslipApi.list(scope.branch.id,scope.p,{search:query,cursor,limit:25}):payslipApi.own({cursor,limit:25}),query+'|'+(cursor??''),onUnauthorized);
+ const cursor=stack.at(-1)??null,r=useLoad<PayslipPage>(()=>scope?payslipApi.list(scope.branch.id,scope.p,{search:scope.employeeId?'':query,cursor,limit:25,employeeId:scope.employeeId,includeSummary:true}):payslipApi.own({cursor,limit:25}),query+'|'+(cursor??''),onUnauthorized);
  useActiveReadRefresh(!selected&&!r.busy,r.refresh);
- useDebouncedSearch(search,query,value=>{setQuery(value);setStack([null]);},!!scope&&!selected);
+ useDebouncedSearch(search,query,value=>{setQuery(value);setStack([null]);},!!scope&&!scope.employeeId&&!selected);
  if(selected)return <PayslipDetail me={me} id={selected} own={!scope} onBack={()=>setSelected(null)} onUnauthorized={onUnauthorized}/>;
- return <><Title title={scope?'Issued payslips':'My payslips'} subtitle={scope?scope.branch.name+' · '+periodLabel(scope.p):'Your issued salary records'} back={onBack}/>{scope&&<form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);r.refresh();}}><input className="admin-input" aria-label="Search employees" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)} placeholder="Search employees"/></form>}<button className="secondary-button" disabled={r.busy} onClick={()=>{setStack([null]);r.refresh();}}>Refresh payslips</button>{r.busy?<Busy/>:r.error?<><Alert value={r.error}/></>:r.data?.items.length?<DirectoryTable label="Issued payslip records" rows={r.data.items} columns={[
+ return <><Title title={scope?'Issued payslips':'My payslips'} subtitle={scope?(scope.employeeName?scope.employeeName+' · ':'')+scope.branch.name+' · '+periodLabel(scope.p):'Your issued salary records'} back={onBack}/>{scope&&<IssuedPayrollSummary summary={r.data?.issuedSummary} busy={r.busy} matching/>}{scope&&!scope.employeeId&&<form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);r.refresh();}}><input className="admin-input" aria-label="Search employees" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)} placeholder="Search employees"/></form>}<button className="secondary-button" disabled={r.busy} onClick={()=>{setStack([null]);r.refresh();}}>Refresh payslips</button>{r.busy?<Busy/>:r.error?<><Alert value={r.error}/></>:r.data?.items.length?<DirectoryTable label="Issued payslip records" rows={r.data.items} columns={[
  {key:'name',label:scope?'Employee':'Period',primary:true,render:v=>scope?v.employeeName:periodLabel(v)},
  {key:'workplace',label:'Workplace',render:v=>v.branchName},
  {key:'period',label:scope?'Period':'Company',render:v=>scope?periodLabel(v):v.companyName},

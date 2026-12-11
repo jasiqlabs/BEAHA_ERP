@@ -28,7 +28,7 @@ function recordsPage(v:unknown):AttendanceRecordsPage{
 }
 function branch(v:unknown):AttendanceReportBranch{const x=record(v);return {id:selfieRef(x.id),name:string(x.name),active:boolean(x.active)};}
 export type HistoryQuery={from:string;to:string;cursor?:string|null;limit?:number};
-export type RecordsQuery=HistoryQuery&{branchIds?:string;status?:Status};
+export type RecordsQuery=HistoryQuery&{branchIds?:string;status?:Status;employeeId?:string};
 export const attendanceHistoryApi={
  async own(q:HistoryQuery){return ownPage(await read('/attendance/me/history'+params(q)));},
  async records(q:RecordsQuery){return recordsPage(await read('/attendance/records'+params(q)));},

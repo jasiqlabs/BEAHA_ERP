@@ -10,7 +10,7 @@ import {displayBusinessDate,displayAttendanceTime} from './attendance-mark-api.t
 import {attendanceHistoryApi,HISTORY,RECORDS,PHOTO} from './attendance-history-api.ts';
 import type {Status} from './attendance-history-api.ts';
 import './attendance.css';
-type Props={workingLocation?:LocationOption;me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own:boolean};
+type Props={employeeId?:string;employeeName?:string;workingLocation?:LocationOption;me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own:boolean};
 const allowed=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
 const label:Record<Status,string>={PRESENT:'Present',ABSENT:'Absent',NOT_MARKED:'Not yet marked',UNKNOWN:'Unknown'};
 function scheduleText(row:AttendanceHistoryRow){
@@ -64,12 +64,12 @@ function Results(props:Props&{filter:Filter;onFilters:()=>void;filterEditor?:Rea
  const cursor=stack.at(-1)??null;
  const pending=()=>{setSelected(null);setState({data:null,error:null,busy:true});};
  useEffect(()=>{let live=true;setSelected(null);setState({data:null,error:null,busy:true});const q={from:filter.from,to:filter.to,cursor,limit:25};
- const task=own?attendanceHistoryApi.own(q):attendanceHistoryApi.records({...q,...(filter.branches.length?{branchIds:filter.branches.map(x=>x.id).join(',')}:{}),...(filter.status?{status:filter.status}:{})});
- void task.then(data=>{if(live)setState({data,error:null,busy:false});}).catch(e=>{if(live){const error=notice(e);setState({data:null,error,busy:false});if(error.status===401)onUnauthorized();}});return()=>{live=false;};},[cursor,rev,filter,own,me.policyVersion]);
+ const task=own?attendanceHistoryApi.own(q):attendanceHistoryApi.records({...q,...(props.employeeId?{employeeId:props.employeeId}:{}),...(filter.branches.length?{branchIds:filter.branches.map(x=>x.id).join(',')}:{}),...(filter.status?{status:filter.status}:{})});
+ void task.then(data=>{if(live)setState({data,error:null,busy:false});}).catch(e=>{if(live){const error=notice(e);setState({data:null,error,busy:false});if(error.status===401)onUnauthorized();}});return()=>{live=false;};},[cursor,rev,filter,own,me.policyVersion,props.employeeId]);
  useActiveReadRefresh(!selected&&!state.busy,()=>setRev(n=>n+1));
  if(selected&&!own&&allowed(me,RECORDS))return <Detail row={selected} me={me} onBack={()=>{pending();setRev(x=>x+1);}} onUnauthorized={onUnauthorized}/>;
  const data=state.data,counts=data&&'counts'in data?data.counts:null;
- return <main className="workspace-content attendance-content"><Title title={own?'My attendance history':'Attendance records'} subtitle={displayBusinessDate(filter.from)+' – '+displayBusinessDate(filter.to)}/>
+ return <main className="workspace-content attendance-content"><Title title={own?'My attendance history':'Attendance records'} subtitle={(props.employeeName?props.employeeName+' · ':'')+displayBusinessDate(filter.from)+' – '+displayBusinessDate(filter.to)}/>
  {own&&<Tabs {...props}/>}<div className="admin-actions"><button className="secondary-button" aria-expanded={!!props.filterEditor} onClick={props.onFilters}>Filters</button><button className="secondary-button" disabled={state.busy} onClick={()=>{pending();setStack([null]);setRev(n=>n+1);}}>Refresh</button></div>
  {props.filterEditor}
  {!own&&<p className="workspace-note">{filter.branches.length?filter.branches.map(x=>x.name).join(', '):'All authorized workplaces'} · {filter.status?label[filter.status]:'All statuses'}</p>}
@@ -87,11 +87,11 @@ function Results(props:Props&{filter:Filter;onFilters:()=>void;filterEditor?:Rea
 </>:null}</main>;
 }
 export function AttendanceHistory(props:Props){
- return <AttendanceHistoryScreen key={props.me.user.id+'|'+props.me.policyVersion+'|'+props.own} {...props}/>;
+ return <AttendanceHistoryScreen key={props.me.user.id+'|'+props.me.policyVersion+'|'+props.own+'|'+(props.employeeId??'')} {...props}/>;
 }
 function AttendanceHistoryScreen(props:Props){
  const permitted=props.own?allowed(props.me,HISTORY)&&allowed(props.me,'employees.portal.access'):allowed(props.me,RECORDS);
- const [filter,setFilter]=useViewPreference<Filter|null>('attendance:'+String(props.own)+':filter',()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=(k:string)=>parts.find(p=>p.type===k)?.value;const today=get('year')+'-'+get('month')+'-'+get('day');return {from:today,to:today,branches:!props.own&&props.workingLocation?.active?[{id:props.workingLocation.id,name:props.workingLocation.name+(props.workingLocation.type==='WAREHOUSE'?' (Warehouse)':' (Branch)'),active:true}]:[],status:''};}),[editing,setEditing]=useState(()=>!filter);
+ const [filter,setFilter]=useViewPreference<Filter|null>('attendance:'+String(props.own)+':filter:'+ (props.employeeId??''),()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=(k:string)=>parts.find(p=>p.type===k)?.value;const today=get('year')+'-'+get('month')+'-'+get('day');return {from:today,to:today,branches:!props.own&&!props.employeeId&&props.workingLocation?.active?[{id:props.workingLocation.id,name:props.workingLocation.name+(props.workingLocation.type==='WAREHOUSE'?' (Warehouse)':' (Branch)'),active:true}]:[],status:''};}),[editing,setEditing]=useState(()=>!filter);
  if(!permitted)return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><p role="alert">Contact your administrator to review your attendance permissions.</p></main>;
  if(!filter)return <main className="workspace-content attendance-content"><Title title={props.own?'My attendance history':'Attendance records'}/><FilterForm initial={{from:'',to:'',branches:[],status:''}} own={props.own} onApply={f=>{setFilter(f);setEditing(false);}} onUnauthorized={props.onUnauthorized}/></main>;
  return <Results key={JSON.stringify(filter)} {...props} filter={filter} onFilters={()=>setEditing(v=>!v)} filterEditor={editing?<FilterForm initial={filter} own={props.own} onApply={f=>{setFilter(f);setEditing(false);}} onCancel={()=>setEditing(false)} onUnauthorized={props.onUnauthorized}/>:undefined}/>;
