@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {directorySummary,parseSummaryFlag} from '../../platform/directory-summary.ts';
+import {directorySummary,parseSummaryFlag,parseDirectorySort} from '../../platform/directory-summary.ts';
 import type {Knex} from 'knex';
 import {scopeTarget} from './public.ts';
 import {IdentityAuthService} from './auth-service.ts';
@@ -102,9 +102,9 @@ export class IdentityAdminService{
     });
   }
   async users(req:IdentityRequest,input:unknown){
-    const {q,limit,cursor}=pageInput(input,['search','roleId','active','includeSummary','branchId','warehouseId']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),includeSummary=parseSummaryFlag(q.includeSummary),branchId=q.branchId===undefined?undefined:id(q.branchId,'branchId'),warehouseId=q.warehouseId===undefined?undefined:id(q.warehouseId,'warehouseId'),keys=requireAdminKeys(this.env);
+    const {q,limit,cursor}=pageInput(input,['search','roleId','active','includeSummary','branchId','warehouseId','sort']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),includeSummary=parseSummaryFlag(q.includeSummary),sort=parseDirectorySort(q.sort),branchId=q.branchId===undefined?undefined:id(q.branchId,'branchId'),warehouseId=q.warehouseId===undefined?undefined:id(q.warehouseId,'warehouseId'),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{
-      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit,...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit,...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{}),...(sort==='desc'?{sort}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const query=limitRoleQuery(tx('identity_users as u').join('identity_roles as r','r.id','u.role_id').select('u.*','r.name as role_name','r.protected as role_protected'),actor,'r');
       if(branchId||warehouseId){
         if(!actor.role.protected||!actor.actions.includes('locations.view'))throw denied();
@@ -115,8 +115,8 @@ export class IdentityAdminService{
       if(roleId)query.where('u.role_id',roleId);if(active!==undefined)query.where('u.active',active);
       if(search){const mobile=mobilePrefix(search);query.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhere('u.mobile_e164','like',mobile+'%');});}
       const totals=includeSummary?await directorySummary(tx,query,'u'):undefined;
-      if(anchor)query.whereRaw('(u.display_name,u.id) > (?,?::uuid)',anchor);
-      const rows=await query.orderBy('u.display_name').orderBy('u.id').limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean}>;
+      if(anchor)query.whereRaw(sort==='desc'?'(u.display_name,u.id) < (?,?::uuid)':'(u.display_name,u.id) > (?,?::uuid)',anchor);
+      const rows=await query.orderBy('u.display_name',sort).orderBy('u.id',sort).limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean}>;
       const items=rows.slice(0,limit).map(row=>({id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected}));
       const last=rows.length>limit?rows[limit-1]:undefined;
       return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null,...(totals?{summary:totals,locationFiltersAvailable:actor.role.protected&&actor.actions.includes('locations.view')&&!!this.locationUsers}:{})};
@@ -228,9 +228,9 @@ export class IdentityAdminService{
   }
 
   async roles(req:IdentityRequest,input:unknown){
-    const {q,limit,cursor}=pageInput(input,['search','active','includeSummary']),search=searchText(q.search),active=queryActive(q.active),includeSummary=parseSummaryFlag(q.includeSummary),keys=requireAdminKeys(this.env);
+    const {q,limit,cursor}=pageInput(input,['search','active','includeSummary','sort']),search=searchText(q.search),active=queryActive(q.active),includeSummary=parseSummaryFlag(q.includeSummary),sort=parseDirectorySort(q.sort),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.roleView],interactive:true},async(tx,actor)=>{
-      const binding=cursorBinding(keys.cursor,actor,'roles',{search,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const binding=cursorBinding(keys.cursor,actor,'roles',{search,active,limit,...(sort==='desc'?{sort}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const grants=tx('identity_role_actions as g').join('identity_actions as a','a.action_key','g.action_key').where('a.delivered',true).select('g.role_id').count('* as permission_count').groupBy('g.role_id').as('gc');
       const members=tx('identity_users').select('role_id').count('* as assigned_count').groupBy('role_id').as('uc');
       const query=limitRoleQuery(tx('identity_roles as r'),actor,'r');
@@ -238,8 +238,8 @@ export class IdentityAdminService{
       if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
       const totals=includeSummary?await directorySummary(tx,query,'r'):undefined;
       query.leftJoin(grants,'gc.role_id','r.id').leftJoin(members,'uc.role_id','r.id').select('r.*','gc.permission_count','uc.assigned_count');
-      if(anchor)query.whereRaw('(r.name_key,r.id) > (?,?::uuid)',anchor);
-      const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1) as Array<AdminRole&{permission_count:string|number|null;assigned_count:string|number|null}>,rootCount=(await allActions(tx)).length;
+      if(anchor)query.whereRaw(sort==='desc'?'(r.name_key,r.id) < (?,?::uuid)':'(r.name_key,r.id) > (?,?::uuid)',anchor);
+      const rows=await query.orderBy('r.name_key',sort).orderBy('r.id',sort).limit(limit+1) as Array<AdminRole&{permission_count:string|number|null;assigned_count:string|number|null}>,rootCount=(await allActions(tx)).length;
       const last=rows.length>limit?rows[limit-1]:undefined;
       return {items:rows.slice(0,limit).map(r=>roleSummary(r,r.protected?rootCount:Number(r.permission_count??0),Number(r.assigned_count??0))),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,...(totals?{summary:totals}:{})};
     });

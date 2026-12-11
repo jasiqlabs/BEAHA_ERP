@@ -69,7 +69,7 @@ export function parseRegistrationLink(input: unknown) {
 
 /** Pure bounded query shape. Cursor authentication and scoped filtering are not performed here. */
 export function parseDirectoryQuery(input: unknown, kind: 'locations' | 'registrations', allowSummary=false) {
-  const x = fields(input, [], ['search','status','limit','cursor',...(kind === 'locations' ? ['type'] : []),...(allowSummary?['includeSummary']:[])]);
+  const x = fields(input, [], ['search','status','limit','cursor',...(kind === 'locations' ? ['type'] : []),...(allowSummary?['includeSummary','sort']:[])]);
   const limit = x.limit === undefined ? '25' : x.limit;
   if (typeof limit !== 'string' || !/^[1-9][0-9]?$/.test(limit) || Number(limit) > 50) return invalid('limit','Choose up to 50 records per page.');
   const max = kind === 'locations' ? 120 : 160;
@@ -80,7 +80,8 @@ export function parseDirectoryQuery(input: unknown, kind: 'locations' | 'registr
   const cursor = x.cursor;
   if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(cursor))) return invalid('cursor','Refresh the list to continue.');
   if(x.includeSummary!==undefined&&x.includeSummary!=='true'&&x.includeSummary!=='false')return invalid('includeSummary','Choose a valid summary option.');
-  return {search: search.trim(), status, limit: Number(limit), cursor, ...(x.includeSummary==='true'?{includeSummary:true}:{}), ...(kind === 'locations' && x.type !== undefined ? {type: locationType(x.type)} : {})};
+  if(x.sort!==undefined&&x.sort!=='asc'&&x.sort!=='desc')return invalid('sort','Choose a valid name sort order.');
+  return {search: search.trim(), status, limit: Number(limit), cursor, ...(x.sort==='desc'?{sort:'desc' as const}:{}), ...(x.includeSummary==='true'?{includeSummary:true}:{}), ...(kind === 'locations' && x.type !== undefined ? {type: locationType(x.type)} : {})};
 }
 
 /** Literal prefix for a parameterized LIKE expression with explicit ESCAPE '!'. */

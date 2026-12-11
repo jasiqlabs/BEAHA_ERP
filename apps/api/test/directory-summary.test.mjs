@@ -28,3 +28,13 @@ test('aggregate clones existing owner query and does not alter the paginated sou
  assert.deepEqual(await directorySummary(tx,source,'u'),{total:29,active:20,inactive:9});
  assert.deepEqual(calls,['clone','clearSelect',['select','aggregate'],'first']);
 });
+
+test('directory sorting is strictly allowlisted and ascending is backward compatible',async()=>{
+ const {parseDirectorySort}=await import('../src/platform/directory-summary.ts');
+ assert.equal(parseDirectorySort(undefined),'asc');assert.equal(parseDirectorySort('asc'),'asc');assert.equal(parseDirectorySort('desc'),'desc');
+ for(const invalid of ['name','DESC','desc;select 1',[],{},null])assert.throws(()=>parseDirectorySort(invalid));
+ assert.deepEqual(parseDirectoryQuery({sort:'asc'},'locations',true),parseDirectoryQuery({},'locations',true));
+ assert.equal(parseDirectoryQuery({sort:'desc'},'locations',true).sort,'desc');
+ assert.equal(parseDirectoryQuery({sort:'desc'},'registrations',true).sort,'desc');
+ assert.throws(()=>parseDirectoryQuery({sort:'desc'},'locations'));assert.throws(()=>parseDirectoryQuery({sort:['asc','desc']},'registrations',true));
+});

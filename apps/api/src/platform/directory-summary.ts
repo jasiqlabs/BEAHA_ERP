@@ -28,3 +28,10 @@ export async function directorySummary(tx:Knex.Transaction,query:Knex.QueryBuild
  const row=await query.clone().clearSelect().select(tx.raw('count(*) AS total, count(*) FILTER (WHERE ?? = true) AS active, count(*) FILTER (WHERE ?? = false) AS inactive',[alias+'.active',alias+'.active'])).first();
  return parseDirectorySummary(row);
 }
+
+/** Only the existing stable name order is reversible; never accept SQL expressions. */
+export function parseDirectorySort(value:unknown):'asc'|'desc' {
+ if(value===undefined||value==='asc')return 'asc';
+ if(value==='desc')return 'desc';
+ throw new ApiFault(422,{code:'VALIDATION',field:'sort',message:'Choose a valid name sort order.'});
+}

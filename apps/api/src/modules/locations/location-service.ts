@@ -61,8 +61,8 @@ export class LocationService{
    if('type'in x&&x.type)q.where('l.type',x.type);if(x.status)q.where('l.active',x.status==='active');
    if(x.search)q.whereRaw("l.name_key LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
    const totals=x.includeSummary?await directorySummary(tx,q,'l'):undefined;
-   if(anchor)q.whereRaw('(l.name_key,l.id) > (?,?::uuid)',anchor);
-   const rows=await q.orderBy('l.name_key').orderBy('l.id').limit(x.limit+1) as LocationRow[],last=rows.length>x.limit?rows[x.limit-1]:undefined;
+   if(anchor)q.whereRaw(x.sort==='desc'?'(l.name_key,l.id) < (?,?::uuid)':'(l.name_key,l.id) > (?,?::uuid)',anchor);
+   const rows=await q.orderBy('l.name_key',x.sort??'asc').orderBy('l.id',x.sort??'asc').limit(x.limit+1) as LocationRow[],last=rows.length>x.limit?rows[x.limit-1]:undefined;
    return {items:rows.slice(0,x.limit).map(row=>locationView(row,actor)),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,...(totals?{summary:totals}:{})};
   });
  }
@@ -143,8 +143,8 @@ export class LocationService{
    const q=limitRegistrations(tx<RegistrationRow>('locations_registration as r').select('r.*',tx.raw('lower(r.legal_name) AS sort_name')),tx,actor);
    if(x.status)q.where('r.active',x.status==='active');if(x.search)q.whereRaw("lower(r.legal_name) LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
    const totals=x.includeSummary?await directorySummary(tx,q,'r'):undefined;
-   if(anchor)q.whereRaw('(lower(r.legal_name),r.id) > (?,?::uuid)',anchor);
-   const rows=await q.orderByRaw('lower(r.legal_name),r.id').limit(x.limit+1) as Array<RegistrationRow&{sort_name:string}>,last=rows.length>x.limit?rows[x.limit-1]:undefined;
+   if(anchor)q.whereRaw(x.sort==='desc'?'(lower(r.legal_name),r.id) < (?,?::uuid)':'(lower(r.legal_name),r.id) > (?,?::uuid)',anchor);
+   const rows=await q.orderByRaw(x.sort==='desc'?'lower(r.legal_name) desc,r.id desc':'lower(r.legal_name),r.id').limit(x.limit+1) as Array<RegistrationRow&{sort_name:string}>,last=rows.length>x.limit?rows[x.limit-1]:undefined;
    return {items:rows.slice(0,x.limit).map(registrationView),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null,...(totals?{summary:totals}:{})};
   });
  }
