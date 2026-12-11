@@ -1,10 +1,12 @@
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {DirectorySummaryCards} from '../../shared/DirectorySummary.tsx';
+import {LocationDirectoryFilter} from './LocationDirectoryFilter.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel,LoadingState} from '../../shared/Loading.tsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
-import type {AuthMe,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
+import type {AuthMe,DirectorySummary,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
 import {identityApi,permissions as P} from './admin-api.ts';
 import {useEmployeePortalReview,EmployeePortalReviewPanel} from './EmployeePortalReview.tsx';
 import {LocationAssignments} from '../locations/LocationAssignments.tsx';
@@ -15,26 +17,29 @@ import {accessUnavailable,rebaseField,eligibleRoleChoices,replacementRole} from 
 const base='/administration/users';
 type Props={me:AuthMe;path:string;onNavigate:(p:string)=>void;onUnauthorized:()=>void};
 function may(me:AuthMe,...keys:string[]){return keys.every(k=>me.deliveredActions.includes(k));}
-type Filters={search:string;roleId:string;active:string};
-const emptyFilters:Filters={search:'',roleId:'',active:''};
+type Filters={search:string;roleId:string;active:string;branchId:string;warehouseId:string};
+const emptyFilters:Filters={search:'',roleId:'',active:'',branchId:'',warehouseId:''};
 function Directory({me,onNavigate,onUnauthorized}:Props){
  const [filters,setFilters]=useViewPreference('users:draft',()=>({...emptyFilters})),[applied,setApplied]=useViewPreference('users:applied',()=>({...emptyFilters})),[showFilters,setShowFilters]=useState(false);
  const [items,setItems]=useState<UserSummary[]>([]),[roleOptions,setRoleOptions]=useState<RoleOption[]>([]),[next,setNext]=useState<string|null>(null),[stack,setStack]=useState<(string|null)[]>([null]);
  const [pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null),[loaded,setLoaded]=useState(false),[accessError,setAccessError]=useState<Notice|null>(null);
+ const [summary,setSummary]=useState<DirectorySummary|null>(null),[locationFiltersAvailable,setLocationFiltersAvailable]=useState(false);
  const sequence=useRef(0),canCreate=may(me,P.userCreate,P.userAssign);
  const load=useCallback(async(f:Filters,cursor:string|null)=>{
-  const id=++sequence.current;setPending(true);setError(null);setLoaded(false);setItems([]);setNext(null);
-  try{const page=await identityApi.users({...f,cursor,limit:25});if(id!==sequence.current)return;setItems(page.items);setNext(page.nextCursor);setLoaded(true);setAccessError(null);setRoleOptions(old=>{const all=new Map(old.map(x=>[x.id,x]));for(const item of page.items)all.set(item.role.id,item.role);return [...all.values()];});}
-  catch(e){if(id!==sequence.current)return;const n=notice(e);setError(n);if(n.status===401||n.status===403||n.status===404){setRoleOptions([]);setShowFilters(false);setAccessError(n);}if(n.status===401)onUnauthorized();}finally{if(id===sequence.current)setPending(false);}
+  const id=++sequence.current;setPending(true);setError(null);setLoaded(false);setItems([]);setNext(null);setSummary(null);
+  try{const page=await identityApi.users({...f,cursor,limit:25,includeSummary:true});if(id!==sequence.current)return;setItems(page.items);setNext(page.nextCursor);setSummary(page.summary??null);setLocationFiltersAvailable(page.locationFiltersAvailable===true);setLoaded(true);setAccessError(null);setRoleOptions(old=>{const all=new Map(old.map(x=>[x.id,x]));for(const item of page.items)all.set(item.role.id,item.role);return [...all.values()];});}
+  catch(e){if(id!==sequence.current)return;const n=notice(e);setError(n);if(n.status===401||n.status===403||n.status===404){setRoleOptions([]);setLocationFiltersAvailable(false);setShowFilters(false);setAccessError(n);}if(n.status===401)onUnauthorized();}finally{if(id===sequence.current)setPending(false);}
  },[onUnauthorized]);
  useEffect(()=>{void load(applied,stack[stack.length-1]);return()=>{sequence.current++;};},[applied,stack,load]);
  useActiveReadRefresh(!pending,()=>{void load(applied,stack[stack.length-1]);});
- function apply(e?:FormEvent){e?.preventDefault();setApplied({...filters});setStack([null]);setShowFilters(false);}
- function clear(){setFilters(emptyFilters);setApplied({...emptyFilters});setStack([null]);}
- if(accessError)return <main className="workspace-content enterprise-admin"><Title title="Users"/><Alert value={error??accessError}/><button className="secondary-button" disabled={pending} onClick={()=>setStack([null])}>Refresh list</button></main>;
+ function apply(e?:FormEvent){e?.preventDefault();setSummary(null);setApplied({...filters});setStack([null]);setShowFilters(false);}
+ function clear(){setSummary(null);setFilters(emptyFilters);setApplied({...emptyFilters});setStack([null]);}
+ if(accessError)return <main className="workspace-content enterprise-admin"><Title title="Users"/><Alert value={error??accessError}/><button className="secondary-button" disabled={pending} onClick={()=>setStack([null])}>Refresh list</button><button className="secondary-button" onClick={clear}>Clear search and filters</button></main>;
  return <><main className="workspace-content enterprise-admin"><Title title="Users" subtitle={canCreate?'Manage authorized accounts':'Read-only directory'} action={canCreate&&<button className="primary-button" onClick={()=>onNavigate(base+'/new')}>Create user</button>}/>
+ <DirectorySummaryCards summary={summary} busy={pending} noun="users"/>
  <form className="admin-search" onSubmit={apply}><input className="admin-input" aria-label="Search name or mobile" placeholder="Search name / mobile" value={filters.search} maxLength={120} onChange={e=>setFilters(f=>({...f,search:e.target.value}))}/><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" aria-expanded={showFilters} onClick={()=>setShowFilters(v=>!v)}>Filters</button></form>
- {showFilters&&<form className="workspace-card admin-filters" onSubmit={apply}><Field label="Role" id="filter-role"><select className="admin-select" id="filter-role" value={filters.roleId} onChange={e=>setFilters(f=>({...f,roleId:e.target.value}))}><option value="">All visible roles</option>{filters.roleId&&!roleOptions.some(r=>r.id===filters.roleId)&&<option value={filters.roleId}>Previously selected role</option>}{roleOptions.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></Field><Field label="Status" id="filter-status"><select className="admin-select" id="filter-status" value={filters.active} onChange={e=>setFilters(f=>({...f,active:e.target.value}))}><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select></Field><div className="admin-actions"><button className="primary-button">Apply filters</button><button className="secondary-button" type="button" onClick={clear}>Clear filters</button></div></form>}
+ {showFilters&&<form className="workspace-card admin-filters" onSubmit={apply}><Field label="Role" id="filter-role"><select className="admin-select" id="filter-role" value={filters.roleId} onChange={e=>setFilters(f=>({...f,roleId:e.target.value}))}><option value="">All visible roles</option>{filters.roleId&&!roleOptions.some(r=>r.id===filters.roleId)&&<option value={filters.roleId}>Previously selected role</option>}{roleOptions.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></Field><Field label="Status" id="filter-status"><select className="admin-select" id="filter-status" value={filters.active} onChange={e=>setFilters(f=>({...f,active:e.target.value}))}><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select></Field>{locationFiltersAvailable&&may(me,'locations.view')&&<><LocationDirectoryFilter type="BRANCH" value={filters.branchId??''} onChange={branchId=>setFilters(f=>({...f,branchId}))} onUnauthorized={onUnauthorized}/><LocationDirectoryFilter type="WAREHOUSE" value={filters.warehouseId??''} onChange={warehouseId=>setFilters(f=>({...f,warehouseId}))} onUnauthorized={onUnauthorized}/><p className="workspace-note admin-location-filter-note">Location filters match explicit assignments; selecting both requires both assignments. They do not change working context.</p></>}<div className="admin-actions"><button className="primary-button">Apply filters</button><button className="secondary-button" type="button" onClick={clear}>Clear filters</button></div></form>}
+ {(applied.branchId||applied.warehouseId)&&<p className="workspace-note">Location assignment filter applied.</p>}
  {Object.values(applied).some(Boolean)&&<button className="text-button" onClick={clear}>Clear search and filters</button>}
  {pending?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setStack([null])}>Refresh list</button></>:loaded&&items.length===0?<section className="workspace-card admin-empty"><h2>{Object.values(applied).some(Boolean)?'No matching users':'No users available'}</h2><p>{Object.values(applied).some(Boolean)?'Try a different search or clear filters.':'Authorized accounts will appear here.'}</p>{stack.length>1&&<button className="secondary-button" onClick={()=>setStack(s=>s.slice(0,-1))}>Previous page</button>}</section>:<DirectoryTable label="User directory" rows={items} columns={[
  {key:'name',label:'Name',primary:true,render:u=>u.name},

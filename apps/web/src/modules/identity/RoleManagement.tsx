@@ -1,10 +1,11 @@
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
+import {DirectorySummaryCards} from '../../shared/DirectorySummary.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
-import type {AuthMe,RoleSummary,RoleDetail,RoleCreate,RoleEdit,RoleStatus,UserSummary,ActionRegistry} from '@beaha/contracts';
+import type {AuthMe,DirectorySummary,RoleSummary,RoleDetail,RoleCreate,RoleEdit,RoleStatus,UserSummary,ActionRegistry} from '@beaha/contracts';
 import {roleApi,permissions as P} from './admin-api.ts';
 import {PORTAL,useEmployeePortalReview,EmployeePortalReviewPanel} from './EmployeePortalReview.tsx';
 import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from './AdminShared.tsx';
@@ -16,15 +17,16 @@ const has=(me:AuthMe,...keys:string[])=>keys.every(k=>me.deliveredActions.includ
 const labels=(reg:ActionRegistry,keys:string[])=>reg.groups.flatMap(g=>g.features.flatMap(f=>f.actions)).filter(a=>keys.includes(a.key)).map(a=>a.label);
 function RoleDirectory({me,onNavigate,onUnauthorized}:Props){
  const [search,setSearch]=useViewPreference('roles:search',()=>''),[active,setActive]=useViewPreference('roles:status',()=>''),[filter,setFilter]=useViewPreference('roles:applied',()=>({search:'',active:''})),[items,setItems]=useState<RoleSummary[]>([]),[stack,setStack]=useState<(string|null)[]>([null]),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null),[show,setShow]=useState(false),[accessError,setAccessError]=useState<Notice|null>(null);
+ const [summary,setSummary]=useState<DirectorySummary|null>(null);
  const seq=useRef(0);
- const load=useCallback(async()=>{const n=++seq.current;setPending(true);setError(null);setItems([]);setNext(null);try{const p=await roleApi.roles({...filter,cursor:stack.at(-1),limit:25});if(n===seq.current){setItems(p.items);setNext(p.nextCursor);setAccessError(null);}}catch(e){if(n===seq.current){const v=notice(e);setError(v);if(v.status===401||v.status===403||v.status===404){setAccessError(v);setShow(false);}if(v.status===401)onUnauthorized();}}finally{if(n===seq.current)setPending(false);}},[filter,stack,onUnauthorized]);
+ const load=useCallback(async()=>{const n=++seq.current;setPending(true);setError(null);setItems([]);setNext(null);setSummary(null);try{const p=await roleApi.roles({...filter,cursor:stack.at(-1),limit:25,includeSummary:true});if(n===seq.current){setItems(p.items);setNext(p.nextCursor);setSummary(p.summary??null);setAccessError(null);}}catch(e){if(n===seq.current){const v=notice(e);setError(v);if(v.status===401||v.status===403||v.status===404){setAccessError(v);setShow(false);}if(v.status===401)onUnauthorized();}}finally{if(n===seq.current)setPending(false);}},[filter,stack,onUnauthorized]);
  useEffect(()=>{void load();return()=>{seq.current++;};},[load]);
  useActiveReadRefresh(!pending,()=>{void load();});
- function apply(e:FormEvent){e.preventDefault();setFilter({search,active});setStack([null]);setShow(false);}
+ function apply(e:FormEvent){e.preventDefault();setSummary(null);setFilter({search,active});setStack([null]);setShow(false);}
  if(accessError)return <main className="workspace-content enterprise-admin"><Title title="Roles & permissions"/><Alert value={error??accessError}/><button className="secondary-button" disabled={pending} onClick={()=>setStack([null])}>Refresh</button></main>;
- return <><main className="workspace-content enterprise-admin"><Title title="Roles & permissions" subtitle="Manage delivered permissions and role assignments" action={has(me,P.roleCreate,P.roleGrants)&&<button className="primary-button" onClick={()=>onNavigate(base+'/new')}>Create role</button>}/><form className="admin-search" onSubmit={apply}><input className="admin-input" aria-label="Search role" placeholder="Search role" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" aria-expanded={show} onClick={()=>setShow(v=>!v)}>Filters</button></form>
+ return <><main className="workspace-content enterprise-admin"><Title title="Roles & permissions" subtitle="Manage delivered permissions and role assignments" action={has(me,P.roleCreate,P.roleGrants)&&<button className="primary-button" onClick={()=>onNavigate(base+'/new')}>Create role</button>}/><DirectorySummaryCards summary={summary} busy={pending} noun="roles"/><form className="admin-search" onSubmit={apply}><input className="admin-input" aria-label="Search role" placeholder="Search role" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" aria-expanded={show} onClick={()=>setShow(v=>!v)}>Filters</button></form>
  {show&&<form className="workspace-card admin-filters" onSubmit={apply}><Field label="Status" id="role-status"><select id="role-status" className="admin-select" value={active} onChange={e=>setActive(e.target.value)}><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select></Field><button className="primary-button">Apply filters</button></form>}
- {(filter.search||filter.active)&&<button className="text-button" onClick={()=>{setSearch('');setActive('');setFilter({search:'',active:''});setStack([null]);}}>Clear search and filters</button>}
+ {(filter.search||filter.active)&&<button className="text-button" onClick={()=>{setSearch('');setActive('');setSummary(null);setFilter({search:'',active:''});setStack([null]);}}>Clear search and filters</button>}
  {pending?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setStack([null])}>Refresh</button></>:items.length?<DirectoryTable label="Role directory" rows={items} columns={[
  {key:'name',label:'Role name',primary:true,render:r=>r.name},
  {key:'description',label:'Description',render:r=>r.description||'Not entered'},
