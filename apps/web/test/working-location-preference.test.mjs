@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {clearWorkingLocationPreference,readWorkingLocationPreference,rememberWorkingLocation,confirmedWorkingLocation,locationChangeBlocked} from '../src/modules/locations/working-location-preference.ts';
+const actor='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
+const a={id:'20000000-0000-4000-8000-000000000001',name:'Branch A',type:'BRANCH',active:true};
+const w={id:'20000000-0000-4000-8000-000000000002',name:'Warehouse W',type:'WAREHOUSE',active:true};
+const context=(branches,warehouses,activeSelection,fixed,policyVersion='1')=>({branches,warehouses,activeSelection,fixed,policyVersion,scopeRevision:'1'});
+function storage(){const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k),map};}
+test('one authorized branch is fixed without requiring a warehouse',()=>assert.deepEqual(confirmedWorkingLocation(context([a],[],a.id,true),'1'),a));
+test('one authorized warehouse is fixed without acquiring a branch',()=>assert.deepEqual(confirmedWorkingLocation(context([],[w],w.id,true),'1'),w));
+test('multiple locations never silently choose the first one',()=>assert.equal(confirmedWorkingLocation(context([a],[w],null,false),'1'),undefined));
+test('explicit selection requires the exact active server-confirmed option and policy',()=>{
+ assert.deepEqual(confirmedWorkingLocation(context([a],[w],w.id,false),'1',w.id),w);
+ assert.equal(confirmedWorkingLocation(context([a],[w],a.id,false),'1',w.id),undefined);
+ assert.equal(confirmedWorkingLocation(context([a],[w],w.id,false,'2'),'1',w.id),undefined);
+ assert.equal(confirmedWorkingLocation(context([a],[],w.id,false),'1',w.id),undefined);
+ assert.equal(confirmedWorkingLocation(context([a],[{...w,active:false}],w.id,false),'1',w.id),undefined);
+});
+test('revoked remembered location does not automatically fall back to another fixed location',()=>assert.equal(confirmedWorkingLocation(context([a],[],a.id,true),'1',w.id),undefined));
+test('empty authorized scope cannot be selected',()=>assert.equal(confirmedWorkingLocation(context([],[],null,false),'1'),undefined));
+test('tab preference is actor-bound and cleared on account mismatch or logout',()=>{
+ const s=storage();rememberWorkingLocation(actor,a.id,s);assert.equal(readWorkingLocationPreference(actor,s),a.id);
+ assert.equal(readWorkingLocationPreference(other,s),undefined);assert.equal(s.map.size,0);
+ rememberWorkingLocation(actor,w.id,s);clearWorkingLocationPreference(s);assert.equal(readWorkingLocationPreference(actor,s),undefined);
+});
+test('bad or unavailable storage is safe',()=>{
+ const s=storage();rememberWorkingLocation(actor,'bad',s);assert.equal(s.map.size,0);
+ s.map.set('beaha-working-location-preference-v1','{invalid');assert.equal(readWorkingLocationPreference(actor,s),undefined);
+ const fail={getItem(){throw Error('denied');},setItem(){throw Error('denied');},removeItem(){throw Error('denied');}};
+ assert.equal(readWorkingLocationPreference(actor,fail),undefined);assert.doesNotThrow(()=>rememberWorkingLocation(actor,a.id,fail));
+});
+test('pending or unknown logical operation blocks every location change',()=>{
+ assert.equal(locationChangeBlocked(true,false,a.id,w.id),true);
+ assert.equal(locationChangeBlocked(true,false,undefined,a.id),true);
+ assert.equal(locationChangeBlocked(true,true,a.id,a.id),true);
+});
+test('inherited uncertainty blocks switching but permits initial read context for recovery',()=>{
+ assert.equal(locationChangeBlocked(false,true,a.id,w.id),true);
+ assert.equal(locationChangeBlocked(false,true,undefined,a.id),false);
+ assert.equal(locationChangeBlocked(false,true,a.id,a.id),false);
+ assert.equal(locationChangeBlocked(false,false,a.id,w.id),false);
+});
