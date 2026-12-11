@@ -7349,9 +7349,9 @@
     "artifact": "specs/initiatives/beaha-erp/enterprise-uiux-guide.md",
     "guide_commit": "33a576e51d45b88b7bc8a299af070edaeedbb855",
     "guide_blob": "3ed95eb8022ec6dafe08daf3867036677fbd3d1b",
-    "status": "PILOT_LIVE_KPI_AND_LOCATION_FILTER_SOURCE_IMPLEMENTED_INTEGRATION_PENDING",
+    "status": "ADMINISTRATION_PILOT_SOURCE_UPDATED_COMPONENT_AND_SQL_CHECKS_PASSED_FULL_REGRESSION_PENDING",
     "review": "Same-agent source review, not independent. Existing shared DirectoryTable, Workspace, AdminShared, theme and accepted identity/location reference patterns reviewed. Three TSX changes reverse to byte-identical baseline after removing added classes; original CSS prefix identical, new selectors scoped to enterprise-admin. Existing Open handlers, API calls and permissions preserved. No backend, migration, authentication, financial or inventory change.",
-    "next": "Run full locked Node24 checkout/build/unit and PG17 integration with authorized/denied actors, cursor binding, distinct counts, location intersection, revoked rights and scope changes; measure aggregate latency. Complete actual page and filter interaction/visual checks; contextual action menus and remaining form/detail/mobile working-location refinements remain pending. Preserve original QA dual traces and independent release gates. No merge/deploy.",
+    "next": "Local developer: checkout exact feature head with locked Node24 dependencies; build and run complete unit suites including committed admin-record-actions and directory-summary tests. Apply authorized migrations to a dedicated QA database, then run real application list/detail/create/edit/menu/working-context integration, original QA forward/reverse traces, role/scope revocation and cursor binding tests, concurrency/load and independent release review. No merge or deployment authorized.",
     "source_revision": "a94b5bfa7bf80ae651800a90e211fcb2d7dc3cc7",
     "source_changes": [
       "apps/web/src/modules/identity/UserManagement.tsx",
@@ -7403,6 +7403,32 @@
         "pg_api": "NOT_RUN; actual SQL and integrated authorization/revocation/cursors/latency require local developer isolated PG17.",
         "original_QA": "NOT_RUN full required original-case source/runtime dual traces",
         "independent": "NOT_RUN"
+      }
+    },
+    "completion_20261211": {
+      "authority": "Owner requested completion of the eight remaining Administration pilot items on existing feature branch; no expanded business fields or release authorization.",
+      "source_revision": "c482385e8fb14aabb0bcc3aa24b831249e107227",
+      "design_revision": "effca74a84a2ee627f95c2c3bd6d4b8377479d8c",
+      "menu_revision": "667a0d0546476f04ca5389eb2f244037380e4d7f",
+      "sort_contract_revision": "71538af4f767c5c1b844dae579c284042fb87adf",
+      "sort_backend_revision": "f0ea71e855c4391e07be48f9bbeb77b7354d599e",
+      "controls_revision": "bf9e3c8702fa6a8b0f08527e5de145a0177bb798",
+      "implemented": [
+        "Permission-aware contextual menus for five directories with on-demand authoritative detail and existing guarded routes, direct record-name navigation, protected accounts/roles checks, safe loading/denied/retry, policy-change/visibility invalidation, keyboard dismissal and focus restoration.",
+        "Bounded server-side A–Z/Z–A name ordering, keyset cursor binding, 10/25/50 page sizes, matching totals, KPI status drilldown, searchable role and location options where authorized, reset controls.",
+        "Header-level detail actions, compact detail/editor sections, responsive controls, accessible mobile working-location visibility, duplicate Back removal only where actual local Back exists."
+      ],
+      "review": "Owner-delegated focused design and same-agent source review, not independent. Existing authentication, mutation authorization, route confirmations, version/CSRF handling and business workflows retained. No generic deletion, unsupported concept-image fields or metrics, new registration/auth flows, arbitrary SQL sort, or dependency/DB schema change. Menu forward path reads owner-scoped record and effective permissions before action navigation; reverse path retains guarded existing mutation routes and server authorization. Sort allowlist, cursor binding, direction-matched comparison and stable ID tie breaker reviewed. Original case-by-case dual traces not completed.",
+      "verification": {
+        "focused_backend": "PASS 5/5 local tests, Node22.16, exact directory-summary.ts blob 919403ec78c321fc2dc2c8f7c61100b1ddce6f06 and http-fault.ts blob 1d9c91f196c2f0af99e18098300fef547faa8931; summary flags/counts/cloned query and sort allowlist. Isolated fixture, not whole committed suite.",
+        "component": "PASS 15 viewport/theme groups x 8 grouped interactions (120 groups), rerun after final direct-name link styling. Actual shared components, theme and styles; synthetic callbacks and fixture shell, minimal Alert/notice substitute. 1440/1024/768/390/320 widths, Light/Dark/System. No horizontal overflow or page errors; desktop/mobile captures inspected; menu bounds, keyboard/focus, retry, read-only, delayed policy change, privacy suspension, 401, direct record navigation and controls tested. Results SHA256 4625db369b3a722ce6e8508fd9dd6e68fd702ec4aaebcceea4fe60cbebc63ee0; final menu CSS blob 0b1ecffc75aa498517db48e3cf9c882af00bcde8. Not actual full application pages.",
+        "db": "PASS limited read-only checks on authorized Neon qa-be13-series-20261128/beaha_test_manual_demo, PG18.7, restricted beaha_app role confirmed; role lacks superuser/createrole/createdb/bypassrls and cannot create public schema objects, insert migration ledger or truncate checked users/grants tables. Actual aggregate counts reconcile on tiny QA dataset. SQL CTE synthetic assignment intersection, active count, descending tie and next-page checks all true; no persistent fixture writes. Actual EXPLAIN ANALYZE execution ms: users .093, roles .023, branches 5.978, registration .034, grant intersection/page .223. Existing supporting indexes inspected. Not representative load or application-level authorization benchmark.",
+        "full_build": "NOT_RUN GitHub DNS fails in local execution shell; connector source access and offline fixture runtime available. Locked Node24/React19.3.1 build and full unit suites not executed.",
+        "committed_tests": "New admin-record-actions test registered; full committed web and API suites not run here.",
+        "integration": "NOT_RUN actual full app five directory journeys, create/edit validation, working-location runtime, authorization and cursor revocation. QA database has only migrations 001–010, empty grant set; PG18.7 not specified PG17. No production database access or writes.",
+        "original_QA": "NOT_RUN full original-case dual traces.",
+        "independent": "NOT_RUN",
+        "release": "NOT_AUTHORIZED; no main merge, deployment manually triggered, CI or migration executed."
       }
     }
   }
