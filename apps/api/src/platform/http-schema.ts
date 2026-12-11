@@ -682,6 +682,70 @@ export const openApi ={
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "protected",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "createdFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "createdTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           }
         ]
       },
@@ -1747,6 +1811,34 @@ export const openApi ={
           },
           {
             "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "protected",
             "in": "query",
             "required": false,
             "schema": {
@@ -2821,6 +2913,47 @@ export const openApi ={
                 "WAREHOUSE"
               ]
             }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "registrationLink",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "linked",
+                "unlinked"
+              ]
+            }
+          },
+          {
+            "name": "associatedLocationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ]
       },
@@ -3093,6 +3226,47 @@ export const openApi ={
                 "active",
                 "inactive"
               ]
+            }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "gstStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configured",
+                "unconfigured"
+              ]
+            }
+          },
+          {
+            "name": "stateCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{2}$"
             }
           }
         ]
@@ -42889,6 +43063,55 @@ export const openApi ={
           },
           "protected": {
             "type": "boolean"
+          },
+          "roleActive": {
+            "type": "boolean"
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "locationSummary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "allLocations": {
+                "type": "boolean"
+              },
+              "branches": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "warehouses": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "firstBranch": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "firstWarehouse": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "allLocations",
+              "branches",
+              "warehouses",
+              "firstBranch",
+              "firstWarehouse"
+            ]
           }
         },
         "required": [
@@ -43057,6 +43280,29 @@ export const openApi ={
           "summary"
         ]
       },
+      "DirectorySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inactive": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "total",
+          "active",
+          "inactive"
+        ]
+      },
       "UserPage": {
         "type": "object",
         "additionalProperties": false,
@@ -43072,6 +43318,12 @@ export const openApi ={
               "string",
               "null"
             ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DirectorySummary"
+          },
+          "locationFiltersAvailable": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -43212,6 +43464,15 @@ export const openApi ={
           "assignmentRevision": {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "canCopy": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -43308,6 +43569,9 @@ export const openApi ={
               "string",
               "null"
             ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DirectorySummary"
           }
         },
         "required": [
@@ -43572,6 +43836,9 @@ export const openApi ={
               "string",
               "null"
             ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DirectorySummary"
           }
         },
         "required": [
@@ -43699,6 +43966,9 @@ export const openApi ={
               "string",
               "null"
             ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DirectorySummary"
           }
         },
         "required": [
