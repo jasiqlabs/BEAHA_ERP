@@ -71,7 +71,8 @@ export function App(){
   const [workingLocation,setWorkingLocation]=useState<{actor:string;policyVersion:string;option:LocationOption;fixed:boolean}|null>(null);
   const [appearance,setAppearance]=useState<Appearance>(readAppearance),[working,setWorking]=useState(false);
   const sequence=useRef(0),active=useRef(false),loggingOut=useRef(logoutPending()),csrf=useRef('');
-  const lastInteractive=useRef(0),refreshing=useRef(false),policyStreamReady=useRef(false);
+  const lastInteractive=useRef(0),pendingInteraction=useRef<number|null>(null),refreshing=useRef(false),policyStreamReady=useRef(false);
+  const unauthorizedCheck=useRef(false);
   const returnFromLocation=useRef<{actor:string;policyVersion:string;path:string}|null>(null);
   const currentPath=useRef(path);currentPath.current=path;
   // Non-sensitive browser history position; no actor, location, record or draft payload.
@@ -85,7 +86,7 @@ export function App(){
     if(screen!=='private'){reveal();return;}
     if(me&&active.current&&!loggingOut.current&&!refreshing.current&&verifiedSequence.current===sequence.current&&document.visibilityState!=='hidden')reveal();
   },[me,screen]);
-  const refresh=useCallback(async(interactive=false,hide=true)=>{
+  const refresh=useCallback(async function refresh(interactive=false,hide=true){
     if(loggingOut.current||(!hide&&refreshing.current))return;
     refreshing.current=true;const id=++sequence.current;
     if(hide){suspend();if(!active.current){setMe(null);setScreen('checking');}}
@@ -96,14 +97,22 @@ export function App(){
       if(verifiedActor.current!==identity)suspend();
       verifiedActor.current=identity;verifiedSequence.current=id;
       retainLogicalOperations(current.user.id,current.deliveredActions);setMe(current);active.current=true;csrf.current=current.csrfToken;
-      if(interactive)lastInteractive.current=Date.now();
+      if(interactive){lastInteractive.current=Date.now();pendingInteraction.current=null;}
       setScreen('private');
     }catch(e){
       if(id!==sequence.current||loggingOut.current)return;
-      const wasActive=active.current;suspend();active.current=false;verifiedActor.current='';setWorkingLocation(null);setMe(null);csrf.current='';
+      const wasActive=active.current;suspend();active.current=false;pendingInteraction.current=null;verifiedActor.current='';setWorkingLocation(null);setMe(null);csrf.current='';
       if(e instanceof RequestFault&&e.status===401){clearLogicalOperations();setScreen(wasActive?'expired':'login');history.replaceState(null,'','/login');}
       else setScreen('unavailable');
-    }finally{if(id===sequence.current)refreshing.current=false;}
+    }finally{
+      if(id===sequence.current){
+        refreshing.current=false;
+        const queued=pendingInteraction.current;pendingInteraction.current=null;
+        // Credit only recent real activity that overlapped a passive access check.
+        // Never renew on an idle timer, hidden tab, failed check or logout.
+        if(!interactive&&queued!==null&&Date.now()-queued<60000&&Date.now()-lastInteractive.current>=60000&&active.current&&!loggingOut.current&&document.visibilityState==='visible')void refresh(true,false);
+      }
+    }
   },[]);
   useEffect(()=>{applyAppearance(appearance);},[appearance]);
   useEffect(()=>{
@@ -119,8 +128,8 @@ export function App(){
       if(!force&&refreshing.current&&document.documentElement.dataset.privateSuspended==='true')return;
       void refresh(false,true);
     }
-    function hidden(){if(document.visibilityState==='hidden'&&active.current){suspend();++sequence.current;refreshing.current=false;}else if(document.visibilityState==='visible'&&active.current)restore();}
-    function pagehide(){if(active.current){suspend();++sequence.current;refreshing.current=false;}}
+    function hidden(){if(document.visibilityState==='hidden'&&active.current){pendingInteraction.current=null;suspend();++sequence.current;refreshing.current=false;}else if(document.visibilityState==='visible'&&active.current)restore();}
+    function pagehide(){if(active.current){pendingInteraction.current=null;suspend();++sequence.current;refreshing.current=false;}}
     function pageshow(e:PageTransitionEvent){if(e.persisted)restore(true);}
     const focusRestore=()=>restore(),onlineRestore=()=>restore(true);
     function pop(){
@@ -138,7 +147,10 @@ export function App(){
       returnFromLocation.current=null;currentPath.current=target;setPath(target);restore(true);
     }
     function interactive(e:Event){
-      if(e.isTrusted&&active.current&&!loggingOut.current&&Date.now()-lastInteractive.current>=60000){lastInteractive.current=Date.now();void refresh(true,false);}
+      if(!e.isTrusted||!active.current||loggingOut.current||document.visibilityState!=='visible'||navigator.onLine===false)return;
+      if(Date.now()-lastInteractive.current<60000)return;
+      if(refreshing.current){pendingInteraction.current=Date.now();return;}
+      void refresh(true,false);
     }
     // Local and remote changes send only a hint. Auth/me remains authority.
     // Defer until the confirmed mutation callback has completed its navigation.
@@ -147,8 +159,8 @@ export function App(){
     const policyTimer=window.setInterval(()=>{if(!policyStreamReady.current&&active.current&&!loggingOut.current&&!refreshing.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,false);},30000);
     // Reconnect is another access-validation boundary. No activity credit is granted.
     window.addEventListener('online',onlineRestore);window.addEventListener('focus',focusRestore);window.addEventListener('pageshow',pageshow);window.addEventListener('pagehide',pagehide);window.addEventListener('popstate',pop);
-    document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);
-    return ()=>{unsubscribe();window.clearInterval(policyTimer);window.removeEventListener('online',onlineRestore);window.removeEventListener('focus',focusRestore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);};
+    document.addEventListener('visibilitychange',hidden);window.addEventListener('pointerdown',interactive);window.addEventListener('keydown',interactive);window.addEventListener('wheel',interactive,{passive:true});
+    return ()=>{unsubscribe();window.clearInterval(policyTimer);window.removeEventListener('online',onlineRestore);window.removeEventListener('focus',focusRestore);window.removeEventListener('pageshow',pageshow);window.removeEventListener('pagehide',pagehide);window.removeEventListener('popstate',pop);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pointerdown',interactive);window.removeEventListener('keydown',interactive);window.removeEventListener('wheel',interactive);};
   },[refresh]);
   const streamActor=screen==='private'?me?.user.id:undefined;
   const contextPolicy=screen==='private'&&me?.deliveredActions.includes('locations.context')?me.policyVersion:undefined;
@@ -200,7 +212,9 @@ export function App(){
       setScreen('logout');
     }finally{setWorking(false);}
   }
-  const unauthorized=useCallback(()=>{if(loggingOut.current)return;suspend();verifiedActor.current='';setWorkingLocation(null);clearLogicalOperations();++sequence.current;refreshing.current=false;active.current=false;setMe(null);csrf.current='';setScreen('expired');history.replaceState(null,'','/login');},[]);
+  // A stale or concurrent operation response must not itself discard a valid session.
+  // Mask immediately, then let the authoritative /auth/me check decide.
+  const unauthorized=useCallback(()=>{if(loggingOut.current||!active.current||unauthorizedCheck.current)return;suspend();unauthorizedCheck.current=true;void refresh(false,true).finally(()=>{unauthorizedCheck.current=false;});},[refresh]);
   if(screen==='private'&&me){const returnTo=returnFromLocation.current;const returnPath=returnTo?.actor===me.user.id&&returnTo.policyVersion===me.policyVersion?locationReturnPath(returnTo.path,me.navigation,me.deliveredActions):'/home';const currentLocation=workingLocation?.actor===me.user.id&&workingLocation.policyVersion===me.policyVersion?workingLocation.option:undefined;return <><ViewPreferences key={JSON.stringify([me.user.id,me.policyVersion])} scope={currentLocation?.id??''}><Workspace key={me.user.id+':'+me.policyVersion} me={me} path={path} appearance={appearance} onAppearance={setAppearance} onNavigate={navigate} onSignOut={()=>{if(confirmDraftLeave())void signOut()}} workingLocation={currentLocation?.name} workingLocationType={currentLocation?.type} workingLocationFixed={!!currentLocation&&workingLocation?.fixed===true}>{path==='/administration/finance-providers'&&<FinanceProviders key={path} me={me} onBack={()=>navigate('/home')} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/users')&&<UserManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/roles')&&<RoleManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path.startsWith('/administration/locations')&&<LocationManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/employees'||path.startsWith('/employees/'))&&<EmployeeManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/customers'||path.startsWith('/customers/'))&&<CustomerManagement key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized} onInvoiceHistory={me.deliveredActions.includes('sales.history.view')?customerId=>navigate('/sales/customer/'+customerId):undefined}/>}{(path==='/purchases'||path.startsWith('/purchases/'))&&<PurchaseManagement key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path==='/billing/series'&&<BillingManagement key={path} me={me} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/sales-returns/history'||path.startsWith('/sales-returns/history/'))&&<SalesReturnHistory key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/leads'||path.startsWith('/leads/'))&&<LeadManagement key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/complaints'||path.startsWith('/complaints/'))&&<ComplaintManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized} onAccessChanged={()=>void refresh(false,true)}/>}{(path==='/reports'||path.startsWith('/reports/'))&&<ReportManagement me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized} onAccessChanged={()=>void refresh(false,true)}/>}{(path==='/journals'||path.startsWith('/journals/'))&&<JournalManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized} onAccessChanged={()=>void refresh(false,true)}/>}{(path==='/purchase-returns/history'||path.startsWith('/purchase-returns/history/'))&&<PurchaseReturnHistory key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path==='/purchase-returns'&&<PurchaseReturnManagement me={me} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path==='/sales-returns'&&<SalesReturnManagement me={me} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/estimates'||path.startsWith('/estimates/'))&&<EstimateManagement key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/sales'||path.startsWith('/sales/'))&&<SalesRegister key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{path==='/pos'&&<PosManagement key={path} me={me} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized} financeComplete={financeCashierApi.complete} confirmedFinanceAction={result=><FinanceCompletionStatus csrf={me.csrfToken} key={result.saleRef} saleId={result.saleRef} onUnauthorized={unauthorized}/>} reviewAction={(quoteInput,review,complete)=><FinanceCashierLauncher onComplete={complete} key={review.fingerprint} actorContext={me.user.id+':'+me.policyVersion} deliveredActions={me.deliveredActions} csrf={me.csrfToken} quoteInput={quoteInput} reviewedFingerprint={review.fingerprint} quoteExpiresAt={review.expiresAt} payableMinor={review.payableMinor} onUnauthorized={unauthorized}/>}/>}{(path==='/delivery'||path.startsWith('/delivery/'))&&<DeliveryManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/wallet'||path.startsWith('/wallet/'))&&<WalletManagement key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/discounts'||path.startsWith('/discounts/')||path==='/coupons'||path.startsWith('/coupons/'))&&<DiscountManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/stock-transfers'||path.startsWith('/stock-transfers/'))&&<TransferManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/inventory'||path.startsWith('/inventory/'))&&<InventoryManagement key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/catalog'||path.startsWith('/catalog/'))&&<ProductCatalog key={path} me={me} path={path} workingLocation={currentLocation} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/tax-policies'||path.startsWith('/tax-policies/'))&&<ProductTaxManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/products'||path.startsWith('/products/'))&&<ProductManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>}{(path==='/attendance'||path.startsWith('/attendance/'))&&(path==='/attendance/me/payslips'?<OwnPayslips key={path} me={me} onNavigate={navigate} onUnauthorized={unauthorized}/>:path.startsWith('/attendance/payroll')?<PayrollManagement key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>:path==='/attendance/mark'||(path==='/attendance'&&me.deliveredActions.includes('attendance.own.mark'))?<AttendanceMark key={path} me={me} onNavigate={navigate} onUnauthorized={unauthorized}/>:path==='/attendance/records'||(path==='/attendance'&&me.deliveredActions.includes('attendance.records.view'))?<AttendanceHistory key={path} own={false} me={me} onNavigate={navigate} onUnauthorized={unauthorized}/>:path==='/attendance/history'||(path==='/attendance'&&me.deliveredActions.includes('attendance.own.history'))?<AttendanceHistory key={path} own={true} me={me} onNavigate={navigate} onUnauthorized={unauthorized}/>:<AttendanceSetup key={path} me={me} path={path} onNavigate={navigate} onUnauthorized={unauthorized}/>)}{path==='/employee-portal'&&<EmployeePortal key={me.policyVersion} me={me} onUnauthorized={unauthorized} onNavigate={navigate}/>} {path==='/working-location'&&<WorkingLocation key={me.user.id+':'+me.policyVersion} me={me} returnPath={returnPath} selectedId={currentLocation?.id} scopeChanged={!!workingLocation&&!currentLocation} onAccessChanged={()=>{setWorkingLocation(null);void refresh(false,true);}} onSelected={(option,policyVersion,fixed)=>setWorkingLocation({actor:me.user.id,policyVersion,option,fixed})} onNavigate={navigate} onUnauthorized={unauthorized}/>}</Workspace></ViewPreferences><div className="private-loading"><LoadingState message="Checking access…"/></div></>;}
   if(screen==='login')return <AuthScreen onAuthenticated={authenticated}/>;
   if(screen==='checking')return <AuthLayout><h1>Checking sign-in</h1><LoadingState message="Please wait."/></AuthLayout>;
