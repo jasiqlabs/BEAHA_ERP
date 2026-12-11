@@ -1,4 +1,5 @@
-import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
+import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
+import {SearchableSelect} from '../../shared/SearchableSelect.tsx';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
@@ -8,7 +9,6 @@ import type {Notice} from '../identity/AdminShared.tsx';
 import {displayBusinessDate,displayAttendanceTime} from './attendance-mark-api.ts';
 import {attendanceHistoryApi,HISTORY,RECORDS,PHOTO} from './attendance-history-api.ts';
 import type {Status} from './attendance-history-api.ts';
-import {LoadingState} from '../../shared/Loading.tsx';
 import './attendance.css';
 type Props={workingLocation?:LocationOption;me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own:boolean};
 const allowed=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
@@ -25,14 +25,9 @@ function Tabs({me,onNavigate,own}:Props){
 }
 type Filter={from:string;to:string;branches:AttendanceReportBranch[];status:Status|''};
 function BranchPicker({selected,onSelected,onUnauthorized}:{selected:AttendanceReportBranch[];onSelected:(next:AttendanceReportBranch[])=>void;onUnauthorized:()=>void}){
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[cursor,setCursor]=useState<string|null>(null),[rev,setRev]=useState(0),[rows,setRows]=useState<AttendanceReportBranch[]>([]),[next,setNext]=useState<string|null>(null),[error,setError]=useState<Notice|null>(null),[busy,setBusy]=useState(true);
- useEffect(()=>{let live=true;setBusy(true);setError(null);setRows([]);setNext(null);void attendanceHistoryApi.branches({search:query,cursor,limit:25}).then(p=>{if(live){setRows(p.items);setNext(p.nextCursor);}}).catch(e=>{if(live){const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}}).finally(()=>{if(live)setBusy(false);});return()=>{live=false;};},[query,cursor,rev]);
- useDebouncedSearch(search,query,value=>{setQuery(value);setCursor(null);});
- return <section className="workspace-card"><h2>Workplaces</h2><p className="workspace-note">{selected.length?selected.length+' selected':'All authorized workplaces'}. Historical inactive workplaces remain available when permitted.</p>
- {selected.map(row=><div className="attendance-selected" key={row.id}><span>{row.name}</span><button className="text-button" onClick={()=>onSelected(selected.filter(x=>x.id!==row.id))}>Remove</button></div>)}
- <div className="admin-search"><input className="admin-input" aria-label="Search authorized workplaces" placeholder="Search workplaces" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/></div>
- {busy?<LoadingState message="Loading workplaces…"/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setRev(v=>v+1)}>Refresh workplaces</button></>:rows.length?rows.map(row=><label className="admin-check" key={row.id}><input type="checkbox" checked={selected.some(x=>x.id===row.id)} disabled={selected.length>=25&&!selected.some(x=>x.id===row.id)} onChange={e=>onSelected(e.target.checked?[...selected,row]:selected.filter(x=>x.id!==row.id))}/>{row.name}{row.active?'':' · Inactive'}</label>):<p>No permitted workplaces match the search.</p>}
- <div className="admin-actions">{cursor&&<button className="text-button" disabled={busy} onClick={()=>setCursor(null)}>First page</button>}{next&&<button className="text-button" disabled={busy} onClick={()=>setCursor(next)}>Next workplaces</button>}</div></section>;
+ return <section className="workspace-card attendance-scope-card"><h2>Workplaces</h2><p className="workspace-note">{selected.length?selected.length+' selected':'All authorized workplaces'}. Historical inactive workplaces remain available when permitted.</p>
+ <SearchableSelect<AttendanceReportBranch> label="Add workplace filter" value="" placeholder="Search and select workplace" disabled={selected.length>=25} load={(search,cursor)=>attendanceHistoryApi.branches({search,cursor,limit:25})} optionLabel={row=>row.name+(row.active?'':' · Inactive')} onChange={(_,row)=>{if(row&&!selected.some(x=>x.id===row.id)&&selected.length<25)onSelected([...selected,row]);}} errorMessage={e=>notice(e).message} onError={e=>{if(notice(e).status===401)onUnauthorized();}}/>
+ <div className="attendance-scope-chips">{selected.map(row=><div className="attendance-selected" key={row.id}><span>{row.name}</span><button type="button" className="text-button" aria-label={'Remove '+row.name} onClick={()=>onSelected(selected.filter(x=>x.id!==row.id))}>Remove</button></div>)}</div>{selected.length>0&&<button type="button" className="text-button" onClick={()=>onSelected([])}>All authorized workplaces</button>}</section>;
 }
 function FilterForm({initial,own,onApply,onCancel,onUnauthorized}:{initial:Filter;own:boolean;onApply:(f:Filter)=>void;onCancel?:()=>void;onUnauthorized:()=>void}){
  const [draft,setDraft]=useState(initial),[error,setError]=useState<Notice|null>(null);
@@ -65,7 +60,7 @@ function Detail({row,me,onBack,onUnauthorized}:{row:AttendanceHistoryRow;me:Auth
 }
 function Results(props:Props&{filter:Filter;onFilters:()=>void}){
  const {filter,own,me,onUnauthorized}=props;
- const [stack,setStack]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[selected,setSelected]=useState<AttendanceHistoryRow|null>(null),[list,setList]=useState(false);
+ const [stack,setStack]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[selected,setSelected]=useState<AttendanceHistoryRow|null>(null);
  const [state,setState]=useState<{data:AttendanceOwnHistoryPage|AttendanceRecordsPage|null;error:Notice|null;busy:boolean}>({data:null,error:null,busy:true});
  const cursor=stack.at(-1)??null;
  const pending=()=>{setSelected(null);setState({data:null,error:null,busy:true});};
@@ -75,19 +70,29 @@ function Results(props:Props&{filter:Filter;onFilters:()=>void}){
  useActiveReadRefresh(!selected&&!state.busy,()=>setRev(n=>n+1));
  if(selected&&!own&&allowed(me,RECORDS))return <Detail row={selected} me={me} onBack={()=>{pending();setRev(x=>x+1);}} onUnauthorized={onUnauthorized}/>;
  const data=state.data,counts=data&&'counts'in data?data.counts:null;
- return <main className="workspace-content attendance-content"><Title title={own?'My attendance history':list?'Attendance records':'Attendance overview'} subtitle={displayBusinessDate(filter.from)+' – '+displayBusinessDate(filter.to)}/>
+ return <main className="workspace-content attendance-content"><Title title={own?'My attendance history':'Attendance records'} subtitle={displayBusinessDate(filter.from)+' – '+displayBusinessDate(filter.to)}/>
  <Tabs {...props}/><div className="admin-actions"><button className="secondary-button" onClick={props.onFilters}>Filters</button><button className="secondary-button" disabled={state.busy} onClick={()=>{pending();setStack([null]);setRev(n=>n+1);}}>Refresh</button></div>
  {!own&&<p className="workspace-note">{filter.branches.length?filter.branches.map(x=>x.name).join(', '):'All authorized workplaces'} · {filter.status?label[filter.status]:'All statuses'}</p>}
- {state.busy?<Busy/>:state.error?<Alert value={state.error}/>:data?<>{counts&&!list&&<><section className="attendance-metrics" aria-label="Attendance overview">{([{key:'present',title:'Present',description:'Confirmed marks'},{key:'absent',title:'Absent',description:'Elapsed scheduled days only'},{key:'notMarked',title:'Not yet marked',description:'Scheduled today'},{key:'unknown',title:'Unknown',description:'No confirmed mark or eligible schedule'}] as const).map(item=><article className="workspace-card" key={item.key}><h2>{item.title}</h2><strong>{counts[item.key]}</strong><p>{item.description}</p></article>)}</section><p className="workspace-note">Totals reflect selected workplaces and date range, before the status filter. Historical days without a recorded assignment are not inferred.</p><button className="primary-button" onClick={()=>setList(true)}>View records</button></>}
- {(own||list)&&<>{data.items.length?<section className="workspace-card admin-list" aria-label="Attendance records">{data.items.map((row,i)=><article className="admin-row" key={row.markId??row.businessDate+'|'+i}><div><strong>{own?displayBusinessDate(row.businessDate):row.employeeName} · {label[row.status]}</strong><p>{!own?displayBusinessDate(row.businessDate)+' · ':''}{scheduleText(row)}{row.branchName?' · '+row.branchName:''}</p></div>{!own&&<button className="text-button" onClick={()=>setSelected(row)}>Open</button>}</article>)}</section>:<section className="workspace-card admin-empty"><h2>No attendance records</h2><p>No records match these filters. No absence is inferred when a schedule is not configured.</p></section>}<Pager count={data.items.length} busy={state.busy} previous={stack.length>1} next={!!data.nextCursor} onPrevious={()=>{pending();setStack(v=>v.slice(0,-1));}} onNext={()=>{if(data.nextCursor){pending();setStack(v=>[...v,data.nextCursor]);}}}/>{!own&&<button className="secondary-button" onClick={()=>setList(false)}>View overview</button>}</>}</>:null}</main>;
+ {state.busy?<Busy/>:state.error?<Alert value={state.error}/>:data?<>{counts&&<><section className="attendance-metrics" aria-label="Attendance overview">{([{key:'present',title:'Present',description:'Confirmed marks'},{key:'absent',title:'Absent',description:'Elapsed scheduled days only'},{key:'notMarked',title:'Not yet marked',description:'Scheduled today'},{key:'unknown',title:'Unknown',description:'No confirmed mark or eligible schedule'}] as const).map(item=><article className="workspace-card" key={item.key}><h2>{item.title}</h2><strong>{counts[item.key]}</strong><p>{item.description}</p></article>)}</section><p className="workspace-note">Totals reflect selected workplaces and date range, before the status filter. Historical days without a recorded assignment are not inferred.</p></>}
+ {data.items.length?<DirectoryTable label="Attendance records" rows={data.items.map((row,i)=>({...row,id:row.markId??row.businessDate+'|'+i}))} columns={[
+ {key:'name',label:own?'Business date':'Employee',primary:true,render:row=>own?displayBusinessDate(row.businessDate):row.employeeName},
+ ...(!own?[{key:'date',label:'Date',render:(row:AttendanceHistoryRow)=>displayBusinessDate(row.businessDate)}]:[]),
+ {key:'branch',label:'Workplace',render:row=>row.branchName??'Not recorded'},
+ {key:'in',label:'Clock-in',render:row=>row.markedAt?displayAttendanceTime(row.markedAt):'—'},
+ {key:'out',label:'Clock-out',render:row=>row.clockedOutAt?displayAttendanceTime(row.clockedOutAt):'—'},
+ {key:'schedule',label:'Schedule',render:row=>scheduleText(row)},
+ {key:'status',label:'Status',render:row=><span className={'people-status people-status-'+row.status.toLowerCase()}>{label[row.status]}</span>},
+ ...(!own?[{key:'actions',label:'Actions',render:(row:AttendanceHistoryRow)=><button type="button" className="text-button people-view-action" onClick={()=>setSelected(row)}>View</button>}]:[])
+ ]}><Pager count={data.items.length} busy={state.busy} previous={stack.length>1} next={!!data.nextCursor} onPrevious={()=>{pending();setStack(v=>v.slice(0,-1));}} onNext={()=>{if(data.nextCursor){pending();setStack(v=>[...v,data.nextCursor]);}}}/></DirectoryTable>:<section className="workspace-card admin-empty"><h2>No attendance records</h2><p>No records match these filters. No absence is inferred when a schedule is not configured.</p>{stack.length>1&&<button className="secondary-button" onClick={()=>{pending();setStack(v=>v.slice(0,-1));}}>Previous page</button>}</section>}
+</>:null}</main>;
 }
 export function AttendanceHistory(props:Props){
  return <AttendanceHistoryScreen key={props.me.user.id+'|'+props.me.policyVersion+'|'+props.own} {...props}/>;
 }
 function AttendanceHistoryScreen(props:Props){
  const permitted=props.own?allowed(props.me,HISTORY)&&allowed(props.me,'employees.portal.access'):allowed(props.me,RECORDS);
- const [filter,setFilter]=useViewPreference<Filter|null>('attendance:'+String(props.own)+':filter',()=>null),[editing,setEditing]=useState(()=>!filter);
+ const [filter,setFilter]=useViewPreference<Filter|null>('attendance:'+String(props.own)+':filter',()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=(k:string)=>parts.find(p=>p.type===k)?.value;const today=get('year')+'-'+get('month')+'-'+get('day');return {from:today,to:today,branches:!props.own&&props.workingLocation?.active?[{id:props.workingLocation.id,name:props.workingLocation.name+(props.workingLocation.type==='WAREHOUSE'?' (Warehouse)':' (Branch)'),active:true}]:[],status:''};}),[editing,setEditing]=useState(()=>!filter);
  if(!permitted)return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><p role="alert">Contact your administrator to review your attendance permissions.</p></main>;
  if(editing||!filter)return <><div className="attendance-filter-nav"><Tabs {...props}/></div><FilterForm initial={filter??{from:'',to:'',branches:!props.own&&props.workingLocation?.active?[{id:props.workingLocation.id,name:props.workingLocation.name+(props.workingLocation.type==='WAREHOUSE'?' (Warehouse)':''),active:true}]:[],status:''}} own={props.own} onApply={f=>{setFilter(f);setEditing(false);}} onCancel={filter?()=>setEditing(false):undefined} onUnauthorized={props.onUnauthorized}/></>;
- return <Results {...props} filter={filter} onFilters={()=>setEditing(true)}/>;
+ return <Results key={JSON.stringify(filter)} {...props} filter={filter} onFilters={()=>setEditing(true)}/>;
 }

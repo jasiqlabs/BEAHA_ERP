@@ -1,13 +1,15 @@
+import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
+import {SearchableSelect} from '../../shared/SearchableSelect.tsx';
 import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useEffect,useState,useRef} from 'react';
-import type {AuthMe,AttendanceSettings,AttendanceSettingsInput,AttendanceRosterPage,AttendanceRosterItem,AttendanceRosterInput} from '@beaha/contracts';
+import type {AuthMe,LocationOption,AttendanceBranchPage,AttendanceSettings,AttendanceSettingsInput,AttendanceRosterPage,AttendanceRosterItem,AttendanceRosterInput} from '@beaha/contracts';
 import {Alert,Busy,Title,Footer,Pager,Field,ReadField,UnknownActions,notice,useLogicalMutation,useUnsavedDraft,confirmDraftDiscard} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {ATT,attendanceApi} from './attendance-api.ts';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import './attendance.css';
-type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+type Props={workingLocation?:LocationOption;me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
 type Purpose='settings'|'roster';
 const root='/attendance';
 const accessLost=(n:Notice|null)=>!!n&&[401,403,404].includes(n.status??0);
@@ -20,16 +22,13 @@ function useLoad<T>(load:()=>Promise<T>,key:string,onUnauthorized:()=>void){
 }
 function Empty({title,copy}:{title:string;copy:string}){return <section className="workspace-card admin-empty"><h2>{title}</h2><p>{copy}</p></section>;}
 function Retry({error,reload}:{error:Notice|null;reload:()=>void}){return <><Alert value={error}/><button className="secondary-button" onClick={reload}>Refresh</button></>;}
-function Branches({purpose,me,onNavigate,onUnauthorized}:Props&{purpose:Purpose}){
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[stack,setStack]=useState<(string|null)[]>([null]);
- const result=useLoad(()=>attendanceApi.branches(purpose,{search:query,cursor:stack.at(-1),limit:25}),purpose+'|'+query+'|'+(stack.at(-1)??''),onUnauthorized);
- useDebouncedSearch(search,query,value=>{setQuery(value);setStack([null]);});
- const title=purpose==='settings'?'Workplace settings':'Roster';
- return <main className="workspace-content attendance-content"><Title title={title} subtitle="Choose an authorized active workplace."/>
- <nav className="attendance-tabs" aria-label="Attendance sections">{can(me,'attendance.own.history')&&<button className="secondary-button" onClick={()=>onNavigate(root+'/history')}>My history</button>}{can(me,'attendance.records.view')&&<button className="secondary-button" onClick={()=>onNavigate(root+'/records')}>Attendance records</button>}{can(me,'attendance.own.mark')&&<button className="secondary-button" onClick={()=>onNavigate(root+'/mark')}>Mark my attendance</button>}{can(me,ATT.settingsView)&&<button className="secondary-button" aria-current={purpose==='settings'?'page':undefined} onClick={()=>onNavigate(root+'/settings')}>Workplace settings</button>}{can(me,ATT.rosterView)&&<button className="secondary-button" aria-current={purpose==='roster'?'page':undefined} onClick={()=>onNavigate(root+'/roster')}>Roster</button>}</nav>
- <form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);result.reload();}}><input className="admin-input" aria-label="Search workplaces" placeholder="Search workplaces" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/></form>
- {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={result.reload}/>:result.data?.items.length?<section className="workspace-card admin-list" aria-label="Authorized workplaces">{result.data.items.map(row=><article className="admin-row" key={row.id}><div><strong>{row.name}</strong><p>Active workplace</p></div><button className="text-button" onClick={()=>onNavigate(root+'/'+purpose+'/'+row.id)}>Open <span className="sr-only">{row.name}</span></button></article>)}</section>:<Empty title="No permitted workplaces" copy="Try a different search or contact your administrator for workplace access."/>}
- {result.data&&<Pager count={result.data.items.length} busy={result.busy} previous={stack.length>1} next={!!result.data.nextCursor} onPrevious={()=>setStack(v=>v.slice(0,-1))} onNext={()=>result.data?.nextCursor&&setStack(v=>[...v,result.data!.nextCursor])}/>}</main>;
+function Branches({purpose,onNavigate,onUnauthorized,workingLocation}:Props&{purpose:Purpose}){
+ const [branch,setBranch]=useState<AttendanceBranchPage['items'][number]|null>(null);
+ const title=purpose==='settings'?'Workplace settings':'Roster & schedules';
+ // Header selection is a suggestion until this feature's server lookup confirms eligibility.
+ useEffect(()=>{if(!workingLocation?.active)return;let live=true;void attendanceApi.branches(purpose,{search:workingLocation.name,cursor:null,limit:25}).then(p=>{if(live){const found=p.items.find(row=>row.id===workingLocation.id);if(found)setBranch(old=>old??found);}}).catch(e=>{if(live&&notice(e).status===401)onUnauthorized();});return()=>{live=false;};},[purpose,workingLocation?.id]);
+ return <main className="workspace-content attendance-content"><Title title={title} subtitle="Select an authorized workplace"/>
+ <section className="workspace-card attendance-scope-card"><SearchableSelect<AttendanceBranchPage['items'][number]> label="Workplace" value={branch?.id??''} selectedLabel={branch?.name} placeholder="Choose workplace" load={(search,cursor)=>attendanceApi.branches(purpose,{search,cursor,limit:25})} onChange={(_,row)=>setBranch(row??null)} errorMessage={e=>notice(e).message} onError={e=>{setBranch(null);if(notice(e).status===401)onUnauthorized();}}/><button type="button" className="primary-button" disabled={!branch} onClick={()=>branch&&onNavigate(root+'/'+purpose+'/'+branch.id)}>Open {purpose==='settings'?'settings':'roster'}</button></section></main>;
 }
 const textNumber=(v:number|null)=>v===null?'':String(v);
 function validNumber(text:string,min:number,max:number,scale:number):number|null{
@@ -99,7 +98,12 @@ function RosterRecords({branchId,date,me,onUnauthorized,onChangeDate,onBack}:Pic
  if(selected&&result.data)return <RosterEditor key={selected.id+'|'+selected.version} me={me} row={selected} page={result.data} onBack={()=>setSelected(null)} onSaved={()=>{setSelected(null);setSaved(true);result.reload();}} onRefresh={refresh} onUnauthorized={onUnauthorized}/>;
  return <main className="workspace-content attendance-content"><Title title="Roster records" subtitle={result.data?result.data.branchName+' · '+date:date} back={onBack}/>{saved&&<p className="attendance-confirmed" role="status">Roster saved.</p>}
  <div className="attendance-filter"><button className="secondary-button" onClick={onChangeDate}>Change business date</button><form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);result.reload();}}><input className="admin-input" aria-label="Search employees" placeholder="Search employees" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/></form></div>
- {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={refresh}/>:result.data?.items.length?<section className="workspace-card admin-list" aria-label="Roster records">{result.data.items.map(row=><article className="admin-row" key={row.id}><div><strong>{row.name}</strong><p>{row.scheduled===null?'Schedule not configured':row.scheduled?'Scheduled · '+row.startTime:'Not scheduled'}</p></div><button className="text-button" onClick={()=>setSelected(row)}>Open <span className="sr-only">{row.name}</span></button></article>)}</section>:<Empty title="No eligible employees" copy="No permitted employees match the current workplace and filters."/>}
+ {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={refresh}/>:result.data?.items.length?<DirectoryTable label="Roster records" rows={result.data.items} columns={[
+ {key:'name',label:'Employee',primary:true,render:row=>row.name},
+ {key:'status',label:'Schedule',render:row=><span className={'people-status '+(row.scheduled===null?'people-status-unknown':row.scheduled?'people-status-present':'people-status-not_marked')}>{row.scheduled===null?'Not configured':row.scheduled?'Scheduled':'Not scheduled'}</span>},
+ {key:'start',label:'Start time',render:row=>row.startTime??'—'},
+ {key:'actions',label:'Actions',render:row=><button type="button" className="text-button people-view-action" onClick={()=>setSelected(row)}>View</button>}
+ ]}/>:<Empty title="No eligible employees" copy="No permitted employees match the current workplace and filters."/>}
  {result.data&&<Pager count={result.data.items.length} busy={result.busy} previous={stack.length>1} next={!!result.data.nextCursor} onPrevious={()=>setStack(v=>v.slice(0,-1))} onNext={()=>result.data?.nextCursor&&setStack(v=>[...v,result.data!.nextCursor])}/>}</main>;
 }
 function Roster({branchId,me,onNavigate,onUnauthorized}:Props&{branchId:string}){
