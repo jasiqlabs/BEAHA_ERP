@@ -91,3 +91,6 @@ export function locationReturnPath(path:string,navigation:readonly {path:string;
  const required=entries[path];
  return root!=='/home'&&required?.every(a=>actions.includes(a))?path:root;
 }
+
+/** Show every authorized group by default; only an explicit collapse hides its items. */
+export function workspaceMenuGroupExpanded(rail:boolean,query:string,override?:boolean){return rail||!!query||(override??true);}

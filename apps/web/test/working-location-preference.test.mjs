@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {locationReturnPath} from '../src/modules/identity/workspace-navigation.ts';
+import {locationReturnPath,groupWorkspaceNavigation,workspaceMenuGroupExpanded} from '../src/modules/identity/workspace-navigation.ts';
 import {clearWorkingLocationPreference,readWorkingLocationPreference,rememberWorkingLocation,confirmedWorkingLocation,locationChangeBlocked} from '../src/shared/working-location-preference.ts';
 const actor='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
 const a={id:'20000000-0000-4000-8000-000000000001',name:'Branch A',type:'BRANCH',active:true};
@@ -52,4 +52,17 @@ test('location switch preserves home, profile and permitted blank entries but ne
  assert.equal(locationReturnPath('/journals/new',navigation,actions),'/journals/new');
  assert.equal(locationReturnPath('/journals/new',navigation,actions.filter(a=>a!=='journals.accounts.lookup')),'/journals');
  assert.equal(locationReturnPath('/sales/old-record',navigation,[]),'/home');
+});
+
+test('all authorized sidebar groups are expanded by default; manual collapse and search remain supported',()=>{
+ assert.equal(workspaceMenuGroupExpanded(false,'',undefined),true);
+ assert.equal(workspaceMenuGroupExpanded(false,'',false),false);
+ assert.equal(workspaceMenuGroupExpanded(false,'sales',false),true);
+ assert.equal(workspaceMenuGroupExpanded(true,'',false),true);
+});
+test('sidebar retains every delivered permitted menu, never adds ungranted routes',()=>{
+ const items=[{path:'/inventory',allowedActions:['locations.context','inventory.stock.view']},{path:'/sales',allowedActions:['locations.context','sales.history.view']},{path:'/purchases',allowedActions:['locations.context','purchases.view']},{path:'/administration/roles',allowedActions:['identity.roles.view']},{path:'/other-permitted',allowedActions:['other.view']}];
+ const actions=['locations.context','inventory.stock.view','purchases.view','other.view'];
+ assert.deepEqual(groupWorkspaceNavigation(items,actions).flatMap(g=>g.items.map(n=>n.path)),['/inventory','/purchases','/other-permitted']);
+ assert.deepEqual(groupWorkspaceNavigation(items,[...actions,'sales.history.view']).flatMap(g=>g.items.map(n=>n.path)),['/sales','/inventory','/purchases','/other-permitted']);
 });
