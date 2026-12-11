@@ -1,0 +1,30 @@
+.enterprise-record-trigger,.enterprise-record-close{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;padding:0}
+.enterprise-record-trigger:hover,.enterprise-record-close:hover{background:var(--action-soft);color:var(--action)}
+.enterprise-record-menu{position:fixed;inset:auto;margin:0;min-width:0;width:min(288px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 12px 32px #0003;overflow:auto;overscroll-behavior:contain;text-align:left}
+.enterprise-record-menu::backdrop{background:transparent}
+.enterprise-record-menu-head{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:0 4px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;font-size:13px;font-weight:650}
+.enterprise-record-menu-head>div{min-width:0;overflow-wrap:anywhere}
+.enterprise-record-menu-head small{display:block;font-weight:400;color:var(--secondary);font-size:12px;margin-top:3px}
+.enterprise-record-close{font-size:22px;border-color:transparent;flex:none}
+.enterprise-record-item{display:block;text-align:left;width:100%;min-height:44px;background:transparent;border:0;border-radius:7px;padding:10px 12px;color:var(--text);font-size:14px;font-weight:550;cursor:pointer;overflow-wrap:anywhere}
+.enterprise-record-item:hover,.enterprise-record-item:focus-visible{background:var(--action-soft)}
+.enterprise-record-item.enterprise-danger{color:var(--danger);border-top:1px solid var(--border);margin-top:4px}
+.enterprise-record-menu p{font-size:13px;line-height:1.5;padding:8px;margin:0;color:var(--secondary)}
+.enterprise-record-menu .admin-alert{margin:8px 0}
+.enterprise-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+:root[data-private-suspended="true"] .enterprise-record-menu,:root[data-private-suspended="true"] .enterprise-record-menu::backdrop{visibility:hidden}
+@media(max-width:767px){.enterprise-detail-actions{justify-content:flex-start}.enterprise-detail-actions .primary-button{flex:1 1 auto;width:auto!important}.enterprise-record-menu{width:min(288px,calc(100vw - 24px))}}
+
+.enterprise-record-name{display:inline-block;max-width:100%;padding:8px 0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:650;text-align:left;cursor:pointer;overflow-wrap:anywhere;min-height:44px}
+.enterprise-record-name:hover{color:var(--action);text-decoration:underline;text-underline-offset:3px}
+
+.enterprise-record-menu{width:min(248px,calc(100vw - 24px));padding:6px;box-shadow:0 8px 24px #0002}
+.enterprise-record-menu-head{padding:3px 6px 7px;margin-bottom:3px}
+.enterprise-record-close{width:32px;height:32px;min-width:32px}
+.enterprise-record-close svg{width:16px;height:16px}
+.enterprise-record-item{display:flex;align-items:center;gap:9px;min-height:36px;font-size:13px;padding:7px 9px}
+.enterprise-record-item svg{flex:none;width:16px;height:16px;color:var(--secondary)}
+.enterprise-record-item.enterprise-danger svg{color:var(--danger)}
+.enterprise-admin .directory-table .enterprise-record-trigger{width:34px;height:34px;min-width:34px;background:transparent}
+.enterprise-admin .directory-table .enterprise-record-trigger:hover{background:var(--action-soft)}
+@media(max-width:767px){.enterprise-record-menu{width:min(248px,calc(100vw - 24px))}.enterprise-record-item,.enterprise-record-close{min-height:44px}.enterprise-record-close{width:44px;min-width:44px}.enterprise-admin .directory-table .enterprise-record-trigger{min-width:44px;width:44px;height:44px}}

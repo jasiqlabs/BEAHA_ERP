@@ -1,31 +1,43 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {scopeTarget} from './public.ts';
+import {directorySummary,parseSummaryFlag,parseDirectorySort,directoryDate} from '../../platform/directory-summary.ts';
+import type {Knex} from 'knex';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
 import {A,absent,assertCeiling,bool,createInput,cursorBinding,decodeCursor,denied,editInput,encodeCursor,id,inactiveRole,invalid,maskMobile,mobilePrefix,nextVersion,objectFields,pageInput,prefixPattern,protectedAccount,queryActive,requireActions,searchText,stale,userStatusInput,assertUserStatus,roleCreateInput,roleEditInput,assertRoleMutable,assertAssignmentRevision,exceeds,roleStatusInput,assertRoleStatus} from './identity-admin-policy.ts';
-import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser,visibleRole,allActions} from './identity-admin-common.ts';
+import {audit,bumpPolicy,changeDigest,completeOperation,eligibleRole,historyRows,limitRoleQuery,mapWriteError,operationLookup,operationStatus,requireAdminKeys,roleGrants,visibleUser,visibleRole,allActions,assertVisibleScopeTarget} from './identity-admin-common.ts';
 import type {AdminRole,AdminUser,Tx} from './identity-admin-common.ts';
 import {PORTAL} from './employee-portal-contract.ts';
 import type {PortalHook,PortalTarget,PortalBinding,PortalReview} from './employee-portal-contract.ts';
 
 export type IdentityRequest={token:unknown;csrf?:unknown};
+/** Injected location-owner projection; no identity dependency on location storage. */
+export type AdminLocationSummary=(tx:Tx,actor:AuthorizedIdentity,userIds:readonly string[])=>Promise<Map<string,{branches:number;warehouses:number;firstBranch:string|null;firstWarehouse:string|null}>>;
+export type AdminLocationUsers=(tx:Tx,actor:AuthorizedIdentity,filters:{branchId?:string;warehouseId?:string})=>Promise<{userIds:Knex.QueryBuilder}>;
 function summary(u:AdminUser,r:AdminRole,full=false){return {id:u.id,name:u.display_name,mobileDisplay:full?u.mobile_e164:maskMobile(u.mobile_e164),role:{id:r.id,name:r.name},active:u.active,version:String(u.version),protected:r.protected};}
-function detail(u:AdminUser,r:AdminRole,actor:AuthorizedIdentity){
+function userAllowedActions(u:Pick<AdminUser,'id'>,r:Pick<AdminRole,'protected'>,actor:AuthorizedIdentity){
   const allow:string[]=[A.userView,A.userHistory,A.userEdit,A.userAssign,A.userStatus].filter(k=>actor.actions.includes(k)&&(!r.protected||k===A.userView||k===A.userHistory||(actor.role.protected&&actor.user.id===u.id&&k===A.userEdit)));
   if(!actor.role.protected&&actor.user.id===u.id){const i=allow.indexOf(A.userAssign);if(i>=0)allow.splice(i,1);}
-  return {...summary(u,r,true),roleActive:r.active,allowedActions:allow,createdAt:new Date(u.created_at).toISOString(),updatedAt:new Date(u.updated_at).toISOString()};
+  return allow;
+}
+function detail(u:AdminUser,r:AdminRole,actor:AuthorizedIdentity){
+  return {...summary(u,r,true),roleActive:r.active,allowedActions:userAllowedActions(u,r,actor),createdAt:new Date(u.created_at).toISOString(),updatedAt:new Date(u.updated_at).toISOString()};
 }
 
 function roleSummary(r:AdminRole,permissionCount:number,assignedCount:number){return {id:r.id,name:r.name,description:r.description,active:r.active,protected:r.protected,permissionCount,assignedCount,version:String(r.version),assignmentRevision:String(r.assignment_revision)};}
 async function countAssigned(tx:Tx,roleId:string){const row=await tx('identity_users').where({role_id:roleId}).count('* as n').first();return Number(row?.n??0);}
-async function roleDetail(tx:Tx,r:AdminRole,actor:AuthorizedIdentity){
-  const grants=await roleGrants(tx,r),mutable=!r.protected&&r.id!==actor.role.id;
+function roleAllowedActions(r:AdminRole,actor:AuthorizedIdentity){
+  const mutable=!r.protected&&r.id!==actor.role.id;
   const allowed:string[]=[A.roleView,A.roleHistory,A.roleUsers].filter(k=>actor.actions.includes(k));
   if(mutable&&actor.actions.includes(A.roleEdit))allowed.push(A.roleEdit);
   if(mutable&&actor.actions.includes(A.roleGrants))allowed.push(A.roleGrants);
   if(mutable&&actor.actions.includes(A.roleStatus)&&actor.actions.includes(A.roleGrants))allowed.push(A.roleStatus);
-  return {...roleSummary(r,grants.length,await countAssigned(tx,r.id)),actionKeys:grants.map(g=>g.action_key),allowedActions:allowed,template:r.protected?'Protected template':r.template_key?'Default template':'Custom role'};
+  return allowed;
+}
+function assignableAction(actor:AuthorizedIdentity,a:{action_key:string;sensitive:boolean}){return !['delivery.types.manage','finance.providers.manage'].includes(a.action_key)&&actor.actions.includes(A.roleGrants)&&(actor.role.protected||(actor.actions.includes(a.action_key)&&!a.sensitive));}
+async function roleDetail(tx:Tx,r:AdminRole,actor:AuthorizedIdentity){
+  const grants=await roleGrants(tx,r);
+  return {...roleSummary(r,grants.length,await countAssigned(tx,r.id)),actionKeys:grants.map(g=>g.action_key),allowedActions:roleAllowedActions(r,actor),template:r.protected?'Protected template':r.template_key?'Default template':'Custom role'};
 }
 async function validateGrants(tx:Tx,actor:AuthorizedIdentity,keys:readonly string[]){
   const catalog=await allActions(tx),selected=catalog.filter(a=>keys.includes(a.action_key));
@@ -58,8 +70,10 @@ export class IdentityAdminService{
   private readonly auth:IdentityAuthService;
   private readonly env:Readonly<Record<string,string|undefined>>;
   private readonly portal:PortalHook|undefined;
-  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,portal?:PortalHook){
-    this.auth=auth;this.env=env;this.portal=portal;
+  private readonly locationUsers:AdminLocationUsers|undefined;
+  private readonly locationSummary:AdminLocationSummary|undefined;
+  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,portal?:PortalHook,locationUsers?:AdminLocationUsers,locationSummary?:AdminLocationSummary){
+    this.auth=auth;this.env=env;this.portal=portal;this.locationUsers=locationUsers;this.locationSummary=locationSummary;
   }
   private receivingPortal():PortalHook{if(!this.portal)throw new ApiFault(503,{code:'PORTAL_UNAVAILABLE',message:'Employee portal setup is temporarily unavailable. Contact your administrator.'});return this.portal;}
   private async bindPortal(tx:Tx,actor:AuthorizedIdentity,targets:PortalTarget[],bindings:PortalBinding[]|undefined,key:string,action:string){
@@ -97,23 +111,50 @@ export class IdentityAdminService{
     });
   }
   async users(req:IdentityRequest,input:unknown){
-    const {q,limit,cursor}=pageInput(input,['search','roleId','active']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+    const {q,limit,cursor}=pageInput(input,['search','roleId','active','includeSummary','branchId','warehouseId','sort','protected','createdFrom','createdTo']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),protectedOnly=queryActive(q.protected),includeSummary=parseSummaryFlag(q.includeSummary),sort=parseDirectorySort(q.sort),branchId=q.branchId===undefined?undefined:id(q.branchId,'branchId'),warehouseId=q.warehouseId===undefined?undefined:id(q.warehouseId,'warehouseId'),keys=requireAdminKeys(this.env);
+    const createdFrom=directoryDate(q.createdFrom,'createdFrom'),createdTo=directoryDate(q.createdTo,'createdTo');
+    if(createdFrom&&createdTo&&createdFrom>createdTo)throw invalid('createdTo','End date must be on or after the start date.');
     return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{
-      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
-      const query=limitRoleQuery(tx('identity_users as u').join('identity_roles as r','r.id','u.role_id').select('u.*','r.name as role_name','r.protected as role_protected'),actor,'r');
-      if(roleId)query.where('u.role_id',roleId);if(active!==undefined)query.where('u.active',active);
+      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit,...(createdFrom?{createdFrom}:{}),...(createdTo?{createdTo}:{}),...(protectedOnly!==undefined?{protected:protectedOnly}:{}),...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{}),...(sort==='desc'?{sort}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const query=limitRoleQuery(tx('identity_users as u').join('identity_roles as r','r.id','u.role_id').select('u.*','r.name as role_name','r.protected as role_protected','r.active as role_active'),actor,'r');
+      if(branchId||warehouseId){
+        if(!actor.role.protected||!actor.actions.includes('locations.view'))throw denied();
+        if(!this.locationUsers)throw new ApiFault(503,{code:'LOCATION_FILTER_UNAVAILABLE',message:'Location filtering is temporarily unavailable. Clear the location filter and try again.'});
+        const {userIds}=await this.locationUsers(tx,actor,{...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{})});
+        query.whereIn('u.id',userIds);
+      }
+      if(protectedOnly!==undefined)query.where('r.protected',protectedOnly);if(roleId)query.where('u.role_id',roleId);if(active!==undefined)query.where('u.active',active);
       if(search){const mobile=mobilePrefix(search);query.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhere('u.mobile_e164','like',mobile+'%');});}
-      if(anchor)query.whereRaw('(u.display_name,u.id) > (?,?::uuid)',anchor);
-      const rows=await query.orderBy('u.display_name').orderBy('u.id').limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean}>;
-      const items=rows.slice(0,limit).map(row=>({id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected}));
+      if(createdFrom)query.whereRaw('u.created_at >= ?::timestamptz',[createdFrom+'T00:00:00+05:30']);
+      if(createdTo)query.whereRaw("u.created_at < ?::timestamptz + interval '24 hours'",[createdTo+'T00:00:00+05:30']);
+      const totals=includeSummary?await directorySummary(tx,query,'u'):undefined;
+      if(anchor)query.whereRaw(sort==='desc'?'(u.display_name,u.id) < (?,?::uuid)':'(u.display_name,u.id) > (?,?::uuid)',anchor);
+      const rows=await query.orderBy('u.display_name',sort).orderBy('u.id',sort).limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean;role_active:boolean}>;
+      const visible=rows.slice(0,limit),sensitiveRoles=new Set<string>();
+      const canAssign=includeSummary&&actor.actions.includes('locations.assign_scope');
+      if(canAssign&&!actor.role.protected&&visible.length){
+        const sensitive=await tx('identity_role_actions as g').join('identity_actions as a','a.action_key','g.action_key').whereIn('g.role_id',[...new Set(visible.map(row=>row.role_id))]).where({'a.delivered':true,'a.sensitive':true}).distinct('g.role_id') as {role_id:string}[];
+        for(const row of sensitive)sensitiveRoles.add(row.role_id);
+      }
+      const assignmentSummary=includeSummary&&actor.role.protected&&actor.actions.includes('locations.view')&&this.locationSummary?await this.locationSummary(tx,actor,visible.filter(row=>!row.role_protected).map(row=>row.id)):undefined;
+      const items=visible.map(row=>{
+        const base={id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected};
+        if(!includeSummary)return base;
+        const allowedActions=userAllowedActions(row,{protected:row.role_protected},actor);
+        if(canAssign&&!row.role_protected&&row.id!==actor.user.id&&row.active&&row.role_active&&!sensitiveRoles.has(row.role_id))allowedActions.push('locations.assign_scope');
+        return {...base,roleActive:row.role_active,allowedActions,createdAt:new Date(row.created_at).toISOString(),...(assignmentSummary?{locationSummary:row.role_protected?{allLocations:true,branches:0,warehouses:0,firstBranch:null,firstWarehouse:null}:{allLocations:false,...(assignmentSummary.get(row.id)??{branches:0,warehouses:0,firstBranch:null,firstWarehouse:null})}}:{})};
+      });
       const last=rows.length>limit?rows[limit-1]:undefined;
-      return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null};
+      return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null,...(totals?{summary:totals,locationFiltersAvailable:actor.role.protected&&actor.actions.includes('locations.view')&&!!this.locationUsers}:{})};
     });
   }
   async user(req:IdentityRequest,value:unknown){
     const target=id(value);
-    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{const {user,role}=await visibleUser(tx,actor,target);const result={...detail(user,role,actor),...(this.portal?{employeePortal:await hasPortal(tx,role)}:{})};
-      if(actor.actions.includes('locations.assign_scope')){try{await scopeTarget(tx,actor,target);result.allowedActions.push('locations.assign_scope');}catch(e){if(!(e instanceof ApiFault)||![403,404,409].includes(e.status))throw e;}}
+    return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{
+      const {user,role}=await visibleUser(tx,actor,target);
+      const grants=this.portal&&!role.protected?await roleGrants(tx,role):undefined;
+      const result={...detail(user,role,actor),...(this.portal?{employeePortal:!!grants?.some(g=>g.action_key===PORTAL)}:{})};
+      if(actor.actions.includes('locations.assign_scope')){try{await assertVisibleScopeTarget(tx,actor,user,role,grants);result.allowedActions.push('locations.assign_scope');}catch(e){if(!(e instanceof ApiFault)||![403,404,409].includes(e.status))throw e;}}
       return result;});
   }
   async options(req:IdentityRequest,input:unknown){
@@ -216,18 +257,29 @@ export class IdentityAdminService{
   }
 
   async roles(req:IdentityRequest,input:unknown){
-    const {q,limit,cursor}=pageInput(input,['search','active']),search=searchText(q.search),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+    const {q,limit,cursor}=pageInput(input,['search','active','includeSummary','sort','protected']),search=searchText(q.search),active=queryActive(q.active),protectedOnly=queryActive(q.protected),includeSummary=parseSummaryFlag(q.includeSummary),sort=parseDirectorySort(q.sort),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.roleView],interactive:true},async(tx,actor)=>{
-      const binding=cursorBinding(keys.cursor,actor,'roles',{search,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const binding=cursorBinding(keys.cursor,actor,'roles',{search,active,limit,...(protectedOnly!==undefined?{protected:protectedOnly}:{}),...(sort==='desc'?{sort}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const grants=tx('identity_role_actions as g').join('identity_actions as a','a.action_key','g.action_key').where('a.delivered',true).select('g.role_id').count('* as permission_count').groupBy('g.role_id').as('gc');
       const members=tx('identity_users').select('role_id').count('* as assigned_count').groupBy('role_id').as('uc');
-      const query=limitRoleQuery(tx('identity_roles as r').leftJoin(grants,'gc.role_id','r.id').leftJoin(members,'uc.role_id','r.id').select('r.*','gc.permission_count','uc.assigned_count'),actor,'r');
-      if(active!==undefined)query.where('r.active',active);
+      const query=limitRoleQuery(tx('identity_roles as r'),actor,'r');
+      if(active!==undefined)query.where('r.active',active);if(protectedOnly!==undefined)query.where('r.protected',protectedOnly);
       if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
-      if(anchor)query.whereRaw('(r.name_key,r.id) > (?,?::uuid)',anchor);
-      const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1) as Array<AdminRole&{permission_count:string|number|null;assigned_count:string|number|null}>,rootCount=(await allActions(tx)).length;
+      const totals=includeSummary?await directorySummary(tx,query,'r'):undefined;
+      query.leftJoin(grants,'gc.role_id','r.id').leftJoin(members,'uc.role_id','r.id').select('r.*','gc.permission_count','uc.assigned_count');
+      if(anchor)query.whereRaw(sort==='desc'?'(r.name_key,r.id) < (?,?::uuid)':'(r.name_key,r.id) > (?,?::uuid)',anchor);
+      const rows=await query.orderBy('r.name_key',sort).orderBy('r.id',sort).limit(limit+1) as Array<AdminRole&{permission_count:string|number|null;assigned_count:string|number|null}>,catalog=await allActions(tx),rootCount=catalog.length;
+      const visible=rows.slice(0,limit),blockedCopy=new Set<string>();
+      const canCopy=includeSummary&&actor.actions.includes(A.roleCreate)&&actor.actions.includes(A.roleGrants);
+      if(canCopy&&visible.length){
+        const blocked=catalog.filter(a=>!assignableAction(actor,a)).map(a=>a.action_key);
+        if(blocked.length){
+          const matches=await tx('identity_role_actions').whereIn('role_id',visible.map(r=>r.id)).whereIn('action_key',blocked).distinct('role_id') as {role_id:string}[];
+          for(const row of matches)blockedCopy.add(row.role_id);
+        }
+      }
       const last=rows.length>limit?rows[limit-1]:undefined;
-      return {items:rows.slice(0,limit).map(r=>roleSummary(r,r.protected?rootCount:Number(r.permission_count??0),Number(r.assigned_count??0))),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+      return {items:visible.map(r=>({...roleSummary(r,r.protected?rootCount:Number(r.permission_count??0),Number(r.assigned_count??0)),...(includeSummary?{allowedActions:roleAllowedActions(r,actor),canCopy:canCopy&&!r.protected&&r.active&&!blockedCopy.has(r.id)}:{})})),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,...(totals?{summary:totals}:{})};
     });
   }
   async role(req:IdentityRequest,value:unknown){
@@ -242,7 +294,7 @@ export class IdentityAdminService{
         const label=a.module_key==='identity'?'Identity and access':a.module_key==='locations'?'Branch and warehouse access':a.module_key==='employees'?'Employees':a.module_key==='attendance'?'Attendance':a.module_key==='products'?'Products':a.module_key==='inventory'?'Inventory':a.module_key==='purchases'?'Purchases and suppliers':a.module_key==='delivery'?'Booking and delivery':a.module_key==='reporting'?'Reports':a.module_key;
         if(!groups.has(label))groups.set(label,new Map());const features=groups.get(label)!;
         if(!features.has(a.feature_label))features.set(a.feature_label,[]);
-        features.get(a.feature_label)!.push({key:a.action_key,label:a.label,kind:a.kind,assignable:!['delivery.types.manage','finance.providers.manage'].includes(a.action_key)&&actor.actions.includes(A.roleGrants)&&(actor.role.protected||(actor.actions.includes(a.action_key)&&!a.sensitive))});
+        features.get(a.feature_label)!.push({key:a.action_key,label:a.label,kind:a.kind,assignable:assignableAction(actor,a)});
       }
       return {groups:[...groups].map(([moduleLabel,features])=>({moduleLabel,features:[...features].map(([label,actions])=>({label,actions}))}))};
     });

@@ -1,3 +1,4 @@
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
@@ -45,9 +46,10 @@ function Directory({branch,me,onUnauthorized,onNavigate,open}:{scope?:never}&Sco
  useEffect(()=>{let live=true;void customerApi.list(branch.id,q,cursor).then(data=>{if(live)setResult({key:requestKey,data,error:null});}).catch(e=>{if(live){const n=notice(e);setResult({key:requestKey,data:null,error:n});if(n.status===401)onUnauthorized();}});return()=>{live=false;};},[requestKey]);
  const current=result.key===requestKey?result:null;
  useActiveReadRefresh(!!current,()=>setRev(n=>n+1));
+ useDebouncedSearch(search,q,value=>apply(value));
  function apply(value:string){setQ(value.trim());setStack([null]);setRev(n=>n+1);}
  if(current?.error&&(current.error.status===403||current.error.status===404))return <Unavailable onHome={()=>onNavigate('/home')}/>;
- return <><form className="admin-search customer-search" onSubmit={e=>{e.preventDefault();apply(search);}}><input aria-label="Search customers" placeholder="Name prefix or exact mobile" className="admin-input" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button type="submit" className="primary-button">Search</button><button type="button" className="secondary-button" onClick={()=>{setSearch('');apply('');}}>Clear</button></form>
+ return <><form className="admin-search customer-search" onSubmit={e=>{e.preventDefault();apply(search);}}><input aria-label="Search customers" placeholder="Name prefix or exact mobile" className="admin-input" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="secondary-button" onClick={()=>{setSearch('');apply('');}}>Clear</button></form>
  {!current?<Busy message="Loading customers…"/>:current.error?<section className="workspace-card customer-card"><Alert value={current.error}/><button className="secondary-button" onClick={()=>apply(q)}>Refresh</button></section>:current.data&&<>{current.data.items.length?<DirectoryTable label="Customers" rows={current.data.items} columns={[{key:'name',label:'Customer',primary:true,render:r=>r.name},{key:'mobile',label:'Mobile',render:r=>r.mobileDisplay},{key:'actions',label:'Actions',render:r=><button type="button" className="text-button" aria-label={'Open customer '+r.name} onClick={()=>open(r)}>Open</button>}]}/>:<section className="workspace-card admin-empty"><h2>No matching customers</h2><p>Try another name or exact mobile number.</p></section>}<Pager count={current.data.items.length} previous={stack.length>1} next={!!current.data.nextCursor} busy={false} onPrevious={()=>setStack(s=>s.length>1?s.slice(0,-1):s)} onNext={()=>{const next=current.data?.nextCursor;if(next)setStack(s=>[...s,next]);}}/></>}</>;
 }
 type Draft={name:string;mobile:string;address:string;locationId:string};

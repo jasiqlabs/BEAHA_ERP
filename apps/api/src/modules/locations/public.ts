@@ -441,3 +441,27 @@ export async function workspaceStreamScope(tx:Tx,a:AuthorizedIdentity){
  const valid=rows.length<=1000?rows:[];
  return {all:false,locations:new Set(valid.map(r=>r.id)),activeLocations:new Set(valid.filter(r=>r.active).map(r=>r.id)),activeBranches:new Set(valid.filter(r=>r.active&&r.type==='BRANCH').map(r=>r.id))};
 }
+
+/** Protected administrator analytical filtering only. Explicit assignment intersection;
+ * never grant or imply operational context, and never disclose ordinary-user assignments. */
+export async function adminLocationUsers(tx:Tx,actor:AuthorizedIdentity,filters:{branchId?:string;warehouseId?:string}){
+ requireActions(actor,'identity.users.view','locations.view');
+ if(!actor.role.protected)throw denied();
+ const {branchId,warehouseId}=filters;
+ if(!branchId&&!warehouseId)throw invalid('request','Choose a branch or warehouse.');
+ if(branchId&&(await scopedLocation(tx,actor,branchId)).type!=='BRANCH')throw invalid('branchId','Choose a branch.');
+ if(warehouseId&&(await scopedLocation(tx,actor,warehouseId)).type!=='WAREHOUSE')throw invalid('warehouseId','Choose a warehouse.');
+ const userIds=tx('locations_user_grant as g').where('g.location_id',branchId??warehouseId!).select('g.user_id');
+ if(branchId&&warehouseId)userIds.whereIn('g.user_id',tx('locations_user_grant').where({location_id:warehouseId}).select('user_id'));
+ return {userIds};
+}
+
+/** Bounded display-only assignment summary. Not a grant or an operational context. */
+export async function adminUserLocationSummary(tx:Tx,actor:AuthorizedIdentity,userIds:readonly string[]){
+ requireActions(actor,'identity.users.view','locations.view');if(!actor.role.protected||userIds.length>50)throw denied();
+ const result=new Map<string,{branches:number;warehouses:number;firstBranch:string|null;firstWarehouse:string|null}>();
+ if(!userIds.length)return result;
+ const rows=await tx('locations_user_grant as g').join('locations_location as l','l.id','g.location_id').whereIn('g.user_id',userIds).select('g.user_id').select(tx.raw("count(*) FILTER (WHERE l.type='BRANCH') AS branches, count(*) FILTER (WHERE l.type='WAREHOUSE') AS warehouses, min(l.name) FILTER (WHERE l.type='BRANCH') AS first_branch, min(l.name) FILTER (WHERE l.type='WAREHOUSE') AS first_warehouse")).groupBy('g.user_id') as {user_id:string;branches:string;warehouses:string;first_branch:string|null;first_warehouse:string|null}[];
+ for(const row of rows)result.set(row.user_id,{branches:Number(row.branches),warehouses:Number(row.warehouses),firstBranch:row.first_branch,firstWarehouse:row.first_warehouse});
+ return result;
+}

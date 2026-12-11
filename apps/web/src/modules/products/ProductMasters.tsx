@@ -1,3 +1,4 @@
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
@@ -47,6 +48,7 @@ export function MasterDirectory(props:Props&{kind:MasterKind}){
  function close(){setMode('list');setSelected(null);}
  function saved(){close();setConfirmed(true);result.reload();}
  function refresh(){close();setConfirmed(false);result.reload();}
+ useDebouncedSearch(search,query,value=>{setQuery(value);pages.reset();},view&&mode==='list');
  function changeSearch(){setQuery(search.trim());pages.reset();result.reload();}
  if(!view&&!create)return <Unavailable onBack={()=>onNavigate(mastersRoot)}/>;
  if(mode==='create'||(mode==='edit'&&selected))return <Editor key={kind+'|'+(selected?.id??'new')} kind={kind} row={mode==='edit'?selected:null} props={props} onDone={saved} onCancel={close} onRefresh={refresh}/>;
@@ -55,7 +57,7 @@ export function MasterDirectory(props:Props&{kind:MasterKind}){
  return <main className="workspace-content product-content"><Title title={masterNames[kind].plural} subtitle="Manage product master values." back={()=>onNavigate(mastersRoot)} action={create&&<button className="primary-button" onClick={()=>{setConfirmed(false);setMode('create');}}>Create {masterNames[kind].single.toLowerCase()}</button>}/>
  {confirmed&&<p role="status" className="product-confirmed">Change confirmed.</p>}
  {!view?<p className="workspace-note">You can create master values. The directory requires view permission.</p>:<>
- <form className="admin-search product-search" onSubmit={e=>{e.preventDefault();changeSearch();}}><input className="admin-input" aria-label={'Search '+masterNames[kind].plural.toLowerCase()} placeholder="Search by name" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><select className="admin-select" aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);pages.reset();}}><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select><button className="secondary-button" type="submit">Search</button><button className="secondary-button" type="button" onClick={()=>{setSearch('');setQuery('');setStatus('');pages.reset();result.reload();}}>Clear</button></form>
+ <form className="admin-search product-search" onSubmit={e=>{e.preventDefault();changeSearch();}}><input className="admin-input" aria-label={'Search '+masterNames[kind].plural.toLowerCase()} placeholder="Search by name" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><select className="admin-select" aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);pages.reset();}}><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select><button className="secondary-button" type="button" onClick={()=>{setSearch('');setQuery('');setStatus('');pages.reset();result.reload();}}>Clear</button></form>
  {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={result.reload}/>:rows.length?<DirectoryTable label={masterNames[kind].plural} rows={rows} columns={[
  {key:'name',label:'Name',primary:true,render:r=>r.name},
  ...(kind==='unit'?[{key:'abbreviation',label:'Abbreviation',render:(r:ProductMasterView)=>r.abbreviation??'—'}]:[]),

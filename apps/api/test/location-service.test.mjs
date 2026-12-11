@@ -143,3 +143,14 @@ test('BW01 same-key recovery requires both original location grants, changed pay
 });
 
 test('BW01 earlier core prefix returns a safe unavailable response before querying association table',async()=>{const f=fixture(root,[['locations_location as l','first',row],['knex_migrations','first',undefined]]);await assert.rejects(f.service.associations(req,a,{}),fail(503,'ASSOCIATIONS_UNAVAILABLE'));assert.ok(!f.calls.some(c=>c.table==='locations_warehouse_association'));f.done();const write=fixture(root,[['locations_operation','first',undefined],['locations_location as l','first',row],['locations_location as l','first',warehouse],['locations_location','rows',[row,warehouse]],['knex_migrations','first',undefined]]);await assert.rejects(write.service.setAssociation(req,a,b,associationBody),fail(503,'ASSOCIATIONS_UNAVAILABLE'));write.done();});
+
+test('registration detail reuses the already visible row and preserves management scope',async()=>{
+ const all=fixture(root,[['locations_registration as r','first',draft],['locations_location','pluck',[a,b]]]);
+ const result=await all.service.registration(req,reg);assert.ok(result.allowedActions.includes(L.registrationManage));all.done();
+ const partial=fixture(scoped,[['locations_registration as r','first',draft],['locations_location','pluck',[a,b]],['locations_user_grant','pluck',[a]]]);
+ const limited=await partial.service.registration(req,reg);assert.ok(limited.allowedActions.includes(L.registrationView));assert.ok(!limited.allowedActions.includes(L.registrationManage));partial.done();
+ const empty=fixture(scoped,[['locations_registration as r','first',draft],['locations_location','pluck',[]],['locations_user_grant','pluck',[]]]);
+ const unlinked=await empty.service.registration(req,reg);assert.ok(!unlinked.allowedActions.includes(L.registrationManage));empty.done();
+ const oversized=fixture(root,[['locations_registration as r','first',draft],['locations_location','pluck',Array.from({length:1001},(_,i)=>String(i))]]);
+ const capped=await oversized.service.registration(req,reg);assert.ok(!capped.allowedActions.includes(L.registrationManage));oversized.done();
+});

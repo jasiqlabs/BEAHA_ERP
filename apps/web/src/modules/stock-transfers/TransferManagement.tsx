@@ -1,3 +1,4 @@
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
@@ -32,8 +33,9 @@ function Status({state}:{state:TransferSummary['state']}){return <span className
 function Choices<T>({label,load,render,onUnauthorized,filterKey='',disabled=false}:{label:string;load:(q:string,cursor:string|null)=>Promise<Page<T>>;render:(item:T)=>ReactNode;onUnauthorized:()=>void;filterKey?:string;disabled?:boolean}){
  const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),cursor=pages.at(-1)??null;
  const r=useLoad(JSON.stringify([filterKey,query,cursor,rev]),()=>load(query,cursor),onUnauthorized);
+ useDebouncedSearch(search,query,value=>{setQuery(value);setPages([null]);},!disabled);
  function apply(){setQuery(search.trim());setPages([null]);setRev(v=>v+1);}
- return <div className="stn-choices"><div className="admin-search"><input className="admin-input" aria-label={label} placeholder={label} value={search} maxLength={120} disabled={disabled} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();apply();}}}/><button type="button" className="secondary-button" disabled={disabled} onClick={apply}>Search</button></div>
+ return <div className="stn-choices"><div className="admin-search"><input className="admin-input" aria-label={label} placeholder={label} value={search} maxLength={120} disabled={disabled} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();apply();}}}/></div>
  {!r?<Busy message="Loading choices…"/>:r.error?<Failure error={r.error} retry={()=>setRev(v=>v+1)}/>:r.data&&<>{r.data.items.length?<div className="stn-choice-list">{r.data.items.map(render)}</div>:<p className="workspace-subtitle">No matching choices.</p>}<Pager count={r.data.items.length} previous={pages.length>1&&!disabled} next={!!r.data.nextCursor&&!disabled} busy={disabled} onPrevious={()=>setPages(v=>v.slice(0,-1))} onNext={()=>{if(r.data?.nextCursor)setPages(v=>[...v,r.data!.nextCursor]);}}/></>}
  </div>;
 }

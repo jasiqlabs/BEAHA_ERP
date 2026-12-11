@@ -4,10 +4,11 @@ import {checkObligations} from './location-obligations.ts';
 import type {LocationObligationCheck} from './location-obligations.ts';
 import {grantReview,applyGrants,parseGrants,contextOptions} from './location-grants.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
+import {directorySummary} from '../../platform/directory-summary.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,bumpPolicy,id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {LocationInputError,parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix,parseLocationAssociation,associationPair,requireAssociationChange} from './location-input.ts';
-import {L,limitLocations,limitRegistrations,scopedLocation,visibleRegistration,registrationManageContext,currentGrantContext,locationView,registrationView} from './location-policy.ts';
+import {L,limitLocations,limitRegistrations,scopedLocation,visibleRegistration,registrationManageContext,registrationManageContextForVisible,currentGrantContext,locationView,registrationView} from './location-policy.ts';
 import type {LocationRow,RegistrationRow} from './location-policy.ts';
 
 type Request={token:unknown;csrf?:unknown};
@@ -53,15 +54,25 @@ export class LocationService{
   this.auth=auth;this.env=env;this.obligationChecks=obligationChecks;
  }
  async list(req:Request,input:unknown){
-  const x=validated(()=>parseDirectoryQuery(input,'locations')),keys=requireAdminKeys(this.env);
+  const x=validated(()=>parseDirectoryQuery(input,'locations',true)),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
    const binding=cursorBinding(keys.cursor,actor,'locations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
    const q=limitLocations(tx<LocationRow>('locations_location as l').select('l.*'),tx,actor);
+   if(x.associatedLocationId){
+     if(!('type'in x)||!x.type)throw invalid('type','Choose a location type.');
+     const other=await scopedLocation(tx,actor,x.associatedLocationId);
+     if(other.type===x.type)throw invalid('associatedLocationId','Choose an associated location of the other type.');
+     await requireAssociationSchema(tx);
+     const own=x.type==='BRANCH'?'branch_id':'warehouse_id',related=x.type==='BRANCH'?'warehouse_id':'branch_id';
+     q.whereIn('l.id',tx('locations_warehouse_association').where({[related]:other.id,linked:true}).select(own));
+   }
+   if(x.registrationLink){requireActions(actor,L.registrationView);if(x.registrationLink==='linked')q.whereNotNull('l.registration_id');else q.whereNull('l.registration_id');}
    if('type'in x&&x.type)q.where('l.type',x.type);if(x.status)q.where('l.active',x.status==='active');
    if(x.search)q.whereRaw("l.name_key LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
-   if(anchor)q.whereRaw('(l.name_key,l.id) > (?,?::uuid)',anchor);
-   const rows=await q.orderBy('l.name_key').orderBy('l.id').limit(x.limit+1) as LocationRow[],last=rows.length>x.limit?rows[x.limit-1]:undefined;
-   return {items:rows.slice(0,x.limit).map(row=>locationView(row,actor)),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+   const totals=x.includeSummary?await directorySummary(tx,q,'l'):undefined;
+   if(anchor)q.whereRaw(x.sort==='desc'?'(l.name_key,l.id) < (?,?::uuid)':'(l.name_key,l.id) > (?,?::uuid)',anchor);
+   const rows=await q.orderBy('l.name_key',x.sort??'asc').orderBy('l.id',x.sort??'asc').limit(x.limit+1) as LocationRow[],last=rows.length>x.limit?rows[x.limit-1]:undefined;
+   return {items:rows.slice(0,x.limit).map(row=>locationView(row,actor)),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,...(totals?{summary:totals}:{})};
   });
  }
  async detail(req:Request,value:unknown){
@@ -134,20 +145,31 @@ export class LocationService{
   });}catch(e){mapWriteError(e);}
  }
  async registrations(req:Request,input:unknown){
-  const x=validated(()=>parseDirectoryQuery(input,'registrations')),keys=requireAdminKeys(this.env);
+  const x=validated(()=>parseDirectoryQuery(input,'registrations',true)),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
    if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();
    const binding=cursorBinding(keys.cursor,actor,'registrations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
    const q=limitRegistrations(tx<RegistrationRow>('locations_registration as r').select('r.*',tx.raw('lower(r.legal_name) AS sort_name')),tx,actor);
+   if(x.gstStatus==='configured')q.whereNotNull('r.gstin');else if(x.gstStatus==='unconfigured')q.whereNull('r.gstin');if(x.stateCode)q.where('r.state_code',x.stateCode);
    if(x.status)q.where('r.active',x.status==='active');if(x.search)q.whereRaw("lower(r.legal_name) LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
-   if(anchor)q.whereRaw('(lower(r.legal_name),r.id) > (?,?::uuid)',anchor);
-   const rows=await q.orderByRaw('lower(r.legal_name),r.id').limit(x.limit+1) as Array<RegistrationRow&{sort_name:string}>,last=rows.length>x.limit?rows[x.limit-1]:undefined;
-   return {items:rows.slice(0,x.limit).map(registrationView),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null};
+   const totals=x.includeSummary?await directorySummary(tx,q,'r'):undefined;
+   if(anchor)q.whereRaw(x.sort==='desc'?'(lower(r.legal_name),r.id) < (?,?::uuid)':'(lower(r.legal_name),r.id) > (?,?::uuid)',anchor);
+   const rows=await q.orderByRaw(x.sort==='desc'?'lower(r.legal_name) desc,r.id desc':'lower(r.legal_name),r.id').limit(x.limit+1) as Array<RegistrationRow&{sort_name:string}>,last=rows.length>x.limit?rows[x.limit-1]:undefined;
+   const visible=rows.slice(0,x.limit);
+   const manageIds=new Set<string>();
+   if(x.includeSummary&&visible.length&&actor.actions.includes(L.registrationManage)){
+     const counts=await tx('locations_location as l').leftJoin('locations_user_grant as g',function(){this.on('g.location_id','=','l.id').andOnVal('g.user_id','=',actor.user.id);}).whereIn('l.registration_id',visible.map(r=>r.id)).select('l.registration_id').count({linked:'l.id'}).count({granted:'g.location_id'}).groupBy('l.registration_id') as {registration_id:string;linked:string;granted:string}[];
+     const byId=new Map(counts.map(c=>[c.registration_id,c]));
+     let canManageUnlinked=actor.role.protected;
+     if(!canManageUnlinked&&visible.some(r=>!byId.has(r.id))){try{await currentGrantContext(tx,actor);canManageUnlinked=true;}catch(e){if(!(e instanceof ApiFault)||e.status!==403)throw e;}}
+     for(const row of visible){const c=byId.get(row.id);if(c?Number(c.linked)<=1000&&(actor.role.protected||Number(c.linked)===Number(c.granted)):canManageUnlinked)manageIds.add(row.id);}
+   }
+   return {items:visible.map(row=>({...registrationView(row),...(x.includeSummary?{allowedActions:[...(actor.actions.includes(L.registrationView)?[L.registrationView]:[]),...(manageIds.has(row.id)?[L.registrationManage]:[])]}:{})})),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null,...(totals?{summary:totals}:{})};
   });
  }
  async registration(req:Request,value:unknown){
   const target=id(value);return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
-   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();const row=await visibleRegistration(tx,actor,target);let manage=false;if(actor.actions.includes(L.registrationManage)){try{await registrationManageContext(tx,actor,target);manage=true;}catch(e){if(!(e instanceof ApiFault)||![403,404].includes(e.status))throw e;}}return {...registrationView(row),allowedActions:[...(actor.actions.includes(L.registrationView)?[L.registrationView]:[]),...(manage?[L.registrationManage]:[])]};
+   if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();const row=await visibleRegistration(tx,actor,target);let manage=false;if(actor.actions.includes(L.registrationManage)){try{await registrationManageContextForVisible(tx,actor,row);manage=true;}catch(e){if(!(e instanceof ApiFault)||![403,404].includes(e.status))throw e;}}return {...registrationView(row),allowedActions:[...(actor.actions.includes(L.registrationView)?[L.registrationView]:[]),...(manage?[L.registrationManage]:[])]};
   });
  }
  async saveRegistration(req:Request,body:unknown,value?:unknown){

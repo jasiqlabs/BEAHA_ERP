@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import type {Knex} from 'knex';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {digest,secret} from './otp-policy.ts';
-import {A,absent,assertCeiling,assertSamePayload,denied,payloadDigest,requireActions} from './identity-admin-policy.ts';
+import {A,absent,assertCeiling,assertSamePayload,denied,inactiveRole,payloadDigest,requireActions} from './identity-admin-policy.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
 
 export type Tx=Knex.Transaction;
@@ -120,4 +120,12 @@ export async function historyRows(tx:Tx,kind:'user'|'role',target:string,limit:n
   const items=rows.slice(0,limit).map(row=>({at:new Date(row.occurred_at).toISOString(),actorDisplay:row.display_name??'Authorized operator',actionLabel:auditLabels[row.event_key]??'Access information changed',summary:auditSummary(row.changed_fields)}));
   const last=rows.length>limit?rows[limit-1]:undefined;
   return {items,anchor:last?[last.sort_at,last.id] as [string,string]:undefined};
+}
+
+/** Same scope-target predicate for a user and role already loaded by visibleUser in this transaction. */
+export async function assertVisibleScopeTarget(tx:Tx,actor:AuthorizedIdentity,user:AdminUser,role:AdminRole,grants?:ActionRow[]){
+  requireActions(actor,'identity.users.view','locations.assign_scope');
+  if(role.protected||user.id===actor.user.id)throw denied();
+  if(!user.active||!role.active)throw inactiveRole();
+  if(!actor.role.protected){const keys=grants??await roleGrants(tx,role);assertCeiling(actor,keys.map(g=>g.action_key),keys.filter(g=>g.sensitive).map(g=>g.action_key));}
 }

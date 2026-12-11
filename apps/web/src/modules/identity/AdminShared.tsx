@@ -37,7 +37,14 @@ export function Alert({value}:{value:Notice|null}){const supportRef=safeSupportR
 export function Busy({message}:{message?:string}={}){return <LoadingState className="workspace-card" message={message}/>;}
 export function Footer({children}:{children:ReactNode}){return <footer className="workspace-footer admin-footer">{children}</footer>;}
 export function Title({title,subtitle,back,action}:{title:string;subtitle?:string;back?:()=>void;action?:ReactNode}){return <div className="admin-page-heading"><div className="admin-title-row"><div>{back&&<button type="button" className="text-button admin-back" onClick={back}><span aria-hidden="true">← </span>Back</button>}<h1>{title}</h1>{subtitle&&<p className="workspace-subtitle">{subtitle}</p>}</div>{action&&<div className="admin-heading-action">{action}</div>}</div></div>;}
-export function Pager({previous,next,onPrevious,onNext,busy,count}:{previous:boolean;next:boolean;onPrevious:()=>void;onNext:()=>void;busy:boolean;count:number}){return <div className="admin-pager"><span>{count} current results</span><div><button type="button" className="secondary-button" disabled={!previous||busy} onClick={onPrevious}>Previous</button><button type="button" className="secondary-button" disabled={!next||busy} onClick={onNext}>Next</button></div></div>;}
+/** Stable first paint; no previously authorized record is reused. */
+export function DetailLoading({title,onBack}:{title:string;onBack:()=>void}){return <main className="workspace-content enterprise-admin"><Title title={title} back={onBack}/><section className="workspace-card enterprise-detail-loading" aria-busy="true"><span role="status">Loading details…</span><div aria-hidden="true" className="enterprise-skeleton-heading"/><div aria-hidden="true" className="enterprise-skeleton-grid">{Array.from({length:4},(_,i)=><div key={i}><span/><strong/></div>)}</div></section></main>;}
+/** Secondary read only starts when the user asks for it; unmount on collapse. */
+export function DeferredSection({title,description,children}:{title:string;description:string;children:ReactNode}){
+ const [open,setOpen]=useState(false),id=useId();
+ return <section className="workspace-card enterprise-deferred"><button type="button" className="enterprise-disclosure" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}><span><strong>{title}</strong><small>{description}</small></span><span aria-hidden="true" className="enterprise-disclosure-arrow">{open?'−':'+'}</span></button><div id={id} hidden={!open}>{open&&children}</div></section>;
+}
+export function Pager({previous,next,onPrevious,onNext,busy,count,total,pageNumber}:{previous:boolean;next:boolean;onPrevious:()=>void;onNext:()=>void;busy:boolean;count:number;total?:number;pageNumber?:number}){return <div className="admin-pager"><span>{pageNumber!==undefined?'Page '+pageNumber+' · ':''}{count} current results{total!==undefined?' · '+total.toLocaleString('en-IN')+' matching':''}</span><div><button type="button" className="secondary-button" disabled={!previous||busy} onClick={onPrevious}>Previous</button><button type="button" className="secondary-button" disabled={!next||busy} onClick={onNext}>Next</button></div></div>;}
 export function Field({label,id,error,children}:{label:string;id:string;error?:Notice|null;children:ReactNode}){
  const wrapper=useRef<HTMLDivElement>(null),feedbackId=useId(),invalid=error?.field===id;
  useEffect(()=>{
@@ -55,7 +62,7 @@ export function Field({label,id,error,children}:{label:string;id:string;error?:N
  },[invalid,id,feedbackId]);
  return <div ref={wrapper} className="admin-field"><label htmlFor={id}>{label}</label>{children}{invalid&&error&&<p id={feedbackId} role="alert" className="field-error">{safeDisplayMessage(error.message)}</p>}</div>;
 }
-export function ReadField({label,value}:{label:string;value:string}){return <div className="admin-field admin-read-field"><span className="field-label">{label}</span><div className="readonly-value">{value}</div></div>;}
+export function ReadField({label,value}:{label:string;value:ReactNode}){return <div className="admin-field admin-read-field"><span className="field-label">{label}</span><div className="readonly-value">{value}</div></div>;}
 export function History({load,onUnauthorized}:{onUnauthorized?:()=>void;load:(cursor:string|null)=>Promise<{items:{at:string;actorDisplay:string;actionLabel:string;summary:string}[];nextCursor:string|null}>}){
  const [rows,setRows]=useState<{at:string;actorDisplay:string;actionLabel:string;summary:string}[]>([]),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
  const seq=useRef(0);
