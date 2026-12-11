@@ -2,7 +2,7 @@ import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
-import type {AuthMe,AttendanceHistoryRow,AttendanceOwnHistoryPage,AttendanceRecordsPage,AttendanceReportBranch} from '@beaha/contracts';
+import type {AuthMe,LocationOption,AttendanceHistoryRow,AttendanceOwnHistoryPage,AttendanceRecordsPage,AttendanceReportBranch} from '@beaha/contracts';
 import {Alert,Busy,Title,Field,ReadField,Pager,Footer,notice} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {displayBusinessDate,displayAttendanceTime} from './attendance-mark-api.ts';
@@ -10,7 +10,7 @@ import {attendanceHistoryApi,HISTORY,RECORDS,PHOTO} from './attendance-history-a
 import type {Status} from './attendance-history-api.ts';
 import {LoadingState} from '../../shared/Loading.tsx';
 import './attendance.css';
-type Props={me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own:boolean};
+type Props={workingLocation?:LocationOption;me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own:boolean};
 const allowed=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
 const label:Record<Status,string>={PRESENT:'Present',ABSENT:'Absent',NOT_MARKED:'Not yet marked',UNKNOWN:'Unknown'};
 function scheduleText(row:AttendanceHistoryRow){
@@ -88,6 +88,6 @@ function AttendanceHistoryScreen(props:Props){
  const permitted=props.own?allowed(props.me,HISTORY)&&allowed(props.me,'employees.portal.access'):allowed(props.me,RECORDS);
  const [filter,setFilter]=useViewPreference<Filter|null>('attendance:'+String(props.own)+':filter',()=>null),[editing,setEditing]=useState(()=>!filter);
  if(!permitted)return <main className="workspace-content attendance-content"><Title title="Attendance access unavailable"/><p role="alert">Contact your administrator to review your attendance permissions.</p></main>;
- if(editing||!filter)return <><div className="attendance-filter-nav"><Tabs {...props}/></div><FilterForm initial={filter??{from:'',to:'',branches:[],status:''}} own={props.own} onApply={f=>{setFilter(f);setEditing(false);}} onCancel={filter?()=>setEditing(false):undefined} onUnauthorized={props.onUnauthorized}/></>;
+ if(editing||!filter)return <><div className="attendance-filter-nav"><Tabs {...props}/></div><FilterForm initial={filter??{from:'',to:'',branches:!props.own&&props.workingLocation?.active?[{id:props.workingLocation.id,name:props.workingLocation.name+(props.workingLocation.type==='WAREHOUSE'?' (Warehouse)':''),active:true}]:[],status:''}} own={props.own} onApply={f=>{setFilter(f);setEditing(false);}} onCancel={filter?()=>setEditing(false):undefined} onUnauthorized={props.onUnauthorized}/></>;
  return <Results {...props} filter={filter} onFilters={()=>setEditing(true)}/>;
 }

@@ -3,7 +3,7 @@ import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState,useRef} from 'react';
 import type {Dispatch,SetStateAction} from 'react';
-import type {AuthMe,JournalAccount,JournalAccountOption,JournalAccountPage,JournalAccountCreate,JournalAccountEdit,JournalDetail,JournalCreate,JournalEdit,JournalPost,JournalHistoryPage,JournalPage,LeadBranchOption} from '@beaha/contracts';
+import type {AuthMe,LocationOption,JournalAccount,JournalAccountOption,JournalAccountPage,JournalAccountCreate,JournalAccountEdit,JournalDetail,JournalCreate,JournalEdit,JournalPost,JournalHistoryPage,JournalPage,LeadBranchOption} from '@beaha/contracts';
 import {Title,Field,ReadField,Alert,Busy,Pager,notice,useLogicalMutation,UnknownActions,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {journalApi,amountMinor,amountText,draftAmounts} from './journal-api.ts';
@@ -11,7 +11,7 @@ import type {JournalFilters} from './journal-api.ts';
 import '../../shared/return-workspace.css';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 
-type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onAccessChanged:()=>void};
+type Props={workingLocation?:LocationOption;me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onAccessChanged:()=>void};
 const ROOT='/journals',ACCOUNTS=ROOT+'/accounts';
 const has=(p:Props,...keys:string[])=>keys.every(k=>p.me.deliveredActions.includes(k));
 const money=(v:string)=>'₹ '+amountText(v);
@@ -75,7 +75,7 @@ function BranchPicker({p,action,selected,onChange,disabled=false,multiple=false}
 }
 function Totals({value}:{value:{debitMinor:string;creditMinor:string;differenceMinor:string}}){return <div className="return-grid"><ReadField label="Debit total" value={money(value.debitMinor)}/><ReadField label="Credit total" value={money(value.creditMinor)}/><ReadField label="Debit less credit" value={money(value.differenceMinor)}/></div>;}
 function Directory({p}:{p:Props}){
- const [search,setSearch]=useViewPreference('journals:search',()=>''),[from,setFrom]=useViewPreference('journals:from',()=>''),[to,setTo]=useViewPreference('journals:to',()=>''),[state,setState]=useViewPreference<''|'DRAFT'|'POSTED'>('journals:state',()=>''),[branches,setBranches]=useViewPreference<LeadBranchOption[]>('journals:branches',()=>[]),[applied,setApplied]=useViewPreference<JournalFilters>('journals:applied',()=>({})),[error,setError]=useState<Notice|null>(null),pg=useCursor();
+ const [search,setSearch]=useViewPreference('journals:search',()=>''),[from,setFrom]=useViewPreference('journals:from',()=>''),[to,setTo]=useViewPreference('journals:to',()=>''),[state,setState]=useViewPreference<''|'DRAFT'|'POSTED'>('journals:state',()=>''),[branches,setBranches]=useViewPreference<LeadBranchOption[]>('journals:branches',()=>p.workingLocation?.active&&p.workingLocation.type==='BRANCH'?[{id:p.workingLocation.id,name:p.workingLocation.name,active:true}]:[]),[applied,setApplied]=useViewPreference<JournalFilters>('journals:applied',()=>p.workingLocation?.active&&p.workingLocation.type==='BRANCH'?{branchIds:p.workingLocation.id}:{}),[error,setError]=useState<Notice|null>(null),pg=useCursor();
  const load=useLoad<JournalPage>(p,()=>journalApi.list(applied,pg.cursor,p.me.deliveredActions),JSON.stringify([applied,pg.cursor]));
  useActiveReadRefresh(!load.busy&&!load.error,load.retry);
  useDebouncedSearch(search,applied.search??'',value=>{setApplied(f=>({...f,search:value||undefined}));pg.reset();});
@@ -84,8 +84,9 @@ function Directory({p}:{p:Props}){
  <Alert value={load.error}/>{load.busy?<Busy message="Loading journals…"/>:load.data?<section className="return-panel"><h2>Journal records</h2>{!load.data.items.length?<div className="workspace-card"><p>No matching journals.</p></div>:<DirectoryTable label="Journal records" rows={load.data.items} columns={[{key:'reference',label:'Journal',primary:true,render:r=>r.numberDisplay??'Draft · Not posted'},{key:'location',label:'Branch and date',render:r=><>{r.branchName}<small className="directory-secondary">{r.referenceDate}</small></>},{key:'debit',label:'Debit',render:r=>money(r.debitMinor)},{key:'credit',label:'Credit',render:r=>money(r.creditMinor)},{key:'actions',label:'Actions',render:r=><button type="button" className="text-button" onClick={()=>p.onNavigate(ROOT+'/'+r.id)}>View</button>}]}/>} <Pager previous={pg.previous} next={!!load.data.nextCursor} onPrevious={pg.prev} onNext={()=>pg.next(load.data!.nextCursor)} busy={load.busy} count={load.data.items.length}/></section>:<button className="secondary-button" onClick={load.retry}>Refresh journals</button>}</main>;
 }
 function ChooseBranch({p}:{p:Props}){
- const [selected,setSelected]=useState<LeadBranchOption[]>([]),[branch,setBranch]=useState<LeadBranchOption|null>(null);
+ const [selected,setSelected]=useState<LeadBranchOption[]>([]),[branch,setBranch]=useState<LeadBranchOption|null>(()=>p.workingLocation?.active&&p.workingLocation.type==='BRANCH'?{id:p.workingLocation.id,name:p.workingLocation.name,active:true}:null);
  if(branch)return <DraftForm p={p} branch={branch}/>;
+ if(p.me.deliveredActions.includes('locations.context'))return <main className="workspace-content return-page"><Title title="New manual journal" subtitle="Choose an authorized working branch" back={()=>p.onNavigate(ROOT)}/><section className="workspace-card return-panel"><p>Manual journal entry requires an active retail branch.</p><button type="button" className="primary-button" onClick={()=>p.onNavigate('/working-location')}>Choose working branch</button></section></main>;
  return <main className="workspace-content return-page"><Title title="New manual journal" subtitle="Choose the branch for this entry" back={()=>p.onNavigate(ROOT)}/><section className="workspace-card return-panel"><BranchPicker p={p} action="journals.create" selected={selected} onChange={setSelected}/><button className="primary-button" disabled={!selected.length} onClick={()=>setBranch(selected[0]??null)}>Continue</button></section></main>;
 }
 function JournalRecord({p,id,edit,post,correct}:{p:Props;id:string;edit:boolean;post:boolean;correct:boolean}){

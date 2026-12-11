@@ -74,14 +74,23 @@ export function workspaceLanding(navigation:readonly {path:string;allowedActions
 }
 /** Only return to an authorized feature root after a scope change, never a stale record or draft. */
 export function locationReturnPath(path:string,navigation:readonly {path:string;allowedActions:readonly string[]}[],actions:readonly string[]){
+ if(path==='/home'||path==='/profile')return path;
  const root=navigation.filter(n=>n.path!=='/working-location'&&n.allowedActions.length>0&&n.allowedActions.every(k=>actions.includes(k))&&(path===n.path||path.startsWith(n.path+'/'))).sort((x,y)=>y.path.length-x.path.length)[0]?.path??'/home';
  // Only stateless creation or stock entry screens may be reopened; never replay a record or draft.
  const entries:Record<string,readonly string[]>={
  '/estimates/new':['estimates.view','locations.context','products.pricing.view','customers.lookup','estimates.create'],
  '/purchases/new':['locations.context','purchases.create','purchases.cost_enter','suppliers.lookup'],
  '/inventory/inward':['locations.context','inventory.inward'],
- '/inventory/outward':['locations.context','inventory.outward']
+ '/inventory/outward':['locations.context','inventory.outward'],
+ '/delivery/new':['delivery.bookings.create'],
+ '/stock-transfers/new':['stock_transfers.create'],
+ '/leads/new':['leads.view','locations.context','leads.create'],
+ '/complaints/new':['complaints.view','complaints.create'],
+ '/journals/new':['journals.view','journals.create','journals.accounts.lookup']
  };
  const required=entries[path];
  return root!=='/home'&&required?.every(a=>actions.includes(a))?path:root;
 }
+
+/** Show every authorized group by default; only an explicit collapse hides its items. */
+export function workspaceMenuGroupExpanded(rail:boolean,query:string,override?:boolean){return rail||!!query||(override??true);}

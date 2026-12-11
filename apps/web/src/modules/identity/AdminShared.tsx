@@ -4,6 +4,7 @@ import {RequestFault,safeDisplayMessage,safeSupportReference} from '../../shared
 import {identityApi} from './admin-api.ts';
 import {publishWorkspaceHint} from '../../shared/workspace-invalidation.ts';
 import {recoveryWarning} from './recovery-warning.ts';
+import {locationChangeBlocked} from '../../shared/working-location-preference.ts';
 import {LogicalAttemptLock} from '../../shared/logical-attempt-lock.ts';
 import {financeSaleRecoveryRevoked} from './form-review.ts';
 import './admin.css';
@@ -73,6 +74,9 @@ export function History({load,onUnauthorized}:{onUnauthorized?:()=>void;load:(cu
 export type LogicalResult={resultRef:string};
 type Pending={actor:string;action:string;payload:object&{requestKey:string}};
 const pendingOperations=new Map<string,Pending>();
+/** A location change must never discard a live or uncertain logical operation. */
+export function workingLocationChangeBlocked(currentId?:string,requestedId?:string){return locationChangeBlocked(pendingOperations.size>0,recoveryWarning.hasInterrupted(),currentId,requestedId);}
+export function canAutoSelectWorkingLocation(){return pendingOperations.size===0&&dirtyEditors.size===0;}
 const logicalAttempts=new LogicalAttemptLock();
 // Protect in-memory recovery context without persisting private form/payment data.
 function warnBeforeUnload(event:BeforeUnloadEvent){if(pendingOperations.size){event.preventDefault();event.returnValue='';}}
