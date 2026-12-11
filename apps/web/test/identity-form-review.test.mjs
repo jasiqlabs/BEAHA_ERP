@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rebaseField,rebaseGrants,accessUnavailable,uncertainOtpRequest,eligibleRoleChoices,replacementRole,reviewNeedsRefresh,financeSaleRecoveryRevoked} from '../src/modules/identity/form-review.ts';
+import {rebaseField,rebaseGrants,accessUnavailable,uncertainOtpRequest,eligibleRoleChoices,replacementRole,reviewNeedsRefresh,financeSaleRecoveryRevoked,sessionReadRetryable,otpTimeLabel} from '../src/modules/identity/form-review.ts';
 test('US-004-QA06: stale refresh preserves intentional fields, not old untouched values',()=>{
   assert.equal(rebaseField('old','old','new'),'new');
   assert.equal(rebaseField('old','intentional','new'),'intentional');
@@ -73,3 +73,19 @@ test('BE02 scope switch returns only to currently authorized feature root, not f
 });
 
 test('location return restores only permitted blank entries, not record drafts',()=>{const navigation=[{path:'/purchases',allowedActions:['purchases.view']}];const actions=['purchases.view','locations.context','purchases.create','purchases.cost_enter','suppliers.lookup'];assert.equal(locationReturnPath('/purchases/new',navigation,actions),'/purchases/new');assert.equal(locationReturnPath('/purchases/new',navigation,actions.filter(a=>a!=='purchases.cost_enter')),'/purchases');assert.equal(locationReturnPath('/purchases/old-draft',navigation,actions),'/purchases');assert.equal(locationReturnPath('/purchases/new',[],actions),'/home');});
+
+
+test('US-003-QA03: only transient session reads are eligible for a single recovery',()=>{
+  assert.equal(sessionReadRetryable(0,'NETWORK'),true);
+  for(const status of [500,502,503,504])assert.equal(sessionReadRetryable(status,'UNAVAILABLE'),true);
+  for(const status of [401,403,429,422])assert.equal(sessionReadRetryable(status,'SIGN_IN_REQUIRED'),false);
+  assert.equal(sessionReadRetryable(0,'INVALID_RESPONSE'),false);
+});
+test('US-002-QA06/13: long daily OTP wait displays hours without changing the duration',()=>{
+  assert.equal(otpTimeLabel(59),'00:59');
+  assert.equal(otpTimeLabel(60),'01:00');
+  assert.equal(otpTimeLabel(3599),'59:59');
+  assert.equal(otpTimeLabel(3600),'1h 00m 00s');
+  assert.equal(otpTimeLabel(206*60),'3h 26m 00s');
+  assert.equal(otpTimeLabel(86400),'24h 00m 00s');
+});
