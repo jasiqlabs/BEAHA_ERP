@@ -7349,9 +7349,9 @@
     "artifact": "specs/initiatives/beaha-erp/enterprise-uiux-guide.md",
     "guide_commit": "33a576e51d45b88b7bc8a299af070edaeedbb855",
     "guide_blob": "3ed95eb8022ec6dafe08daf3867036677fbd3d1b",
-    "status": "ADMINISTRATION_DETAIL_EDITOR_CORRECTIONS_IMPLEMENTED_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
+    "status": "SEARCH_REFINEMENT_SOURCE_IMPLEMENTED_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
     "review": "Same-agent source review, not independent. Existing shared DirectoryTable, Workspace, AdminShared, theme and accepted identity/location reference patterns reviewed. Three TSX changes reverse to byte-identical baseline after removing added classes; original CSS prefix identical, new selectors scoped to enterprise-admin. Existing Open handlers, API calls and permissions preserved. No backend, migration, authentication, financial or inventory change.",
-    "next": "Same feature branch: locked Node24 build/contracts and complete unit suites including newly added detail tests; authorized fully migrated QA app. Measure navigation with auth/me, detail, catalogue, history/association network waterfall and DB spans, compare actual seven screenshot routes and all existing create/edit/detail states, run integrated permissions and original QA, all-module regression and independent review. No merge/deployment authorized.",
+    "next": "On feature/beaha-enterprise-uiux-20261211, run locked Node24 full build, actual scoped API/UI search and selector workflows, compare remaining search surfaces and screenshot references, measure request/latency and run integrated original QA plus independent review. No CI, merge or deployment authorized.",
     "source_revision": "a94b5bfa7bf80ae651800a90e211fcb2d7dc3cc7",
     "source_changes": [
       "apps/web/src/modules/identity/UserManagement.tsx",
@@ -7492,6 +7492,35 @@
         "full_build": "NOT_RUN; git ls-remote failed DNS resolution, existing offline fixture Node22/React runtime is not locked Node24 full checkout.",
         "integration": "NOT_RUN actual QA API/database, end-to-end latency, full form interactions, all original case-specific dual traces, independent QA or all-module regression. No database migration/writes, CI, main merge or deployment."
       }
+    },
+    "search_experience_20261211": {
+      "authority": "Owner requested single role dropdown with search inside, no separate Find/Search button for ordinary searching, consistent live search and debouncing across modules, using BrickOps reference.",
+      "entry": "0b76fd7780a38270e602c34606cf17b0ce80eb34",
+      "source_revision": "17507d981f4490c43d90ba4a9f1e2832066899a0",
+      "commits": [
+        "330a70de9bbf79b64bab563838f3a51b7f6cdc2d",
+        "7059fefa4904c1e7dd43cb364fe8813b9f8bb694",
+        "67ebc0886025b6cf1bca38b9f03077f7de1053ce",
+        "17507d981f4490c43d90ba4a9f1e2832066899a0"
+      ],
+      "reference": {
+        "repo": "jasiqlabs/brick-ops",
+        "branch": "release/phase-2A",
+        "path": "frontend/src/modules/customer/components/CustomerQuickLookup.tsx",
+        "screenshots": [
+          "6692d105636aa7a9ffdcc194afdeaa52c8b35130f122786519e5cd15c7997c92",
+          "213178d7f16911bbdf3df828a1a8dde37487ef2b22e38767a32a04f47c3d9e78"
+        ]
+      },
+      "scope": "28 module TSX files and three new shared UI assets; frontend only. Single role/branch/warehouse/employee/product/report and selected lead/complaint/delivery selectors; debounced ordinary search across affected workflows. Existing API matching semantics unchanged; deliberate exact verification and structured Apply actions retained. Some multi-choice/structured filter layouts still separate. POS pagination reset corrected in this tracker commit.",
+      "decisions": "250ms debounce, lazy bounded search, reject obsolete replies (not physical network abort), no persistent/offline search result cache. No new backend contracts, schema, dependency, authorization or mutation behavior.",
+      "verification": {
+        "component": "PASS isolated exact-blob strict TypeScript compilation and Chromium fixture with synthetic loader: lazy fetch, debounce, whitespace, pagination dedup, stale response, keyboard selection/focus, empty/error/retry, outside dismissal, privacy suspension, directory debounce and bounds at four viewports, no browser errors.",
+        "source_review": "Same-agent diff review; scope selection and POS cursor correction. Not independent review.",
+        "full_build": "NOT_RUN GitHub DNS prevents full checkout; offline Node22.16 not locked Node24.",
+        "integration": "NOT_RUN actual API search, all screens, original QA, production latency/load, independent QA or all-module regression."
+      },
+      "release": "No CI, migration, database writes, main merge or deployment."
     }
   }
 }
