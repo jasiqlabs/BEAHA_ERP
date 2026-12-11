@@ -4,7 +4,7 @@ import { ApiFault } from '../../platform/http-fault.ts';
 import {operationDiagnostic,bindObservedActor,recordTransactionRetry,isPassiveReadRequest} from '../../platform/request-observability.ts';
 import { configuredProvider } from './otp-provider.ts';
 import { createOtpAvailability } from './otp-availability.ts';
-import { sessionValid, shouldTouchSession } from './session-policy.ts';
+import { sessionValid, shouldTouchSession, sessionDeadlineMs } from './session-policy.ts';
 import {PolicyStreams} from './policy-streams.ts';
 import type {PolicyStreamResponse} from './policy-streams.ts';
 import {beginWorkspaceChanges,finishWorkspaceChanges} from '../../platform/workspace-changes.ts';
@@ -332,11 +332,11 @@ export class IdentityAuthService {
     if(!validToken(token))throw notSignedIn();
     const epoch=this.policyStreams.epoch,session=sessionDigest(token).toString('hex');
     const binding=await this.authorize(token,{interactive:false},async(tx,a)=>{
-      const row=await tx<Session>('identity_sessions').where({token_digest:sessionDigest(token)}).first('expires_at','last_seen_at');
+      const row=await tx<Session>('identity_sessions').where({token_digest:sessionDigest(token)}).first('issued_at','expires_at','last_seen_at');
       if(!row)throw notSignedIn();
       const scope=this.streamScope?await this.streamScope(tx,a):{all:false,locations:new Set<string>()};
       const checked=await dbNow(tx);
-      return {session,actor:a.user.id,epoch,ttlMs:Math.max(0,Math.min(row.expires_at.getTime(),row.last_seen_at.getTime()+1800000)-checked.getTime()),audience:{actions:[...a.actions],scope}};
+      return {session,actor:a.user.id,epoch,ttlMs:Math.max(0,sessionDeadlineMs(row)-checked.getTime()),audience:{actions:[...a.actions],scope}};
     });
     if(this.policyStreams.attach(response,binding)==='full')throw new ApiFault(503,{code:'LIVE_REFRESH_UNAVAILABLE',message:'Live updates are temporarily unavailable. Use Refresh to check the latest information.'});
   }
