@@ -50,26 +50,26 @@ function attendanceFacts(scope:ReturnType<typeof attendanceReportBranches>,curre
 
 export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:unknown,env:Readonly<Record<string,string|undefined>>){
  requireActions(a,VIEW);
- const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status']);const keys=requireAdminKeys(env);
- const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status));
+ const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status','employeeId']);const keys=requireAdminKeys(env);
+ const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status)),employeeId=q.employeeId===undefined?undefined:id(q.employeeId,'employeeId');
    const day=await today(tx),range=parsed(()=>historyRange(q.from,q.to,day)),scope=attendanceReportBranches(tx,a,VIEW);
    if(branchIds){scope.whereIn('l.id',branchIds);const authorized=await scope.clone();if(authorized.length!==branchIds.length)throw denied();}
-   const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit,...(employeeId?{employeeId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const current=attendanceCurrentReportProfiles(tx,a,branchIds);
    const facts=attendanceFacts(scope,current,range,day);
    const result=await tx.raw(`
-    ${facts.sql},summary AS (
+    ${facts.sql}, employee_filtered AS (SELECT * FROM projected WHERE (?::uuid IS NULL OR employee_id=?::uuid)),summary AS (
      SELECT count(*) FILTER (WHERE status='PRESENT') AS present,count(*) FILTER (WHERE status='ABSENT') AS absent,
-      count(*) FILTER (WHERE status='NOT_MARKED') AS not_marked,count(*) FILTER (WHERE status='UNKNOWN') AS unknown FROM projected
+      count(*) FILTER (WHERE status='NOT_MARKED') AS not_marked,count(*) FILTER (WHERE status='UNKNOWN') AS unknown FROM employee_filtered
     ),page_rows AS (
      SELECT p.employee_id,p.branch_id,to_char(p.business_date,'YYYY-MM-DD') AS business_date,p.mark_id,p.marked_at,p.scheduled,p.work_start,p.geofence_result,p.clocked_out_at,p.clock_out_geofence_result,p.status,b.name AS branch_name
-     FROM projected p JOIN permitted_branches b ON b.id=p.branch_id
+     FROM employee_filtered p JOIN permitted_branches b ON b.id=p.branch_id
      WHERE (?::text IS NULL OR p.status=?::text)
       AND (?::date IS NULL OR p.business_date<?::date OR (p.business_date=?::date AND p.employee_id>?::uuid))
      ORDER BY p.business_date DESC,p.employee_id ASC LIMIT ?
     )
     SELECT summary.*,coalesce((SELECT json_agg(page_rows ORDER BY business_date DESC,employee_id ASC) FROM page_rows),'[]'::json) AS items FROM summary
-   `,[...facts.bindings,status??null,status??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
+   `,[...facts.bindings,employeeId??null,employeeId??null,status??null,status??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
    const summary=result.rows[0] as {present:unknown;absent:unknown;not_marked:unknown;unknown:unknown;items:Fact[]},page=summary.items.slice(0,limit),last=page.at(-1);
    const names=await attendanceReportNames(tx,a,page.map(x=>x.employee_id)),allowPhoto=a.actions.includes(PHOTO);
    return {today:day,counts:{present:boundedCount(summary.present),absent:boundedCount(summary.absent),notMarked:boundedCount(summary.not_marked),unknown:boundedCount(summary.unknown)},

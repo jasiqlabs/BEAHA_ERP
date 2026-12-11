@@ -5085,6 +5085,14 @@ export const openApi ={
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       },
@@ -8324,6 +8332,15 @@ export const openApi ={
             "required": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -19333,6 +19350,14 @@ export const openApi ={
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       }
@@ -19892,6 +19917,23 @@ export const openApi ={
             "required": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -44479,6 +44521,9 @@ export const openApi ={
               "string",
               "null"
             ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/EmployeeDirectorySummary"
           }
         },
         "required": [
@@ -49992,6 +50037,9 @@ export const openApi ={
             "items": {
               "type": "string"
             }
+          },
+          "issuedSummary": {
+            "$ref": "#/components/schemas/IssuedPayrollSummary"
           }
         },
         "required": [
@@ -50278,6 +50326,9 @@ export const openApi ={
               "string",
               "null"
             ]
+          },
+          "issuedSummary": {
+            "$ref": "#/components/schemas/IssuedPayrollSummary"
           }
         },
         "required": [
@@ -60753,6 +60804,62 @@ export const openApi ={
           "supplierStates",
           "places",
           "locationRegistrationLabel"
+        ],
+        "additionalProperties": false
+      },
+      "EmployeeDirectorySummary": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inactive": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "portalEligible": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "total",
+          "active",
+          "inactive",
+          "portalEligible"
+        ],
+        "additionalProperties": false
+      },
+      "IssuedPayrollSummary": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "grossMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,39})$"
+          },
+          "deductionMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,39})$"
+          },
+          "netMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,39})$"
+          }
+        },
+        "required": [
+          "count",
+          "grossMinor",
+          "deductionMinor",
+          "netMinor"
         ],
         "additionalProperties": false
       }

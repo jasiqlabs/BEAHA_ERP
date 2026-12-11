@@ -1,4 +1,4 @@
-import {IdentityAuthService,requireAdminKeys,changeDigest,id,absent,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
+import {IdentityAuthService,requireAdminKeys,changeDigest,id,absent,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,invalid} from '../identity/public.ts';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
 import {payrollReviewBranches,payrollReviewBranch,payrollCompanyLabel} from '../locations/public.ts';
 import {employeePayrollPage} from '../employees/public.ts';
@@ -6,7 +6,7 @@ import {calculatePayroll,payrollMonth} from './payroll-policy.ts';
 import type {PayrollDay,PayrollBlock,PayrollPolicy} from './payroll-policy.ts';
 import {payrollPeriodQuery,payrollReviewInput} from './payroll-input.ts';
 import {currentPayrollPolicy} from './payroll-policy-service.ts';
-import {issuedCalculation,issuedForEmployee,payslipRows,payslipView} from './payroll-issued-read.ts';
+import {issuedCalculation,issuedForEmployee,payslipRows,payslipView,issuedPayrollSummary} from './payroll-issued-read.ts';
 export const PAY_VIEW='attendance.payroll.view',PAY_REVIEW='attendance.payroll.review';
 type Request={token:unknown;csrf?:unknown};
 type Period=NonNullable<ReturnType<typeof payrollMonth>>;
@@ -63,7 +63,8 @@ export class PayrollReviewService{
   });
  }
  async list(req:Request,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['branchId','year','month','search','employeeId']),branchId=id(q.branchId,'branchId'),{year,month,period}=payrollPeriodQuery({year:q.year,month:q.month}),search=searchText(q.search),employeeId=q.employeeId===undefined?undefined:id(q.employeeId,'employeeId'),keys=requireAdminKeys(this.env);
+  const {q,limit,cursor}=pageInput(input,['branchId','year','month','search','employeeId','includeSummary']),branchId=id(q.branchId,'branchId'),{year,month,period}=payrollPeriodQuery({year:q.year,month:q.month}),search=searchText(q.search),employeeId=q.employeeId===undefined?undefined:id(q.employeeId,'employeeId'),keys=requireAdminKeys(this.env);
+  if(q.includeSummary!==undefined&&q.includeSummary!=='true'&&q.includeSummary!=='false')throw invalid('includeSummary','Choose whether to include totals.');
   return this.auth.authorize(req.token,{actions:[PAY_VIEW],interactive:true},async(tx,a)=>{
    const branch=await payrollReviewBranch(tx,a,PAY_VIEW,branchId,true),date=await today(tx),current=await currentPayrollPolicy(tx,branchId,year,month,period.first);
    const binding=cursorBinding(keys.cursor,a,'payroll-list',{branchId,year,month,search,employeeId:employeeId??null,policyVersion:current.version,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
@@ -73,7 +74,8 @@ export class PayrollReviewService{
    const values=await evaluatePage(tx,page.items.filter(e=>!byEmployee.has(e.employeeId)),branchId,year,month,period,date,current.policy);
    const byUnissued=new Map(values.map(v=>[v.employee.employeeId,v]));
    const items=page.items.map(e=>{const slip=byEmployee.get(e.employeeId);if(slip)return {employeeId:slip.employee_id,employeeName:slip.employee_name,eligibleFrom:slip.eligible_from_key,eligibleTo:slip.eligible_to_key,calculation:issuedCalculation(slip),issuedPayslipId:slip.id};const v=byUnissued.get(e.employeeId);if(!v)throw new Error('Payroll review row unavailable');return rowView(v);});
-   return {branchId,branchName:branch.name,year,month,items,nextCursor:page.nextAnchor?encodeCursor(keys.cursor,binding,page.nextAnchor):null,allowedActions:[PAY_VIEW,...(a.actions.includes(PAY_REVIEW)?[PAY_REVIEW,...(a.actions.includes('attendance.payroll.issue')?['attendance.payroll.issue']:[])]:[])]};
+   const issuedSummary=q.includeSummary==='true'?await issuedPayrollSummary(tx,branchId,period.first,undefined,employeeId):undefined;
+   return {branchId,branchName:branch.name,year,month,items,...(issuedSummary?{issuedSummary}:{}),nextCursor:page.nextAnchor?encodeCursor(keys.cursor,binding,page.nextAnchor):null,allowedActions:[PAY_VIEW,...(a.actions.includes(PAY_REVIEW)?[PAY_REVIEW,...(a.actions.includes('attendance.payroll.issue')?['attendance.payroll.issue']:[])]:[])]};
   });
  }
  async review(req:Request,body:unknown){
