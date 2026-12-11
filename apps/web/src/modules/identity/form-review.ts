@@ -35,3 +35,15 @@ export function financeSaleRecoveryRevoked(action:string,payload:Record<string,u
 
 /** An absent selected option must never silently broaden a scoped search. */
 export function unresolvedFilterSelection(selected:string,options:readonly {id:string}[]){return selected!==''&&!options.some(o=>o.id===selected);}
+
+/** Only a session read may recover once from transport or transient server failure. */
+export function sessionReadRetryable(status:number,code:string):boolean{
+  return (status===0&&code==='NETWORK')||[500,502,503,504].includes(status);
+}
+
+/** A daily OTP quota may exceed an hour; never present minutes as hours. */
+export function otpTimeLabel(seconds:number):string{
+  const minutes=Math.floor(seconds/60),rest=seconds%60;
+  if(minutes>=60)return Math.floor(minutes/60)+'h '+(minutes%60).toString().padStart(2,'0')+'m '+rest.toString().padStart(2,'0')+'s';
+  return minutes.toString().padStart(2,'0')+':'+rest.toString().padStart(2,'0');
+}
