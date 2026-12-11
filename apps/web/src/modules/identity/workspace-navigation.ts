@@ -80,7 +80,12 @@ export function locationReturnPath(path:string,navigation:readonly {path:string;
  '/estimates/new':['estimates.view','locations.context','products.pricing.view','customers.lookup','estimates.create'],
  '/purchases/new':['locations.context','purchases.create','purchases.cost_enter','suppliers.lookup'],
  '/inventory/inward':['locations.context','inventory.inward'],
- '/inventory/outward':['locations.context','inventory.outward']
+ '/inventory/outward':['locations.context','inventory.outward'],
+ '/delivery/new':['delivery.bookings.create'],
+ '/stock-transfers/new':['stock_transfers.create'],
+ '/leads/new':['leads.create'],
+ '/complaints/new':['complaints.create'],
+ '/journals/new':['journals.create']
  };
  const required=entries[path];
  return root!=='/home'&&required?.every(a=>actions.includes(a))?path:root;
