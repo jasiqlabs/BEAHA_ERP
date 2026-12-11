@@ -48,7 +48,7 @@ function Directory({me,onNavigate,onUnauthorized}:Props){
  <DirectoryControls sort={sort} limit={limit} busy={pending} onSort={value=>{setSummary(null);setSort(value);setStack([null]);}} onLimit={value=>{setSummary(null);setLimit(value);setStack([null]);}}/>
  {Object.values(applied).some(Boolean)&&<button className="text-button" onClick={clear}>Clear search and filters</button>}
  {pending?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setStack([null])}>Refresh list</button></>:loaded&&items.length===0?<section className="workspace-card admin-empty"><h2>{Object.values(applied).some(Boolean)?'No matching users':'No users available'}</h2><p>{Object.values(applied).some(Boolean)?'Try a different search or clear filters.':'Authorized accounts will appear here.'}</p>{stack.length>1&&<button className="secondary-button" onClick={()=>setStack(s=>s.slice(0,-1))}>Previous page</button>}</section>:<DirectoryTable label="User directory" rows={items} columns={[
- {key:'name',label:'Name',primary:true,render:u=>u.name},
+ {key:'name',label:'Name',primary:true,render:u=><button type="button" className="enterprise-record-name" onClick={()=>onNavigate(base+'/'+u.id)}>{u.name}</button>},
  {key:'mobile',label:'Mobile number',render:u=>u.mobileDisplay},
  {key:'role',label:'Role',render:u=>u.role.name},
  {key:'type',label:'Account type',render:u=>u.protected?'Protected':'Ordinary'},

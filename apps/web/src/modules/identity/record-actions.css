@@ -14,3 +14,6 @@
 .enterprise-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 :root[data-private-suspended="true"] .enterprise-record-menu,:root[data-private-suspended="true"] .enterprise-record-menu::backdrop{visibility:hidden}
 @media(max-width:767px){.enterprise-detail-actions{justify-content:flex-start}.enterprise-detail-actions .primary-button{flex:1 1 auto;width:auto!important}.enterprise-record-menu{width:min(288px,calc(100vw - 24px))}}
+
+.enterprise-record-name{display:inline-block;max-width:100%;padding:8px 0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:650;text-align:left;cursor:pointer;overflow-wrap:anywhere;min-height:44px}
+.enterprise-record-name:hover{color:var(--action);text-decoration:underline;text-underline-offset:3px}

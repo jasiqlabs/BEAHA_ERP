@@ -35,7 +35,7 @@ function RoleDirectory({me,onNavigate,onUnauthorized}:Props){
  <DirectoryControls sort={sort} limit={limit} busy={pending} onSort={value=>{setSummary(null);setSort(value);setStack([null]);}} onLimit={value=>{setSummary(null);setLimit(value);setStack([null]);}}/>
  {(filter.search||filter.active)&&<button className="text-button" onClick={()=>{setSearch('');setActive('');setSummary(null);setFilter({search:'',active:''});setStack([null]);}}>Clear search and filters</button>}
  {pending?<Busy/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setStack([null])}>Refresh</button></>:items.length?<DirectoryTable label="Role directory" rows={items} columns={[
- {key:'name',label:'Role name',primary:true,render:r=>r.name},
+ {key:'name',label:'Role name',primary:true,render:r=><button type="button" className="enterprise-record-name" onClick={()=>onNavigate(base+'/'+r.id)}>{r.name}</button>},
  {key:'description',label:'Description',render:r=>r.description||'Not entered'},
  {key:'type',label:'Type',render:r=>r.protected?'Protected':'Ordinary'},
  {key:'permissions',label:'Permissions',numeric:true,render:r=>r.permissionCount},
