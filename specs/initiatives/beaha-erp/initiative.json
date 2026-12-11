@@ -7349,9 +7349,9 @@
     "artifact": "specs/initiatives/beaha-erp/enterprise-uiux-guide.md",
     "guide_commit": "33a576e51d45b88b7bc8a299af070edaeedbb855",
     "guide_blob": "3ed95eb8022ec6dafe08daf3867036677fbd3d1b",
-    "status": "PILOT_PRESENTATION_SLICE_COMPONENT_CHECKED_FULL_DESIGN_AND_QA_PENDING",
+    "status": "PILOT_LIVE_KPI_AND_LOCATION_FILTER_SOURCE_IMPLEMENTED_INTEGRATION_PENDING",
     "review": "Same-agent source review, not independent. Existing shared DirectoryTable, Workspace, AdminShared, theme and accepted identity/location reference patterns reviewed. Three TSX changes reverse to byte-identical baseline after removing added classes; original CSS prefix identical, new selectors scoped to enterprise-admin. Existing Open handlers, API calls and permissions preserved. No backend, migration, authentication, financial or inventory change.",
-    "next": "Complete/accept visual references, including mobile working-location visibility and menu anchoring. Review existing-scope typed backend contracts for authorized aggregates before pagination and branch/warehouse analytical filters, cursor binding, distinct counting, separate scope predicates and bounded queries. No synthetic KPI or full-page data fetching. Derive menus from actual server-authorized actions, not role titles or invented row permissions. Complete page implementation, required original QA dual traces, locked build, full runtime regression, performance/security checks and independent QA before production readiness. Existing Batch 4 next_stage and approvals unchanged.",
+    "next": "Run full locked Node24 checkout/build/unit and PG17 integration with authorized/denied actors, cursor binding, distinct counts, location intersection, revoked rights and scope changes; measure aggregate latency. Complete actual page and filter interaction/visual checks; contextual action menus and remaining form/detail/mobile working-location refinements remain pending. Preserve original QA dual traces and independent release gates. No merge/deploy.",
     "source_revision": "a94b5bfa7bf80ae651800a90e211fcb2d7dc3cc7",
     "source_changes": [
       "apps/web/src/modules/identity/UserManagement.tsx",
@@ -7381,6 +7381,29 @@
       "original_QA": "NOT_RUN full page/runtime integration and original QA dual traces",
       "security_performance": "NOT_RUN full system security, load and performance verification",
       "independent": "NOT_RUN"
+    },
+    "followup_20261211": {
+      "source_revision": "89069184ff0a987fe03e0d7ca88dc883dcc4ed53",
+      "backend_revision": "509357bab88b8cc16b97fec3968818de4a508053",
+      "capability_revision": "d069ca7615248bc4ae3681b592b94d51190785c4",
+      "design_revision": "d54fdc3265cce4e1f0bc7a08db6c670322e9fb36",
+      "scope": "Opt-in real total/active/inactive filtered counts across all pages, users/roles/branches/warehouses/registrations. Explicit branch and warehouse intersection filters for protected Master Admin with locations.view only; independent of working context. Existing scoped actors unchanged. No migration/dependency, no new business mutation.",
+      "review": "Owner-delegated same-agent source and focused design review, not independent. Aggregate clones authorized query before keyset paging; type and grant predicates owned by locations; boolean capability server-derived; client strict count parser; no unbounded location option fetch. Legacy callers may omit includeSummary; no fake metrics. Corrected search control label association.",
+      "reference": {
+        "path": "specs/initiatives/beaha-erp/uiux-assets/enterprise-admin-summary-reference.html",
+        "blob": "81401acce06e61e8dfb1d788b199776dd7b4ad48",
+        "sha256": "dfe60d5b7f90299aa8fe98892785eb64baa99e631932b6d3bcf7ffccf7fd2bb4",
+        "status": "FOCUSED_OWNER_DELEGATED_DESIGN_APPROVAL",
+        "checks": "3/3 static Chromium widths 1440/390/320 no overflow; desktop/mobile screenshot inspected. Synthetic reference, not page runtime."
+      },
+      "verification": {
+        "backend": "4/4 isolated local focused assertions on exact Git blobs 3b394ad25bb1fb00fea1c938e56ac8fdb1b26000 and 1d9c91f196c2f0af99e18098300fef547faa8931: strict flag, zero and valid counts, rejected malformed/unsafe counts, mocked cloned query and bindings. Node22.16; not actual PostgreSQL or complete committed suite.",
+        "component": "300/300 isolated Chromium configurations; five directory nouns x five widths (1440/1024/768/390/320) x three themes (light/dark/system-dark) x four states (ready/zero/loading/unavailable); exact DirectorySummary blob eb1844a76f2d74bb4c0ba8a542248b22df7400d1, CSS b173f5635e497a7724265f0322f50275479e28d6 and theme b7b08533e7c78df3aa37b2c8c572a497af4040a1. Offline React19.3.0/esbuild fixture, no horizontal overflow or browser errors. Not full page, location selector, or real API verification.",
+        "full_build": "NOT_RUN; direct checkout DNS unavailable; locked Node24 not available in this isolated environment.",
+        "pg_api": "NOT_RUN; actual SQL and integrated authorization/revocation/cursors/latency require local developer isolated PG17.",
+        "original_QA": "NOT_RUN full required original-case source/runtime dual traces",
+        "independent": "NOT_RUN"
+      }
     }
   }
 }
