@@ -1,3 +1,5 @@
+import {SearchableSelect} from '../../shared/SearchableSelect.tsx';
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {DirectorySummaryCards} from '../../shared/DirectorySummary.tsx';
@@ -5,7 +7,7 @@ import {DirectoryControls} from '../../shared/DirectoryControls.tsx';
 import type {DirectorySort,DirectoryLimit} from '../../shared/DirectoryControls.tsx';
 import {LocationDirectoryFilter} from './LocationDirectoryFilter.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
-import {LoadingLabel,LoadingState} from '../../shared/Loading.tsx';
+import {LoadingLabel} from '../../shared/Loading.tsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import type {AuthMe,DirectorySummary,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
@@ -16,7 +18,7 @@ import {useEmployeePortalReview,EmployeePortalReviewPanel} from './EmployeePorta
 import {LocationAssignments} from '../locations/LocationAssignments.tsx';
 import {Alert,Busy,DetailLoading,DeferredSection,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from './AdminShared.tsx';
 import type {Notice} from './AdminShared.tsx';
-import {accessUnavailable,rebaseField,eligibleRoleChoices,replacementRole} from './form-review.ts';
+import {accessUnavailable,rebaseField,replacementRole} from './form-review.ts';
 
 const base='/administration/users';
 type Props={me:AuthMe;path:string;onNavigate:(p:string)=>void;onUnauthorized:()=>void};
@@ -37,6 +39,7 @@ function Directory({me,onNavigate,onUnauthorized}:Props){
  },[onUnauthorized,sort,limit,me.policyVersion]);
  useEffect(()=>{void load(applied,stack[stack.length-1]);return()=>{sequence.current++;};},[applied,stack,load]);
  useActiveReadRefresh(!pending,()=>{void load(applied,stack[stack.length-1]);});
+ useDebouncedSearch(filters.search,applied.search,value=>{setSummary(null);setApplied(f=>({...f,search:value}));setStack([null]);});
  function apply(e?:FormEvent){e?.preventDefault();setSummary(null);setApplied({...filters});setStack([null]);}
  function clear(){setSummary(null);setFilters(emptyFilters);setApplied({...emptyFilters});setStack([null]);}
  if(accessError)return <main className="workspace-content enterprise-admin"><Title title="Users"/><Alert value={error??accessError}/><button className="secondary-button" disabled={pending} onClick={()=>setStack([null])}>Refresh list</button><button className="secondary-button" onClick={clear}>Clear search and filters</button></main>;
@@ -88,20 +91,8 @@ function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
  {user.allowedActions.includes(P.userHistory)&&<DeferredSection title="Activity &amp; audit history" description="View recorded account changes and their authors."><History load={history} onUnauthorized={onUnauthorized}/></DeferredSection>}
  </main></>;
 }
-function RolePicker({value,onChange,disabled,allowUnchanged=false}:{value:string;onChange:(v:string,option?:RoleOption)=>void;disabled:boolean;allowUnchanged?:boolean}){
- const [items,setItems]=useState<RoleOption[]>([]),[search,setSearch]=useState(''),[applied,setApplied]=useState(''),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
- const seq=useRef(0);
- const [selected,setSelected]=useState<RoleOption|undefined>(undefined);
- const load=useCallback(async(cursor:string|null,append=false)=>{
-  const token=++seq.current;setPending(true);setError(null);
-  try{const page=await identityApi.options({search:applied,cursor,limit:25});if(token!==seq.current)return;setItems(prev=>append?[...prev,...page.items]:page.items);setNext(page.nextCursor);}catch(e){if(token===seq.current){setItems([]);setNext(null);setSelected(undefined);onChange('');setError(notice(e));}}finally{if(token===seq.current)setPending(false);}
- },[applied,onChange]);
- useEffect(()=>{void load(null);return()=>{seq.current++;};},[load]);
- const options=eligibleRoleChoices(items,selected,value);
- return <div className="admin-field"><label htmlFor="roleId">Role</label><div className="admin-search"><input className="admin-input" aria-label="Search eligible roles" placeholder="Search eligible roles" value={search} disabled={disabled} onChange={e=>setSearch(e.target.value)} maxLength={120}/><button className="secondary-button" type="button" disabled={disabled||pending} onClick={()=>{if(applied===search)void load(null);else setApplied(search);}}>Find</button></div>
- <select className="admin-select" id="roleId" value={value} disabled={disabled||pending||!!error} onChange={e=>{const choice=options.find(x=>x.id===e.target.value);setSelected(choice);onChange(e.target.value,choice);}}><option value="">{allowUnchanged?'Keep current role':'Select active eligible role'}</option>{options.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
- {pending&&<LoadingState message="Loading eligible roles…"/>}<Alert value={error}/>{next&&<button className="text-button" type="button" disabled={disabled||pending} onClick={()=>void load(next,true)}>More eligible roles</button>}
- {!pending&&!error&&!items.length&&<p>No eligible roles match your search.</p>}</div>;
+function RolePicker({value,onChange,disabled,allowUnchanged=false,onUnauthorized}:{value:string;onChange:(v:string,option?:RoleOption)=>void;disabled:boolean;allowUnchanged?:boolean;onUnauthorized:()=>void}){
+ return <SearchableSelect<RoleOption> id="roleId" label="Role" value={value} placeholder={allowUnchanged?'Keep current role':'Select active eligible role'} clearLabel={allowUnchanged?'Keep current role':'Select active eligible role'} searchPlaceholder="Search eligible roles…" disabled={disabled} load={(search,cursor)=>identityApi.options({search,cursor,limit:25})} onChange={onChange} errorMessage={e=>notice(e).message} onError={e=>{onChange('');if(notice(e).status===401)onUnauthorized();}}/>;
 }
 type FormPayload=Omit<UserCreate,'requestKey'>|Omit<UserEdit,'requestKey'>;
 function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
@@ -137,7 +128,7 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  <form id="user-form" className="workspace-card admin-form enterprise-editor enterprise-form-surface" onSubmit={submit} noValidate><fieldset disabled={mutation.locked}><legend>Account information</legend>
  <Field label="Name (required)" id="name" error={msg}><input className="admin-input" id="name" value={name} maxLength={120} aria-invalid={msg?.field==='name'} onChange={e=>{setName(e.target.value);setLocalError(old=>old?.field==='name'?null:old);}}/></Field>
  {editing?<ReadField label="Mobile number" value={baseUser!.mobileDisplay}/>:<Field label="Mobile number (required)" id="mobile" error={msg}><input className="admin-input" id="mobile" type="tel" autoComplete="off" placeholder="+91 Enter mobile number" maxLength={40} aria-invalid={msg?.field==='mobile'} value={mobile} onChange={e=>{setMobile(e.target.value);setLocalError(old=>old?.field==='mobile'?null:old);}}/></Field>}
- {editing&&<ReadField label="Current role" value={baseUser!.role.name}/>}{(!editing||canAssign)&&<RolePicker value={roleId} onChange={changeRole} disabled={mutation.locked} allowUnchanged={editing}/>}
+ {editing&&<ReadField label="Current role" value={baseUser!.role.name}/>}{(!editing||canAssign)&&<RolePicker key={me.user.id+"|"+me.policyVersion} value={roleId} onChange={changeRole} disabled={mutation.locked} allowUnchanged={editing} onUnauthorized={onUnauthorized}/>}
  {msg?.field==='roleId'&&<p role="alert" className="field-error">{msg.message}</p>}
  {!editing&&<label className="admin-check"><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/>Active account</label>}
  </fieldset></form>

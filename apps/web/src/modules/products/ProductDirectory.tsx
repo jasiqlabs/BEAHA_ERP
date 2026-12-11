@@ -1,3 +1,4 @@
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
@@ -17,11 +18,12 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  if(!view&&!create)return <Unavailable onBack={()=>onNavigate('/home')}/>;
  const rows=result.data?.items??[],match=result.data?.identifierMatch;
  const choices=match?.kind==='AMBIGUOUS'?match.matches:match?.kind==='UNIQUE'?[match.match]:[];
+ useDebouncedSearch(search,query,value=>{setQuery(value);pages.reset();},view);
  function clear(){setSearch('');setQuery('');setFilters(defaults());setDraft(defaults());setShowFilters(false);pages.reset();result.reload();}
  return <main className="workspace-content product-content"><Title title="Products" subtitle="Manage product families and sellable items." action={create&&<button className="primary-button" onClick={()=>onNavigate(root+'/new')}>Create product</button>}/>
  <div className="admin-actions"><button className="secondary-button" onClick={()=>onNavigate(root+'/masters')}>Product masters</button></div>
  {!view?<p className="workspace-note">You can create products. Viewing the directory requires view permission.</p>:<>
- <form className="admin-search product-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());pages.reset();result.reload();}}><input className="admin-input" aria-label="Search product name, item code or barcode" placeholder="Name / item code / barcode" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" type="submit">Search</button><button type="button" className="secondary-button" aria-expanded={showFilters} onClick={()=>{setDraft(filters);setShowFilters(v=>!v);}}>Filters</button><button type="button" className="secondary-button" onClick={clear}>Clear</button></form>
+ <form className="admin-search product-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());pages.reset();result.reload();}}><input className="admin-input" aria-label="Search product name, item code or barcode" placeholder="Name / item code / barcode" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="secondary-button" aria-expanded={showFilters} onClick={()=>{setDraft(filters);setShowFilters(v=>!v);}}>Filters</button><button type="button" className="secondary-button" onClick={clear}>Clear</button></form>
  {showFilters&&<section className="workspace-card admin-form product-form" aria-label="Product filters"><label>Kind<select className="admin-select" value={draft.kind} onChange={e=>setDraft(f=>({...f,kind:e.target.value as Filters['kind']}))}><option value="">All kinds</option><option value="GOODS">Goods</option><option value="SERVICE">Service</option></select></label>
  <label>Status<select className="admin-select" value={draft.active} onChange={e=>setDraft(f=>({...f,active:e.target.value}))}><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select></label>
  {(['brand','group','category'] as const).map(kind=><MasterPicker key={kind} kind={kind} label={kind[0].toUpperCase()+kind.slice(1)} id={'filter-'+kind} selected={draft[kind]} onSelect={v=>setDraft(f=>({...f,[kind]:v}))} onUnauthorized={onUnauthorized} optional/>)}
