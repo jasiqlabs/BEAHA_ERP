@@ -7,7 +7,9 @@ import {LoadingLabel,LoadingState} from '../../shared/Loading.tsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import type {AuthMe,DirectorySummary,UserSummary,UserDetail,UserCreate,UserEdit,UserStatus,RoleOption} from '@beaha/contracts';
-import {identityApi,permissions as P} from './admin-api.ts';
+import {RecordActions,DetailActions} from './RecordActions.tsx';
+import {userActions,viewAction} from './record-actions.ts';
+import {identityApi,bad,permissions as P} from './admin-api.ts';
 import {useEmployeePortalReview,EmployeePortalReviewPanel} from './EmployeePortalReview.tsx';
 import {LocationAssignments} from '../locations/LocationAssignments.tsx';
 import {Alert,Busy,Field,Footer,History,Pager,ReadField,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from './AdminShared.tsx';
@@ -47,7 +49,7 @@ function Directory({me,onNavigate,onUnauthorized}:Props){
  {key:'role',label:'Role',render:u=>u.role.name},
  {key:'type',label:'Account type',render:u=>u.protected?'Protected':'Ordinary'},
  {key:'status',label:'Status',render:u=><StatusBadge active={u.active}/>},
- {key:'actions',label:'Actions',render:u=><button className="text-button enterprise-record-open" onClick={()=>onNavigate(base+'/'+u.id)}>Open <span className="sr-only">{u.name}</span></button>}
+ {key:'actions',label:'Actions',render:u=><RecordActions name={u.name} scopeKey={me.policyVersion} onNavigate={onNavigate} onUnauthorized={onUnauthorized} load={async()=>{const row=await identityApi.user(u.id);if(row.id!==u.id)return bad();return [viewAction(base+'/'+u.id),...userActions(me,row)];}}/>}
  ]}><Pager count={items.length} previous={stack.length>1} next={!!next} busy={pending} onPrevious={()=>setStack(s=>s.slice(0,-1))} onNext={()=>next&&setStack(s=>[...s,next])}/></DirectoryTable>}
  </main></>;
 }
@@ -67,13 +69,13 @@ function UserDetails({id,me,onNavigate,onUnauthorized}:Props&{id:string}){
  if(pending)return <main className="workspace-content enterprise-admin"><Busy/></main>;
  if(!user)return <main className="workspace-content enterprise-admin"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={error}/><button className="secondary-button" onClick={()=>void load()}>Refresh</button></main>;
  const canAssignLocations=user.allowedActions.includes('locations.assign_scope')&&may(me,'identity.users.view','locations.assign_scope')&&me.user.id!==id;
- const editable=user.allowedActions.includes(P.userEdit)&&may(me,P.userEdit),status=user.allowedActions.includes(P.userStatus)&&may(me,P.userStatus)&&!user.protected&&(user.active||user.roleActive),mobile=editable&&(me.user.id!==user.id||user.protected);
- return <><main className="workspace-content enterprise-admin"><Title title="User details" subtitle={user.name+' · '+(user.protected?'Protected':user.active?'Active':'Inactive')} back={()=>onNavigate(base)}/>
- <section className="workspace-card admin-form"><ReadField label="Name" value={user.name}/><ReadField label="Mobile number" value={user.mobileDisplay}/><ReadField label="Role" value={user.role.name}/><ReadField label="Status" value={user.active?'Active':'Inactive'}/>{!user.roleActive&&<p className="workspace-note">The assigned role is inactive. Sign-in is unavailable.{!user.active&&' Select an active role before activating this user.'}</p>}</section>
+ const actions=userActions(me,user);
+ return <><main className="workspace-content enterprise-admin"><Title title={user.name} subtitle={user.role.name+' · '+(user.active?'Active':'Inactive')+(user.protected?' · Protected':'')} back={()=>onNavigate(base)} action={<DetailActions name={user.name} actions={actions} scopeKey={me.policyVersion} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>}/>
+ <section className="workspace-card admin-form enterprise-detail-section"><h2>Account information</h2><ReadField label="Name" value={user.name}/><ReadField label="Mobile number" value={user.mobileDisplay}/><ReadField label="Role" value={user.role.name}/><ReadField label="Status" value={user.active?'Active':'Inactive'}/>{!user.roleActive&&<p className="workspace-note">The assigned role is inactive. Sign-in is unavailable.{!user.active&&' Select an active role before activating this user.'}</p>}</section>
  {user.protected&&<p className="workspace-note">Protected administrator cannot be deactivated or reassigned.</p>}
  {canAssignLocations&&<section className="workspace-card admin-form"><h2>Working access</h2><p>Review branch and warehouse assignments before this account starts location-based work. The assigned role determines which actions are available.</p><div className="admin-actions"><button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/locations')}>Review location access</button></div></section>}
  {user.allowedActions.includes(P.userHistory)&&<History load={history} onUnauthorized={onUnauthorized}/>}
- </main>{(editable||status)&&<Footer>{editable&&<button className="primary-button" onClick={()=>onNavigate(base+'/'+id+'/edit')}>Edit user</button>}{mobile&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/mobile')}>Change mobile number</button>}{status&&<button className="secondary-button" onClick={()=>onNavigate(base+'/'+id+'/status')}>{user.active?'Deactivate':'Activate'} user</button>}</Footer>}</>;
+ </main></>;
 }
 function RolePicker({value,onChange,disabled,allowUnchanged=false}:{value:string;onChange:(v:string,option?:RoleOption)=>void;disabled:boolean;allowUnchanged?:boolean}){
  const [items,setItems]=useState<RoleOption[]>([]),[search,setSearch]=useState(''),[applied,setApplied]=useState(''),[next,setNext]=useState<string|null>(null),[pending,setPending]=useState(true),[error,setError]=useState<Notice|null>(null);
@@ -121,7 +123,7 @@ function UserEditor({me,id,onNavigate,onUnauthorized}:Props&{id?:string}){
  if((editing&&!baseUser)||!permitted||accessUnavailable(mutation.error))return <main className="workspace-content enterprise-admin"><Title title="User details" back={()=>onNavigate(base)}/><Alert value={mutation.error??error??{message:'You do not have permission to perform this action.'}}/></main>;
  const msg=localError??mutation.error;
  return <><main className="workspace-content enterprise-admin"><Title title={editing?'Edit user':'Create user'} subtitle={editing?'Update permitted fields.':'Create an ordinary account.'} back={()=>onNavigate(editing?base+'/'+id:base)}/>
- <form id="user-form" className="workspace-card admin-form" onSubmit={submit} noValidate><fieldset disabled={mutation.locked}>
+ <form id="user-form" className="workspace-card admin-form enterprise-editor" onSubmit={submit} noValidate><fieldset disabled={mutation.locked}><legend>Account information</legend>
  <Field label="Name" id="name" error={msg}><input className="admin-input" id="name" value={name} maxLength={120} aria-invalid={msg?.field==='name'} onChange={e=>{setName(e.target.value);setLocalError(old=>old?.field==='name'?null:old);}}/></Field>
  {editing?<ReadField label="Mobile number" value={baseUser!.mobileDisplay}/>:<Field label="Mobile number" id="mobile" error={msg}><input className="admin-input" id="mobile" type="tel" autoComplete="off" placeholder="+91 Enter mobile number" maxLength={40} aria-invalid={msg?.field==='mobile'} value={mobile} onChange={e=>{setMobile(e.target.value);setLocalError(old=>old?.field==='mobile'?null:old);}}/></Field>}
  {editing&&<ReadField label="Current role" value={baseUser!.role.name}/>}{(!editing||canAssign)&&<RolePicker value={roleId} onChange={changeRole} disabled={mutation.locked} allowUnchanged={editing}/>}

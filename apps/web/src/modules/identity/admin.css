@@ -93,3 +93,15 @@
 @media(max-width:767px){
  .enterprise-admin>.workspace-card+.workspace-card,.enterprise-admin>.admin-history{margin-top:12px}
 }
+
+/* Enterprise pilot: compact detail and editor hierarchy, limited to existing Admin pages. */
+.enterprise-admin .enterprise-detail-section{max-width:900px}
+.enterprise-admin .enterprise-detail-section h2,.enterprise-admin .enterprise-editor legend{grid-column:1/-1;font-size:18px;line-height:1.4;font-weight:650;margin:0 0 4px;padding:0 0 12px;border-bottom:1px solid var(--border);width:100%}
+.enterprise-admin .enterprise-editor{max-width:860px}
+.enterprise-admin .enterprise-editor .admin-input,.enterprise-admin .enterprise-editor .admin-select{max-width:100%}
+.enterprise-admin .enterprise-editor .admin-textarea{min-height:76px}
+.enterprise-admin .enterprise-editor .admin-field:has(input[inputmode="numeric"]){max-width:240px}
+.enterprise-admin .directory-table th.directory-actions{width:76px;text-align:center}
+.enterprise-admin .directory-table .directory-actions .directory-value{display:flex;justify-content:center}
+@container directory (max-width:850px){.enterprise-admin .directory-table .directory-actions .directory-value{justify-content:flex-start}}
+@media(max-width:767px){.enterprise-admin .enterprise-editor legend,.enterprise-admin .enterprise-detail-section h2{font-size:16px}.enterprise-admin .enterprise-editor .admin-field:has(input[inputmode="numeric"]){max-width:none}}

@@ -1,0 +1,16 @@
+.enterprise-record-trigger,.enterprise-record-close{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;padding:0}
+.enterprise-record-trigger:hover,.enterprise-record-close:hover{background:var(--action-soft);color:var(--action)}
+.enterprise-record-menu{position:fixed;inset:auto;margin:0;min-width:0;width:min(288px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 12px 32px #0003;overflow:auto;overscroll-behavior:contain;text-align:left}
+.enterprise-record-menu::backdrop{background:transparent}
+.enterprise-record-menu-head{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:0 4px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;font-size:13px;font-weight:650}
+.enterprise-record-menu-head>div{min-width:0;overflow-wrap:anywhere}
+.enterprise-record-menu-head small{display:block;font-weight:400;color:var(--secondary);font-size:12px;margin-top:3px}
+.enterprise-record-close{font-size:22px;border-color:transparent;flex:none}
+.enterprise-record-item{display:block;text-align:left;width:100%;min-height:44px;background:transparent;border:0;border-radius:7px;padding:10px 12px;color:var(--text);font-size:14px;font-weight:550;cursor:pointer;overflow-wrap:anywhere}
+.enterprise-record-item:hover,.enterprise-record-item:focus-visible{background:var(--action-soft)}
+.enterprise-record-item.enterprise-danger{color:var(--danger);border-top:1px solid var(--border);margin-top:4px}
+.enterprise-record-menu p{font-size:13px;line-height:1.5;padding:8px;margin:0;color:var(--secondary)}
+.enterprise-record-menu .admin-alert{margin:8px 0}
+.enterprise-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+:root[data-private-suspended="true"] .enterprise-record-menu,:root[data-private-suspended="true"] .enterprise-record-menu::backdrop{visibility:hidden}
+@media(max-width:767px){.enterprise-detail-actions{justify-content:flex-start}.enterprise-detail-actions .primary-button{flex:1 1 auto;width:auto!important}.enterprise-record-menu{width:min(288px,calc(100vw - 24px))}}
