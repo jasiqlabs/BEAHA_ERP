@@ -1,5 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
+import {directorySummary,parseSummaryFlag} from '../../platform/directory-summary.ts';
+import type {Knex} from 'knex';
 import {scopeTarget} from './public.ts';
 import {IdentityAuthService} from './auth-service.ts';
 import type {AuthorizedIdentity} from './auth-service.ts';
@@ -10,6 +12,8 @@ import {PORTAL} from './employee-portal-contract.ts';
 import type {PortalHook,PortalTarget,PortalBinding,PortalReview} from './employee-portal-contract.ts';
 
 export type IdentityRequest={token:unknown;csrf?:unknown};
+/** Injected location-owner projection; no identity dependency on location storage. */
+export type AdminLocationUsers=(tx:Tx,actor:AuthorizedIdentity,filters:{branchId?:string;warehouseId?:string})=>Promise<{userIds:Knex.QueryBuilder}>;
 function summary(u:AdminUser,r:AdminRole,full=false){return {id:u.id,name:u.display_name,mobileDisplay:full?u.mobile_e164:maskMobile(u.mobile_e164),role:{id:r.id,name:r.name},active:u.active,version:String(u.version),protected:r.protected};}
 function detail(u:AdminUser,r:AdminRole,actor:AuthorizedIdentity){
   const allow:string[]=[A.userView,A.userHistory,A.userEdit,A.userAssign,A.userStatus].filter(k=>actor.actions.includes(k)&&(!r.protected||k===A.userView||k===A.userHistory||(actor.role.protected&&actor.user.id===u.id&&k===A.userEdit)));
@@ -58,8 +62,9 @@ export class IdentityAdminService{
   private readonly auth:IdentityAuthService;
   private readonly env:Readonly<Record<string,string|undefined>>;
   private readonly portal:PortalHook|undefined;
-  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,portal?:PortalHook){
-    this.auth=auth;this.env=env;this.portal=portal;
+  private readonly locationUsers:AdminLocationUsers|undefined;
+  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,portal?:PortalHook,locationUsers?:AdminLocationUsers){
+    this.auth=auth;this.env=env;this.portal=portal;this.locationUsers=locationUsers;
   }
   private receivingPortal():PortalHook{if(!this.portal)throw new ApiFault(503,{code:'PORTAL_UNAVAILABLE',message:'Employee portal setup is temporarily unavailable. Contact your administrator.'});return this.portal;}
   private async bindPortal(tx:Tx,actor:AuthorizedIdentity,targets:PortalTarget[],bindings:PortalBinding[]|undefined,key:string,action:string){
@@ -97,17 +102,24 @@ export class IdentityAdminService{
     });
   }
   async users(req:IdentityRequest,input:unknown){
-    const {q,limit,cursor}=pageInput(input,['search','roleId','active']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+    const {q,limit,cursor}=pageInput(input,['search','roleId','active','includeSummary','branchId','warehouseId']),search=searchText(q.search),roleId=q.roleId===undefined?undefined:id(q.roleId,'roleId'),active=queryActive(q.active),includeSummary=parseSummaryFlag(q.includeSummary),branchId=q.branchId===undefined?undefined:id(q.branchId,'branchId'),warehouseId=q.warehouseId===undefined?undefined:id(q.warehouseId,'warehouseId'),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.userView],interactive:true},async(tx,actor)=>{
-      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+      const binding=cursorBinding(keys.cursor,actor,'users',{search,roleId,active,limit,...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const query=limitRoleQuery(tx('identity_users as u').join('identity_roles as r','r.id','u.role_id').select('u.*','r.name as role_name','r.protected as role_protected'),actor,'r');
+      if(branchId||warehouseId){
+        if(!actor.role.protected||!actor.actions.includes('locations.view'))throw denied();
+        if(!this.locationUsers)throw new ApiFault(503,{code:'LOCATION_FILTER_UNAVAILABLE',message:'Location filtering is temporarily unavailable. Clear the location filter and try again.'});
+        const {userIds}=await this.locationUsers(tx,actor,{...(branchId?{branchId}:{}),...(warehouseId?{warehouseId}:{})});
+        query.whereIn('u.id',userIds);
+      }
       if(roleId)query.where('u.role_id',roleId);if(active!==undefined)query.where('u.active',active);
       if(search){const mobile=mobilePrefix(search);query.where(function(){this.whereRaw("lower(u.display_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);if(mobile)this.orWhere('u.mobile_e164','like',mobile+'%');});}
+      const totals=includeSummary?await directorySummary(tx,query,'u'):undefined;
       if(anchor)query.whereRaw('(u.display_name,u.id) > (?,?::uuid)',anchor);
       const rows=await query.orderBy('u.display_name').orderBy('u.id').limit(limit+1) as Array<AdminUser&{role_name:string;role_protected:boolean}>;
       const items=rows.slice(0,limit).map(row=>({id:row.id,name:row.display_name,mobileDisplay:maskMobile(row.mobile_e164),role:{id:row.role_id,name:row.role_name},active:row.active,version:String(row.version),protected:row.role_protected}));
       const last=rows.length>limit?rows[limit-1]:undefined;
-      return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null};
+      return {items,nextCursor:last?encodeCursor(keys.cursor,binding,[last.display_name,last.id]):null,...(totals?{summary:totals}:{})};
     });
   }
   async user(req:IdentityRequest,value:unknown){
@@ -216,18 +228,20 @@ export class IdentityAdminService{
   }
 
   async roles(req:IdentityRequest,input:unknown){
-    const {q,limit,cursor}=pageInput(input,['search','active']),search=searchText(q.search),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+    const {q,limit,cursor}=pageInput(input,['search','active','includeSummary']),search=searchText(q.search),active=queryActive(q.active),includeSummary=parseSummaryFlag(q.includeSummary),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.roleView],interactive:true},async(tx,actor)=>{
       const binding=cursorBinding(keys.cursor,actor,'roles',{search,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
       const grants=tx('identity_role_actions as g').join('identity_actions as a','a.action_key','g.action_key').where('a.delivered',true).select('g.role_id').count('* as permission_count').groupBy('g.role_id').as('gc');
       const members=tx('identity_users').select('role_id').count('* as assigned_count').groupBy('role_id').as('uc');
-      const query=limitRoleQuery(tx('identity_roles as r').leftJoin(grants,'gc.role_id','r.id').leftJoin(members,'uc.role_id','r.id').select('r.*','gc.permission_count','uc.assigned_count'),actor,'r');
+      const query=limitRoleQuery(tx('identity_roles as r'),actor,'r');
       if(active!==undefined)query.where('r.active',active);
       if(search)query.whereRaw("r.name_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
+      const totals=includeSummary?await directorySummary(tx,query,'r'):undefined;
+      query.leftJoin(grants,'gc.role_id','r.id').leftJoin(members,'uc.role_id','r.id').select('r.*','gc.permission_count','uc.assigned_count');
       if(anchor)query.whereRaw('(r.name_key,r.id) > (?,?::uuid)',anchor);
       const rows=await query.orderBy('r.name_key').orderBy('r.id').limit(limit+1) as Array<AdminRole&{permission_count:string|number|null;assigned_count:string|number|null}>,rootCount=(await allActions(tx)).length;
       const last=rows.length>limit?rows[limit-1]:undefined;
-      return {items:rows.slice(0,limit).map(r=>roleSummary(r,r.protected?rootCount:Number(r.permission_count??0),Number(r.assigned_count??0))),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+      return {items:rows.slice(0,limit).map(r=>roleSummary(r,r.protected?rootCount:Number(r.permission_count??0),Number(r.assigned_count??0))),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,...(totals?{summary:totals}:{})};
     });
   }
   async role(req:IdentityRequest,value:unknown){

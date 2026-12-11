@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseSummaryFlag,parseDirectorySummary,directorySummary} from '../src/platform/directory-summary.ts';
+import {parseDirectoryQuery} from '../src/modules/locations/location-input.ts';
+
+test('summary flag is strict and opt-in; legacy association parser rejects it',()=>{
+ assert.equal(parseSummaryFlag(undefined),false);
+ assert.equal(parseSummaryFlag('false'),false);
+ assert.equal(parseSummaryFlag('true'),true);
+ for(const invalid of [true,1,'1','TRUE','',[],null])assert.throws(()=>parseSummaryFlag(invalid),e=>e.status===422&&e.safe.field==='includeSummary');
+ assert.equal(parseDirectoryQuery({includeSummary:'true'},'locations',true).includeSummary,true);
+ assert.equal(parseDirectoryQuery({includeSummary:'false'},'registrations',true).includeSummary,undefined);
+ assert.throws(()=>parseDirectoryQuery({includeSummary:'true'},'locations'));
+ assert.throws(()=>parseDirectoryQuery({includeSummary:[]},'locations',true));
+});
+test('counts require complete, exact, safe nonnegative integers and reconcile',()=>{
+ assert.deepEqual(parseDirectorySummary({total:'45',active:'31',inactive:'14'}),{total:45,active:31,inactive:14});
+ assert.deepEqual(parseDirectorySummary({total:'0',active:'0',inactive:'0'}),{total:0,active:0,inactive:0});
+ for(const row of [null,{}, {total:'3',active:'1',inactive:'1'}, {total:'9007199254740992',active:'9007199254740992',inactive:'0'}, {total:'0',active:null,inactive:0}, {total:'1',active:-1,inactive:2}, {total:'1e0',active:1,inactive:0}])assert.throws(()=>parseDirectorySummary(row),e=>e.status===503&&e.safe.code==='SUMMARY_UNAVAILABLE');
+});
+test('aggregate clones existing owner query and does not alter the paginated source',async()=>{
+ const calls=[],source={clone(){calls.push('clone');return copy;}},copy={
+ clearSelect(){calls.push('clearSelect');return this;},
+ select(value){calls.push(['select',value]);return this;},
+ async first(){calls.push('first');return {total:'29',active:'20',inactive:'9'};}
+ };
+ const tx={raw(sql,bindings){assert.match(sql,/FILTER/);assert.deepEqual(bindings,['u.active','u.active']);return 'aggregate';}};
+ assert.deepEqual(await directorySummary(tx,source,'u'),{total:29,active:20,inactive:9});
+ assert.deepEqual(calls,['clone','clearSelect',['select','aggregate'],'first']);
+});

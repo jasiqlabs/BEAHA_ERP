@@ -441,3 +441,17 @@ export async function workspaceStreamScope(tx:Tx,a:AuthorizedIdentity){
  const valid=rows.length<=1000?rows:[];
  return {all:false,locations:new Set(valid.map(r=>r.id)),activeLocations:new Set(valid.filter(r=>r.active).map(r=>r.id)),activeBranches:new Set(valid.filter(r=>r.active&&r.type==='BRANCH').map(r=>r.id))};
 }
+
+/** Protected administrator analytical filtering only. Explicit assignment intersection;
+ * never grant or imply operational context, and never disclose ordinary-user assignments. */
+export async function adminLocationUsers(tx:Tx,actor:AuthorizedIdentity,filters:{branchId?:string;warehouseId?:string}){
+ requireActions(actor,'identity.users.view','locations.view');
+ if(!actor.role.protected)throw denied();
+ const {branchId,warehouseId}=filters;
+ if(!branchId&&!warehouseId)throw invalid('request','Choose a branch or warehouse.');
+ if(branchId&&(await scopedLocation(tx,actor,branchId)).type!=='BRANCH')throw invalid('branchId','Choose a branch.');
+ if(warehouseId&&(await scopedLocation(tx,actor,warehouseId)).type!=='WAREHOUSE')throw invalid('warehouseId','Choose a warehouse.');
+ const userIds=tx('locations_user_grant as g').where('g.location_id',branchId??warehouseId!).select('g.user_id');
+ if(branchId&&warehouseId)userIds.whereIn('g.user_id',tx('locations_user_grant').where({location_id:warehouseId}).select('user_id'));
+ return {userIds};
+}

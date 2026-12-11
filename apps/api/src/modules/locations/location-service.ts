@@ -4,6 +4,7 @@ import {checkObligations} from './location-obligations.ts';
 import type {LocationObligationCheck} from './location-obligations.ts';
 import {grantReview,applyGrants,parseGrants,contextOptions} from './location-grants.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
+import {directorySummary} from '../../platform/directory-summary.ts';
 import {IdentityAuthService,requireAdminKeys,changeDigest,bumpPolicy,id,requireActions,absent,denied,stale,invalid,nextVersion,cursorBinding,encodeCursor,decodeCursor,assertSamePayload} from '../identity/public.ts';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {LocationInputError,parseLocationCreate,parseLocationPatch,parseRegistrationInput,parseRegistrationLink,parseDirectoryQuery,locationNamePrefix,parseLocationAssociation,associationPair,requireAssociationChange} from './location-input.ts';
@@ -53,15 +54,16 @@ export class LocationService{
   this.auth=auth;this.env=env;this.obligationChecks=obligationChecks;
  }
  async list(req:Request,input:unknown){
-  const x=validated(()=>parseDirectoryQuery(input,'locations')),keys=requireAdminKeys(this.env);
+  const x=validated(()=>parseDirectoryQuery(input,'locations',true)),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
    const binding=cursorBinding(keys.cursor,actor,'locations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
    const q=limitLocations(tx<LocationRow>('locations_location as l').select('l.*'),tx,actor);
    if('type'in x&&x.type)q.where('l.type',x.type);if(x.status)q.where('l.active',x.status==='active');
    if(x.search)q.whereRaw("l.name_key LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
+   const totals=x.includeSummary?await directorySummary(tx,q,'l'):undefined;
    if(anchor)q.whereRaw('(l.name_key,l.id) > (?,?::uuid)',anchor);
    const rows=await q.orderBy('l.name_key').orderBy('l.id').limit(x.limit+1) as LocationRow[],last=rows.length>x.limit?rows[x.limit-1]:undefined;
-   return {items:rows.slice(0,x.limit).map(row=>locationView(row,actor)),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+   return {items:rows.slice(0,x.limit).map(row=>locationView(row,actor)),nextCursor:last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,...(totals?{summary:totals}:{})};
   });
  }
  async detail(req:Request,value:unknown){
@@ -134,15 +136,16 @@ export class LocationService{
   });}catch(e){mapWriteError(e);}
  }
  async registrations(req:Request,input:unknown){
-  const x=validated(()=>parseDirectoryQuery(input,'registrations')),keys=requireAdminKeys(this.env);
+  const x=validated(()=>parseDirectoryQuery(input,'registrations',true)),keys=requireAdminKeys(this.env);
   return this.auth.authorize(req.token,{interactive:true},async(tx,actor)=>{
    if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();
    const binding=cursorBinding(keys.cursor,actor,'registrations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
    const q=limitRegistrations(tx<RegistrationRow>('locations_registration as r').select('r.*',tx.raw('lower(r.legal_name) AS sort_name')),tx,actor);
    if(x.status)q.where('r.active',x.status==='active');if(x.search)q.whereRaw("lower(r.legal_name) LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
+   const totals=x.includeSummary?await directorySummary(tx,q,'r'):undefined;
    if(anchor)q.whereRaw('(lower(r.legal_name),r.id) > (?,?::uuid)',anchor);
    const rows=await q.orderByRaw('lower(r.legal_name),r.id').limit(x.limit+1) as Array<RegistrationRow&{sort_name:string}>,last=rows.length>x.limit?rows[x.limit-1]:undefined;
-   return {items:rows.slice(0,x.limit).map(registrationView),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null};
+   return {items:rows.slice(0,x.limit).map(registrationView),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null,...(totals?{summary:totals}:{})};
   });
  }
  async registration(req:Request,value:unknown){
