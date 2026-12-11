@@ -7570,11 +7570,11 @@
     "artifact": "specs/initiatives/beaha-erp/people-payroll-uiux-plan.md",
     "plan_commit": "859da01e98ab264db1d2d91839a0f04767b16c1f",
     "plan_blob": "d6a6f90fddf16add80a74b1eb250316622ea7515",
-    "status": "SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
+    "status": "ADDITIVE_READ_CONTRACT_SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
     "scope": "BE-03 employee and BE-04 attendance/roster/basic payroll/payslip/self-service UIUX; related BE-02 location-master and BE-01/shared navigation presentation only. Reuse existing User Management tables, forms, filters, action menus, summary components, searchable selects and global context. Preserve original business logic, scope and grants.",
     "review": "Same-agent source and contract review only, no independent verification. Existing User Management DirectoryTable, SearchableSelect, RecordActions, DetailActions, StatusBadge, form/feedback components reused; no new library, server API, schema, backend permissions or payroll arithmetic. BE03 grouped create/edit and scoped directory, action menu, authorized workplace suggestion, identity-linked account picker and portal; BE04 direct attendance records with authoritative existing counts, inline date/status/workplace filters, shared roster/payroll/payslip tables and compact workplace/period selection, policy/workplace grouped sections, self attendance read via existing attendance-owned context API through App composition. BE02 separate branch/warehouse/registration submenu destinations, retain existing improved master forms and tables. Sidebar derivation requires delivered parent and action permission; original authorization root check retained. Explicit workspace selection wins over late suggestion, existing draft/mutation guards retained. Prior approved PRD/HLD/task definitions unchanged.",
-    "next": "Local developer on exact branch: required Node24 npm ci; npm run build; npm run test:backend:unit; npm run test:web:unit; run actual affected UI/role/scope, original case, payroll/attendance/security and other module regressions, verify existing user/role/location menus and layouts. Fix findings and record actual evidence before merge; no CI, merge or deployment.",
-    "source_revision": "13ab2d43d69293064bb2f0549c31e51de61ef39e",
+    "next": "Local developer verify exact branch with Node24 locked npm ci, build, backend/web unit and contract generation check; actual API/DB aggregation and historical location/employee filter/cursor authorization tests, role/privacy denial, payroll and attendance workflow regression, location linking/association and responsive visual checks. Resolve defects and record independent QA before any merge. No CI or deployment.",
+    "source_revision": "74399078c1cf68234d938b5fa8a84a54e4d93827",
     "implementation_commits": [
       "498090370a69104a56409fab8c72a58d8d9c3d72",
       "bf5cbafd7ae83adf5723c985c453b4255ecdac4b",
@@ -7582,7 +7582,11 @@
       "6e82bcc36f6e4f0b8e836e298d0ed829e676c945",
       "65ed61c5bc5e3c2b65d2ce0406c875129509001b",
       "b3807993459edfa6cc902a069dd9cec5306f1ecb",
-      "13ab2d43d69293064bb2f0549c31e51de61ef39e"
+      "13ab2d43d69293064bb2f0549c31e51de61ef39e",
+      "66a16440fc6c8c9caf0ea10c56a22b8b68321eed",
+      "ac554931ce6a812c760a1723c38c0b60e4f724b9",
+      "237a194d8e609618e9873ae8913958e52274328a",
+      "74399078c1cf68234d938b5fa8a84a54e4d93827"
     ],
     "verification": {
       "focused": "PASS 15/15, exit 0, node --experimental-strip-types --test test/working-location-preference.test.mjs; isolated Node 22.16.0 execution of exact source and test blobs copied via authenticated connector. Includes old location recovery and new action-specific menu and location return paths.",
@@ -7595,6 +7599,27 @@
       "integration": "NOT_RUN actual browser desktop/tablet/mobile/light-dark-system, real API/DB, role/salary/privacy, attendance camera/location and payroll issuance/printing workflows, performance measurements, independent QA; focused tests do not cover React rendering or backend.",
       "original_QA": "BE03 US-001–005 and BE04 US-001–007 existing QA and related BE01/02 cases remain canonical. Affected source paths reviewed; full per-case forward/reverse trace, new visual reference acceptance and runtime evidence not complete. No original QA PASS claimed."
     },
-    "remaining": "Employee and payroll aggregate KPI totals omitted because current page contracts do not expose authoritative aggregate totals; no fabricated totals or new backend API. Employee-specific cross-module attendance/payslip tabs not added without verified scoped contract; existing attendance and payslip navigation remains. Existing master directories/forms and some contextual tabs retained rather than rewrite working controls; direct workplace open uses explicit confirmed choice. New exact responsive visual acceptance, full regression and independent review outstanding."
+    "remaining": "Actual full regression and independent QA; unissued estimated aggregate payroll sums and payment-status totals not provided, as only issued immutable totals are represented. Existing ready/blocked row calculation unchanged. Performance not measured. Employee-specific payslips retain explicit original workplace and period filter. No unverified production readiness.",
+    "read_contract_amendment": {
+      "owner_authority": "11 December 2026: owner explicitly permits necessary safe additive backend API extensions for UI information, asks to preserve system stability. No new role grants, writes, schema changes or merge authority.",
+      "entry": "343860759d8e9c0d6810c66c07b5b0207b6d0d61",
+      "source_revision": "74399078c1cf68234d938b5fa8a84a54e4d93827",
+      "commits": [
+        "66a16440fc6c8c9caf0ea10c56a22b8b68321eed",
+        "ac554931ce6a812c760a1723c38c0b60e4f724b9",
+        "237a194d8e609618e9873ae8913958e52274328a",
+        "74399078c1cf68234d938b5fa8a84a54e4d93827"
+      ],
+      "scope": "BE03 employee list opt-in includeSummary total/active/inactive/portalEligible computed from exact scoped filtered query before cursor; BE04 payroll review and issued payslips opt-in issuedSummary count/gross/deduction/net from original authorized workplace+period immutable snapshots; monthly period-wide independent of name search, payslip list matching filters; employeeId optional filters on attendance records and issued payslip list, included in cursor binding only if present. Frontend shared KPI cards, permission-gated employee detail Attendance and Payslips views, compact registration linking and association table, reset read-only pickers on working location change. Original API calls without optional parameters preserve response shape and cursor binding. No financial recalculation, salary/attendance mutation or location association permission change.",
+      "review": "Same-agent source review of employee base scope, attendance facts/current and recorded scope, payslip original location guard, exact amount arithmetic and UI consumers. No independent clearance. Existing original task/QA definitions preserved. New explicit read-contract amendment in people-payroll-uiux-plan.md. HIGH risk read-contract and confidential payroll; integrated permission and negative cases still required.",
+      "verification": {
+        "contract_generation": "PASS exact structural reserialization and type regeneration using repository generator algorithm compared against committed JSON and TS, no full build",
+        "focused_backend": "PASS 1/1 on Node22.16.0; exact Git blob dbdb956ea2ce9547cf6bb97aa3e11378f568d7ef copied locally and existing added test case executed in isolated harness using mock transaction query builder; verifies bound branch/period/employee/search and reconciliation rejection, NOT real DB or RBAC",
+        "focused_navigation": "PASS 15/15 rerun exact unchanged navigation/preference/test blobs in earlier evidence",
+        "web_tests": "Added aggregate parser and opt-in/old-response regression tests to existing payroll-api.test.mjs; full test file NOT_RUN because checkout/dependencies unavailable",
+        "runtime": "NOT_RUN exact Node24 npm ci/build/typecheck/full backend and frontend suites, integrated real DB/API, role isolation/financial totals, visual interaction and independent review; GitHub shell DNS failure reproduced. No CI, merge, deployment or production data."
+      },
+      "remaining": "Actual full regression and independent QA; unissued estimated aggregate payroll sums and payment-status totals not provided, as only issued immutable totals are represented. Existing ready/blocked row calculation unchanged. Performance not measured. Employee-specific payslips retain explicit original workplace and period filter. No unverified production readiness."
+    }
   }
 }
