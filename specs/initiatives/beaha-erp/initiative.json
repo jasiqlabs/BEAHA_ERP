@@ -7553,6 +7553,13 @@
       "12bcefba16a37440190e86042a9bdd7a67921f36",
       "14cc2dab1b2133d75811d9d10c1f173306ad03de",
       "a969208ca1ce5230dd99b6990e7dc4f5f7bf08d6"
-    ]
+    ],
+    "sidebar_visibility_repair": {
+      "source_revision": "bfc7357681c2cfe5e31d8cf952e66e1b973c61a9",
+      "owner_direction": "Screenshot of local Admin 2 (Admin / General Manager) working at BEAHA Patna Showroom, missing expected sidebar options. Existing scope repair, no permission expansion authorized.",
+      "finding": "Workspace grouped navigation is derived solely from auth/me deliveredActions and navigation, not working location. Previously default group expansion depended on active route and group overrides persisted across location changes; selection did not explicitly refresh auth/me. Screenshot home cards also show limited feature set, consistent with restricted account grants or older local build, but local database and network response were not inspected. Some migrations deliberately seed new defaults only for untouched/unassigned roles. PRD D02 prohibits inferring permissions from titles or branch choice.",
+      "fix": "Clear menu search, group overrides and scroll position on exact working-location ID change, expand all authorized groups by default, preserve manual collapse/search, refresh auth/me once per actual switch, clarify permission-bound visibility. No server RBAC, role templates, grants, migrations or business behavior changed.",
+      "verification": "13/13 focused tests PASS, Node22.16.0, node --experimental-strip-types --test test/working-location-preference.test.mjs, exact matching blobs: a071873584e6d9cd6077c220232f54ef13d1f784, f0c8ef9658a175ae9b98c5d5606c47f8f6981c9b, 8f468f12715692d82de54ecddc6fcf6d7efa02ee. New tests cover default expansion, explicit collapse, search/rail, completeness of permitted groups and exclusion of ungranted routes. Same-agent source review. Full locked build, live Admin 2 auth/me and grants, browser verification, original BE01/02 QA and independent acceptance NOT_RUN; local GitHub DNS unavailable. Verify missing expected modules against actual delivered role permissions before any explicit administrator-approved grant changes."
+    }
   }
 }
