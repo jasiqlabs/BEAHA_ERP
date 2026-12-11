@@ -4,14 +4,14 @@ import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useEffect,useRef,useState} from 'react';
-import type {AuthMe,ComplaintCreate,ComplaintEdit,ComplaintResolve,ComplaintDetail,ComplaintPage,ComplaintLookupCandidate,ComplaintHistoryPage,LeadBranchOption} from '@beaha/contracts';
+import type {AuthMe,LocationOption,ComplaintCreate,ComplaintEdit,ComplaintResolve,ComplaintDetail,ComplaintPage,ComplaintLookupCandidate,ComplaintHistoryPage,LeadBranchOption} from '@beaha/contracts';
 import {Title,Field,ReadField,Alert,Busy,notice,useLogicalMutation,UnknownActions,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {validMobile} from '../customers/customer-api.ts';
 import {complaintApi} from './complaint-api.ts';
 import type {ComplaintFilters} from './complaint-api.ts';
 import '../../shared/return-workspace.css';
-type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onAccessChanged:()=>void};
+type Props={workingLocation?:LocationOption;me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onAccessChanged:()=>void};
 const ROOT='/complaints';
 const has=(p:Props,...keys:string[])=>keys.every(k=>p.me.deliveredActions.includes(k));
 const time=(v:string)=>new Date(v).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
@@ -52,7 +52,7 @@ function Directory({p}:{p:Props}){
  <Alert value={error}/>{busy?<Busy message="Loading complaints…"/>:page?<>{page.counts&&<section className="workspace-card return-panel"><h2>Complaint dashboard</h2><p>{query.state?'Counts for the selected status and filters':'Counts for the current filters'}</p><div className="return-grid">{[['Total',page.counts.total],['Pending',page.counts.pending],['Resolved',page.counts.resolved]].map(([name,value])=><article className="workspace-card return-panel" key={name}><p>{name}</p><strong>{value}</strong></article>)}</div></section>}<section className="return-panel"><h2>Complaint list</h2>{!page.items.length?<div className="workspace-card"><p>No matching complaints.</p></div>:<DirectoryTable label="Complaints" rows={page.items} columns={[{key:'reference',label:'Complaint and customer',primary:true,render:r=><>{r.numberDisplay}<small className="directory-secondary">{r.customerName} · {r.mobileDisplay}</small></>},{key:'product',label:'Product and type',render:r=><>{r.productName}<small className="directory-secondary">{kindLabel(r.kind)}</small></>},{key:'status',label:'Status',render:r=>stateLabel(r.state)},{key:'location',label:'Branch and date',render:r=><>{r.branchName}<small className="directory-secondary">{time(r.createdAt)}</small></>},{key:'actions',label:'Actions',render:r=><button type="button" className="text-button" aria-label={'View complaint '+r.numberDisplay} onClick={()=>p.onNavigate(ROOT+'/'+r.id)}>View</button>}]}/>} <p>{page.items.length} record{page.items.length===1?'':'s'} on this page</p><div className="return-actions"><button className="secondary-button" disabled={!prior.length} onClick={()=>{setCursor(prior.at(-1));setPrior(v=>v.slice(0,-1));}}>Previous</button><button className="secondary-button" disabled={!page.nextCursor} onClick={()=>{setPrior(v=>[...v,cursor]);setCursor(page.nextCursor??undefined);}}>Next</button><button className="secondary-button" onClick={()=>setRev(v=>v+1)}>Refresh results</button></div></section></>:<button className="secondary-button" onClick={()=>setRev(v=>v+1)}>Refresh results</button>}</main>;
 }
 function Create({p}:{p:Props}){
- const [branch,setBranch]=useState<LeadBranchOption|null>(null),[selection,setSelection]=useState<{scope:string;row:LeadBranchOption}|null>(null);
+ const [branch,setBranch]=useState<LeadBranchOption|null>(()=>p.workingLocation?.type==='BRANCH'&&p.workingLocation.active?{id:p.workingLocation.id,name:p.workingLocation.name,active:true}:null),[selection,setSelection]=useState<{scope:string;row:LeadBranchOption}|null>(null);
  const scope=p.me.user.id+'|'+p.me.policyVersion,selected=selection?.scope===scope?selection.row:null;
  const setSelected=(row:LeadBranchOption|null)=>setSelection(row?{scope,row}:null);
  const allowed=has(p,'complaints.create');

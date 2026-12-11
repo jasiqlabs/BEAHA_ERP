@@ -73,6 +73,9 @@ export function History({load,onUnauthorized}:{onUnauthorized?:()=>void;load:(cu
 export type LogicalResult={resultRef:string};
 type Pending={actor:string;action:string;payload:object&{requestKey:string}};
 const pendingOperations=new Map<string,Pending>();
+/** A location change must never discard a live or uncertain logical operation. */
+export function workingLocationChangeBlocked(){return pendingOperations.size>0||recoveryWarning.hasInterrupted();}
+export function canAutoSelectWorkingLocation(){return !workingLocationChangeBlocked()&&dirtyEditors.size===0;}
 const logicalAttempts=new LogicalAttemptLock();
 // Protect in-memory recovery context without persisting private form/payment data.
 function warnBeforeUnload(event:BeforeUnloadEvent){if(pendingOperations.size){event.preventDefault();event.returnValue='';}}

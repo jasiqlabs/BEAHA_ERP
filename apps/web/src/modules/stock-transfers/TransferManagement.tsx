@@ -4,13 +4,13 @@ import {DirectoryTable} from '../../shared/DirectoryTable.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
-import type {AuthMe,TransferDetail,TransferSummary,TransferLocationOption,TransferLineInput,TransferReceiveInput,InventoryEligibleUnit,InventoryOutwardOption} from '@beaha/contracts';
+import type {AuthMe,LocationOption,TransferDetail,TransferSummary,TransferLocationOption,TransferLineInput,TransferReceiveInput,InventoryEligibleUnit,InventoryOutwardOption} from '@beaha/contracts';
 import {Alert,Busy,Title,Field,ReadField,Footer,Pager,History,notice,useLogicalMutation,hasLogicalOperation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {T,transferApi,baseQuantity,quantityText,scaled,receiptScan} from './transfer-api.ts';
 import './transfers.css';
 
-type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+type Props={workingLocation?:LocationOption;me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
 type Page<T>={items:T[];nextCursor:string|null};
 type DraftLine={input:TransferLineInput;productName:string;unitLabel:string;baseQty:string;serialized:boolean;units:InventoryEligibleUnit[]};
 type DraftPayload={lines:TransferLineInput[];sourceId?:string;destinationId?:string;expectedVersion?:string};
@@ -45,8 +45,8 @@ function LocationPicker({label,value,action,source,onSelect,onUnauthorized,disab
  {open&&!disabled&&<><Choices label={'Search '+label.toLowerCase()} filterKey={source?.id??''} load={(q,c)=>transferApi.locations(action,q,c,source?.id)} onUnauthorized={onUnauthorized} render={v=><button key={v.id} type="button" className="stn-choice" onClick={()=>{onSelect(v);setOpen(false);}}><span><strong>{v.name}</strong><small>{typeLabel(v.type)}</small></span><span className="stn-link">Select</span></button>}/>{action===T.view&&<button type="button" className="text-button" onClick={()=>{onSelect(null);setOpen(false);}}>All permitted locations</button>}</>}
  </section>;
 }
-function Directory({me,onNavigate,onUnauthorized}:Props){
- const [open,setOpen]=useState(false),[location,setLocation]=useViewPreference<TransferLocationOption|null>('transfers:location',()=>null),[status,setStatus]=useViewPreference('transfers:status',()=>''),[from,setFrom]=useViewPreference('transfers:from',()=>''),[to,setTo]=useViewPreference('transfers:to',()=>''),[number,setNumber]=useViewPreference('transfers:number',()=>''),[filters,setFilters]=useViewPreference<Filter>('transfers:filters',()=>({})),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[error,setError]=useState<Notice|null>(null),cursor=pages.at(-1)??null;
+function Directory({me,onNavigate,onUnauthorized,workingLocation}:Props){
+ const [open,setOpen]=useState(false),[location,setLocation]=useViewPreference<TransferLocationOption|null>('transfers:location',()=>workingLocation?.active?{id:workingLocation.id,name:workingLocation.name,type:workingLocation.type}:null),[status,setStatus]=useViewPreference('transfers:status',()=>''),[from,setFrom]=useViewPreference('transfers:from',()=>''),[to,setTo]=useViewPreference('transfers:to',()=>''),[number,setNumber]=useViewPreference('transfers:number',()=>''),[filters,setFilters]=useViewPreference<Filter>('transfers:filters',()=>workingLocation?.active?{locationIds:workingLocation.id}:{}),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[error,setError]=useState<Notice|null>(null),cursor=pages.at(-1)??null;
  const result=useLoad(JSON.stringify([me.policyVersion,filters,cursor,rev]),()=>transferApi.list(filters,cursor),onUnauthorized);
  useActiveReadRefresh(!!result&&!open,()=>setRev(v=>v+1));
  function apply(){if(from&&to&&from>to){setError({message:'Choose an end date on or after the start date.'});return;}setError(null);setFilters({locationIds:location?.id,state:status||undefined,from:from||undefined,to:to||undefined,numberSearch:number.trim()||undefined});setPages([null]);setRev(v=>v+1);setOpen(false);}
@@ -79,9 +79,9 @@ function Recovery({mutation,canRetry=true}:{mutation:{state:string;check:()=>Pro
  if(mutation.state!=='unknown'&&mutation.state!=='checking')return null;
  return <section className="workspace-card admin-unknown"><h2 ref={heading} tabIndex={-1}>Change not confirmed</h2><p>Check its status first. If still unconfirmed, retry the same request, not a new change.</p><div className="admin-actions"><button type="button" className="primary-button" disabled={mutation.state==='checking'} onClick={()=>{void mutation.check().then(()=>setChecked(true));}}>{mutation.state==='checking'?'Checking…':'Check status'}</button><button type="button" className="secondary-button" disabled={!canRetry||!checked||mutation.state==='checking'} onClick={()=>{setChecked(false);mutation.retry();}}>Retry same request</button></div></section>;
 }
-function DraftForm({me,onNavigate,onUnauthorized,detail,onReload}:{me:AuthMe;onNavigate:(s:string)=>void;onUnauthorized:()=>void;detail?:TransferDetail;onReload?:()=>void}){
+function DraftForm({me,onNavigate,onUnauthorized,detail,onReload,workingLocation}:{workingLocation?:LocationOption;me:AuthMe;onNavigate:(s:string)=>void;onUnauthorized:()=>void;detail?:TransferDetail;onReload?:()=>void}){
  const action=detail?T.edit:T.create,scope=detail?.id??'new';
- const [source,setSource]=useState<TransferLocationOption|null>(detail?{id:detail.sourceId,name:detail.sourceName,type:detail.sourceType}:null),[destination,setDestination]=useState<TransferLocationOption|null>(detail?{id:detail.destinationId,name:detail.destinationName,type:detail.destinationType}:null),[stage,setStage]=useState<'endpoints'|'lines'|'review'>(detail?'lines':'endpoints'),[lines,setLines]=useState<DraftLine[]>(()=>detail?fromDetail(detail):[]),[editor,setEditor]=useState<number|null>(null),[error,setError]=useState<Notice|null>(null);
+ const [source,setSource]=useState<TransferLocationOption|null>(detail?{id:detail.sourceId,name:detail.sourceName,type:detail.sourceType}:workingLocation?.active?{id:workingLocation.id,name:workingLocation.name,type:workingLocation.type}:null),[destination,setDestination]=useState<TransferLocationOption|null>(detail?{id:detail.destinationId,name:detail.destinationName,type:detail.destinationType}:null),[stage,setStage]=useState<'endpoints'|'lines'|'review'>(detail?'lines':'endpoints'),[lines,setLines]=useState<DraftLine[]>(()=>detail?fromDetail(detail):[]),[editor,setEditor]=useState<number|null>(null),[error,setError]=useState<Notice|null>(null);
  const transferFingerprint=JSON.stringify([source?.id,destination?.id,lines.map(l=>l.input)]);const initialTransfer=useRef(transferFingerprint);
  const clearDraft=useUnsavedDraft(transferFingerprint!==initialTransfer.current||editor!==null);
  const mutation=useLogicalMutation<DraftPayload>(action,p=>detail?transferApi.edit(detail.id,{lines:p.lines,expectedVersion:p.expectedVersion!,requestKey:p.requestKey},me.csrfToken):transferApi.create({sourceId:p.sourceId!,destinationId:p.destinationId!,lines:p.lines,requestKey:p.requestKey},me.csrfToken),ref=>{clearDraft();onNavigate(root+'/'+ref);},onUnauthorized,me.user.id,scope,(k,a)=>transferApi.operation(k,a,detail?.id));
@@ -158,7 +158,7 @@ export function TransferManagement(props:Props){
  const {me,path,onNavigate,onUnauthorized}=props;
  if(!has(me,T.view))return <main className="workspace-content stn-page"><Unavailable go={()=>onNavigate('/home')}/></main>;
  if(path===root)return <Directory {...props}/>;
- if(path===root+'/new')return has(me,T.create)?<DraftForm me={me} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>:<main className="workspace-content stn-page"><Unavailable go={()=>onNavigate(root)}/></main>;
+ if(path===root+'/new')return has(me,T.create)?<DraftForm me={me} workingLocation={props.workingLocation} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>:<main className="workspace-content stn-page"><Unavailable go={()=>onNavigate(root)}/></main>;
  const match=path.match(/^\/stock-transfers\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(\/(?:edit|receive|history))?$/i);
  return match?<Detail {...props} id={match[1]!} editing={match[2]==='/edit'} receiving={match[2]==='/receive'} history={match[2]==='/history'}/>:<main className="workspace-content stn-page"><Unavailable go={()=>onNavigate(root)}/></main>;
 }
