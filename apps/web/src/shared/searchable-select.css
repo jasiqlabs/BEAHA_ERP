@@ -12,3 +12,6 @@
 .searchable-select-state{display:grid;gap:5px;margin:0;padding:10px;color:var(--secondary);font-size:12px;line-height:1.5}
 .searchable-select-more{width:100%;min-height:40px}
 @media(max-width:767px){.searchable-select-option,.searchable-select-more{min-height:44px}.searchable-select-search .admin-input{font-size:16px;min-height:44px}}
+
+.searchable-select[data-placement=above] .searchable-select-panel{top:auto;bottom:calc(100% + 5px)}
+.searchable-select-options{max-height:var(--option-height,min(280px,40vh))}

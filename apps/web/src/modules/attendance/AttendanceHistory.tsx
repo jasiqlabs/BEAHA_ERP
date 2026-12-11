@@ -1,3 +1,4 @@
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useState} from 'react';
@@ -26,9 +27,10 @@ type Filter={from:string;to:string;branches:AttendanceReportBranch[];status:Stat
 function BranchPicker({selected,onSelected,onUnauthorized}:{selected:AttendanceReportBranch[];onSelected:(next:AttendanceReportBranch[])=>void;onUnauthorized:()=>void}){
  const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[cursor,setCursor]=useState<string|null>(null),[rev,setRev]=useState(0),[rows,setRows]=useState<AttendanceReportBranch[]>([]),[next,setNext]=useState<string|null>(null),[error,setError]=useState<Notice|null>(null),[busy,setBusy]=useState(true);
  useEffect(()=>{let live=true;setBusy(true);setError(null);setRows([]);setNext(null);void attendanceHistoryApi.branches({search:query,cursor,limit:25}).then(p=>{if(live){setRows(p.items);setNext(p.nextCursor);}}).catch(e=>{if(live){const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}}).finally(()=>{if(live)setBusy(false);});return()=>{live=false;};},[query,cursor,rev]);
+ useDebouncedSearch(search,query,value=>{setQuery(value);setCursor(null);});
  return <section className="workspace-card"><h2>Workplaces</h2><p className="workspace-note">{selected.length?selected.length+' selected':'All authorized workplaces'}. Historical inactive workplaces remain available when permitted.</p>
  {selected.map(row=><div className="attendance-selected" key={row.id}><span>{row.name}</span><button className="text-button" onClick={()=>onSelected(selected.filter(x=>x.id!==row.id))}>Remove</button></div>)}
- <div className="admin-search"><input className="admin-input" aria-label="Search authorized workplaces" placeholder="Search workplaces" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><button className="secondary-button" onClick={()=>{setQuery(search.trim());setCursor(null);setRev(v=>v+1);}}>Search</button></div>
+ <div className="admin-search"><input className="admin-input" aria-label="Search authorized workplaces" placeholder="Search workplaces" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/></div>
  {busy?<LoadingState message="Loading workplaces…"/>:error?<><Alert value={error}/><button className="secondary-button" onClick={()=>setRev(v=>v+1)}>Refresh workplaces</button></>:rows.length?rows.map(row=><label className="admin-check" key={row.id}><input type="checkbox" checked={selected.some(x=>x.id===row.id)} disabled={selected.length>=25&&!selected.some(x=>x.id===row.id)} onChange={e=>onSelected(e.target.checked?[...selected,row]:selected.filter(x=>x.id!==row.id))}/>{row.name}{row.active?'':' · Inactive'}</label>):<p>No permitted workplaces match the search.</p>}
  <div className="admin-actions">{cursor&&<button className="text-button" disabled={busy} onClick={()=>setCursor(null)}>First page</button>}{next&&<button className="text-button" disabled={busy} onClick={()=>setCursor(next)}>Next workplaces</button>}</div></section>;
 }

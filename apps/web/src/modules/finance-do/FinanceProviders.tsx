@@ -1,3 +1,4 @@
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
@@ -28,6 +29,7 @@ function Directory(p:Props&{choose?:(value:Summary)=>void;exclude?:string;open?:
  const cursor=cursors.at(-1)??null;
  const r=useRead<Page>(()=>api.list({...filter,cursor,limit:25}),JSON.stringify([filter,cursor]),p.onUnauthorized);
  useActiveReadRefresh(!p.choose&&!r.busy,r.refresh);
+ useDebouncedSearch(term,filter.search,value=>{setFilter(v=>({...v,search:value}));setCursors([null]);});
  const allowed=!!r.data?.allowedActions.includes(F.manage)&&has(p,F.manage);
  if(p.choose&&r.data&&!allowed)return <><Title title="Mapping copy unavailable" back={p.cancel}/><Alert value={{message:'Your current permissions do not allow copying provider mappings.'}}/></>;
  const items=r.data?.items.filter(x=>!p.choose||x.mappingConfigured&&x.id!==p.exclude&&x.status!=='ARCHIVED')??[];
@@ -36,7 +38,7 @@ function Directory(p:Props&{choose?:(value:Summary)=>void;exclude?:string;open?:
  <section className="workspace-card finance-panel"><h2>Provider directory</h2><form className="finance-filter" onSubmit={e=>{e.preventDefault();setFilter(v=>({...v,search:term.trim()}));setCursors([null]);}}>
  <Field id="finance-search" label="Search name or code"><input id="finance-search" className="admin-input" maxLength={100} value={term} onChange={e=>setTerm(e.target.value)}/></Field>
  {!p.choose&&<label className="admin-check"><input type="checkbox" checked={filter.includeArchived} onChange={e=>{setFilter(v=>({...v,includeArchived:e.target.checked}));setCursors([null]);}}/> Include archived</label>}
- <button type="submit" className="secondary-button">Search</button></form>
+ </form>
  {r.busy?<Busy message="Loading finance providers…"/>:r.error?<ErrorRead error={r.error} retry={r.refresh}/>:r.data?<>{items.length===0?<p className="finance-muted">{p.choose?'No eligible saved mappings on this page. Search or browse other pages.':'No matching finance providers.'}</p>:<div className="admin-list">{items.map(x=><article className="admin-row finance-row" key={x.id}><div><strong>{x.name}</strong><p>{x.code} · {x.mappingConfigured?'Mapping saved':'Not configured'}</p><span className="finance-state">{status(x.status)}</span>{!p.choose&&<p className="finance-muted">Invoice email: {x.autoEmailEnabled?'On':'Off'}</p>}</div><button className="secondary-button" type="button" onClick={()=>p.choose?p.choose(x):p.open?.(x.id,allowed)}>{p.choose?'Choose':'Open'}</button></article>)}</div>}
  <Pager count={r.data.items.length} previous={cursors.length>1} next={!!r.data.nextCursor} busy={r.busy} onPrevious={()=>setCursors(v=>v.slice(0,-1))} onNext={()=>{if(r.data?.nextCursor)setCursors(v=>[...v,r.data!.nextCursor]);}}/></>:null}</section></>;
 }

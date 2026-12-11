@@ -15,10 +15,10 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  const q={search:query,kind:filters.kind,active:filters.active,brandId:filters.brand?.id,groupId:filters.group?.id,categoryId:filters.category?.id,cursor:pages.cursor,limit:25};
  const result=useLoad(()=>view?productApi.families(q):Promise.resolve({items:[],nextCursor:null,identifierMatch:{kind:'NONE' as const}}),JSON.stringify([view,q]),onUnauthorized);
  useActiveReadRefresh(view&&!result.busy,result.reload);
+ useDebouncedSearch(search,query,value=>{setQuery(value);pages.reset();},view);
  if(!view&&!create)return <Unavailable onBack={()=>onNavigate('/home')}/>;
  const rows=result.data?.items??[],match=result.data?.identifierMatch;
  const choices=match?.kind==='AMBIGUOUS'?match.matches:match?.kind==='UNIQUE'?[match.match]:[];
- useDebouncedSearch(search,query,value=>{setQuery(value);pages.reset();},view);
  function clear(){setSearch('');setQuery('');setFilters(defaults());setDraft(defaults());setShowFilters(false);pages.reset();result.reload();}
  return <main className="workspace-content product-content"><Title title="Products" subtitle="Manage product families and sellable items." action={create&&<button className="primary-button" onClick={()=>onNavigate(root+'/new')}>Create product</button>}/>
  <div className="admin-actions"><button className="secondary-button" onClick={()=>onNavigate(root+'/masters')}>Product masters</button></div>
