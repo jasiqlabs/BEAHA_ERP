@@ -4,9 +4,9 @@ import type {Notice} from '../identity/AdminShared.tsx';
 import {minorDisplay} from './salary-settings.ts';
 import type {SalaryFields} from './salary-settings.ts';
 import './employees.css';
-type Props={enabled:boolean;onEnabled:(v:boolean)=>void;fields:SalaryFields;onFields:(v:SalaryFields)=>void;disabled?:boolean;error?:Notice|null;existing?:EmployeeSalarySettings|null};
-export function SalarySettingsForm({enabled,onEnabled,fields,onFields,disabled,error,existing}:Props){
- return <section className="workspace-card admin-form employee-salary"><h2>Salary &amp; attendance settings</h2><p className="employee-help">Confidential employee settings. Salary calculation follows approved payroll rules.</p><label className="admin-check"><input type="checkbox" checked={enabled} onChange={e=>onEnabled(e.target.checked)} disabled={disabled}/>{existing?'Update salary settings':'Configure salary settings'}</label>
+type Props={embedded?:boolean;enabled:boolean;onEnabled:(v:boolean)=>void;fields:SalaryFields;onFields:(v:SalaryFields)=>void;disabled?:boolean;error?:Notice|null;existing?:EmployeeSalarySettings|null};
+export function SalarySettingsForm({embedded=false,enabled,onEnabled,fields,onFields,disabled,error,existing}:Props){
+ return <section className={embedded?"people-form-section employee-salary":"workspace-card admin-form employee-salary"}><h2>Salary &amp; attendance settings</h2><p className="employee-help">Confidential employee settings. Salary calculation follows approved payroll rules.</p><label className="admin-check"><input type="checkbox" checked={enabled} onChange={e=>onEnabled(e.target.checked)} disabled={disabled}/>{existing?'Update salary settings':'Configure salary settings'}</label>
  {enabled?<div className="employee-salary-grid">
  <Field id="baseMonthlyMinor" label="Base monthly salary (₹)" error={error}><input className="admin-input" aria-invalid={error?.field==='baseMonthlyMinor'} id="baseMonthlyMinor" inputMode="decimal" value={fields.salary} maxLength={20} disabled={disabled} onChange={e=>onFields({...fields,salary:e.target.value})}/></Field>
  <Field id="deductionBasisPoints" label="Salary deduction (%)" error={error}><input className="admin-input" aria-invalid={error?.field==='deductionBasisPoints'} id="deductionBasisPoints" inputMode="decimal" value={fields.percentage} maxLength={6} disabled={disabled} onChange={e=>onFields({...fields,percentage:e.target.value})}/></Field>
