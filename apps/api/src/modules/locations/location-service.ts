@@ -58,6 +58,7 @@ export class LocationService{
   return this.auth.authorize(req.token,{actions:[L.view],interactive:true},async(tx,actor)=>{
    const binding=cursorBinding(keys.cursor,actor,'locations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
    const q=limitLocations(tx<LocationRow>('locations_location as l').select('l.*'),tx,actor);
+   if(x.registrationLink){requireActions(actor,L.registrationView);if(x.registrationLink==='linked')q.whereNotNull('l.registration_id');else q.whereNull('l.registration_id');}
    if('type'in x&&x.type)q.where('l.type',x.type);if(x.status)q.where('l.active',x.status==='active');
    if(x.search)q.whereRaw("l.name_key LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
    const totals=x.includeSummary?await directorySummary(tx,q,'l'):undefined;
@@ -141,11 +142,21 @@ export class LocationService{
    if(!actor.actions.includes(L.registrationView)&&!actor.actions.includes(L.registrationManage))throw denied();
    const binding=cursorBinding(keys.cursor,actor,'registrations',{...x,cursor:undefined}),anchor=decodeCursor(keys.cursor,binding,x.cursor);
    const q=limitRegistrations(tx<RegistrationRow>('locations_registration as r').select('r.*',tx.raw('lower(r.legal_name) AS sort_name')),tx,actor);
+   if(x.gstStatus==='configured')q.whereNotNull('r.gstin');else if(x.gstStatus==='unconfigured')q.whereNull('r.gstin');if(x.stateCode)q.where('r.state_code',x.stateCode);
    if(x.status)q.where('r.active',x.status==='active');if(x.search)q.whereRaw("lower(r.legal_name) LIKE lower(?) ESCAPE '!'",[locationNamePrefix(x.search)]);
    const totals=x.includeSummary?await directorySummary(tx,q,'r'):undefined;
    if(anchor)q.whereRaw(x.sort==='desc'?'(lower(r.legal_name),r.id) < (?,?::uuid)':'(lower(r.legal_name),r.id) > (?,?::uuid)',anchor);
    const rows=await q.orderByRaw(x.sort==='desc'?'lower(r.legal_name) desc,r.id desc':'lower(r.legal_name),r.id').limit(x.limit+1) as Array<RegistrationRow&{sort_name:string}>,last=rows.length>x.limit?rows[x.limit-1]:undefined;
-   return {items:rows.slice(0,x.limit).map(registrationView),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null,...(totals?{summary:totals}:{})};
+   const visible=rows.slice(0,x.limit);
+   const manageIds=new Set<string>();
+   if(x.includeSummary&&visible.length&&actor.actions.includes(L.registrationManage)){
+     const counts=await tx('locations_location as l').leftJoin('locations_user_grant as g',function(){this.on('g.location_id','=','l.id').andOnVal('g.user_id','=',actor.user.id);}).whereIn('l.registration_id',visible.map(r=>r.id)).select('l.registration_id').count({linked:'l.id'}).count({granted:'g.location_id'}).groupBy('l.registration_id') as {registration_id:string;linked:string;granted:string}[];
+     const byId=new Map(counts.map(c=>[c.registration_id,c]));
+     let canManageUnlinked=actor.role.protected;
+     if(!canManageUnlinked&&visible.some(r=>!byId.has(r.id))){try{await currentGrantContext(tx,actor);canManageUnlinked=true;}catch(e){if(!(e instanceof ApiFault)||e.status!==403)throw e;}}
+     for(const row of visible){const c=byId.get(row.id);if(c?Number(c.linked)<=1000&&(actor.role.protected||Number(c.linked)===Number(c.granted)):canManageUnlinked)manageIds.add(row.id);}
+   }
+   return {items:visible.map(row=>({...registrationView(row),...(x.includeSummary?{allowedActions:[...(actor.actions.includes(L.registrationView)?[L.registrationView]:[]),...(manageIds.has(row.id)?[L.registrationManage]:[])]}:{})})),nextCursor:last?encodeCursor(keys.cursor,binding,[last.sort_name,last.id]):null,...(totals?{summary:totals}:{})};
   });
  }
  async registration(req:Request,value:unknown){

@@ -69,7 +69,7 @@ export function parseRegistrationLink(input: unknown) {
 
 /** Pure bounded query shape. Cursor authentication and scoped filtering are not performed here. */
 export function parseDirectoryQuery(input: unknown, kind: 'locations' | 'registrations', allowSummary=false) {
-  const x = fields(input, [], ['search','status','limit','cursor',...(kind === 'locations' ? ['type'] : []),...(allowSummary?['includeSummary','sort']:[])]);
+  const x = fields(input, [], ['search','status','limit','cursor',...(kind === 'locations' ? ['type'] : []),...(allowSummary?['includeSummary','sort',...(kind==='locations'?['registrationLink']:['gstStatus','stateCode'])]:[])]);
   const limit = x.limit === undefined ? '25' : x.limit;
   if (typeof limit !== 'string' || !/^[1-9][0-9]?$/.test(limit) || Number(limit) > 50) return invalid('limit','Choose up to 50 records per page.');
   const max = kind === 'locations' ? 120 : 160;
@@ -81,7 +81,10 @@ export function parseDirectoryQuery(input: unknown, kind: 'locations' | 'registr
   if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(cursor))) return invalid('cursor','Refresh the list to continue.');
   if(x.includeSummary!==undefined&&x.includeSummary!=='true'&&x.includeSummary!=='false')return invalid('includeSummary','Choose a valid summary option.');
   if(x.sort!==undefined&&x.sort!=='asc'&&x.sort!=='desc')return invalid('sort','Choose a valid name sort order.');
-  return {search: search.trim(), status, limit: Number(limit), cursor, ...(x.sort==='desc'?{sort:'desc' as const}:{}), ...(x.includeSummary==='true'?{includeSummary:true}:{}), ...(kind === 'locations' && x.type !== undefined ? {type: locationType(x.type)} : {})};
+  if(x.registrationLink!==undefined&&x.registrationLink!=='linked'&&x.registrationLink!=='unlinked')return invalid('registrationLink','Choose a valid registration link status.');
+  if(x.gstStatus!==undefined&&x.gstStatus!=='configured'&&x.gstStatus!=='unconfigured')return invalid('gstStatus','Choose a valid GST status.');
+  if(x.stateCode!==undefined&&(typeof x.stateCode!=='string'||!/^\d{2}$/.test(x.stateCode)))return invalid('stateCode','Enter a two-digit state code.');
+  return {search: search.trim(), status, limit: Number(limit), cursor, ...(x.registrationLink?{registrationLink:x.registrationLink}:{}), ...(x.gstStatus?{gstStatus:x.gstStatus}:{}), ...(typeof x.stateCode==='string'?{stateCode:x.stateCode}:{}), ...(x.sort==='desc'?{sort:'desc' as const}:{}), ...(x.includeSummary==='true'?{includeSummary:true}:{}), ...(kind === 'locations' && x.type !== undefined ? {type: locationType(x.type)} : {})};
 }
 
 /** Literal prefix for a parameterized LIKE expression with explicit ESCAPE '!'. */
