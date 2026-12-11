@@ -9,7 +9,7 @@ const user={id:'user',display_name:'Synthetic',mobile_e164:'+919876543210',role_
 const role={id:'role',name:'Synthetic role',active:true,protected:true,auth_epoch:'3'};
 function fixture({expiry=100000,idle=60000,clock=[0,0]}={}){
  const events=[];let txCount=0,clockIndex=0;
- const row={user_id:user.id,role_id:role.id,user_security_version:'2',role_auth_epoch:'3',expires_at:new Date(start+expiry),last_seen_at:new Date(start-idle),revoked_at:null};
+ const row={user_id:user.id,role_id:role.id,user_security_version:'2',role_auth_epoch:'3',issued_at:new Date(start+expiry-43200000),expires_at:new Date(start+expiry),last_seen_at:new Date(start-idle),revoked_at:null};
  const db={async transaction(fn){
   const n=++txCount;events.push(['begin',n]);
   const tx=table=>{
@@ -41,7 +41,7 @@ test('authorization rejects absolute expiry crossed during final session lock wa
  assert.deepEqual(events.filter(e=>['time','session','work','touch','rollback'].includes(e[0])),[['session',1,'none'],['session',1,'none'],['time',1,0],['session',1,'share'],['time',1,1000],['rollback',1]]);
 });
 test('authorization rejects idle expiry crossed during final lock wait, without touch',async()=>{
- const {svc,work,events}=fixture({idle:1799999,clock:[0,1]});
+ const {svc,work,events}=fixture({idle:7199999,clock:[0,1]});
  await assert.rejects(svc.authorize(token,{interactive:true},work),e=>e.status===401);
  assert.ok(events.some(e=>e[0]==='session'&&e[2]==='update'));
  assert.ok(!events.some(e=>['touch','work'].includes(e[0])));
