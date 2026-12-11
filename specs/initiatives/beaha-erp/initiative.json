@@ -7339,5 +7339,18 @@
         "BE21 after actual BE16–20 dependencies, not substitute report contracts or premature acceptance."
       ]
     }
+  },
+  "enterprise_uiux_20261211": {
+    "authority": "Owner 11 December 2026: create a separate feature branch and first add the preceding enterprise UI/UX guide. Documentation-only authorization; no application implementation or visual approval implied.",
+    "branch": "feature/beaha-enterprise-uiux-20261211",
+    "base": "72a2f01f9b8a1625e6c40330fb32693f9c834c4a",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "scope": "Cross-cutting existing-scope design proposal, responsive Web BE01–BE21; Administration pilot first. Preserve all approved business rules, original task definitions and existing development/QA gates.",
+    "artifact": "specs/initiatives/beaha-erp/enterprise-uiux-guide.md",
+    "guide_commit": "33a576e51d45b88b7bc8a299af070edaeedbb855",
+    "guide_blob": "3ed95eb8022ec6dafe08daf3867036677fbd3d1b",
+    "status": "DRAFT_DESIGN_REVIEW_REQUIRED_DOCUMENTATION_ONLY",
+    "review": "Same-agent documentation review against seven owner screenshots and current product rules; not independent. No runtime, source inventory, resolver, exact reference approval or test PASS. Raw screenshots not committed.",
+    "next": "Review actual shared components and screen inventory; prepare and approve high-fidelity Administration reference designs and existing QA mappings before authorized implementation. Existing Batch 4 next_stage and approval records unchanged."
   }
 }
