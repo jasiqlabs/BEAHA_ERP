@@ -105,3 +105,92 @@
 .enterprise-admin .directory-table .directory-actions .directory-value{display:flex;justify-content:center}
 @container directory (max-width:850px){.enterprise-admin .directory-table .directory-actions .directory-value{justify-content:flex-start}}
 @media(max-width:767px){.enterprise-admin .enterprise-editor legend,.enterprise-admin .enterprise-detail-section h2{font-size:16px}.enterprise-admin .enterprise-editor .admin-field:has(input[inputmode="numeric"]){max-width:none}}
+
+/* Owner reference fidelity correction. Scope to Administration only. */
+.workspace-content.enterprise-admin{padding:20px clamp(16px,2vw,28px) 24px}
+.enterprise-admin .admin-page-heading{margin-bottom:16px}
+.enterprise-admin .admin-title-row{gap:12px}
+.enterprise-admin .admin-title-row h1{font-size:26px;line-height:1.2;margin:0 0 5px;font-weight:700;letter-spacing:-.025em}
+.enterprise-admin .workspace-subtitle{font-size:13px;line-height:1.45}
+.enterprise-admin .admin-heading-action .primary-button{padding:8px 16px;min-height:40px;font-size:13px}
+.enterprise-admin .directory-summary{gap:12px;margin:0 0 14px}
+.enterprise-admin .directory-summary-card{position:relative;display:flex;align-items:center;gap:13px;padding:14px 16px;min-height:98px;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--action-soft) 45%,var(--surface));box-shadow:none}
+.enterprise-admin .directory-summary-card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--action);border-radius:12px 0 0 12px}
+.enterprise-admin .directory-summary-card:nth-child(2){background:color-mix(in srgb,var(--success-soft) 55%,var(--surface))}
+.enterprise-admin .directory-summary-card:nth-child(2)::before{background:var(--success)}
+.enterprise-admin .directory-summary-card:nth-child(3){background:color-mix(in srgb,var(--danger) 5%,var(--surface))}
+.enterprise-admin .directory-summary-card:nth-child(3)::before{background:var(--danger)}
+.enterprise-admin .directory-summary-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:11px;color:var(--action);background:var(--action-soft)}
+.enterprise-admin .directory-summary-icon.active{color:var(--success);background:var(--success-soft)}
+.enterprise-admin .directory-summary-icon.inactive{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.enterprise-admin .directory-summary-icon svg{width:22px;height:22px}
+.enterprise-admin .directory-summary-content{min-width:0;display:block}
+.enterprise-admin .directory-summary-label{font-size:12px;line-height:1.4;font-weight:650;letter-spacing:.02em}
+.enterprise-admin .directory-summary-value{font-size:27px;line-height:1.15;margin-top:4px;font-weight:750}
+.enterprise-admin .directory-summary-card:nth-child(3) .directory-summary-value{color:var(--danger)}
+.enterprise-admin .directory-summary-content small{display:block;font-size:11px;color:var(--secondary);margin-top:4px}
+.enterprise-admin .directory-summary-caption{font-size:11px;line-height:1.35;margin-top:-5px}
+.enterprise-admin .directory-summary-card[aria-pressed=true]{border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
+.enterprise-admin .enterprise-filter-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin:0 0 15px;min-width:0}
+.enterprise-filter-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:11px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.enterprise-filter-heading>strong{color:var(--secondary);text-transform:uppercase;font-size:11px;letter-spacing:.07em;font-weight:700}
+.enterprise-filter-heading .directory-controls{margin:0;gap:12px}
+.enterprise-filter-heading .directory-controls label{font-size:12px}
+.enterprise-filter-heading .directory-controls .admin-select{min-height:34px;font-size:12px;padding:5px 8px;width:auto}
+.enterprise-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:12px;align-items:start}
+.enterprise-filter-grid .admin-field,.enterprise-filter-grid .admin-location-filter{gap:5px}
+.enterprise-filter-grid .admin-field label,.enterprise-filter-grid .admin-location-filter label{font-size:12px;font-weight:550;line-height:18px}
+.enterprise-filter-grid .admin-input,.enterprise-filter-grid .admin-select{min-height:40px;font-size:13px;padding:8px 10px;border-radius:7px}
+.enterprise-filter-grid .admin-location-filter small{font-size:11px;color:var(--secondary)}
+.enterprise-option-search{font-size:11px;color:var(--secondary)}
+.enterprise-option-search summary{cursor:pointer;min-height:28px;line-height:28px}
+.enterprise-option-search .admin-actions{margin-top:4px}
+.enterprise-filter-footer{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:12px}
+.enterprise-filter-footer>small{flex:1;min-width:180px;color:var(--secondary);font-size:11px;line-height:1.5}
+.enterprise-filter-footer>div{display:flex;gap:8px;flex-wrap:wrap}
+.enterprise-filter-footer button{min-height:36px;padding:7px 15px;font-size:12px;width:auto}
+.enterprise-admin .directory-panel{border-radius:12px;box-shadow:none}
+.enterprise-admin .directory-table{font-size:13px}
+.enterprise-admin .directory-table th{padding:11px 13px;font-size:12px;letter-spacing:0;font-weight:650}
+.enterprise-admin .directory-table td{padding:5px 13px;line-height:1.45}
+.enterprise-admin .directory-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--canvas) 55%,var(--surface))}
+.enterprise-admin .directory-table tbody tr:hover{background:var(--action-soft)}
+.enterprise-admin .directory-table .enterprise-record-name{display:inline-flex;align-items:center;gap:9px;min-height:36px;font-weight:650;font-size:13px;padding:4px 0}
+.enterprise-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--action-soft);color:var(--action);font-size:11px;font-weight:700}
+.enterprise-admin .directory-table th.directory-actions{width:66px}
+.enterprise-admin .directory-table th.directory-number{width:105px}
+.enterprise-admin .directory-table th.directory-status{width:99px}
+.enterprise-admin .directory-table .record-status{font-size:11px;padding:4px 9px}
+.enterprise-admin .directory-panel .admin-pager{padding:9px 14px;font-size:12px}
+.enterprise-admin .admin-pager button{font-size:12px;min-height:34px;padding:6px 12px}
+.enterprise-admin .location-tabs{width:max-content;max-width:100%;margin-bottom:12px;padding:3px;gap:4px;border-radius:9px}
+.enterprise-admin .location-tabs button{min-height:36px;font-size:12px;padding:6px 15px}
+.enterprise-admin .enterprise-detail-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.enterprise-admin .enterprise-detail-grid>.workspace-card{max-width:none;margin:0;width:100%;height:100%}
+.enterprise-admin .enterprise-detail-grid>.workspace-card:nth-child(2){grid-template-columns:minmax(0,1fr)}
+.enterprise-admin .enterprise-detail-grid>.workspace-card:only-child{grid-column:1/-1}
+.enterprise-admin .admin-form,.enterprise-admin .admin-history{max-width:none;padding:18px;gap:14px;border-radius:12px;box-shadow:none}
+.enterprise-admin .admin-form h2,.enterprise-admin .admin-form legend{font-size:16px}
+.enterprise-admin .admin-form .readonly-value{font-size:14px}
+.enterprise-admin .admin-form p{font-size:13px;line-height:1.6;color:var(--secondary)}
+.enterprise-admin .enterprise-editor{max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.enterprise-admin .enterprise-editor .admin-field:has(textarea){grid-column:auto}
+.enterprise-admin .enterprise-editor .admin-textarea{min-height:66px}
+.enterprise-admin .enterprise-permissions{margin-top:16px;background:var(--surface);padding:16px;border:1px solid var(--border);border-radius:12px}
+.enterprise-permission-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.enterprise-permission-heading h2{margin:0 0 4px;font-size:17px}
+.enterprise-permission-heading p{margin:0;color:var(--secondary);font-size:12px}
+.enterprise-permission-heading>strong{color:var(--action);background:var(--action-soft);padding:7px 10px;border-radius:8px;font-size:12px;white-space:nowrap}
+.enterprise-permission-tools{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;margin-bottom:12px}
+.enterprise-permission-tools .admin-input,.enterprise-permission-tools .admin-select{min-height:40px;padding:8px 10px;font-size:13px}
+.enterprise-admin .permission-matrix{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none;margin:0;gap:10px}
+.enterprise-admin .permission-matrix .workspace-card{padding:12px;box-shadow:none;border-radius:8px}
+.enterprise-admin .permission-matrix h2{font-size:14px;margin:0 0 6px;text-transform:capitalize}
+.enterprise-admin .permission-matrix summary{min-height:36px;font-size:13px;line-height:20px;padding:8px 0}
+.enterprise-admin .permission-matrix details+details{margin-top:3px}
+.enterprise-admin .permission-row{font-size:12px;min-height:38px;padding:6px 0}
+.enterprise-admin .permission-count{font-size:11px}
+@container directory (max-width:850px){.enterprise-admin .directory-table td{padding:7px 0}.enterprise-admin .directory-table .enterprise-record-name{min-height:44px}.enterprise-admin .directory-table .directory-actions .directory-value{justify-content:flex-start}}
+@media(min-width:1250px){.enterprise-filter-grid:has(> :nth-child(6)){grid-template-columns:1.35fr repeat(5,minmax(0,1fr))}}
+@media(max-width:1023px){.enterprise-admin .enterprise-detail-grid{grid-template-columns:1fr}.enterprise-admin .permission-matrix{grid-template-columns:1fr}}
+@media(max-width:767px){.workspace-content.enterprise-admin{padding:16px 12px 22px}.enterprise-admin .admin-title-row h1{font-size:23px}.enterprise-admin .directory-summary{gap:8px}.enterprise-admin .directory-summary-card{min-height:90px;padding:12px;gap:8px}.enterprise-admin .directory-summary-icon{width:32px;height:32px;flex-basis:32px}.enterprise-admin .directory-summary-icon svg{width:18px;height:18px}.enterprise-admin .directory-summary-value{font-size:23px}.enterprise-admin .directory-summary-label{font-size:11px}.enterprise-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.enterprise-filter-heading .directory-controls{justify-content:flex-start;width:100%}.enterprise-filter-footer>small{min-width:0;flex-basis:100%}.enterprise-filter-footer>div{width:100%}.enterprise-filter-footer button{flex:1;min-height:44px}.enterprise-admin .enterprise-editor,.enterprise-permission-tools{grid-template-columns:1fr}.enterprise-admin .admin-form,.enterprise-admin .admin-history,.enterprise-admin .enterprise-permissions{padding:14px}.enterprise-admin .admin-heading-action .primary-button{min-height:44px}.enterprise-admin .directory-table .record-status{white-space:normal}.enterprise-admin .admin-pager button{min-height:44px}}

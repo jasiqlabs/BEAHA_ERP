@@ -17,3 +17,14 @@
 
 .enterprise-record-name{display:inline-block;max-width:100%;padding:8px 0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:650;text-align:left;cursor:pointer;overflow-wrap:anywhere;min-height:44px}
 .enterprise-record-name:hover{color:var(--action);text-decoration:underline;text-underline-offset:3px}
+
+.enterprise-record-menu{width:min(248px,calc(100vw - 24px));padding:6px;box-shadow:0 8px 24px #0002}
+.enterprise-record-menu-head{padding:3px 6px 7px;margin-bottom:3px}
+.enterprise-record-close{width:32px;height:32px;min-width:32px}
+.enterprise-record-close svg{width:16px;height:16px}
+.enterprise-record-item{display:flex;align-items:center;gap:9px;min-height:36px;font-size:13px;padding:7px 9px}
+.enterprise-record-item svg{flex:none;width:16px;height:16px;color:var(--secondary)}
+.enterprise-record-item.enterprise-danger svg{color:var(--danger)}
+.enterprise-admin .directory-table .enterprise-record-trigger{width:34px;height:34px;min-width:34px;background:transparent}
+.enterprise-admin .directory-table .enterprise-record-trigger:hover{background:var(--action-soft)}
+@media(max-width:767px){.enterprise-record-menu{width:min(248px,calc(100vw - 24px))}.enterprise-record-item,.enterprise-record-close{min-height:44px}.enterprise-record-close{width:44px;min-width:44px}.enterprise-admin .directory-table .enterprise-record-trigger{min-width:44px;width:44px;height:44px}}
