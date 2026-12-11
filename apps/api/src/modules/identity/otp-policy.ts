@@ -1,13 +1,14 @@
 import { createHmac, createHash, randomInt, randomBytes, timingSafeEqual, createCipheriv, createDecipheriv } from 'node:crypto';
 import { isIP } from 'node:net';
 import { ApiFault } from '../../platform/http-fault.ts';
+import {SESSION_MAX_SECONDS,SESSION_IDLE_SECONDS} from './session-policy.ts';
 
 export const OTP_POLICY = Object.freeze({
   expiresSeconds: 300, resendSeconds: 60, attempts: 5, subjectSend15m: 5,
   subjectSend24h: 10, subjectVerify15m: 10, sourceSend15m: 30, sourceVerify15m: 60,
   globalSend1m: 120, globalVerify1m: 240, providerDeadlineMs: 10000,
-  neutralReleaseMs: 10500, verifyLeaseSeconds: 15, sessionSeconds: 28800,
-  idleSeconds: 1800,
+  neutralReleaseMs: 10500, verifyLeaseSeconds: 15, sessionSeconds: SESSION_MAX_SECONDS,
+  idleSeconds: SESSION_IDLE_SECONDS,
 });
 export type ProviderKind = 'aisensy' | 'msg91';
 export const neutralMessage = 'If this number is registered and active, a code may arrive. Check messages or try again when allowed.';
