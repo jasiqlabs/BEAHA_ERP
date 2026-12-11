@@ -53,3 +53,19 @@ test('directory parser preserves legacy payload and rejects inconsistent or unsa
  assert.throws(()=>userPage({...response,locationFiltersAvailable:'true'}));
  assert.equal(userPage({...response,locationFiltersAvailable:false}).locationFiltersAvailable,false);
 });
+
+test('directory action metadata is validated and menus never infer missing capabilities',async()=>{
+ const {userSummary,roleSummary}=await import('../src/modules/identity/admin-api.ts');
+ const rawUser={id:'target',name:'Example',mobileDisplay:'••••',role:{id:'role',name:'Example role'},active:true,version:'1',protected:false};
+ assert.deepEqual(userActions(me(P.userView,P.userEdit,L.assign),userSummary(rawUser)),[]);
+ const projected=userSummary({...rawUser,roleActive:true,allowedActions:[P.userEdit,L.assign],createdAt:'2026-12-11T00:00:00Z',locationSummary:{allLocations:false,branches:1,warehouses:0,firstBranch:'Example branch',firstWarehouse:null}});
+ assert.deepEqual(names(userActions(me(P.userView,P.userEdit,L.assign),projected)),['Edit user','Manage location access','Change mobile number']);
+ assert.equal(projected.locationSummary.firstBranch,'Example branch');
+ assert.throws(()=>userSummary({...rawUser,allowedActions:'identity.users.edit'}));
+ assert.throws(()=>userSummary({...rawUser,locationSummary:{allLocations:false,branches:0,warehouses:1,firstBranch:'Unexpected',firstWarehouse:'Example'}}));
+ const rawRole={id:'role',name:'Role',description:'',active:true,protected:false,permissionCount:1,assignedCount:0,version:'1',assignmentRevision:'1'};
+ const actor=me(P.roleView,P.roleCreate,P.roleGrants,P.roleEdit);
+ assert.deepEqual(roleActions(actor,roleSummary(rawRole)),[]);
+ assert.deepEqual(names(roleActions(actor,roleSummary({...rawRole,allowedActions:[P.roleEdit],canCopy:true}))),['Edit role','Copy role']);
+ assert.throws(()=>roleSummary({...rawRole,canCopy:'true'}));
+});
