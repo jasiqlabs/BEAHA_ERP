@@ -7349,9 +7349,9 @@
     "artifact": "specs/initiatives/beaha-erp/enterprise-uiux-guide.md",
     "guide_commit": "33a576e51d45b88b7bc8a299af070edaeedbb855",
     "guide_blob": "3ed95eb8022ec6dafe08daf3867036677fbd3d1b",
-    "status": "ADMINISTRATION_REFERENCE_CORRECTION_IMPLEMENTED_FOCUSED_TESTS_PASS_INTEGRATED_ACCEPTANCE_PENDING",
+    "status": "ADMINISTRATION_DETAIL_EDITOR_CORRECTIONS_IMPLEMENTED_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
     "review": "Same-agent source review, not independent. Existing shared DirectoryTable, Workspace, AdminShared, theme and accepted identity/location reference patterns reviewed. Three TSX changes reverse to byte-identical baseline after removing added classes; original CSS prefix identical, new selectors scoped to enterprise-admin. Existing Open handlers, API calls and permissions preserved. No backend, migration, authentication, financial or inventory change.",
-    "next": "Same branch: full locked Node24 contracts/build/unit suites, fully migrated authorized QA application, actual reference comparison for five directories and detail/create/edit, real filters/authorization/revocation/cursors, original QA scenarios, concurrency/load and independent release review. No merge/deployment authorized.",
+    "next": "Same feature branch: locked Node24 build/contracts and complete unit suites including newly added detail tests; authorized fully migrated QA app. Measure navigation with auth/me, detail, catalogue, history/association network waterfall and DB spans, compare actual seven screenshot routes and all existing create/edit/detail states, run integrated permissions and original QA, all-module regression and independent review. No merge/deployment authorized.",
     "source_revision": "a94b5bfa7bf80ae651800a90e211fcb2d7dc3cc7",
     "source_changes": [
       "apps/web/src/modules/identity/UserManagement.tsx",
@@ -7458,6 +7458,39 @@
         "review": "Same-agent review and actual isolated desktop/mobile capture inspection; no independent QA or full application visual acceptance.",
         "full_build": "NOT_RUN checkout DNS unavailable, locked Node24 stack unavailable.",
         "integration": "NOT_RUN fully migrated QA API/DB, original scenario traces, all-module regression, concurrency/load or independent QA; existing QA migration gap remains. No production access/writes, migration, CI, merge or deployment."
+      }
+    },
+    "detail_editor_correction_20261211": {
+      "authority": "Owner supplied seven current screenshots and requested improvement to user details, role creation/permission editor, branch/warehouse/legal registration forms and detail-page performance.",
+      "entry": "412e0823d1dd36d06f5ac500183187025a62db07",
+      "source_revision": "9dca24db5b2a837ff8038b70b45f5c3cadfa06b0",
+      "backend": "d51cdd18d708013ee41ae8dfcba16c392cdb1247",
+      "frontend": "8ee31667b7f1fb3db1d60440ea47f12a9ef96b48",
+      "styling": "3821d75b402b0c003d123e1753ea4167d340a35b",
+      "progressive_create": "f2c75aefa4297f35824d1fa44f5a19bd82efb840",
+      "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "implemented": [
+        "Role editor module navigation and selected-module action panel eliminate uneven two-column grids. Global search, selected-only view, exact retained grants, locked actions and review/confirmation remain. New-role fields render without waiting for catalogue, save disabled until catalogue available.",
+        "Compact aligned detail/form layouts, status badge, real creation date, separate location-access card, full-width name/address where appropriate, compact registration inactive notice, explicit labels and aligned save/cancel. Responsive module navigation.",
+        "Stable loading shell for details; role metadata and catalogue fetched independently so role renders first. Role status no longer fetches unused catalogue. Audit history and association reads start on explicit expansion. No private record cache. Policy/record key changes remount detail state.",
+        "User detail reuses visible user/role and already retrieved grant projection; common target predicate retains protected/self/inactive and ordinary ceiling checks. Registration detail reuses visible row in same transaction; linked grant coverage and cap retained. Mutation paths unchanged. No API contract/schema/dependency change."
+      ],
+      "source_trace": {
+        "forward": "User/role/location detail routes remain keyed by record and current policy; detail GETs reauthorize current session and visible record. Role editor requires current catalogue before review/save; selection state passes unchanged exact action keys to existing review and version/assignment revision mutation. History and association disclosure mounts existing authorized paginated owner read; no inferred access. Existing form submit, required/optional input, CSRF/version, stale/retry/unknown result flows retained; registration active:false unchanged.",
+        "reverse": "Protected target/self/inactive and ordinary permission ceiling remain enforced by shared scope predicate, including direct location assignment owner call. Registration detail uses visibleRegistration before internal context helper; mutation wrapper still performs visibility and grant coverage. Scope change keys and existing global private suspension/session validation retained. No sensitive cross-scope cache, no location grant from association, no new writes."
+      },
+      "performance_boundary": "App.navigate deliberately runs authApi.me(true) with private-content mask on every navigation, concurrently with route data read; no bypass. Existing shared API marks detail GET passive. Actual auth/me and server/DB latency not measured in this environment; preserve security contract and profile full waterfall on QA before further global auth changes.",
+      "verification": {
+        "component": "PASS 15/15 isolated Chromium viewport/theme groups (1440/1024/768/390/320 x Light/Dark/System-dark). Exact extracted Matrix, DetailLoading, DeferredSection, useRole and useRoleCatalog matched remote source length and FNV-1a; synthetic shell/role responses and selected committed CSS rules, stub Title/Field/history. Verified module switching, global search, selected-only, retained selections, locked action, no document overflow or browser errors, role data before unresolved catalogue, history request only on expansion. Initial locator ambiguity in test fixture corrected, rerun passed. Desktop/mobile captures inspected. Not actual full page or application timings.",
+        "backend": "PASS 5/5 isolated Node22.16 tests of exact extracted assertVisibleScopeTarget and registration context helpers with scripted query and policy stubs. Protected/self/inactive/ceiling/required action, grant reuse and one fallback grant read, full/partial/unlinked/capped registration coverage. Added actual-module regression cases in existing identity-admin-policy and location-service suites; full committed tests NOT_RUN.",
+        "evidence_hashes": {
+          "results": "7de9b292ec1e87288425bf580ab126ccf20281006b9ee0c304f4cc116ea058f9",
+          "desktop": "46bd02ea6a7f780e7a10c61e2defbec313e0dfa80541127e94e63a614fba7030",
+          "mobile": "6d7cb3a90aa6a1addbb4151e88033e5bfab46bc6eb9af5d88a26550a4ab61983"
+        },
+        "review": "Same-agent backend/frontend/security source review and isolated component visual inspection; independent review and exact full app reference acceptance NOT_RUN.",
+        "full_build": "NOT_RUN; git ls-remote failed DNS resolution, existing offline fixture Node22/React runtime is not locked Node24 full checkout.",
+        "integration": "NOT_RUN actual QA API/database, end-to-end latency, full form interactions, all original case-specific dual traces, independent QA or all-module regression. No database migration/writes, CI, main merge or deployment."
       }
     }
   }
