@@ -1,4 +1,4 @@
-import type {AuthMe,UserDetail,RoleDetail,ActionRegistry,LocationView,RegistrationView} from '@beaha/contracts';
+import type {AuthMe,UserSummary,RoleSummary,RoleDetail,ActionRegistry,LocationView,RegistrationView} from '@beaha/contracts';
 import {permissions as P} from './admin-api.ts';
 import {L,canManageAssociations} from '../locations/location-api.ts';
 
@@ -8,7 +8,7 @@ const may=(me:AuthMe,...actions:string[])=>actions.every(a=>me.deliveredActions.
 export const viewAction=(path:string):RecordAction=>({label:'View details',path});
 const permitted=(me:AuthMe,keys:readonly string[]|undefined,action:string)=>!!keys?.includes(action)&&may(me,action);
 
-export function userActions(me:AuthMe,u:UserDetail):RecordAction[]{
+export function userActions(me:AuthMe,u:UserSummary):RecordAction[]{
  if(!may(me,P.userView))return [];
  const path=users+'/'+u.id,actions:RecordAction[]=[],edit=permitted(me,u.allowedActions,P.userEdit);
  if(edit)actions.push({label:'Edit user',path:path+'/edit',primary:true});
@@ -17,12 +17,12 @@ export function userActions(me:AuthMe,u:UserDetail):RecordAction[]{
  if(!u.protected&&(u.active||u.roleActive)&&permitted(me,u.allowedActions,P.userStatus))actions.push({label:u.active?'Deactivate user':'Activate user',path:path+'/status',danger:u.active});
  return actions;
 }
-export function mayCopyRole(me:AuthMe,role:RoleDetail){return !role.protected&&role.active&&may(me,P.roleCreate,P.roleGrants);}
-export function roleActions(me:AuthMe,role:RoleDetail,registry?:ActionRegistry):RecordAction[]{
+export function mayCopyRole(me:AuthMe,role:RoleSummary){return !role.protected&&role.active&&may(me,P.roleCreate,P.roleGrants);}
+export function roleActions(me:AuthMe,role:RoleSummary & Partial<Pick<RoleDetail,'actionKeys'>>,registry?:ActionRegistry):RecordAction[]{
  if(!may(me,P.roleView))return [];
  const path=roles+'/'+role.id,actions:RecordAction[]=[];
  if(!role.protected&&permitted(me,role.allowedActions,P.roleEdit))actions.push({label:'Edit role',path:path+'/edit',primary:true});
- if(mayCopyRole(me,role)&&registry){const assignable=new Set(registry.groups.flatMap(g=>g.features.flatMap(f=>f.actions)).filter(a=>a.assignable).map(a=>a.key));if(role.actionKeys.every(k=>assignable.has(k)))actions.push({label:'Copy role',path:path+'/copy'});}
+ if(mayCopyRole(me,role)){const assignable=registry?new Set(registry.groups.flatMap(g=>g.features.flatMap(f=>f.actions)).filter(a=>a.assignable).map(a=>a.key)):undefined;if(assignable?role.actionKeys?.every(k=>assignable.has(k)):role.canCopy===true)actions.push({label:'Copy role',path:path+'/copy'});}
  if(permitted(me,role.allowedActions,P.roleUsers))actions.push({label:'View assigned users',path:path+'/users'});
  if(!role.protected&&may(me,P.roleGrants)&&permitted(me,role.allowedActions,P.roleStatus))actions.push({label:role.active?'Deactivate role':'Activate role',path:path+'/status',danger:role.active});
  return actions;
