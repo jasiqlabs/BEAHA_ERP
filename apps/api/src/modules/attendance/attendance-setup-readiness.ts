@@ -1,6 +1,6 @@
 import type {Knex} from 'knex';
 const tables=['attendance_settings','attendance_roster','attendance_operation','attendance_audit','attendance_file','attendance_mark','attendance_clock_out','attendance_payroll_policy','attendance_payslip'];
-const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs','040_attendance_clock_out.mjs','041_attendance_payroll_policy.mjs','042_attendance_payroll_review.mjs','043_attendance_payslip.mjs','089_attendance_workplaces.mjs'];
+const migrations=['015_attendance_setup.mjs','016_attendance_setup_actions.mjs','017_attendance_mark.mjs','018_attendance_mark_actions.mjs','019_attendance_history_actions.mjs','040_attendance_clock_out.mjs','041_attendance_payroll_policy.mjs','042_attendance_payroll_review.mjs','043_attendance_payslip.mjs','089_attendance_workplaces.mjs','114_automatic_roster.mjs'];
 const actions=['attendance.settings.view','attendance.settings.manage','attendance.roster.view','attendance.roster.manage','attendance.own.mark','attendance.own.history','attendance.records.view','attendance.records.selfie_view','attendance.payroll_policy.view','attendance.payroll_policy.manage','attendance.payroll.view','attendance.payroll.review','attendance.payroll.issue','attendance.own.payslips'];
 export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  const result=await db.raw(`SELECT count(*)::int AS present,
@@ -35,6 +35,9 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  AND NOT has_table_privilege('public.attendance_payroll_policy','DELETE,TRUNCATE')
  AND has_column_privilege('public.attendance_payroll_policy','branch_id','INSERT')
  AND has_column_privilege('public.attendance_payroll_policy','salary_revision','INSERT')
+ AND has_column_privilege('public.attendance_payroll_policy','automatic_roster','INSERT')
+ AND has_function_privilege('public.attendance_calendar_day(uuid,date,uuid)','EXECUTE')
+ AND has_function_privilege('public.employees_schedule_evidence(uuid,date)','EXECUTE')
  AND NOT has_column_privilege('public.attendance_payroll_policy','recorded_at','INSERT')
  AND has_column_privilege('public.attendance_clock_out','mark_id','INSERT')
  AND NOT has_column_privilege('public.attendance_settings','branch_id','UPDATE')

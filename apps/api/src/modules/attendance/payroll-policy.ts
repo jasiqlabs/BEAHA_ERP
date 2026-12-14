@@ -1,5 +1,5 @@
 /** BE04 US005: pure, server-only monthly payroll calculation. No implicit policy. */
-export type PayrollPolicy={deductionBase:'MONTHLY'|'DAILY';weeklyOffDays:number[];holidays:string[];lateDeduction:boolean;graceMinutes:number;missingClockOut:'IGNORE'|'BLOCK';partialMonth:'CALENDAR_DAYS'|'WORKING_DAYS';salaryRevision:'START'|'END'};
+export type PayrollPolicy={deductionBase:'MONTHLY'|'DAILY';weeklyOffDays:number[];holidays:string[];lateDeduction:boolean;graceMinutes:number;missingClockOut:'IGNORE'|'BLOCK';partialMonth:'CALENDAR_DAYS'|'WORKING_DAYS';salaryRevision:'START'|'END';automaticRoster?:boolean};
 export type PayrollSalary={baseMonthlyMinor:string;deductionBasisPoints:number;allowedAbsenceDays:number};
 export type PayrollDay={date:string;branchId:string;scheduled:boolean|null;clockInAt:string|null;clockOutAt:string|null;workStart:string|null};
 export type PayrollInput={year:number;month:number;today:string;branchId:string;employment:{eligibleFrom:string;eligibleTo:string}|null;salary:PayrollSalary|null;policy:PayrollPolicy|null;days:PayrollDay[]};
@@ -19,12 +19,12 @@ export function payrollMonth(year:unknown,month:unknown){
 export function parsePayrollPolicy(value:unknown,year:number,month:number):PayrollPolicy|null{
  const period=payrollMonth(year,month);if(!period||!object(value))return null;
  const keys=['deductionBase','weeklyOffDays','holidays','lateDeduction','graceMinutes','missingClockOut','partialMonth','salaryRevision'];
- if(Object.keys(value).length!==keys.length||keys.some(k=>!Object.hasOwn(value,k)))return null;
+ if(keys.some(k=>!Object.hasOwn(value,k))||Object.keys(value).some(k=>!keys.includes(k)&&k!=='automaticRoster')||Object.hasOwn(value,'automaticRoster')&&typeof value.automaticRoster!=='boolean')return null;
  const {deductionBase,weeklyOffDays,holidays,lateDeduction,graceMinutes,missingClockOut,partialMonth,salaryRevision}=value;
  if(deductionBase!=='MONTHLY'&&deductionBase!=='DAILY'||missingClockOut!=='IGNORE'&&missingClockOut!=='BLOCK'||partialMonth!=='CALENDAR_DAYS'&&partialMonth!=='WORKING_DAYS'||salaryRevision!=='START'&&salaryRevision!=='END'||typeof lateDeduction!=='boolean'||!int(graceMinutes,0,1439)||!lateDeduction&&graceMinutes!==0)return null;
  if(!Array.isArray(weeklyOffDays)||weeklyOffDays.length>7||!Array.from(weeklyOffDays).every(d=>int(d,0,6))||new Set(weeklyOffDays).size!==weeklyOffDays.length)return null;
  if(!Array.isArray(holidays)||holidays.length>period.dates.length||!Array.from(holidays).every(d=>dateValid(d)&&d>=period.first&&d<=period.last)||new Set(holidays).size!==holidays.length)return null;
- return {deductionBase,weeklyOffDays:[...weeklyOffDays].sort((a,b)=>a-b),holidays:[...holidays].sort(),lateDeduction,graceMinutes,missingClockOut,partialMonth,salaryRevision};
+ return {deductionBase,weeklyOffDays:[...weeklyOffDays].sort((a,b)=>a-b),holidays:[...holidays].sort(),lateDeduction,graceMinutes,missingClockOut,partialMonth,salaryRevision,...(value.automaticRoster===true?{automaticRoster:true}:{})};
 }
 function salaryValid(s:unknown):s is PayrollSalary{return object(s)&&typeof s.baseMonthlyMinor==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(s.baseMonthlyMinor)&&BigInt(s.baseMonthlyMinor)<=MAX_MINOR&&int(s.deductionBasisPoints,0,10000)&&int(s.allowedAbsenceDays,0,31);}
 const kolkata=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
