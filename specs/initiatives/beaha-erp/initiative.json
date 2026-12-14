@@ -7570,10 +7570,10 @@
     "artifact": "specs/initiatives/beaha-erp/people-payroll-uiux-plan.md",
     "plan_commit": "859da01e98ab264db1d2d91839a0f04767b16c1f",
     "plan_blob": "d6a6f90fddf16add80a74b1eb250316622ea7515",
-    "status": "INTEGRATED_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
+    "status": "LOCAL_BUILD_UNIT_MIGRATION_REPORTED_PASS_INTEGRATED_QA_PENDING",
     "scope": "BE-03 employee and BE-04 attendance/roster/basic payroll/payslip/self-service UIUX; related BE-02 location-master and BE-01/shared navigation presentation only. Reuse existing User Management tables, forms, filters, action menus, summary components, searchable selects and global context. Preserve original business logic, scope and grants.",
     "review": "Same-agent source and contract review only, no independent verification. Existing User Management DirectoryTable, SearchableSelect, RecordActions, DetailActions, StatusBadge, form/feedback components reused; no new library, server API, schema, backend permissions or payroll arithmetic. BE03 grouped create/edit and scoped directory, action menu, authorized workplace suggestion, identity-linked account picker and portal; BE04 direct attendance records with authoritative existing counts, inline date/status/workplace filters, shared roster/payroll/payslip tables and compact workplace/period selection, policy/workplace grouped sections, self attendance read via existing attendance-owned context API through App composition. BE02 separate branch/warehouse/registration submenu destinations, retain existing improved master forms and tables. Sidebar derivation requires delivered parent and action permission; original authorization root check retained. Explicit workspace selection wins over late suggestion, existing draft/mutation guards retained. Prior approved PRD/HLD/task definitions unchanged.",
-    "next": "Run exact Node24 locked checkout/build/contracts and complete backend/Web suites; apply 114 and restricted grants in isolated database; execute original BE03/04/21 and US008 real HTTP/DB/role, concurrency, issued-snapshot, report/count, performance, desktop/tablet/mobile visual and interaction QA, then independent review and release approval. No activation until accepted.",
+    "next": "Complete isolated PostgreSQL test runner, actual integrated HTTP/DB and responsive Web payroll, attendance, authorization, concurrency and immutable payslip regression, independent review and release approval. Confirm target deployment migration/privileges and readiness before authorized merge. Do not rerun unchanged build/unit suites solely for a documentation checkpoint.",
     "source_revision": "ac1aa3cdd654f277d9c5b37bbffe018665b82d44",
     "implementation_commits": [
       "498090370a69104a56409fab8c72a58d8d9c3d72",
@@ -7673,7 +7673,7 @@
       "next": "Run Node24 build and actual desktop/tablet/mobile workflow/visual QA including read-only, invalid/stale dates and schedule updates, scope/permission checks and original attendance/payroll regression. Verify existing additional developer changes independently."
     },
     "automatic_regular_schedule_20261214": {
-      "status": "INTEGRATED_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
+      "status": "LOCAL_BUILD_UNIT_MIGRATION_REPORTED_PASS_INTEGRATED_QA_PENDING",
       "entry": "2b5cdd9fab0b751ce871d7e99753576014e4b245",
       "branch": "feature/beaha-people-payroll-uiux-20261211",
       "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
@@ -7690,7 +7690,7 @@
       "draft_section": "prd.md — 14 December 2026 proposed PAY-D02",
       "critical_decision": "Explicit opt-in for future full payroll period per authorized workplace; legacy/elapsed periods untouched, retain existing nonworking-day mark conflict review. Confirm before changing wage/absence semantics. No implied automatic future-month policy or historical backfill.",
       "review": "Same-agent PRD review, no independent or runtime tests. Canonical BR PAY-D01 checked; original agreement not retrieved in current Project search. Original approval records unchanged; scope remains draft.",
-      "next": "Run exact Node24 locked checkout/build/contracts and complete backend/Web suites; apply 114 and restricted grants in isolated database; execute original BE03/04/21 and US008 real HTTP/DB/role, concurrency, issued-snapshot, report/count, performance, desktop/tablet/mobile visual and interaction QA, then independent review and release approval. No activation until accepted.",
+      "next": "Complete isolated PostgreSQL test runner, actual integrated HTTP/DB and responsive Web payroll, attendance, authorization, concurrency and immutable payslip regression, independent review and release approval. Confirm target deployment migration/privileges and readiness before authorized merge. Do not rerun unchanged build/unit suites solely for a documentation checkpoint.",
       "approval": "Owner confirmed prospective full month and existing off-day conflict rule: yes , implement this safely but payroll etc must not break",
       "approval_entry": "7bdb8430b56b66b5c738f62e3dc2320bedce0f85",
       "scope": "PAY-D02 US-008 pure policy/test first; no live activation.",
@@ -7707,7 +7707,7 @@
       "integration_entry": "b9ee526228e080b57949b5bc365fd4fc9c1d616d",
       "integration_scope": "Prospective calendar persistence, historical evidence owner SQL, shared attendance/payroll projection, existing UI patterns, QA",
       "integration": {
-        "status": "INTEGRATED_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
+        "status": "LOCAL_BUILD_UNIT_MIGRATION_REPORTED_PASS_INTEGRATED_QA_PENDING",
         "entry": "b9ee526228e080b57949b5bc365fd4fc9c1d616d",
         "design_revision": "48aecf72e96a3ec890411ec13dcf8e7952c2f636",
         "approval_revision": "408f052936799ae3fe7560512dcb9f450a82f896",
@@ -7740,7 +7740,44 @@
         },
         "original_and_new_qa": "US008 QA01/03/04/05/06/07 isolated evidence only; QA02/08/09/10 affected source review only, real API/DB/browser and original BE03/04/21 regression remain NOT_RUN. No original QA status promotion.",
         "release": "Branch-only source candidate; main untouched, both Render services main-only and preview generation off; no CI, merge, deploy or persistent DB write.",
-        "next": "Run exact Node24 locked checkout/build/contracts and complete backend/Web suites; apply 114 and restricted grants in isolated database; execute original BE03/04/21 and US008 real HTTP/DB/role, concurrency, issued-snapshot, report/count, performance, desktop/tablet/mobile visual and interaction QA, then independent review and release approval. No activation until accepted."
+        "next": "Complete isolated PostgreSQL test runner, actual integrated HTTP/DB and responsive Web payroll, attendance, authorization, concurrency and immutable payslip regression, independent review and release approval. Confirm target deployment migration/privileges and readiness before authorized merge. Do not rerun unchanged build/unit suites solely for a documentation checkpoint.",
+        "local_verification_20261214": {
+          "provenance": "Owner-supplied local verification summary in current chat, 14 December 2026. Reported results, not independently executed by ChatGPT; raw logs, DB target/role and independent evidence not supplied.",
+          "tested_commit": "e58f6029a75eef9e2b13b0e72e224c3c7324055a",
+          "runtime": "Node.js v24.19.0",
+          "build": {
+            "command": "npm run build",
+            "status": "REPORTED_PASS",
+            "contracts": "PASS",
+            "backend": "PASS (tsc -p tsconfig.json)",
+            "web": "PASS (tsc --noEmit && vite build; 179 modules)"
+          },
+          "migration": {
+            "status": "REPORTED_PASS",
+            "applied": "114_automatic_roster.mjs; 114/114 migrations total",
+            "privileges": "database/privileges/114_automatic_roster.sql applied",
+            "environment": "Local verification summary; exact database identity and role evidence not supplied; no production migration inferred."
+          },
+          "backend_unit": {
+            "command": "npm run test:backend:unit",
+            "passed": 1034,
+            "failed": 0,
+            "skipped": 0
+          },
+          "web_unit": {
+            "command": "npm run test:web:unit",
+            "passed": 210,
+            "failed": 0,
+            "skipped": 0
+          },
+          "not_run": [
+            "automatic-roster.pg.test.mjs in this pass",
+            "Live browser E2E",
+            "Independent QA review"
+          ],
+          "other_pending": "Actual integrated role/scope, attendance/report/payroll issue/concurrency and immutable snapshot regression not evidenced; prior 9 isolated temporary-table SQL checks remain separate.",
+          "release": "Merge not performed. Both Render services auto-deploy from main; no deployment settings changed. Main remains 96faeab58b37641106b52b8eca014b82024b8bca. Full acceptance remains pending."
+        }
       }
     }
   }
