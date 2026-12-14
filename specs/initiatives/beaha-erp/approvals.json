@@ -1783,5 +1783,41 @@
       }
     },
     "review_limits": "No new business rule selected. Existing whole-module approval/acceptance statuses unchanged, previous approval records retained. Actual source candidate must remain fail closed until verified setup."
+  },
+  "automatic_roster_20261214": {
+    "status": "DELEGATED_APPROVED_SCOPED_PURE_POLICY_ONLY",
+    "authority": "Owner expressly confirmed future full-period opt-in and retained off-day conflict review; prior delegated product design authority retained.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reviewed_revision": "9d573e81898d49ac0c04d25428405e6bdfd4c288",
+    "artifacts": {
+      "prd.md": {
+        "blob_sha": "eb3decffd7999c1314ef6ee4c4f6556400ca889a",
+        "sha256": "e3ed3e81d920671a8b51f2f71286c05e6bc1549d6f23a105576f64c3fa9e6ed9"
+      },
+      "br-addendum.md": {
+        "blob_sha": "354bb9ab18d7ce1e4c4afa7a57c34e5905f8d746",
+        "sha256": "a46f7d9bdeab04b6f547e20ab39c4e99216026f0792a53b8f6bb07e61ce2b74f"
+      },
+      "hld.md": {
+        "blob_sha": "a6b622c42a18fd7b3a14479a5325f533c32ff527",
+        "sha256": "7bbf78141411d8d1fca49b306403e4347f0d1a02efcaaff8372c765ace8b35a5"
+      },
+      "modules/attendance/module.md": {
+        "blob_sha": "ccfb2bcd7db5b7dba79ac763bc37a81a89915cfe",
+        "sha256": "d10520b5940e3fec4dd005a2c016243a83c03b867a1822b29dfcabfbdcc124dd"
+      },
+      "modules/attendance/dld.md": {
+        "blob_sha": "a16aedbcba382b3b822090a7aa5685e25a34f2a9",
+        "sha256": "dc2ae5a545f510f9d47688171897ce3b56959ad61bd8d8f208b4e62f7b5ffb56"
+      },
+      "modules/attendance/tasks.md": {
+        "blob_sha": "8d751e2c37464775d703def4338d496cc98e704c",
+        "sha256": "3b475b9134e2e0a09ed734cdccb1db67dd44233f01f33a234b5c79e9c1b6835a"
+      }
+    },
+    "scope": "PAY-D02, US-008 pure backend schedule resolution and exact existing payroll calculation equivalence tests only. Full database/API/UI/owner integration still requires exact design and verification; no release.",
+    "review": "Actual owner code and approved prior rules checked; prospective mode, no reinterpretation, verified day facts, explicit/mark precedence, original payroll formula. No unresolved pure-policy choice. Resolver NOT_RUN; independent and full integration/visual tests pending."
   }
 }
