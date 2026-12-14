@@ -359,3 +359,17 @@ Exact revision c56c8db924ccc3b13bde3813547c7052304402a4; migration blobs 088:31b
 
 ### BW06 payroll workplace/period offline verification — 30 November 2026
 PASS: warehouse selection, required workplace and period validation, correct selection callback, pagination/retained selection, trimmed search, exact route and no-store/same-origin, separate policy route, inactive policy and duplicate response rejection, disabled open on error, retry/empty/expired-session callback. Mobile light inspected. First fixture run failed ambiguous alert because synthetic onChoose did not leave screen; fixed fixture remount, all six reran and passed. No source change. Node22.16.0 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96 Playwright1.57.0; reused verified 12-part offline bundle. 6/6 viewport/theme configurations 1440x900,768x1024,390x844 light/dark; no page errors or selected-state horizontal overflow. Manually extracted actual component and parser, actual shared requestJson, synthetic shell/API responses and fixture CSS. Full blobs not verified for extracted functions; not actual application route, backend scope, full accepted visual reference, secure mutation or independent QA. Actual payroll calculation, issuance, print and full permission workflow NOT_RUN. Source f3e42fe992b98ea0cd94f7f9a18379f8e69b5073; exact referenced blobs, fixture/bundle/script and screenshots recorded in initiative.json. US007 stays IN_PROGRESS and integrated cases NOT_RUN. No source change.
+
+## PAY-D02 — US-008 automatic regular-day scheduling (14 December 2026)
+Status: IN_PROGRESS — first pure backend policy only; no activation until complete. Original US-001–007 definitions preserved.
+US-008-QA01 | authorized manager | future full period opt-in, legacy and started period | no historical opt-in; freeze calendar | API/DB/Web
+US-008-QA02 | employee/HR | regular day, today/rollover/confirmed mark | correct not-marked/absent/present | API/report/Web
+US-008-QA03 | employee/HR | weekly off/holiday, explicit overrides, unexpected off-day mark | override wins; no false absence, existing payroll conflict | API/Web
+US-008-QA04 | HR | dated employee start/workplace fallback and missing config | verified time only, unknown when unavailable | API/Web
+US-008-QA05 | HR/own/wrong-location actor | unverified date, join/leave/transfer/revocation | no leakage, unknown when proof absent, preserve mixed-location guard | API/DB/Web
+US-008-QA06 | payroll reviewer | automatic vs equivalent manual facts, allowances, both deduction bases | exact original calculator output | API/DB/Web
+US-008-QA07 | payroll reviewer | incomplete evidence, late/missing clock-out, off-day mark, open period | existing blockers | API/DB/Web
+US-008-QA08 | issuer | concurrency/stale/retry and historical edits | existing fingerprint/uniqueness, immutable issued slips | API/DB/Web
+US-008-QA09 | report/HR/own | dates, scope, cursor and counts | one authorized fact projection | API/DB/Web
+US-008-QA10 | all applicable roles | responsive forms, errors and prior workflows | preserved behavior | desktop/tablet/mobile Web
+First pure policy scope QA01/03/04/05/06/07; full original/added case verification pending.

@@ -41,3 +41,6 @@ Full return reverses exact eligible original invoice value; partial returns allo
 
 ## 14 December 2026 — owner request: automatic regular-day scheduling
 Owner asks to remove daily manual roster dependency using existing employee working start and weekly offs/holidays, retaining date-specific exceptions, attendance and payroll safety (“yes please do this safely”). This supersedes the prior UI-only restriction only for the requested new behaviour. This is a material change to PAY-D01's explicit roster evidence requirement, not evidence of a source defect under the old design. Proposed PAY-D02 is in the existing PRD for exact business-rule approval; the prior approved baseline remains operative until approved. No assumed client signature, cutover, retrospective deductions or new payroll formula.
+
+### 14 December 2026 — PAY-D02 confirmation
+The owner confirmed prospective full-month opt-in and existing off-day conflict handling. PAY-D02 supersedes PAY-D01 only for verified automatic schedule evidence in explicitly opted-in future full months. Preserve issued and legacy records, salary formula, permissions and all financial verification/release gates. No new client signature inferred.
