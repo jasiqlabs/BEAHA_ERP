@@ -45,7 +45,7 @@ export async function applyGrants(tx:Tx,actor:AuthorizedIdentity,target:string,i
  if(plan.remove.length)await tx('locations_user_grant').where({user_id:target}).whereIn('location_id',plan.remove).del();
  if(plan.add.length)await tx('locations_user_grant').insert(plan.add.map(location_id=>({user_id:target,location_id,granted_by:actor.user.id})));
  const names=(ids:string[])=>review.rows.filter(r=>ids.includes(r.id)).map(r=>({name:r.name,type:r.type}));
- return {revision:rev,context:review.rows.map(r=>r.id),changes:{event:'grants_changed',added:names(plan.add),removed:names(plan.remove)}};
+ return {revision:rev,context:review.rows.map(r=>r.id),changes:{event:'grants_changed',added:names(plan.add),removed:names(plan.remove),addedRefs:plan.add,removedRefs:plan.remove}};
 }
 export async function contextOptions(tx:Tx,actor:AuthorizedIdentity,locationId?:string,reports=false){
  if(locationId)await resolveScope(actor,L.context,locationId,'CURRENT_READ',tx);

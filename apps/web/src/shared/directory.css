@@ -33,3 +33,13 @@
 @container directory (max-width:850px){.directory-table td.directory-number{text-align:left}.directory-record-links .pos-register-actions{display:flex;flex-wrap:wrap}.directory-record-links .secondary-button{width:auto;flex:1 1 110px}.directory-amounts .pos-preview-line{display:flex}.directory-table .directory-actions .text-button{min-height:44px}}
 
 .directory-table .directory-actions .text-button{min-height:44px}.directory-value .directory-secondary{overflow-wrap:anywhere}.directory-panel .admin-pager{gap:10px;flex-wrap:wrap}
+
+.record-danger{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.record-warning{color:var(--warning,var(--secondary));background:color-mix(in srgb,var(--warning,var(--secondary)) 10%,var(--surface))}
+.directory-record-label{min-width:0;overflow-wrap:anywhere;text-align:left}
+.enterprise-record-name .directory-secondary{margin-top:2px}
+@container directory (max-width:850px){.directory-record-label{min-width:0}}
+
+/* Read-only payroll rows must not resemble an available navigation action. */
+span.enterprise-record-name.directory-record-static{cursor:default}
+span.enterprise-record-name.directory-record-static:hover{color:var(--text);text-decoration:none}

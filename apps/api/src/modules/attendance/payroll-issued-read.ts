@@ -5,3 +5,15 @@ export function issuedCalculation(r:PayslipRow){return {state:'READY' as const,b
 export function payslipView(r:PayslipRow){return {id:r.id,companyName:r.company_name,employeeName:r.employee_name,branchName:r.branch_name,year:Number(r.period_key.slice(0,4)),month:Number(r.period_key.slice(5,7)),eligibleFrom:r.eligible_from_key,eligibleTo:r.eligible_to_key,calculation:issuedCalculation(r),generatedAt:new Date(r.generated_at).toISOString()};}
 /** Callers hold current authorized original branch scope. */
 export function issuedForEmployee(tx:Tx,branchId:string,employeeId:string,period:string){return payslipRows(tx).where({branch_id:branchId,employee_id:employeeId,period_start:period}).first();}
+
+/** Read-only totals for immutable issued records. Callers first authorize the original workplace. */
+export async function issuedPayrollSummary(tx:Tx,branchId:string,period:string,searchPattern?:string,employeeId?:string){
+ const q=tx('attendance_payslip').where({branch_id:branchId,period_start:period});
+ if(searchPattern)q.whereRaw("lower(employee_name) LIKE lower(?) ESCAPE '!'",[searchPattern]);
+ if(employeeId)q.where('employee_id',employeeId);
+ const row=await q.select(tx.raw("count(*)::text AS count,coalesce(sum(gross_minor),0)::text AS gross,coalesce(sum(deduction_minor),0)::text AS deduction,coalesce(sum(net_minor),0)::text AS net")).first() as {count:string;gross:string;deduction:string;net:string}|undefined;
+ if(!row)throw new Error('Issued payroll totals unavailable');
+ const count=Number(row.count),decimal=/^(0|[1-9][0-9]{0,39})$/;
+ if(!Number.isSafeInteger(count)||count<0||![row.gross,row.deduction,row.net].every(v=>decimal.test(v))||BigInt(row.gross)-BigInt(row.deduction)!==BigInt(row.net))throw new Error('Issued payroll totals invariant');
+ return {count,grossMinor:row.gross,deductionMinor:row.deduction,netMinor:row.net};
+}

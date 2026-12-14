@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {locationReturnPath,groupWorkspaceNavigation,workspaceMenuGroupExpanded} from '../src/modules/identity/workspace-navigation.ts';
+import {locationReturnPath,groupWorkspaceNavigation,workspaceMenuGroupExpanded,workspaceMenuNavigation,workspaceMenuSubgroup,workspaceMenuActivePath} from '../src/modules/identity/workspace-navigation.ts';
 import {clearWorkingLocationPreference,readWorkingLocationPreference,rememberWorkingLocation,confirmedWorkingLocation,locationChangeBlocked} from '../src/shared/working-location-preference.ts';
 const actor='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
 const a={id:'20000000-0000-4000-8000-000000000001',name:'Branch A',type:'BRANCH',active:true};
@@ -65,4 +65,26 @@ test('sidebar retains every delivered permitted menu, never adds ungranted route
  const actions=['locations.context','inventory.stock.view','purchases.view','other.view'];
  assert.deepEqual(groupWorkspaceNavigation(items,actions).flatMap(g=>g.items.map(n=>n.path)),['/inventory','/purchases','/other-permitted']);
  assert.deepEqual(groupWorkspaceNavigation(items,[...actions,'sales.history.view']).flatMap(g=>g.items.map(n=>n.path)),['/sales','/inventory','/purchases','/other-permitted']);
+});
+
+test('people and payroll submenus expose existing delivered routes only for their action',()=>{
+ const nav=[{path:'/attendance',label:'Attendance',allowedActions:['attendance.records.view']},{path:'/attendance/payroll',label:'Monthly payroll',allowedActions:['attendance.payroll.view']},{path:'/employees',label:'Employees',allowedActions:['employees.view']}];
+ const actions=['attendance.records.view','attendance.roster.view','attendance.payroll.view','employees.view'];
+ const paths=workspaceMenuNavigation(nav,actions).map(n=>n.path);
+ assert.ok(paths.includes('/attendance/records'));assert.ok(paths.includes('/attendance/roster'));assert.ok(paths.includes('/attendance/payroll/payslips'));
+ assert.ok(!paths.includes('/attendance/settings'));assert.ok(!paths.includes('/attendance/mark'));assert.ok(!paths.includes('/attendance/history'));
+ assert.equal(workspaceMenuSubgroup('/attendance/roster'),'Attendance');
+ assert.equal(workspaceMenuSubgroup('/attendance/payroll/payslips'),'Payroll');
+ assert.equal(locationReturnPath('/attendance/roster/old-record',nav,actions),'/attendance/roster');
+ assert.equal(workspaceMenuActivePath('/attendance',actions),'/attendance/records');
+ assert.equal(workspaceMenuNavigation([],actions).length,0);
+});
+test('self-service and location administration submenus remain separately permission gated',()=>{
+ const nav=[{path:'/attendance',label:'Attendance',allowedActions:['attendance.own.history']},{path:'/administration/locations',label:'Locations',allowedActions:['locations.registration.view']}];
+ const actions=['attendance.own.history','employees.portal.access','locations.registration.view'];
+ const paths=workspaceMenuNavigation(nav,actions).map(n=>n.path);
+ assert.ok(paths.includes('/attendance/history'));assert.ok(paths.includes('/administration/locations/registrations'));
+ assert.ok(!paths.includes('/attendance/records'));assert.ok(!paths.includes('/administration/locations/branches'));
+ assert.ok(!paths.includes('/administration/locations/warehouses'));
+ assert.equal(workspaceMenuActivePath('/administration/locations',actions),'/administration/locations/registrations');
 });

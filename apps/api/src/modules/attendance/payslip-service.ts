@@ -1,14 +1,14 @@
 import {noteWorkspaceChange,noteWorkspaceEmployeeChange} from '../../platform/workspace-changes.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {IdentityAuthService,requireAdminKeys,changeDigest,assertSamePayload,id,absent,stale,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
+import {IdentityAuthService,requireAdminKeys,changeDigest,assertSamePayload,id,absent,stale,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern,invalid} from '../identity/public.ts';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
 import {payrollReviewBranch,payrollReviewBranches,payrollIssueBranch} from '../locations/public.ts';
 import {employeePayrollSelf} from '../employees/public.ts';
 import {payrollMonth} from './payroll-policy.ts';
 import {payslipIssueInput,payrollPeriodQuery} from './payroll-input.ts';
 import {PAY_VIEW,PAY_REVIEW,payrollReviewFacts} from './payroll-review-service.ts';
-import {issuedForEmployee,payslipRows,payslipView} from './payroll-issued-read.ts';
+import {issuedForEmployee,payslipRows,payslipView,issuedPayrollSummary} from './payroll-issued-read.ts';
 import {issueDecision} from './payslip-issue-policy.ts';
 export const PAY_ISSUE='attendance.payroll.issue',OWN_PAYSLIPS='attendance.own.payslips';
 const issueActions=[PAY_VIEW,PAY_REVIEW,PAY_ISSUE],ownActions=['employees.portal.access',OWN_PAYSLIPS];
@@ -52,15 +52,19 @@ export class PayslipService{
  }
  async operation(req:Request,value:unknown){const key=id(value,'requestKey');return this.auth.authorize(req.token,{actions:issueActions,interactive:true},async(tx,a)=>{const op=await receipt(tx,a,key);if(!op)throw absent();return op;});}
  async list(req:Request,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['branchId','year','month','search']),branchId=id(q.branchId,'branchId'),{year,month,period}=payrollPeriodQuery({year:q.year,month:q.month}),search=searchText(q.search),keys=requireAdminKeys(this.env);
+  const {q,limit,cursor}=pageInput(input,['branchId','year','month','search','employeeId','includeSummary']),branchId=id(q.branchId,'branchId'),{year,month,period}=payrollPeriodQuery({year:q.year,month:q.month}),search=searchText(q.search),keys=requireAdminKeys(this.env);
+  const employeeId=q.employeeId===undefined?undefined:id(q.employeeId,'employeeId');
+  if(q.includeSummary!==undefined&&q.includeSummary!=='true'&&q.includeSummary!=='false')throw invalid('includeSummary','Choose whether to include totals.');
   return this.auth.authorize(req.token,{actions:[PAY_VIEW],interactive:true},async(tx,a)=>{
    await payrollReviewBranch(tx,a,PAY_VIEW,branchId);
-   const binding=cursorBinding(keys.cursor,a,'payroll-issued',{branchId,year,month,search,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   const binding=cursorBinding(keys.cursor,a,'payroll-issued',{branchId,year,month,search,limit,...(employeeId?{employeeId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const query=payslipRows(tx).where({branch_id:branchId,period_start:period.first});
+   if(employeeId)query.where('employee_id',employeeId);
    if(search)query.whereRaw("lower(employee_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
    if(anchor)query.whereRaw('(lower(employee_name),id) > (?,?::uuid)',anchor);
    const rows=await query.orderByRaw('lower(employee_name),id').limit(limit+1),page=rows.slice(0,limit),last=page.at(-1);
-   return {items:page.map(payslipView),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+   const issuedSummary=q.includeSummary==='true'?await issuedPayrollSummary(tx,branchId,period.first,search?prefixPattern(search):undefined,employeeId):undefined;
+   return {items:page.map(payslipView),...(issuedSummary?{issuedSummary}:{}),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
   });
  }
  async detail(req:Request,value:unknown){const ref=id(value,'record');return this.auth.authorize(req.token,{actions:[PAY_VIEW],interactive:true},async(tx,a)=>{const row=await payslipRows(tx).where('id',ref).whereIn('branch_id',payrollReviewBranches(tx,a,PAY_VIEW).clearSelect().select('l.id')).first();if(!row)throw absent();return payslipView(row);});}

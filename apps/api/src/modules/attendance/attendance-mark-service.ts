@@ -6,6 +6,7 @@ import {IdentityAuthService,requireAdminKeys,changeDigest,assertSamePayload,inva
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
 import {attendanceOwnEmployee} from '../employees/public.ts';
 import {AttendanceInputError} from './attendance-input.ts';
+import {automaticCalendarRow} from './automatic-roster-read.ts';
 import {parseMark,evaluateGeofence,stageUsable,localBusinessDate,attendanceEventState,eventStageMatches,resolvedWorkStart} from './attendance-mark-policy.ts';
 import type {AttendanceIntent} from './attendance-mark-policy.ts';
 import {AttendancePrivateImages,decodeSelfie,ImageFault} from './attendance-private-image.ts';
@@ -80,10 +81,11 @@ export class AttendanceMarkService{
   return this.auth.authorize(req.token,{actions:ACTIONS,interactive:true},async(tx,a)=>{
    const emp=await attendanceOwnEmployee(tx,a);
    const now=await clock(tx),date=localBusinessDate(now),policy=await settings(tx,emp.branchId),schedule=await roster(tx,emp,date),existing=await marks(tx,emp,date).first();
+   const automatic=!existing&&!schedule?await automaticCalendarRow(tx,emp.branchId,emp.id,date):undefined;
    const out=existing&&existing.actor_id===a.user.id&&existing.branch_id===emp.branchId?await clockOuts(tx,existing.id).first('captured_at'):undefined;
    const clockOutAllowed=available&&attendanceEventState('CLOCK_OUT',existing,{branchId:emp.branchId,actorId:a.user.id},!!out)==='READY';
    return {employeeName:emp.employeeName,branchName:emp.branchName,businessDate:date,geofenceRequired:policy?.geofence_enabled??false,clockedOutAt:out?new Date(out.captured_at).toISOString():null,clockOutAllowed,
-    workStart:existing?existing.work_start_snapshot??null:resolvedWorkStart(schedule,emp.workStart,policy?.work_start??null),markState:existing?'MARKED' as const:'NOT_MARKED' as const,markedAt:existing?.captured_at.toISOString()??null,
+    workStart:existing?existing.work_start_snapshot??null:automatic?automatic.start_time:resolvedWorkStart(schedule,emp.workStart,policy?.work_start??null),markState:existing?'MARKED' as const:'NOT_MARKED' as const,markedAt:existing?.captured_at.toISOString()??null,
     settingsVersion:policy?String(policy.version):'0',allowedActions:available&&!existing?[MARK]:[]};
   });
  }
@@ -147,6 +149,7 @@ export class AttendanceMarkService{
    const policy=await settings(tx,emp.branchId,true);
    if((policy?String(policy.version):'0')!==x.settingsVersion)throw stale();
    const schedule=await roster(tx,emp,x.expectedBusinessDate,true);
+   const automatic=intent==='CLOCK_IN'&&!schedule?await automaticCalendarRow(tx,emp.branchId,emp.id,x.expectedBusinessDate):undefined;
    const target=await eventTarget(tx,a,emp,x.expectedBusinessDate,intent);
    const stage=await tx<FileRow>('attendance_file').where({id:x.stageId,actor_id:a.user.id,employee_id:emp.id,branch_id:emp.branchId}).forUpdate().first();
    const now=await clock(tx),date=localBusinessDate(now);
@@ -160,7 +163,7 @@ export class AttendanceMarkService{
    if(target&&now.getTime()<target.captured_at.getTime())throw stale();
    const n=await tx('attendance_file').where({id:stage.id}).whereNotNull('stored_at').whereNull('bound_at').whereNull('delete_claimed_at').update({bound_at:now});if(n!==1)throw fileUnavailable();
    if(intent==='CLOCK_OUT')await tx('attendance_clock_out').insert({mark_id:mark.id,employee_id:mark.employee_id,branch_id:mark.branch_id,actor_id:mark.actor_id,business_date:date,captured_at:now,photo_id:stage.id,geofence_result:result,settings_version:policy?.version??null});
-   else await tx('attendance_mark').insert({...mark,business_date:date,photo_id:stage.id,geofence_result:result,settings_version:policy?.version??null,roster_scheduled:schedule?.scheduled??null,work_start_snapshot:resolvedWorkStart(schedule,emp.workStart,policy?.work_start??null)});
+   else await tx('attendance_mark').insert({...mark,business_date:date,photo_id:stage.id,geofence_result:result,settings_version:policy?.version??null,roster_scheduled:schedule?schedule.scheduled:automatic?.scheduled??null,work_start_snapshot:automatic?automatic.start_time:resolvedWorkStart(schedule,emp.workStart,policy?.work_start??null)});
    await tx('attendance_audit').insert({id:randomUUID(),actor_id:a.user.id,branch_id:emp.branchId,event_key:action,target_ref:mark.id,request_key:x.requestKey,safe_changes:JSON.stringify({businessDate:date,geofenceResult:result,settingsVersion:x.settingsVersion,policyVersion:a.policyVersion})});
    await tx('attendance_operation').insert({actor_id:a.user.id,action_key:action,request_key:x.requestKey,branch_id:emp.branchId,digest:hash,result_kind:intent==='CLOCK_OUT'?'CLOCK_OUT':'MARK',result_ref:mark.id,result_date:date,result_version:null});
  noteWorkspaceChange(tx,emp.branchId,'attendance');noteWorkspaceEmployeeChange(tx,emp.id,'ownAttendance');

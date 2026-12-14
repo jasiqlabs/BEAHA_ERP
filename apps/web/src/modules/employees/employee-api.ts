@@ -1,5 +1,5 @@
 import type {EmployeeSummary,EmployeeDetail,EmployeePage,EmployeeCreate,EmployeePatch,EmployeeStatus,EmployeeSalarySettings,AuditPage,EmployeeBranchOption,EmployeeBranchPage,EmployeeAccountOption,EmployeeAccountPage,OperationResult} from '@beaha/contracts';
-import {record,string,boolean,array,page,params,segment,read,write,bad,auditSummary} from '../identity/admin-api.ts';
+import {record,string,boolean,number,array,page,params,segment,read,write,bad,auditSummary} from '../identity/admin-api.ts';
 export const E={view:'employees.view',create:'employees.create',edit:'employees.edit',status:'employees.change_status',history:'employees.history',salaryView:'employees.payroll_settings.view',salaryManage:'employees.payroll_settings.manage'} as const;
 type Query=Record<string,string|number|boolean|undefined|null>;
 function ref(v:unknown){const s=string(v);if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s))return bad();return s;}
@@ -12,7 +12,7 @@ function account(v:unknown):EmployeeAccountOption{const x=record(v);return {id:r
 function bounded<T extends {id:string}>(v:unknown,parse:(x:unknown)=>T){const p=page(v,parse);if(p.items.length>50||new Set(p.items.map(x=>x.id)).size!==p.items.length)return bad();return p;}
 function receipt(v:unknown):OperationResult{const x=record(v);if(x.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:ref(x.resultRef),resultVersion:revision(x.resultVersion)};}
 export const employeeApi={
- async list(q:Query):Promise<EmployeePage>{return bounded(await read('/employees'+params(q)),summary);},
+ async list(q:Query):Promise<EmployeePage>{const v=await read('/employees'+params(q)),x=record(v),p=bounded(v,summary);if(!Object.hasOwn(x,'summary'))return p;const s=record(x.summary),total=number(s.total),active=number(s.active),inactive=number(s.inactive),portalEligible=number(s.portalEligible);if(active+inactive!==total||portalEligible>active)return bad();return {...p,summary:{total,active,inactive,portalEligible}};},
  async detail(id:string,showSalary=false):Promise<EmployeeDetail>{const row=detail(await read('/employees/'+segment(id)),showSalary);if(row.id!==id)return bad();return row;},
  async branches(q:Query):Promise<EmployeeBranchPage>{return bounded(await read('/employees/branches'+params(q)),branch);},
  async accounts(q:Query):Promise<EmployeeAccountPage>{return bounded(await read('/employees/accounts'+params(q)),account);},

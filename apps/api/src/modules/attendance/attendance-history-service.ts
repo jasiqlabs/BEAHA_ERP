@@ -2,7 +2,7 @@ import {ApiFault} from '../../platform/http-fault.ts';
 import {IdentityAuthService,requireActions,requireAdminKeys,id,invalid,denied,pageInput,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import type {Tx,AuthorizedIdentity} from '../identity/public.ts';
 import {attendanceReportBranches,attendanceReportBranch,reportLocationSelection} from '../locations/public.ts';
-import {attendanceOwnHistoryEmployee,attendanceOwnHistoryLabels,attendanceCurrentReportProfiles,attendanceReportNames,attendanceReportChoiceNames} from '../employees/public.ts';
+import {attendanceOwnHistoryEmployee,attendanceOwnHistoryLabels,attendanceCurrentReportProfiles,attendanceReportNames,attendanceReportChoiceNames,attendanceHistoricalScheduleProfiles} from '../employees/public.ts';
 import {validReportRange,validReportPage} from '../../platform/report-input.ts';
 import {AttendanceInputError} from './attendance-input.ts';
 import {localBusinessDate} from './attendance-mark-policy.ts';
@@ -27,10 +27,21 @@ function photoUnavailable(){return new ApiFault(404,{code:'SELFIE_UNAVAILABLE',m
 function boundedCount(value:unknown){const n=Number(value);if(!Number.isSafeInteger(n)||n<0)throw new Error('Invalid attendance count');return n;}
 /** Bounded owner report projection for authorized, current transaction actors. No file bytes or storage references. */
 /** Shared attendance facts; actual historical mark overrides roster everywhere. */
-function attendanceFacts(scope:ReturnType<typeof attendanceReportBranches>,current:ReturnType<typeof attendanceCurrentReportProfiles>,range:{from:string;to:string},day:string){
- const permitted=scope.toSQL(),profiles=current.toSQL();
+function attendanceFacts(scope:ReturnType<typeof attendanceReportBranches>,current:ReturnType<typeof attendanceCurrentReportProfiles>,historical:ReturnType<typeof attendanceHistoricalScheduleProfiles>,range:{from:string;to:string},day:string){
+ const permitted=scope.toSQL(),profiles=current.toSQL(),candidates=historical.toSQL();
  return {sql:`
-    WITH permitted_branches AS (${permitted.sql}),current_profiles AS (${profiles.sql}),facts AS (
+    WITH permitted_branches AS (${permitted.sql}),current_profiles AS (${profiles.sql}),historical_profiles AS (${candidates.sql}),
+    automatic_dates AS (
+     SELECT b.id AS branch_id,d.day::date AS business_date FROM permitted_branches b
+     CROSS JOIN generate_series(?::date,?::date,interval '1 day') AS d(day)
+     JOIN LATERAL (SELECT q.automatic_roster FROM attendance_payroll_policy q WHERE q.branch_id=b.id AND q.period_start=date_trunc('month',d.day)::date ORDER BY q.version DESC LIMIT 1) p ON p.automatic_roster
+    ),automatic_facts AS (
+     SELECT p.id AS employee_id,p.branch_id,d.business_date,c.scheduled,c.start_time
+     FROM automatic_dates d JOIN historical_profiles p ON p.branch_id=d.branch_id
+     CROSS JOIN LATERAL attendance_calendar_day(p.id,d.business_date,p.branch_id) c
+     WHERE NOT EXISTS(SELECT 1 FROM attendance_mark m WHERE m.employee_id=p.id AND m.business_date=d.business_date)
+       AND NOT EXISTS(SELECT 1 FROM attendance_roster r WHERE r.employee_id=p.id AND r.business_date=d.business_date)
+    ),facts AS (
       SELECT m.employee_id,m.branch_id,m.business_date,m.id AS mark_id,m.captured_at AS marked_at,m.roster_scheduled AS scheduled,
        m.work_start_snapshot AS work_start,m.geofence_result,o.captured_at AS clocked_out_at,o.geofence_result AS clock_out_geofence_result
       FROM attendance_mark m JOIN permitted_branches b ON b.id=m.branch_id LEFT JOIN attendance_clock_out o ON o.mark_id=m.id WHERE m.business_date BETWEEN ?::date AND ?::date
@@ -39,37 +50,40 @@ function attendanceFacts(scope:ReturnType<typeof attendanceReportBranches>,curre
       FROM attendance_roster r JOIN permitted_branches b ON b.id=r.branch_id WHERE r.business_date BETWEEN ?::date AND ?::date
        AND NOT EXISTS(SELECT 1 FROM attendance_mark m WHERE m.employee_id=r.employee_id AND m.business_date=r.business_date)
       UNION ALL
+      SELECT c.employee_id,c.branch_id,c.business_date,NULL::uuid,NULL::timestamptz,c.scheduled,c.start_time,NULL::text,NULL::timestamptz,NULL::text FROM automatic_facts c
+      UNION ALL
       SELECT p.id,p.branch_id,?::date,NULL::uuid,NULL::timestamptz,NULL::boolean,NULL::time,NULL::text,NULL::timestamptz,NULL::text
       FROM current_profiles p WHERE ?::date BETWEEN ?::date AND ?::date
        AND NOT EXISTS(SELECT 1 FROM attendance_mark m WHERE m.employee_id=p.id AND m.business_date=?::date)
        AND NOT EXISTS(SELECT 1 FROM attendance_roster r WHERE r.employee_id=p.id AND r.business_date=?::date)
+       AND NOT EXISTS(SELECT 1 FROM automatic_facts c WHERE c.employee_id=p.id AND c.business_date=?::date)
     ),projected AS (
      SELECT f.*, ${ATTENDANCE_STATUS_SQL} AS status FROM facts f
-    )`,bindings:[...permitted.bindings,...profiles.bindings,range.from,range.to,range.from,range.to,day,day,range.from,range.to,day,day,day,day]};
+    )`,bindings:[...permitted.bindings,...profiles.bindings,...candidates.bindings,range.from,range.to,range.from,range.to,range.from,range.to,day,day,range.from,range.to,day,day,day,day,day]};
 }
 
 export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:unknown,env:Readonly<Record<string,string|undefined>>){
  requireActions(a,VIEW);
- const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status']);const keys=requireAdminKeys(env);
- const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status));
+ const {q,limit,cursor}=pageInput(input,['branchIds','from','to','status','employeeId']);const keys=requireAdminKeys(env);
+ const branchIds=parsed(()=>reportBranches(q.branchIds)),status=parsed(()=>reportStatus(q.status)),employeeId=q.employeeId===undefined?undefined:id(q.employeeId,'employeeId');
    const day=await today(tx),range=parsed(()=>historyRange(q.from,q.to,day)),scope=attendanceReportBranches(tx,a,VIEW);
    if(branchIds){scope.whereIn('l.id',branchIds);const authorized=await scope.clone();if(authorized.length!==branchIds.length)throw denied();}
-   const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+   const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit,...(employeeId?{employeeId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const current=attendanceCurrentReportProfiles(tx,a,branchIds);
-   const facts=attendanceFacts(scope,current,range,day);
+   const facts=attendanceFacts(scope,current,attendanceHistoricalScheduleProfiles(tx,a,scope,VIEW,employeeId),range,day);
    const result=await tx.raw(`
-    ${facts.sql},summary AS (
+    ${facts.sql}, employee_filtered AS (SELECT * FROM projected WHERE (?::uuid IS NULL OR employee_id=?::uuid)),summary AS (
      SELECT count(*) FILTER (WHERE status='PRESENT') AS present,count(*) FILTER (WHERE status='ABSENT') AS absent,
-      count(*) FILTER (WHERE status='NOT_MARKED') AS not_marked,count(*) FILTER (WHERE status='UNKNOWN') AS unknown FROM projected
+      count(*) FILTER (WHERE status='NOT_MARKED') AS not_marked,count(*) FILTER (WHERE status='UNKNOWN') AS unknown FROM employee_filtered
     ),page_rows AS (
      SELECT p.employee_id,p.branch_id,to_char(p.business_date,'YYYY-MM-DD') AS business_date,p.mark_id,p.marked_at,p.scheduled,p.work_start,p.geofence_result,p.clocked_out_at,p.clock_out_geofence_result,p.status,b.name AS branch_name
-     FROM projected p JOIN permitted_branches b ON b.id=p.branch_id
+     FROM employee_filtered p JOIN permitted_branches b ON b.id=p.branch_id
      WHERE (?::text IS NULL OR p.status=?::text)
       AND (?::date IS NULL OR p.business_date<?::date OR (p.business_date=?::date AND p.employee_id>?::uuid))
      ORDER BY p.business_date DESC,p.employee_id ASC LIMIT ?
     )
     SELECT summary.*,coalesce((SELECT json_agg(page_rows ORDER BY business_date DESC,employee_id ASC) FROM page_rows),'[]'::json) AS items FROM summary
-   `,[...facts.bindings,status??null,status??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
+   `,[...facts.bindings,employeeId??null,employeeId??null,status??null,status??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[0]??null,anchor?.[1]??null,limit+1]);
    const summary=result.rows[0] as {present:unknown;absent:unknown;not_marked:unknown;unknown:unknown;items:Fact[]},page=summary.items.slice(0,limit),last=page.at(-1);
    const names=await attendanceReportNames(tx,a,page.map(x=>x.employee_id)),allowPhoto=a.actions.includes(PHOTO);
    return {today:day,counts:{present:boundedCount(summary.present),absent:boundedCount(summary.absent),notMarked:boundedCount(summary.not_marked),unknown:boundedCount(summary.unknown)},
@@ -87,18 +101,19 @@ export class AttendanceHistoryService{
    if(anchor&&anchor[1]!==emp.id)throw invalid('cursor','Refresh attendance history.');
    const rows=await tx.raw(`
     WITH facts AS (
-     SELECT ?::uuid AS employee_id,coalesce(m.branch_id,r.branch_id) AS branch_id,d.day::date AS business_date,
-      m.id AS mark_id,m.captured_at AS marked_at,CASE WHEN m.id IS NOT NULL THEN m.roster_scheduled ELSE r.scheduled END AS scheduled,
-      CASE WHEN m.id IS NOT NULL THEN m.work_start_snapshot ELSE r.start_time END AS work_start,m.geofence_result,o.captured_at AS clocked_out_at,o.geofence_result AS clock_out_geofence_result
+     SELECT ?::uuid AS employee_id,coalesce(m.branch_id,r.branch_id,c.branch_id) AS branch_id,d.day::date AS business_date,
+      m.id AS mark_id,m.captured_at AS marked_at,CASE WHEN m.id IS NOT NULL THEN m.roster_scheduled WHEN r.employee_id IS NOT NULL THEN r.scheduled ELSE c.scheduled END AS scheduled,
+      CASE WHEN m.id IS NOT NULL THEN m.work_start_snapshot WHEN r.employee_id IS NOT NULL THEN r.start_time ELSE c.start_time END AS work_start,m.geofence_result,o.captured_at AS clocked_out_at,o.geofence_result AS clock_out_geofence_result
      FROM generate_series(?::date,?::date,interval '1 day') AS d(day)
      LEFT JOIN attendance_mark m ON m.employee_id=?::uuid AND m.business_date=d.day::date
      LEFT JOIN attendance_roster r ON r.employee_id=?::uuid AND r.business_date=d.day::date
      LEFT JOIN attendance_clock_out o ON o.mark_id=m.id
+     LEFT JOIN LATERAL attendance_calendar_day(?::uuid,d.day::date,NULL::uuid) c ON m.id IS NULL AND r.employee_id IS NULL
     )
     SELECT f.employee_id,f.branch_id,to_char(f.business_date,'YYYY-MM-DD') AS business_date,f.mark_id,f.marked_at,f.scheduled,f.work_start,f.geofence_result,f.clocked_out_at,f.clock_out_geofence_result,
      ${ATTENDANCE_STATUS_SQL} AS status
     FROM facts f WHERE (?::date IS NULL OR f.business_date<?::date) ORDER BY f.business_date DESC LIMIT ?
-   `,[emp.id,range.from,range.to,emp.id,emp.id,day,day,anchor?.[0]??null,anchor?.[0]??null,limit+1]);
+   `,[emp.id,range.from,range.to,emp.id,emp.id,emp.id,day,day,anchor?.[0]??null,anchor?.[0]??null,limit+1]);
    const page=(rows.rows as Fact[]).slice(0,limit),names=await attendanceOwnHistoryLabels(tx,a,page.flatMap(x=>x.branch_id?[x.branch_id]:[])),last=page.at(-1);
    return {today:day,employeeName:emp.employeeName,items:page.map(row=>{const v=view(row,day,row.branch_id?names.get(row.branch_id)??null:null,emp.employeeName,false);return {...v,markId:null,photoAvailable:false,clockOutPhotoAvailable:false};}),nextCursor:rows.rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.business_date,emp.id]):null};
   });
@@ -145,7 +160,7 @@ export async function attendanceCentralReport(tx:Tx,a:AuthorizedIdentity,refs:re
  if(!validReportRange(range.from,range.to)||range.to>day)throw invalid('to','Choose a date range of up to 366 days ending today or earlier.');
  if(!validReportPage(limit))throw invalid('limit','Choose up to 50 records per page.');
  const employee=input.employeeId===undefined?undefined:id(input.employeeId,'employeeId'),status=parsed(()=>reportStatus(input.status));
- const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,range,day);
+ const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,attendanceHistoricalScheduleProfiles(tx,a,scope,action,employee),range,day);
  const result=await tx.raw(`
   ${facts.sql}, filtered AS (
    SELECT p.* FROM projected p WHERE (?::uuid IS NULL OR p.employee_id=?::uuid) AND (?::text IS NULL OR p.status=?::text)
@@ -169,7 +184,7 @@ export async function attendanceReportChoices(tx:Tx,a:AuthorizedIdentity,key:str
  if(key!=='ATTENDANCE'||field!=='employeeId')throw denied();
  const action='reports.attendance.view' as const;await reportLocationSelection(tx,a,action,refs,false);
  const day=await today(tx);if(!validReportRange(range.from,range.to)||range.to>day)throw invalid('to','Choose a date range ending today or earlier.');
- const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,range,day);
+ const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,attendanceHistoricalScheduleProfiles(tx,a,scope,action),range,day);
  const ids=tx.from(tx.raw('('+facts.sql+' SELECT DISTINCT employee_id AS id FROM projected) AS facts',facts.bindings)).select('facts.id');
  return {query:attendanceReportChoiceNames(tx,a,ids)};
 }

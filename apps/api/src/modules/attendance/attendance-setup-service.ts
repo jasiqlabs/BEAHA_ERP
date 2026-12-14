@@ -7,6 +7,7 @@ import { attendanceBranches, attendanceBranch } from '../locations/public.ts';
 import { attendanceRosterProfiles, attendanceRosterTarget } from '../employees/public.ts';
 import { AttendanceInputError, attendanceDate, parseAttendanceSettings, parseAttendanceRoster } from './attendance-input.ts';
 import { sameAttendanceVersion, planRosterChange } from './attendance-setup-policy.ts';
+import {automaticCalendarRows} from './automatic-roster-read.ts';
 
 export const ATT=Object.freeze({settingsView:'attendance.settings.view',settingsManage:'attendance.settings.manage',rosterView:'attendance.roster.view',rosterManage:'attendance.roster.manage'});
 type Action=typeof ATT.settingsManage|typeof ATT.rosterManage;
@@ -111,9 +112,10 @@ export class AttendanceSetupService{
    const visible=profiles.slice(0,limit),last=visible[limit-1];
    const rows=visible.length?await tx<Roster>('attendance_roster').where({branch_id:branchId,business_date:date}).whereIn('employee_id',visible.map(p=>p.id)).select('*'):[];
    const byEmployee=new Map(rows.map(row=>[row.employee_id,row]));
+   const automatic=new Map((await automaticCalendarRows(tx,branchId,visible.filter(p=>!byEmployee.has(p.id)).map(p=>p.id),date,date)).map(row=>[row.employee_id,row]));
    return {branchId,branchName:branch.name,businessDate:date,today,workStart:settings?.work_start??null,
     allowedActions:a.actions.includes(ATT.rosterManage)&&date>=today?[ATT.rosterView,ATT.rosterManage]:[ATT.rosterView],
-    items:visible.map(p=>{const row=byEmployee.get(p.id);return {id:p.id,name:p.name,scheduled:row?.scheduled??null,startTime:row?.start_time??null,version:row?String(row.version):'0'};}),
+    items:visible.map(p=>{const row=byEmployee.get(p.id),derived=automatic.get(p.id);return {id:p.id,name:p.name,scheduled:row?row.scheduled:derived?.scheduled??null,startTime:row?row.start_time:derived?.start_time??null,version:row?String(row.version):'0',...(!row&&derived&&derived.scheduled!==null?{automatic:true}:{})};}),
     nextCursor:profiles.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
   });
  }

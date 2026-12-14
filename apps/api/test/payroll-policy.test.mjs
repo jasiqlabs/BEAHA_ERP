@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {issuedPayrollSummary} from '../src/modules/attendance/payroll-issued-read.ts';
 import {calculatePayroll,parsePayrollPolicy,payrollMonth} from '../src/modules/attendance/payroll-policy.ts';
 const policy={deductionBase:'MONTHLY',weeklyOffDays:[],holidays:[],lateDeduction:false,graceMinutes:0,missingClockOut:'IGNORE',partialMonth:'CALENDAR_DAYS',salaryRevision:'START'};
 const period=payrollMonth(2026,4),branchId='branch-a';
@@ -20,3 +21,12 @@ test('QA04 verified partial month supports explicit calendar and working-day bas
 test('QA07 duplicate, missing, cross-day and invalid source facts fail closed',()=>{reason({days:[...days.slice(0,-1),days[0]]},'INVALID_FACTS');reason({days:days.slice(1)},'ATTENDANCE_INCOMPLETE');reason({days:withDay(0,{clockInAt:mark(days[1].date)})},'INVALID_FACTS');reason({days:withDay(0,{clockInAt:mark(days[0].date,'00:00:99.000')})},'INVALID_FACTS');reason({days:days.map(d=>({...d,scheduled:false,clockInAt:null,clockOutAt:null}))},'NO_WORKING_DAYS');});
 test('QA07 signed int64 bound, exact BigInt intermediates, cap and reconciliation',()=>{const salary={baseMonthlyMinor:'9223372036854775807',deductionBasisPoints:10000,allowedAbsenceDays:0};const a=calc({salary});assert.equal(a.deductionMinor,salary.baseMonthlyMinor);assert.equal(a.netMinor,'0');const b=calc({salary,policy:{...policy,deductionBase:'DAILY'}});assert.equal(BigInt(b.netMinor)+BigInt(b.deductionMinor),BigInt(salary.baseMonthlyMinor));reason({salary:{...salary,baseMonthlyMinor:'9223372036854775808'}},'SALARY_UNCONFIGURED');});
 test('policy strict explicit options, dates, unique weekdays and range; leap month',()=>{assert.equal(payrollMonth(2024,2).dates.length,29);assert.equal(payrollMonth(2025,2).dates.length,28);assert.equal(payrollMonth(2026,13),null);assert.deepEqual(parsePayrollPolicy({...policy,weeklyOffDays:[6,0],holidays:['2026-04-10','2026-04-01']},2026,4).weeklyOffDays,[0,6]);for(const change of [{weeklyOffDays:[0,0]},{holidays:['2026-05-01']},{holidays:['2026-04-31']},{lateDeduction:false,graceMinutes:1},{deductionBase:'CUSTOM'},{graceMinutes:1440},{salaryRevision:undefined},{extra:true}])assert.equal(parsePayrollPolicy({...policy,...change},2026,4),null);});
+
+test('issued totals stay bound to the requested original workplace, period and optional employee/search',async()=>{
+ const seen=[];const row={count:'2',gross:'10000',deduction:'500',net:'9500'};
+ const query={where(...args){seen.push(['where',...args]);return this;},whereRaw(...args){seen.push(['whereRaw',...args]);return this;},select(){return this;},async first(){return row;}};
+ const tx=table=>{seen.push(['table',table]);return query;};tx.raw=sql=>sql;
+ assert.deepEqual(await issuedPayrollSummary(tx,'branch-a','2026-04-01','A%','employee-a'),{count:2,grossMinor:'10000',deductionMinor:'500',netMinor:'9500'});
+ assert.deepEqual(seen,[['table','attendance_payslip'],['where',{branch_id:'branch-a',period_start:'2026-04-01'}],['whereRaw',"lower(employee_name) LIKE lower(?) ESCAPE '!'",['A%']],['where','employee_id','employee-a']]);
+ row.net='9501';await assert.rejects(issuedPayrollSummary(tx,'branch-a','2026-04-01'));
+});

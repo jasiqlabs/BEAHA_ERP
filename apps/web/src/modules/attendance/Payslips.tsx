@@ -1,3 +1,9 @@
+import {DirectoryControls} from '../../shared/DirectoryControls.tsx';
+import type {DirectoryLimit} from '../../shared/DirectoryControls.tsx';
+import {IssuedPayrollSummary} from './IssuedPayrollSummary.tsx';
+import {DirectoryTable,RecordStatusBadge,DirectoryRecordName,DirectoryRowAction} from '../../shared/DirectoryTable.tsx';
+import {DirectorySearchToolbar} from '../../shared/DirectorySearchToolbar.tsx';
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useEffect,useRef,useState} from 'react';
@@ -11,7 +17,7 @@ import {displayBusinessDate,displayAttendanceTime} from './attendance-mark-api.t
 import {payslipApi} from './payslip-api.ts';
 import './attendance.css';
 const can=(me:AuthMe,own:boolean)=>own?me.deliveredActions.includes(PAY.own)&&me.deliveredActions.includes('employees.portal.access'):me.deliveredActions.includes(PAY.view);
-type Scope={branch:AttendanceReportBranch;p:Period};
+type Scope={branch:AttendanceReportBranch;p:Period;employeeId?:string;employeeName?:string};
 type Props={me:AuthMe;onUnauthorized:()=>void};
 function useLoad<T>(load:()=>Promise<T>,key:string,onUnauthorized:()=>void){
  const [revision,setRevision]=useState(0),[state,setState]=useState<{token:string;data:T|null;error:Notice|null;busy:boolean}>({token:'',data:null,error:null,busy:true});const token=key+'|'+revision;
@@ -29,13 +35,21 @@ function Detail({id,own,onBack,onUnauthorized}:Props&{id:string;own:boolean;onBa
  const v=print??r.data;
  return <><Title title="Issued payslip" back={onBack}/><Alert value={error??r.error}/>{r.busy?<Busy/>:hidden||r.error?<button className="secondary-button" onClick={()=>{setHidden(false);setError(null);r.refresh();}}>Refresh payslip</button>:v?<><Slip v={v}/>{print&&createPortal(<div className="payslip-print-authorized" aria-hidden="true"><Slip v={print}/></div>,document.body)}<div className="admin-actions payslip-controls"><button className="primary-button" disabled={printing} onClick={()=>void prepare()}>{printing?'Checking access…':'Print / Save PDF'}</button></div></>:null}</>;
 }
-export function PayslipHistory(props:Props&{scope?:Scope;onBack:()=>void}){const own=!props.scope;return can(props.me,own)?<History key={props.me.user.id+'|'+props.me.policyVersion+'|'+(props.scope?props.scope.branch.id+'|'+props.scope.p.year+'|'+props.scope.p.month:'own')} {...props}/>:<><Title title="Payslip access unavailable" back={props.onBack}/><p role="alert">Contact your administrator to review your payslip access.</p></>;}
+export function PayslipHistory(props:Props&{scope?:Scope;onBack:()=>void}){const own=!props.scope;return can(props.me,own)?<History key={props.me.user.id+'|'+props.me.policyVersion+'|'+(props.scope?props.scope.branch.id+'|'+props.scope.p.year+'|'+props.scope.p.month+'|'+(props.scope.employeeId??''):'own')} {...props}/>:<><Title title="Payslip access unavailable" back={props.onBack}/><p role="alert">Contact your administrator to review your payslip access.</p></>;}
 function History({me,scope,onBack,onUnauthorized}:Props&{scope?:Scope;onBack:()=>void}){
- const preferenceKey=scope?'payslips:'+scope.branch.id+':'+scope.p.year+':'+scope.p.month:null;
- const [search,setSearch]=useViewPreference(preferenceKey?preferenceKey+':search':null,()=>''),[query,setQuery]=useViewPreference(preferenceKey?preferenceKey+':query':null,()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<string|null>(null);
- const cursor=stack.at(-1)??null,r=useLoad<PayslipPage>(()=>scope?payslipApi.list(scope.branch.id,scope.p,{search:query,cursor,limit:25}):payslipApi.own({cursor,limit:25}),query+'|'+(cursor??''),onUnauthorized);
+ const preferenceKey=scope?'payslips:'+scope.branch.id+':'+scope.p.year+':'+scope.p.month+':'+(scope.employeeId??''):null;
+ const [search,setSearch]=useViewPreference(preferenceKey?preferenceKey+':search':null,()=>''),[query,setQuery]=useViewPreference(preferenceKey?preferenceKey+':query':null,()=>''),[stack,setStack]=useState<(string|null)[]>([null]),[selected,setSelected]=useState<string|null>(null),[limit,setLimit]=useViewPreference<DirectoryLimit>(scope?'payslips:admin:limit':'payslips:own:limit',()=>25);
+ const cursor=stack.at(-1)??null,r=useLoad<PayslipPage>(()=>scope?payslipApi.list(scope.branch.id,scope.p,{search:scope.employeeId?'':query,cursor,limit,employeeId:scope.employeeId,includeSummary:true}):payslipApi.own({cursor,limit}),query+'|'+(cursor??'')+'|'+limit,onUnauthorized);
  useActiveReadRefresh(!selected&&!r.busy,r.refresh);
+ useDebouncedSearch(search,query,value=>{setQuery(value);setStack([null]);},!!scope&&!scope.employeeId&&!selected);
  if(selected)return <PayslipDetail me={me} id={selected} own={!scope} onBack={()=>setSelected(null)} onUnauthorized={onUnauthorized}/>;
- return <><Title title={scope?'Issued payslips':'My payslips'} subtitle={scope?scope.branch.name+' · '+periodLabel(scope.p):'Your issued salary records'} back={onBack}/>{scope&&<form className="admin-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setStack([null]);r.refresh();}}><input className="admin-input" aria-label="Search employees" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)} placeholder="Search employees"/><button className="secondary-button">Search</button></form>}<button className="secondary-button" disabled={r.busy} onClick={()=>{setStack([null]);r.refresh();}}>Refresh payslips</button>{r.busy?<Busy/>:r.error?<><Alert value={r.error}/></>:r.data?.items.length?<section className="workspace-card admin-list" aria-label="Issued payslip records">{r.data.items.map(v=><article className="admin-row" key={v.id}><div><strong>{scope?v.employeeName:periodLabel(v)}</strong><p>{scope?periodLabel(v):v.companyName} · {v.branchName}</p><p>Net payable: <strong>{money(v.calculation.netMinor)}</strong></p></div><button className="text-button" onClick={()=>setSelected(v.id)}>View payslip</button></article>)}<Pager count={r.data.items.length} busy={r.busy} previous={stack.length>1} next={!!r.data.nextCursor} onPrevious={()=>setStack(v=>v.slice(0,-1))} onNext={()=>r.data?.nextCursor&&setStack(v=>[...v,r.data!.nextCursor])}/></section>:<section className="workspace-card admin-empty">No issued payslips available.</section>}</>;
+ return <><Title title={scope?'Issued payslips':'My payslips'} subtitle={scope?(scope.employeeName?scope.employeeName+' · ':'')+scope.branch.name+' · '+periodLabel(scope.p):'Your issued salary records'} back={onBack}/>{scope&&<IssuedPayrollSummary summary={r.data?.issuedSummary} busy={r.busy} matching/>}<DirectorySearchToolbar showSearch={!!scope&&!scope.employeeId} value={search} onChange={setSearch} onCommit={()=>{if(search.trim()!==query){setQuery(search.trim());setStack([null]);}}}><DirectoryControls limit={limit} busy={r.busy} onLimit={v=>{setLimit(v);setStack([null]);}}/><button type="button" className="secondary-button" disabled={r.busy} onClick={()=>{setStack([null]);r.refresh();}}>Refresh payslips</button></DirectorySearchToolbar>{r.busy?<Busy/>:r.error?<><Alert value={r.error}/></>:r.data?.items.length?<DirectoryTable label="Issued payslip records" rows={r.data.items} columns={[
+ {key:'name',label:scope?'Employee':'Period',primary:true,render:v=><DirectoryRecordName name={scope?v.employeeName:periodLabel(v)} avatar={!!scope} onOpen={()=>setSelected(v.id)}/>},
+ {key:'workplace',label:'Workplace',render:v=>v.branchName},
+ {key:'period',label:scope?'Period':'Company',render:v=>scope?periodLabel(v):v.companyName},
+ {key:'net',label:'Net payable',numeric:true,render:v=>money(v.calculation.netMinor)},
+ {key:'status',label:'Status',render:()=> <RecordStatusBadge label="Issued" tone="success"/>},
+ {key:'actions',label:'Actions',render:v=><DirectoryRowAction label="View" onClick={()=>setSelected(v.id)}/>}
+ ]}><Pager count={r.data.items.length} total={r.data.issuedSummary?.count} pageNumber={stack.length} busy={r.busy} previous={stack.length>1} next={!!r.data.nextCursor} onPrevious={()=>setStack(v=>v.slice(0,-1))} onNext={()=>r.data?.nextCursor&&setStack(v=>[...v,r.data!.nextCursor])}/></DirectoryTable>:<><section className="workspace-card admin-empty">No issued payslips available.</section>{stack.length>1&&<button type="button" className="secondary-button" onClick={()=>setStack(v=>v.slice(0,-1))}>Previous page</button>}</>}</>;
 }
-export function OwnPayslips({me,onUnauthorized,onNavigate}:Props&{onNavigate:(path:string)=>void}){return <main className="workspace-content attendance-content payroll-content"><PayslipHistory me={me} onUnauthorized={onUnauthorized} onBack={()=>onNavigate('/employee-portal')}/></main>;}
+export function OwnPayslips({me,onUnauthorized,onNavigate}:Props&{onNavigate:(path:string)=>void}){return <main className="workspace-content enterprise-admin attendance-content payroll-content"><PayslipHistory me={me} onUnauthorized={onUnauthorized} onBack={()=>onNavigate('/employee-portal')}/></main>;}

@@ -72,13 +72,18 @@ export class EmployeeService{
  private readonly env:Readonly<Record<string,string|undefined>>;
  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){this.auth=auth;this.env=env;}
  async list(req:Request,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['branchIds','active','search']),search=searchText(q.search),branches=branchIds(q.branchIds),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+  const {q,limit,cursor}=pageInput(input,['branchIds','active','search','includeSummary']),search=searchText(q.search),branches=branchIds(q.branchIds),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+  if(q.includeSummary!==undefined&&q.includeSummary!=='true'&&q.includeSummary!=='false')throw invalid('includeSummary','Choose whether to include totals.');
   return this.auth.authorize(req.token,{actions:[E.view],interactive:true},async(tx,a)=>{
    const binding=cursorBinding(keys.cursor,a,'employees',{search,branches,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const query=base(tx,a,search);if(branches.length)query.whereIn('p.branch_id',branches);if(active!==undefined)query.where('p.active',active);
+   // Aggregate the exact authorized, filtered directory before cursor pagination.
+   const totals=q.includeSummary==='true'?await tx.from(query.clone().as('matching')).select(tx.raw("count(*)::text AS total,count(*) FILTER (WHERE active)::text AS active,count(*) FILTER (WHERE NOT active)::text AS inactive,count(*) FILTER (WHERE active AND branch_active AND account_active AND role_active AND portal_granted AND grant_current)::text AS portal_eligible")).first() as {total:string;active:string;inactive:string;portal_eligible:string}|undefined:undefined;
+   const summary=totals?{total:Number(totals.total),active:Number(totals.active),inactive:Number(totals.inactive),portalEligible:Number(totals.portal_eligible)}:undefined;
+   if(q.includeSummary==='true'&&(!summary||Object.values(summary).some(n=>!Number.isSafeInteger(n)||n<0)||summary.active+summary.inactive!==summary.total||summary.portalEligible>summary.active))throw new Error('Employee directory totals invariant');
    if(anchor)query.whereRaw('(u.name_key,p.id) > (?,?::uuid)',anchor);
    const rows=await query.orderBy('u.name_key').orderBy('p.id').limit(limit+1) as Projection[];
-   const last=rows[limit-1];return {items:rows.slice(0,limit).map(r=>view(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+   const last=rows[limit-1];return {items:rows.slice(0,limit).map(r=>view(r,a)),...(summary?{summary}:{}),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
   });
  }
  async portal(req:Request){

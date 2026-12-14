@@ -16,8 +16,8 @@ function settings(v:unknown):AttendanceSettings{
  if(r.version==='0'&&(r.geofenceEnabled||r.latitude!==null||r.longitude!==null||r.radiusM!==null||r.workStart!==null))return bad();return r;
 }
 function item(v:unknown):AttendanceRosterItem{
- const x=record(v),r={id:ref(x.id),name:string(x.name),scheduled:x.scheduled===null?null:boolean(x.scheduled),startTime:time(x.startTime),version:revision(x.version)};
- if((r.version==='0')!==(r.scheduled===null)||(r.scheduled===true)!==(r.startTime!==null))return bad();return r;
+ const x=record(v),automatic=x.automatic===undefined?false:boolean(x.automatic),r={id:ref(x.id),name:string(x.name),scheduled:x.scheduled===null?null:boolean(x.scheduled),startTime:time(x.startTime),version:revision(x.version),...(automatic?{automatic:true}:{})};
+ if((automatic?(r.version!=='0'||r.scheduled===null):((r.version==='0')!==(r.scheduled===null)))||(r.scheduled===true)!==(r.startTime!==null))return bad();return r;
 }
 function roster(v:unknown):AttendanceRosterPage{
  const x=record(v),p=page(v,item);return {branchId:ref(x.branchId),branchName:string(x.branchName),businessDate:date(x.businessDate),today:date(x.today),workStart:time(x.workStart),allowedActions:array(x.allowedActions,string),items:bounded(p.items),nextCursor:p.nextCursor};
