@@ -1,0 +1,45 @@
+/* Opt-in layout only. Use existing semantic tokens, controls, form events and feature guards. */
+.centered-form-page{--form-width:800px;min-width:0;width:100%;margin-inline:auto}
+.centered-form-page.centered-form-compact{--form-width:560px}
+.centered-form-page.centered-form-wide{--form-width:1040px}
+.workspace-content.enterprise-admin.centered-form-page{max-width:calc(var(--form-width) + 48px);flex:0 0 auto;padding:24px clamp(12px,2vw,24px) 32px}
+.centered-form-page:not(.workspace-content){max-width:var(--form-width)}
+.centered-form-page>.admin-page-heading{margin-bottom:18px}
+.centered-form-page>.admin-page-heading h1{font-size:clamp(23px,2.1vw,28px);line-height:1.25;overflow-wrap:anywhere}
+.centered-form-page>.admin-page-heading .workspace-subtitle{line-height:1.55}
+.centered-form-page>.centered-form-panel{width:100%;max-width:none;display:grid;gap:16px;padding:24px;border-radius:var(--card-radius);align-content:start;min-width:0;overflow:visible}
+.centered-form-page>.centered-form-panel>*{min-width:0;max-width:100%}
+.centered-form-page>.centered-form-panel>:is(form,section).centered-form-body{width:100%;max-width:none!important;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+.centered-form-page>.centered-form-panel>.centered-form-body:is(.admin-form,.attendance-form,.people-form-card){gap:18px 20px;align-content:start}
+.centered-form-page .centered-form-body :is(.admin-field,.people-form-grid,.employee-salary-grid){min-width:0}
+.centered-form-page .centered-form-body .admin-field{gap:6px}
+.centered-form-page .centered-form-body .admin-field label{color:var(--text);font-size:13px;font-weight:600;line-height:1.45}
+.centered-form-page .centered-form-body :is(.admin-input,.admin-select,.admin-textarea){min-height:44px;border-radius:8px;width:100%;max-width:100%;box-sizing:border-box}
+.centered-form-page .centered-form-body .admin-field:has(input[inputmode="numeric"]){max-width:none}
+.centered-form-page .centered-form-body :is(h2,legend){color:var(--text);font-size:16px;line-height:1.45;font-weight:650;overflow-wrap:anywhere}
+.centered-form-page .centered-form-body .people-form-section{padding-top:20px;gap:14px;margin-top:0}
+.centered-form-page .centered-form-body :is(.people-form-grid,.employee-salary-grid){gap:16px 20px}
+.centered-form-page .centered-form-body .employee-help{margin:0;line-height:1.5}
+.centered-form-page .centered-form-body .payroll-section-heading{padding-top:18px}
+.centered-form-page .centered-form-body .payroll-section-heading:first-child{padding-top:0}
+.centered-form-page .centered-form-panel>.workspace-note{margin:0;line-height:1.55}
+.centered-form-page .centered-form-panel>.roster-steps{margin:0}
+.centered-form-page.centered-form-compact>.centered-form-panel>.centered-form-body:is(.admin-form,.attendance-form,.roster-selection-panel){grid-template-columns:minmax(0,1fr)}
+.centered-form-page.centered-form-compact .centered-form-body .roster-selection-note{grid-column:1}
+.centered-form-page .centered-form-panel>.centered-form-body.roster-selection-panel{max-width:none;padding:0}
+.centered-form-page .centered-form-body.roster-selection-panel>.primary-button{white-space:normal}
+.workspace-main .centered-form-page .centered-form-panel>.admin-footer,.centered-form-page .centered-form-panel>.admin-footer{position:static;z-index:auto;width:100%;max-width:none;margin:4px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--border);background:transparent;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.centered-form-page .centered-form-panel>.admin-footer>button{min-height:44px;max-width:100%;width:auto;flex:0 1 auto;overflow-wrap:anywhere}
+.centered-form-page .centered-form-panel>.admin-footer>.primary-button{min-width:144px}
+@media(max-width:1023px){
+ .centered-form-page>.centered-form-panel>:is(form,section).centered-form-body:is(.admin-form,.attendance-form,.roster-selection-panel){grid-template-columns:minmax(0,1fr)}
+ .centered-form-page .centered-form-body :is(.people-form-grid,.employee-salary-grid){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:767px){
+ .workspace-content.enterprise-admin.centered-form-page{padding:16px 12px 24px}
+ .centered-form-page>.centered-form-panel{padding:16px;gap:14px}
+ .centered-form-page>.centered-form-panel>.centered-form-body:is(.admin-form,.attendance-form,.people-form-card){gap:14px}
+ .centered-form-page .centered-form-body :is(.admin-input,.admin-select,.admin-textarea){font-size:16px}
+ .centered-form-page .centered-form-panel>.admin-footer>button{flex:1 1 100%;width:100%;min-width:0}
+ .centered-form-page .centered-form-body.roster-selection-panel>.primary-button{width:100%}
+}
