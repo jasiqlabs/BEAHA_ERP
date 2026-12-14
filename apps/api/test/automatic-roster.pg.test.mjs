@@ -56,7 +56,7 @@ test('PAY-D02 automatic calendar PostgreSQL rules on temporary synthetic tables'
  assert.ok(['postgresql:','postgres:'].includes(target.protocol));
  const loopback=['localhost','127.0.0.1','[::1]'].includes(target.hostname),neon=target.hostname.endsWith('.neon.tech')&&target.search==='?sslmode=verify-full';
  assert.ok(loopback&&target.search===''||neon,'Use an isolated test database.');
- assert.match(target.pathname,/^\\/beaha_test_[a-z0-9_]+$/);
+ assert.ok(target.pathname.startsWith('/beaha_test_')&&/^[a-z0-9_]+$/.test(target.pathname.slice('/beaha_test_'.length)),'Use a named disposable test database.');
  const db=knex({client:'pg',connection:target.toString(),pool:{min:0,max:1}});
  try{
   const source=readFileSync(new URL('../../../database/migrations/114_automatic_roster.mjs',import.meta.url),'utf8');
