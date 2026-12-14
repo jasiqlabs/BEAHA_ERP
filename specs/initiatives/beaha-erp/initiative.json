@@ -7780,5 +7780,32 @@
         }
       }
     }
+  },
+  "centered_forms_be01_be04_20261214": {
+    "status": "IN_PROGRESS",
+    "authority": "Owner reviewed generated premium centered employee form reference and requested implementation where suitable up to module 4, preserving functionality, speed, security and avoiding unnecessary backend changes. Existing-scope Handoff; no new business/design workflow.",
+    "branch": "feature/beaha-centered-forms-be01-be04-20261214",
+    "base": "497c70aed9931bddbf4dc1dcc268c5e8fb5a6d4d",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reference": {
+      "kind": "Owner-approved pattern adaptation, not pixel-identical requirement",
+      "conversation_asset": "a_high_resolution_realistic_modern_saas_erp_ui_sc.png",
+      "sha256": "dbfcf5bf33d7dfa738e335805438aee3b9c03a083de34950964499ebb6023d4d",
+      "existing_uiux_blobs": {
+        "BE01": "15b05e32903338778c2f5f35b7731c7e5d39e168",
+        "BE02": "f0edcc524a991b75d9f20890742b8269f0c3e92f",
+        "BE03": "7163f4c1205ddc3fb85be463aea407062650c0fd",
+        "BE04": "1a84b5e8ba671969b6f6af5ffbcd740f4618367c"
+      },
+      "pattern": "Centered compact/standard/wide workspace form, existing title, section hierarchy, same semantic colors, responsive grid, same controls and bottom action area. No decorative global changes, invented toolbar or reference sample values."
+    },
+    "scope": {
+      "BE01": "User create/edit, mobile/status, role status. Keep wide role create/edit/copy and permission review.",
+      "BE02": "Branch and warehouse create/edit, legal registration create/edit/link, location status. Keep complex assignments and linking workflows.",
+      "BE03": "Employee create/edit/status, existing salary subsection. Retain portal and directory/detail.",
+      "BE04": "Workplace settings and roster editor, workplace/date selection, payroll settings where suitable. Keep attendance camera, payroll review, reports and lists unchanged."
+    },
+    "constraints": "Frontend-only, existing forms/events/validation/role/location guards, error/draft/recovery and API/DB unchanged. No new libraries or network requests. No main merge/deploy/CI.",
+    "next": "Implement shared presentational layout; inspect exact source invariants, run feasible verification, record actual results; no independent or visual PASS without evidence."
   }
 }
