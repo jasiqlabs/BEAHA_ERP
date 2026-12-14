@@ -20,3 +20,8 @@ button,input,select,textarea{font:inherit}
 
 @media(prefers-color-scheme:dark){:root[data-theme="system"]{--action:#75A7FF;--on-action:#101827;--text:#E8EEF7;--secondary:#9CAEC4;--surface:#182436;--border:#40516A;--danger:#FDA29B}}
 @media(max-width:767px){.workspace input:not([type=checkbox]):not([type=radio]),.workspace select,.workspace textarea{font-size:16px}}
+
+/* Shared semantic warning for pending attendance and payroll deduction metrics. */
+:root{--warning:#92400e}
+:root[data-theme="dark"]{--warning:#fbbf24}
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{--warning:#fbbf24}}
