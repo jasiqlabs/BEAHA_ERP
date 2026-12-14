@@ -1,7 +1,9 @@
 import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
-import {resolve} from 'node:path';
+import {isAbsolute,relative,resolve} from 'node:path';
+import {FirebaseInventoryImages} from '../../platform/firebase-inventory-images.ts';
 import {PrivateImages,ImageFault,decodePrivateImage} from '../../platform/private-image.ts';
+import type {PrivateImageStore} from '../../platform/private-image.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
 import {absent,denied,id,invalid,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -28,18 +30,30 @@ async function lockSku(tx:Tx,sku:string,write:boolean){
 }
 async function receipt(tx:Tx,a:AuthorizedIdentity,key:string){return tx<Receipt>('products_operation').where({actor_id:a.user.id,action_key:PI.upload,request_key:key}).first();}
 function confirmed(op:Receipt){if(op.context_id!==null)throw denied();return {state:'CONFIRMED' as const,resultRef:op.target_ref,resultVersion:String(op.target_version)};}
+function nested(a:string,b:string){const r=relative(resolve(a),resolve(b));return r===''||(!r.startsWith('../')&&r!=='..'&&!isAbsolute(r));}
+export function productImageStorage(env:Readonly<Record<string,string|undefined>>):PrivateImageStore{
+ if(env.BEAHA_PRODUCT_IMAGES_ENABLED!=='true')return new PrivateImages(undefined,false);
+ const provider=env.BEAHA_PRODUCT_STORAGE_PROVIDER??'firebase';
+ if(provider==='firebase')return new FirebaseInventoryImages(env,fetch,'products');
+ if(provider!=='local'||env.NODE_ENV==='production')return new PrivateImages(undefined,false);
+ const dir=env.BEAHA_PRODUCT_PRIVATE_DIR;
+ const other=[env.BEAHA_ATTENDANCE_PRIVATE_DIR,env.BEAHA_INVENTORY_PRIVATE_DIR,env.BEAHA_DELIVERY_PRIVATE_DIR].filter((v):v is string=>!!v);
+ // Never share another module's volume, even if the config strings differ only by path normalization.
+ const enabled=!!dir&&!other.some(v=>nested(v,dir)||nested(dir,v));
+ return new PrivateImages(dir,enabled);
+}
 export class ProductImageService{
- readonly images:PrivateImages;
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){
-  const dir=env.BEAHA_PRODUCT_PRIVATE_DIR,attendance=env.BEAHA_ATTENDANCE_PRIVATE_DIR;
-  // Never share the attendance volume, even if the two config strings differ only by path normalization.
-  this.images=new PrivateImages(dir,env.BEAHA_PRODUCT_IMAGES_ENABLED==='true'&&!!dir&&(!attendance||resolve(dir)!==resolve(attendance)));
+ readonly images:PrivateImageStore;
+ private readonly auth:IdentityAuthService;
+ private readonly env:Readonly<Record<string,string|undefined>>;
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){
+  this.auth=auth;this.env=env;this.images=productImageStorage(env);
  }
  async stage(req:Req,body:unknown,contentType:unknown){
   const opts={actions:[PI.upload],mutation:true,csrf:req.csrf};
   const actor=await this.auth.authorize(req.token,opts,async(_tx,a)=>{stageAccess(a);return a.user.id;});
   if(!Buffer.isBuffer(body))throw invalid('images','Select a valid JPEG or PNG image, up to 5 MB.');
-  let image;try{await this.images.directory();image=await decodePrivateImage(body,contentType);}catch(e){return imageError(e);}
+  let image;try{await this.images.ready();image=await decodePrivateImage(body,contentType);}catch(e){return imageError(e);}
   const stageId=randomUUID(),storageRef=this.images.newRef();
   const expires=await this.auth.authorize(req.token,opts,async(tx,a)=>{
    stageAccess(a);if(a.user.id!==actor)throw denied();
