@@ -7666,7 +7666,7 @@
       "next": "Run Node24 build and actual desktop/tablet/mobile workflow/visual QA including read-only, invalid/stale dates and schedule updates, scope/permission checks and original attendance/payroll regression. Verify existing additional developer changes independently."
     },
     "automatic_regular_schedule_20261214": {
-      "status": "PURE_BACKEND_POLICY_TESTED_INTEGRATION_PENDING",
+      "status": "INTEGRATION_DESIGN_AUTHORED",
       "entry": "2b5cdd9fab0b751ce871d7e99753576014e4b245",
       "branch": "feature/beaha-people-payroll-uiux-20261211",
       "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
@@ -7683,7 +7683,7 @@
       "draft_section": "prd.md — 14 December 2026 proposed PAY-D02",
       "critical_decision": "Explicit opt-in for future full payroll period per authorized workplace; legacy/elapsed periods untouched, retain existing nonworking-day mark conflict review. Confirm before changing wage/absence semantics. No implied automatic future-month policy or historical backfill.",
       "review": "Same-agent PRD review, no independent or runtime tests. Canonical BR PAY-D01 checked; original agreement not retrieved in current Project search. Original approval records unchanged; scope remains draft.",
-      "next": "Complete exact reviewed period opt-in persistence and immutable calendar, BE03 historical daily eligibility and start projection, BE04 shared read and mark/payroll/issue/report integration, then responsive UI and full regression before activation. No partially enabled payroll.",
+      "next": "Bind exact integration design approval, implement backend then Web; verify isolated and full regression; keep legacy paths and release gate.",
       "approval": "Owner confirmed prospective full month and existing off-day conflict rule: yes , implement this safely but payroll etc must not break",
       "approval_entry": "7bdb8430b56b66b5c738f62e3dc2320bedce0f85",
       "scope": "PAY-D02 US-008 pure policy/test first; no live activation.",
@@ -7696,7 +7696,9 @@
         "test": "8eb1d1e7f3e2c3ca9217fcb664515152262b163d",
         "scope": "QA01/03/04/05/06/07 pure component only; equivalent monthly/daily calculations, future opt-in boundary, mark/roster precedence, calendar/off-day, dated scope/evidence/start, existing incomplete and off-day conflict blocks. No integrated QA promotion.",
         "full": "NOT_RUN full locked Node24 build, API/DB/browser, independent source review. Local git DNS unavailable, existing QA Neon branch catalog read only; no migration or test data mutation."
-      }
+      },
+      "integration_entry": "b9ee526228e080b57949b5bc365fd4fc9c1d616d",
+      "integration_scope": "Prospective calendar persistence, historical evidence owner SQL, shared attendance/payroll projection, existing UI patterns, QA"
     }
   }
 }
