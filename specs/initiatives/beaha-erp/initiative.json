@@ -7570,11 +7570,11 @@
     "artifact": "specs/initiatives/beaha-erp/people-payroll-uiux-plan.md",
     "plan_commit": "859da01e98ab264db1d2d91839a0f04767b16c1f",
     "plan_blob": "d6a6f90fddf16add80a74b1eb250316622ea7515",
-    "status": "SHARED_ENTERPRISE_DESIGN_SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
+    "status": "ROSTER_UI_ONLY_SOURCE_CANDIDATE_FULL_ACCEPTANCE_PENDING",
     "scope": "BE-03 employee and BE-04 attendance/roster/basic payroll/payslip/self-service UIUX; related BE-02 location-master and BE-01/shared navigation presentation only. Reuse existing User Management tables, forms, filters, action menus, summary components, searchable selects and global context. Preserve original business logic, scope and grants.",
     "review": "Same-agent source and contract review only, no independent verification. Existing User Management DirectoryTable, SearchableSelect, RecordActions, DetailActions, StatusBadge, form/feedback components reused; no new library, server API, schema, backend permissions or payroll arithmetic. BE03 grouped create/edit and scoped directory, action menu, authorized workplace suggestion, identity-linked account picker and portal; BE04 direct attendance records with authoritative existing counts, inline date/status/workplace filters, shared roster/payroll/payslip tables and compact workplace/period selection, policy/workplace grouped sections, self attendance read via existing attendance-owned context API through App composition. BE02 separate branch/warehouse/registration submenu destinations, retain existing improved master forms and tables. Sidebar derivation requires delivered parent and action permission; original authorization root check retained. Explicit workspace selection wins over late suggestion, existing draft/mutation guards retained. Prior approved PRD/HLD/task definitions unchanged.",
-    "next": "Verify current shared design candidate on exact Node24 locked build/full unit suite, original case role/workplace/employee/payroll integrations and desktop/tablet/phone visual states, fix/retest, independent QA. Extend to other modules only after verified baseline. No CI or deployment.",
-    "source_revision": "29d9ffb26308924e4b05a00d780d06b0d2673cbb",
+    "next": "Run Node24 build and actual desktop/tablet/mobile workflow/visual QA including read-only, invalid/stale dates and schedule updates, scope/permission checks and original attendance/payroll regression. Verify existing additional developer changes independently.",
+    "source_revision": "4d43a47c5986b975fbc2c771537a87b22fc9c1d6",
     "implementation_commits": [
       "498090370a69104a56409fab8c72a58d8d9c3d72",
       "bf5cbafd7ae83adf5723c985c453b4255ecdac4b",
@@ -7587,7 +7587,8 @@
       "ac554931ce6a812c760a1723c38c0b60e4f724b9",
       "237a194d8e609618e9873ae8913958e52274328a",
       "74399078c1cf68234d938b5fa8a84a54e4d93827",
-      "29d9ffb26308924e4b05a00d780d06b0d2673cbb"
+      "29d9ffb26308924e4b05a00d780d06b0d2673cbb",
+      "4d43a47c5986b975fbc2c771537a87b22fc9c1d6"
     ],
     "verification": {
       "focused": "PASS 15/15, exit 0, node --experimental-strip-types --test test/working-location-preference.test.mjs; isolated Node 22.16.0 execution of exact source and test blobs copied via authenticated connector. Includes old location recovery and new action-specific menu and location return paths.",
@@ -7650,6 +7651,18 @@
         "remaining": "Full original per-case source/actual role and workplace regression, independent review, Node24 locked npm ci/build/full suites, actual responsive visual and interaction tests (320/360/390/768/1024/1440, light/dark/system), performance measurement. Verify own history/photo/payslip, issued review/print, denied actions and preserved Users/Roles/Locations."
       },
       "release": "No CI, merge, deploy, main write or production data. Authenticated Render services both target main and preview generation off. Branch-only source candidate."
+    },
+    "roster_ui_only_20261214": {
+      "authority": "14 December 2026: owner explicitly retains date-wise Roster & Schedules and requests UI improvement only; recurring scheduling/bulk assignment/working-time or payroll behavior changes excluded.",
+      "entry": "c5f0eba6abd9d18cceb3090c0236100c065558d2",
+      "source_revision": "4d43a47c5986b975fbc2c771537a87b22fc9c1d6",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "branch": "feature/beaha-people-payroll-uiux-20261211",
+      "scope": "BE04 roster workplace/date selection, list and individual editor/read-only presentation only. Existing Users/Roles enterprise pattern, DirectoryTable, SearchableSelect, status badge, toolbar and pager reused. Compact selector and date panels, accessible non-interactive step context, readable date labels, balanced schedule table and grouped editor. No new fields, API, permission, schema, recurrence, financial calculation or action capability. No unsupported aggregate KPIs.",
+      "review": "Same-agent source review, not independent. Nine exact source comparison assertions passed: pre-render roster editor rules, query/debounce/pagination/edit dispatch, date selection, route guard, workplace eligibility, settings editor unchanged, existing date formatter export, two web-only files, no workflows directory. Existing submit/cancel, draft guards, scheduled/start time values and version/unknown-write handling preserved. BE04 US-001-QA01–07 and warehouse US-007-QA01/02/07 preserved, no integrated PASS.",
+      "verification": "NOT_RUN full build/browser/independent tests; actual local Node22.16.0 and TypeScript5.8.3, git ls-remote fails DNS exit 128, required Node24/full checkout unavailable. Source assertions executed via GitHub comparison; not compilation or rendered inspection. No independent review. Previous focused test results not rerun or claimed for this change.",
+      "release": "No CI, merge, deploy, main write or production data. Both Render services main-only, preview generation off.",
+      "next": "Run Node24 build and actual desktop/tablet/mobile workflow/visual QA including read-only, invalid/stale dates and schedule updates, scope/permission checks and original attendance/payroll regression. Verify existing additional developer changes independently."
     }
   }
 }
