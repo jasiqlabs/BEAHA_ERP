@@ -43,20 +43,36 @@ RETURNS TABLE(workplace_id uuid,employee_start time) LANGUAGE sql STABLE SET sea
      AND e.redacted_changes->'active'->'before'<>e.redacted_changes->'active'->'after'
     ELSE false END,false))
  ), assignment AS (
-  SELECT e.branch_id FROM lifecycle e,cutoff c WHERE e.occurred_at<c.instant ORDER BY e.occurred_at DESC,e.id DESC LIMIT 1
+  SELECT e.branch_id,e.occurred_at FROM lifecycle e,cutoff c WHERE e.occurred_at<c.instant ORDER BY e.occurred_at DESC,e.id DESC LIMIT 1
  ), active AS (
   SELECT (e.redacted_changes->'active'->>'after')::boolean AS enabled FROM lifecycle e,cutoff c
   WHERE e.event_key='employees.change_status' AND e.occurred_at<c.instant ORDER BY e.occurred_at DESC,e.id DESC LIMIT 1
  ), portal AS (
-  SELECT e.event_key,e.branch_id FROM employees_audit e,cutoff c
+  SELECT e.event_key,e.branch_id,e.occurred_at FROM employees_audit e,cutoff c
   WHERE e.employee_id=p_employee AND e.event_key IN ('employees.portal.access','employees.portal.revoked') AND e.occurred_at<c.instant
+  ORDER BY e.occurred_at DESC,e.id DESC LIMIT 1
+ ), grant_baseline AS (
+  SELECT e.branch_id,e.occurred_at FROM lifecycle e,cutoff c
+  WHERE e.event_key IN ('employees.create','employees.edit') AND e.occurred_at<c.instant
   ORDER BY e.occurred_at DESC,e.id DESC LIMIT 1
  )
  SELECT a.branch_id, s.working_start
- FROM verified v CROSS JOIN assignment a CROSS JOIN cutoff c CROSS JOIN portal pe
+ FROM verified v JOIN profile pr ON pr.id=v.id CROSS JOIN assignment a CROSS JOIN cutoff c CROSS JOIN portal pe CROSS JOIN grant_baseline gb
  LEFT JOIN LATERAL (SELECT r.working_start,r.branch_id FROM employees_salary_revision r WHERE r.employee_id=v.id AND r.recorded_at<c.instant ORDER BY r.recorded_at DESC,r.profile_version DESC LIMIT 1) s ON s.branch_id=a.branch_id
  WHERE coalesce((SELECT enabled FROM active),true)
-  AND pe.event_key='employees.portal.access'
+  AND pe.event_key='employees.portal.access' AND gb.branch_id=a.branch_id
+  -- Assignment/portal binding verifies the original grant. New grant audit events retain exact IDs;
+  -- older ambiguous grant changes fail closed rather than infer an absence from a name.
+  AND coalesce((SELECT CASE WHEN jsonb_typeof(g.safe_changes->'addedRefs')='array' AND jsonb_typeof(g.safe_changes->'removedRefs')='array'
+     THEN (g.safe_changes->'addedRefs') ? a.branch_id::text AND NOT ((g.safe_changes->'removedRefs') ? a.branch_id::text) ELSE false END
+   FROM locations_audit g WHERE g.target_kind='GRANTS' AND g.target_ref=pr.user_id AND g.action_key='locations.assign_scope'
+    AND g.occurred_at>greatest(gb.occurred_at,CASE WHEN pe.branch_id=a.branch_id THEN pe.occurred_at ELSE gb.occurred_at END) AND g.occurred_at<c.instant
+    AND (jsonb_typeof(g.safe_changes->'addedRefs') IS DISTINCT FROM 'array' OR jsonb_typeof(g.safe_changes->'removedRefs') IS DISTINCT FROM 'array'
+       OR (g.safe_changes->'addedRefs') ? a.branch_id::text OR (g.safe_changes->'removedRefs') ? a.branch_id::text)
+   ORDER BY g.occurred_at DESC,g.id DESC LIMIT 1),true)
+  AND coalesce((SELECT (l.safe_changes->'active'->>'after')::boolean FROM locations_audit l
+   WHERE l.target_kind='LOCATION' AND l.target_ref=a.branch_id AND l.action_key='locations.change_status' AND l.occurred_at<c.instant
+    AND jsonb_typeof(l.safe_changes->'active'->'after')='boolean' ORDER BY l.occurred_at DESC,l.id DESC LIMIT 1),true)
   AND NOT EXISTS(SELECT 1 FROM lifecycle e WHERE e.occurred_at>=c.day_start AND e.occurred_at<c.instant AND (e.event_key='employees.change_status' OR e.redacted_changes->>'event'='reassigned'))
 $$;
 

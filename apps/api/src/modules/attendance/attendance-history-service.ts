@@ -31,13 +31,16 @@ function attendanceFacts(scope:ReturnType<typeof attendanceReportBranches>,curre
  const permitted=scope.toSQL(),profiles=current.toSQL(),candidates=historical.toSQL();
  return {sql:`
     WITH permitted_branches AS (${permitted.sql}),current_profiles AS (${profiles.sql}),historical_profiles AS (${candidates.sql}),
-    automatic_facts AS (
-     SELECT p.id AS employee_id,p.branch_id,d.day::date AS business_date,c.scheduled,c.start_time
-     FROM historical_profiles p JOIN permitted_branches b ON b.id=p.branch_id
+    automatic_dates AS (
+     SELECT b.id AS branch_id,d.day::date AS business_date FROM permitted_branches b
      CROSS JOIN generate_series(?::date,?::date,interval '1 day') AS d(day)
-     CROSS JOIN LATERAL attendance_calendar_day(p.id,d.day::date,p.branch_id) c
-     WHERE NOT EXISTS(SELECT 1 FROM attendance_mark m WHERE m.employee_id=p.id AND m.business_date=d.day::date)
-       AND NOT EXISTS(SELECT 1 FROM attendance_roster r WHERE r.employee_id=p.id AND r.business_date=d.day::date)
+     JOIN LATERAL (SELECT q.automatic_roster FROM attendance_payroll_policy q WHERE q.branch_id=b.id AND q.period_start=date_trunc('month',d.day)::date ORDER BY q.version DESC LIMIT 1) p ON p.automatic_roster
+    ),automatic_facts AS (
+     SELECT p.id AS employee_id,p.branch_id,d.business_date,c.scheduled,c.start_time
+     FROM automatic_dates d JOIN historical_profiles p ON p.branch_id=d.branch_id
+     CROSS JOIN LATERAL attendance_calendar_day(p.id,d.business_date,p.branch_id) c
+     WHERE NOT EXISTS(SELECT 1 FROM attendance_mark m WHERE m.employee_id=p.id AND m.business_date=d.business_date)
+       AND NOT EXISTS(SELECT 1 FROM attendance_roster r WHERE r.employee_id=p.id AND r.business_date=d.business_date)
     ),facts AS (
       SELECT m.employee_id,m.branch_id,m.business_date,m.id AS mark_id,m.captured_at AS marked_at,m.roster_scheduled AS scheduled,
        m.work_start_snapshot AS work_start,m.geofence_result,o.captured_at AS clocked_out_at,o.geofence_result AS clock_out_geofence_result
