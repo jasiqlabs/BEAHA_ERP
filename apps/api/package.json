@@ -14,7 +14,8 @@
     "dev:qa": "node --env-file=.env.qa test/manual-qa.mjs",
     "test:finance-pdf": "node --test test/finance-pdf-runtime.test.mjs",
     "test:finance-imap-worker": "/usr/bin/python3 -B test/finance-imap-worker.test.py",
-    "test:finance-smtp-worker": "/usr/bin/python3 -B test/finance-smtp-worker.test.py"
+    "test:finance-smtp-worker": "/usr/bin/python3 -B test/finance-smtp-worker.test.py",
+    "test:pg:auto-roster": "node --test test/automatic-roster.pg.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
