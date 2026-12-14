@@ -45061,6 +45061,9 @@ export const openApi ={
           "version": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "automatic": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -49755,6 +49758,9 @@ export const openApi ={
               "START",
               "END"
             ]
+          },
+          "automaticRoster": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -49808,6 +49814,9 @@ export const openApi ={
             "items": {
               "type": "string"
             }
+          },
+          "automaticRosterEditable": {
+            "type": "boolean"
           }
         },
         "required": [
