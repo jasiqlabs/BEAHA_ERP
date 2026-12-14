@@ -7570,11 +7570,11 @@
     "artifact": "specs/initiatives/beaha-erp/people-payroll-uiux-plan.md",
     "plan_commit": "859da01e98ab264db1d2d91839a0f04767b16c1f",
     "plan_blob": "d6a6f90fddf16add80a74b1eb250316622ea7515",
-    "status": "ADDITIVE_READ_CONTRACT_SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
+    "status": "SHARED_ENTERPRISE_DESIGN_SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
     "scope": "BE-03 employee and BE-04 attendance/roster/basic payroll/payslip/self-service UIUX; related BE-02 location-master and BE-01/shared navigation presentation only. Reuse existing User Management tables, forms, filters, action menus, summary components, searchable selects and global context. Preserve original business logic, scope and grants.",
     "review": "Same-agent source and contract review only, no independent verification. Existing User Management DirectoryTable, SearchableSelect, RecordActions, DetailActions, StatusBadge, form/feedback components reused; no new library, server API, schema, backend permissions or payroll arithmetic. BE03 grouped create/edit and scoped directory, action menu, authorized workplace suggestion, identity-linked account picker and portal; BE04 direct attendance records with authoritative existing counts, inline date/status/workplace filters, shared roster/payroll/payslip tables and compact workplace/period selection, policy/workplace grouped sections, self attendance read via existing attendance-owned context API through App composition. BE02 separate branch/warehouse/registration submenu destinations, retain existing improved master forms and tables. Sidebar derivation requires delivered parent and action permission; original authorization root check retained. Explicit workspace selection wins over late suggestion, existing draft/mutation guards retained. Prior approved PRD/HLD/task definitions unchanged.",
-    "next": "Local developer verify exact branch with Node24 locked npm ci, build, backend/web unit and contract generation check; actual API/DB aggregation and historical location/employee filter/cursor authorization tests, role/privacy denial, payroll and attendance workflow regression, location linking/association and responsive visual checks. Resolve defects and record independent QA before any merge. No CI or deployment.",
-    "source_revision": "74399078c1cf68234d938b5fa8a84a54e4d93827",
+    "next": "Verify current shared design candidate on exact Node24 locked build/full unit suite, original case role/workplace/employee/payroll integrations and desktop/tablet/phone visual states, fix/retest, independent QA. Extend to other modules only after verified baseline. No CI or deployment.",
+    "source_revision": "29d9ffb26308924e4b05a00d780d06b0d2673cbb",
     "implementation_commits": [
       "498090370a69104a56409fab8c72a58d8d9c3d72",
       "bf5cbafd7ae83adf5723c985c453b4255ecdac4b",
@@ -7586,7 +7586,8 @@
       "66a16440fc6c8c9caf0ea10c56a22b8b68321eed",
       "ac554931ce6a812c760a1723c38c0b60e4f724b9",
       "237a194d8e609618e9873ae8913958e52274328a",
-      "74399078c1cf68234d938b5fa8a84a54e4d93827"
+      "74399078c1cf68234d938b5fa8a84a54e4d93827",
+      "29d9ffb26308924e4b05a00d780d06b0d2673cbb"
     ],
     "verification": {
       "focused": "PASS 15/15, exit 0, node --experimental-strip-types --test test/working-location-preference.test.mjs; isolated Node 22.16.0 execution of exact source and test blobs copied via authenticated connector. Includes old location recovery and new action-specific menu and location return paths.",
@@ -7620,6 +7621,35 @@
         "runtime": "NOT_RUN exact Node24 npm ci/build/typecheck/full backend and frontend suites, integrated real DB/API, role isolation/financial totals, visual interaction and independent review; GitHub shell DNS failure reproduced. No CI, merge, deployment or production data."
       },
       "remaining": "Actual full regression and independent QA; unissued estimated aggregate payroll sums and payment-status totals not provided, as only issued immutable totals are represented. Existing ready/blocked row calculation unchanged. Performance not measured. Employee-specific payslips retain explicit original workplace and period filter. No unverified production readiness."
+    },
+    "shared_design_system_20261214": {
+      "owner_authority": "14 December 2026: owner supplied local People & Payroll screenshots, requested exact Users/Roles component reuse, approved shared design-system implementation on current feature branch.",
+      "entry": "f1d2ea53946b68e6c0565da0abe42ed516313392",
+      "source_revision": "29d9ffb26308924e4b05a00d780d06b0d2673cbb",
+      "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "branch": "feature/beaha-people-payroll-uiux-20261211",
+      "status": "SOURCE_CANDIDATE_FOCUSED_TESTS_PASS_FULL_ACCEPTANCE_PENDING",
+      "scope": "BE03/BE04 shared enterprise list/KPI/filter/paging/status/name presentation, matching form/page wrapper and self-service; BE01 Users/Roles backwards-compatible shared component consumers. No API, contract, schema, mutation, permission, payroll, route or provider change. Wider 21-module adoption after validation, not done here.",
+      "reference": "Existing actual UserManagement.tsx and RoleManagement.tsx enterprise-admin presentation, DirectoryTable, DirectorySummaryCards, DirectoryControls and admin.css; owner-provided screenshots observed as current defect evidence; original BE03/04 accepted UIUX patterns and QA definitions retained.",
+      "changes": "Single SummaryCards renderer with legacy DirectorySummaryCards adapter and explicit semantic metric tones; issued payroll/attendance use same renderer, original authorized counts and exact formatted money. Enterprise page styling reused without cloning the design. Shared name/initials/status/row-action controls; existing RecordActions menus retained. Shared controlled real-time search toolbar; 10/25/50 existing server page sizes with cursor resets, pager page numbers and authoritative totals only where available. Payroll duplicate tabs hidden only if existing menu covers all formerly visible destinations; fallback otherwise. Forms preserve their existing fields, guards, drafts and print flow.",
+      "source_review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT; source review of UI reuse, permission-gated row actions, own/admin separation, server-scoped employee and period predicates, page-size cursor binding, unknown/loading states and unchanged mutation paths. Corrected read-only record hover affordance, status wrapping, semantic warning theme, empty-page recovery. No server or visual acceptance claimed.",
+      "affected_original_qa": [
+        "BE01 US-004-QA01/05/09; US-006-QA08; US-007-QA05/08: existing user/role list requests, menu action guard, status and detail routing unchanged; shared renderer/record name/controls consumers reviewed; actual interaction NOT_RUN.",
+        "BE03 US-001-QA01/03/04; US-003-QA01/02/03/06; US-004-QA05; US-005-QA02: directory search/status/limit changes retain existing filtered employeeApi.list, current workplace, permissions and cursor reset; detail route and denied/stale behavior retained. Salary and profile mutation paths unchanged. Integrated tests NOT_RUN.",
+        "BE04 US-001-QA01/03; US-003-QA01/02/03/05; US-004-QA01/04/06; US-005-QA03/04/05; US-006-QA01/06; US-007-QA02/04/06/07: attendance records use server counts and statuses, unconfigured schedule remains unknown, history/filter/employee and original-workplace scopes retained, own payslip list remains own-only, payroll review button retains both existing action checks and issued-detail path, no calculation or issue mutation change. Page sizes passed to existing list API and cursor stack reset. Partial affected source review, not complete original-case dual trace or integrated PASS."
+      ],
+      "verification": {
+        "actual": "Node22.16.0 exact isolated copy, Git blob hashes matched. node --experimental-strip-types --test test/summary-value.test.mjs: 2/2 PASS, 0 fail; missing/busy distinct from zero, Indian grouping, exact large monetary string. tsc --strict --noEmit --target ES2022 src/shared/summary-value.ts: exit 0. Registered test in existing web unit suite.",
+        "tested_blobs": {
+          "model": "880acae34a71cc56c5f23627fdef9c5898ea443b",
+          "test": "14d408433b4944d2dc59b0f292979b606901aeff"
+        },
+        "source_scope": "Git compare from entry: 23 files, all under apps/web; no backend/DB/contract/lockfile change.",
+        "full_build": "NOT_RUN: git ls-remote failed DNS resolution; Node24 and locked full checkout/dependencies unavailable; no full TypeScript build or web/backend unit suite.",
+        "visual": "NOT_RUN: prior offline runtime not locally available; Project/Library search found checksum/smoke script, not usable full bundle. No new screenshots or visual parity claim. Owner screenshots are before-change evidence.",
+        "remaining": "Full original per-case source/actual role and workplace regression, independent review, Node24 locked npm ci/build/full suites, actual responsive visual and interaction tests (320/360/390/768/1024/1440, light/dark/system), performance measurement. Verify own history/photo/payslip, issued review/print, denied actions and preserved Users/Roles/Locations."
+      },
+      "release": "No CI, merge, deploy, main write or production data. Authenticated Render services both target main and preview generation off. Branch-only source candidate."
     }
   }
 }
