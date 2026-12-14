@@ -7570,11 +7570,11 @@
     "artifact": "specs/initiatives/beaha-erp/people-payroll-uiux-plan.md",
     "plan_commit": "859da01e98ab264db1d2d91839a0f04767b16c1f",
     "plan_blob": "d6a6f90fddf16add80a74b1eb250316622ea7515",
-    "status": "PURE_BACKEND_POLICY_TESTED_INTEGRATION_PENDING",
+    "status": "INTEGRATED_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
     "scope": "BE-03 employee and BE-04 attendance/roster/basic payroll/payslip/self-service UIUX; related BE-02 location-master and BE-01/shared navigation presentation only. Reuse existing User Management tables, forms, filters, action menus, summary components, searchable selects and global context. Preserve original business logic, scope and grants.",
     "review": "Same-agent source and contract review only, no independent verification. Existing User Management DirectoryTable, SearchableSelect, RecordActions, DetailActions, StatusBadge, form/feedback components reused; no new library, server API, schema, backend permissions or payroll arithmetic. BE03 grouped create/edit and scoped directory, action menu, authorized workplace suggestion, identity-linked account picker and portal; BE04 direct attendance records with authoritative existing counts, inline date/status/workplace filters, shared roster/payroll/payslip tables and compact workplace/period selection, policy/workplace grouped sections, self attendance read via existing attendance-owned context API through App composition. BE02 separate branch/warehouse/registration submenu destinations, retain existing improved master forms and tables. Sidebar derivation requires delivered parent and action permission; original authorization root check retained. Explicit workspace selection wins over late suggestion, existing draft/mutation guards retained. Prior approved PRD/HLD/task definitions unchanged.",
-    "next": "Complete exact reviewed period opt-in persistence and immutable calendar, BE03 historical daily eligibility and start projection, BE04 shared read and mark/payroll/issue/report integration, then responsive UI and full regression before activation. No partially enabled payroll.",
-    "source_revision": "4d43a47c5986b975fbc2c771537a87b22fc9c1d6",
+    "next": "Run exact Node24 locked checkout/build/contracts and complete backend/Web suites; apply 114 and restricted grants in isolated database; execute original BE03/04/21 and US008 real HTTP/DB/role, concurrency, issued-snapshot, report/count, performance, desktop/tablet/mobile visual and interaction QA, then independent review and release approval. No activation until accepted.",
+    "source_revision": "ac1aa3cdd654f277d9c5b37bbffe018665b82d44",
     "implementation_commits": [
       "498090370a69104a56409fab8c72a58d8d9c3d72",
       "bf5cbafd7ae83adf5723c985c453b4255ecdac4b",
@@ -7589,7 +7589,14 @@
       "74399078c1cf68234d938b5fa8a84a54e4d93827",
       "29d9ffb26308924e4b05a00d780d06b0d2673cbb",
       "4d43a47c5986b975fbc2c771537a87b22fc9c1d6",
-      "8a56b35fe75cc1347ebc09ef6b40b04ef58f25b5"
+      "8a56b35fe75cc1347ebc09ef6b40b04ef58f25b5",
+      "35f3320e9a9705fd5eac312a66524e9e5a24cb29",
+      "5c26f110572a1b516a63c08022a233b53f74038a",
+      "ad39102a424ac5d7ff2d2ab59d65a5d5b1422775",
+      "252300d14ff9d623c0502ab20116fb1fba228fb7",
+      "0e7301cfdc955137434f7de97b5aad2f281f15bf",
+      "5ef2e4260bdaf1dda6f2dad654b13be10eae6b9a",
+      "ac1aa3cdd654f277d9c5b37bbffe018665b82d44"
     ],
     "verification": {
       "focused": "PASS 15/15, exit 0, node --experimental-strip-types --test test/working-location-preference.test.mjs; isolated Node 22.16.0 execution of exact source and test blobs copied via authenticated connector. Includes old location recovery and new action-specific menu and location return paths.",
@@ -7666,7 +7673,7 @@
       "next": "Run Node24 build and actual desktop/tablet/mobile workflow/visual QA including read-only, invalid/stale dates and schedule updates, scope/permission checks and original attendance/payroll regression. Verify existing additional developer changes independently."
     },
     "automatic_regular_schedule_20261214": {
-      "status": "INTEGRATION_DESIGN_AUTHORED",
+      "status": "INTEGRATED_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
       "entry": "2b5cdd9fab0b751ce871d7e99753576014e4b245",
       "branch": "feature/beaha-people-payroll-uiux-20261211",
       "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
@@ -7683,11 +7690,11 @@
       "draft_section": "prd.md — 14 December 2026 proposed PAY-D02",
       "critical_decision": "Explicit opt-in for future full payroll period per authorized workplace; legacy/elapsed periods untouched, retain existing nonworking-day mark conflict review. Confirm before changing wage/absence semantics. No implied automatic future-month policy or historical backfill.",
       "review": "Same-agent PRD review, no independent or runtime tests. Canonical BR PAY-D01 checked; original agreement not retrieved in current Project search. Original approval records unchanged; scope remains draft.",
-      "next": "Bind exact integration design approval, implement backend then Web; verify isolated and full regression; keep legacy paths and release gate.",
+      "next": "Run exact Node24 locked checkout/build/contracts and complete backend/Web suites; apply 114 and restricted grants in isolated database; execute original BE03/04/21 and US008 real HTTP/DB/role, concurrency, issued-snapshot, report/count, performance, desktop/tablet/mobile visual and interaction QA, then independent review and release approval. No activation until accepted.",
       "approval": "Owner confirmed prospective full month and existing off-day conflict rule: yes , implement this safely but payroll etc must not break",
       "approval_entry": "7bdb8430b56b66b5c738f62e3dc2320bedce0f85",
       "scope": "PAY-D02 US-008 pure policy/test first; no live activation.",
-      "source_revision": "8a56b35fe75cc1347ebc09ef6b40b04ef58f25b5",
+      "source_revision": "ac1aa3cdd654f277d9c5b37bbffe018665b82d44",
       "approval_revision": "83d236aca9300d596cd6c90493ba74668d224663",
       "verification": {
         "actual": "Exact isolated source copy on Node 22.16.0 and TypeScript 5.8.3; tsc --strict --noEmit --target ES2022 --allowImportingTsExtensions --module nodenext src/modules/attendance/automatic-roster-policy.ts exit 0; node --experimental-strip-types --test test/automatic-roster-policy.test.mjs 6/6 pass, zero fail. Git hash-object verified against actual remote blobs.",
@@ -7698,7 +7705,43 @@
         "full": "NOT_RUN full locked Node24 build, API/DB/browser, independent source review. Local git DNS unavailable, existing QA Neon branch catalog read only; no migration or test data mutation."
       },
       "integration_entry": "b9ee526228e080b57949b5bc365fd4fc9c1d616d",
-      "integration_scope": "Prospective calendar persistence, historical evidence owner SQL, shared attendance/payroll projection, existing UI patterns, QA"
+      "integration_scope": "Prospective calendar persistence, historical evidence owner SQL, shared attendance/payroll projection, existing UI patterns, QA",
+      "integration": {
+        "status": "INTEGRATED_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS_FULL_ACCEPTANCE_PENDING",
+        "entry": "b9ee526228e080b57949b5bc365fd4fc9c1d616d",
+        "design_revision": "48aecf72e96a3ec890411ec13dcf8e7952c2f636",
+        "approval_revision": "408f052936799ae3fe7560512dcb9f450a82f896",
+        "source_revision": "ac1aa3cdd654f277d9c5b37bbffe018665b82d44",
+        "scope": "PAY-D02 US008 prospective authorized full-month calendar opt-in, frozen period mode/calendar, verified historical employee/workplace start and eligibility, shared attendance mark/history/roster/payroll review and BE21 report projection, existing issuance guards and calculator, optional contract/UI controls, migration 114 and least privilege. No automatic enrollment or retroactive backfill; unknown evidence does not invent absences.",
+        "changes": [
+          "Additive migration 114 and privilege/readiness check; legacy default false and normalized old response shape. Mode/calendar immutable once period starts; financial policy editing retains existing path.",
+          "Employee dated profile/salary/portal/workplace audit evidence and internal exact grant IDs; unknown or ambiguous evidence fails closed. No new permission or public registration.",
+          "Shared calendar facts for mark snapshot, own/HR history, roster read, central report choices/count and payroll preview/issue recomputation; explicit roster and actual mark retain precedence. Existing monetary formula and issued snapshots unchanged.",
+          "Shared payroll settings checkbox/read-only mode and roster automatic label/override; optional OpenAPI and TypeScript fields regenerated."
+        ],
+        "verification": {
+          "actual_node": "PASS 25/25 (12 existing payroll, 10 automatic policy/activation/read, 3 readiness mock). Exact source/test blobs copied from authenticated GitHub connector and checked with git hash-object; Node22.16.0. Focused strict TypeScript policy/activation check exit 0. Not a full application build.",
+          "actual_pg": "PASS 9/9 isolated SQL checks using final migration blob 4edeff594f7f721fd474c261bf5ea01eac2ffeaf, existing Neon qa-payroll-20261128/beaha_payroll_integration; temporary synthetic tables ON COMMIT DROP and pg_temp functions with actual SQL adapted only to temporary namespace. Future activation/freeze, workday/off/holiday, dated evidence, wrong branch/legacy, grant removal/reinstatement, portal revocation, historical start revision, ambiguous grant fail-closed. No persistent migration, data or privileges installed; repeatable test source added, local test runner not executed. Initial multi-statement prepared-query failure resolved by splitting statements; final pass.",
+          "exact_blobs": {
+            "payroll_policy": "50ef23c009e571d2d9a339999c02a2e973f2620f",
+            "resolver": "c20829b6bb742fd35cee5de10b05f229afb0aa1a",
+            "activation": "6f6ce280691cb0023c9418a436d9588cb3e326cf",
+            "read": "9e0715a6842c103ed10ffd1a4a647220d83f9959",
+            "activation_test": "87036838df54159af74947534549219bba1b5e30",
+            "resolver_test": "8eb1d1e7f3e2c3ca9217fcb664515152262b163d",
+            "payroll_test": "50c490828951dfa6e0530abf48c58505d42a0208",
+            "issued_reader": "dbdb956ea2ce9547cf6bb97aa3e11378f568d7ef",
+            "readiness": "71ace745b8bb5e59c0140898d33931e789c87a86",
+            "readiness_test": "d3c7559c034c650a2da2902ec43e40c529b52245"
+          },
+          "contracts": "Exact existing generator algorithm matched previous JSON/TS before regenerating optional fields. Full contracts:check NOT_RUN.",
+          "source_review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT; compared unchanged monetary calculation implementation, legacy fallback, actual/explicit precedence, period guard, scoped report and issue paths. Fixed SQL JSONB binding, migration readiness order, optional parser and test DB guard.",
+          "limitations": "NOT_RUN full locked Node24 build, full Web/backend suite, actual migration/grants, real session/API/DB permissions including portal vs mark-action changes, concurrency, report counts/paging performance and browser visual/workflow tests, independent QA. GitHub shell DNS failure and Node24 unavailable. Historical audit may be incomplete: manual overrides/unknown blocker retained; no inferred historical payroll. No production activation."
+        },
+        "original_and_new_qa": "US008 QA01/03/04/05/06/07 isolated evidence only; QA02/08/09/10 affected source review only, real API/DB/browser and original BE03/04/21 regression remain NOT_RUN. No original QA status promotion.",
+        "release": "Branch-only source candidate; main untouched, both Render services main-only and preview generation off; no CI, merge, deploy or persistent DB write.",
+        "next": "Run exact Node24 locked checkout/build/contracts and complete backend/Web suites; apply 114 and restricted grants in isolated database; execute original BE03/04/21 and US008 real HTTP/DB/role, concurrency, issued-snapshot, report/count, performance, desktop/tablet/mobile visual and interaction QA, then independent review and release approval. No activation until accepted."
+      }
     }
   }
 }
