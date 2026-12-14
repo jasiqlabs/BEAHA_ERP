@@ -1818,6 +1818,35 @@
       }
     },
     "scope": "PAY-D02, US-008 pure backend schedule resolution and exact existing payroll calculation equivalence tests only. Full database/API/UI/owner integration still requires exact design and verification; no release.",
-    "review": "Actual owner code and approved prior rules checked; prospective mode, no reinterpretation, verified day facts, explicit/mark precedence, original payroll formula. No unresolved pure-policy choice. Resolver NOT_RUN; independent and full integration/visual tests pending."
+    "review": "Actual owner code and approved prior rules checked; prospective mode, no reinterpretation, verified day facts, explicit/mark precedence, original payroll formula. No unresolved pure-policy choice. Resolver NOT_RUN; independent and full integration/visual tests pending.",
+    "integration": {
+      "status": "DELEGATED_APPROVED_SCOPED_INTEGRATION_DESIGN",
+      "authority": "Owner confirmed PAY-D02 and explicitly requested complete remaining integration; existing delegated design review authority.",
+      "reviewer": "ChatGPT (GPT-6.2)",
+      "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "reviewed_revision": "48aecf72e96a3ec890411ec13dcf8e7952c2f636",
+      "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "artifacts": {
+        "modules/attendance/dld.md": {
+          "blob_sha": "485294fe7186fb66192643df3623f8423f391e2f",
+          "sha256": "2b7ffda3c4476dad79d8a4a3f086312a66e69471c2f1142a39c0fa9c6e90529f"
+        },
+        "modules/attendance/uiux.md": {
+          "blob_sha": "1a84b5e8ba671969b6f6af5ffbcd740f4618367c",
+          "sha256": "e6971b4386ee28efbb8f1660cd3d631f7462b1ce74a8bc3bf509249e2d446595"
+        },
+        "modules/attendance/module.md": {
+          "blob_sha": "c97974af727da375ce05bea06c807f7a662d94ca",
+          "sha256": "d6a795ca1d6d2960540ea339b43359003d8a9965e10506bceeaac0acaed8b4da"
+        },
+        "modules/attendance/tasks.md": {
+          "blob_sha": "5b00cddebe1ab3ee4a1a535bf3cfa579f17e3d79",
+          "sha256": "17966960f7482ce253feed2d90f2d73d59d49b5cd1b73672377c32075e984685"
+        }
+      },
+      "reference_blob": "e062984c4e31c9029879bf7804e9b4fce64cfb4f",
+      "review": "Actual schema, employee audit history, policy save/receipt, mark and shared report projections, payroll and issue, Web contracts inspected. Opt-in and freeze, typed historical owner evidence, safe unknown, existing actor scope, exact calculator and snapshots. No independent or runtime approval; exact existing UI pattern reuse. Resolver NOT_RUN.",
+      "scope": "US-008 nonproduction source integration only, all required actual tests and release gates remain."
+    }
   }
 }
