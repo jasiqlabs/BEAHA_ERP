@@ -27,3 +27,5 @@ test('monthly payroll includes opt-in summary while old response remains valid',
   assert.ok(calls[1].includes('includeSummary=true'));assert.equal(next.issuedSummary.netMinor,'4000');
  }finally{globalThis.fetch=previous;}
 });
+
+test('automatic roster mode is optional, strictly boolean and retains legacy policy shape',()=>{assert.deepEqual(parsePolicy({...policy,automaticRoster:false},period),policy);assert.deepEqual(parsePolicy({...policy,automaticRoster:true},period),{...policy,automaticRoster:true});assert.throws(()=>parsePolicy({...policy,automaticRoster:'true'},period));});

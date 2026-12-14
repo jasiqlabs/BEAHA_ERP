@@ -64,11 +64,11 @@ RETURNS TABLE(workplace_id uuid,employee_start time) LANGUAGE sql STABLE SET sea
   -- Assignment/portal binding verifies the original grant. New grant audit events retain exact IDs;
   -- older ambiguous grant changes fail closed rather than infer an absence from a name.
   AND coalesce((SELECT CASE WHEN jsonb_typeof(g.safe_changes->'addedRefs')='array' AND jsonb_typeof(g.safe_changes->'removedRefs')='array'
-     THEN (g.safe_changes->'addedRefs') ? a.branch_id::text AND NOT ((g.safe_changes->'removedRefs') ? a.branch_id::text) ELSE false END
+     THEN jsonb_exists(g.safe_changes->'addedRefs',a.branch_id::text) AND NOT (jsonb_exists(g.safe_changes->'removedRefs',a.branch_id::text)) ELSE false END
    FROM locations_audit g WHERE g.target_kind='GRANTS' AND g.target_ref=pr.user_id AND g.action_key='locations.assign_scope'
     AND g.occurred_at>greatest(gb.occurred_at,CASE WHEN pe.branch_id=a.branch_id THEN pe.occurred_at ELSE gb.occurred_at END) AND g.occurred_at<c.instant
     AND (jsonb_typeof(g.safe_changes->'addedRefs') IS DISTINCT FROM 'array' OR jsonb_typeof(g.safe_changes->'removedRefs') IS DISTINCT FROM 'array'
-       OR (g.safe_changes->'addedRefs') ? a.branch_id::text OR (g.safe_changes->'removedRefs') ? a.branch_id::text)
+       OR jsonb_exists(g.safe_changes->'addedRefs',a.branch_id::text) OR jsonb_exists(g.safe_changes->'removedRefs',a.branch_id::text))
    ORDER BY g.occurred_at DESC,g.id DESC LIMIT 1),true)
   AND coalesce((SELECT (l.safe_changes->'active'->>'after')::boolean FROM locations_audit l
    WHERE l.target_kind='LOCATION' AND l.target_ref=a.branch_id AND l.action_key='locations.change_status' AND l.occurred_at<c.instant

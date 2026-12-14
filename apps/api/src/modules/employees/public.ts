@@ -143,10 +143,11 @@ export function attendanceReportChoiceNames(tx:Tx,a:AuthorizedIdentity,ids:Retur
 export {workforceReport} from './workforce-report.ts';
 
 /** Candidate historical employee/workplace pairs, only under actor's report branch authorization. Actual date eligibility is rechecked by the immutable evidence projection. */
-export function attendanceHistoricalScheduleProfiles(tx:Tx,actor:AuthorizedIdentity,branches:ReturnType<typeof attendanceReportBranches>,action:'attendance.records.view'|'reports.attendance.view'){
+export function attendanceHistoricalScheduleProfiles(tx:Tx,actor:AuthorizedIdentity,branches:ReturnType<typeof attendanceReportBranches>,action:'attendance.records.view'|'reports.attendance.view',employeeId?:string){
  requireActions(actor,action);
  const permitted=branches.clone().clearSelect().select('l.id');
  const q=tx('employees_audit as e').whereIn('e.branch_id',permitted).whereIn('e.event_key',['employees.create','employees.edit','employees.change_status']);
+ if(employeeId)q.where('e.employee_id',employeeId);
  const accounts=attendanceReportAccounts(tx,actor,tx('employees_profile as p').whereIn('p.id',q.clone().select('e.employee_id')).select('p.user_id'),false,action);
  return q.join('employees_profile as p','p.id','e.employee_id').join(accounts.as('u'),'u.user_id','p.user_id').distinct('e.employee_id as id','e.branch_id');
 }

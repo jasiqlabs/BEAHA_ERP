@@ -70,7 +70,7 @@ export async function attendanceScopedReport(tx:Tx,a:AuthorizedIdentity,input:un
    if(branchIds){scope.whereIn('l.id',branchIds);const authorized=await scope.clone();if(authorized.length!==branchIds.length)throw denied();}
    const binding=cursorBinding(keys.cursor,a,'attendance-records',{...range,branchIds:branchIds??null,status:status??null,limit,...(employeeId?{employeeId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
    const current=attendanceCurrentReportProfiles(tx,a,branchIds);
-   const facts=attendanceFacts(scope,current,attendanceHistoricalScheduleProfiles(tx,a,scope,VIEW),range,day);
+   const facts=attendanceFacts(scope,current,attendanceHistoricalScheduleProfiles(tx,a,scope,VIEW,employeeId),range,day);
    const result=await tx.raw(`
     ${facts.sql}, employee_filtered AS (SELECT * FROM projected WHERE (?::uuid IS NULL OR employee_id=?::uuid)),summary AS (
      SELECT count(*) FILTER (WHERE status='PRESENT') AS present,count(*) FILTER (WHERE status='ABSENT') AS absent,
@@ -160,7 +160,7 @@ export async function attendanceCentralReport(tx:Tx,a:AuthorizedIdentity,refs:re
  if(!validReportRange(range.from,range.to)||range.to>day)throw invalid('to','Choose a date range of up to 366 days ending today or earlier.');
  if(!validReportPage(limit))throw invalid('limit','Choose up to 50 records per page.');
  const employee=input.employeeId===undefined?undefined:id(input.employeeId,'employeeId'),status=parsed(()=>reportStatus(input.status));
- const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,attendanceHistoricalScheduleProfiles(tx,a,scope,action),range,day);
+ const scope=attendanceReportBranches(tx,a,action).whereIn('l.id',[...refs]),current=attendanceCurrentReportProfiles(tx,a,refs,action),facts=attendanceFacts(scope,current,attendanceHistoricalScheduleProfiles(tx,a,scope,action,employee),range,day);
  const result=await tx.raw(`
   ${facts.sql}, filtered AS (
    SELECT p.* FROM projected p WHERE (?::uuid IS NULL OR p.employee_id=?::uuid) AND (?::text IS NULL OR p.status=?::text)

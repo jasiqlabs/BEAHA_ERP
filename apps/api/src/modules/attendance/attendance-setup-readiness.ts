@@ -7,6 +7,8 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  coalesce(bool_and(NOT pg_has_role(tableowner,'MEMBER') AND NOT has_table_privilege(format('%I.%I',schemaname,tablename),'TRUNCATE') AND has_table_privilege(format('%I.%I',schemaname,tablename),'SELECT')),false) AS restricted
  FROM pg_tables WHERE schemaname='public' AND tablename=ANY(?::text[])`,[tables]);
  const row=result.rows?.[0];if(row?.present!==tables.length||row.restricted!==true)return false;
+ const installed=await db('knex_migrations').whereIn('name',migrations).select('name');
+ if(!migrations.every(name=>installed.some(row=>row.name===name)))return false;
  const rights=await db.raw(`SELECT NOT has_table_privilege('public.attendance_settings','DELETE,TRUNCATE')
  AND NOT has_table_privilege('public.attendance_roster','DELETE,TRUNCATE')
  AND NOT has_table_privilege('public.attendance_audit','UPDATE,DELETE,TRUNCATE')
@@ -36,8 +38,8 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  AND has_column_privilege('public.attendance_payroll_policy','branch_id','INSERT')
  AND has_column_privilege('public.attendance_payroll_policy','salary_revision','INSERT')
  AND has_column_privilege('public.attendance_payroll_policy','automatic_roster','INSERT')
- AND has_function_privilege('public.attendance_calendar_day(uuid,date,uuid)','EXECUTE')
- AND has_function_privilege('public.employees_schedule_evidence(uuid,date)','EXECUTE')
+ AND has_function_privilege(to_regprocedure('public.attendance_calendar_day(uuid,date,uuid)'),'EXECUTE')
+ AND has_function_privilege(to_regprocedure('public.employees_schedule_evidence(uuid,date)'),'EXECUTE')
  AND NOT has_column_privilege('public.attendance_payroll_policy','recorded_at','INSERT')
  AND has_column_privilege('public.attendance_clock_out','mark_id','INSERT')
  AND NOT has_column_privilege('public.attendance_settings','branch_id','UPDATE')
@@ -52,8 +54,6 @@ export async function attendanceSetupReady(db:Knex):Promise<boolean>{
  AND has_column_privilege('public.attendance_operation','request_key','INSERT')
  AND NOT EXISTS(SELECT 1 FROM unnest(ARRAY['attendance_settings','attendance_roster','attendance_file','attendance_mark','attendance_payroll_policy','attendance_payslip']) AS t(name) WHERE has_column_privilege('public.'||t.name,'branch_type','INSERT') OR has_column_privilege('public.'||t.name,'branch_type','UPDATE')) AS ready`);
  if(rights.rows?.[0]?.ready!==true)return false;
- const installed=await db('knex_migrations').whereIn('name',migrations).select('name');
- if(!migrations.every(name=>installed.some(row=>row.name===name)))return false;
  const delivered=await db('identity_actions').where({delivered:true}).whereIn('action_key',actions).pluck('action_key');
  return delivered.length===actions.length;
 }
