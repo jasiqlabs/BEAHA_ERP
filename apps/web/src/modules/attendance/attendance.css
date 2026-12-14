@@ -56,3 +56,26 @@
 .enterprise-admin.attendance-content .directory-table .record-status{white-space:normal;overflow-wrap:normal}
 .enterprise-admin.attendance-content .directory-table th.directory-status{width:116px}
 .enterprise-admin.attendance-content .directory-table th.directory-actions{width:76px}
+
+/* Roster-only presentation: preserve the existing workplace → date → records flow. */
+.roster-steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;list-style:none;padding:0;margin:0 0 16px;color:var(--secondary);font-size:12px;font-weight:600}
+.roster-steps li{display:flex;align-items:center;gap:7px;min-width:0}
+.roster-step-number{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border:1px solid var(--border);border-radius:50%;font-variant-numeric:tabular-nums;background:var(--surface)}
+.roster-steps li[aria-current=step]{color:var(--action)}
+.roster-steps li[aria-current=step] .roster-step-number{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.roster-step-done .roster-step-number{color:var(--success);background:var(--success-soft);border-color:var(--success-soft)}
+.enterprise-admin .roster-selection-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;max-width:760px;padding:18px}
+.roster-selection-panel .admin-field{min-width:0}
+.roster-selection-panel .admin-input,.roster-selection-panel .admin-select{width:100%;min-height:44px}
+.roster-selection-panel>.primary-button{width:auto;min-width:124px;min-height:44px;white-space:nowrap}
+.roster-selection-panel .roster-selection-note{grid-column:1/-1;margin:0;color:var(--secondary);font-size:12px;line-height:1.5}
+.enterprise-admin .roster-date-panel{max-width:510px}
+.enterprise-admin.attendance-content .roster-editor-card{max-width:760px;gap:16px}
+.roster-editor-card .payroll-section-heading{grid-column:1/-1}
+.roster-editor-card .admin-read-field{min-width:0}
+.enterprise-admin.attendance-content.roster-records .directory-table th.directory-status{width:26%}
+.enterprise-admin.attendance-content.roster-records .directory-table th:nth-child(3){width:24%}
+.enterprise-admin.attendance-content.roster-records .directory-table th.directory-actions{width:84px}
+.enterprise-admin.attendance-content.roster-records .directory-table td:nth-child(3){font-variant-numeric:tabular-nums}
+.roster-records .attendance-confirmed{margin:0 0 12px}
+@media(max-width:600px){.enterprise-admin .roster-selection-panel{grid-template-columns:minmax(0,1fr);padding:14px}.roster-selection-panel>.primary-button{width:100%}.roster-steps{gap:6px 12px}.roster-step-number{width:22px;height:22px;flex-basis:22px}.enterprise-admin.attendance-content .roster-editor-card{grid-template-columns:minmax(0,1fr);gap:12px}}
