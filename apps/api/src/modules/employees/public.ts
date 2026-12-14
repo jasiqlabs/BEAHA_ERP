@@ -70,7 +70,7 @@ export async function attendanceOwnEmployee(tx:Tx,actor:AuthorizedIdentity,lock=
 }
 
 import {attendanceReportAccounts} from '../identity/public.ts';
-import {attendanceReportGrants,ownAttendanceBranchLabels} from '../locations/public.ts';
+import {attendanceReportGrants,ownAttendanceBranchLabels,attendanceReportBranches} from '../locations/public.ts';
 /** History remains session-self-only across reassignments if current portal is eligible. */
 export async function attendanceOwnHistoryEmployee(tx:Tx,actor:AuthorizedIdentity){
  requireActions(actor,'employees.portal.access','attendance.own.history');
@@ -141,3 +141,12 @@ export function attendanceReportChoiceNames(tx:Tx,a:AuthorizedIdentity,ids:Retur
 }
 
 export {workforceReport} from './workforce-report.ts';
+
+/** Candidate historical employee/workplace pairs, only under actor's report branch authorization. Actual date eligibility is rechecked by the immutable evidence projection. */
+export function attendanceHistoricalScheduleProfiles(tx:Tx,actor:AuthorizedIdentity,branches:ReturnType<typeof attendanceReportBranches>,action:'attendance.records.view'|'reports.attendance.view'){
+ requireActions(actor,action);
+ const permitted=branches.clone().clearSelect().select('l.id');
+ const q=tx('employees_audit as e').whereIn('e.branch_id',permitted).whereIn('e.event_key',['employees.create','employees.edit','employees.change_status']);
+ const accounts=attendanceReportAccounts(tx,actor,tx('employees_profile as p').whereIn('p.id',q.clone().select('e.employee_id')).select('p.user_id'),false,action);
+ return q.join('employees_profile as p','p.id','e.employee_id').join(accounts.as('u'),'u.user_id','p.user_id').distinct('e.employee_id as id','e.branch_id');
+}

@@ -6,6 +6,8 @@ import {calculatePayroll,payrollMonth} from './payroll-policy.ts';
 import type {PayrollDay,PayrollBlock,PayrollPolicy} from './payroll-policy.ts';
 import {payrollPeriodQuery,payrollReviewInput} from './payroll-input.ts';
 import {currentPayrollPolicy} from './payroll-policy-service.ts';
+import {automaticCalendarRows} from './automatic-roster-read.ts';
+import type {CalendarRow} from './automatic-roster-read.ts';
 import {issuedCalculation,issuedForEmployee,payslipRows,payslipView,issuedPayrollSummary} from './payroll-issued-read.ts';
 export const PAY_VIEW='attendance.payroll.view',PAY_REVIEW='attendance.payroll.review';
 type Request={token:unknown;csrf?:unknown};
@@ -18,13 +20,15 @@ type Evaluated={employee:Employee;days:PayrollDay[];calculation:Calculation};
 const blocked=(reason:PayrollBlock):Calculation=>({state:'BLOCKED',reason});
 function group<T extends {employee_id:string}>(rows:T[]){const by=new Map<string,T[]>();for(const row of rows){const list=by.get(row.employee_id)??[];list.push(row);by.set(row.employee_id,list);}return by;}
 async function today(tx:Tx){const r=await tx.raw("SELECT to_char(clock_timestamp() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS today");return String(r.rows[0].today);}
-function evaluate(employee:Employee,branchId:string,year:number,month:number,period:Period,date:string,policy:PayrollPolicy|null,roster:Roster[],marks:Mark[]):Evaluated{
+function evaluate(employee:Employee,branchId:string,year:number,month:number,period:Period,date:string,policy:PayrollPolicy|null,roster:Roster[],marks:Mark[],automatic:CalendarRow[]):Evaluated{
  const common={year,month,today:date,branchId,employment:employee.employment,salary:employee.salary,policy};
  if(!employee.employment||!employee.salary||!policy||date<=period.last)return {employee,days:[],calculation:calculatePayroll({...common,days:[]})};
  const eligible=new Set(period.dates.filter(d=>d>=employee.employment!.eligibleFrom&&d<=employee.employment!.eligibleTo));
  const r=new Map(roster.map(v=>[v.business_date,v])),m=new Map(marks.map(v=>[v.business_date,v]));
  if(r.size!==roster.length||m.size!==marks.length||roster.some(v=>v.branch_id!==branchId||!period.dates.includes(v.business_date))||marks.some(v=>v.branch_id!==branchId||!eligible.has(v.business_date)))return {employee,days:[],calculation:blocked('INVALID_FACTS')};
- const days:PayrollDay[]=[...eligible].map(d=>{const mark=m.get(d),schedule=r.get(d);return {date:d,branchId,scheduled:mark?mark.roster_scheduled:schedule?.scheduled??null,workStart:mark?mark.work_start_snapshot:schedule?.start_time??null,clockInAt:mark?mark.captured_at.toISOString():null,clockOutAt:mark?.clocked_out_at?.toISOString()??null};});
+ const derived=new Map(automatic.map(v=>[v.business_date,v]));
+ if(derived.size!==automatic.length||automatic.some(v=>v.branch_id!==branchId||!period.dates.includes(v.business_date)))return {employee,days:[],calculation:blocked('INVALID_FACTS')};
+ const days:PayrollDay[]=[...eligible].map(d=>{const mark=m.get(d),schedule=r.get(d)??derived.get(d);return {date:d,branchId,scheduled:mark?mark.roster_scheduled:schedule?.scheduled??null,workStart:mark?mark.work_start_snapshot:schedule?.start_time??null,clockInAt:mark?mark.captured_at.toISOString():null,clockOutAt:mark?.clocked_out_at?.toISOString()??null};});
  return {employee,days,calculation:calculatePayroll({...common,days})};
 }
 /** Bounded actual month facts, never return foreign branch or private image data. */
@@ -34,8 +38,8 @@ async function evaluatePage(tx:Tx,employees:Employee[],branchId:string,year:numb
  .select('r.employee_id','r.branch_id','r.scheduled','r.start_time',tx.raw("to_char(r.business_date,'YYYY-MM-DD') AS business_date")) as Roster[]:[];
  const marks=ids.length?await tx('attendance_mark as m').leftJoin('attendance_clock_out as o','o.mark_id','m.id').whereIn('m.employee_id',ids).whereBetween('m.business_date',[period.first,period.last])
  .select('m.employee_id','m.branch_id','m.captured_at','m.roster_scheduled','m.work_start_snapshot','o.captured_at as clocked_out_at',tx.raw("to_char(m.business_date,'YYYY-MM-DD') AS business_date")) as Mark[]:[];
- const byRoster=group(roster),byMark=group(marks);
- return employees.map(e=>evaluate(e,branchId,year,month,period,date,policy,byRoster.get(e.employeeId)??[],byMark.get(e.employeeId)??[]));
+ const byRoster=group(roster),byMark=group(marks),byAutomatic=group(policy?.automaticRoster?await automaticCalendarRows(tx,branchId,ids,period.first,period.last):[]);
+ return employees.map(e=>evaluate(e,branchId,year,month,period,date,policy,byRoster.get(e.employeeId)??[],byMark.get(e.employeeId)??[],byAutomatic.get(e.employeeId)??[]));
 }
 function rowView(v:Evaluated){return {employeeId:v.employee.employeeId,employeeName:v.employee.employeeName,eligibleFrom:v.employee.employment?.eligibleFrom??null,eligibleTo:v.employee.employment?.eligibleTo??null,calculation:v.calculation};}
 /** Reusable authoritative review under already authorized transaction. Issue must recompute this exact snapshot. */
