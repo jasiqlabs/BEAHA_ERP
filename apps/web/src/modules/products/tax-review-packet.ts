@@ -31,7 +31,7 @@ export function readyTaxDraft(row:ProductTaxView){
  const rates=[d.rateBps,d.cgstBps,d.sgstBps,d.igstBps];
  if(d.classification==='LAWFUL_NON_GST')return d.basis===null&&rates.every(v=>v===null);
  if(d.classification!=='GST'||d.basis!=='INCLUSIVE'||!rates.every(v=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=10000))return false;
- return d.cgstBps===d.sgstBps&&d.cgstBps!+d.sgstBps!===d.rateBps&&d.igstBps===d.rateBps;
+ return d.cgstBps===d.sgstBps&&d.cgstBps! + d.sgstBps! === d.rateBps&&d.igstBps===d.rateBps;
 }
 export function buildTaxReviewPacket(row:ProductTaxView,requestId:string,retailStrategy:string,rule:PurchaseProposal|null,location:LocationView|null,registration:RegistrationView|null){
  if(!readyTaxDraft(row)||!uid.test(row.id)||!uid.test(requestId)||!rev(row.version)||!row.draft||!rev(row.draft.revision))fail('Save a complete tax draft with applicable dates and rates before preparing review.');
