@@ -9,6 +9,15 @@ type Tax=NonNullable<ReturnType<typeof verifiedTaxSnapshot>>;
 const gstin=/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/;
 const state=/^[0-9]{2}$/;
 const uid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** Explain missing GST facts without exposing registration identifiers or legal evidence. */
+export function purchaseGstSetupBlocker(ctx:PurchaseLegalContext):string|null{
+ const reg=ctx.location.registration;
+ if(!reg?.gstin||!gstin.test(reg.gstin)||reg.gstin.slice(0,2)!==reg.stateCode)
+  return 'The receiving branch or warehouse needs a current verified GST registration. Ask your administrator to review the linked legal registration.';
+ if(!ctx.supplierRegistrationDisplay||!gstin.test(ctx.supplierRegistrationDisplay)||!ctx.placeOfSupplyCode||!state.test(ctx.placeOfSupplyCode))
+  return 'Supplier GSTIN and place of supply are required for the applicable GST purchase. Review the saved supplier invoice facts and verified legal options.';
+ return null;
+}
 type RuleRow={id:string;tax_policy_id:string;tax_policy_revision:string;location_id:string;registration_id:string|null;registration_version:string|null;supplier_state_code:string|null;place_of_supply_code:string|null;place_of_supply_label:string|null;scope_kind:'REGISTRATION'|'LOCATION';supply_mode:'INTRA_STATE'|'INTER_STATE'|'LAWFUL_NON_GST';basis:'INCLUSIVE'|'EXCLUSIVE';discount_treatment:'REDUCES_TAXABLE_VALUE';gross_rounding:'EXACT_PAISE'|'HALF_UP_PAISE';tax_rounding:'COMPONENT_HALF_UP'|'TOTAL_HALF_UP_CGST_FIRST'|'TOTAL_HALF_UP_SGST_FIRST';verification_ref:string;legal_basis_ref:string;active:boolean};
 function bindings(location:PurchaseLegalLocation){return {location_id:location.id,registration_id:location.registration?.id??null,registration_version:location.registration?.version??null};}
 export function verifiedPurchaseRule(row:RuleRow|undefined,tax:Tax,ctx:PurchaseLegalContext){
