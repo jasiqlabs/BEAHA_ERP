@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reconcileVerifiedQuote,calculatePurchaseLine} from '../src/modules/purchases/purchase-quote-policy.ts';
-import {verifiedPurchaseRule} from '../src/modules/products/product-purchase-policy.ts';
+import {verifiedPurchaseRule,purchaseGstSetupBlocker} from '../src/modules/products/product-purchase-policy.ts';
 // Synthetic verified result only: tests reconciliation, not statutory calculation or activation.
 const line={lineRef:'fixture-line',classification:'GST',policyRef:'fixture-policy',policyVersion:'1',taxableMinor:'1123662',taxMinor:'202260',payableMinor:'1325922',components:[{label:'Component A',amountMinor:'101130'},{label:'Component B',amountMinor:'101130'}]};
 const policy={state:'VERIFIED',scope:'REGISTRATION',policySnapshot:{fixture:true},lines:[line]};
@@ -48,4 +48,13 @@ test('protected purchase rule must match current location, registration, shared 
  const interstate=verifiedPurchaseRule({...rule,supplier_state_code:'29',supply_mode:'INTER_STATE'},tax,{...ctx,supplierRegistrationDisplay:'29ABCDE1234F1Z5'});assert.equal(interstate.tax.igstBps,1800);assert.equal(interstate.tax.cgstBps,0);
  const nonGst={...tax,classification:'LAWFUL_NON_GST'},unregistered={location:{id:id(3),registration:null},supplierRegistrationDisplay:null,placeOfSupplyCode:null};assert.equal(verifiedPurchaseRule(rule,nonGst,ctx),null);
  assert.deepEqual(verifiedPurchaseRule({...rule,registration_id:null,registration_version:null,supplier_state_code:null,place_of_supply_code:null,scope_kind:'LOCATION',supply_mode:'LAWFUL_NON_GST'},nonGst,unregistered).tax,{classification:'LAWFUL_NON_GST'});
+});
+
+test('GST purchase setup diagnoses missing registration and invoice facts without exposing identifiers',()=>{
+ const reg={id:'synthetic-id',version:'1',gstin:'27ABCDE1234F1Z5',legalName:'Fixture',stateCode:'27'};
+ const ctx={location:{id:'synthetic-location',registration:reg},supplierRegistrationDisplay:'29ABCDE1234F1Z5',placeOfSupplyCode:'27'};
+ assert.equal(purchaseGstSetupBlocker(ctx),null);
+ for(const registration of [null,{...reg,gstin:null},{...reg,stateCode:'29'}])assert.match(purchaseGstSetupBlocker({...ctx,location:{...ctx.location,registration}}),/receiving branch or warehouse/);
+ for(const patch of [{supplierRegistrationDisplay:null},{placeOfSupplyCode:null},{supplierRegistrationDisplay:'invalid'},{placeOfSupplyCode:'abc'}])assert.match(purchaseGstSetupBlocker({...ctx,...patch}),/Supplier GSTIN and place of supply/);
+ assert.equal(purchaseGstSetupBlocker({...ctx,supplierRegistrationDisplay:null}).includes(reg.gstin),false);
 });
