@@ -10,6 +10,7 @@ import {LoadingLabel} from '../../shared/Loading.tsx';
 import {allowed,can,useCursor,useLoad,Retry,Unavailable,Empty} from './ProductShared.tsx';
 import type {Props} from './ProductShared.tsx';
 import {R,pricingApi,minorToInput,percentBps} from './pricing-api.ts';
+import {TaxReviewPacket,canPrepareTaxPacket} from './TaxReviewPacket.tsx';
 import './products.css';
 const root='/tax-policies';
 const classificationName=(v:ProductTaxDraft['classification'],active=false)=>v==='GST'?(active?'GST':'GST (unverified draft)'):v==='LAWFUL_NON_GST'?(active?'Lawful non-GST':'Lawful non-GST (unverified draft)'):'Unconfigured';
@@ -53,7 +54,7 @@ function TaxEditor({props,row,onRefresh}:{props:Props;row?:ProductTaxView;onRefr
  <Footer><button className="secondary-button" disabled={m.locked} onClick={back}>Cancel</button><button className="primary-button" form="tax-form" type="submit" disabled={locked}><LoadingLabel active={m.state==='pending'}>Save draft</LoadingLabel></button></Footer></>;
 }
 function TaxDetail({props,id,edit}:{props:Props;id:string;edit:boolean}){
- const {me,onNavigate,onUnauthorized}=props,back=()=>onNavigate(root);
+ const {me,onNavigate,onUnauthorized}=props,back=()=>onNavigate(root),[prepare,setPrepare]=useState(false);
  const data=useLoad(()=>pricingApi.tax(id),id+'|'+me.policyVersion,onUnauthorized);
  if(data.busy)return <main className="workspace-content"><Busy/></main>;
  if(data.error)return <main className="workspace-content"><Title title="Tax class" back={back}/><Retry error={data.error} reload={data.reload}/></main>;
@@ -61,9 +62,9 @@ function TaxDetail({props,id,edit}:{props:Props;id:string;edit:boolean}){
  const row=data.data,d=row.draft,manage=!row.active&&allowed(me,row.allowedActions,R.taxManage);
  if(edit&&row.active)return <main className="workspace-content product-content"><Title title={row.name} back={back}/><p role="alert" className="workspace-note">This verified tax policy is protected. Ask an authorized administrator to review a replacement revision.</p></main>;
  if(edit)return <TaxEditor key={row.version} props={props} row={row} onRefresh={data.reload}/>;
- return <main className="workspace-content product-content"><Title title={row.name} subtitle="Tax classification" back={back} action={manage&&<button className="primary-button" onClick={()=>onNavigate(root+'/'+id+'/edit')}>Edit draft</button>}/><section className="workspace-card admin-form product-form"><ReadField label="Tax policy" value={row.active?'Verified revision':'Not configured'}/><ReadField label="Activation" value={row.active?'Active — protected':'Unavailable — legal verification required'}/>
+ return <main className="workspace-content product-content"><Title title={row.name} subtitle="Tax classification" back={back} action={manage&&<button className="primary-button" onClick={()=>onNavigate(root+'/'+id+'/edit')}>Edit draft</button>}/><section className="workspace-card admin-form product-form"><ReadField label="Tax policy" value={row.active?'Verified revision':'Not configured'}/><ReadField label="Activation" value={row.active?'Protected — effective dates apply':'Unavailable — legal verification required'}/>
  {d?<><ReadField label={row.active?'Classification':'Proposed classification'} value={classificationName(d.classification,row.active)}/><ReadField label={row.active?'Policy revision':'Draft revision'} value={d.revision}/><div className="product-grid"><ReadField label={row.active?'Effective from':'Proposed effective from'} value={d.effectiveFrom??'Not configured'}/><ReadField label={row.active?'Effective to':'Proposed effective to'} value={d.effectiveTo??'Not configured'}/></div>{d.classification==='GST'&&<><div className="product-grid">{bpsFields.map(({key,label})=><ReadField key={key} label={label} value={d[key]===null?'Not configured':minorToInput(String(d[key]))+'%'}/>)}</div><ReadField label={row.active?'Tax basis':'Proposed basis'} value={d.basis==='INCLUSIVE'?'Inclusive':d.basis==='EXCLUSIVE'?'Exclusive':'Not configured'}/></>}</>:<p>No draft policy saved.</p>}
- <p role="status" className="workspace-note">{row.active?'This is a protected verified revision. Billing also checks the effective dates and current seller configuration.':'Tax setup incomplete. The saved draft cannot be used for billing or treated as a lawful exemption.'}</p></section></main>;
+ <p role="status" className="workspace-note">{row.active?'This is a protected verified revision. Purchases and billing also check effective dates, applicable location registration and their own verified rules.':'Tax setup incomplete. The saved draft cannot be used for billing or treated as a lawful exemption.'}</p>{canPrepareTaxPacket(me,row)&&!prepare&&<button type="button" className="secondary-button" onClick={()=>setPrepare(true)}>Prepare tax review packet</button>}</section>{prepare&&canPrepareTaxPacket(me,row)&&<TaxReviewPacket key={row.id+'|'+row.version+'|'+me.policyVersion} props={props} row={row} onClose={()=>setPrepare(false)}/>}</main>;
 }
 function TaxDirectory(props:Props){
  const {me,onNavigate,onUnauthorized}=props,[search,setSearch]=useViewPreference('tax:search',()=>''),[q,setQ]=useViewPreference('tax:query',()=>''),pages=useCursor(),data=useLoad(()=>pricingApi.taxes({search:q,cursor:pages.cursor,limit:25}),q+'|'+(pages.cursor??'')+'|'+me.policyVersion,onUnauthorized),rows=data.data?.items??[];
