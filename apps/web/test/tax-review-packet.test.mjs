@@ -4,7 +4,7 @@ import {buildTaxReviewPacket,readyTaxDraft,emptyProposal} from '../src/modules/p
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const row={id:id(2),name:'Synthetic GST',classification:'UNCONFIGURED',active:false,version:'2',draft:{classification:'GST',effectiveFrom:'2026-12-01',effectiveTo:null,rateBps:1800,cgstBps:900,sgstBps:900,igstBps:1800,basis:'INCLUSIVE',revision:'2'},activationAvailable:false,allowedActions:['products.tax.view','products.tax.manage']};
 const loc={id:id(3),type:'BRANCH',name:'Synthetic QA receiving',active:true,version:'1',address:null,registrationId:id(4),allowedActions:[]};
-const registration={id:id(4),gstin:'10ABCDE1234F1Z5',legalName:'Synthetic QA',registeredAddress:'QA',stateCode:'10',active:true,version:'7'};
+const registration={id:id(4),gstin:'10ABCDE1234F1Z5',legalName:'Synthetic QA',registeredAddress:'PRIVATE_ADDRESS_SENTINEL_NOT_IN_PACKET',stateCode:'10',active:true,version:'7'};
 const rule={...emptyProposal,supplierStateCode:'10',placeOfSupplyCode:'10',placeOfSupplyLabel:'Bihar QA',scopeKind:'REGISTRATION',supplyMode:'INTRA_STATE',basis:'EXCLUSIVE',discountTreatment:'REDUCES_TAXABLE_VALUE',grossRounding:'EXACT_PAISE',taxRounding:'COMPONENT_HALF_UP',validFrom:'2026-12-01'};
 const strategy='INCL_REDUCING_UP_CGST_UP';
 test('review packet binds saved draft versions but never asserts verification or a database target',()=>{
