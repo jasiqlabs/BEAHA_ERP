@@ -35,8 +35,8 @@ type StatusFilter='all'|'active'|'inactive';
 export function PageStatusCards({rows,busy,noun,icon='box',status,onStatus,allowAll=true}:{rows?:readonly {active:boolean}[];busy:boolean;noun:string;icon?:SummaryMetric['icon'];status?:StatusFilter;onStatus?:(value:StatusFilter)=>void;allowAll?:boolean}){
  const action=(key:StatusFilter)=>onStatus&&(key!=='all'||allowAll)?{onSelect:()=>onStatus(key),selected:status===key}: {};
  return <PageSummaryCards busy={busy} available={rows!==undefined} label={noun+' on this page'} cards={[
-  {key:'shown',label:noun+' shown',value:rows?.length,icon,iconClass:'all',tone:'primary',...action('all')},
-  {key:'active',label:'Active',value:rows?.filter(r=>r.active).length,icon:'shield',iconClass:'active',tone:'success',...action('active')},
-  {key:'inactive',label:'Inactive',value:rows?.filter(r=>!r.active).length,icon:'close',iconClass:'inactive',tone:'danger',...action('inactive')}
+  {key:'shown',label:noun+' shown',value:rows?.length,icon,iconClass:'all',...action('all')},
+  {key:'active',label:'Active',value:rows?.filter(r=>r.active).length,icon:'shield',iconClass:'active',...action('active')},
+  {key:'inactive',label:'Inactive',value:rows?.filter(r=>!r.active).length,icon:'close',iconClass:'inactive',...action('inactive')}
  ]}/>;
 }
