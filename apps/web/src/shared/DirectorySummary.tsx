@@ -25,3 +25,15 @@ export function DirectorySummaryCards({summary,busy,noun,status,onStatus,extra}:
  if(extra)cards.push({key:'extra',label:extra.label,value:extra.value,icon:'user',description:'Matching records'});
  return <SummaryCards cards={cards} busy={busy} caption={busy?'Loading totals…':!summary?'Totals unavailable. Refresh to try again.':'Matching authorized records across all pages. Totals follow applied filters.'}/>;
 }
+
+/** Counts from the already authorized, bounded result page; never represented as directory totals. */
+export function PageSummaryCards({cards,busy,available,label='Current page summary'}:{cards:readonly SummaryMetric[];busy:boolean;available:boolean;label?:string}){
+ return <div className="stock-page-summary"><SummaryCards cards={available?cards:cards.map(c=>({...c,value:undefined}))} busy={busy} label={label} caption={busy?'Loading current page…':available?'Current page only · follows applied filters.':'Current page summary unavailable.'}/></div>;
+}
+export function PageStatusCards({rows,busy,noun,icon='box'}:{rows?:readonly {active:boolean}[];busy:boolean;noun:string;icon?:SummaryMetric['icon']}){
+ return <PageSummaryCards busy={busy} available={rows!==undefined} label={noun+' on this page'} cards={[
+  {key:'shown',label:noun+' shown',value:rows?.length,icon,tone:'primary'},
+  {key:'active',label:'Active',value:rows?.filter(r=>r.active).length,icon:'shield',tone:'success'},
+  {key:'inactive',label:'Inactive',value:rows?.filter(r=>!r.active).length,icon:'close',tone:'neutral'}
+ ]}/>;
+}

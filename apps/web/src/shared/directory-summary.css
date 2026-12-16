@@ -48,3 +48,13 @@
 .directory-search-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .directory-search-actions>button{min-height:40px}
 @media(max-width:600px){.directory-search-field{flex-basis:100%;max-width:none}.directory-search-actions{flex:1 1 100%}.directory-search-actions>button{flex:1;min-height:44px}}
+
+/* Stock and purchasing page metrics reuse the enterprise card anatomy without global shell changes. */
+.stock-page-summary{min-width:0}
+.stock-page-summary .directory-summary-card{display:flex;align-items:center;gap:12px;padding:14px;background:color-mix(in srgb,var(--metric-soft,var(--action-soft)) 28%,var(--surface));min-width:0}
+.stock-page-summary .directory-summary-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:var(--metric-soft,var(--action-soft));color:var(--metric-accent,var(--action))}
+.stock-page-summary .directory-summary-icon .workspace-icon{width:22px;height:22px}
+.stock-page-summary .directory-summary-content{min-width:0}
+.stock-page-summary .directory-summary-value{margin-top:4px;font-size:clamp(20px,2vw,26px)}
+.stock-page-summary .directory-summary-caption{margin:0}
+@media(max-width:639px){.stock-page-summary .directory-summary-card{padding:10px;gap:8px}.stock-page-summary .directory-summary-icon{width:34px;height:34px;flex-basis:34px}.stock-page-summary .directory-summary-icon .workspace-icon{width:18px;height:18px}.stock-page-summary .directory-summary-value{font-size:21px}}

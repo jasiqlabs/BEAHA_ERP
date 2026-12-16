@@ -1,16 +1,32 @@
 import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
-import {useState} from 'react';
+import {useRef,useState} from 'react';
+import {PageStatusCards} from '../../shared/DirectorySummary.tsx';
+import {WorkspaceIcon} from '../../shared/WorkspaceIcon.tsx';
+import {RecordActions} from '../identity/RecordActions.tsx';
+import type {RecordAction} from '../identity/record-actions.ts';
+import {MasterEditor} from './ProductMasters.tsx';
+import type {MasterKind} from './product-api.ts';
 import {DirectoryTable,DirectoryRecordName,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {Busy,Title,Pager} from '../identity/AdminShared.tsx';
 import {C} from './catalog-api.ts';
 import {P,productApi,variantLabel} from './product-api.ts';
-import {can,root,useCursor,useLoad,MasterPicker,Empty,Retry,Unavailable} from './ProductShared.tsx';
+import {allowed,can,masterNames,root,useCursor,useLoad,MasterPicker,Empty,Retry,Unavailable} from './ProductShared.tsx';
 import type {Choice,Props} from './ProductShared.tsx';
 type Filters={kind:''|'GOODS'|'SERVICE';active:string;brand:Choice|null;group:Choice|null;category:Choice|null};
 const defaults=():Filters=>({kind:'',active:'',brand:null,group:null,category:null});
-export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
+function FamilyVariantPreview({familyId,props}:{familyId:string;props:Props}){
+ const pages=useCursor(),result=useLoad(()=>productApi.skus(familyId,{cursor:pages.cursor,limit:25}),JSON.stringify([props.me.policyVersion,familyId,pages.cursor]),props.onUnauthorized);
+ const rows=result.data?.items??[];
+ return <section id="product-variant-preview" className="product-variant-preview" aria-label="Sellable items in this group"><div className="product-variant-preview-heading"><strong>Sellable items</strong><button type="button" className="text-button" onClick={()=>props.onNavigate(root+'/'+familyId+'/skus')}>Open variant list</button></div>
+ {result.busy?<Busy message="Loading sellable items…"/>:result.error?<Retry error={result.error} reload={result.reload}/>:rows.length?<div className="product-preview-list">{rows.map(row=><div key={row.id} className="product-preview-row"><div><strong>{variantLabel(row.attributes)}</strong><small>{row.itemCode}{row.barcode?' · '+row.barcode:''}</small></div><StatusBadge active={row.active}/><button type="button" className="text-button" onClick={()=>props.onNavigate(root+'/'+familyId+'/skus/'+row.id)}>Open item</button></div>)}</div>:<p>No sellable items on this page.</p>}
+ {result.data&&<Pager count={rows.length} busy={result.busy} previous={pages.previous} next={!!result.data.nextCursor} onPrevious={pages.back} onNext={()=>result.data?.nextCursor&&pages.next(result.data.nextCursor)}/>}</section>;
+}
+export function FamilyDirectory(props:Props){
+ const {me,onNavigate,onUnauthorized}=props;
+ const [quickKind,setQuickKind]=useState<MasterKind|null>(null),[quickNotice,setQuickNotice]=useState(''),quickMenu=useRef<HTMLDetailsElement>(null);
+ const [expanded,setExpanded]=useState<{id:string;queryKey:string}|null>(null);
  const view=can(me,P.view),create=can(me,P.create);
  const [search,setSearch]=useViewPreference('products:search',()=>''),[query,setQuery]=useViewPreference('products:query',()=>''),[filters,setFilters]=useViewPreference<Filters>('products:filters',defaults),[draft,setDraft]=useState<Filters>(defaults),[showFilters,setShowFilters]=useState(false),pages=useCursor();
  const q={search:query,kind:filters.kind,active:filters.active,brandId:filters.brand?.id,groupId:filters.group?.id,categoryId:filters.category?.id,cursor:pages.cursor,limit:25};
@@ -18,11 +34,14 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  useActiveReadRefresh(view&&!result.busy,result.reload);
  useDebouncedSearch(search,query,value=>{setQuery(value);pages.reset();},view);
  if(!view&&!create)return <Unavailable onBack={()=>onNavigate('/home')}/>;
- const rows=result.data?.items??[],match=result.data?.identifierMatch;
+ const rows=result.data?.items??[],match=result.data?.identifierMatch,queryKey=JSON.stringify(q);
+ const expandedRow=expanded?.queryKey===queryKey?rows.find(row=>row.id===expanded.id):undefined;
  const choices=match?.kind==='AMBIGUOUS'?match.matches:match?.kind==='UNIQUE'?[match.match]:[];
  function clear(){setSearch('');setQuery('');setFilters(defaults());setDraft(defaults());setShowFilters(false);pages.reset();result.reload();}
- return <main className="workspace-content product-content"><Title title="Items" subtitle="Manage items, variants and product masters." action={create&&<button className="primary-button" onClick={()=>onNavigate(root+'/new')}>Add item</button>}/>
- <div className="admin-actions"><span className="product-directory-tab" aria-current="page">Grouped items</span>{can(me,C.view)&&<button type="button" className="secondary-button" onClick={()=>onNavigate("/catalog")}>All items (branch catalog)</button>}<button className="secondary-button" onClick={()=>onNavigate(root+'/masters')}>Product masters</button></div>
+ return <main className="workspace-content product-content"><Title title="Items" subtitle="Manage products, variants, pricing and related settings." action={create&&<div className="product-heading-actions"><details className="product-quick-menu" ref={quickMenu}><summary className="secondary-button"><WorkspaceIcon name="package"/>Quick add <WorkspaceIcon name="chevronDown"/></summary><div className="product-quick-menu-items">{(['brand','category','group','unit','tag'] as const).map(kind=><button key={kind} type="button" onClick={()=>{quickMenu.current?.removeAttribute('open');setQuickNotice('');setQuickKind(kind);}}>+ Add {masterNames[kind].single.toLowerCase()}</button>)}</div></details><button className="primary-button" onClick={()=>onNavigate(root+'/new')}>+ Add item</button></div>}/>
+ {quickNotice&&<p role="status" className="product-confirmed">{quickNotice}</p>}
+ {view&&<PageStatusCards rows={result.data?.items} busy={result.busy} noun="Product groups"/>}
+ <div className="admin-actions product-directory-tabs"><span className="product-directory-tab" aria-current="page">Grouped items</span>{can(me,C.view)&&<button type="button" className="secondary-button" onClick={()=>onNavigate("/catalog")}>All items · branch catalog</button>}<button className="secondary-button" onClick={()=>onNavigate(root+'/masters')}>Product masters</button></div>
  {!view?<p className="workspace-note">You can create products. Viewing the directory requires view permission.</p>:<>
  <form className="admin-search product-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());pages.reset();result.reload();}}><input className="admin-input" aria-label="Search product name, item code or barcode" placeholder="Name / item code / barcode" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="secondary-button" aria-expanded={showFilters} onClick={()=>{setDraft(filters);setShowFilters(v=>!v);}}>Filters</button><button type="button" className="secondary-button" onClick={clear}>Clear</button></form>
  {showFilters&&<section className="workspace-card admin-form product-form" aria-label="Product filters"><label>Kind<select className="admin-select" value={draft.kind} onChange={e=>setDraft(f=>({...f,kind:e.target.value as Filters['kind']}))}><option value="">All kinds</option><option value="GOODS">Goods</option><option value="SERVICE">Service</option></select></label>
@@ -31,16 +50,17 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  <div className="admin-actions"><button className="primary-button" onClick={()=>{setFilters(draft);pages.reset();setShowFilters(false);}}>Apply filters</button><button className="secondary-button" onClick={()=>setShowFilters(false)}>Cancel</button></div></section>}
  {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={result.reload}/>:<>
  {choices.length>0&&<section className="workspace-card admin-list" aria-label="Exact identifier results"><h2>{match?.kind==='AMBIGUOUS'?'Multiple exact identifier matches':'Exact identifier match'}</h2><p>Choose the intended item explicitly. Exact matches are shown separately from directory filters.</p>{choices.map(c=><article className="admin-row" key={c.skuId}><div><strong>{c.name}</strong><p>{variantLabel(c.attributes)} · {c.itemCode}{c.barcode?' · '+c.barcode:''}</p><p>{c.active?'Active':'Inactive'}</p></div><button className="text-button" onClick={()=>onNavigate(root+'/'+c.familyId+'/skus/'+c.skuId)}>Open item</button></article>)}</section>}
- {rows.length?<DirectoryTable label="Product families" rows={rows} columns={[
- {key:'name',label:'Item',primary:true,render:r=><DirectoryRecordName name={r.name} onOpen={()=>onNavigate(root+'/'+r.id)}/>},
+ {rows.length?<DirectoryTable label="Product families" rows={rows} expanded={expandedRow?{id:expandedRow.id,content:<FamilyVariantPreview key={expandedRow.id} familyId={expandedRow.id} props={props}/>} :undefined} columns={[
+ {key:'name',label:'Item',primary:true,render:r=><div className="product-group-name"><button type="button" className="product-expand-trigger" aria-label={(expandedRow?.id===r.id?'Collapse ':'Expand ')+r.name} aria-expanded={expandedRow?.id===r.id} aria-controls={expandedRow?.id===r.id?'product-variant-preview':undefined} onClick={()=>setExpanded(expandedRow?.id===r.id?null:{id:r.id,queryKey})}><WorkspaceIcon name={expandedRow?.id===r.id?'chevronDown':'chevron'}/></button><DirectoryRecordName name={r.name} detail={r.serialized?'Serial tracked':r.kind==='SERVICE'?'Service':'Quantity tracked'} onOpen={()=>onNavigate(root+'/'+r.id)}/></div>},
  {key:'kind',label:'Kind',render:r=>r.kind==='GOODS'?'Goods':'Service'},
  {key:'category',label:'Category',render:r=>r.categoryName??'—'},
  {key:'group',label:'Group',render:r=>r.groupName??'—'},
  {key:'brand',label:'Brand',render:r=>r.brandName??'—'},
  {key:'unit',label:'Base unit',render:r=>r.baseUnitName},
  {key:'status',label:'Status',render:r=><StatusBadge active={r.active}/>},
- {key:'actions',label:'Actions',render:r=><button className="text-button" onClick={()=>onNavigate(root+'/'+r.id)}>Open</button>}
+ {key:'actions',label:'Actions',render:r=>{const path=root+'/'+r.id,actions:RecordAction[]=[{label:'View item',path}];if(allowed(me,r.allowedActions,P.edit))actions.push({label:'Edit item',path:path+'/edit'});if(allowed(me,r.allowedActions,P.status))actions.push({label:r.active?'Deactivate':'Activate',path:path+'/status',danger:r.active});return <RecordActions name={r.name} scopeKey={me.policyVersion+'|'+r.id+'|'+r.version} actions={actions} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>;}}
  ]}><Pager count={rows.length} busy={result.busy} previous={pages.previous} next={!!result.data?.nextCursor} onPrevious={pages.back} onNext={()=>result.data?.nextCursor&&pages.next(result.data.nextCursor)}/></DirectoryTable>:<><Empty/>{pages.previous&&<button className="secondary-button" onClick={pages.back}>Previous page</button>}</>}
  </>}</>}
+ {create&&quickKind&&<MasterEditor key={quickKind} kind={quickKind} row={null} props={props} onDone={()=>{setQuickNotice(masterNames[quickKind].single+' saved.');setQuickKind(null);}} onCancel={()=>setQuickKind(null)} onRefresh={()=>setQuickKind(null)}/>}
  </main>;
 }

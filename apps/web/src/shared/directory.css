@@ -43,3 +43,7 @@
 /* Read-only payroll rows must not resemble an available navigation action. */
 span.enterprise-record-name.directory-record-static{cursor:default}
 span.enterprise-record-name.directory-record-static:hover{color:var(--text);text-decoration:none}
+
+/* Optional expanded directory detail; unrelated directories have no expanded rows. */
+.directory-table .directory-expanded-row>td{padding:12px 16px;background:var(--canvas)}
+@container directory (max-width:850px){.directory-table .directory-expanded-row{grid-column:1/-1;padding:0;box-shadow:none}.directory-table .directory-expanded-row>td{display:block;padding:12px;border:0;border-radius:var(--card-radius)}}

@@ -1,3 +1,4 @@
+import {PageStatusCards} from '../../shared/DirectorySummary.tsx';
 import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
@@ -29,7 +30,7 @@ function MasterDialog({title,subtitle,locked,onCancel,children}:{title:string;su
  return <dialog ref={dialog} className="product-master-dialog" aria-labelledby={label} onCancel={e=>{e.preventDefault();if(!locked)onCancel();}}>
  <header className="product-master-dialog-head"><div><h2 id={label}>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div><button type="button" className="secondary-button" aria-label="Close dialog" disabled={locked} onClick={onCancel}>×</button></header>{children}</dialog>;
 }
-function Editor({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView|null;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
+export function MasterEditor({kind,row,props,onDone,onCancel,onRefresh}:{kind:MasterKind;row:ProductMasterView|null;props:Props;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const {me,onUnauthorized}=props,[name,setName]=useState(row?.name??''),[abbreviation,setAbbreviation]=useState(row?.abbreviation??'');
  const action=row?P.edit:P.create,permitted=row?allowed(me,row.allowedActions,P.edit):can(me,P.create);
  const dirtyDraft=name!==(row?.name??'')||abbreviation!==(row?.abbreviation??''),clearDraft=useUnsavedDraft(dirtyDraft);
@@ -62,9 +63,10 @@ export function MasterDirectory(props:Props&{kind:MasterKind}){
  function changeSearch(){setQuery(search.trim());pages.reset();result.reload();}
  if(!view&&!create)return <Unavailable onBack={()=>onNavigate(mastersRoot)}/>;
  const rows=result.data?.items??[];
- return <main className="workspace-content product-content"><Title title={masterNames[kind].plural} subtitle="Manage product master values." back={()=>onNavigate(mastersRoot)} action={create&&<button className="primary-button" onClick={()=>{setConfirmed(false);setMode('create');}}>+ Add {masterNames[kind].single.toLowerCase()}</button>}/>
+ return <main className="workspace-content product-content"><Title title={masterNames[kind].plural} subtitle={masterNames[kind].description+" · Shared product master"} back={()=>onNavigate(mastersRoot)} action={create&&<button className="primary-button" onClick={()=>{setConfirmed(false);setMode('create');}}>+ Add {masterNames[kind].single.toLowerCase()}</button>}/>
  {confirmed&&<p role="status" className="product-confirmed">Change confirmed.</p>}
  {!view?<p className="workspace-note">You can create master values. The directory requires view permission.</p>:<>
+ <PageStatusCards rows={result.data?.items} busy={result.busy} noun={masterNames[kind].plural} icon={kind==='brand'||kind==='tag'?'tag':kind==='category'?'grid':'package'}/>
  <form className="admin-search product-search" onSubmit={e=>{e.preventDefault();changeSearch();}}><input className="admin-input" aria-label={'Search '+masterNames[kind].plural.toLowerCase()} placeholder="Search by name" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)}/><select className="admin-select" aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);pages.reset();}}><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select><button className="secondary-button" type="button" onClick={()=>{setSearch('');setQuery('');setStatus('');pages.reset();result.reload();}}>Clear</button></form>
  {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={result.reload}/>:rows.length?<DirectoryTable label={masterNames[kind].plural} rows={rows} columns={[
  {key:'name',label:masterNames[kind].single+' name',primary:true,render:r=><DirectoryRecordName name={r.name}/>},
@@ -72,7 +74,7 @@ export function MasterDirectory(props:Props&{kind:MasterKind}){
  {key:'status',label:'Status',render:r=><StatusBadge active={r.active}/>},
  {key:'actions',label:'Actions',render:r=>{const actions:RecordAction[]=[];if(allowed(me,r.allowedActions,P.edit))actions.push({label:'Edit '+masterNames[kind].single.toLowerCase(),path:'edit'});if(allowed(me,r.allowedActions,P.status))actions.push({label:r.active?'Deactivate':'Activate',path:'status',danger:r.active});return actions.length?<RecordActions name={r.name} scopeKey={me.policyVersion+'|'+kind+'|'+r.id+'|'+r.version} actions={actions} onNavigate={action=>{setConfirmed(false);setSelected(r);setMode(action==='edit'?'edit':'status');}} onUnauthorized={onUnauthorized}/>:<span>Read only</span>;}}
  ]}><Pager count={rows.length} busy={result.busy} previous={pages.previous} next={!!result.data?.nextCursor} onPrevious={pages.back} onNext={()=>result.data?.nextCursor&&pages.next(result.data.nextCursor)}/></DirectoryTable>:<><Empty/>{pages.previous&&<button className="secondary-button" onClick={pages.back}>Previous page</button>}</>}</>}
- {(mode==='create'||(mode==='edit'&&selected))&&<Editor key={kind+'|'+(selected?.id??'new')} kind={kind} row={mode==='edit'?selected:null} props={props} onDone={saved} onCancel={close} onRefresh={refresh}/>}
+ {(mode==='create'||(mode==='edit'&&selected))&&<MasterEditor key={kind+'|'+(selected?.id??'new')} kind={kind} row={mode==='edit'?selected:null} props={props} onDone={saved} onCancel={close} onRefresh={refresh}/>}
  {mode==='status'&&selected&&<Status key={selected.id} kind={kind} row={selected} props={props} onDone={saved} onCancel={close} onRefresh={refresh}/>}
  </main>;
 }
