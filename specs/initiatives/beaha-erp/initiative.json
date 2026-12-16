@@ -7847,5 +7847,14 @@
     "status": "IN_PROGRESS",
     "tracker": "modules/products/tasks.md",
     "approval": "item_management_uiux_20261216"
+  },
+  "unified_item_workspace_20261216": {
+    "branch": "feature/beaha-item-management-uiux-20261216",
+    "entry": "10f7ca2cc5b69d5613de5a480f1cdbff8d8d631b",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "status": "IN_PROGRESS",
+    "scope": "Existing product, variant, rate, image and contextual inventory owner operations; coordinated creation with truthful partial outcomes, same-page saved-item section editing. No business/DB/permission change.",
+    "tracker": "modules/products/tasks.md",
+    "approval": "unified_item_workspace_20261216"
   }
 }

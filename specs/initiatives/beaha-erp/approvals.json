@@ -1914,5 +1914,25 @@
     },
     "scope": "Existing master create, family and variant create/edit, authorized pricing/images and inventory access, directory/catalog usability. No new financial rules, schema, permissions, activation or release.",
     "review": "Owner supplied Petpooja screenshots in conversation; approved pattern adaptation, not copied branding. Actual original visual asset digest and resolver not reverified locally. Runtime and independent QA pending."
+  },
+  "unified_item_workspace_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_EXISTING_FUNCTIONALITY",
+    "authority": "Owner: 'yes please implement this', approving the preceding complete unified Add/Edit workspace recommendation; existing delegated technical design authority.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "10f7ca2cc5b69d5613de5a480f1cdbff8d8d631b",
+    "artifacts": {
+      "modules/products/uiux.md": {
+        "git_blob": "edb67e849be661912b0ebfd29f54045fb4b658f0",
+        "revision": "10f7ca2cc5b69d5613de5a480f1cdbff8d8d631b"
+      },
+      "modules/products/dld.md": {
+        "git_blob": "9346d369d815434dd052560e922633b16c6c652a",
+        "revision": "10f7ca2cc5b69d5613de5a480f1cdbff8d8d631b"
+      }
+    },
+    "scope": "Existing product, variant, rate, image and contextual inventory owner operations; coordinated creation with truthful partial outcomes, same-page saved-item section editing. No business/DB/permission change.",
+    "review": "Actual master, rate policy/service, image service, transport, logical mutation and existing UI inspected. Approved screenshot pattern and existing product theme. Actual visual, resolver and independent verification pending."
   }
 }
