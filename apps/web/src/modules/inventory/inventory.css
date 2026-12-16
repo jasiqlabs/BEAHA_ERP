@@ -23,4 +23,3 @@
 .inv-overview-actions .secondary-button{min-height:46px;background:var(--surface);flex:1 1 128px;min-width:0}
 .inv-overview-actions .secondary-button[aria-pressed=true]{background:var(--action-soft)}
 .inv-overview-actions .secondary-button:hover{border-color:var(--action)}
-.inventory-workspace .stock-page-summary{margin-top:4px}
