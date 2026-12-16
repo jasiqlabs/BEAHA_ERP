@@ -32,3 +32,14 @@ test('customer detail never returns undelivered owner history or wallet data',as
 test('literal name prefix punctuation is transported as query data',async()=>{
  await mock({items:[minimal],nextCursor:null},200,async call=>{await customerApi.list(id,'A..B & Co',null);const url=new URL(call().url,'https://example.test');assert.equal(url.pathname,'/api/v1/customers');assert.equal(url.searchParams.get('search'),'A..B & Co');});
 });
+
+test('directory-only address and creation date are validated and retained; lookup stays minimal',async()=>{
+ const createdAt='2026-12-16T03:30:00.000Z',full={...minimal,address:'Synthetic address',createdAt};
+ await mock({items:[full],nextCursor:null},200,async()=>assert.deepEqual(await customerApi.list(id,'',null),{items:[full],nextCursor:null}));
+ await mock({items:[{...full,address:null}],nextCursor:null},200,async()=>assert.equal((await customerApi.list(id,'',null)).items[0].address,null));
+ await mock({items:[minimal],nextCursor:null},200,async()=>assert.deepEqual((await customerApi.list(id,'',null)).items[0],minimal));
+ await mock(full,200,async()=>assert.deepEqual(await customerApi.lookup(id,'9000000001'),minimal));
+ for(const invalid of [{...full,address:123},{...full,address:'a'.repeat(501)},{...full,createdAt:'not a date'},{...full,createdAt:'2026-02-30T00:00:00.000Z'}]){
+  await mock({items:[invalid],nextCursor:null},200,async()=>assert.rejects(()=>customerApi.list(id,'',null)));
+ }
+});

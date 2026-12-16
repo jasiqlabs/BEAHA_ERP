@@ -1,9 +1,11 @@
 import {useEffect,useState} from 'react';
+import {FormPage,FormPanel} from '../../shared/FormLayout.tsx';
+import {WorkspaceIcon} from '../../shared/WorkspaceIcon.tsx';
 import type {AuthMe,CustomerDetail as Detail,LocationOption} from '@beaha/contracts';
 import {Alert,Busy,Field,Title,UnknownActions,notice,useLogicalMutation} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {C,customerApi,validMobile} from './customer-api.ts';
-type Props={me:AuthMe;branch:LocationOption;id:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onInvoiceHistory?:(customerId:string)=>void};
+type Props={me:AuthMe;branch:LocationOption;id:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void;onInvoiceHistory?:(customerId:string)=>void;requestedMode?:Mode};
 type Mode='edit'|'correct';
 type Draft={locationId:string;expectedVersion:string;name?:string;address?:string;mobile?:string};
 function can(me:AuthMe,row:Detail,key:string){return me.deliveredActions.includes(key)&&row.allowedActions.includes(key);}
@@ -24,17 +26,17 @@ function Editor({me,branch,id,onUnauthorized,row,mode,onCancel,onSaved,onRefresh
   mutation.submit({locationId:branch.id,expectedVersion:row.version,...(correct?{mobile}:{name,address})});
  }
  if(denied)return <section className="workspace-card customer-card"><h2>Customer action unavailable</h2><p role="alert">Your access may have changed. Do not repeat the original change from another branch.</p><button className="secondary-button" onClick={onRefresh}>Refresh access</button></section>;
- return <><form className="workspace-card admin-form customer-form" aria-label={correct?'Correct mobile':'Edit customer'} onSubmit={e=>{e.preventDefault();submit();}}>
+ return <FormPage embedded size="compact"><FormPanel><div className="customer-form-heading"><h2>{correct?'Mobile number correction':'Customer information'}</h2><p>{correct?'Verify the corrected number before confirming.':'Update the customer’s name and address.'}</p></div><form className="admin-form customer-form centered-form-body" aria-label={correct?'Correct mobile':'Edit customer'} onSubmit={e=>{e.preventDefault();submit();}}>
  <fieldset disabled={mutation.locked||stale}>
  {correct?<><p>Current mobile: {row.mobileDisplay}</p><Field id="mobile" label="Corrected mobile number" error={error}><input id="mobile" type="tel" inputMode="tel" autoComplete="off" className="admin-input" maxLength={40} value={mobile} onChange={e=>{setMobile(e.target.value);setConfirm(false);setLocal(null);mutation.clearError();}}/></Field><p className="workspace-note">Previous invoice and transaction references stay unchanged. Verify the new number before saving.</p><label className="customer-confirm"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/> I confirm this mobile correction.</label></>:<><Field id="name" label="Name" error={error}><input id="name" className="admin-input" maxLength={120} value={name} onChange={e=>{setName(e.target.value);setLocal(null);mutation.clearError();}}/></Field><Field id="address" label="Address (optional)" error={error}><textarea id="address" className="admin-textarea" maxLength={500} value={address} onChange={e=>{setAddress(e.target.value);setLocal(null);mutation.clearError();}}/></Field><p className="workspace-note">Mobile corrections require separate authorization.</p></>}
  {error&&(!error.field||!['name','address','mobile'].includes(error.field))&&<Alert value={error}/>}
  <div className="admin-actions"><button type="submit" className="primary-button" disabled={mutation.locked||stale||(correct&&!confirm)}>{mutation.state==='pending'?'Saving…':correct?'Correct mobile':'Save changes'}</button><button type="button" className="secondary-button" disabled={mutation.locked} onClick={onCancel}>Cancel</button></div></fieldset></form>
  {stale&&<section className="workspace-card customer-card"><h2>Customer changed</h2><p>Refresh and review the current details before saving again.</p><button className="secondary-button" onClick={onRefresh}>Refresh customer</button></section>}
- <UnknownActions mutation={mutation}/></>;
+ <UnknownActions mutation={mutation}/></FormPanel></FormPage>;
 }
 export function CustomerRecord(props:Props){
  const {me,branch,id,onNavigate,onUnauthorized}=props;
- const [rev,setRev]=useState(0),[mode,setMode]=useState<Mode|null>(null),[saved,setSaved]=useState(false);
+ const [rev,setRev]=useState(0),[mode,setMode]=useState<Mode|null>(props.requestedMode??null),[saved,setSaved]=useState(false);
  const [result,setResult]=useState<{key:string;row:Detail|null;error:Notice|null}>({key:'',row:null,error:null});
  const key=JSON.stringify([id,branch.id,me.user.id,me.policyVersion,rev]);
  useEffect(()=>{let live=true;void customerApi.detail(id,branch.id).then(row=>{if(live)setResult({key,row,error:null});}).catch(e=>{if(live){const n=notice(e);setResult({key,row:null,error:n});if(n.status===401)onUnauthorized();}});return()=>{live=false;};},[key]);
@@ -43,7 +45,16 @@ export function CustomerRecord(props:Props){
  if(!current)return <Busy message="Loading customer…"/>;
  if(current.error||!current.row)return <><Title title="Customer details" subtitle={'Working branch: '+branch.name}/><section className="workspace-card customer-card"><h2>Customer unavailable</h2><Alert value={current.error}/><p>No customer details are disclosed.</p><div className="admin-actions"><button className="secondary-button" onClick={refresh}>Refresh access</button><button className="secondary-button" onClick={()=>onNavigate('/customers')}>Back to customers</button></div></section></>;
  const row=current.row,edit=can(me,row,C.edit),correct=can(me,row,C.correct),view=can(me,row,C.view);
- return <><Title title={mode==='edit'?'Edit customer':mode==='correct'?'Correct mobile':'Customer details'} subtitle={'Working branch: '+branch.name}/>
+ const back=()=>onNavigate('/customers');
+ const cancelEdit=()=>{if(props.requestedMode)onNavigate('/customers/'+id);else setMode(null);};
+ return <><Title title={mode==='edit'?'Edit customer':mode==='correct'?'Correct mobile':'Customer details'} subtitle={'Working branch: '+branch.name} back={mode?cancelEdit:back}/>
  {saved&&<p role="status" className="workspace-note">Customer change confirmed. Current details refreshed.</p>}
- {mode&&(mode==='edit'?edit:correct)?<Editor key={key+'|'+mode} {...props} row={row} mode={mode} onCancel={()=>setMode(null)} onSaved={()=>{setSaved(true);refresh();}} onRefresh={refresh}/>:<section className="workspace-card customer-card"><h2>{row.name}</h2><dl className="customer-details"><div><dt>Mobile</dt><dd>{view||correct?row.mobile??row.mobileDisplay:row.mobileDisplay}</dd></div>{(view||edit)&&Object.hasOwn(row,'address')&&<div><dt>Address</dt><dd>{row.address??'Not provided'}</dd></div>}</dl><div className="admin-actions">{view&&props.onInvoiceHistory&&<button className="secondary-button" onClick={()=>props.onInvoiceHistory?.(id)}>View invoice history</button>}{edit&&<button className="primary-button" onClick={()=>{setSaved(false);setMode('edit');}}>Edit details</button>}{correct&&<button className="secondary-button" onClick={()=>{setSaved(false);setMode('correct');}}>Correct mobile</button>}<button className="secondary-button" onClick={()=>{setSaved(false);refresh();}}>Refresh details</button><button className="secondary-button" onClick={()=>onNavigate('/customers')}>Back to customers</button></div></section>}</>;
+ {mode&&!(mode==='edit'?edit:correct)?<section className="workspace-card customer-card"><h2>Customer action unavailable</h2><p role="alert">You do not have permission to perform this action.</p><button className="secondary-button" onClick={cancelEdit}>Back to customer</button></section>:mode?<Editor key={key+'|'+mode} {...props} row={row} mode={mode} onCancel={cancelEdit} onSaved={()=>{setSaved(true);refresh();}} onRefresh={refresh}/>: <div className="customer-profile">
+ <section className="workspace-card customer-profile-header">
+  <div className="customer-profile-identity"><span className="customer-profile-avatar" aria-hidden="true">{row.name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase()}</span><div><span className="customer-muted">Customer profile</span><h2>{row.name}</h2><p>{view||correct?row.mobile??row.mobileDisplay:row.mobileDisplay}</p></div></div>
+  <div className="customer-profile-actions">{edit&&<button className="primary-button" onClick={()=>{setSaved(false);setMode('edit');}}>Edit details</button>}{correct&&<button className="secondary-button" onClick={()=>{setSaved(false);setMode('correct');}}>Correct mobile</button>}<button className="secondary-button" onClick={()=>{setSaved(false);refresh();}}><WorkspaceIcon name="refresh"/> Refresh details</button></div>
+ </section>
+ <section className="workspace-card customer-profile-info"><div className="customer-section-heading"><WorkspaceIcon name="user"/><div><h2>Customer information</h2><p>Current customer master details</p></div></div><dl className="customer-details"><div><dt>Full name</dt><dd>{row.name}</dd></div><div><dt>Mobile number</dt><dd>{view||correct?row.mobile??row.mobileDisplay:row.mobileDisplay}</dd></div>{(view||edit)&&Object.hasOwn(row,'address')&&<div className="customer-address-detail"><dt>Address</dt><dd>{row.address??'Not provided'}</dd></div>}</dl></section>
+ {view&&props.onInvoiceHistory&&<section className="workspace-card customer-profile-history"><div className="customer-section-heading"><WorkspaceIcon name="receipt"/><div><h2>Purchases &amp; invoices</h2><p>View permitted sales records for this customer in your working branch.</p></div></div><button className="secondary-button" onClick={()=>props.onInvoiceHistory?.(id)}>View invoice history <WorkspaceIcon name="arrow"/></button></section>}
+ </div>}</>;
 }
