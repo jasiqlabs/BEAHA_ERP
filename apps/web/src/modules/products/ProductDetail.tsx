@@ -98,7 +98,7 @@ function ItemWorkspace({props,id}:{props:Props;id:string}){
  function change(next:Panel){if(next===panel||!maySwitch())return;setPanel(next);}
  function select(next:string){if(next===skuId||!maySwitch())return;setSelected(next);}
  function saved(message:string){setNotice('');setConfirmed(message);result.reload();selectedResult.reload();skuPage.reload();}
- function back(){if(maySwitch())onNavigate(root);}
+ function back(){if(currentPending()){setNotice('Resolve the current unconfirmed change before leaving.');return;}onNavigate(root);}
  if(!can(me,P.view))return <Unavailable onBack={()=>onNavigate(root)}/>;
  return <main className="workspace-content product-content"><Title title={family?.name??'Item workspace'} subtitle="Manage item details, variants, pricing, images and inventory in one place." back={back} action={family&&<StatusBadge active={family.active}/>}/>
  <nav className="product-workspace-tabs" aria-label="Item settings">
@@ -130,6 +130,6 @@ function ItemWorkspace({props,id}:{props:Props;id:string}){
  </main>;
 }
 export function FamilyRoute({props,id,segments}:{props:Props;id:string;segments:string[]}){
- if(!segments.length||(segments.length===1&&segments[0]==='edit'))return <ItemWorkspace key={id} props={props} id={id}/>;
+ if(!segments.length||(segments.length===1&&segments[0]==='edit'&&can(props.me,P.edit)))return <ItemWorkspace key={id} props={props} id={id}/>;
  return <LegacyFamilyRoute props={props} id={id} segments={segments}/>;
 }

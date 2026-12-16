@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {ProductImageLinks,ProductRatePatch,ProductSkuView} from '@beaha/contracts';
 import {Alert,Busy,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
-import {FormInputFault} from '../../shared/api.ts';
+import {FormInputFault,RequestFault,formInputMessage} from '../../shared/api.ts';
 import {productApi,P} from './product-api.ts';
 import {pricingApi,R} from './pricing-api.ts';
 import {allowed,can,useLoad,Retry} from './ProductShared.tsx';
@@ -18,7 +18,7 @@ async function targets(id:string,plans:SetupPlan[]){
  // Bounded by the submitted family size; concurrent added items cannot cause unbounded discovery.
  const limit=Math.ceil(plans.length/25)+1;
  for(let i=0;cursor&&i<limit;i++){const page=await productApi.skus(id,{cursor,limit:25});rows.push(...page.items);cursor=page.nextCursor;}
- return resolveInitialTargets(plans,rows);
+ try{return resolveInitialTargets(plans,rows);}catch(e){if(e instanceof FormInputFault)throw new RequestFault(409,{code:'STALE_RECORD',message:formInputMessage(e,'Review the saved item details.')});throw e;}
 }
 function RateOperation({props,target,onDone,onLeave}:{props:Props;target:Target;onDone:()=>void;onLeave:()=>void}){
  const {me,onUnauthorized}=props,{sku,plan}=target,action=initialRateAction(plan.rate);
@@ -26,7 +26,7 @@ function RateOperation({props,target,onDone,onLeave}:{props:Props;target:Target;
  const started=useRef(false);
  const mutation=useLogicalMutation<Omit<ProductRatePatch,'requestKey'>>(action,p=>pricingApi.saveRate(sku.id,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'rate|'+sku.id+'|'+(action===R.costEdit?'cost':'price'),async(key,a)=>{const receipt=await pricingApi.operation(key,a);if(receipt.resultRef!==sku.id)throw new FormInputFault('The change could not be confirmed for this item.');return receipt;});
  const grants=setupGrants(me.deliveredActions),row=current.data,permitted=!!row&&Object.keys(plan.rate).every(k=>k==='purchaseMinor'?grants.cost&&allowed(me,row.allowedActions,R.costEdit):k==='minimumMinor'?grants.pair&&allowed(me,row.allowedActions,R.minimum):k==='saleMinor'?grants.pair&&allowed(me,row.allowedActions,R.edit):k==='taxClassId'?grants.tax&&allowed(me,row.allowedActions,R.edit)&&allowed(me,row.allowedActions,R.taxView):grants.sale&&allowed(me,row.allowedActions,R.edit));
- const ready=permitted&&row?.version==='0';
+ const ready=permitted&&row?.version==='0'&&row.itemCode===sku.itemCode;
  function submit(){if(ready&&!mutation.locked)mutation.submit({...plan.rate,expectedVersion:'0'});}
  useEffect(()=>{if(!started.current&&ready&&!mutation.locked){started.current=true;submit();}},[ready,mutation.locked]);
  // A restored unknown operation must be reconciled even if the live version is now nonzero.
@@ -45,7 +45,8 @@ function ImageOperation({props,target,familyId,onDone,onLeave}:OperationProps&{f
  useEffect(()=>{live.current=true;return()=>{live.current=false;};},[]);
  const mutation=useLogicalMutation<Omit<ProductImageLinks,'requestKey'>>(P.imageUpload,p=>productApi.linkImages(sku.id,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'images|'+sku.id,async(key,a)=>{const receipt=await productApi.operation(key,a);if(receipt.resultRef!==sku.id)throw new FormInputFault('The change could not be confirmed for this item.');return receipt;});
  const permitted=!!current.data&&setupGrants(me.deliveredActions).images&&allowed(me,current.data.sku.allowedActions,P.edit);
- const ready=permitted&&current.data?.sku.version===sku.version&&current.data.images.items.length===0;
+ const row=current.data;
+ const ready=permitted&&!!row&&row.sku.version===sku.version&&row.sku.itemCode===sku.itemCode&&row.images.items.length===0;
  async function uploadAndBind(){
   if(!ready||mutation.locked||busy.current)return;
   busy.current=true;setUploading(true);setError(null);mutation.clearError();
@@ -73,15 +74,16 @@ function ImageOperation({props,target,familyId,onDone,onLeave}:OperationProps&{f
 export function InitialItemSetup({props,id,setup,onFinish}:{props:Props;id:string;setup:InitialSetup;onFinish:()=>void}){
  const {me,onUnauthorized}=props,valid=setup.actor===me.user.id&&setup.policyVersion===me.policyVersion&&can(me,P.view);
  const result=useLoad(()=>valid?targets(id,setup.plans):Promise.resolve([]),id+'|'+me.policyVersion+'|'+valid,onUnauthorized);
- const [index,setIndex]=useState(0),[rateDone,setRateDone]=useState(false),[completed,setCompleted]=useState<string[]>([]);
- const clear=useUnsavedDraft(true);
+ const [index,setIndex]=useState(0),[rateDone,setRateDone]=useState(false),[completed,setCompleted]=useState<string[]>([]),[finished,setFinished]=useState(false);
+ const clear=useUnsavedDraft(!finished);
  const total=setup.plans.filter(hasSetup).length;
  function finish(){clear();onFinish();}
  function leave(){if(window.confirm('The item is saved. Leave unfinished pricing or image setup? You can configure it in the saved item.'))finish();}
- function next(target:Target){setCompleted(old=>[...old,target.sku.itemCode]);setRateDone(false);if(index+1===total)finish();else setIndex(i=>i+1);}
+ function next(target:Target){setCompleted(old=>[...old,target.sku.itemCode]);setRateDone(false);if(index+1===total){clear();setFinished(true);}else setIndex(i=>i+1);}
  const target=result.data?.[index];
+ if(finished)return <main className="workspace-content product-content"><Title title="Item saved" subtitle="All entered item setup operations have been confirmed."/><section className="workspace-card product-setup-progress"><p className="product-confirmed" role="status">{completed.length} of {total} configured items completed.</p><p>Completed: {completed.join(', ')}</p><p className="workspace-note">No inventory movement has been posted.</p><button type="button" className="primary-button" onClick={finish}>Open item workspace</button></section></main>;
  return <main className="workspace-content product-content"><Title title="Item saved — completing setup" subtitle="The item and its variants are already saved. Do not create them again."/>
- <section className="workspace-card product-setup-progress"><p role="status">{completed.length} of {total} configured items completed.</p>{completed.length>0&&<p className="workspace-note">Completed: {completed.join(', ')}</p>}<p className="workspace-note">Pricing and images use separate confirmed operations. Keep this page open until setup finishes.</p></section>
+ <section className="workspace-card product-setup-progress"><p role="status">{completed.length} of {total} configured items completed.</p>{completed.length>0&&<p className="workspace-note">Completed: {completed.join(', ')}</p>}{rateDone&&target&&<p role="status">Pricing saved for {target.sku.itemCode}. Completing image setup.</p>}<p className="workspace-note">Pricing and images use separate confirmed operations. Keep this page open until setup finishes.</p></section>
  {!valid?<section className="workspace-card product-setup-progress"><p role="alert">Your access changed. Open the saved item to review its settings.</p><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></section>:result.busy?<Busy message="Checking saved items…"/>:result.error?<section className="workspace-card product-setup-progress"><Retry error={result.error} reload={result.reload}/><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></section>:target?<div key={target.sku.id}>{Object.keys(target.plan.rate).length>0&&!rateDone?<RateOperation props={props} target={target} onDone={()=>target.plan.files.length?setRateDone(true):next(target)} onLeave={leave}/>:<ImageOperation props={props} target={target} familyId={id} onDone={()=>next(target)} onLeave={leave}/>}</div>:<section className="workspace-card product-setup-progress"><p role="alert">Setup could not be matched to a saved item. Review its current settings.</p><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></section>}
  </main>;
 }

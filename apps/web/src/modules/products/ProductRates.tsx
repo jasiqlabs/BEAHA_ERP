@@ -27,7 +27,7 @@ function RateEditor({props,row,cost,onBack,onRefresh,onConfirmed,confirmed,combi
  const rateDraft=JSON.stringify([sale,minimum,purchase,mrp,discount,tax?.id]),rateDraftInitial=useRef(rateDraft);
  const clearDraft=useUnsavedDraft(rateDraft!==rateDraftInitial.current);
  const m=useLogicalMutation<Omit<ProductRatePatch,'requestKey'>>(action,p=>pricingApi.saveRate(row.skuId,p,me.csrfToken),()=>{clearDraft();onConfirmed();},onUnauthorized,me.user.id,'rate|'+row.skuId+'|'+(action===R.costEdit?'cost':'price'),pricingApi.operation);
- const stale=m.error?.code==='STALE_RECORD',locked=m.locked||stale,error=local??m.error,taxCan=saleCan&&allow(R.taxView);
+ const stale=m.error?.code==='STALE_RECORD',locked=m.locked||stale||recoveryOnly,error=local??m.error,taxCan=saleCan&&allow(R.taxView);
  const clear=()=>{setLocal(null);if(!stale)m.clearError();};
  function submit(){
   if(!canEdit||locked||recoveryOnly)return;clear();
@@ -58,7 +58,7 @@ function RateEditor({props,row,cost,onBack,onRefresh,onConfirmed,confirmed,combi
  </>}</div>{showSelling&&<p className="workspace-note">Retail selling prices are GST-inclusive when an applicable policy is verified. Unverified tax drafts cannot be used for billing. Blank prices mean not configured, not zero.</p>}
  {!canEdit&&<p className="workspace-note">Read only with your current access.</p>}</form>
  <Alert value={error}/>{(stale||recoveryOnly&&!m.locked)&&<button className="secondary-button" onClick={onRefresh}>Refresh current rates</button>}<UnknownActions mutation={m}/></Frame>
- {canEdit&&<Actions><button className="secondary-button" disabled={m.locked} onClick={onBack}>Cancel</button><button form="rate-form" type="submit" className="primary-button" disabled={locked||recoveryOnly}><LoadingLabel active={m.state==='pending'}>{cost?'Save purchase cost':'Save pricing'}</LoadingLabel></button></Actions>}</>;
+ {(canEdit||m.locked)&&<Actions><button className="secondary-button" disabled={m.locked} onClick={onBack}>Cancel</button><button form="rate-form" type="submit" className="primary-button" disabled={locked||recoveryOnly}><LoadingLabel active={m.state==='pending'}>{cost?'Save purchase cost':'Save pricing'}</LoadingLabel></button></Actions>}</>;
 }
 function InlineActions({children}:{children:import('react').ReactNode}){return <div className="product-inline-actions">{children}</div>;}
 export function ProductRates({props,skuId,cost,onBack,combined=false,embedded=false}:{props:Props;skuId:string;cost:boolean;onBack:()=>void;combined?:boolean;embedded?:boolean}){

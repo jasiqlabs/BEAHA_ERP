@@ -28,7 +28,7 @@ export function prepareInitialSetup(sku:ProductSkuDraft,draft:SetupDraft,actions
  }
  if(draft.purchase.trim())rate.purchaseMinor=rupeeMinor(draft.purchase,'purchase cost');
  if(draft.mrp.trim())rate.mrpMinor=rupeeMinor(draft.mrp,'MRP');
- if(draft.discount)rate.discountApplicable=draft.discount==='true';
+ if(draft.discount){if(draft.discount!=='true'&&draft.discount!=='false')throw new FormInputFault('Choose valid discount applicability.');rate.discountApplicable=draft.discount==='true';}
  if(draft.tax)rate.taxClassId=draft.tax.id;
  if(draft.files.length>6||draft.files.some(f=>!validProductImage(f)))throw new FormInputFault('Select up to six JPEG or PNG images, 5 MB each.');
  return {sku,rate,files:[...draft.files]};
@@ -37,9 +37,10 @@ export const hasSetup=(p:SetupPlan)=>Object.keys(p.rate).length>0||p.files.lengt
 function sameAttributes(a:Record<string,string>,b:Record<string,string>){const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&a[k]===b[k]);}
 /** A receipt identifies the family, not the order of its sellable items. Never bind by index or display label. */
 export function resolveInitialTargets(plans:readonly SetupPlan[],rows:readonly ProductSkuView[]){
+ const seen=new Set<string>();
  return plans.filter(hasSetup).map(plan=>{
   const matches=rows.filter(row=>row.itemCode===plan.sku.itemCode&&row.barcode===(plan.sku.barcode??null)&&row.active===plan.sku.active&&sameAttributes(row.attributes,plan.sku.attributes));
-  if(matches.length!==1||matches[0]!.version!=='1')throw new FormInputFault('The saved item details changed. Open the saved item and review its setup.');
-  return {plan,sku:matches[0]!};
+  if(matches.length!==1||matches[0]!.version!=='1'||seen.has(matches[0]!.id))throw new FormInputFault('The saved item details changed. Open the saved item and review its setup.');
+  seen.add(matches[0]!.id);return {plan,sku:matches[0]!};
  });
 }
