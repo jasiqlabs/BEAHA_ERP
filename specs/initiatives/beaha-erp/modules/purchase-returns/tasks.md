@@ -132,3 +132,7 @@ Recorded history uses shared responsive table and existing cost/original invoice
 
 ### 16 December 2026 — reference presentation completion, source candidate
 Entry e938ab038a6dd9f3bfcfe70a22781882f342b980; authorized feature branch, unchanged exact reviewed Harness d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1, approval stock_purchasing_uiux_resubmitted_references_20261216. History page metrics count only records and branch/warehouse rows in existing authorized result, permission-gated original purchase in existing three-dot menu; existing exact original purchase and cost projections preserved. Noninteractive three-step progress on current workflow, no changed lookup, quote, completion, amount, or settlement command. Original US-001-QA01, US-002-QA01, US-003-QA01/03/04: original scope/eligibility, history, protected monetary and same-key recovery untouched. Same-agent source review only; no independent reviewer or executed original case result. Runtime/build/unit/visual/accessibility/performance/integration NOT_RUN_OWNER_DIRECTED; no CI, deployment, main merge or release. Existing original QA and previous evidence unchanged. IN_PROGRESS pending owner local verification and independent QA.
+
+### Reference refresh final source review — 2026-12-16
+
+Reference refresh source candidate: response identity includes filters, revision, permissions and location; previous page withheld while current request is unresolved. Exact source revision 13aa2853a34ac25689d12adcd98cc4fbef03103f. Owner local build/unit/browser/integration and independent QA pending (not run).

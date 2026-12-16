@@ -7869,7 +7869,18 @@
       "approval": "stock_purchasing_uiux_resubmitted_references_20261216",
       "entry": "aea713f395a6d57286ea0918a199eee46e9f3f6b",
       "mode": "SOURCE_ONLY_OWNER_LOCAL_VERIFICATION",
-      "status": "IN_PROGRESS"
+      "status": "SOURCE_CANDIDATE_LOCAL_VERIFICATION_PENDING",
+      "source_revision": "13aa2853a34ac25689d12adcd98cc4fbef03103f",
+      "main_at_checkpoint": "affb7784234ffb300d394db156a69410982ddd1b",
+      "implementation_commits": [
+        "e938ab038a6dd9f3bfcfe70a22781882f342b980",
+        "cd06fdd6bc900d9536042a502fad5d1611885a63",
+        "13aa2853a34ac25689d12adcd98cc4fbef03103f"
+      ],
+      "source_review": "Same-agent source review and authenticated branch readback; 18 frontend source/CSS files changed, no backend, API contract, database, dependency or workflow files changed from reference refresh entry. Existing 16 menus retained. Filter state consolidated, quick-add outside-click/Escape handling and focus restoration added, return history response keyed to current scope and filters. No independent QA claimed.",
+      "scope_limits": "Reference pattern adaptation only. Page-scoped counters explicitly labelled; no invented aggregate/trend, category hierarchy, product-grid image projection, cross-branch stock, valuation/reorder, destructive deletion or unapproved operations. Purchase draft remains responsive full page; supplier quick-add uses existing guarded dialog workflow.",
+      "verification": "NOT_RUN_OWNER_DIRECTED: no local build, unit tests, browser runtime, integration, performance measurement or independent QA this turn. Existing prior test records unchanged.",
+      "next": "Owner local Node24 locked build, backend/web unit suites, desktop/tablet/mobile browser checks, RBAC and location isolation, stock/purchase/transfer/return mutation and recovery regressions, independent review; main merge and deployment require separate approval."
     }
   }
 }
