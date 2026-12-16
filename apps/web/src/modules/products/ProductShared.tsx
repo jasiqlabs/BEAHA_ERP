@@ -1,7 +1,7 @@
 import {SearchableSelect} from '../../shared/SearchableSelect.tsx';
 import {useEffect,useState} from 'react';
 import type {AuthMe,ProductMasterView} from '@beaha/contracts';
-import {Alert,Busy,Field,Pager,Title,notice} from '../identity/AdminShared.tsx';
+import {DirectoryEmpty,DirectoryReadError,Alert,Busy,Field,Pager,Title,notice} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {productApi,P} from './product-api.ts';
 import type {MasterKind} from './product-api.ts';
@@ -22,8 +22,8 @@ export function useCursor(){
  return {cursor:stack.at(-1)??null,pageNumber:stack.length,previous:stack.length>1,reset:()=>setStack([null]),back:()=>setStack(s=>s.length>1?s.slice(0,-1):s),next:(cursor:string)=>setStack(s=>[...s,cursor])};
 }
 export function Unavailable({onBack}:{onBack:()=>void}){return <main className="workspace-content"><Title title="Access unavailable" back={onBack}/><p role="alert">This product action is unavailable with your current access.</p></main>;}
-export function Empty({message='No matching records'}:{message?:string}){return <section className="workspace-card admin-empty"><h2>{message}</h2><p>Try another search or review your filters.</p></section>;}
-export function Retry({error,reload}:{error:Notice;reload:()=>void}){return <><Alert value={error}/><button className="secondary-button" onClick={reload}>Refresh</button></>;}
+export function Empty({message='No matching records'}:{message?:string}){return <DirectoryEmpty title={message}><p>Try another search or review your filters.</p></DirectoryEmpty>;}
+export function Retry({error,reload}:{error:Notice;reload:()=>void}){return <DirectoryReadError error={error} onRetry={reload} label="Refresh"/>;}
 export function MasterPicker({kind,label,id,selected,onSelect,onUnauthorized,disabled=false,optional=false,error}:{kind:MasterKind;label:string;id:string;selected:Choice|null;onSelect:(r:Choice|null)=>void;onUnauthorized:()=>void;disabled?:boolean;optional?:boolean;error?:Notice|null}){
  return <div className="product-picker-wrap"><SearchableSelect<ProductMasterView> key={kind} id={id} label={label} invalid={error?.field===id} describedBy={error?.field===id?id+'-error':undefined} value={selected?.id??''} selectedLabel={selected?selected.name+(selected.active===false?' · Inactive':''):undefined} placeholder={'Choose '+label.toLowerCase()} clearLabel={optional?'Clear '+label.toLowerCase():undefined} disabled={disabled} load={(search,cursor)=>productApi.masters(kind,{active:true,search,cursor,limit:25})} optionLabel={row=>row.name+(row.abbreviation?' · '+row.abbreviation:'')} onChange={(_,row)=>onSelect(row??null)} errorMessage={e=>notice(e).message} onError={e=>{if(notice(e).status===401)onUnauthorized();}}/>{error?.field===id&&<p id={id+'-error'} className="workspace-note" role="alert">{error.message}</p>}</div>;
 }

@@ -35,6 +35,9 @@ export function notice(e:unknown):Notice{
  return {message:'We could not confirm this action. Check your connection and try again.',status:0};
 }
 export function Alert({value}:{value:Notice|null}){const supportRef=safeSupportReference(value?.supportRef);return value?<div className="admin-alert" role="alert">{safeDisplayMessage(value.message)}{supportRef&&<div>Support reference: {supportRef}</div>}</div>:null;}
+/** Common directory empty and recoverable read states. Mutation errors retain their original flows. */
+export function DirectoryEmpty({title,children}:{title:string;children?:ReactNode}){return <section className="workspace-card admin-empty"><h2>{title}</h2>{children}</section>;}
+export function DirectoryReadError({error,onRetry,label='Refresh list'}:{error:Notice;onRetry:()=>void;label?:string}){return <><Alert value={error}/><button type="button" className="secondary-button" onClick={onRetry}>{label}</button></>;}
 export function Busy({message}:{message?:string}={}){return <LoadingState className="workspace-card" message={message}/>;}
 export function Footer({children}:{children:ReactNode}){return <footer className="workspace-footer admin-footer">{children}</footer>;}
 export function Title({title,subtitle,back,action}:{title:string;subtitle?:string;back?:()=>void;action?:ReactNode}){return <div className="admin-page-heading"><div className="admin-title-row"><div>{back&&<button type="button" className="text-button admin-back" onClick={back}><span aria-hidden="true">← </span>Back</button>}<h1>{title}</h1>{subtitle&&<p className="workspace-subtitle">{subtitle}</p>}</div>{action&&<div className="admin-heading-action">{action}</div>}</div></div>;}

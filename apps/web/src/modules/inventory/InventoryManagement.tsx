@@ -9,7 +9,7 @@ import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {formInputMessage} from '../../shared/api.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {LocationOption,InventoryInwardOption,InventoryInwardCreate,InventoryEntryResult,InventoryStockView,InventoryMovementView} from '@beaha/contracts';
-import {Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
+import {DirectoryEmpty,DirectoryReadError,Alert,Busy,Title,Field,Pager,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {locationApi,L} from '../locations/location-api.ts';
 import {inventoryApi,I} from './inventory-api.ts';
@@ -21,7 +21,7 @@ import {SerialPortal} from './SerialPortal.tsx';
 import {OutwardEntry} from './OutwardEntry.tsx';
 import type {Props,Scope} from './inventory-ui.ts';
 const PHYSICAL_PAGE_SIZE=20;
-function Empty({title,children}:{title:string;children?:React.ReactNode}){return <section className="workspace-card admin-empty"><h2>{title}</h2>{children}</section>;}
+function Empty({title,children}:{title:string;children?:React.ReactNode}){return <DirectoryEmpty title={title}>{children}</DirectoryEmpty>;}
 function Stock({location,me,onUnauthorized,onNavigate}:Scope){
  const [search,setSearch]=useViewPreference('inventory:search',()=>''),[filter,setFilter]=useViewPreference('inventory:filter',()=>''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0);
  const cursor=pages.at(-1)??null;
@@ -36,7 +36,7 @@ function Stock({location,me,onUnauthorized,onNavigate}:Scope){
  {key:'empty',label:'Out of stock items',value:rows?.filter(r=>Number(r.availableQty)===0).length,icon:'close',tone:'danger'},
  {key:'serial',label:'Serial tracked items',value:rows?.filter(r=>r.serialized).length,icon:'package',tone:'neutral'}
  ]}/><form className="enterprise-filter-panel" onSubmit={e=>{e.preventDefault();apply();}}><div className="enterprise-filter-grid"><Field label="Item search" id="stock-search"><input id="stock-search" className="admin-input" aria-label="Search product or barcode" placeholder="Search product or barcode" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/></Field></div><div className="enterprise-filter-footer"><small>Search within the authorized working location.</small><div><button type="button" className="secondary-button" onClick={()=>{setSearch('');setFilter('');setPages([null]);setRev(n=>n+1);}}>Reset</button><button type="button" className="secondary-button" onClick={()=>setRev(n=>n+1)}>Refresh</button></div></div></form><p className="workspace-note">Stock is refreshed while this view is active. Final stock actions are checked again when saved.</p>
- {!result?<Busy message="Loading stock…"/>:result.error?<Alert value={result.error}/>:result.data?<>{result.data.items.length?<DirectoryTable label="Available stock" rows={result.data.items.map(r=>({...r,id:r.skuId}))} columns={[
+ {!result?<Busy message="Loading stock…"/>:result.error?<DirectoryReadError error={result.error} onRetry={()=>setRev(n=>n+1)}/>:result.data?<>{result.data.items.length?<DirectoryTable label="Available stock" rows={result.data.items.map(r=>({...r,id:r.skuId}))} columns={[
  {key:'product',label:'Item',primary:true,render:r=><DirectoryRecordName name={r.productName} detail={r.locationName} onOpen={()=>onNavigate('/inventory/stock/'+r.skuId)}/>},
  {key:'quantity',label:'Available quantity',numeric:true,render:r=><strong>{r.availableQty} {r.unitLabel}</strong>},
  {key:'tracking',label:'Tracking',render:r=>r.serialized?'Serial tracked':'Quantity tracked'},
@@ -56,7 +56,7 @@ function Movements({location,me,onUnauthorized,skuId}:Scope&{skuId?:string}){
  const result=usePage<InventoryMovementView>(JSON.stringify([location.id,me.policyVersion,skuId,cursor,rev,dates]),()=>inventoryApi.movements(location.id,cursor,skuId,dates.from||undefined,dates.to||undefined),onUnauthorized);
  useActiveReadRefresh(!!result,()=>setRev(n=>n+1),!!result&&!result.error);
  return <><form className="enterprise-filter-panel" onSubmit={e=>{e.preventDefault();setDates({from,to});setPages([null]);setRev(n=>n+1);}}><div className="enterprise-filter-grid"><Field id="from" label="From date"><input id="from" type="date" className="admin-input" value={from} max={to||undefined} onChange={e=>setFrom(e.target.value)}/></Field><Field id="to" label="To date"><input id="to" type="date" className="admin-input" value={to} min={from||undefined} onChange={e=>setTo(e.target.value)}/></Field></div><div className="enterprise-filter-footer"><small>Movement dates in the working location.</small><div><button className="primary-button" type="submit">Apply filters</button><button type="button" className="secondary-button" onClick={()=>{setFrom('');setTo('');setDates({from:'',to:''});setPages([null]);setRev(n=>n+1);}}>Reset</button></div></div></form>
- {!result?<Busy message="Loading movements…"/>:result.error?<Alert value={result.error}/>:result.data?<>{<PageSummaryCards busy={false} available={true} label="Movements on this page" cards={[{key:'shown',label:'Movements shown',value:result.data.items.length,icon:'history',tone:'primary'},{key:'plus',label:'Increase movements',value:result.data.items.filter(r=>Number(r.availableDelta)>0).length,icon:'box',tone:'success'},{key:'minus',label:'Decrease movements',value:result.data.items.filter(r=>Number(r.availableDelta)<0).length,icon:'transfer',tone:'neutral'}]}/>}{result.data.items.length?<DirectoryTable label="Movement history" rows={result.data.items.map((r,i)=>({...r,id:r.businessRef+'-'+i}))} columns={[
+ {!result?<Busy message="Loading movements…"/>:result.error?<DirectoryReadError error={result.error} onRetry={()=>setRev(n=>n+1)}/>:result.data?<>{<PageSummaryCards busy={false} available={true} label="Movements on this page" cards={[{key:'shown',label:'Movements shown',value:result.data.items.length,icon:'history',tone:'primary'},{key:'plus',label:'Increase movements',value:result.data.items.filter(r=>Number(r.availableDelta)>0).length,icon:'box',tone:'success'},{key:'minus',label:'Decrease movements',value:result.data.items.filter(r=>Number(r.availableDelta)<0).length,icon:'transfer',tone:'neutral'}]}/>}{result.data.items.length?<DirectoryTable label="Movement history" rows={result.data.items.map((r,i)=>({...r,id:r.businessRef+'-'+i}))} columns={[
  {key:'reference',label:'Reference',primary:true,render:r=><DirectoryRecordName name={r.businessRef} detail={r.skuLabel}/>},
  {key:'location',label:'Location',render:r=>r.locationName},
  {key:'date',label:'Date & recorded by',render:r=><>{new Date(r.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}<small className="directory-secondary">{r.actorDisplay}</small></>},
