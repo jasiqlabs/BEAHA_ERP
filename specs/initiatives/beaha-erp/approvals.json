@@ -1962,5 +1962,33 @@
     },
     "scope": "16-menu grouping and compatible UI presentation only; no new financial/stock/data/permission rules",
     "review": "Existing source, typed API boundaries, prior approved references and generated patterns reviewed. Actual runtime and independent QA pending."
+  },
+  "stock_purchasing_uiux_resubmitted_references_20261216": {
+    "status": "OWNER_SUPPLIED_REFERENCE_PATTERN_EXISTING_SCOPE",
+    "authority": "Owner supplied 14 generated references and explicitly directed completion of remaining implementation, local build/run handled by owner.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "aea713f395a6d57286ea0918a199eee46e9f3f6b",
+    "previous_approval": "stock_purchasing_uiux_20261216",
+    "reference_sha256": {
+      "BEAHA ERP Brands Dashboard-9.png": "a2ba41599a2e523cdc0e6c020d7b091d8629027ed0f2673c6118e0d2a539be2a",
+      "BEAHA ERP Brands Management Dashboard-10.png": "7cc9f949ee342937a8be9626996e0021029a34426a4a7d635b3e9736c0e94902",
+      "BEAHA ERP Categories Dashboard-11.png": "5de0d533f9f2d3eded228fb00b85092908b272af47de7f75e2ee9d0315d15875",
+      "BEAHA ERP Inventory Dashboard-13.png": "8eddda8db2a869514d6ac6b0c5bc74eb422afdd104742dd74b112233aeae561b",
+      "BEAHA ERP Items Dashboard-5.png": "1509e167c69e77ae787517938839aa6ddcd58a19023637ddf5d875c1944c7835",
+      "BEAHA ERP Items Dashboard-6.png": "f6352ac28779ad1a3b248faeeaaa0ed57cd2e73530fbb0788bde8c09aa2c1a26",
+      "BEAHA ERP Product Catalog Dashboard-7.png": "ff00246899effd1f8933333868c853014f0d89922bdc6d824e85cdd11021a1fc",
+      "BEAHA ERP Product Catalog Dashboard-8.png": "3b33f0478b0d087303ab2139eb4c7ca9fbb4a5515fae2231348795a04d7a422a",
+      "BEAHA ERP Purchase Management Dashboard-14.png": "f7f3a455fdd7f7a8fcfcb4d127ae167a6932bdf3c22017f05156867b8babf9d7",
+      "BEAHA ERP Stock & Purchasing Dashboard-1.png": "7136684654a2a58968383eae3240ec4cd2283a0186d7fd1dfabd456a6c20ba2a",
+      "BEAHA ERP Stock & Purchasing Dashboard-2.png": "f38c585168acf7d1491b05c43bf3d812d3b106f0a22744a6bbf24cd5e0513084",
+      "BEAHA ERP Stock & Purchasing Dashboard-3.png": "3ef8e4bded440f0fe81edf25f739058e87cce88d0ead787b29550c34b3b87ebb",
+      "BEAHA ERP Stock & Purchasing Showcase-4.webp": "5caf817d08da740313f814b2a608f1e997198a609ad82b8775b331a472e5d70c",
+      "BEAHA ERP Stock Overview Dashboard-12.png": "7e1aa8cb7d43be40d89d6e9d113a0f1b1280270e920f5016f775e94c834fa56a"
+    },
+    "scope": "Compatible presentation only: 16 existing menus, shared directory visual hierarchy, current-page metrics explicitly labeled (no total across pages without authorized aggregate), item variant drilldown on demand, permission-gated master quick-add and current catalog actions, compact transaction forms and existing legal/financial state transitions. Existing accepted original module patterns remain for unillustrated states.",
+    "excluded": "Unsupported hierarchy, brand logos and master fields, hard delete, cross-branch stock projection, unapproved valuation/reorder/trend, import/export/duplicate, fabricated figures, new status and payment terms. No new schema, grant, financial/stock policy, product image listing projection or unauthorised API.",
+    "runtime": "NOT_RUN_OWNER_DIRECTED; local owner verification and independent QA remain required."
   }
 }

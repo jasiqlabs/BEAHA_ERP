@@ -7864,6 +7864,12 @@
     "status": "IN_PROGRESS",
     "scope": "16-menu grouping and compatible UI presentation only; no new financial/stock/data/permission rules",
     "tracker": "modules/products/tasks.md",
-    "approval": "stock_purchasing_uiux_20261216"
+    "approval": "stock_purchasing_uiux_20261216",
+    "reference_refresh": {
+      "approval": "stock_purchasing_uiux_resubmitted_references_20261216",
+      "entry": "aea713f395a6d57286ea0918a199eee46e9f3f6b",
+      "mode": "SOURCE_ONLY_OWNER_LOCAL_VERIFICATION",
+      "status": "IN_PROGRESS"
+    }
   }
 }
