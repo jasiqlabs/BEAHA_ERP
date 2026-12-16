@@ -40,3 +40,6 @@
 .lead-call{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .lead-form{grid-template-columns:repeat(2,minmax(0,1fr))}.lead-form>.admin-field:has(textarea){grid-column:1/-1}.lead-form>.admin-field:first-of-type{grid-column:1/-1}
 @media(max-width:767px){.lead-form{grid-template-columns:minmax(0,1fr)}.lead-action-dialog{padding:16px}}
+
+/* Keep dropdown results within the scrollable modal rather than clipping absolute overlays. */
+.lead-action-dialog .searchable-select-panel{position:static;margin-top:4px;box-shadow:none}.lead-action-dialog .searchable-select-options{max-height:min(220px,30dvh)}
