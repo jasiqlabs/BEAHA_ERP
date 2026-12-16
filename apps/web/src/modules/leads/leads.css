@@ -30,3 +30,13 @@
 @media(min-width:1300px){.lead-kpis .directory-summary:not(.directory-summary-four){grid-template-columns:repeat(6,minmax(0,1fr))}.lead-kpis .directory-summary:not(.directory-summary-four) .directory-summary-card{padding:12px}.lead-kpis .directory-summary:not(.directory-summary-four) .directory-summary-value{font-size:22px}}
 @media(max-width:1100px){.lead-filter-grid,.lead-kpis .directory-summary-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.lead-kpis .directory-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.lead-kpis .directory-summary-card:first-child{grid-column:auto}.lead-filter-grid,.lead-detail-grid{grid-template-columns:minmax(0,1fr)}.lead-filter-panel,.lead-profile-info,.lead-profile-header{padding:14px}.lead-actions{width:100%}.lead-actions button{flex:1 1 auto;min-width:0}.lead-profile-person h2{font-size:20px}.lead-form-footer .primary-button{min-width:0}}
+
+/* Native dialog: small-screen friendly, theme-safe and bounded; preserve scroll for recovery actions. */
+.lead-action-dialog{width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 32px);margin:auto;padding:22px;border:1px solid var(--border);border-radius:var(--card-radius);background:var(--surface);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:auto}
+.lead-action-dialog[open]{display:grid;gap:16px}.lead-action-dialog::backdrop{background:rgba(12,23,41,.55)}
+.lead-dialog-header{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:12px}.lead-dialog-header h2{font-size:18px;margin:0}
+.lead-dialog-close{min-width:40px;min-height:40px;display:grid;place-items:center}.lead-dialog-close svg{width:20px;height:20px}
+.lead-dialog-body{display:grid;gap:14px;min-width:0}.lead-dialog-body :is(.admin-input,.admin-select){min-width:0;width:100%;min-height:44px}
+.lead-call{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.lead-form{grid-template-columns:repeat(2,minmax(0,1fr))}.lead-form>.admin-field:has(textarea){grid-column:1/-1}.lead-form>.admin-field:first-of-type{grid-column:1/-1}
+@media(max-width:767px){.lead-form{grid-template-columns:minmax(0,1fr)}.lead-action-dialog{padding:16px}}

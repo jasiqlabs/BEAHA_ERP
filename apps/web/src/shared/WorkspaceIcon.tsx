@@ -68,6 +68,7 @@ const metadata:Record<string,{icon:IconName;description:string}>={
  '/billing/series':{icon:'receipt',description:'Review verified billing series and branch bindings'},
  '/complaints':{icon:'headset',description:'Register and review scoped service complaints'},
  '/leads':{icon:'personAdd',description:'Manage inquiries in assigned branches'},
+ '/leads/follow-ups':{icon:'calendar',description:'Review overdue and upcoming appointments'},
  '/purchase-returns/history':{icon:'history',description:'Review recorded purchase returns in assigned branches and warehouses'},
  '/purchase-returns':{icon:'return',description:'Find eligible items from an original supplier purchase'},
  '/sales-returns':{icon:'return',description:'Find eligible items from an original sale'},

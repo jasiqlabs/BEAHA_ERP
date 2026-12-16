@@ -20,4 +20,13 @@ test('history retains prior appointment when status Lost, rejects invalid order 
 
 test('status choices exclude scheduling without the separate follow-up permission',()=>{assert.deepEqual(web.leadStatusChoices(false),['NEW','IN_PROGRESS','CONVERTED','LOST']);assert.deepEqual(web.leadStatusChoices(true),['NEW','IN_PROGRESS','FOLLOW_UP_SCHEDULED','CONVERTED','LOST']);});
 
-// Directory KPI parsing is an additive response contract; old clients remain compatible.
+test('directory totals and appointment buckets are validated and transported without changing legacy responses',async()=>{
+ const summary={total:9,open:5,overdue:1,today:2,upcoming:1,converted:3,lost:1};
+ assert.deepEqual(web.parseLeadPage({items:[row],nextCursor:null,summary},viewer,branch).summary,summary);
+ assert.equal(web.parseLeadPage({items:[row],nextCursor:null},viewer,branch).summary,undefined);
+ for(const invalid of [{...summary,total:10},{...summary,overdue:-1},{...summary,today:6},{...summary,converted:'3'}])assert.throws(()=>web.parseLeadPage({items:[],nextCursor:null,summary:invalid},viewer),{code:'BAD_RESPONSE'});
+ adapter.reset({items:[],nextCursor:null,summary});
+ await web.leadApi.list({branchIds:branch,includeSummary:'true',bucket:'overdue',sort:'followup'},viewer);
+ const q=new URL(adapter.calls[0].path,'https://example.test').searchParams;
+ assert.equal(q.get('branchIds'),branch);assert.equal(q.get('bucket'),'overdue');assert.equal(q.get('sort'),'followup');assert.equal(q.get('includeSummary'),'true');
+});

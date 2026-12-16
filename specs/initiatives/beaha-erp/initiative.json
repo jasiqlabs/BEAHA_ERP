@@ -7906,11 +7906,14 @@
     "branch": "feature/beaha-lead-management-uiux-20261216",
     "base": "edeb3d5c31890ec04cab7ab144143c8aeeee4465",
     "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
-    "status": "APPROVED_DESIGN_BACKEND_PENDING",
+    "status": "LEAD_REFINEMENT_SOURCE_CANDIDATE_LOCAL_VERIFICATION_PENDING",
     "design": {
       "dld_sha256": "98bcc870a5d0c483c83613f641df61b126ba04348f29ee00f8abfaf2415ae67b",
       "uiux_sha256": "002294f0e2cea346a6cadfc477875f24ff5cc1e7cb99bdc9fce78b8ef3472e84"
     },
-    "next": "Read-only aggregate and follow-up filters; review then Web. Original QA and actual local verification retained."
+    "next": "Local Node24 locked build/unit, actual DB/API/visual and original QA cases, independent review. No merge/deploy.",
+    "backend_revision": "22777d38835794fadf69be6354181953d5a16278",
+    "frontend_revision": "bfc1582d43e85aebb9eaf971eebfe9453d8c47ce",
+    "review": "Same-agent source review; not independent."
   }
 }
