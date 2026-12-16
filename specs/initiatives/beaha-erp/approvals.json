@@ -1990,5 +1990,17 @@
     "scope": "Compatible presentation only: 16 existing menus, shared directory visual hierarchy, current-page metrics explicitly labeled (no total across pages without authorized aggregate), item variant drilldown on demand, permission-gated master quick-add and current catalog actions, compact transaction forms and existing legal/financial state transitions. Existing accepted original module patterns remain for unillustrated states.",
     "excluded": "Unsupported hierarchy, brand logos and master fields, hard delete, cross-branch stock projection, unapproved valuation/reorder/trend, import/export/duplicate, fabricated figures, new status and payment terms. No new schema, grant, financial/stock policy, product image listing projection or unauthorised API.",
     "runtime": "NOT_RUN_OWNER_DIRECTED; local owner verification and independent QA remain required."
+  },
+  "enterprise_directory_consistency_20261216": {
+    "status": "OWNER_APPROVED_SHARED_EXISTING_DESIGN_PATTERN",
+    "authority": "Owner explicitly approved one common ERP design system using Users and Roles as the reference for KPI dimensions and clickable filtering, tables, search/filters/pagination, status/actions and loading/empty/error states; reuse where possible and introduce a shared component only if needed.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "62ca79d39fee04769be1e1439b966b7b478b70dd",
+    "prior_approval": "stock_purchasing_uiux_resubmitted_references_20261216",
+    "reference": "Actual Users and Roles directory source and shared enterprise-admin styles at the entry revision; earlier approved generated UI reference patterns retained for specific workflows.",
+    "scope": "This branch standardizes the currently authorized Stock & Purchasing directories and extracts two common directory feedback components also consumed by Users/Roles. It does not assert visual parity or review of all 21 modules. Counts remain explicitly page-scoped where current APIs do not supply authorized directory aggregates. KPI actions are enabled only for existing supported server-side filters: item and master status, master-authorized catalog active/inactive, purchase state and transfer state. No client-side fake directory filter or synthetic aggregate. Stock/serial/movements/suppliers/return metrics and unsupported breakdowns remain informational. Catalog grid and transactional entry layouts retain their approved business-specific patterns. No backend/API/schema/dependency, mutation, permission, finance or inventory policy changes.",
+    "verification": "NOT_RUN_OWNER_DIRECTED: no project build, typecheck, test suite, browser/visual/accessibility/performance, integration or independent QA executed in this session; owner handles local build/run. Same-agent source inspection only. Existing original QA dispositions and prior evidence preserved. No merge, deployment or CI. Resolver NOT_RUN."
   }
 }

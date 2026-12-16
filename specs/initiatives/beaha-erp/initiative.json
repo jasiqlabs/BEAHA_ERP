@@ -7881,6 +7881,46 @@
       "scope_limits": "Reference pattern adaptation only. Page-scoped counters explicitly labelled; no invented aggregate/trend, category hierarchy, product-grid image projection, cross-branch stock, valuation/reorder, destructive deletion or unapproved operations. Purchase draft remains responsive full page; supplier quick-add uses existing guarded dialog workflow.",
       "verification": "NOT_RUN_OWNER_DIRECTED: no local build, unit tests, browser runtime, integration, performance measurement or independent QA this turn. Existing prior test records unchanged.",
       "next": "Owner local Node24 locked build, backend/web unit suites, desktop/tablet/mobile browser checks, RBAC and location isolation, stock/purchase/transfer/return mutation and recovery regressions, independent review; main merge and deployment require separate approval."
+    },
+    "enterprise_directory_consistency": {
+      "approval": "enterprise_directory_consistency_20261216",
+      "entry": "62ca79d39fee04769be1e1439b966b7b478b70dd",
+      "source_revision": "be1b14c217810e6e8ff061e0853a6a9c91cdfc11",
+      "status": "SOURCE_CANDIDATE_LOCAL_VERIFICATION_PENDING",
+      "main_at_checkpoint": "affb7784234ffb300d394db156a69410982ddd1b",
+      "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+      "files": [
+        "apps/web/src/modules/identity/AdminShared.tsx",
+        "apps/web/src/modules/identity/RoleManagement.tsx",
+        "apps/web/src/modules/identity/UserManagement.tsx",
+        "apps/web/src/modules/inventory/InventoryManagement.tsx",
+        "apps/web/src/modules/inventory/SerialPortal.tsx",
+        "apps/web/src/modules/inventory/inventory.css",
+        "apps/web/src/modules/products/ProductCatalog.tsx",
+        "apps/web/src/modules/products/ProductDirectory.tsx",
+        "apps/web/src/modules/products/ProductMasters.tsx",
+        "apps/web/src/modules/products/ProductShared.tsx",
+        "apps/web/src/modules/products/products.css",
+        "apps/web/src/modules/purchase-returns/PurchaseReturnHistory.tsx",
+        "apps/web/src/modules/purchases/PurchaseManagement.tsx",
+        "apps/web/src/modules/purchases/purchases.css",
+        "apps/web/src/modules/stock-transfers/TransferManagement.tsx",
+        "apps/web/src/shared/DirectorySummary.tsx",
+        "apps/web/src/shared/directory-summary.css",
+        "apps/web/src/shared/return-workspace.css"
+      ],
+      "implementation_commits": [
+        "f9c956fc9858e21b8afe8bb68c86313177957fc9",
+        "64f3937d9a9d5221492f1c786848e5c19efd6859",
+        "20829ae517d36905f043be5ba2674d198a5dddc4",
+        "2015c304100bd466d2d2fac6a30d5a73e826e18c",
+        "be1b14c217810e6e8ff061e0853a6a9c91cdfc11"
+      ],
+      "authority": "Owner explicitly approved one common ERP design system using Users and Roles as the reference for KPI dimensions and clickable filtering, tables, search/filters/pagination, status/actions and loading/empty/error states; reuse where possible and introduce a shared component only if needed.",
+      "source_review": "Compared actual Users/Roles and stock/purchasing source and reused enterprise-admin styling, SummaryCards/DirectoryTable/RecordActions/StatusBadge/Pager/Field/useDebouncedSearch. Removed stock-only KPI and conflicting directory styles; added shared DirectoryEmpty and DirectoryReadError, consumed by reference directories and affected modules. Reviewed existing typed API filter support, retained access boundaries and transaction handlers, added no server requests except bounded existing filter/search calls from user changes. Fixed duplicate pager found during source review before checkpoint. Exact changed paths read via authenticated GitHub. Same agent, not independent.",
+      "scope_limits": "This branch standardizes the currently authorized Stock & Purchasing directories and extracts two common directory feedback components also consumed by Users/Roles. It does not assert visual parity or review of all 21 modules. Counts remain explicitly page-scoped where current APIs do not supply authorized directory aggregates. KPI actions are enabled only for existing supported server-side filters: item and master status, master-authorized catalog active/inactive, purchase state and transfer state. No client-side fake directory filter or synthetic aggregate. Stock/serial/movements/suppliers/return metrics and unsupported breakdowns remain informational. Catalog grid and transactional entry layouts retain their approved business-specific patterns. No backend/API/schema/dependency, mutation, permission, finance or inventory policy changes.",
+      "verification": "NOT_RUN_OWNER_DIRECTED: no project build, typecheck, test suite, browser/visual/accessibility/performance, integration or independent QA executed in this session; owner handles local build/run. Same-agent source inspection only. Existing original QA dispositions and prior evidence preserved. No merge, deployment or CI. Resolver NOT_RUN.",
+      "next": "Owner local locked Node24 build and affected unit suites, actual desktop/tablet/mobile and light/dark/system directory comparisons against Users/Roles, search/empty/error/filter/pagination/menu/permissions regressions, restricted-location and transaction integration, independent QA before separate merge approval."
     }
   }
 }
