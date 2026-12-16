@@ -17,3 +17,10 @@
 .inv-entry-layout .inv-submit{justify-content:flex-end}
 @media(min-width:1280px){.inv-entry-layout{grid-template-columns:minmax(290px,1fr) minmax(0,1.8fr)}.inv-entry-layout>.inv-picker{position:sticky;top:12px;max-height:calc(100dvh - 160px);overflow:auto;overscroll-behavior:contain}.inv-entry-layout .inv-options article{padding-block:8px}}
 @media(max-width:639px){.inv-entry-layout .inv-entry{padding:12px}.inv-entry-layout .inv-submit>button{flex:1 1 auto}}
+
+.inv-tabs .secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.inv-tabs .workspace-icon{width:18px;height:18px;flex:none}
+.inv-overview-actions .secondary-button{min-height:46px;background:var(--surface);flex:1 1 128px;min-width:0}
+.inv-overview-actions .secondary-button[aria-pressed=true]{background:var(--action-soft)}
+.inv-overview-actions .secondary-button:hover{border-color:var(--action)}
+.inventory-workspace .stock-page-summary{margin-top:4px}

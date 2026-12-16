@@ -1,3 +1,6 @@
+import {PageSummaryCards} from '../../shared/DirectorySummary.tsx';
+import {RecordActions} from '../identity/RecordActions.tsx';
+import type {RecordAction} from '../identity/record-actions.ts';
 import {DirectoryTable,DirectoryRecordName} from '../../shared/DirectoryTable.tsx';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
@@ -29,6 +32,7 @@ function HistoryList({p}:{p:Props}){
  function apply(){if(busy)return;const q=number.trim();if(!date(from)||!date(to)||from&&to&&from>to){setFilterError({message:'Choose a valid date range.'});return;}if(q.length>120){setFilterError({message:'Enter a valid original supplier invoice or return number.'});return;}if(scope==='location'&&!location){setFilterError({message:'Choose an assigned branch or warehouse.'});return;}setFilterError(null);setApplied({...(scope==='location'&&location?{locationIds:location.id}:{}),...(from?{from}:{}),...(to?{to}:{}),...(q?{numberSearch:q}:{})});}
  const canStart=['purchase_returns.view','purchase_returns.lookup','locations.context'].every(k=>p.me.deliveredActions.includes(k));
  return <main className="workspace-content return-page"><Title title="Purchase return history" subtitle="Recorded returns in your assigned branches and warehouses" back={()=>p.onNavigate('/home')} action={canStart?<button className="primary-button" onClick={()=>p.onNavigate('/purchase-returns')}>New return</button>:undefined}/>
+ <PageSummaryCards busy={busy} available={!!page&&!error} label="Recorded returns on this page" cards={[{key:'shown',label:'Returns shown',value:page?.items.length,icon:'return',tone:'primary'},{key:'branch',label:'Branch returns',value:page?.items.filter(r=>r.locationType==='BRANCH').length,icon:'building',tone:'neutral'},{key:'warehouse',label:'Warehouse returns',value:page?.items.filter(r=>r.locationType==='WAREHOUSE').length,icon:'warehouse',tone:'neutral'}]}/>
  <form className="workspace-card return-panel" onSubmit={e=>{e.preventDefault();apply();}}><h2>Find recorded returns</h2><div className="return-grid">
  <Field label="Location scope" id="purchase-return-history-location"><select className="admin-select" id="purchase-return-history-location" value={scope} disabled={busy} onChange={e=>setScope(e.target.value==='location'?'location':'all')}><option value="all">All assigned locations</option>{location&&<option value="location">{location.name} ({location.type==='WAREHOUSE'?'Warehouse':'Branch'})</option>}</select></Field>
  <Field label="From" id="purchase-return-history-from"><input className="admin-input" type="date" id="purchase-return-history-from" value={from} disabled={busy} onChange={e=>setFrom(e.target.value)}/></Field>
@@ -41,7 +45,7 @@ function HistoryList({p}:{p:Props}){
  {key:'supplier',label:'Supplier / invoice',render:r=><>{r.supplierName}<small className="directory-secondary">{r.originalInvoiceDisplay}</small></>},
  {key:'location',label:'Location',render:r=><>{r.locationName}<small className="directory-secondary">{r.locationType==='WAREHOUSE'?'Warehouse':'Branch'}</small></>},
  ...(cost?[{key:'total',label:'Return value',numeric:true,render:(r:PurchaseReturnHistorySummary)=>r.totalMinor!==undefined?displayMinor(r.totalMinor):'Not available'},{key:'refund',label:'Recorded refund',numeric:true,render:(r:PurchaseReturnHistorySummary)=>r.refundMinor!==undefined?displayMinor(r.refundMinor):'Not available'},{key:'credit',label:'Recorded credit',numeric:true,render:(r:PurchaseReturnHistorySummary)=>r.creditMinor!==undefined?displayMinor(r.creditMinor):'Not available'}]:[]),
- {key:'actions',label:'Actions',render:r=><div className="return-actions"><button className="text-button" onClick={()=>p.onNavigate(ROOT+'/'+r.returnRef)}>View return</button><InvoiceLink p={p} r={r}/></div>}
+ {key:'actions',label:'Actions',render:r=>{const actions:RecordAction[]=[{label:'View return',path:ROOT+'/'+r.returnRef}];if(sourceLink&&r.originalPurchaseRef)actions.push({label:'View original purchase',path:'/purchases/'+r.originalPurchaseRef});return <RecordActions name={'Return '+r.returnNumber} scopeKey={p.me.policyVersion+'|'+r.returnRef} actions={actions} onNavigate={p.onNavigate} onUnauthorized={p.onUnauthorized}/>;}}
  ]}/>:<section className="workspace-card admin-empty"><p>No recorded purchase returns match these filters.</p></section>}
  <div className="return-actions">{applied.cursor&&<button className="secondary-button" onClick={()=>setApplied(v=>({...v,cursor:undefined}))}>First page</button>}{page.nextCursor&&<button className="secondary-button" onClick={()=>setApplied(v=>({...v,cursor:page.nextCursor??undefined}))}>Next page</button>}</div></>}</main>;
 }
