@@ -2,7 +2,7 @@ import {noteWorkspaceChange} from '../../platform/workspace-changes.ts';
 import {operationDiagnostic} from '../../platform/request-observability.ts';
 import {randomUUID} from 'node:crypto';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,cursorBinding,decodeCursor,encodeCursor,prefixPattern} from '../identity/public.ts';
+import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest,assertSamePayload,cursorBinding,decodeCursor,encodeCursor} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {CustomerInputError,parseCustomerCreate,parseCustomerDirectory,parseCustomerLookup,parseCustomerDetail,parseCustomerEdit,parseCustomerCorrection} from './customer-input.ts';
@@ -10,7 +10,7 @@ import {CUSTOMER_ACTION as A,customerCreateConfirmation,minimalCustomer,director
 import type {CustomerRow} from './customer-policy.ts';
 import {customerSourceBucket,sourceLimit,lookupWait} from './customer-lookup-policy.ts';
 import {admitCustomerLookup} from './customer-lookup-rate.ts';
-import {customerDirectoryPage} from './customer-directory-store.ts';
+import {applyCustomerDirectoryMatch,customerDirectoryPage} from './customer-directory-store.ts';
 import type {CustomerDirectorySources} from './customer-directory-store.ts';
 
 type Request={token:unknown;csrf?:unknown};
@@ -56,8 +56,7 @@ export class CustomerService{
       const binding=cursorBinding(keys.cursor,a,'customers-directory',{locationId:context.id,match:x.match,limit:x.limit});
       const anchor=decodeCursor(keys.cursor,binding,x.cursor);
       const q=tx('customers_customer').select('id','name','mobile_e164','address','created_at',tx.raw('lower(name) AS name_key'));
-      if(x.match.kind==='exactMobile')q.where('mobile_e164',x.match.value);
-      else if(x.match.kind==='namePrefix')q.whereRaw("lower(name) LIKE lower(?) ESCAPE '!'",[prefixPattern(x.match.value)]);
+      applyCustomerDirectoryMatch(q,x.match);
       if(anchor)q.whereRaw('(lower(name),id) > (?,?::uuid)',anchor);
       const rows=await q.orderByRaw('lower(name) ASC').orderBy('id').limit(x.limit+1) as Row[];
       const last=rows[x.limit-1];

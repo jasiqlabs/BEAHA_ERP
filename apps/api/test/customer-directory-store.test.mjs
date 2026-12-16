@@ -40,3 +40,11 @@ test('invalid or inconsistent aggregate counts fail instead of displaying false 
   const f=fixture(counts);await assert.rejects(()=>customerDirectoryPage(f.tx,actor(['customers.view']),branch,input(),key));
  }
 });
+test('partial directory search matches escaped name substrings and mobile digits',async()=>{
+ const f=fixture({total:'1',new_this_month:'0'});
+ await customerDirectoryPage(f.tx,actor(['customers.view']),branch,input({search:'7999'}),key);
+ assert.ok(f.calls.some(x=>x[0]==='whereRaw'&&x[1].includes('c.mobile_e164 LIKE ?')&&x[2][0]==='%7999%'&&x[2][1]==='%7999%'));
+ const g=fixture({total:'1',new_this_month:'0'});
+ await customerDirectoryPage(g.tx,actor(['customers.view']),branch,input({search:'A%_!'}),key);
+ assert.ok(g.calls.some(x=>x[0]==='whereRaw'&&!x[1].includes('mobile_e164')&&x[2][0]==='%A!%!_!!%'));
+});

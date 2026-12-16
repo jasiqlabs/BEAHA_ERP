@@ -1,6 +1,7 @@
 import type {Knex} from 'knex';
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
-import {cursorBinding,decodeCursor,encodeCursor,prefixPattern,denied,invalid} from '../identity/public.ts';
+import {cursorBinding,decodeCursor,encodeCursor,denied,invalid} from '../identity/public.ts';
+import {containsPattern} from './customer-input.ts';
 import type {parseCustomerDirectory} from './customer-input.ts';
 import {directoryCustomer} from './customer-policy.ts';
 import type {CustomerRow} from './customer-policy.ts';
@@ -23,6 +24,15 @@ function count(value:unknown){
  if(typeof value!=='string'||!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value)))throw invalid('search','The customer totals could not be confirmed.');
  return Number(value);
 }
+export function applyCustomerDirectoryMatch(q:Knex.QueryBuilder,match:Input['match'],tableAlias=''){
+ const col=(name:string)=>tableAlias?`${tableAlias}.${name}`:name;
+ if(match.kind==='exactMobile')q.where(col('mobile_e164'),match.value);
+ else if(match.kind==='partial'){
+  const nameLike=containsPattern(match.value);
+  if(match.mobileDigits)q.whereRaw(`(lower(${col('name')}) LIKE lower(?) ESCAPE '!' OR ${col('mobile_e164')} LIKE ? ESCAPE '!')`,[nameLike,containsPattern(match.mobileDigits)]);
+  else q.whereRaw(`lower(${col('name')}) LIKE lower(?) ESCAPE '!'`,[nameLike]);
+ }
+}
 /** All filters apply before cursor and page limit. Count once, never count a page.
  * Caller has verified customers.view and the current working branch in this transaction. */
 export async function customerDirectoryPage(tx:Tx,a:AuthorizedIdentity,branchId:string,x:Input,key:Buffer,sources?:CustomerDirectorySources){
@@ -34,8 +44,7 @@ export async function customerDirectoryPage(tx:Tx,a:AuthorizedIdentity,branchId:
  const binding=cursorBinding(key,a,'customers-directory-filtered',{locationId:branchId,match:x.match,limit:x.limit,createdPeriod:f.createdPeriod,purchaseActivity:f.purchaseActivity,storeCredit:f.storeCredit,...(f.createdPeriod?{month:months.current}:{})});
  const anchor=decodeCursor(key,binding,x.cursor);
  const q=tx('customers_customer as c');
- if(x.match.kind==='exactMobile')q.where('c.mobile_e164',x.match.value);
- else if(x.match.kind==='namePrefix')q.whereRaw("lower(c.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(x.match.value)]);
+ applyCustomerDirectoryMatch(q,x.match,'c');
  if(f.createdPeriod)q.where('c.created_at','>=',f.createdPeriod==='this_month'?months.current:months.previous).where('c.created_at','<',f.createdPeriod==='this_month'?months.next:months.current);
  const includePurchases=purchaseAllowed&&(f.includeSummary||!!f.purchaseActivity);
  const includeCredit=creditAllowed&&(f.includeSummary||!!f.storeCredit);
