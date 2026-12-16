@@ -14,7 +14,7 @@ import type {Choice,Props} from './ProductShared.tsx';
 import {QuickMasterAdd} from './QuickMasterAdd.tsx';
 import type {MasterKind} from './product-api.ts';
 import {InitialSetupFields} from './InitialSetupFields.tsx';
-import {blankSetup,prepareInitialSetup,hasSetup} from './item-setup-plan.ts';
+import {blankSetup,prepareInitialSetup,hasSetup,initialSkuConflict} from './item-setup-plan.ts';
 import type {SetupDraft,InitialSetup} from './item-setup-plan.ts';
 import {SkuFields,blankSku,skuPayload} from './ProductSkuFields.tsx';
 type UnitDraft={unit:Choice;numerator:string;denominator:string};
@@ -45,12 +45,14 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh,embedded=false,c
  function build():Payload{
   if(!name.trim())throw new FormInputFault('Enter the product name.');
   if(!base)throw new FormInputFault('Choose the base unit.');
+  if(newUnit)throw new FormInputFault('Add the selected alternate purchase unit conversion or clear the selection before saving.');
   if(kind==='SERVICE'&&serialized)throw new FormInputFault('Services do not use physical serial stock.');
   if(units.some(u=>!validateRatio(u.numerator)||!validateRatio(u.denominator)))throw new FormInputFault('Enter positive whole-number unit ratios.');
   const data={name:name.trim(),kind,brandId:brand?.id??null,groupId:group?.id??null,categoryId:category?.id??null,baseUnitId:base.id,serialized,hsn:hsn.trim()||null,description:description.trim()||null,tagIds:tags.map(t=>t.id),unitMappings:[{unitId:base.id,numerator:'1',denominator:'1'},...units.map(u=>({unitId:u.unit.id,numerator:u.numerator,denominator:u.denominator}))]};
   if(row)return {...data,expectedVersion:row.version};
   const drafts=skus.map((s,i)=>{try{return skuPayload(s);}catch(e){setSelectedVariant(variantKeys[i]!);throw e;}});
   if(!drafts.length)throw new FormInputFault('Add at least one sellable item.');
+  const conflict=initialSkuConflict(drafts);if(conflict){setSelectedVariant(variantKeys[conflict.index]!);throw new FormInputFault(conflict.message);}
   return {...data,skus:drafts};
  }
  function save(){clear();try{const payload=build();if(!row){const plans=skus.map((s,i)=>{try{return prepareInitialSetup(skuPayload(s),setup[i]??blankSetup(),me.deliveredActions);}catch(e){setSelectedVariant(variantKeys[i]!);throw e;}});submittedSetup.current=plans.some(hasSetup)?{actor:me.user.id,policyVersion:me.policyVersion,plans}:undefined;}m.submit(payload);}catch(e){setLocal({message:formInputMessage(e,'Review the product details.')});}}
@@ -73,9 +75,10 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh,embedded=false,c
  <Field label="Serial number / IMEI tracking" id="serialized" error={error}><select className="admin-select" id="serialized" aria-describedby="product-serial-guidance" disabled={locked||kind==='SERVICE'} value={String(serialized)} onChange={e=>{setSerialized(e.target.value==='true');clear();}}><option value="false">{kind==='SERVICE'?'Not applicable':'No — quantity tracking'}</option><option value="true">Yes — serial tracking</option></select></Field></div><div id="product-serial-guidance" className="product-conversion"><strong>{kind==='SERVICE'?'No physical inventory':serialized?'Serial numbers and IMEIs':'Quantity-based inventory'}</strong><p className="workspace-note">{kind==='SERVICE'?'Services do not use physical stock or serial numbers.':serialized?'All variants inherit this setting. Enter the unique serial number of each physical unit and its IMEI number(s), if applicable, when receiving stock through Stock inward or Purchases after saving the item.':'Choose serial tracking for devices or appliances that require individual serial numbers or IMEIs. Otherwise, stock is recorded by quantity through Stock inward or Purchases after saving.'}</p></div>
 
 
- <details className="product-advanced" open={units.length>0||undefined}><summary>Alternate units &amp; conversions</summary><p className="workspace-note">{base?base.name+' has base ratio 1 / 1.':'Choose the base unit first.'} Changing the base unit resets alternate conversions for review.</p>
+ <details className="product-advanced" open={units.length>0||undefined}><summary>Alternate purchase / stock units &amp; conversions</summary><p className="workspace-note">{base?base.name+' has base ratio 1 / 1.':'Choose the base unit first.'} Changing the base unit resets alternate conversions for review.</p>
  {units.map((u,j)=><section className="product-conversion" key={u.unit.id}><strong>{u.unit.name}</strong><div className="product-grid">{(['numerator','denominator'] as const).map(k=><Field key={k} label={k==='numerator'?'Numerator':'Denominator'} id={k+'-'+j}><input className="admin-input" id={k+'-'+j} inputMode="numeric" pattern="[1-9][0-9]*" maxLength={19} required value={u[k]} disabled={locked} onChange={e=>{setUnits(old=>old.map((x,n)=>n===j?{...x,[k]:e.target.value}:x));clear();}}/></Field>)}</div><button type="button" className="text-button" disabled={locked} onClick={()=>setUnits(old=>old.filter((_,n)=>n!==j))}>Remove conversion</button></section>)}
- <div className="product-quick-field"><MasterPicker kind="unit" label="Alternate unit" id="alternate-unit" selected={newUnit} onSelect={setNewUnit} onUnauthorized={onUnauthorized} disabled={locked||!base}/>{addButton("unit","alternate","unit",!base)}</div>
+ <div className="product-quick-field"><MasterPicker kind="unit" label="Alternate purchase / stock unit" id="alternate-unit" selected={newUnit} onSelect={v=>{setNewUnit(v);clear();}} onUnauthorized={onUnauthorized} optional disabled={locked||!base}/>{addButton("unit","alternate","unit",!base)}</div>
+ {newUnit&&<p className="workspace-note">{newUnit.id===base?.id||units.some(u=>u.unit.id===newUnit.id)?'This unit is already configured. Clear the selection or choose another unit.':'Add the selected unit and review its conversion ratio before saving.'}</p>}
  <button type="button" className="secondary-button" disabled={locked||!newUnit||newUnit.id===base?.id||units.some(u=>u.unit.id===newUnit?.id)} onClick={()=>{if(newUnit){setUnits(old=>[...old,{unit:newUnit,numerator:'1',denominator:'1'}]);setNewUnit(null);clear();}}}>Add conversion</button>
  </details></section>
  {!row&&<section className="workspace-card admin-form product-section product-variants">
