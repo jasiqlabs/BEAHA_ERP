@@ -2010,6 +2010,17 @@
     "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
     "reviewed_revision": "edbb89b4d288b639fde560b84b402034f6e55ceb",
     "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
-    "scope": "Existing FR-012/015 and BE-07 inventory owner: optional working-location quantities for active goods family and SKU, exact active sellable quantity sum in base unit, variant count, authorized SKU sale rate, existing private image references and detail variant browsing, shared directory and Catalog visual refinements. No new grants, schema migrations, mutations, public storage URLs, cross-location stock or inactive/service stock projection. No local app build/run per owner prior direction; independent QA pending."
+    "scope": "Existing FR-012/015 and BE-07 inventory owner: optional working-location quantities for active goods family and SKU, exact active sellable quantity sum in base unit, variant count, authorized SKU sale rate, existing private image references and detail variant browsing, shared directory and Catalog visual refinements. No new grants, schema migrations, mutations, public storage URLs, cross-location stock or inactive/service stock projection. No local app build/run per owner prior direction; independent QA pending.",
+    "observed_defect_reference_sha256": {
+      "Screenshot 2026-12-16 at 2.43.00 PM.webp": "60d9d7b9a81c3d8dba6c13415315578b8b4d06f46427338f903bb28a96ca7874",
+      "Screenshot 2026-12-16 at 2.43.23 PM.webp": "2c08c760c577fed0f502a518e4ab1104e3df31a12ec3462a45c11b118e4b54ff",
+      "Screenshot 2026-12-16 at 2.44.22 PM.webp": "2006d14281fab447c0be6e570c96a2d38ef3b3ce5a5b223be42bfad47397612c",
+      "Screenshot 2026-12-16 at 2.45.10 PM.webp": "a92a8cad18af7260789373e0347f73217ee70131fa7472cfdfe94e27d738bec5",
+      "Screenshot 2026-12-16 at 2.45.16 PM.webp": "e6432ded0c648a7c6e2f3219d709e2198420269f69df06866cdec23a7356038f",
+      "Screenshot 2026-12-16 at 2.45.28 PM.webp": "4076f0d6339f65b280089e96b910be58663a06d4f67e9dc616b0576641f55277"
+    },
+    "accepted_pattern": "Owner approved preceding Items/variant-table and Catalog/gallery improvements; existing approved product UIUX and Users/Roles shared design remain the standard.",
+    "source_revision": "22a6f0e30ce1bf4ee73121d5ef608b5f5df6d1ec",
+    "verification": "NOT_RUN_OWNER_LOCAL: tests authored, no app build, runtime, database queries, actual screenshot rendering or independent QA executed. Readback and exact generated contract consistency checked."
   }
 }
