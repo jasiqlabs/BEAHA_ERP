@@ -7916,10 +7916,12 @@
     "frontend_revision": "82557551befca708b8f39939cb24a6cfba9d3606",
     "review": "Same-agent source review and fixes; not independent",
     "layout_polish": {
-      "status": "APPROVED_DESIGN_SOURCE_PENDING",
+      "status": "SOURCE_CANDIDATE_OWNER_LOCAL_VISUAL_VERIFICATION_PENDING",
       "entry": "3fb35e58707bb13313ddde9842fed7c592461643",
       "uiux_sha256": "66d412f59456c33a49fef87e84e54cbaea9067277d692c4ccbd1535c20766097",
-      "next": "Scoped frontend repairs; owner-local browser/QA verification."
+      "next": "Owner-local verify both directory tables, create/edit heading and exclusive interest modes, detail actions, eligibility warning and timeline. No merge/deploy.",
+      "design_revision": "6f53a6df9fbf15f45bdde4e53e46e7f35970e3d1",
+      "review": "Same-agent source review; actual post-change browser and independent QA pending"
     }
   }
 }
