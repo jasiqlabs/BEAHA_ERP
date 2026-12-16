@@ -126,3 +126,6 @@
 .product-preview-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;border-top:1px solid var(--border);padding:8px 0;overflow-wrap:anywhere}
 .product-preview-row small{display:block;color:var(--secondary);font-size:12px;margin-top:3px}
 @media(max-width:639px){.product-heading-actions{justify-content:flex-start}.product-preview-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.product-preview-row .text-button{grid-column:1/-1;justify-self:start}.product-quick-menu-items{right:auto;left:0}}
+
+/* Common filters remain visible; advanced options reuse the existing picker. */
+.product-inline-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;margin:0 0 16px}.product-inline-filters>label{display:grid;gap:6px;min-width:0}.product-inline-filters .admin-select{width:100%}
