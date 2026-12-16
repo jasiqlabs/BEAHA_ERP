@@ -78,6 +78,7 @@ type Filters=ReturnType<typeof complaintFilters>;
 import type {Knex} from 'knex';
 async function filtered(tx:Tx,a:AuthorizedIdentity,f:Filters){
  const query=directory(tx,a);
+ if(f.customerId){requireActions(a,'customers.view');query.where('c.customer_id',f.customerId);}
  if(f.branchIds){const allowed=await complaintBranches(tx,a,'complaints.view').whereIn('l.id',f.branchIds);if(allowed.length!==f.branchIds.length)throw denied();query.whereIn('c.branch_id',f.branchIds);}
  applyComplaintFilters(query,f);
  // Avoid awaiting a thenable Knex builder as the return value.

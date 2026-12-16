@@ -45,7 +45,7 @@ export function complaintResolution(raw:unknown){
  return {notes:text(x.notes,'notes',2000,false,true)!,expectedVersion:complaintVersion(x.expectedVersion),requestKey:id(x.requestKey,'requestKey')};
 }
 
-export const complaintFilterFields=['branchIds','from','to','state','search','skuId','product','brand','category'] as const;
+export const complaintFilterFields=['branchIds','from','to','state','search','skuId','product','brand','category','customerId'] as const;
 function filterDate(v:unknown,field:string){
  if(v===undefined)return undefined;
  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000-'))throw invalid(field,'Choose a valid date.');
@@ -59,5 +59,5 @@ export function complaintFilters(q:Record<string,unknown>){
  if(q.branchIds!==undefined){if(typeof q.branchIds!=='string'||q.branchIds.length>3700)throw invalid('branchIds','Choose up to 100 assigned branches.');branchIds=q.branchIds.split(',').map(x=>id(x,'branchIds')).sort();if(branchIds.length>100||new Set(branchIds).size!==branchIds.length)throw invalid('branchIds','Choose distinct assigned branches.');}
  const state=q.state;if(state!==undefined&&state!=='PENDING'&&state!=='RESOLVED')throw invalid('state','Choose Pending or Resolved.');
  const product=text(q.product,'productName',160,true),brand=text(q.brand,'brandName',120,true),category=text(q.category,'categoryName',120,true);
- return {branchIds,from,to,state,search:searchText(q.search),skuId:q.skuId===undefined?undefined:id(q.skuId,'skuId'),product,brand,category};
+ return {branchIds,from,to,state,search:searchText(q.search),skuId:q.skuId===undefined?undefined:id(q.skuId,'skuId'),product,brand,category,...(q.customerId===undefined?{}:{customerId:id(q.customerId,'customerId')})};
 }

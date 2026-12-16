@@ -35381,6 +35381,15 @@ export const openApi ={
               "minimum": 1,
               "maximum": 50
             }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ]
       }
@@ -38658,6 +38667,15 @@ export const openApi ={
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ]
       },
@@ -40005,6 +40023,15 @@ export const openApi ={
             "required": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
