@@ -1,3 +1,6 @@
+import {useState} from 'react';
+import {InitialItemSetup} from './InitialItemSetup.tsx';
+import type {InitialSetup} from './item-setup-plan.ts';
 import {FamilyDirectory} from './ProductDirectory.tsx';
 import {FamilyForm} from './ProductFamilyForm.tsx';
 import {FamilyRoute} from './ProductDetail.tsx';
@@ -7,13 +10,20 @@ import type {MasterKind} from './product-api.ts';
 import {can,root,Unavailable} from './ProductShared.tsx';
 import type {Props} from './ProductShared.tsx';
 import './products.css';
+function NewItemWorkspace(props:Props){
+ const {me,onNavigate}=props,back=()=>onNavigate(root);
+ const [saved,setSaved]=useState<{id:string;setup:InitialSetup}|null>(null);
+ const open=(id:string)=>onNavigate(can(me,P.view)?root+'/'+id:root);
+ if(saved)return <InitialItemSetup props={props} id={saved.id} setup={saved.setup} onFinish={()=>open(saved.id)}/>;
+ return <FamilyForm props={props} onDone={(id,setup)=>{if(setup&&can(me,P.view))setSaved({id,setup});else open(id);}} onCancel={back} onRefresh={back}/>;
+}
 export function ProductManagement(props:Props){
  const {me,path,onNavigate}=props,back=()=>onNavigate(root);
  if(!can(me,P.view)&&!can(me,P.create))return <Unavailable onBack={()=>onNavigate('/home')}/>;
  const parts=path.split('/').filter(Boolean);
  if(parts[0]!=='products')return <Unavailable onBack={back}/>;
  if(parts.length===1)return <FamilyDirectory {...props}/>;
- if(parts[1]==='new'&&parts.length===2)return <FamilyForm props={props} onDone={id=>onNavigate(can(me,P.view)?root+'/'+id:root)} onCancel={back} onRefresh={back}/>;
+ if(parts[1]==='new'&&parts.length===2)return <NewItemWorkspace {...props}/>;
  if(parts[1]==='masters'){
   if(parts.length===2)return <MasterChooser {...props}/>;
   if(parts.length===3&&masterKinds.includes(parts[2] as MasterKind))return <MasterDirectory {...props} kind={parts[2] as MasterKind}/>;
