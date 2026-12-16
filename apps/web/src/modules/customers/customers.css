@@ -73,3 +73,11 @@
  .customer-profile-actions{width:100%}
  .customer-profile-actions button,.customer-profile-history button,.customer-workspace .customer-form .admin-actions button{flex:1 1 auto;min-width:0}
 }
+
+.customer-address-disclosure{min-width:0}
+.customer-address-disclosure summary{display:grid;gap:4px;cursor:pointer;list-style:none}
+.customer-address-disclosure summary::-webkit-details-marker{display:none}
+.customer-address-expand{font-size:12px;color:var(--action);font-weight:600}
+.customer-address-disclosure p{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.45}
+.customer-address-disclosure[open] summary .customer-address{display:none}
+@media(max-width:767px){.customer-address-disclosure:not([open]) .customer-address{display:-webkit-box;-webkit-line-clamp:2}}

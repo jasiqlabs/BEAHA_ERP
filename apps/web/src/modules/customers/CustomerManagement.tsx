@@ -22,7 +22,7 @@ const dateFormat=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',ye
 function customerAddress(row:CustomerDirectoryItem){
  if(row.address===undefined)return <span className="customer-muted">Not available</span>;
  if(row.address===null||!row.address.trim())return <span className="customer-muted">Not provided</span>;
- return <span className="customer-address" title={row.address}>{row.address}</span>;
+ return <details className="customer-address-disclosure"><summary><span className="customer-address">{row.address}</span><span className="customer-address-expand">Full address</span></summary><p>{row.address}</p></details>;
 }
 
 function Unavailable({onHome}:{onHome:()=>void}){return <section className="workspace-card customer-card"><h2>Customer unavailable</h2><p role="alert">The requested customer or action is unavailable in your authorized context. No customer information is disclosed.</p><button className="secondary-button" onClick={onHome}>Return home</button></section>;}
