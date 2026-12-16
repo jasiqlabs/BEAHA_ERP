@@ -4,6 +4,7 @@ import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {Busy,Title,Pager} from '../identity/AdminShared.tsx';
+import {C} from './catalog-api.ts';
 import {P,productApi,variantLabel} from './product-api.ts';
 import {can,root,useCursor,useLoad,MasterPicker,Empty,Retry,Unavailable} from './ProductShared.tsx';
 import type {Choice,Props} from './ProductShared.tsx';
@@ -20,8 +21,8 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  const rows=result.data?.items??[],match=result.data?.identifierMatch;
  const choices=match?.kind==='AMBIGUOUS'?match.matches:match?.kind==='UNIQUE'?[match.match]:[];
  function clear(){setSearch('');setQuery('');setFilters(defaults());setDraft(defaults());setShowFilters(false);pages.reset();result.reload();}
- return <main className="workspace-content product-content"><Title title="Products" subtitle="Manage product families and sellable items." action={create&&<button className="primary-button" onClick={()=>onNavigate(root+'/new')}>Create product</button>}/>
- <div className="admin-actions"><button className="secondary-button" onClick={()=>onNavigate(root+'/masters')}>Product masters</button></div>
+ return <main className="workspace-content product-content"><Title title="Items" subtitle="Manage items, variants and product masters." action={create&&<button className="primary-button" onClick={()=>onNavigate(root+'/new')}>Add item</button>}/>
+ <div className="admin-actions"><span className="workspace-note">Grouped items</span>{can(me,C.view)&&<button type="button" className="secondary-button" onClick={()=>onNavigate("/catalog")}>All items by branch</button>}<button className="secondary-button" onClick={()=>onNavigate(root+'/masters')}>Product masters</button></div>
  {!view?<p className="workspace-note">You can create products. Viewing the directory requires view permission.</p>:<>
  <form className="admin-search product-search" onSubmit={e=>{e.preventDefault();setQuery(search.trim());pages.reset();result.reload();}}><input className="admin-input" aria-label="Search product name, item code or barcode" placeholder="Name / item code / barcode" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="secondary-button" aria-expanded={showFilters} onClick={()=>{setDraft(filters);setShowFilters(v=>!v);}}>Filters</button><button type="button" className="secondary-button" onClick={clear}>Clear</button></form>
  {showFilters&&<section className="workspace-card admin-form product-form" aria-label="Product filters"><label>Kind<select className="admin-select" value={draft.kind} onChange={e=>setDraft(f=>({...f,kind:e.target.value as Filters['kind']}))}><option value="">All kinds</option><option value="GOODS">Goods</option><option value="SERVICE">Service</option></select></label>
@@ -34,6 +35,7 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  {key:'name',label:'Product',primary:true,render:r=>r.name},
  {key:'kind',label:'Kind',render:r=>r.kind==='GOODS'?'Goods':'Service'},
  {key:'category',label:'Category',render:r=>r.categoryName??'—'},
+ {key:'group',label:'Group',render:r=>r.groupName??'—'},
  {key:'brand',label:'Brand',render:r=>r.brandName??'—'},
  {key:'unit',label:'Base unit',render:r=>r.baseUnitName},
  {key:'status',label:'Status',render:r=><StatusBadge active={r.active}/>},
