@@ -52,3 +52,24 @@ test('unconfigured variants are skipped and no other item is selected',()=>{
  const result=resolveInitialTargets([make(a),make(b,{purchase:'2'})],[saved(b,2)]);
  assert.equal(result.length,1);assert.equal(result[0].sku.id,id(2));
 });
+
+test('shared image picker enforces the remaining six-image capacity and existing MIME and size limits',async()=>{
+ const {canAppendProductImages}=await import('../src/modules/products/product-image-selection.ts');
+ const photo=new File(['image'],'sample.jpg',{type:'image/jpeg'});
+ assert.equal(canAppendProductImages(4,[photo,photo]),true);
+ assert.equal(canAppendProductImages(5,[photo,photo]),false);
+ assert.equal(canAppendProductImages(6,[photo]),false);
+ assert.equal(canAppendProductImages(0,[]),false);
+ assert.equal(canAppendProductImages(0,[new File(['x'],'sample.svg',{type:'image/svg+xml'})]),false);
+ assert.equal(canAppendProductImages(0,[new File([],'empty.png',{type:'image/png'})]),false);
+ assert.equal(canAppendProductImages(0,[new File([new Uint8Array(5*1024*1024+1)],'large.jpg',{type:'image/jpeg'})]),false);
+});
+test('cover ordering is immutable and remains attached to the correct variant through initial setup',async()=>{
+ const {moveProductImage}=await import('../src/modules/products/product-image-selection.ts');
+ const a=new File(['front'],'black-front.png',{type:'image/png'}),b=new File(['back'],'black-back.png',{type:'image/png'}),c=new File(['white'],'white.png',{type:'image/png'});
+ const black=[a,b],white=[c],ordered=moveProductImage(black,1,0);
+ assert.deepEqual(black,[a,b]);assert.deepEqual(ordered,[b,a]);assert.deepEqual(white,[c]);assert.deepEqual(moveProductImage(black,0,-1),black);
+ const x=sku('BLACK','00123',{Color:'Black'}),y=sku('WHITE','00124',{Color:'White'});
+ const targets=resolveInitialTargets([make(x,{files:ordered,purchase:'20'}),make(y,{files:white,purchase:'21'})],[saved(y,2),saved(x,1)]);
+ assert.deepEqual(targets.map(t=>[t.sku.id,t.plan.files.map(f=>f.name),t.plan.rate.purchaseMinor]),[[id(1),['black-back.png','black-front.png'],'2000'],[id(2),['white.png'],'2100']]);
+});
