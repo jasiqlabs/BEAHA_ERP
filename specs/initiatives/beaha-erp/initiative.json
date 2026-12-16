@@ -3,35 +3,32 @@
   "initiative_id": "beaha-erp",
   "product_repository": "jasiqlabs/BEAHA_ERP",
   "mode": "GREENFIELD",
-  "authorized_branch": "feature/beaha-batch-4-be19-be21-20261130",
+  "authorized_branch": "feature/beaha-customer-uiux-20261216",
   "harness": {
     "repository": "jasiqlabs/jasiq-harness",
-    "observed_main_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
-    "approved_pin_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
-    "prior_observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+    "observed_main_sha": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "approved_pin_sha": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "prior_observed_main_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
     "status": "NONPRODUCTION_ENGINEERING",
-    "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
-    "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
+    "adoption_authority": "OWNER_DIRECTED_SCOPED_NONPRODUCTION_ENGINEERING",
+    "owner_direction": "16 December 2026: owner explicitly directs 'so rebase beaha harness' in response to the customer redesign branch's 28-commit pin blocker; existing central/product owner latest-main and delegated nonproduction authority retained.",
     "delegate": "ChatGPT (GPT-6.2)",
-    "compatibility_review": "Owner-authorized final BE19–21 SOURCE_FIRST_BATCH_BROWSER_DEFERRED. Reviewed exact central three-file additive policy diff and current product AGENTS/initiative; no executable guard, design, original QA or formal acceptance changes; same-agent, central regression NOT_RUN.",
+    "compatibility_review": "Authenticated central main compare: 28 commits ahead, zero behind, 18 files changed. Reviewed root routing and Handoff/Development, exact extracted adoption/dual gate policies, changed engineering/UI standards, capability recovery and executable review_checkpoint diff. Eight relocated sections match prior policy bodies exactly after link normalization; ninth relocates universal trust paragraph to root. Business-only forms and safe failure rules reinforce existing BEAHA PRD/HLD/FR-018, owner boundaries, RBAC, branch isolation, transaction integrity and responsive web. Checkpoint guard rejects conflicting closure and rechecks changed review evidence; connector writes do not execute local hooks. Central tracker records 24/24 targeted guard tests and 26/26 resolver-fragment assertions, reported central evidence only, not rerun here. Latest central tracker describes candidate status at its historical checkpoint; authenticated current main now points to this exact commit and current owner explicitly directs rebase/adoption. No full Harness release or product QA approval inferred.",
     "allowed_stages": [
-      "prd",
-      "hld",
       "planning",
       "dld",
       "uiux",
       "approved_nonproduction_dev",
       "delegated_nonproduction_review",
-      "isolated_nonproduction_testing",
-      "explicit_manual_test_deployment"
+      "isolated_nonproduction_testing"
     ],
-    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
-    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e39cba886c663b5bd94deee2b2715ccdfc8bb88e/AGENTS.md",
-    "limitations": "Named candidate batch source only; actual browser runtime deferred during ChatGPT authoring; locked build/actual responsive visual, complete integrated DB/API/concurrency and independent acceptance remain required. No false PASS or release.",
-    "stop_or_rollback": "Stop affected work for missing actual source/approval, failed feasible test, critical fact, technical enforcement, incompatible contracts or revoked authority; review exact prior pin before rollback. No browser download/recovery for this scope.",
-    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
-    "previous_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
-    "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1/AGENTS.md",
+    "limitations": "Scoped NONPRODUCTION_ENGINEERING adoption for the customer feature branch only; exact UIUX and changed public projection approvals, required resolver/hash, original case checks, actual responsive visual, locked build/unit, integrated API/DB, independent review and release gates remain. Historical BE19–21 browser-deferral exception does not apply. No new source, schema, permission, production deployment, merge or CI authority. Full central regression/fresh-chat/independent acceptance not run in this task.",
+    "stop_or_rollback": "Stop affected work for incompatible policy/guard, missing actual approval, permission or required evidence, failed feasible checks or revoked authority. Review prior exact pin before any rollback; no silent fallback or force-push.",
+    "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/blob/4c67730908448c09f561fba68396473d36e43ec3/specs/initiatives/beaha-erp/initiative.json",
+    "previous_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
     "merged_predecessor_candidate": {
       "module": "BE-02",
       "branch": "feature/beaha-be02-locations-20261127",
@@ -1232,6 +1229,49 @@
       "final_visual": "REQUIRED",
       "persistent_qa": "Retain existing approved synthetic QA data and actual ledger; no reset; failed transactions rollback",
       "scope": "Named nonproduction source candidates only"
+    },
+    "customer_uiux_adoption_20261216": {
+      "branch": "feature/beaha-customer-uiux-20261216",
+      "entry": "4c67730908448c09f561fba68396473d36e43ec3",
+      "scope": "BE-06 customer workspace and affected authorized receiving-owner contract review only",
+      "review": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+      "prior_adoption": {
+        "repository": "jasiqlabs/jasiq-harness",
+        "observed_main_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "approved_pin_sha": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "prior_observed_main_sha": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+        "status": "NONPRODUCTION_ENGINEERING",
+        "adoption_authority": "OWNER_DELEGATED_NONPRODUCTION_ENGINEERING",
+        "owner_direction": "27 November 2026: 'you are delegated authorized to review and approve final UX and also final module planning. Independent separate review is not required. You are the only one authorized act as independent security, independent reviewer and reviewer and approve if fix Also harness engineering team is spending you are authorized to do whatever needed to finish it. And I want you to make it development ready so that we can start development'",
+        "delegate": "ChatGPT (GPT-6.2)",
+        "compatibility_review": "Owner-authorized final BE19–21 SOURCE_FIRST_BATCH_BROWSER_DEFERRED. Reviewed exact central three-file additive policy diff and current product AGENTS/initiative; no executable guard, design, original QA or formal acceptance changes; same-agent, central regression NOT_RUN.",
+        "allowed_stages": [
+          "prd",
+          "hld",
+          "planning",
+          "dld",
+          "uiux",
+          "approved_nonproduction_dev",
+          "delegated_nonproduction_review",
+          "isolated_nonproduction_testing",
+          "explicit_manual_test_deployment"
+        ],
+        "evidence": "https://github.com/jasiqlabs/jasiq-harness/commit/e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+        "central_policy": "https://github.com/jasiqlabs/jasiq-harness/blob/e39cba886c663b5bd94deee2b2715ccdfc8bb88e/AGENTS.md",
+        "limitations": "Named candidate batch source only; actual browser runtime deferred during ChatGPT authoring; locked build/actual responsive visual, complete integrated DB/API/concurrency and independent acceptance remain required. No false PASS or release.",
+        "stop_or_rollback": "Stop affected work for missing actual source/approval, failed feasible test, critical fact, technical enforcement, incompatible contracts or revoked authority; review exact prior pin before rollback. No browser download/recovery for this scope.",
+        "prior_adoption_evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/068d068337f80c5883c9e0c952eac442f3d3e4a7",
+        "previous_pin": "e9790436c302eb4b18a610dd6647b9b995244ccb",
+        "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e"
+      },
+      "policy_blob": "ecd58ae2480cfaab0d7459ef80eca6de870a61ef",
+      "review_checkpoint_blob": "ae7b42b564b9c0c52bad9cd19b0dd792a7ab844b",
+      "central_compare": {
+        "ahead": 28,
+        "behind": 0,
+        "files": 18
+      },
+      "actual_product_checks": "Authenticated ref, exact readback and compatibility source review only; resolver, full central suite, application build/test, runtime, independent review NOT_RUN."
     }
   },
   "approval_policy": {
@@ -7832,5 +7872,14 @@
       "qa": "Affected original BE01 user/role lifecycle, BE02 US001 location/registration, BE03 US001 profile/US002 grant and salary, BE04 US001 settings/roster and US005/US008 payroll policy case definitions and current guard seams reviewed; unchanged backend, validators, locks, scope and API paths. No original QA disposition promoted. Full case-by-case actual route interactions, security/RBAC, performance benchmarks, full locked Node24 build/unit and independent QA NOT_RUN. No regression or speed guarantee; no new network overhead from wrappers. Same-agent review only.",
       "limitations": "Full repository checkout unavailable locally; current local Node22 and fixture React16 differ from locked product runtime. Full app build, runtime integration, full visual inspection including System, independent QA, and measured application latency pending. No CI/deploy/merge."
     }
+  },
+  "customer_uiux_20261216": {
+    "branch": "feature/beaha-customer-uiux-20261216",
+    "base": "affb7784234ffb300d394db156a69410982ddd1b",
+    "entry": "4c67730908448c09f561fba68396473d36e43ec3",
+    "status": "HARNESS_ADOPTED_NONPRODUCTION_SCOPE_DESIGN_CONTRACT_REVIEW_NEXT",
+    "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "scope": "Owner-requested customer directory including address, details, create/edit, lookup, correction, and permission-safe existing history integration.",
+    "next": "Review exact owner-approved pattern adaptations and affected public directory projection, confirm approved data permissions and immutable QA before backend-first implementation; no application source changed."
   }
 }
