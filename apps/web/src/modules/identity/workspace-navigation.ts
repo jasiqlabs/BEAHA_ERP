@@ -19,13 +19,24 @@ const sections=[
   ],
   [
     "Stock & purchasing",
-    "/catalog",
     "/products",
+    "/catalog",
+    "/products/masters/brand",
+    "/products/masters/category",
+    "/products/masters/group",
+    "/products/masters/unit",
+    "/products/masters/tag",
     "/inventory",
+    "/inventory/inward",
+    "/inventory/outward",
+    "/inventory/movements",
+    "/inventory/serials",
+    "/stock-transfers",
+    "/purchases/suppliers",
+    "/purchases/suppliers/new",
     "/purchases",
     "/purchase-returns",
-    "/purchase-returns/history",
-    "/stock-transfers"
+    "/purchase-returns/history"
   ],
   [
     "Delivery & service",
@@ -86,6 +97,21 @@ export function workspaceSubmenuEntries(navigation:readonly NavigationRoot[],act
  const parent=(path:string)=>navigation.some(n=>n.path===path&&n.allowedActions.length>0&&n.allowedActions.every(has));
  const entries:MenuEntry[]=[];
  const add=(path:string,label:string,...required:string[])=>{if(required.every(has))entries.push({path,label,allowedActions:required});};
+ // Derive shortcuts only from delivered parents and the existing grants checked by the destination.
+ if(parent('/products')){
+  const masterAction=['products.master.view','products.master.create'].find(has);
+  if(masterAction)for(const [kind,label] of [['brand','Brands'],['category','Categories'],['group','Groups'],['unit','Units'],['tag','Tags']] as const)add('/products/masters/'+kind,label,masterAction);
+ }
+ if(parent('/inventory')){
+  add('/inventory/inward','Stock inward','inventory.inward');
+  add('/inventory/outward','Stock outward','inventory.outward');
+  add('/inventory/movements','Stock movements','inventory.movement.view');
+  add('/inventory/serials','Serial / IMEI','inventory.serial.view');
+ }
+ if(parent('/purchases')){
+  if(has('suppliers.view'))add('/purchases/suppliers','Suppliers','suppliers.view');
+  else if(has('suppliers.create'))add('/purchases/suppliers/new','Add supplier','suppliers.create');
+ }
  if(parent('/attendance')){
   add('/attendance/records','Attendance records','attendance.records.view');
   add('/attendance/roster','Roster & schedules','attendance.roster.view');
@@ -108,10 +134,16 @@ export function workspaceSubmenuEntries(navigation:readonly NavigationRoot[],act
 export function workspaceMenuNavigation(navigation:readonly MenuEntry[],actions:readonly string[]):MenuEntry[]{
  const sub=workspaceSubmenuEntries(navigation,actions);
  const permitted=navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>actions.includes(a)));
- const roots=permitted.filter(n=>!(n.path==='/attendance'&&sub.some(s=>s.path.startsWith('/attendance/')&&!s.path.startsWith('/attendance/payroll')))&&!(n.path==='/administration/locations'&&sub.some(s=>s.path.startsWith(n.path+'/'))));
- return [...roots.map(n=>n.path==='/employees'?{...n,label:'Employee directory'}:n),...sub.filter(n=>!roots.some(r=>r.path===n.path))];
+ const has=(a:string)=>actions.includes(a);
+ const rootPresent=(path:string)=>permitted.some(n=>n.path===path);
+ const purchaseEntry=has('purchases.view')||['purchases.create','purchases.cost_enter','suppliers.lookup'].every(has);
+ const roots=permitted.filter(n=>!(n.path==='/inventory'&&!has('inventory.stock.view')&&sub.some(s=>s.path.startsWith('/inventory/')))&&!(n.path==='/purchases'&&!purchaseEntry&&sub.some(s=>s.path.startsWith('/purchases/suppliers')))&&!(n.path==='/purchase-returns/history'&&rootPresent('/purchase-returns'))&&!(n.path==='/attendance'&&sub.some(s=>s.path.startsWith('/attendance/')&&!s.path.startsWith('/attendance/payroll')))&&!(n.path==='/administration/locations'&&sub.some(s=>s.path.startsWith(n.path+'/'))));
+ return [...roots.map(n=>({...n,label:n.path==='/employees'?'Employee directory':n.path==='/products'?'Items':n.path==='/inventory'&&has('inventory.stock.view')?'Stock overview':n.label})),...sub.filter(n=>!roots.some(r=>r.path===n.path))];
 }
 export function workspaceMenuSubgroup(path:string):string{
+ if(path==='/products'||path==='/catalog'||path.startsWith('/products/masters/'))return 'Product Management';
+ if(path==='/inventory'||path.startsWith('/inventory/')||path==='/stock-transfers')return 'Inventory Management';
+ if(path==='/purchases'||path.startsWith('/purchases/')||path==='/purchase-returns'||path.startsWith('/purchase-returns/'))return 'Purchase Management';
  if(path==='/employees')return 'Employees';
  if(['/attendance','/attendance/records','/attendance/roster'].includes(path))return 'Attendance';
  if(['/attendance/payroll','/attendance/payroll/payslips'].includes(path))return 'Payroll';
@@ -122,6 +154,17 @@ export function workspaceMenuSubgroup(path:string):string{
 }
 /** Legacy root URLs keep the exact destination priority used by App. */
 export function workspaceMenuActivePath(path:string,actions:readonly string[]){
+ if(path==='/inventory'){
+  if(actions.includes('inventory.stock.view'))return path;
+  if(actions.includes('inventory.inward'))return path+'/inward';
+  if(actions.includes('inventory.outward'))return path+'/outward';
+  if(actions.includes('inventory.movement.view'))return path+'/movements';
+  if(actions.includes('inventory.serial.view'))return path+'/serials';
+ }
+ if(path==='/purchases'&&!actions.includes('purchases.view')&&!['purchases.create','purchases.cost_enter','suppliers.lookup'].every(a=>actions.includes(a))){
+  if(actions.includes('suppliers.create')&&!actions.includes('suppliers.view'))return path+'/suppliers/new';
+  if(actions.includes('suppliers.view'))return path+'/suppliers';
+ }
  if(path==='/attendance'){
   if(actions.includes('attendance.own.mark'))return '/attendance/mark';
   if(actions.includes('attendance.records.view'))return '/attendance/records';

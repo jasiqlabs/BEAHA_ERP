@@ -143,3 +143,5 @@
 .workspace-main:has(.enterprise-admin .admin-back) .workspace-parent-link{display:none}
 
 .workspace-nav-subheading{font-size:11px;font-weight:650;color:#b9c9e0;margin:8px 10px 2px;letter-spacing:.01em}.workspace-nav-subitem .nav-label{min-width:0;white-space:normal;overflow-wrap:anywhere}.workspace-sidebar:not(.workspace-collapsed) .workspace-nav-subitem,.workspace-drawer .workspace-nav-subitem{padding-inline-start:16px}@media(min-width:768px) and (max-width:1023px){.workspace-sidebar .workspace-nav-subitem{padding-inline-start:0}}.workspace-collapsed .workspace-sidebar .workspace-nav-subitem{padding-inline-start:0}
+
+.workspace-nav-section .workspace-subgroup-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#b9c9e0;font-size:11px;font-weight:650;letter-spacing:.02em;margin:7px 0 2px;padding:7px 10px;min-height:32px;text-transform:uppercase;background:transparent;border:0;text-align:left}.workspace-subgroup-toggle .workspace-icon{width:13px;height:13px;flex:none}.workspace-subgroup-toggle:focus-visible{outline:2px solid #b9c9e0;outline-offset:-2px}
