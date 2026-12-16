@@ -7877,9 +7877,14 @@
     "branch": "feature/beaha-customer-uiux-20261216",
     "base": "affb7784234ffb300d394db156a69410982ddd1b",
     "entry": "4c67730908448c09f561fba68396473d36e43ec3",
-    "status": "HARNESS_ADOPTED_NONPRODUCTION_SCOPE_DESIGN_CONTRACT_REVIEW_NEXT",
+    "status": "SCOPED_DESIGN_APPROVED_BACKEND_DIRECTORY_NEXT",
     "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
     "scope": "Owner-requested customer directory including address, details, create/edit, lookup, correction, and permission-safe existing history integration.",
-    "next": "Review exact owner-approved pattern adaptations and affected public directory projection, confirm approved data permissions and immutable QA before backend-first implementation; no application source changed."
+    "next": "Backend directory-only projection, validate generated contract, regression tests; then authorized UI pattern adaptation.",
+    "design": {
+      "dld_sha256": "877ca852366b4b6a272bd36c611372bf360b7d7b568ea28d0bd0d03948bd4450",
+      "uiux_sha256": "90db68a532c1dfbb07c42f3be8c80ef9d8e4d676dde6e1dbf1a9edaf9fd876c2",
+      "reviewed_revision": "8c157beefb02e911dacb8a20e1dbf46271bf6239"
+    }
   }
 }
