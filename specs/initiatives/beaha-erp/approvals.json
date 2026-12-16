@@ -1973,5 +1973,20 @@
       }
     },
     "review": "Original FR009, BR M3, HLD dependencies and 29 QA IDs retained. Reviewed current lead source and shared components; previous DLD includes later role audit. Resolver NOT_RUN; no runtime or independent acceptance."
+  },
+  "lead_layout_polish_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner screenshots and explicit approval 'now improve this' following proposed refinements",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reviewed_revision": "3fb35e58707bb13313ddde9842fed7c592461643",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "previous_uiux_sha256": "002294f0e2cea346a6cadfc477875f24ff5cc1e7cb99bdc9fce78b8ef3472e84",
+    "artifacts": {
+      "modules/leads/uiux.md": {
+        "sha256": "66d412f59456c33a49fef87e84e54cbaea9067277d692c4ccbd1535c20766097"
+      }
+    },
+    "review": "Current UIUX hash matched. Existing LeadManagement, DirectoryTable, FormPage, CSS and screenshot defects checked; existing DLD and original 29 QA definitions unchanged. Resolver NOT_RUN."
   }
 }

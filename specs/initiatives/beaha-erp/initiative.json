@@ -7914,6 +7914,12 @@
     "next": "Owner-local Node24 locked build/unit, actual responsive integrated DB/API and original 29 QA cases; independent verification pending.",
     "backend_revision": "22777d38835794fadf69be6354181953d5a16278",
     "frontend_revision": "82557551befca708b8f39939cb24a6cfba9d3606",
-    "review": "Same-agent source review and fixes; not independent"
+    "review": "Same-agent source review and fixes; not independent",
+    "layout_polish": {
+      "status": "APPROVED_DESIGN_SOURCE_PENDING",
+      "entry": "3fb35e58707bb13313ddde9842fed7c592461643",
+      "uiux_sha256": "66d412f59456c33a49fef87e84e54cbaea9067277d692c4ccbd1535c20766097",
+      "next": "Scoped frontend repairs; owner-local browser/QA verification."
+    }
   }
 }
