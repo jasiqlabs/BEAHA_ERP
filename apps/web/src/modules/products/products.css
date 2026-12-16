@@ -33,3 +33,24 @@
 .product-quick-panel .admin-form{width:100%;max-width:none;margin:0}
 .product-save-note{margin:0}
 @media(max-width:1023px){.product-item-fieldset{grid-template-columns:minmax(0,1fr)}.product-section:first-child{grid-row:auto}}
+
+/* Compact workspace controls; preserve the current shared tokens and touch targets. */
+.product-item-fieldset{gap:12px}
+.product-item-fieldset .product-section{gap:12px;padding:16px}
+.product-quick-field{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px}
+.product-quick-field .product-quick-trigger{margin-top:26px;border:1px solid var(--border);border-radius:var(--radius);width:44px;height:44px;min-height:44px;display:grid;place-items:center;font-size:20px;padding:0}
+.product-sku-identity{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.7fr);gap:12px;align-items:start}
+.product-amount-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.product-initial-setup{display:grid;gap:10px;border-top:1px solid var(--border);padding-top:12px;min-width:0}
+.product-initial-setup h4{margin:0;font-size:15px}
+.product-initial-setup small{font-weight:400;font-size:12px}
+.product-initial-setup input[type=file]{width:100%;min-width:0;max-width:100%}
+.product-initial-setup .product-tag{min-width:0}
+.product-setup-progress{max-width:900px;margin-inline:auto;display:grid;gap:12px}
+.product-workspace-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-block:12px}
+.product-workspace-tabs [aria-pressed=true]{border-color:var(--action);color:var(--action)}
+.product-inline-section{display:grid;gap:12px;min-width:0}
+.product-inline-section .product-form{max-width:none;margin:0}
+.product-inline-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+@media(max-width:1023px){.product-amount-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.product-sku-identity,.product-amount-grid{grid-template-columns:minmax(0,1fr)}.product-item-fieldset .product-section{padding:12px}}
