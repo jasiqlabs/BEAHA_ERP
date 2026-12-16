@@ -18,7 +18,7 @@ type CatalogProps=Props&{workingLocation?:LocationOption};
 type Filters={kind:''|'GOODS'|'SERVICE';active:boolean;brand:Choice|null;category:Choice|null;group:Choice|null};
 const initial=():Filters=>({kind:'',active:true,brand:null,category:null,group:null});
 const price=(item:ProductCatalogView)=>!Object.hasOwn(item,'sellingPriceMinor')?'Price restricted':displayMoney(item.sellingPriceMinor);
-function Description({item}:{item:ProductCatalogView}){return <div className="catalog-description"><strong>{item.name}</strong><span>{item.variantLabel} · {item.itemCode}</span><span>{[item.brandName,item.categoryName,item.groupName].filter(Boolean).join(' · ')||item.kind}</span>{!item.active&&<span className="workspace-note">Inactive · historical only</span>}</div>;}
+function Description({item}:{item:ProductCatalogView}){return <div className="catalog-description"><strong>{item.name}</strong><span>{item.variantLabel} · {item.itemCode}</span><span>{[item.brandName,item.categoryName,item.groupName].filter(Boolean).join(' · ')||(item.kind==='GOODS'?'Goods':'Service')}</span>{!item.active&&<span className="workspace-note">Inactive · historical only</span>}</div>;}
 function List({scope,me,onNavigate,onUnauthorized}:Props&{scope:CatalogScope}){
  const [search,setSearch]=useViewPreference('catalog:search',()=>''),[applied,setApplied]=useViewPreference('catalog:applied-search',()=>''),[showFilters,setShowFilters]=useState(false),[draft,setDraft]=useState<Filters>(initial),[filters,setFilters]=useViewPreference<Filters>('catalog:filters',initial),pages=useCursor();
  const [layout,setLayout]=useViewPreference<'table'|'grid'>('catalog:layout',()=> 'table');
