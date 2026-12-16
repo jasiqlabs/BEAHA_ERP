@@ -17,7 +17,8 @@ function Preview({item,skuId,canView,onUnauthorized}:{item:Item;skuId:string;can
  return <div className="product-image-preview">{url?<img src={url} alt="Product image preview" onError={()=>{setError(true);setUrl(null);}}/>:error?<><span>Image unavailable</span><button className="text-button" type="button" onClick={()=>setRevision(n=>n+1)}>Retry preview</button></>:<span>{canView||item.file?'Loading preview…':'Preview requires image-view access'}</span>}</div>;
 }
 function move<T>(items:T[],from:number,to:number){const next=[...items],item=next[from];if(!item||to<0||to>=next.length)return next;next.splice(from,1);next.splice(to,0,item);return next;}
-function ImageEditor({props,sku,initial,onDone,onCancel,onRefresh}:{props:Props;sku:ProductSkuView;initial:ProductImageView[];onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
+function ImageEditor({props,sku,initial,onDone,onCancel,onRefresh,embedded=false}:{props:Props;sku:ProductSkuView;initial:ProductImageView[];embedded?:boolean;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
+ const Frame=embedded?'section':'main',Actions=embedded?InlineActions:Footer;
  const {me,onUnauthorized}=props,canView=can(me,P.imageView),edit=allowed(me,sku.allowedActions,P.edit)&&can(me,P.imageUpload);
  const [items,setItems]=useState<Item[]>(()=>initial.map(i=>({id:i.id,source:'existing'}))),[uploading,setUploading]=useState(false),[uploadError,setUploadError]=useState<Notice|null>(null);
  const alive=useRef(true),inFlight=useRef(false);useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
@@ -37,17 +38,18 @@ function ImageEditor({props,sku,initial,onDone,onCancel,onRefresh}:{props:Props;
   if(items.some(i=>i.expiresAt&&Date.parse(i.expiresAt)<=Date.now())){setUploadError({message:'A staged image expired. Remove it and upload again.'});return;}
   m.submit({existingOwnedRefs:items.filter(i=>i.source==='existing').map(i=>i.id),stageIds:items.filter(i=>i.source==='stage').map(i=>i.id),expectedVersion:sku.version});
  }
- return <><main className="workspace-content product-content"><Title title="Product images" subtitle={sku.itemCode} back={m.locked||uploading?undefined:onCancel}/><section className="workspace-card admin-form product-form"><p>Up to six images, JPEG or PNG, 5 MB each. Saved images are private. New uploads follow saved images until the first save; after saving, all saved images can be reordered.</p>
+ return <><Frame className={embedded?"product-inline-section":"workspace-content product-content"}>{embedded?<h2>Product images</h2>:<Title title="Product images" subtitle={sku.itemCode} back={m.locked||uploading?undefined:onCancel}/>}<section className="workspace-card admin-form product-form"><p>Up to six images, JPEG or PNG, 5 MB each. Saved images are private. New uploads follow saved images until the first save; after saving, all saved images can be reordered.</p>
  {items.length?<div className="product-images">{items.map((item,index)=><article className="product-image-card" key={item.id}><Preview item={item} skuId={sku.id} canView={canView} onUnauthorized={onUnauthorized}/><strong>Image {index+1}</strong><span className="workspace-note">{item.source==='stage'?'Ready to bind':'Saved image'}</span>{edit&&<div className="product-row-actions"><button type="button" className="secondary-button" aria-label={'Move image '+(index+1)+' up'} disabled={locked||index===0||items[index-1]?.source!==item.source} onClick={()=>setItems(old=>move(old,index,index-1))}>Move up</button><button type="button" className="secondary-button" aria-label={'Move image '+(index+1)+' down'} disabled={locked||index===items.length-1||items[index+1]?.source!==item.source} onClick={()=>setItems(old=>move(old,index,index+1))}>Move down</button><button type="button" className="text-button" aria-label={'Remove image '+(index+1)} disabled={locked} onClick={()=>{setItems(old=>old.filter(i=>i.id!==item.id));setUploadError(null);m.clearError();}}>Remove</button></div>}</article>)}</div>:<p>No saved product images.</p>}
  {edit&&<label className="admin-field"><span>Upload image</span><input type="file" accept="image/jpeg,image/png" disabled={locked||items.length>=6||stale} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void stage(file);}}/></label>}
- {uploading&&<p role="status">Uploading image…</p>}</section><Alert value={uploadError??m.error}/>{stale&&<button type="button" className="secondary-button" onClick={onRefresh}>Refresh item before retrying</button>}<UnknownActions mutation={m}/></main>
- {edit&&<Footer><button className="secondary-button" disabled={m.locked||uploading} onClick={onCancel}>Cancel</button><button className="primary-button" disabled={locked||stale} onClick={save}><LoadingLabel active={m.state==='pending'}>Save image order</LoadingLabel></button></Footer>}</>;
+ {uploading&&<p role="status">Uploading image…</p>}</section><Alert value={uploadError??m.error}/>{stale&&<button type="button" className="secondary-button" onClick={onRefresh}>Refresh item before retrying</button>}<UnknownActions mutation={m}/></Frame>
+ {edit&&<Actions><button className="secondary-button" disabled={m.locked||uploading} onClick={onCancel}>Cancel</button><button className="primary-button" disabled={locked||stale} onClick={save}><LoadingLabel active={m.state==='pending'}>Save images</LoadingLabel></button></Actions>}</>;
 }
-export function ProductImages({props,sku,onDone,onCancel,onRefresh}:{props:Props;sku:ProductSkuView;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
+function InlineActions({children}:{children:import('react').ReactNode}){return <div className="product-inline-actions">{children}</div>;}
+export function ProductImages({props,sku,onDone,onCancel,onRefresh,embedded=false}:{props:Props;sku:ProductSkuView;embedded?:boolean;onDone:()=>void;onCancel:()=>void;onRefresh:()=>void}){
  const permit=can(props.me,P.imageView)||(allowed(props.me,sku.allowedActions,P.edit)&&can(props.me,P.imageUpload));
  const result=useLoad(()=>permit?productApi.images(sku.id):Promise.resolve({items:[]}),sku.id+'|'+sku.version+'|'+permit,props.onUnauthorized);
  if(!permit)return <Unavailable onBack={onCancel}/>;
- if(result.busy)return <main className="workspace-content"><Busy/></main>;
- if(result.error)return <main className="workspace-content"><Title title="Product images" back={onCancel}/><Retry error={result.error} reload={result.reload}/></main>;
- return <ImageEditor props={props} sku={sku} initial={result.data?.items??[]} onDone={onDone} onCancel={onCancel} onRefresh={onRefresh}/>;
+ if(result.busy)return embedded?<Busy/>:<main className="workspace-content"><Busy/></main>;
+ if(result.error)return embedded?<Retry error={result.error} reload={result.reload}/>:<main className="workspace-content"><Title title="Product images" back={onCancel}/><Retry error={result.error} reload={result.reload}/></main>;
+ return <ImageEditor props={props} sku={sku} embedded={embedded} initial={result.data?.items??[]} onDone={onDone} onCancel={onCancel} onRefresh={onRefresh}/>;
 }
