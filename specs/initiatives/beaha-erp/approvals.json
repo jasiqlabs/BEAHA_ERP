@@ -1935,5 +1935,22 @@
       }
     },
     "review": "Reviewed actual sales history, wallet, return, complaint controllers/services, location authorization, original line/unit schema and immutable inventory identifiers. No new permission grants or mutations. Existing exact customer planning retained. Explicit read-only integration pattern; resolver/build/independent review NOT_RUN."
+  },
+  "customer_directory_refinement_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner screenshots and explicit approval 'please now improve' following KPI/filter/form proposal; existing delegated design authority",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "7c0f996f8b74962a3ecb20ba217b469bb5268d77",
+    "artifacts": {
+      "modules/customers/dld.md": {
+        "sha256": "2abd657c48971d0db91a48398e54baae5abcca797e148c94dacbfb7984e3e536"
+      },
+      "modules/customers/uiux.md": {
+        "sha256": "e95d8faa5c943cfb9068cb85421cfc8632d9e2c6761be2376e44fd1988ba3599"
+      }
+    },
+    "review": "Prior exact DLD/UIUX hashes matched. PRD FR-018/HLD BE06, actual customer directory, owner sales history and wallet scopes, Users/Roles shared patterns reviewed. Current screenshots and approved pattern adaptation, not runtime acceptance. No new grants, mutations or schema. Resolver NOT_RUN."
   }
 }

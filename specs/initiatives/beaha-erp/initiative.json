@@ -7887,6 +7887,16 @@
       "reviewed_revision": "096be324bfe04367e86a6c401a1d0a7cd6ae1cf8"
     },
     "backend_revision": "ce32c61bd186246e6ffe52ebf2ea81dc83d13389",
-    "frontend_revision": "ad561b811a7e5cc6efd710b6a2d6d65d7089c296"
+    "frontend_revision": "ad561b811a7e5cc6efd710b6a2d6d65d7089c296",
+    "directory_refinement": {
+      "status": "APPROVED_DESIGN_BACKEND_PENDING",
+      "entry": "7c0f996f8b74962a3ecb20ba217b469bb5268d77",
+      "design": {
+        "dld_sha256": "2abd657c48971d0db91a48398e54baae5abcca797e148c94dacbfb7984e3e536",
+        "uiux_sha256": "e95d8faa5c943cfb9068cb85421cfc8632d9e2c6761be2376e44fd1988ba3599"
+      },
+      "review": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "next": "Backend read-only summary and filter implementation, then Web. Owner local verification."
+    }
   }
 }
