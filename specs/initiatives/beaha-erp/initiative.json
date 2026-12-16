@@ -7856,5 +7856,14 @@
     "scope": "Existing product, variant, rate, image and contextual inventory owner operations; coordinated creation with truthful partial outcomes, same-page saved-item section editing. No business/DB/permission change.",
     "tracker": "modules/products/tasks.md",
     "approval": "unified_item_workspace_20261216"
+  },
+  "stock_purchasing_uiux_20261216": {
+    "branch": "feature/beaha-item-management-uiux-20261216",
+    "entry": "6391673ff8dac741dbaf6f5cef4f06de5f42e973",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "status": "IN_PROGRESS",
+    "scope": "16-menu grouping and compatible UI presentation only; no new financial/stock/data/permission rules",
+    "tracker": "modules/products/tasks.md",
+    "approval": "stock_purchasing_uiux_20261216"
   }
 }

@@ -1934,5 +1934,33 @@
     },
     "scope": "Existing product, variant, rate, image and contextual inventory owner operations; coordinated creation with truthful partial outcomes, same-page saved-item section editing. No business/DB/permission change.",
     "review": "Actual master, rate policy/service, image service, transport, logical mutation and existing UI inspected. Approved screenshot pattern and existing product theme. Actual visual, resolver and independent verification pending."
+  },
+  "stock_purchasing_uiux_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_EXISTING_FUNCTIONALITY",
+    "authority": "Owner approved 16-menu proposal and directed refactoring from generated references on 16 December 2026",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "6391673ff8dac741dbaf6f5cef4f06de5f42e973",
+    "artifacts": {
+      "modules/products/uiux.md": "edb67e849be661912b0ebfd29f54045fb4b658f0",
+      "modules/inventory/uiux.md": "e790b76dc461b8f744c7b88f6d105ef9b8b34e",
+      "modules/purchases/uiux.md": "4a8c7e9cd16a9e756efc25968ac9b90b67e29b18",
+      "modules/purchase-returns/uiux.md": "8a1952cfe6dfd719829d8b850eb75b91ded9959d",
+      "modules/stock-transfers/uiux.md": "f38a4a76f3b3982c78adb517af9560557819e417"
+    },
+    "reference_sha256": {
+      "Brands/master directory": "070949ae3406b044bb59164226fd833f555c345d067bdff3ca16c67e1093e1ab",
+      "Catalog grid": "c7a7e8596b53c8a476e3bff20294295898ace843c20c8ecf07b90206c426b48d",
+      "Item forms and transaction pattern board": "b59c6b2c755a2432bf78e30d52cb617d0698a496bdd096a4c47e4f23da831662",
+      "Items row action menu": "273dda7a80495a56fd46494a43f2827f9f715fe35d5b270b0f16c2f0d99c9003",
+      "Brands modal": "33b8eaa1bb40dd56d612be65517c3c07164fef4cb3359a7f5a67bc718c40e492",
+      "Stock overview": "04cdd5553c76b46a6d0bea5320b2cc41008f5ce4ee37aaff2da08e0135ee1362",
+      "Purchases form": "685f6b45ee3d0f292c7f063d6f6e850f2a9c0a496c59c709c7d160c782d4a6db",
+      "Stock and purchasing layout": "bacc3b1fd375ef23115a363d28d6db5ad3c8a51e1ad82ae3716e7418d17a99e5",
+      "Category master": "753a3cc670fb7ae816e8fb56825768ec41f75abed3ea4c5264200c13796922ec"
+    },
+    "scope": "16-menu grouping and compatible UI presentation only; no new financial/stock/data/permission rules",
+    "review": "Existing source, typed API boundaries, prior approved references and generated patterns reviewed. Actual runtime and independent QA pending."
   }
 }
