@@ -7,6 +7,7 @@ import {productApi,P} from './product-api.ts';
 import {pricingApi,R} from './pricing-api.ts';
 import {allowed,can,useLoad,Retry} from './ProductShared.tsx';
 import type {Props} from './ProductShared.tsx';
+import {stageMissingImages} from './stage-missing-images.ts';
 import {hasSetup,initialRateAction,resolveInitialTargets,setupGrants} from './item-setup-plan.ts';
 import type {InitialSetup,SetupPlan} from './item-setup-plan.ts';
 type Target={plan:SetupPlan;sku:ProductSkuView};
@@ -53,18 +54,8 @@ function ImageOperation({props,target,familyId,onDone,onLeave}:OperationProps&{f
   busy.current=true;setUploading(true);setError(null);mutation.clearError();
   try{
    if(stages.current.some(s=>s&&Date.parse(s.expiresAt)<=Date.now())){setError({message:'An image selection expired. Restart the image upload.'});return;}
-   // At most two concurrent stage uploads. Keep successful slots on failure and bind in original selection order.
-   const missing=plan.files.map((_,i)=>i).filter(i=>!stages.current[i]);
-   for(let offset=0;offset<missing.length;offset+=2){
-    const batch=missing.slice(offset,offset+2);
-    const results=await Promise.allSettled(batch.map(i=>productApi.stage(plan.files[i]!,me.csrfToken)));
-    if(!live.current)return;
-    results.forEach((r,j)=>{if(r.status==='fulfilled')stages.current[batch[j]!]=r.value;});
-    setCount(plan.files.filter((_,i)=>!!stages.current[i]).length);
-    const failed=results.find(r=>r.status==='rejected');
-    if(failed?.status==='rejected')throw failed.reason;
-   }
-   const ordered=plan.files.map((_,i)=>stages.current[i]);
+   const ordered=await stageMissingImages(plan.files,stages.current,file=>productApi.stage(file,me.csrfToken),()=>live.current,setCount);
+   if(!ordered)return;
    if(ordered.some(s=>!s||Date.parse(s.expiresAt)<=Date.now())){setError({message:'An image selection expired. Restart the image upload.'});return;}
    if(live.current)mutation.submit({existingOwnedRefs:[],stageIds:ordered.map(s=>s!.stageId),expectedVersion:sku.version});
   }catch(e){if(live.current){const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}}

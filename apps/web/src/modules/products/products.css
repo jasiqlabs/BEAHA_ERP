@@ -88,3 +88,17 @@
 .product-inline-section .product-image-preview{max-height:200px;aspect-ratio:4/3}
 .product-initial-setup input[type=file]::file-selector-button,.product-inline-section input[type=file]::file-selector-button{font:inherit;font-weight:600;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:transparent;color:inherit;cursor:pointer;margin-right:10px}
 @media(max-width:639px){.product-content .product-inline-actions>button,.product-save-dialog .product-inline-actions>button{flex:1 1 auto;min-width:0}.product-status-action{margin-left:0}.product-add-variant{margin-left:0}.product-save-dialog{padding:18px}}
+
+/* A normal item needs no full-width variant editor. Keep price and identity in view beside the basic details. */
+@media(min-width:1024px){
+ .product-single-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .product-single-layout .product-basic-section{grid-column:1;grid-row:1}
+ .product-single-layout .product-unit-section{grid-column:1;grid-row:2}
+ .product-single-layout .product-extra-section{grid-column:1;grid-row:3}
+ .product-single-layout .product-variants{grid-column:2;grid-row:1/span 3}
+ .product-single-layout .product-save-note{grid-row:4}
+ .product-single-layout .product-sku-identity,.product-single-layout .product-amount-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product-single-layout .product-sku-identity>.admin-field:last-child{grid-column:1/-1}
+ .product-single-layout .product-extra-section textarea{min-height:64px}
+}
+@media(max-width:1023px){.product-single-layout .product-section{grid-column:1;grid-row:auto}}
