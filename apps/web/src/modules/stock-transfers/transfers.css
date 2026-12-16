@@ -43,3 +43,5 @@
 .stn-page button:focus-visible,.stn-page input:focus-visible,.stn-page select:focus-visible{outline:2px solid var(--action);outline-offset:2px}
 @media(max-width:767px){.stn-record,.stn-line{align-items:stretch;flex-direction:column}.stn-record,.stn-panel{padding:16px}.stn-record>button,.stn-line-actions button{min-height:44px}.stn-fields{grid-template-columns:1fr}.stn-line-actions{width:100%}.stn-line-actions>*{flex:1}.stn-section-heading{align-items:flex-start}.stn-page .admin-footer button{width:100%}.stn-picker-heading>div{flex-basis:50%}}
 @media(max-width:359px){.stn-record,.stn-panel{padding:12px}.stn-choice{padding:10px}.stn-picker-heading button{width:100%}}
+
+.stock-status-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.stock-status-tabs [aria-pressed=true]{color:var(--action);border-color:var(--action);background:var(--action-soft);font-weight:650}

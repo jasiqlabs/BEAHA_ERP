@@ -103,14 +103,14 @@ export function workspaceSubmenuEntries(navigation:readonly NavigationRoot[],act
   if(masterAction)for(const [kind,label] of [['brand','Brands'],['category','Categories'],['group','Groups'],['unit','Units'],['tag','Tags']] as const)add('/products/masters/'+kind,label,masterAction);
  }
  if(parent('/inventory')){
-  add('/inventory/inward','Stock inward','inventory.inward');
-  add('/inventory/outward','Stock outward','inventory.outward');
-  add('/inventory/movements','Stock movements','inventory.movement.view');
-  add('/inventory/serials','Serial / IMEI','inventory.serial.view');
+  add('/inventory/inward','Stock inward','locations.context','inventory.inward');
+  add('/inventory/outward','Stock outward','locations.context','inventory.outward');
+  add('/inventory/movements','Stock movements','locations.context','inventory.movement.view');
+  add('/inventory/serials','Serial / IMEI','locations.context','inventory.serial.view');
  }
  if(parent('/purchases')){
-  if(has('suppliers.view'))add('/purchases/suppliers','Suppliers','suppliers.view');
-  else if(has('suppliers.create'))add('/purchases/suppliers/new','Add supplier','suppliers.create');
+  if(has('suppliers.view'))add('/purchases/suppliers','Suppliers','locations.context','suppliers.view');
+  else if(has('suppliers.create'))add('/purchases/suppliers/new','Add supplier','locations.context','suppliers.create');
  }
  if(parent('/attendance')){
   add('/attendance/records','Attendance records','attendance.records.view');

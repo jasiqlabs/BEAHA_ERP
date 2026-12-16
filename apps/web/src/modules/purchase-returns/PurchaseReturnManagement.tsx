@@ -20,7 +20,7 @@ export function selectedPurchaseItems(lines:PurchaseReturnEligibleLine[],draft:R
 }
 export function PurchaseReturnManagement(p:Props){
  const location=p.workingLocation,allowed=['purchase_returns.view','purchase_returns.lookup','locations.context'].every(k=>p.me.deliveredActions.includes(k));
- if(!allowed||!location?.active)return <main className="workspace-content return-page"><Title title="Purchase returns" back={()=>p.onNavigate('/home')}/><section className="workspace-card return-panel"><p role="alert">{!allowed?'Purchase returns are unavailable with your current permissions.':'Choose an active branch or warehouse to find the original purchase.'}</p>{allowed&&<button className="primary-button" onClick={()=>p.onNavigate('/working-location')}>Choose location</button>}</section></main>;
+ if(!allowed||!location?.active)return <main className="workspace-content return-page"><Title title="Purchase returns" back={()=>p.onNavigate('/home')} action={['purchase_returns.view','purchase_returns.history'].every(k=>p.me.deliveredActions.includes(k))?<button className="secondary-button" onClick={()=>p.onNavigate('/purchase-returns/history')}>Return history</button>:undefined}/><section className="workspace-card return-panel"><p role="alert">{!allowed?'Purchase returns are unavailable with your current permissions.':'Choose an active branch or warehouse to find the original purchase.'}</p>{allowed&&<button className="primary-button" onClick={()=>p.onNavigate('/working-location')}>Choose location</button>}</section></main>;
  return <ReturnWorkspace key={JSON.stringify([p.me.user.id,p.me.policyVersion,location.id])} {...p} location={location}/>;
 }
 function ReturnWorkspace(p:Props&{location:LocationOption}){
