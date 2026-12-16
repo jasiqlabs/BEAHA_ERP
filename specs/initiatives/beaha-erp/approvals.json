@@ -2002,5 +2002,14 @@
     "reference": "Actual Users and Roles directory source and shared enterprise-admin styles at the entry revision; earlier approved generated UI reference patterns retained for specific workflows.",
     "scope": "This branch standardizes the currently authorized Stock & Purchasing directories and extracts two common directory feedback components also consumed by Users/Roles. It does not assert visual parity or review of all 21 modules. Counts remain explicitly page-scoped where current APIs do not supply authorized directory aggregates. KPI actions are enabled only for existing supported server-side filters: item and master status, master-authorized catalog active/inactive, purchase state and transfer state. No client-side fake directory filter or synthetic aggregate. Stock/serial/movements/suppliers/return metrics and unsupported breakdowns remain informational. Catalog grid and transactional entry layouts retain their approved business-specific patterns. No backend/API/schema/dependency, mutation, permission, finance or inventory policy changes.",
     "verification": "NOT_RUN_OWNER_DIRECTED: no project build, typecheck, test suite, browser/visual/accessibility/performance, integration or independent QA executed in this session; owner handles local build/run. Same-agent source inspection only. Existing original QA dispositions and prior evidence preserved. No merge, deployment or CI. Resolver NOT_RUN."
+  },
+  "item_catalog_stock_images_20261216": {
+    "status": "OWNER_APPROVED_EXISTING_SCOPE_READ_ENHANCEMENT",
+    "authority": "Owner reviewed local screenshots, requested Items quantity, expanded variants with quantity and Catalog improvements including real images; explicitly instructed implementation in same feature branch after proposed scoped read extension.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_SELF_REVIEW_NOT_INDEPENDENT",
+    "reviewed_revision": "edbb89b4d288b639fde560b84b402034f6e55ceb",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "scope": "Existing FR-012/015 and BE-07 inventory owner: optional working-location quantities for active goods family and SKU, exact active sellable quantity sum in base unit, variant count, authorized SKU sale rate, existing private image references and detail variant browsing, shared directory and Catalog visual refinements. No new grants, schema migrations, mutations, public storage URLs, cross-location stock or inactive/service stock projection. No local app build/run per owner prior direction; independent QA pending."
   }
 }

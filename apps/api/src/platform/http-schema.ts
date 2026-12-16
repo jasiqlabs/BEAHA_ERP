@@ -9112,6 +9112,15 @@ export const openApi ={
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ]
       },
@@ -10055,6 +10064,15 @@ export const openApi ={
               "type": "integer",
               "minimum": 1,
               "maximum": 50
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -11966,6 +11984,15 @@ export const openApi ={
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "familyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -45889,6 +45916,17 @@ export const openApi ={
             "items": {
               "type": "string"
             }
+          },
+          "availableQty": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
+          },
+          "sellingPriceMinor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[1-9][0-9]{0,18}$"
           }
         },
         "required": [
@@ -46093,6 +46131,14 @@ export const openApi ={
             "items": {
               "type": "string"
             }
+          },
+          "variantCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "availableQty": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
           }
         },
         "required": [
@@ -47227,6 +47273,15 @@ export const openApi ={
           "availableQty": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
+          },
+          "imageRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 6,
+            "uniqueItems": true
           }
         },
         "required": [
@@ -47348,6 +47403,15 @@ export const openApi ={
           "availableQty": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,6})?$"
+          },
+          "imageRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 6,
+            "uniqueItems": true
           }
         },
         "required": [

@@ -20,6 +20,7 @@ type Receipt={actor_id:string;action_key:Action;request_key:string;context_id:st
 type Result={state:'CONFIRMED';resultRef:string;resultVersion:string};
 type WorkResult={ref:string;version:string;fields:readonly string[]};
 /** Later inventory may supply this real owner check; an unavailable registered check never clears identity changes. */
+type DirectoryAvailability=(tx:Tx,a:AuthorizedIdentity,locationId:string,ids:readonly string[])=>Promise<Map<string,string>>;
 export type FamilyIdentityChecker=(familyId:string,changedFields:readonly string[],tx:Tx)=>Promise<'CLEAR'|'BLOCKED'|'UNKNOWN'>;
 const masterTable:Record<MasterKind,string>={brand:'products_brand',group:'products_group',category:'products_category',tag:'products_tag',unit:'products_unit'};
 function parse<T>(f:()=>T):T{try{return f();}catch(e){if(e instanceof ProductInputError)throw invalid(e.field,e.message);throw e;}}
@@ -74,7 +75,11 @@ export class ProductMasterService{
  private readonly auth:IdentityAuthService;
  private readonly env:Readonly<Record<string,string|undefined>>;
  private readonly identityChecker:FamilyIdentityChecker|undefined;
- constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,identityChecker?:FamilyIdentityChecker){this.auth=auth;this.env=env;this.identityChecker=identityChecker;}
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,identityChecker?:FamilyIdentityChecker,private readonly familyAvailability?:DirectoryAvailability,private readonly skuAvailability?:DirectoryAvailability){this.auth=auth;this.env=env;this.identityChecker=identityChecker;}
+ private async directoryStock(owner:DirectoryAvailability|undefined,tx:Tx,a:AuthorizedIdentity,locationId:string|undefined,ids:readonly string[]){
+  if(!owner||!locationId||!a.actions.includes('inventory.stock.view'))return new Map<string,string>();
+  try{return await owner(tx,a,locationId,ids);}catch(e){if(e instanceof ApiFault&&(e.status===403||e.status===404))return new Map<string,string>();throw e;}
+ }
  private async identityChange(tx:Tx,family:string,changed:readonly string[]){
   if(!changed.length||!this.identityChecker)return;
   if(await this.identityChecker(family,changed,tx)!=='CLEAR')throw new ApiFault(409,{code:'PRODUCT_IDENTITY_LOCKED',message:'Existing stock history or an unavailable stock check prevents this identity change. Review the item configuration.'});
@@ -123,16 +128,19 @@ export class ProductMasterService{
   });
  }
  async listFamilies(req:Request,input:unknown){
-  const {q,limit,cursor}=pageInput(input,['search','kind','brandId','groupId','categoryId','active']),search=searchText(q.search),active=queryActive(q.active),keys=requireAdminKeys(this.env);
+  const {q,limit,cursor}=pageInput(input,['search','kind','brandId','groupId','categoryId','active','locationId']),locationId=optionalRef(q.locationId,'locationId'),search=searchText(q.search),active=queryActive(q.active),keys=requireAdminKeys(this.env);
   const kind=q.kind===undefined?undefined:q.kind==='GOODS'||q.kind==='SERVICE'?q.kind:null;if(kind===null)throw invalid('kind','Choose goods or services.');
   const brandId=optionalRef(q.brandId,'brandId'),groupId=optionalRef(q.groupId,'groupId'),categoryId=optionalRef(q.categoryId,'categoryId');
   return this.auth.authorize(req.token,{actions:[P.view],interactive:true},async(tx,a)=>{
-   const binding=cursorBinding(keys.cursor,a,'products-family',{search,kind,brandId,groupId,categoryId,active,limit}),anchor=decodeCursor(keys.cursor,binding,cursor),query=familyQuery(tx);
+   const binding=cursorBinding(keys.cursor,a,'products-family',{search,kind,brandId,groupId,categoryId,active,limit,...(locationId?{locationId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor),query=familyQuery(tx);
    if(kind)query.where('f.kind',kind);if(brandId)query.where('f.brand_id',brandId);if(groupId)query.where('f.group_id',groupId);if(categoryId)query.where('f.category_id',categoryId);if(active!==undefined)query.where('f.active',active);
    if(search)query.where(function(){this.whereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereExists(tx('products_sku as s').select(tx.raw('1')).whereRaw('s.family_id=f.id').where(function(){this.whereRaw("s.item_code_key LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhere('s.barcode_key',search);}));});
    if(anchor)query.whereRaw('(lower(f.name),f.id) > (?,?::uuid)',anchor);
    const rows=await query.orderByRaw('lower(f.name), f.id').limit(limit+1) as NamedFamily[],last=rows[limit-1];
-   return {items:rows.slice(0,limit).map(r=>familyView(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,identifierMatch:await this.exactIdentifiers(tx,search)};
+   const page=rows.slice(0,limit),familyIds=page.map(r=>r.id);
+   const counts=familyIds.length?await tx('products_sku').whereIn('family_id',familyIds).groupBy('family_id').select('family_id').count('* as count'):[];const countByFamily=new Map(counts.map(r=>[String(r.family_id),Number(r.count)]));
+   const stock=await this.directoryStock(this.familyAvailability,tx,a,locationId,page.filter(r=>r.kind==='GOODS'&&r.active).map(r=>r.id));
+   return {items:page.map(r=>({...familyView(r,a),variantCount:countByFamily.get(r.id)??0,...(stock.has(r.id)?{availableQty:stock.get(r.id)}:{})})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null,identifierMatch:await this.exactIdentifiers(tx,search)};
   });
  }
  async skuStatus(req:Request,familyValue:unknown,skuValue:unknown,body:unknown){
@@ -149,11 +157,15 @@ export class ProductMasterService{
   const code=rows.find(r=>r.code_match===true),barcode=rows.find(r=>r.barcode_match===true);
   return exactScannerMatch(code?toMatch(code):null,barcode?toMatch(barcode):null);
  }
- private async skuPage(tx:Tx,a:AuthorizedIdentity,family:{id:string;active:boolean},limit:number,cursor:string|undefined){
-  const keys=requireAdminKeys(this.env),binding=cursorBinding(keys.cursor,a,'products-skus',{family:family.id,limit}),anchor=decodeCursor(keys.cursor,binding,cursor);
+ private async skuPage(tx:Tx,a:AuthorizedIdentity,family:{id:string;active:boolean;kind?:'GOODS'|'SERVICE'},limit:number,cursor:string|undefined,locationId?:string,directory=false){
+  const keys=requireAdminKeys(this.env),binding=cursorBinding(keys.cursor,a,'products-skus',{family:family.id,limit,...(locationId?{locationId}:{})}),anchor=decodeCursor(keys.cursor,binding,cursor);
   const q=tx<Sku>('products_sku').where({family_id:family.id});if(anchor)q.whereRaw('(item_code_key,id) > (?,?::uuid)',anchor);
   const rows=await q.orderBy('item_code_key').orderBy('id').limit(limit+1),last=rows[limit-1];
-  return {items:rows.slice(0,limit).map(r=>skuView(r,a,family.active)),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.item_code_key,last.id]):null};
+  const page=rows.slice(0,limit),stock=directory?await this.directoryStock(this.skuAvailability,tx,a,locationId,family.active&&family.kind==='GOODS'?page.filter(r=>r.active).map(r=>r.id):[]):new Map<string,string>();
+  const priceAllowed=directory&&a.actions.includes('products.pricing.view');
+  const rates=priceAllowed&&page.length?await tx('products_rate').whereIn('sku_id',page.map(r=>r.id)).select('sku_id','sale_minor') as {sku_id:string;sale_minor:string|null}[]:[];
+  const rateBySku=new Map(rates.map(r=>[r.sku_id,r.sale_minor]));
+  return {items:page.map(r=>({...skuView(r,a,family.active),...(stock.has(r.id)?{availableQty:stock.get(r.id)}:{}),...(priceAllowed?{sellingPriceMinor:rateBySku.get(r.id)??null}:{})})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.item_code_key,last.id]):null};
  }
  async familyDetail(req:Request,value:unknown){
   const target=id(value);
@@ -174,8 +186,8 @@ export class ProductMasterService{
   });
  }
  async listSkus(req:Request,value:unknown,input:unknown){
-  const family=id(value),{limit,cursor}=pageInput(input);
-  return this.auth.authorize(req.token,{actions:[P.view],interactive:true},async(tx,a)=>{const row=await tx<Family>('products_family').where({id:family}).forShare().first();if(!row)throw absent();return this.skuPage(tx,a,row,limit,cursor);});
+  const family=id(value),{q,limit,cursor}=pageInput(input,['locationId']),locationId=optionalRef(q.locationId,'locationId');
+  return this.auth.authorize(req.token,{actions:[P.view],interactive:true},async(tx,a)=>{const row=await tx<Family>('products_family').where({id:family}).forShare().first();if(!row)throw absent();return this.skuPage(tx,a,row,limit,cursor,locationId,true);});
  }
  async createFamily(req:Request,body:unknown){
   const x=parse(()=>parseFamilyCreate(body));
