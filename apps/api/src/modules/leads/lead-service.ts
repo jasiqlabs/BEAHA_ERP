@@ -77,10 +77,11 @@ export async function leadDetail(tx:Tx,a:AuthorizedIdentity,ref:unknown){
  return {...projection(r,a),...(r.assigned_employee_id?{assigneeActive:await leadAssigneeActive(tx,a,r.branch_id,r.assigned_employee_id)}:{}),mobile:r.mobile_e164,alternateMobile:r.alternate_mobile_e164,notes:r.notes,interestText:r.interest_text,...(r.interest_sku_id?{interestSkuId:r.interest_sku_id}:{}),...(r.customer_id&&a.actions.includes('customers.lookup')?{customerId:r.customer_id}:{})};
 }
 export async function leadProductOptions(tx:Tx,a:AuthorizedIdentity,raw:unknown){
- const x=leadFields(raw,['branchId','search'],['action']),branchId=id(x.branchId,'branchId'),search=searchText(x.search),action=x.action===undefined?ACTION:x.action;
- if(action!=='leads.create'&&action!=='leads.edit')throw invalid('action','Choose the inquiry action.');requireActions(a,'leads.view',action);await branch(tx,a,action,branchId);if(!search)return {items:[]};
+ const x=leadFields(raw,['branchId'],['search','action']),branchId=id(x.branchId,'branchId'),search=searchText(x.search),action=x.action===undefined?ACTION:x.action;
+ if(action!=='leads.create'&&action!=='leads.edit')throw invalid('action','Choose the inquiry action.');requireActions(a,'leads.view',action);await branch(tx,a,action,branchId);
  const q=leadInterestProducts(a,tx,action);
- const rows=await q.where(function(){this.whereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(s.item_code) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);}).orderBy('f.name').orderBy('s.id').limit(50) as {id:string;productName:string;itemCode:string}[];
+ if(search)q.where(function(){this.whereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(s.item_code) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);});
+ const rows=await q.orderBy('f.name').orderBy('s.id').limit(50) as {id:string;productName:string;itemCode:string}[];
  return {items:rows.map(r=>({id:r.id,label:interestLabel(r)}))};
 }
 function interestLabel(r:{productName:string;itemCode:string}){const s=r.productName+' · '+r.itemCode;if([...s].length>240)throw invalid('interestSkuId','The selected product label is too long. Review the product master.');return s;}
