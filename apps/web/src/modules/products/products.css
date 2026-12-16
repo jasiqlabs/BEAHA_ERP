@@ -126,3 +126,12 @@
 .product-preview-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;border-top:1px solid var(--border);padding:8px 0;overflow-wrap:anywhere}
 .product-preview-row small{display:block;color:var(--secondary);font-size:12px;margin-top:3px}
 @media(max-width:639px){.product-heading-actions{justify-content:flex-start}.product-preview-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.product-preview-row .text-button{grid-column:1/-1;justify-self:start}.product-quick-menu-items{right:auto;left:0}}
+
+.product-quantity{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0;font-variant-numeric:tabular-nums}
+.product-quantity strong{white-space:normal;overflow-wrap:anywhere}
+.catalog-item-card .product-quantity,.catalog-product-info .product-quantity{align-items:flex-start}
+.product-variant-preview>.directory-panel{margin:0;box-shadow:none;min-width:0}
+.product-variant-preview>.directory-panel .directory-table{table-layout:auto}
+.product-variant-preview .directory-panel .directory-record-label{white-space:normal}
+.product-content .product-group-name .directory-record-label{white-space:normal}
+@media(max-width:639px){.product-quantity{align-items:flex-start}}

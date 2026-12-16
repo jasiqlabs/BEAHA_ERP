@@ -1,11 +1,11 @@
 import {SearchableSelect} from '../../shared/SearchableSelect.tsx';
 import {useEffect,useState} from 'react';
-import type {AuthMe,ProductMasterView} from '@beaha/contracts';
+import type {LocationOption,AuthMe,ProductMasterView} from '@beaha/contracts';
 import {DirectoryEmpty,DirectoryReadError,Alert,Busy,Field,Pager,Title,notice} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {productApi,P} from './product-api.ts';
 import type {MasterKind} from './product-api.ts';
-export type Props={me:AuthMe;path:string;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
+export type Props={me:AuthMe;path:string;workingLocation?:LocationOption;onNavigate:(path:string)=>void;onUnauthorized:()=>void};
 export const root='/products';
 export const can=(me:AuthMe,action:string)=>me.deliveredActions.includes(action);
 export const allowed=(me:AuthMe,actions:readonly string[],action:string)=>can(me,action)&&actions.includes(action);
