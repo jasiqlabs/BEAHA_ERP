@@ -11,6 +11,7 @@ const sections=[
     "/estimates",
     "/customers",
     "/leads",
+    "/leads/follow-ups",
     "/sales-returns",
     "/sales-returns/history",
     "/discounts",
@@ -86,6 +87,7 @@ export function workspaceSubmenuEntries(navigation:readonly NavigationRoot[],act
  const parent=(path:string)=>navigation.some(n=>n.path===path&&n.allowedActions.length>0&&n.allowedActions.every(has));
  const entries:MenuEntry[]=[];
  const add=(path:string,label:string,...required:string[])=>{if(required.every(has))entries.push({path,label,allowedActions:required});};
+ if(parent('/leads'))add('/leads/follow-ups','Follow-ups','leads.view');
  if(parent('/attendance')){
   add('/attendance/records','Attendance records','attendance.records.view');
   add('/attendance/roster','Roster & schedules','attendance.roster.view');
@@ -109,9 +111,10 @@ export function workspaceMenuNavigation(navigation:readonly MenuEntry[],actions:
  const sub=workspaceSubmenuEntries(navigation,actions);
  const permitted=navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>actions.includes(a)));
  const roots=permitted.filter(n=>!(n.path==='/attendance'&&sub.some(s=>s.path.startsWith('/attendance/')&&!s.path.startsWith('/attendance/payroll')))&&!(n.path==='/administration/locations'&&sub.some(s=>s.path.startsWith(n.path+'/'))));
- return [...roots.map(n=>n.path==='/employees'?{...n,label:'Employee directory'}:n),...sub.filter(n=>!roots.some(r=>r.path===n.path))];
+ return [...roots.map(n=>n.path==='/employees'?{...n,label:'Employee directory'}:n.path==='/leads'?{...n,label:'All leads'}:n),...sub.filter(n=>!roots.some(r=>r.path===n.path))];
 }
 export function workspaceMenuSubgroup(path:string):string{
+ if(path==='/leads'||path==='/leads/follow-ups')return 'Leads';
  if(path==='/employees')return 'Employees';
  if(['/attendance','/attendance/records','/attendance/roster'].includes(path))return 'Attendance';
  if(['/attendance/payroll','/attendance/payroll/payslips'].includes(path))return 'Payroll';
@@ -122,6 +125,7 @@ export function workspaceMenuSubgroup(path:string):string{
 }
 /** Legacy root URLs keep the exact destination priority used by App. */
 export function workspaceMenuActivePath(path:string,actions:readonly string[]){
+ if(path.startsWith('/leads/')&&path!=='/leads/follow-ups')return '/leads';
  if(path==='/attendance'){
   if(actions.includes('attendance.own.mark'))return '/attendance/mark';
   if(actions.includes('attendance.records.view'))return '/attendance/records';

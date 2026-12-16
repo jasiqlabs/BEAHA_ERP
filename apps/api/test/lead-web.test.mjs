@@ -19,3 +19,5 @@ test('edit and status-check use exact original lead and next version; malformed 
 test('history retains prior appointment when status Lost, rejects invalid order and missing schedule',()=>{const old={status:'FOLLOW_UP_SCHEDULED',assignedEmployeeId:employee,assignedName:'Employee',followupAt:'2026-12-01T04:00:00Z'},after={...old,status:'LOST'},item={action:'STATUS',at:'2026-11-30T12:00:00Z',version:'4',priorState:old,newState:after};assert.deepEqual(web.parseLeadHistory({items:[item],nextCursor:null}).items[0].newState,after);assert.throws(()=>web.parseLeadHistory({items:[item,item],nextCursor:null}),{code:'BAD_RESPONSE'});assert.throws(()=>web.parseLeadHistory({items:[{...item,newState:{...old,followupAt:null}}],nextCursor:null}),{code:'BAD_RESPONSE'});});
 
 test('status choices exclude scheduling without the separate follow-up permission',()=>{assert.deepEqual(web.leadStatusChoices(false),['NEW','IN_PROGRESS','CONVERTED','LOST']);assert.deepEqual(web.leadStatusChoices(true),['NEW','IN_PROGRESS','FOLLOW_UP_SCHEDULED','CONVERTED','LOST']);});
+
+// Directory KPI parsing is an additive response contract; old clients remain compatible.
