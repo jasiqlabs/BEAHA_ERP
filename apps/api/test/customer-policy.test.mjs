@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CUSTOMER_ACTION as A,minimalCustomer,createdCustomer,operationConfirmation,customerCreateConfirmation} from '../src/modules/customers/customer-policy.ts';
+import {CUSTOMER_ACTION as A,minimalCustomer,directoryCustomer,createdCustomer,operationConfirmation,customerCreateConfirmation} from '../src/modules/customers/customer-policy.ts';
 const row={id:'10000000-0000-4000-8000-000000000003',name:'Synthetic customer',mobile_e164:'+916000000001',address:'Synthetic address',version:'9007199254740993',walletBalance:1,invoiceHistory:['private']};
 test('minimal customer projects only id name and masked mobile',()=>{
  assert.deepEqual(minimalCustomer(row),{id:row.id,name:row.name,mobileDisplay:'+91 ••••••0001'});
@@ -28,4 +28,12 @@ test('specific-record projection never grants directory or unrelated detail fiel
  const correction=customerDetail(r,[A.correct]);assert.deepEqual(correction.allowedActions,[A.correct]);assert.equal(correction.mobile,r.mobile_e164);assert.equal(Object.hasOwn(correction,'address'),false);
  const view=customerDetail(r,[A.view]);assert.deepEqual(view.allowedActions,[A.view]);assert.equal(view.mobile,r.mobile_e164);assert.equal(view.address,r.address);
  assert.equal(Object.hasOwn(view,'history'),false);assert.equal(Object.hasOwn(view,'walletBalance'),false);
+});
+
+test('directory projection contains only the authorized list fields, with ISO creation date',()=>{
+ const created_at=new Date('2026-12-16T03:30:00.000Z');
+ assert.deepEqual(directoryCustomer({...row,created_at}),{...minimalCustomer(row),address:row.address,createdAt:created_at.toISOString()});
+ assert.deepEqual(directoryCustomer({...row,address:null,created_at}),{...minimalCustomer(row),address:null,createdAt:created_at.toISOString()});
+ assert.equal(Object.hasOwn(minimalCustomer({...row,created_at}),'createdAt'),false);
+ assert.equal(Object.hasOwn(createdCustomer({...row,created_at},[A.create]),'createdAt'),false);
 });

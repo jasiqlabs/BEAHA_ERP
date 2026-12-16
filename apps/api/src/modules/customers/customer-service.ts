@@ -6,14 +6,14 @@ import {absent,denied,invalid,id,stale,nextVersion,requireAdminKeys,changeDigest
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
 import {CustomerInputError,parseCustomerCreate,parseCustomerDirectory,parseCustomerLookup,parseCustomerDetail,parseCustomerEdit,parseCustomerCorrection} from './customer-input.ts';
-import {CUSTOMER_ACTION as A,customerCreateConfirmation,minimalCustomer,operationConfirmation,customerDetail} from './customer-policy.ts';
+import {CUSTOMER_ACTION as A,customerCreateConfirmation,minimalCustomer,directoryCustomer,operationConfirmation,customerDetail} from './customer-policy.ts';
 import type {CustomerRow} from './customer-policy.ts';
 import {customerSourceBucket,sourceLimit,lookupWait} from './customer-lookup-policy.ts';
 import {admitCustomerLookup} from './customer-lookup-rate.ts';
 
 type Request={token:unknown;csrf?:unknown};
 type Receipt={actor_id:string;action_key:string;request_key:string;payload_digest:Buffer;result_ref:string;result_version:string;location_id:string};
-type Row=CustomerRow&{name_key:string};
+type Row=Pick<CustomerRow,'id'|'name'|'mobile_e164'|'address'>&{name_key:string;created_at:Date|string};
 function parse<T>(work:()=>T):T{try{return work();}catch(e){if(e instanceof CustomerInputError)throw invalid(e.field,e.message);throw e;}}
 /** Only actual branch scope from BE02 is accepted, even for protected administrators.
  * The identity shared policy guard serializes location/grant changes (BE02 writes acquire exclusive guard).
@@ -51,13 +51,13 @@ export class CustomerService{
       const context=await branch(tx,a,A.view,x.locationId);
       const binding=cursorBinding(keys.cursor,a,'customers-directory',{locationId:context.id,match:x.match,limit:x.limit});
       const anchor=decodeCursor(keys.cursor,binding,x.cursor);
-      const q=tx('customers_customer').select('id','name','mobile_e164',tx.raw('lower(name) AS name_key'));
+      const q=tx('customers_customer').select('id','name','mobile_e164','address','created_at',tx.raw('lower(name) AS name_key'));
       if(x.match.kind==='exactMobile')q.where('mobile_e164',x.match.value);
       else if(x.match.kind==='namePrefix')q.whereRaw("lower(name) LIKE lower(?) ESCAPE '!'",[prefixPattern(x.match.value)]);
       if(anchor)q.whereRaw('(lower(name),id) > (?,?::uuid)',anchor);
       const rows=await q.orderByRaw('lower(name) ASC').orderBy('id').limit(x.limit+1) as Row[];
       const last=rows[x.limit-1];
-      return {items:rows.slice(0,x.limit).map(minimalCustomer),nextCursor:rows.length>x.limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
+      return {items:rows.slice(0,x.limit).map(directoryCustomer),nextCursor:rows.length>x.limit&&last?encodeCursor(keys.cursor,binding,[last.name_key,last.id]):null};
     });
   }
   async lookup(req:Request,input:unknown,source:unknown){return this.lookupScoped(req,input,source,false);}

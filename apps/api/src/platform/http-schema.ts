@@ -47505,13 +47505,45 @@ export const openApi ={
         ],
         "additionalProperties": false
       },
+      "CustomerDirectoryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mobileDisplay": {
+            "type": "string"
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mobileDisplay"
+        ],
+        "additionalProperties": false
+      },
       "CustomerPage": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CustomerMinimal"
+              "$ref": "#/components/schemas/CustomerDirectoryItem"
             },
             "maxItems": 50
           },
