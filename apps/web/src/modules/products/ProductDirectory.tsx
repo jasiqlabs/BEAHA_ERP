@@ -2,7 +2,7 @@ import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useViewPreference} from '../../shared/view-preferences.tsx';
 import {useActiveReadRefresh} from '../../shared/use-active-read-refresh.ts';
 import {useState} from 'react';
-import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
+import {DirectoryTable,DirectoryRecordName,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {Busy,Title,Pager} from '../identity/AdminShared.tsx';
 import {C} from './catalog-api.ts';
 import {P,productApi,variantLabel} from './product-api.ts';
@@ -32,7 +32,7 @@ export function FamilyDirectory({me,onNavigate,onUnauthorized}:Props){
  {result.busy?<Busy/>:result.error?<Retry error={result.error} reload={result.reload}/>:<>
  {choices.length>0&&<section className="workspace-card admin-list" aria-label="Exact identifier results"><h2>{match?.kind==='AMBIGUOUS'?'Multiple exact identifier matches':'Exact identifier match'}</h2><p>Choose the intended item explicitly. Exact matches are shown separately from directory filters.</p>{choices.map(c=><article className="admin-row" key={c.skuId}><div><strong>{c.name}</strong><p>{variantLabel(c.attributes)} · {c.itemCode}{c.barcode?' · '+c.barcode:''}</p><p>{c.active?'Active':'Inactive'}</p></div><button className="text-button" onClick={()=>onNavigate(root+'/'+c.familyId+'/skus/'+c.skuId)}>Open item</button></article>)}</section>}
  {rows.length?<DirectoryTable label="Product families" rows={rows} columns={[
- {key:'name',label:'Product',primary:true,render:r=>r.name},
+ {key:'name',label:'Item',primary:true,render:r=><DirectoryRecordName name={r.name} onOpen={()=>onNavigate(root+'/'+r.id)}/>},
  {key:'kind',label:'Kind',render:r=>r.kind==='GOODS'?'Goods':'Service'},
  {key:'category',label:'Category',render:r=>r.categoryName??'—'},
  {key:'group',label:'Group',render:r=>r.groupName??'—'},
