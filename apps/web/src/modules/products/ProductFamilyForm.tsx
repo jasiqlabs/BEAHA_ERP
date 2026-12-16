@@ -1,5 +1,5 @@
 import {FormInputFault,formInputMessage} from '../../shared/api.ts';
-import {useState,useRef} from 'react';
+import {useState,useRef,useLayoutEffect} from 'react';
 import type {ProductFamilyCreate,ProductFamilyPatch,ProductFamilyDetail} from '@beaha/contracts';
 import {Alert,Field,Footer,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
@@ -17,12 +17,14 @@ function validateRatio(value:string){return /^[1-9][0-9]{0,18}$/.test(value)&&Bi
 export function FamilyForm({props,row,onDone,onCancel,onRefresh}:{props:Props;row?:ProductFamilyDetail;onDone:(id:string)=>void;onCancel:()=>void;onRefresh:()=>void}){
  const {me,onUnauthorized}=props;
  const [name,setName]=useState(row?.name??''),[kind,setKind]=useState<'GOODS'|'SERVICE'>(row?.kind??'GOODS'),[brand,setBrand]=useState(choice(row?.brandId??null,row?.brandName??null)),[group,setGroup]=useState(choice(row?.groupId??null,row?.groupName??null)),[category,setCategory]=useState(choice(row?.categoryId??null,row?.categoryName??null)),[tags,setTags]=useState<Choice[]>(row?.tags??[]),[base,setBase]=useState<Choice|null>(()=>row?{id:row.baseUnitId,name:row.baseUnitName,active:row.unitMappings.find(u=>u.unitId===row.baseUnitId)?.active}:null),[serialized,setSerialized]=useState(row?.serialized??false),[hsn,setHsn]=useState(row?.hsn??''),[description,setDescription]=useState(row?.description??''),[units,setUnits]=useState<UnitDraft[]>(()=>row?.unitMappings.filter(u=>u.unitId!==row.baseUnitId).map(u=>({unit:{id:u.unitId,name:u.unitName,active:u.active},numerator:u.numerator,denominator:u.denominator}))??[]),[newUnit,setNewUnit]=useState<Choice|null>(null),[skus,setSkus]=useState([blankSku()]),[quick,setQuick]=useState<{kind:MasterKind;target:'brand'|'group'|'category'|'tag'|'base'|'alternate'}|null>(null),[local,setLocal]=useState<Notice|null>(null);
+ const quickTrigger=useRef<HTMLButtonElement|null>(null),restoreFocus=useRef(false);
+ useLayoutEffect(()=>{if(!quick&&restoreFocus.current){restoreFocus.current=false;quickTrigger.current?.focus({preventScroll:true});quickTrigger.current?.scrollIntoView({block:'nearest'});}},[quick]);
  const action=row?P.edit:P.create,permitted=row?allowed(me,row.allowedActions,P.edit):can(me,P.create);
  const productDraft=JSON.stringify([name,kind,brand?.id,group?.id,category?.id,tags,base?.id,serialized,hsn,description,units,newUnit?.id,skus]),productDraftInitial=useRef(productDraft);
  const clearDraft=useUnsavedDraft(productDraft!==productDraftInitial.current);
  const m=useLogicalMutation<Payload>(action,p=>row?productApi.patchFamily(row.id,p as ProductFamilyPatch,me.csrfToken):productApi.createFamily(p as ProductFamilyCreate,me.csrfToken),ref=>{clearDraft();onDone(ref);},onUnauthorized,me.user.id,'family|'+(row?.id??'new'),productApi.operation);
  const stale=m.error?.code==='STALE_RECORD',error=local??m.error,locked=m.locked||stale||quick!==null;
- const addButton=(kind:MasterKind,target:'brand'|'group'|'category'|'tag'|'base'|'alternate',label:string,disabled=false)=>can(me,P.create)&&<button type="button" className="text-button product-quick-trigger" disabled={locked||disabled} onClick={()=>setQuick({kind,target})}>+ Add {label}</button>;
+ const addButton=(kind:MasterKind,target:'brand'|'group'|'category'|'tag'|'base'|'alternate',label:string,disabled=false)=>can(me,P.create)&&<button type="button" className="text-button product-quick-trigger" disabled={locked||disabled} onClick={e=>{quickTrigger.current=e.currentTarget;restoreFocus.current=true;setQuick({kind,target});}}>+ Add {label}</button>;
  function applyQuick(value:Choice){if(!quick)return;switch(quick.target){case 'brand':setBrand(value);break;case 'group':setGroup(value);break;case 'category':setCategory(value);break;case 'tag':setTags(old=>old.some(t=>t.id===value.id)?old:[...old,value]);break;case 'base':baseChange(value);break;case 'alternate':setNewUnit(value);break;}clear();setQuick(null);}
  const clear=()=>{setLocal(null);if(!stale)m.clearError();};
  function baseChange(next:Choice|null){if(next?.id!==base?.id){setUnits([]);setNewUnit(null);}setBase(next);clear();}
@@ -41,7 +43,7 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh}:{props:Props;ro
  if(!permitted)return <Unavailable onBack={onCancel}/>;
  return <><main className="workspace-content product-content"><Title title={row?'Edit item':'Add item'} subtitle="Enter item details. Pricing, images and stock can be set up after saving." back={m.locked||quick!==null?undefined:onCancel}/>
  {quick&&<QuickMasterAdd key={quick.target} kind={quick.kind} props={props} onSelected={applyQuick} onClose={()=>setQuick(null)}/>}
- <form id="product-family-form" className="product-item-form" onSubmit={e=>{e.preventDefault();if(!locked)save();}}>
+ <form id="product-family-form" className="product-item-form" noValidate onSubmit={e=>{e.preventDefault();if(!locked)save();}}>
  <fieldset disabled={locked} className="product-item-fieldset">
  <section className="workspace-card admin-form product-section"><h2>Basic information</h2><div className="product-grid">
  <Field label="Item name" id="name" error={error}><input className="admin-input" id="name" required maxLength={160} value={name} disabled={locked} onChange={e=>{setName(e.target.value);clear();}}/></Field>
@@ -61,8 +63,8 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh}:{props:Props;ro
  <button type="button" className="secondary-button" disabled={locked||!newUnit||newUnit.id===base?.id||units.some(u=>u.unit.id===newUnit?.id)} onClick={()=>{if(newUnit){setUnits(old=>[...old,{unit:newUnit,numerator:'1',denominator:'1'}]);setNewUnit(null);clear();}}}>Add conversion</button>
  </details></section>
  {!row&&<section className="workspace-card admin-form product-section product-variants"><h2>Item codes &amp; variants</h2><p>Enter the item code and optional barcode. Add another variant only if needed.</p>{skus.map((s,j)=><section key={j} className="product-conversion"><h3>{skus.length===1?"Item details":"Variant "+(j+1)}</h3><SkuFields index={j} draft={s} onChange={x=>{setSkus(old=>old.map((a,n)=>j===n?x:a));clear();}} disabled={locked} error={error}/>{skus.length>1&&<button type="button" className="text-button" disabled={locked} onClick={()=>setSkus(old=>old.filter((_,n)=>n!==j))}>Remove item</button>}</section>)}<button type="button" className="secondary-button" disabled={locked} onClick={()=>setSkus(old=>[...old,blankSku()])}>+ Add variant</button></section>}
- <p className="workspace-note product-save-note">{row?'Saving updates shared item details only. Existing variants, prices and stock are unchanged.':'The item and its variants save together. Set up pricing, images and stock afterward using the existing protected actions.'}</p>
+ <div className="product-save-note"><Alert value={error}/><p className="workspace-note">{row?'Saving updates shared item details only. Existing variants, prices and stock are unchanged.':'The item and its variants save together. Set up pricing, images and stock afterward using the existing protected actions.'}</p></div>
  </fieldset>
- </form><Alert value={error}/>{stale&&<button className="secondary-button" onClick={onRefresh}>Refresh product before retrying</button>}<UnknownActions mutation={m}/></main>
+ </form>{stale&&<button className="secondary-button" onClick={onRefresh}>Refresh product before retrying</button>}<UnknownActions mutation={m}/></main>
  <Footer><button type="button" className="secondary-button" disabled={m.locked||quick!==null} onClick={onCancel}>Cancel</button><button form="product-family-form" type="submit" className="primary-button" disabled={locked}><LoadingLabel active={m.state==='pending'}>Save item</LoadingLabel></button></Footer></>;
 }

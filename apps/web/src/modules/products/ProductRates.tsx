@@ -1,4 +1,5 @@
 import {formInputMessage} from '../../shared/api.ts';
+import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import {useState,useRef} from 'react';
 import type {ProductRatePatch,ProductRateView,ProductTaxSummary} from '@beaha/contracts';
 import {Alert,Busy,Field,Footer,Pager,ReadField,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
@@ -10,7 +11,8 @@ import {R,pricingApi,displayMoney,minorToInput,rupeeMinor} from './pricing-api.t
 type TaxChoice={id:string;name:string};
 function TaxChoices({onSelect,onCancel,onUnauthorized}:{onSelect:(v:ProductTaxSummary)=>void;onCancel:()=>void;onUnauthorized:()=>void}){
  const [search,setSearch]=useState(''),[q,setQ]=useState(''),pages=useCursor(),data=useLoad(()=>pricingApi.taxes({search:q,cursor:pages.cursor,limit:25}),q+'|'+(pages.cursor??''),onUnauthorized);
- return <section className="product-picker" aria-label="Choose tax class"><div className="admin-search"><input className="admin-input" aria-label="Search tax classes" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();setQ(search.trim());pages.reset();data.reload();}}}/><button className="secondary-button" type="button" onClick={()=>{setQ(search.trim());pages.reset();data.reload();}}>Search</button></div>
+ useDebouncedSearch(search,q,value=>{setQ(value);pages.reset();},true);
+ return <section className="product-picker" aria-label="Choose tax class"><div className="admin-search"><input className="admin-input" aria-label="Search tax classes" value={search} maxLength={120} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();setQ(search.trim());pages.reset();data.reload();}}}/></div>
  {data.busy?<Busy/>:data.error?<><Alert value={data.error}/><button className="secondary-button" type="button" onClick={data.reload}>Refresh choices</button></>:<><div className="product-choice-list">{data.data?.items.map(v=><button type="button" className="secondary-button" key={v.id} onClick={()=>onSelect(v)}>{v.name} · {v.active?'Protected revision':'Not configured'}</button>)}</div>{!data.data?.items.length&&<p>No matching tax classes.</p>}{(pages.previous||data.data?.nextCursor)&&<div className="admin-pager"><button type="button" className="secondary-button" disabled={!pages.previous} onClick={pages.back}>Previous</button><button type="button" className="secondary-button" disabled={!data.data?.nextCursor} onClick={()=>data.data?.nextCursor&&pages.next(data.data.nextCursor)}>Next</button></div>}</>}
  <button type="button" className="text-button" onClick={onCancel}>Close choices</button></section>;
 }

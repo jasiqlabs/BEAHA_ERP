@@ -5,6 +5,7 @@ import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
 import {P,productApi} from './product-api.ts';
 import type {MasterKind} from './product-api.ts';
+import {confirmedMasterChoice} from './quick-master-selection.ts';
 import {can,masterNames} from './ProductShared.tsx';
 import type {Choice,Props} from './ProductShared.tsx';
 
@@ -18,9 +19,8 @@ export function QuickMasterAdd({kind,props,onSelected,onClose}:{kind:MasterKind;
  async function selectSaved(saved:{id:string;name:string}){
   if(busy.current)return;busy.current=true;setReading(true);setError(null);
   try{
-   const page=await productApi.masters(kind,{search:saved.name,active:true,limit:25});
+   const row=await confirmedMasterChoice(productApi.masters,kind,saved.id,saved.name);
    if(!live.current)return;
-   const row=page.items.find(r=>r.id===saved.id&&r.active);
    if(row){clearDraft();onSelected(row);return;}
    setError({message:label+' was saved, but is no longer available for selection. Close and search again.'});
   }catch(e){if(live.current){const n=notice(e);setError({message:label+' was saved. Could not refresh the selection. Try again.'});if(n.status===401)onUnauthorized();}}
