@@ -37094,7 +37094,7 @@ export const openApi ={
           {
             "name": "search",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
