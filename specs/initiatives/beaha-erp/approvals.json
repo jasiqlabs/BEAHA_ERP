@@ -2022,5 +2022,18 @@
     "accepted_pattern": "Owner approved preceding Items/variant-table and Catalog/gallery improvements; existing approved product UIUX and Users/Roles shared design remain the standard.",
     "source_revision": "22a6f0e30ce1bf4ee73121d5ef608b5f5df6d1ec",
     "verification": "NOT_RUN_OWNER_LOCAL: tests authored, no app build, runtime, database queries, actual screenshot rendering or independent QA executed. Readback and exact generated contract consistency checked."
+  },
+  "unified_add_item_reference_20261216": {
+    "status": "OWNER_APPROVED_EXISTING_SCOPE_UI_REFERENCE",
+    "authority": "Owner explicitly directs Add Item UI implementation according to the generated unified reference with all existing fields, validations and workflows preserved.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_SELF_REVIEW_NOT_INDEPENDENT",
+    "reviewed_revision": "929a9c3e40265e5f9a14f5f6b29f3794e6eeafce",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reference_sha256": {
+      "a_high_resolution_screenshot_of_a_modern_erp_web_a.png": "fabe811b2ce0b80f787c286aaad10981fa1ab1ed9ae972e6e0b34562f16d016f",
+      "beaha_erp_samsung_galaxy_item_editor.png": "57532ab793123da839da1590df094af8cd8e08ec8d23d4a3d8cd43b723e0a576"
+    },
+    "scope": "Shared product fields, one bounded draft editor with variant table, individual pricing/tax/images, exact existing unit ratios, sellable count, permission-dependent fields and private image selection. Preserve existing family create transaction then explicit recoverable rate/image setup; no independent sellable switch, fabricated billing readiness, shared-image fallback, stock posting or global business logic change."
   }
 }

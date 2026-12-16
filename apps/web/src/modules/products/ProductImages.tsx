@@ -3,6 +3,7 @@ import type {ProductImageLinks,ProductSkuView,ProductImageView} from '@beaha/con
 import {Alert,Busy,Footer,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {LoadingLabel} from '../../shared/Loading.tsx';
+import {ProductImagePicker} from './ProductImagePicker.tsx';
 import {P,productApi,validProductImage} from './product-api.ts';
 import {allowed,can,useLoad,Retry,Unavailable} from './ProductShared.tsx';
 import type {Props} from './ProductShared.tsx';
@@ -25,11 +26,11 @@ function ImageEditor({props,sku,initial,onDone,onCancel,onRefresh,embedded=false
  const clearDraft=useUnsavedDraft(edit&&(uploading||items.length!==initial.length||items.some((item,index)=>item.source==='stage'||item.id!==initial[index]?.id)));
  const m=useLogicalMutation<Omit<ProductImageLinks,'requestKey'>>(P.imageUpload,p=>productApi.linkImages(sku.id,p,me.csrfToken),()=>{clearDraft();onDone();},onUnauthorized,me.user.id,'images|'+sku.id,productApi.operation);
  const stale=m.error?.code==='STALE_RECORD',locked=m.locked||uploading||!edit||stale;
- async function stage(file:File){
-  if(inFlight.current||locked||items.length>=6)return;setUploadError(null);
-  if(!validProductImage(file)){setUploadError({message:'Select a valid JPEG or PNG image, up to 5 MB.'});return;}
+ async function stage(files:File[]){
+  if(inFlight.current||locked||!files.length)return;setUploadError(null);
+  if(files.length+items.length>6||files.some(f=>!validProductImage(f))){setUploadError({message:'Select up to six JPEG or PNG images, 5 MB each.'});return;}
   inFlight.current=true;setUploading(true);
-  try{const staged=await productApi.stage(file,me.csrfToken);if(alive.current)setItems(old=>[...old,{id:staged.stageId,source:'stage',file,expiresAt:staged.expiresAt}]);}
+  try{for(const file of files){if(!alive.current)return;const staged=await productApi.stage(file,me.csrfToken);if(alive.current)setItems(old=>[...old,{id:staged.stageId,source:'stage',file,expiresAt:staged.expiresAt}]);}}
   catch(e){if(alive.current){const n=notice(e);setUploadError(n);if(n.status===401)onUnauthorized();}}
   finally{inFlight.current=false;if(alive.current)setUploading(false);}
  }
@@ -39,9 +40,9 @@ function ImageEditor({props,sku,initial,onDone,onCancel,onRefresh,embedded=false
   m.submit({existingOwnedRefs:items.filter(i=>i.source==='existing').map(i=>i.id),stageIds:items.filter(i=>i.source==='stage').map(i=>i.id),expectedVersion:sku.version});
  }
  return <><Frame className={embedded?"product-inline-section":"workspace-content product-content"}>{embedded?<h2>Product images</h2>:<Title title="Product images" subtitle={sku.itemCode} back={m.locked||uploading?undefined:onCancel}/>}<section className="workspace-card admin-form product-form"><p>Up to six images, JPEG or PNG, 5 MB each. Saved images are private. New uploads follow saved images until the first save; after saving, all saved images can be reordered.</p>
- {items.length?<div className="product-images">{items.map((item,index)=><article className="product-image-card" key={item.id}><Preview item={item} skuId={sku.id} canView={canView} onUnauthorized={onUnauthorized}/><strong>Image {index+1}</strong><span className="workspace-note">{item.source==='stage'?'Ready to bind':'Saved image'}</span>{edit&&<div className="product-row-actions"><button type="button" className="secondary-button" aria-label={'Move image '+(index+1)+' up'} disabled={locked||index===0||items[index-1]?.source!==item.source} onClick={()=>setItems(old=>move(old,index,index-1))}>Move up</button><button type="button" className="secondary-button" aria-label={'Move image '+(index+1)+' down'} disabled={locked||index===items.length-1||items[index+1]?.source!==item.source} onClick={()=>setItems(old=>move(old,index,index+1))}>Move down</button><button type="button" className="text-button" aria-label={'Remove image '+(index+1)} disabled={locked} onClick={()=>{setItems(old=>old.filter(i=>i.id!==item.id));setUploadError(null);m.clearError();}}>Remove</button></div>}</article>)}</div>:<p>No saved product images.</p>}
- {edit&&<label className="admin-field"><span>Upload image</span><input type="file" accept="image/jpeg,image/png" disabled={locked||items.length>=6||stale} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void stage(file);}}/></label>}
- {uploading&&<p role="status">Uploading image…</p>}</section><Alert value={uploadError??m.error}/>{stale&&<button type="button" className="secondary-button" onClick={onRefresh}>Refresh item before retrying</button>}<UnknownActions mutation={m}/></Frame>
+ {items.length?<div className="product-images product-editor-image-grid">{items.map((item,index)=><article className="product-image-card" key={item.id}><Preview item={item} skuId={sku.id} canView={canView} onUnauthorized={onUnauthorized}/><strong>{index===0?'Cover image':'Image '+(index+1)}</strong><span className="workspace-note">{item.source==='stage'?'Ready to bind':'Saved image'}</span>{edit&&<div className="product-row-actions"><button type="button" className="secondary-button" aria-label={'Move image '+(index+1)+' up'} disabled={locked||index===0||items[index-1]?.source!==item.source} onClick={()=>setItems(old=>move(old,index,index-1))}>Move up</button><button type="button" className="secondary-button" aria-label={'Move image '+(index+1)+' down'} disabled={locked||index===items.length-1||items[index+1]?.source!==item.source} onClick={()=>setItems(old=>move(old,index,index+1))}>Move down</button><button type="button" className="text-button" aria-label={'Remove image '+(index+1)} disabled={locked} onClick={()=>{setItems(old=>old.filter(i=>i.id!==item.id));setUploadError(null);m.clearError();}}>Remove</button></div>}</article>)}</div>:<p>No saved product images.</p>}
+ {edit&&items.length<6&&<ProductImagePicker count={items.length} disabled={locked||stale} onFiles={files=>void stage(files)}/>}
+ {uploading&&<p role="status">Uploading images…</p>}</section><Alert value={uploadError??m.error}/>{stale&&<button type="button" className="secondary-button" onClick={onRefresh}>Refresh item before retrying</button>}<UnknownActions mutation={m}/></Frame>
  {edit&&<Actions><button className="secondary-button" disabled={m.locked||uploading} onClick={onCancel}>Cancel</button><button className="primary-button" disabled={locked||stale} onClick={save}><LoadingLabel active={m.state==='pending'}>Save images</LoadingLabel></button></Actions>}</>;
 }
 function InlineActions({children}:{children:import('react').ReactNode}){return <div className="product-inline-actions">{children}</div>;}
