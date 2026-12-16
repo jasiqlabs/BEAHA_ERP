@@ -33,6 +33,21 @@ export function prepareInitialSetup(sku:ProductSkuDraft,draft:SetupDraft,actions
  if(draft.files.length>6||draft.files.some(f=>!validProductImage(f)))throw new FormInputFault('Select up to six JPEG or PNG images, 5 MB each.');
  return {sku,rate,files:[...draft.files]};
 }
+
+// Early draft feedback only; the server remains authoritative for all identity checks.
+export function initialSkuConflict(skus:readonly ProductSkuDraft[]):{index:number;message:string}|null{
+ const codes=new Set<string>(),barcodes=new Set<string>(),attributes=new Set<string>();
+ for(const [index,sku] of skus.entries()){
+  const code=sku.itemCode.trim().toLowerCase(),barcode=sku.barcode?.trim()||null;
+  const key=JSON.stringify(Object.entries(sku.attributes).map(([k,v])=>[k.trim(),v.trim()] as const).sort(([a],[b])=>a<b?-1:a>b?1:0));
+  if(attributes.has(key))return {index,message:'This variant combination is already included. Enter distinct variant attributes.'};
+  if(codes.has(code))return {index,message:'This item code is already included. Enter a unique item code.'};
+  if(barcode!==null&&barcodes.has(barcode))return {index,message:'This barcode is already included. Enter a unique barcode.'};
+  attributes.add(key);codes.add(code);if(barcode!==null)barcodes.add(barcode);
+ }
+ return null;
+}
+
 export const hasSetup=(p:SetupPlan)=>Object.keys(p.rate).length>0||p.files.length>0;
 function sameAttributes(a:Record<string,string>,b:Record<string,string>){const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&a[k]===b[k]);}
 /** A receipt identifies the family, not the order of its sellable items. Never bind by index or display label. */
