@@ -113,7 +113,7 @@ function InquiryForm({p,branch,existing}:{p:Props;branch:{id:string;name:string}
  const sequence=useRef(0),contactSearch=useRef(''),nameInput=useRef<HTMLInputElement>(null);useLayoutEffect(()=>()=>{sequence.current++;},[branch.id,p.me.user.id,p.me.policyVersion]);
  type Draft=Omit<LeadCreate,'requestKey'>|Omit<LeadEdit,'requestKey'>;
  const action=existing?'leads.edit':'leads.create',backPath=existing?ROOT+'/'+existing.id:ROOT;
- const leadFingerprint=JSON.stringify([name,mobile,alternate,date,timeline,notes,interestMode,manual,product?.id,linked?.id,chosenLead?.id]);const initialLead=useRef(leadFingerprint);
+ const leadFingerprint=JSON.stringify([name,mobile,alternate,date,timeline,notes,interestMode,manual,product?.id,linked?.id]);const initialLead=useRef(leadFingerprint);
  const clearDraft=useUnsavedDraft(leadFingerprint!==initialLead.current);
  const mutation=useLogicalMutation<Draft>(action,body=>'expectedVersion'in body&&existing?leadApi.edit(existing.id,body,p.me.csrfToken):'branchId'in body?leadApi.create(body,p.me.csrfToken):Promise.reject(new Error('Review the inquiry details.')),ref=>{clearDraft();p.onNavigate(ROOT+'/'+ref);},p.onUnauthorized,p.me.user.id,existing?.id??branch.id,(key,action,body)=>'expectedVersion'in body&&existing?leadApi.recover(existing.id,key,action,body.expectedVersion):leadApi.operation(key,action));
  const busy=lookupBusy||mutation.locked;

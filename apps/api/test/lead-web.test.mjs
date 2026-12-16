@@ -45,3 +45,8 @@ test('contact dropdown does not query a customer for name, partial mobile, curso
  assert.equal((await contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,readLeads})).items.length,1);
  await assert.rejects(()=>contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,lookupCustomer:async()=>({id:customer,name:'Mismatch',mobileDisplay:'+91 ••••••9999'})}));
 });
+
+test('contact options reject inconsistent exact-mobile inputs before any read',async()=>{
+ const never=async()=>{throw Error('unexpected network request')};
+ for(const [search,exactMobile] of [['Amit','+919000001234'],['9000','+919000001234'],['9000001234','+919000009999'],['9000001234','1234']])await assert.rejects(()=>contactOptions.loadLeadContactOptions({search,exactMobile,cursor:null,readLeads:never,lookupCustomer:never}),/complete mobile number/);
+});
