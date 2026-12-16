@@ -76,3 +76,10 @@ test('edit and correction accept only their own fields and exact positive int64 
  assert.throws(()=>parseCustomerEdit(base));assert.throws(()=>parseCustomerCorrection({...base,mobile:'6000000001',name:'Test'}));
  assert.deepEqual(parseCustomerDetail({locationId}),{locationId});assert.throws(()=>parseCustomerDetail({locationId,history:true}));
 });
+
+test('directory facets are explicit allowlisted inputs; older queries unchanged',()=>{
+ const x=parseCustomerDirectory({locationId:branch,includeSummary:'true',createdPeriod:'this_month',purchaseActivity:'purchased',storeCredit:'positive'});
+ assert.deepEqual(x.directory,{includeSummary:true,createdPeriod:'this_month',purchaseActivity:'purchased',storeCredit:'positive'});
+ for(const [field,value] of [['includeSummary',true],['includeSummary','false'],['createdPeriod','future'],['purchaseActivity','all'],['storeCredit',['positive']]])assert.throws(()=>parseCustomerDirectory({locationId:branch,[field]:value}),invalid(field));
+ assert.equal(parseCustomerDirectory({locationId:branch}).directory,undefined);
+});

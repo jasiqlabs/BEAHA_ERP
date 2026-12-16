@@ -12260,6 +12260,53 @@ export const openApi ={
               "minimum": 1,
               "maximum": 50
             }
+          },
+          {
+            "name": "includeSummary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "createdPeriod",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "this_month",
+                "last_month"
+              ]
+            }
+          },
+          {
+            "name": "purchaseActivity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "purchased",
+                "not_purchased"
+              ]
+            }
+          },
+          {
+            "name": "storeCredit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "positive",
+                "none"
+              ]
+            }
           }
         ]
       },
@@ -47861,6 +47908,36 @@ export const openApi ={
               "string",
               "null"
             ]
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "newThisMonth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "purchasingCustomers": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "storeCreditCustomers": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "total",
+              "newThisMonth"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

@@ -53,7 +53,7 @@ export function parseCustomerLookup(query: unknown) {
  * Cursor format is bounded here; its authenticity and query/scope binding belong to the delivered server adapter.
  */
 export function parseCustomerDirectory(query: unknown) {
-  const input = fields(query, ['locationId'], ['search', 'cursor', 'limit']);
+  const input = fields(query, ['locationId'], ['search', 'cursor', 'limit', 'includeSummary', 'createdPeriod', 'purchaseActivity', 'storeCredit']);
   const raw = input.search === undefined ? '' : input.search;
   if (typeof raw !== 'string' || [...raw].length > 120 || /[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u.test(raw))
     return invalid('search', 'Enter up to 120 characters to search.');
@@ -71,7 +71,15 @@ export function parseCustomerDirectory(query: unknown) {
     return invalid('cursor', 'Refresh the list to continue.');
   // Non-mobile text is a name prefix only, never a phone-prefix or wildcard query.
   const match = mobile ? { kind: 'exactMobile' as const, value: mobile } : search ? { kind: 'namePrefix' as const, value: search } : { kind: 'all' as const };
-  return { locationId: ref(input.locationId, 'locationId'), match, limit: Number(limit), cursor };
+  const includeSummary=input.includeSummary;
+  if(includeSummary!==undefined&&includeSummary!=='true')return invalid('includeSummary','Choose valid customer filters.');
+  const createdPeriod=input.createdPeriod,purchaseActivity=input.purchaseActivity,storeCredit=input.storeCredit;
+  if(createdPeriod!==undefined&&createdPeriod!=='this_month'&&createdPeriod!=='last_month')return invalid('createdPeriod','Choose a valid date added filter.');
+  if(purchaseActivity!==undefined&&purchaseActivity!=='purchased'&&purchaseActivity!=='not_purchased')return invalid('purchaseActivity','Choose a valid purchase activity filter.');
+  if(storeCredit!==undefined&&storeCredit!=='positive'&&storeCredit!=='none')return invalid('storeCredit','Choose a valid store credit filter.');
+  const directory=includeSummary!==undefined||createdPeriod!==undefined||purchaseActivity!==undefined||storeCredit!==undefined
+    ?{includeSummary:includeSummary==='true',createdPeriod,purchaseActivity,storeCredit}:undefined;
+  return { locationId: ref(input.locationId, 'locationId'), match, limit: Number(limit), cursor, ...(directory?{directory}:{}) };
 }
 
 function revision(value:unknown):string{

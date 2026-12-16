@@ -10,6 +10,8 @@ import {CUSTOMER_ACTION as A,customerCreateConfirmation,minimalCustomer,director
 import type {CustomerRow} from './customer-policy.ts';
 import {customerSourceBucket,sourceLimit,lookupWait} from './customer-lookup-policy.ts';
 import {admitCustomerLookup} from './customer-lookup-rate.ts';
+import {customerDirectoryPage} from './customer-directory-store.ts';
+import type {CustomerDirectorySources} from './customer-directory-store.ts';
 
 type Request={token:unknown;csrf?:unknown};
 type Receipt={actor_id:string;action_key:string;request_key:string;payload_digest:Buffer;result_ref:string;result_version:string;location_id:string};
@@ -44,11 +46,12 @@ export class CustomerService{
   private readonly auth:IdentityAuthService;
   private readonly env:Readonly<Record<string,string|undefined>>;
   private lastLookupLimitDiagnosticAt=0;
-  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){this.auth=auth;this.env=env;}
+  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,private readonly directorySources?:CustomerDirectorySources){this.auth=auth;this.env=env;}
   async list(req:Request,input:unknown){
     const x=parse(()=>parseCustomerDirectory(input)),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.view],interactive:true},async(tx,a)=>{
       const context=await branch(tx,a,A.view,x.locationId);
+      if(x.directory)return customerDirectoryPage(tx,a,context.id,x,keys.cursor,this.directorySources);
       const binding=cursorBinding(keys.cursor,a,'customers-directory',{locationId:context.id,match:x.match,limit:x.limit});
       const anchor=decodeCursor(keys.cursor,binding,x.cursor);
       const q=tx('customers_customer').select('id','name','mobile_e164','address','created_at',tx.raw('lower(name) AS name_key'));
