@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ProductImageLinks,ProductRatePatch,ProductSkuView} from '@beaha/contracts';
-import {Alert,Busy,Title,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
+import {Alert,UnknownActions,notice,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {FormInputFault,RequestFault,formInputMessage} from '../../shared/api.ts';
 import {productApi,P} from './product-api.ts';
@@ -30,17 +30,18 @@ function RateOperation({props,target,onDone,onLeave}:{props:Props;target:Target;
  function submit(){if(ready&&!mutation.locked)mutation.submit({...plan.rate,expectedVersion:'0'});}
  useEffect(()=>{if(!started.current&&ready&&!mutation.locked){started.current=true;submit();}},[ready,mutation.locked]);
  // A restored unknown operation must be reconciled even if the live version is now nonzero.
- return <section className="workspace-card product-setup-progress"><h2>Saving pricing · {sku.itemCode}</h2>
- {current.busy?<Busy/>:current.error?<Retry error={current.error} reload={current.reload}/>:!ready&&!mutation.locked?<p role="alert">Pricing was already changed or access is unavailable. Open the saved item to review its current settings; nothing will be overwritten.</p>:null}
+ const blocked=!current.busy&&!current.error&&!ready&&!mutation.locked;
+ const needsAttention=!!current.error||blocked||!!mutation.error;
+ return <div className="product-save-operation">
+ {current.error?<Retry error={current.error} reload={current.reload}/>:blocked?<p role="alert">Pricing has changed or is unavailable. Open the saved item to review its settings.</p>:<p role="status">Saving pricing &amp; tax…</p>}
  <Alert value={mutation.error}/><UnknownActions mutation={mutation}/>
- {mutation.state==='pending'&&<p role="status">Saving authorized pricing and tax settings…</p>}
- {!mutation.locked&&<div className="admin-actions">{ready&&mutation.error&&<button type="button" className="primary-button" onClick={submit}>Retry pricing</button>}<button type="button" className="secondary-button" onClick={onLeave}>Open saved item</button></div>}
- </section>;
+ {!mutation.locked&&needsAttention&&<div className="product-inline-actions">{ready&&mutation.error&&<button type="button" className="primary-button" onClick={submit}>Retry pricing</button>}<button type="button" className="secondary-button" onClick={onLeave}>Open saved item</button></div>}
+ </div>;
 }
 function ImageOperation({props,target,familyId,onDone,onLeave}:OperationProps&{familyId:string}){
  const {me,onUnauthorized}=props,{sku,plan}=target;
- const current=useLoad(async()=>({sku:await productApi.sku(familyId,sku.id),images:await productApi.images(sku.id)}),sku.id+'|'+me.policyVersion,onUnauthorized);
- const stages=useRef<Stage[]>([]),live=useRef(true),busy=useRef(false),started=useRef(false);
+ const current=useLoad(async()=>{const [item,images]=await Promise.all([productApi.sku(familyId,sku.id),productApi.images(sku.id)]);return {sku:item,images};},sku.id+'|'+me.policyVersion,onUnauthorized);
+ const stages=useRef<(Stage|undefined)[]>([]),live=useRef(true),busy=useRef(false),started=useRef(false);
  const [uploading,setUploading]=useState(false),[count,setCount]=useState(0),[error,setError]=useState<Notice|null>(null);
  useEffect(()=>{live.current=true;return()=>{live.current=false;};},[]);
  const mutation=useLogicalMutation<Omit<ProductImageLinks,'requestKey'>>(P.imageUpload,p=>productApi.linkImages(sku.id,p,me.csrfToken),onDone,onUnauthorized,me.user.id,'images|'+sku.id,async(key,a)=>{const receipt=await productApi.operation(key,a);if(receipt.resultRef!==sku.id)throw new FormInputFault('The change could not be confirmed for this item.');return receipt;});
@@ -51,39 +52,53 @@ function ImageOperation({props,target,familyId,onDone,onLeave}:OperationProps&{f
   if(!ready||mutation.locked||busy.current)return;
   busy.current=true;setUploading(true);setError(null);mutation.clearError();
   try{
-   if(stages.current.some(s=>Date.parse(s.expiresAt)<=Date.now())){setError({message:'An image selection expired. Restart the image upload.'});return;}
-   while(stages.current.length<plan.files.length){
-    const stage=await productApi.stage(plan.files[stages.current.length]!,me.csrfToken);
+   if(stages.current.some(s=>s&&Date.parse(s.expiresAt)<=Date.now())){setError({message:'An image selection expired. Restart the image upload.'});return;}
+   // At most two concurrent stage uploads. Keep successful slots on failure and bind in original selection order.
+   const missing=plan.files.map((_,i)=>i).filter(i=>!stages.current[i]);
+   for(let offset=0;offset<missing.length;offset+=2){
+    const batch=missing.slice(offset,offset+2);
+    const results=await Promise.allSettled(batch.map(i=>productApi.stage(plan.files[i]!,me.csrfToken)));
     if(!live.current)return;
-    stages.current.push(stage);setCount(stages.current.length);
+    results.forEach((r,j)=>{if(r.status==='fulfilled')stages.current[batch[j]!]=r.value;});
+    setCount(plan.files.filter((_,i)=>!!stages.current[i]).length);
+    const failed=results.find(r=>r.status==='rejected');
+    if(failed?.status==='rejected')throw failed.reason;
    }
-   if(stages.current.some(s=>Date.parse(s.expiresAt)<=Date.now())){setError({message:'An image selection expired. Restart the image upload.'});return;}
-   if(live.current)mutation.submit({existingOwnedRefs:[],stageIds:stages.current.map(s=>s.stageId),expectedVersion:sku.version});
+   const ordered=plan.files.map((_,i)=>stages.current[i]);
+   if(ordered.some(s=>!s||Date.parse(s.expiresAt)<=Date.now())){setError({message:'An image selection expired. Restart the image upload.'});return;}
+   if(live.current)mutation.submit({existingOwnedRefs:[],stageIds:ordered.map(s=>s!.stageId),expectedVersion:sku.version});
   }catch(e){if(live.current){const n=notice(e);setError(n);if(n.status===401)onUnauthorized();}}
   finally{busy.current=false;if(live.current)setUploading(false);}
  }
  useEffect(()=>{if(!started.current&&ready&&!mutation.locked){started.current=true;void uploadAndBind();}},[ready,mutation.locked]);
  const locked=uploading||mutation.locked;
- return <section className="workspace-card product-setup-progress"><h2>Saving images · {sku.itemCode}</h2>
- {current.busy?<Busy/>:current.error?<Retry error={current.error} reload={current.reload}/>:!ready&&!locked?<p role="alert">The item or its images have changed, or access is unavailable. Open the saved item to review; existing images will not be replaced.</p>:null}
- <p role="status">{count} of {plan.files.length} images uploaded. {mutation.state==='pending'?'Linking private images…':uploading?'Uploading…':''}</p>
+ const blocked=!current.busy&&!current.error&&!ready&&!locked;
+ const needsAttention=!!current.error||blocked||!!error||!!mutation.error;
+ return <div className="product-save-operation">
+ {current.error?<Retry error={current.error} reload={current.reload}/>:blocked?<p role="alert">Images or item details have changed, or access is unavailable. Review the saved item; existing images will not be replaced.</p>:<p role="status">{mutation.state==='pending'?'Saving images…':'Uploading images…'} {count} of {plan.files.length}</p>}
  <Alert value={error??mutation.error}/><UnknownActions mutation={mutation}/>
- {!locked&&<div className="admin-actions">{ready&&(error||mutation.error)&&<><button type="button" className="primary-button" onClick={()=>void uploadAndBind()}>Retry images</button><button type="button" className="secondary-button" onClick={()=>{stages.current=[];setCount(0);void uploadAndBind();}}>Restart image upload</button></>}<button type="button" className="secondary-button" onClick={onLeave}>Open saved item</button></div>}
- </section>;
+ {!locked&&needsAttention&&<div className="product-inline-actions">{ready&&(error||mutation.error)&&<><button type="button" className="primary-button" onClick={()=>void uploadAndBind()}>Retry images</button><button type="button" className="secondary-button" onClick={()=>{stages.current=[];setCount(0);void uploadAndBind();}}>Restart upload</button></>}<button type="button" className="secondary-button" onClick={onLeave}>Open saved item</button></div>}
+ </div>;
 }
 export function InitialItemSetup({props,id,setup,onFinish}:{props:Props;id:string;setup:InitialSetup;onFinish:()=>void}){
  const {me,onUnauthorized}=props,valid=setup.actor===me.user.id&&setup.policyVersion===me.policyVersion&&can(me,P.view);
  const result=useLoad(()=>valid?targets(id,setup.plans):Promise.resolve([]),id+'|'+me.policyVersion+'|'+valid,onUnauthorized);
  const [index,setIndex]=useState(0),[rateDone,setRateDone]=useState(false),[completed,setCompleted]=useState<string[]>([]),[finished,setFinished]=useState(false);
+ const dialog=useRef<HTMLDialogElement>(null),navigated=useRef(false);
  const clear=useUnsavedDraft(!finished);
  const total=setup.plans.filter(hasSetup).length;
+ useEffect(()=>{const el=dialog.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close();};},[]);
  function finish(){clear();onFinish();}
- function leave(){if(window.confirm('The item is saved. Leave unfinished pricing or image setup? You can configure it in the saved item.'))finish();}
+ // Clear the draft guard before normal navigation. A canceled navigation leaves a truthful fallback in the same dialog.
+ useEffect(()=>{if(finished&&!navigated.current){navigated.current=true;finish();}},[finished]);
+ function leave(){if(window.confirm('The item is saved. Leave unfinished pricing or image setup? You can complete it later.'))finish();}
  function next(target:Target){setCompleted(old=>[...old,target.sku.itemCode]);setRateDone(false);if(index+1===total){clear();setFinished(true);}else setIndex(i=>i+1);}
  const target=result.data?.[index];
- if(finished)return <main className="workspace-content product-content"><Title title="Item saved" subtitle="All entered item setup operations have been confirmed."/><section className="workspace-card product-setup-progress"><p className="product-confirmed" role="status">{completed.length} of {total} configured items completed.</p><p>Completed: {completed.join(', ')}</p><p className="workspace-note">No inventory movement has been posted.</p><button type="button" className="primary-button" onClick={finish}>Open item workspace</button></section></main>;
- return <main className="workspace-content product-content"><Title title="Item saved — completing setup" subtitle="The item and its variants are already saved. Do not create them again."/>
- <section className="workspace-card product-setup-progress"><p role="status">{completed.length} of {total} configured items completed.</p>{completed.length>0&&<p className="workspace-note">Completed: {completed.join(', ')}</p>}{rateDone&&target&&<p role="status">Pricing saved for {target.sku.itemCode}. Completing image setup.</p>}<p className="workspace-note">Pricing and images use separate confirmed operations. Keep this page open until setup finishes.</p></section>
- {!valid?<section className="workspace-card product-setup-progress"><p role="alert">Your access changed. Open the saved item to review its settings.</p><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></section>:result.busy?<Busy message="Checking saved items…"/>:result.error?<section className="workspace-card product-setup-progress"><Retry error={result.error} reload={result.reload}/><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></section>:target?<div key={target.sku.id}>{Object.keys(target.plan.rate).length>0&&!rateDone?<RateOperation props={props} target={target} onDone={()=>target.plan.files.length?setRateDone(true):next(target)} onLeave={leave}/>:<ImageOperation props={props} target={target} familyId={id} onDone={()=>next(target)} onLeave={leave}/>}</div>:<section className="workspace-card product-setup-progress"><p role="alert">Setup could not be matched to a saved item. Review its current settings.</p><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></section>}
- </main>;
+ return <dialog ref={dialog} className="product-save-dialog" aria-labelledby="product-saving-title" onCancel={e=>e.preventDefault()}>
+ <h2 id="product-saving-title">{finished?'Item saved':'Saving item…'}</h2>
+ <p className="workspace-note">{finished?'All entered details have been saved.':'Item created. Finishing the remaining details.'}</p>
+ <progress aria-label="Item setup progress" max={total||1} value={completed.length}/>
+ {total>1&&<p className="workspace-note">{completed.length} of {total} items configured</p>}
+ {finished?<button type="button" className="primary-button" onClick={finish}>Open item</button>:!valid?<><p role="alert">Your access changed. Review the saved item.</p><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></>:result.busy?<p role="status">Checking saved details…</p>:result.error?<><Retry error={result.error} reload={result.reload}/><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></>:target?<div key={target.sku.id}>{total>1&&<p className="workspace-note">{target.sku.itemCode}</p>}{Object.keys(target.plan.rate).length>0&&!rateDone?<RateOperation props={props} target={target} onDone={()=>target.plan.files.length?setRateDone(true):next(target)} onLeave={leave}/>:<ImageOperation props={props} target={target} familyId={id} onDone={()=>next(target)} onLeave={leave}/>}</div>:<><p role="alert">Review the remaining settings in the saved item.</p><button type="button" className="secondary-button" onClick={leave}>Open saved item</button></>}
+ </dialog>;
 }
