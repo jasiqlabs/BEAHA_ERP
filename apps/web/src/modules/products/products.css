@@ -153,7 +153,7 @@
 .product-sellable-count .workspace-icon{width:16px;height:16px}
 .product-editor-section-heading h2{border:0;margin:0;padding:0}
 .product-editor-section-heading p{margin:4px 0 0}
-.product-editor-variant{border:1px solid var(--border);border-radius:var(--radius);min-width:0;overflow:hidden}
+.product-editor-variant{border:1px solid var(--border);border-radius:var(--radius);min-width:0}
 .product-editor-variant-head{padding:12px 14px;background:var(--canvas);border-bottom:1px solid var(--border);overflow-wrap:anywhere}
 .product-editor-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;padding:14px;min-width:0;align-items:start}
 .product-editor-column{min-width:0;display:grid;gap:10px}
@@ -182,3 +182,14 @@
 .product-unified-editor .product-variants>.directory-panel{margin:0;box-shadow:none}
 @media(max-width:1100px){.product-unified-layout{grid-template-columns:minmax(0,1fr)}.product-unified-layout .product-unit-section{grid-column:1;grid-row:auto}}
 @media(max-width:639px){.product-editor-heading-actions{justify-content:flex-start}.product-editor-heading-actions button{flex:1 1 auto}.product-editor-columns{padding:10px;grid-template-columns:minmax(0,1fr)}.product-editor-column .product-sku-identity,.product-editor-column .product-amount-grid{grid-template-columns:minmax(0,1fr)}.product-editor-section-heading button{width:100%}}
+
+.product-editor-variant-head{border-radius:var(--radius) var(--radius) 0 0}
+.product-saved-variant-body{padding:14px;display:grid;gap:12px;min-width:0}
+.product-saved-variant-body .product-workspace-tabs{margin:0}
+.product-saved-variant-body .product-variant-summary{padding:0}
+.product-unified-editor .product-shared-summary,.product-unified-editor .product-saved-variant-table{max-width:none;width:100%;margin-inline:0}
+.product-shared-summary .product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.product-saved-variant-table .directory-panel{margin:0;box-shadow:none}
+.product-saved-variant-editor .product-inline-section{max-width:none}
+.product-unified-editor .product-save-note [tabindex="-1"]:focus-visible{outline:2px solid var(--action);outline-offset:3px}
+@media(max-width:639px){.product-saved-variant-body{padding:10px}}

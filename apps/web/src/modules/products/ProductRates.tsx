@@ -61,12 +61,12 @@ function RateEditor({props,row,cost,onBack,onRefresh,onConfirmed,confirmed,combi
  {(canEdit||m.locked)&&<Actions><button className="secondary-button" disabled={m.locked} onClick={onBack}>Cancel</button><button form="rate-form" type="submit" className="primary-button" disabled={locked||recoveryOnly}><LoadingLabel active={m.state==='pending'}>{cost?'Save purchase cost':'Save pricing'}</LoadingLabel></button></Actions>}</>;
 }
 function InlineActions({children}:{children:import('react').ReactNode}){return <div className="product-inline-actions">{children}</div>;}
-export function ProductRates({props,skuId,cost,onBack,combined=false,embedded=false}:{props:Props;skuId:string;cost:boolean;onBack:()=>void;combined?:boolean;embedded?:boolean}){
+export function ProductRates({props,skuId,cost,onBack,combined=false,embedded=false,onSaved}:{props:Props;skuId:string;cost:boolean;onBack:()=>void;combined?:boolean;embedded?:boolean;onSaved?:()=>void}){
  const permit=combined?(can(props.me,R.view)||can(props.me,R.costView)):can(props.me,cost?R.costView:R.view),[confirmed,setConfirmed]=useState(false);
  const result=useLoad(()=>permit?pricingApi.rate(skuId,props.me.deliveredActions):Promise.resolve(null),skuId+'|'+cost+'|'+combined+'|'+props.me.policyVersion+'|'+permit,props.onUnauthorized);
  if(!permit)return <Unavailable onBack={onBack}/>;
  if(result.busy)return embedded?<Busy/>:<main className="workspace-content"><Busy/></main>;
  if(result.error)return embedded?<Retry error={result.error} reload={result.reload}/>:<main className="workspace-content"><Title title={cost?'Purchase cost':'Selling prices'} back={onBack}/><Retry error={result.error} reload={result.reload}/></main>;
  if(!result.data)return <Unavailable onBack={onBack}/>;
- return <RateEditor key={result.data.version} props={props} row={result.data} cost={cost} combined={combined} embedded={embedded} onBack={onBack} onRefresh={()=>{setConfirmed(false);result.reload();}} onConfirmed={()=>{setConfirmed(true);result.reload();}} confirmed={confirmed}/>;
+ return <RateEditor key={result.data.version} props={props} row={result.data} cost={cost} combined={combined} embedded={embedded} onBack={onBack} onRefresh={()=>{setConfirmed(false);result.reload();}} onConfirmed={()=>{setConfirmed(true);result.reload();onSaved?.();}} confirmed={confirmed}/>;
 }

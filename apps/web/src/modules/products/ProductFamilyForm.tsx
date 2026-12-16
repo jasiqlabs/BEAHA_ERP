@@ -3,6 +3,7 @@ import {useState,useRef,useLayoutEffect} from 'react';
 import type {ProductFamilyCreate,ProductFamilyPatch,ProductFamilyDetail} from '@beaha/contracts';
 import {Alert,Field,Footer,Title,UnknownActions,useLogicalMutation,useUnsavedDraft} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
+import {RecordActions} from '../identity/RecordActions.tsx';
 import {DirectoryTable,StatusBadge} from '../../shared/DirectoryTable.tsx';
 import {WorkspaceIcon} from '../../shared/WorkspaceIcon.tsx';
 import {setupGrants} from './item-setup-plan.ts';
@@ -35,6 +36,8 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh,embedded=false,c
  const clearDraft=useUnsavedDraft(!completing&&productDraft!==productDraftInitial.current);
  const m=useLogicalMutation<Payload>(action,p=>row?productApi.patchFamily(row.id,p as ProductFamilyPatch,me.csrfToken):productApi.createFamily(p as ProductFamilyCreate,me.csrfToken),ref=>{clearDraft();onDone(ref,submittedSetup.current);},onUnauthorized,me.user.id,'family|'+(row?.id??'new'),productApi.operation);
  const stale=m.error?.code==='STALE_RECORD',error=local??m.error,locked=completing||m.locked||stale||quick!==null;
+ const errorRef=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{if(error){errorRef.current?.focus({preventScroll:true});errorRef.current?.scrollIntoView({block:'nearest'});}},[error?.message,error?.field]);
  const addButton=(kind:MasterKind,target:'brand'|'group'|'category'|'tag'|'base'|'alternate',label:string,disabled=false)=>can(me,P.create)&&<button type="button" className="text-button product-quick-trigger" disabled={locked||disabled} onClick={e=>{quickTrigger.current=e.currentTarget;restoreFocus.current=true;setQuick({kind,target});}} aria-label={"Add "+label} title={"Add "+label}>+</button>;
  function applyQuick(value:Choice){if(!quick)return;switch(quick.target){case 'brand':setBrand(value);break;case 'group':setGroup(value);break;case 'category':setCategory(value);break;case 'tag':setTags(old=>old.some(t=>t.id===value.id)?old:[...old,value]);break;case 'base':baseChange(value);break;case 'alternate':setNewUnit(value);break;}clear();setQuick(null);}
  const clear=()=>{setLocal(null);if(!stale)m.clearError();};
@@ -78,20 +81,20 @@ export function FamilyForm({props,row,onDone,onCancel,onRefresh,embedded=false,c
  {!row&&<section className="workspace-card admin-form product-section product-variants">
  <div className="product-editor-section-heading"><div><h2><WorkspaceIcon name="package"/>{skus.length===1?'Sellable item':'Variants (sellable items)'}</h2><p className="workspace-note">Every item has its own code, barcode, status and permitted pricing and images. Stock is recorded separately.</p></div><button type="button" className="secondary-button" disabled={locked} onClick={addVariant}>+ Add variant</button></div>
  {skus.length>1&&<DirectoryTable label="Draft sellable items" rows={draftRows} columns={[
- {key:'variant',label:'Variant',primary:true,render:r=><button type="button" className="product-draft-select text-button" aria-expanded={activeDraft?.id===r.id} disabled={locked} onClick={()=>setSelectedVariant(Number(r.id))}><WorkspaceIcon name={activeDraft?.id===r.id?'chevronDown':'chevron'}/>{draftLabel(r.sku)||'Variant '+(r.index+1)}</button>},
+ {key:'variant',label:'Variant',primary:true,render:r=><button type="button" className="product-draft-select text-button" aria-expanded={activeDraft?.id===r.id} aria-controls="product-draft-editor" disabled={locked} onClick={()=>setSelectedVariant(Number(r.id))}><WorkspaceIcon name={activeDraft?.id===r.id?'chevronDown':'chevron'}/>{draftLabel(r.sku)||'Variant '+(r.index+1)}</button>},
  {key:'code',label:'Item code',render:r=>r.sku.itemCode||'Not entered'},
  {key:'barcode',label:'Barcode',render:r=>r.sku.barcode||'Not entered'},
  ...(grants.pair?[{key:'price',label:'Selling price (INR)',numeric:true,render:(r:typeof draftRows[number])=>r.setup.sale.trim()||'Not configured'}]:[]),
  {key:'status',label:'Status',render:r=><StatusBadge active={r.sku.active}/>},
  ...(grants.images?[{key:'images',label:'Images',numeric:true,render:(r:typeof draftRows[number])=>r.setup.files.length}]:[]),
- {key:'actions',label:'Actions',render:r=><button type="button" className="text-button" disabled={locked} onClick={()=>setSelectedVariant(Number(r.id))}>Edit</button>}
+ {key:'actions',label:'Actions',render:r=>locked?null:<RecordActions name={draftLabel(r.sku)||r.sku.itemCode||'Variant '+(r.index+1)} scopeKey={me.policyVersion+'|draft|'+r.id} actions={[{label:'Edit variant',path:'edit'},{label:'Remove unsaved variant',path:'remove',danger:true}]} onNavigate={action=>{if(action==='edit')setSelectedVariant(Number(r.id));else if(action==='remove')removeVariant(r.index);}} onUnauthorized={onUnauthorized}/>}
  ]}/>}
- {activeDraft&&<div key={activeDraft.id} className="product-editor-variant"><div className="product-editor-variant-head"><strong>{skus.length===1?'Item configuration':'Variant '+(activeDraft.index+1)+': '+(draftLabel(activeDraft.sku)||'Enter variant details')}</strong>{skus.length>1&&<button type="button" className="text-button" disabled={locked} onClick={()=>removeVariant(activeDraft.index)}>Remove variant</button>}</div>
+ {activeDraft&&<div key={activeDraft.id} id="product-draft-editor" className="product-editor-variant"><div className="product-editor-variant-head"><strong>{skus.length===1?'Item configuration':'Variant '+(activeDraft.index+1)+': '+(draftLabel(activeDraft.sku)||'Enter variant details')}</strong>{skus.length>1&&<button type="button" className="text-button" disabled={locked} onClick={()=>removeVariant(activeDraft.index)}>Remove variant</button>}</div>
  <div className="product-editor-columns"><section className="product-editor-column"><h3><WorkspaceIcon name="tag"/>Item identification</h3><SkuFields index={activeDraft.index} draft={activeDraft.sku} onChange={x=>{setSkus(old=>old.map((a,n)=>activeDraft.index===n?x:a));clear();}} disabled={locked} error={error} inlineAttributes={skus.length>1}/></section>
  {(grants.sale||grants.cost)&&<section className="product-editor-column"><InitialSetupFields props={props} index={activeDraft.index} draft={activeDraft.setup} section="pricing" disabled={locked} onChange={value=>{setSetup(old=>old.map((x,i)=>i===activeDraft.index?value:x));clear();}}/></section>}
  {grants.images&&<section className="product-editor-column"><InitialSetupFields props={props} index={activeDraft.index} draft={activeDraft.setup} section="images" disabled={locked} onChange={value=>{setSetup(old=>old.map((x,i)=>i===activeDraft.index?value:x));clear();}}/></section>}</div></div>}
  </section>}
- <div className="product-save-note"><Alert value={error}/><p className="workspace-note">{row?'Saving updates shared item details only. Existing variants, prices and stock are unchanged.':'Sellable items are transaction identities, not stock quantities. Save creates the product and its items first; entered pricing and photos are then confirmed separately. Stock is recorded through Inventory.'}</p></div>
+ <div className="product-save-note"><div ref={errorRef} tabIndex={error?-1:undefined}><Alert value={error}/></div><p className="workspace-note">{row?'Saving updates shared item details only. Existing variants, prices and stock are unchanged.':'Sellable items are transaction identities, not stock quantities. Save creates the product and its items first; entered pricing and photos are then confirmed separately. Stock is recorded through Inventory.'}</p></div>
  </fieldset>
  </form>{stale&&<button className="secondary-button" onClick={onRefresh}>Refresh product before retrying</button>}<UnknownActions mutation={m}/></Frame>
  <Actions><button type="button" className="secondary-button" disabled={completing||m.locked||quick!==null} onClick={onCancel}>Cancel</button><button form="product-family-form" type="submit" className="primary-button" disabled={locked}><LoadingLabel active={completing||m.state==='pending'}>{row?"Save details":"Save item"}</LoadingLabel></button></Actions></>;
