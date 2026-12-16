@@ -1,6 +1,7 @@
 import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,pageInput,requireActions,requireAdminKeys,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import {saleReadBranches} from '../locations/public.ts';
+import {historicalSaleIdentifiers} from '../inventory/public.ts';
 import {renderSalePdf} from './sales-print.ts';
 import {supportsInvoice} from './sales-print-template.ts';
 import {saleMinor} from './sales-quote-input.ts';
@@ -42,6 +43,40 @@ export class SalesHistoryStore{
    if(anchor)query.whereRaw('(s.completed_at,s.id) < (?::timestamptz,?::uuid)',anchor);
    const rows=await query.orderBy('s.completed_at','desc').orderBy('s.id','desc').limit(limit+1) as Header[],page=rows.slice(0,limit),last=page.at(-1);
    return {items:page.map(r=>summary(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.anchor,last.id]):null};
+  });
+ }
+ /** Read only completed billed amounts; returns are separately presented by their owner. */
+ customerSummary(req:Req,value:unknown){
+  const customerId=id(value,'customerId');
+  return this.auth.authorize(req.token,{actions:['customers.view',HISTORY],interactive:true},async(tx,a)=>{
+   const row=await tx('sales_document as s').join(saleReadBranches(tx,a,HISTORY).as('b'),'b.id','s.branch_id').where({'s.assembly_state':'COMPLETED','s.customer_id':customerId})
+    .select(tx.raw("count(*)::text AS invoice_count, coalesce(sum(s.payable_minor::numeric),0)::text AS total_minor, to_char(max(s.business_date),'YYYY-MM-DD') AS last_date")).first() as {invoice_count:string;total_minor:string;last_date:string|null}|undefined;
+   if(!row||!/^\d+$/.test(row.invoice_count)||!/^\d+$/.test(row.total_minor))throw invalid('sale','The customer totals could not be confirmed.');
+   return {invoiceCount:row.invoice_count,totalMinor:row.total_minor,lastPurchaseDate:row.last_date};
+  });
+ }
+ /** Each physical unit is a distinct history row; nonserialized lines appear once.
+  * Original link, not the inventory unit's current state/location, determines scope. */
+ customerProducts(req:Req,value:unknown,input:unknown){
+  const customerId=id(value,'customerId'),{limit,cursor}=pageInput(input,[]),key=requireAdminKeys(this.env).cursor;
+  return this.auth.authorize(req.token,{actions:['customers.view',HISTORY,INVOICE],interactive:true},async(tx,a)=>{
+   const binding=cursorBinding(key,a,'customer-purchased-products',{customerId,limit}),anchor=decodeCursor(key,binding,cursor);
+   const unitSort="coalesce(u.unit_id,'00000000-0000-0000-0000-000000000000'::uuid)";
+   const query=tx('sales_document as s').join(saleReadBranches(tx,a,INVOICE).as('b'),'b.id','s.branch_id')
+    .join('sales_line as l','l.sale_id','s.id').leftJoin('sales_line_unit as u',function(){this.on('u.sale_id','=','s.id').andOn('u.line_id','=','l.id');})
+    .where({'s.assembly_state':'COMPLETED','s.customer_id':customerId})
+    .select('s.id as sale_id','s.invoice_display','b.name as branch_name','l.id as line_id','l.entered_qty','u.unit_id',
+      tx.raw(unitSort+' AS unit_sort'),tx.raw("to_char(s.business_date,'YYYY-MM-DD') AS business_date"),
+      tx.raw("l.product_snapshot->>'name' AS product_label"),tx.raw("l.product_snapshot->>'unitLabel' AS unit_label"));
+   if(anchor)query.whereRaw('(l.id,'+unitSort+') > (?::uuid,?::uuid)',anchor);
+   const rows=await query.orderBy('l.id').orderByRaw(unitSort).limit(limit+1) as {sale_id:string;invoice_display:string;branch_name:string;line_id:string;entered_qty:string;unit_id:string|null;unit_sort:string;business_date:string;product_label:string;unit_label:string}[];
+   const page=rows.slice(0,limit),last=page.at(-1);
+   const identifiers=await historicalSaleIdentifiers(tx,a,page.flatMap(r=>r.unit_id?[r.unit_id]:[]));
+   return {items:page.map(r=>{
+    const device=r.unit_id?identifiers.get(r.unit_id):undefined;
+    if(!r.product_label||!r.unit_label||r.unit_id&&!device)throw invalid('sale','The recorded product details could not be confirmed.');
+    return {id:r.line_id+':'+r.unit_sort,saleId:r.sale_id,invoiceDisplay:r.invoice_display,branchName:r.branch_name,businessDate:r.business_date,productLabel:r.product_label,quantity:r.unit_id?'1':String(r.entered_qty),unitLabel:r.unit_id?'Physical unit':r.unit_label,serial:device?.serialDisplay??null,imeis:device?.imeis??[]};
+   }),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.line_id,last.unit_sort]):null};
   });
  }
  invoice(req:Req,saleValue:unknown){

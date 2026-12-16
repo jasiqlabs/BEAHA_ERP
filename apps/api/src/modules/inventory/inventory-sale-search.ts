@@ -21,3 +21,18 @@ export async function salePhysicalMatches(tx:Tx,a:AuthorizedIdentity,branchId:st
  const rows=await q.orderBy('u.serial_key').orderBy('u.id').limit(51) as {id:string;sku_id:string;serial_display:string;serial_key:string}[];
  return {items:rows.slice(0,50).map(u=>({skuId:u.sku_id,unitRef:u.id,serialDisplay:u.serial_display})),truncated:rows.length>50};
 }
+
+/** Inventory-owner immutable identifiers for the already branch-authorized, bounded
+ * original sale unit page. Internal only; no general inventory lookup or stock state. */
+export async function historicalSaleIdentifiers(tx:Tx,a:AuthorizedIdentity,unitRefs:readonly string[]){
+ requireActions(a,'customers.view','sales.history.view','sales.invoice.view');
+ if(unitRefs.length>50)throw invalid('sale','Choose fewer recorded products.');
+ const ids=[...new Set(unitRefs.map(v=>id(v,'unitRef')))];
+ const result=new Map<string,{serialDisplay:string;imeis:string[]}>();
+ if(!ids.length)return result;
+ const rows=await tx('inventory_unit').whereIn('id',ids).select('id','serial_display') as {id:string;serial_display:string}[];
+ for(const row of rows)result.set(row.id,{serialDisplay:row.serial_display,imeis:[]});
+ const imeis=await tx('inventory_imei').whereIn('unit_id',ids).select('unit_id','imei').orderBy('imei') as {unit_id:string;imei:string}[];
+ for(const item of imeis){const device=result.get(item.unit_id);if(device)device.imeis.push(item.imei);}
+ return result;
+}

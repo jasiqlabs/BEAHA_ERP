@@ -463,3 +463,6 @@ export type ReportChoices = { items: Array<ReportChoice>; hasMore: boolean; };
 export type PurchaseLegalOptions = { supplierStates: Array<string>; places: Array<{ code: string; label: string; }>; locationRegistrationLabel: string | null; };
 export type EmployeeDirectorySummary = { total: number; active: number; inactive: number; portalEligible: number; };
 export type IssuedPayrollSummary = { count: number; grossMinor: string; deductionMinor: string; netMinor: string; };
+export type CustomerSalesSummary = { invoiceCount: string; totalMinor: string; lastPurchaseDate: string | null; };
+export type CustomerPurchasedProduct = { id: string; saleId: string; invoiceDisplay: string; branchName: string; businessDate: string; productLabel: string; quantity: string; unitLabel: string; serial: string | null; imeis: Array<string>; };
+export type CustomerPurchasedProductPage = { items: Array<CustomerPurchasedProduct>; nextCursor: string | null; };
