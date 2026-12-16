@@ -164,7 +164,7 @@ export class ProductMasterService{
   const page=rows.slice(0,limit),stock=directory?await this.directoryStock(this.skuAvailability,tx,a,locationId,family.active&&family.kind==='GOODS'?page.filter(r=>r.active).map(r=>r.id):[]):new Map<string,string>();
   const priceAllowed=directory&&a.actions.includes('products.pricing.view');
   const rates=priceAllowed&&page.length?await tx('products_rate').whereIn('sku_id',page.map(r=>r.id)).select('sku_id','sale_minor') as {sku_id:string;sale_minor:string|null}[]:[];
-  const rateBySku=new Map(rates.map(r=>[r.sku_id,r.sale_minor]));
+  const rateBySku=new Map(rates.map(r=>[r.sku_id,r.sale_minor!==null&&BigInt(r.sale_minor)>0n?String(r.sale_minor):null]));
   return {items:page.map(r=>({...skuView(r,a,family.active),...(stock.has(r.id)?{availableQty:stock.get(r.id)}:{}),...(priceAllowed?{sellingPriceMinor:rateBySku.get(r.id)??null}:{})})),nextCursor:rows.length>limit&&last?encodeCursor(keys.cursor,binding,[last.item_code_key,last.id]):null};
  }
  async familyDetail(req:Request,value:unknown){

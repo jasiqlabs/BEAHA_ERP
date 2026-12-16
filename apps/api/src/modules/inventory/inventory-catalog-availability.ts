@@ -15,6 +15,12 @@ export async function inventoryCatalogAvailability(tx:Tx,a:AuthorizedIdentity,lo
  return out;
 }
 
+/** Preserve decimal precision; family totals can exceed an individual SKU's bound. */
+export function familyQuantityText(value:unknown){
+ const qty=String(value);if(!/^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/.test(qty))throw invalid('quantity','Stock availability is temporarily unavailable.');
+ return qty.includes('.')?qty.replace(/0+$/,'').replace(/\.$/,''):qty;
+}
+
 /** Bounded family-page stock projection. Product owner supplies active SKU identities;
  * inventory owns the location guard and exact base-unit balance aggregation. */
 export async function inventoryFamilyAvailability(tx:Tx,a:AuthorizedIdentity,locationId:string,familyIds:readonly string[]){
@@ -27,6 +33,6 @@ export async function inventoryFamilyAvailability(tx:Tx,a:AuthorizedIdentity,loc
   .where('b.location_id',locationId).groupBy('p.family_id')
   .select('p.family_id',tx.raw('sum(b.available_qty)::text AS available_qty')) as {family_id:string;available_qty:string}[];
  // A family sum may exceed a single SKU's precision bound; preserve the exact decimal text.
- for(const row of rows){const qty=String(row.available_qty);if(!/^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/.test(qty))throw invalid('quantity','Stock availability is temporarily unavailable.');out.set(row.family_id,qty.includes('.')?qty.replace(/0+$/,'').replace(/\.$/,''):qty);}
+ for(const row of rows)out.set(row.family_id,familyQuantityText(row.available_qty));
  return out;
 }

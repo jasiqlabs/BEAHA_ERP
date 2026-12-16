@@ -50,3 +50,9 @@ test('actual product classification and exact converted quantity control unit co
  assert.throws(()=>validateInwardLine(one,goods,'1'),error('newUnits'));
  for(const q of ['2','1.5'])assert.throws(()=>validateInwardLine(one,{...goods,serialized:true},q),error('newUnits'));
 });
+
+test('family availability total preserves exact decimal quantities beyond single-SKU bound',async()=>{
+ const {familyQuantityText}=await import('../src/modules/inventory/inventory-catalog-availability.ts');
+ assert.equal(familyQuantityText('0.000000'),'0');assert.equal(familyQuantityText('1000000000000.125000'),'1000000000000.125');assert.equal(familyQuantityText('1000'),'1000');
+ for(const v of ['-1','1.0000001','NaN','1e3'])assert.throws(()=>familyQuantityText(v));
+});

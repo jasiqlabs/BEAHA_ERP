@@ -21,6 +21,7 @@ const defaults=():Filters=>({kind:'',active:'',brand:null,group:null,category:nu
 function FamilyVariantPreview({family,props}:{family:ProductFamilyView;props:Props}){
  const {me,onNavigate,onUnauthorized,workingLocation}=props,stock=can(me,'inventory.stock.view'),price=can(me,'products.pricing.view'),locationId=stock?workingLocation?.id:undefined;
  const pages=useCursor(),result=useLoad(()=>productApi.skus(family.id,{cursor:pages.cursor,limit:25,locationId}),JSON.stringify([me.policyVersion,family.id,pages.cursor,locationId]),onUnauthorized);
+ useActiveReadRefresh(!result.busy,result.reload,!result.error);
  const rows=result.data?.items??[];
  return <section id="product-variant-preview" className="product-variant-preview" aria-label="Sellable items in this group"><div className="product-variant-preview-heading"><strong>{family.variantCount===1?'Sellable item':'Variants'}{family.variantCount!==undefined?' ('+family.variantCount+')':''}</strong><button type="button" className="text-button" onClick={()=>onNavigate(root+'/'+family.id+'/skus')}>Manage variants</button></div>
  {result.busy?<Busy message="Loading sellable items…"/>:result.error?<Retry error={result.error} reload={result.reload}/>:rows.length?<DirectoryTable<ProductSkuView> label="Item variants" rows={rows} columns={[
@@ -30,7 +31,7 @@ function FamilyVariantPreview({family,props}:{family:ProductFamilyView;props:Pro
  ...(price?[{key:'price',label:'Selling price',numeric:true,render:(row:ProductSkuView)=>retailPrice(row.sellingPriceMinor)}]:[]),
  ...(stock?[{key:'qty',label:'Available qty',numeric:true,render:(row:ProductSkuView)=><StockQuantity qty={locationId?row.availableQty:undefined} unit={family.baseUnitName} service={family.kind==='SERVICE'} inactive={!row.eligible}/>}]:[]),
  {key:'status',label:'Status',render:row=><StatusBadge active={row.eligible}/>},
- {key:'actions',label:'Actions',render:row=>{const path=root+'/'+family.id+'/skus/'+row.id;return <RecordActions name={variantLabel(row.attributes)} scopeKey={me.policyVersion+'|'+(locationId??'')+'|'+row.id+'|'+row.version} actions={[{label:'View item',path}]} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>;}}
+ {key:'actions',label:'Actions',render:row=>{const path=root+'/'+family.id+'/skus/'+row.id;const actions:RecordAction[]=[{label:'View item',path}];if(allowed(me,row.allowedActions,P.edit))actions.push({label:'Edit variant',path:path+'/edit'});if(price)actions.push({label:'View selling prices',path:path+'/rates'});if(stock&&locationId&&row.availableQty!==undefined)actions.push({label:'View stock',path:'/inventory/stock/'+row.id});return <RecordActions name={variantLabel(row.attributes)} scopeKey={me.policyVersion+'|'+(locationId??'')+'|'+row.id+'|'+row.version} actions={actions} onNavigate={onNavigate} onUnauthorized={onUnauthorized}/>;}}
  ]}>{(pages.previous||!!result.data?.nextCursor)&&<Pager count={rows.length} pageNumber={pages.pageNumber} busy={result.busy} previous={pages.previous} next={!!result.data?.nextCursor} onPrevious={pages.back} onNext={()=>result.data?.nextCursor&&pages.next(result.data.nextCursor)}/>}</DirectoryTable>:<><Empty message="No sellable items on this page"/>{pages.previous&&<button type="button" className="secondary-button" onClick={pages.back}>Previous page</button>}</>}</section>;
 }
 export function FamilyDirectory(props:Props){

@@ -17,3 +17,6 @@ export function catalogActiveMode(actions:readonly string[],requested:boolean|un
  if(requested===false&&!canInspectInactive(actions))return null;
  return requested??true;
 }
+
+/** Catalog can reference private SKU images only when the existing image-byte reader is authorized. */
+export function catalogImageRefsAllowed(actions:readonly string[]){return [C.view,MASTER_VIEW,'products.image.view'].every(action=>actions.includes(action));}

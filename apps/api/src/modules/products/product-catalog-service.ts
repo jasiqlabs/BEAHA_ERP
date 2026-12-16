@@ -1,7 +1,8 @@
 import {absent,denied,id,invalid,pageInput,searchText,queryActive,prefixPattern,cursorBinding,decodeCursor,encodeCursor,requireAdminKeys} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope} from '../locations/public.ts';
-import {C,catalogProjection,catalogAction,canInspectInactive,catalogActiveMode} from './product-catalog-policy.ts';
+import {ApiFault} from '../../platform/http-fault.ts';
+import {C,catalogProjection,catalogAction,canInspectInactive,catalogActiveMode,catalogImageRefsAllowed} from './product-catalog-policy.ts';
 import type {CatalogRow} from './product-catalog-policy.ts';
 type Req={token:unknown};
 function optionalId(v:unknown,field:string){return v===undefined?undefined:id(v,field);}
@@ -22,12 +23,15 @@ type Availability=(tx:Tx,a:AuthorizedIdentity,locationId:string,ids:readonly str
 export class ProductCatalogService{
  constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>,private readonly availability?:Availability){}
  private async imageRefs(tx:Tx,a:AuthorizedIdentity,rows:CatalogRow[],detail=false){
-  const out=new Map<string,string[]>();if(!['products.catalog.view','products.master.view','products.image.view'].every(k=>a.actions.includes(k)))return out;
+  const out=new Map<string,string[]>();if(!catalogImageRefsAllowed(a.actions))return out;
   const ids=[...new Set(rows.map(r=>r.sku_id))];for(const id of ids)out.set(id,[]);if(!ids.length)return out;
   const images=await tx('products_image').whereIn('sku_id',ids).whereNotNull('ordinal').whereNotNull('stored_at').whereNotNull('bound_at').whereNull('deleted_at').orderBy('sku_id').orderBy('ordinal').select('sku_id','id') as {sku_id:string;id:string}[];
   for(const row of images){const list=out.get(row.sku_id);if(list&&list.length<(detail?6:1))list.push(row.id);}return out;
  }
- private async stock(tx:Tx,a:AuthorizedIdentity,locationId:string,rows:CatalogRow[]){return this.availability&&a.actions.includes('inventory.stock.view')?this.availability(tx,a,locationId,[...new Set(rows.filter(r=>r.kind==='GOODS'&&r.family_active&&r.sku_active).map(r=>r.sku_id))]):new Map<string,string>();}
+ private async stock(tx:Tx,a:AuthorizedIdentity,locationId:string,rows:CatalogRow[]){
+  if(!this.availability||!a.actions.includes('inventory.stock.view'))return new Map<string,string>();
+  try{return await this.availability(tx,a,locationId,[...new Set(rows.filter(r=>r.kind==='GOODS'&&r.family_active&&r.sku_active).map(r=>r.sku_id))]);}catch(e){if(e instanceof ApiFault&&(e.status===403||e.status===404))return new Map<string,string>();throw e;}
+ }
  async list(req:Req,input:unknown){
   const {q,limit,cursor}=pageInput(input,['locationId','search','kind','brandId','categoryId','groupId','active','familyId']),locationId=id(q.locationId,'locationId'),search=searchText(q.search),requested=queryActive(q.active),keys=requireAdminKeys(this.env);
     if(q.kind!==undefined&&q.kind!=='GOODS'&&q.kind!=='SERVICE')throw invalid('kind','Choose goods or services.');

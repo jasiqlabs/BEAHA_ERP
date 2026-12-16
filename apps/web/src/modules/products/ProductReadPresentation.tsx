@@ -19,7 +19,7 @@ export function StockQuantity({qty,unit,service=false,inactive=false}:{qty?:stri
 }
 /** Private saved image bytes only. Visible cards request one cover each; no per-card
  * metadata request, public URL or persistent browser cache. Revoke on unmount/change. */
-export function ProductReadImage({skuId,imageRef,name,authorized,onUnauthorized,eager=false}:{skuId:string;imageRef?:string;name:string;authorized:boolean;onUnauthorized:()=>void;eager?:boolean}){
+export function ProductReadImage({skuId,imageRef,name,authorized,onUnauthorized,eager=false,retry=true}:{skuId:string;imageRef?:string;name:string;authorized:boolean;onUnauthorized:()=>void;eager?:boolean;retry?:boolean}){
  const frame=useRef<HTMLDivElement>(null),[visible,setVisible]=useState(eager),[revision,setRevision]=useState(0),[result,setResult]=useState<{key:string;url?:string;failed?:boolean}|null>(null);
  const key=skuId+'|'+(imageRef??'')+'|'+revision;
  useEffect(()=>{if(eager||typeof IntersectionObserver==='undefined'){setVisible(true);return;}const element=frame.current;if(!element)return;const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setVisible(true);observer.disconnect();}},{rootMargin:'120px'});observer.observe(element);return()=>observer.disconnect();},[eager]);
@@ -28,5 +28,5 @@ export function ProductReadImage({skuId,imageRef,name,authorized,onUnauthorized,
  return()=>{live=false;controller.abort();if(url)URL.revokeObjectURL(url);};
  },[key,skuId,imageRef,authorized,visible]);
  const state=authorized&&result?.key===key?result:null;
- return <div ref={frame} className="product-read-image">{state?.url?<img src={state.url} alt={name} decoding="async" onError={()=>setResult({key,failed:true})}/>:<div className="product-read-placeholder"><WorkspaceIcon name="box"/><span>{!authorized?'Image unavailable with current access':!imageRef?'No product image':state?.failed?'Image unavailable':visible?'Loading image…':'Product image'}</span>{state?.failed&&<button type="button" className="text-button" onClick={()=>setRevision(n=>n+1)}>Retry image</button>}</div>}</div>;
+ return <div ref={frame} className="product-read-image">{state?.url?<img src={state.url} alt={name} decoding="async" onError={()=>setResult({key,failed:true})}/>:<div className="product-read-placeholder"><WorkspaceIcon name="box"/><span>{!authorized?'Image unavailable with current access':!imageRef?'No product image':state?.failed?'Image unavailable':visible?'Loading image…':'Product image'}</span>{retry&&state?.failed&&<button type="button" className="text-button" onClick={()=>setRevision(n=>n+1)}>Retry image</button>}</div>}</div>;
 }

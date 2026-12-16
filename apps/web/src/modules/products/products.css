@@ -135,3 +135,6 @@
 .product-variant-preview .directory-panel .directory-record-label{white-space:normal}
 .product-content .product-group-name .directory-record-label{white-space:normal}
 @media(max-width:639px){.product-quantity{align-items:flex-start}}
+
+/* Give product names room without changing other directories' column widths. */
+@container directory (min-width:851px){.product-content>.directory-panel>.directory-table>thead>tr>th:first-child{width:22%}.product-variant-preview>.directory-panel>.directory-table>thead>tr>th:first-child{width:26%}}
