@@ -7832,5 +7832,20 @@
       "qa": "Affected original BE01 user/role lifecycle, BE02 US001 location/registration, BE03 US001 profile/US002 grant and salary, BE04 US001 settings/roster and US005/US008 payroll policy case definitions and current guard seams reviewed; unchanged backend, validators, locks, scope and API paths. No original QA disposition promoted. Full case-by-case actual route interactions, security/RBAC, performance benchmarks, full locked Node24 build/unit and independent QA NOT_RUN. No regression or speed guarantee; no new network overhead from wrappers. Same-agent review only.",
       "limitations": "Full repository checkout unavailable locally; current local Node22 and fixture React16 differ from locked product runtime. Full app build, runtime integration, full visual inspection including System, independent QA, and measured application latency pending. No CI/deploy/merge."
     }
+  },
+  "item_management_uiux_20261216": {
+    "branch": "feature/beaha-item-management-uiux-20261216",
+    "base": "affb7784234ffb300d394db156a69410982ddd1b",
+    "scope": "BE05 existing-scope UI improvement, BE07 existing navigation only",
+    "harness": {
+      "prior_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+      "approved_pin_sha": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+      "status": "NONPRODUCTION_ENGINEERING",
+      "authority": "Owner continuation and existing delegated latest-main direction; branch-scoped only",
+      "review": "Same-agent compatibility review, central full regression and independent acceptance pending"
+    },
+    "status": "IN_PROGRESS",
+    "tracker": "modules/products/tasks.md",
+    "approval": "item_management_uiux_20261216"
   }
 }

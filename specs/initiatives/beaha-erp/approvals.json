@@ -1892,5 +1892,27 @@
       "scope": "Existing approved P17/P20–23 and B09/B23 form reuse; proposed local review packet, truthful pricing status and purchase blockers only. No new server activation, evidence verification, DB permission or live tax facts.",
       "review": "Exact accepted SVG bytes matched previous hashes. Actual current field/permission projections, draft/detail, location APIs and purchase quote guard reviewed. No legal choice inferred. Actual component/browser, resolver, DB and independent review pending."
     }
+  },
+  "item_management_uiux_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_EXISTING_FUNCTIONALITY",
+    "authority": "Owner approved preceding plan and directed complete implementation without repeated approvals on 16 December 2026; existing delegated design authority.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "97d28f26c950017a95fd526ea44b2a180ac7c74a",
+    "artifacts": {
+      "modules/products/tasks.md": {
+        "git_blob": "0da5a3a24fe182eb5dedd606cdcc850c31ea9446",
+        "revision": "97d28f26c950017a95fd526ea44b2a180ac7c74a",
+        "scope": "exact preceding bounded plan and regression acceptance"
+      },
+      "modules/products/uiux.md": {
+        "git_blob": "edb67e849be661912b0ebfd29f54045fb4b658f0",
+        "revision": "97d28f26c950017a95fd526ea44b2a180ac7c74a",
+        "scope": "existing approved pattern and states retained"
+      }
+    },
+    "scope": "Existing master create, family and variant create/edit, authorized pricing/images and inventory access, directory/catalog usability. No new financial rules, schema, permissions, activation or release.",
+    "review": "Owner supplied Petpooja screenshots in conversation; approved pattern adaptation, not copied branding. Actual original visual asset digest and resolver not reverified locally. Runtime and independent QA pending."
   }
 }
