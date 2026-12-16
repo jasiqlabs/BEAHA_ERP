@@ -29,11 +29,19 @@ function confirmation(v:unknown):OperationResult{
  const x=record(v);if(x.state!=='CONFIRMED')return bad();
  return {state:'CONFIRMED',resultRef:uuid(x.resultRef),resultVersion:version(x.resultVersion)};
 }
+export type CustomerDirectoryFilters={createdPeriod:''|'this_month'|'last_month';purchaseActivity:''|'purchased'|'not_purchased';storeCredit:''|'positive'|'none'};
+function directorySummary(v:unknown):NonNullable<CustomerPage['summary']>{
+ const x=record(v);
+ function count(value:unknown):number{if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0)return bad();return value;}
+ const total=count(x.total),newThisMonth=count(x.newThisMonth),purchasingCustomers=Object.hasOwn(x,'purchasingCustomers')?count(x.purchasingCustomers):undefined,storeCreditCustomers=Object.hasOwn(x,'storeCreditCustomers')?count(x.storeCreditCustomers):undefined;
+ if(newThisMonth>total||(purchasingCustomers!==undefined&&purchasingCustomers>total)||(storeCreditCustomers!==undefined&&storeCreditCustomers>total))return bad();
+ return {total,newThisMonth,...(purchasingCustomers!==undefined?{purchasingCustomers}:{}),...(storeCreditCustomers!==undefined?{storeCreditCustomers}:{})};
+}
 export const customerApi={
- async list(locationId:string,search:string,cursor:string|null):Promise<CustomerPage>{
-  const x=record(await read('/customers'+params({locationId,search,cursor,limit:25}))),items=array(x.items,directoryItem);
+ async list(locationId:string,search:string,cursor:string|null,filters?:CustomerDirectoryFilters):Promise<CustomerPage>{
+  const x=record(await read('/customers'+params({locationId,search,cursor,limit:25,...(filters?{includeSummary:'true',...filters}:{})}))),items=array(x.items,directoryItem);
   if(items.length>25||new Set(items.map(r=>r.id)).size!==items.length)return bad();
-  return {items,nextCursor:x.nextCursor===null?null:string(x.nextCursor)};
+  return {items,nextCursor:x.nextCursor===null?null:string(x.nextCursor),...(Object.hasOwn(x,'summary')?{summary:directorySummary(x.summary)}:{})};
  },
  async lookup(locationId:string,mobile:string):Promise<CustomerMinimal|null>{
   const x=await read('/customers/lookup'+params({locationId,mobile}));return x===null?null:minimal(x);

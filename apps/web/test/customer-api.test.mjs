@@ -43,3 +43,19 @@ test('directory-only address and creation date are validated and retained; looku
   await mock({items:[invalid],nextCursor:null},200,async()=>assert.rejects(()=>customerApi.list(id,'',null)));
  }
 });
+
+test('directory transports selected filters and validates authoritative totals',async()=>{
+ const filters={createdPeriod:'this_month',purchaseActivity:'purchased',storeCredit:'positive'};
+ const summary={total:45,newThisMonth:5,purchasingCustomers:12,storeCreditCustomers:2};
+ await mock({items:[minimal],nextCursor:null,summary},200,async call=>{
+  assert.deepEqual(await customerApi.list(id,'Synthetic',null,filters),{items:[minimal],nextCursor:null,summary});
+  const q=new URL(call().url,'https://example.test').searchParams;
+  assert.equal(q.get('includeSummary'),'true');for(const [k,v] of Object.entries(filters))assert.equal(q.get(k),v);
+ });
+ await mock({items:[],nextCursor:null,summary:{total:0,newThisMonth:0}},200,async()=>{
+  assert.deepEqual((await customerApi.list(id,'',null,filters)).summary,{total:0,newThisMonth:0});
+ });
+ for(const invalid of [{total:-1,newThisMonth:0},{total:1,newThisMonth:2},{total:'1',newThisMonth:0},{total:2,newThisMonth:1,storeCreditCustomers:3},{total:1,newThisMonth:0,purchasingCustomers:null}]){
+  await mock({items:[],nextCursor:null,summary:invalid},200,async()=>assert.rejects(()=>customerApi.list(id,'',null,filters)));
+ }
+});
