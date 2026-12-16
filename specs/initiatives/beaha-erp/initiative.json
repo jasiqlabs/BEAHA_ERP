@@ -7922,6 +7922,13 @@
       "next": "Owner-local verify both directory tables, create/edit heading and exclusive interest modes, detail actions, eligibility warning and timeline. No merge/deploy.",
       "design_revision": "6f53a6df9fbf15f45bdde4e53e46e7f35970e3d1",
       "review": "Same-agent source review; actual post-change browser and independent QA pending"
+    },
+    "contact_selector": {
+      "status": "APPROVED_DESIGN_SOURCE_PENDING",
+      "entry": "144c768c22bc51049d31191e6d4d6ec29173eae7",
+      "uiux_sha256": "2f363fc2511c5cfa8ec187ba1424e87276544a7a22b6337cc9fac10d4b511f02",
+      "reference_sha256": "a3af743cfdf17de109576e5d1d77be42215fb94cbaf5a415f16fafcabc08fb69",
+      "next": "Implement optional shared selector presentation and lead form; original QA retained."
     }
   }
 }

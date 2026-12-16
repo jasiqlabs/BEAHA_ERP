@@ -1988,5 +1988,24 @@
       }
     },
     "review": "Current UIUX hash matched. Existing LeadManagement, DirectoryTable, FormPage, CSS and screenshot defects checked; existing DLD and original 29 QA definitions unchanged. Resolver NOT_RUN."
+  },
+  "lead_contact_selector_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner explicitly approves generated single-page reference: now refacotr according to this",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reviewed_revision": "144c768c22bc51049d31191e6d4d6ec29173eae7",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "previous_uiux_sha256": "66d412f59456c33a49fef87e84e54cbaea9067277d692c4ccbd1535c20766097",
+    "artifacts": {
+      "modules/leads/uiux.md": {
+        "sha256": "2f363fc2511c5cfa8ec187ba1424e87276544a7a22b6337cc9fac10d4b511f02"
+      }
+    },
+    "reference": {
+      "filename": "a_clean_modern_saas_web_application_ui_beaha_erp.png",
+      "sha256": "a3af743cfdf17de109576e5d1d77be42215fb94cbaf5a415f16fafcabc08fb69",
+      "location": "Owner-approved in-chat reference; no runtime evidence"
+    },
+    "review": "Prior UIUX digest matched; current lead/customer list/detail/lookup contracts and server write identity checks reviewed. No new API or broader contact permission. Resolver NOT_RUN."
   }
 }
