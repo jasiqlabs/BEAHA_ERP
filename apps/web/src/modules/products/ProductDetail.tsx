@@ -97,6 +97,7 @@ function ItemWorkspace({props,id}:{props:Props;id:string}){
  function maySwitch(){if(currentPending()){setNotice('Resolve the current unconfirmed change before switching sections.');return false;}if(!confirmDraftLeave())return false;setNotice('');setConfirmed('');return true;}
  function change(next:Panel){if(next===panel||!maySwitch())return;setPanel(next);}
  function select(next:string){if(next===skuId||!maySwitch())return;setSelected(next);}
+ function selectPanel(next:string,nextPanel:Panel){if((next===skuId&&nextPanel===panel)||!maySwitch())return;setSelected(next);setPanel(nextPanel);}
  function saved(message:string){setNotice('');setConfirmed(message);result.reload();selectedResult.reload();skuPage.reload();}
  function back(){if(currentPending()){setNotice('Resolve the current unconfirmed change before leaving.');return;}onNavigate(root);}
  if(!can(me,P.view))return <Unavailable onBack={()=>onNavigate(root)}/>;
@@ -116,6 +117,13 @@ function ItemWorkspace({props,id}:{props:Props;id:string}){
  {panel==='new'&&<SkuEditor props={props} family={family} embedded onDone={ref=>{setSelected(ref);setPanel('variants');saved('Variant saved.');}} onCancel={()=>change('variants')} onRefresh={result.reload}/>}
  {variantPanel&&<><section className="workspace-card admin-form product-form product-variant-selector"><h2>Choose variant</h2>
  {pages.cursor&&skuPage.busy?<Busy/>:pages.cursor&&skuPage.error?<Retry error={skuPage.error} reload={skuPage.reload}/>:<><div className="product-variant-toolbar"><label className="admin-field"><span>Sellable item</span><select className="admin-select" value={skuId??''} onChange={e=>select(e.target.value)}>{!listing?.items.length&&!skuId&&<option value="">No items</option>}{skuId&&!listing?.items.some(s=>s.id===skuId)&&<option value={skuId}>{sku?.itemCode??'Selected item'}</option>}{listing?.items.map(s=><option value={s.id} key={s.id}>{s.itemCode} · {variantLabel(s.attributes)}</option>)}</select></label>{can(me,P.create)&&<button type="button" className="secondary-button" onClick={()=>change('new')}>+ Add variant</button>}</div>
+ {panel==='variants'&&listing&&listing.items.length>1&&<DirectoryTable label="Item variants" rows={listing.items} columns={[
+ {key:'item',label:'Item code',primary:true,render:s=><button type="button" className="text-button" onClick={()=>selectPanel(s.id,'variants')}>{s.itemCode}{skuId===s.id?' · Selected':''}</button>},
+ {key:'variant',label:'Variant',render:s=>variantLabel(s.attributes)},
+ {key:'barcode',label:'Barcode',render:s=>s.barcode??'—'},
+ {key:'status',label:'Status',render:s=><StatusBadge active={s.active}/>},
+ {key:'actions',label:'Actions',render:s=><div className="product-row-actions"><button type="button" className="text-button" onClick={()=>selectPanel(s.id,'variants')}>Open</button>{canRate&&<button type="button" className="text-button" onClick={()=>selectPanel(s.id,'pricing')}>Pricing</button>}{(can(me,P.imageView)||allowed(me,s.allowedActions,P.edit)&&can(me,P.imageUpload))&&<button type="button" className="text-button" onClick={()=>selectPanel(s.id,'images')}>Images</button>}</div>}
+ ]}/>}
  <Pager count={listing?.items.length??0} previous={pages.previous} next={!!listing?.nextCursor} busy={skuPage.busy} onPrevious={()=>{if(maySwitch()){setSelected(null);pages.back();}}} onNext={()=>{if(listing?.nextCursor&&maySwitch()){setSelected(null);pages.next(listing.nextCursor);}}}/></>}
  </section>
  {selectedResult.busy?<Busy/>:selectedResult.error?<Retry error={selectedResult.error} reload={selectedResult.reload}/>:sku&&<>
