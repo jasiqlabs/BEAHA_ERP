@@ -75,7 +75,7 @@ export function CustomerActivity({me,branch,customer,onNavigate,onUnauthorized,o
   {key:'product',label:'Product',primary:true,render:r=><>{r.productLabel}<small className="directory-secondary">{r.quantity.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')} {r.unitLabel}</small></>},
   {key:'invoice',label:'Invoice',render:r=><><button type="button" className="text-button" onClick={()=>onNavigate('/sales/'+r.saleId)}>{r.invoiceDisplay}</button><small className="directory-secondary">{formatDay(r.businessDate)} · {r.branchName}</small></>},
   {key:'serial',label:'Serial number',render:r=>r.serial??'Not applicable'},
-  {key:'imei',label:'IMEI',render:r=>r.imeis.length?<div className="customer-imeis">{r.imeis.map(v=><span key={v}>{v}</span>)}</div>:'Not recorded'}
+  {key:'imei',label:'IMEI',render:r=>r.imeis.length?<div className="customer-imeis">{r.imeis.map(v=><span key={v}>{v}</span>)}</div>:r.serial===null?'Not applicable':'Not recorded'}
  ];
  type WalletRow=WalletHistoryEntry&{id:string};
  const walletColumns:DirectoryColumn<WalletRow>[]=[
@@ -86,7 +86,7 @@ export function CustomerActivity({me,branch,customer,onNavigate,onUnauthorized,o
  ];
  type ReturnRow=ReturnHistorySummary&{id:string};
  const returnColumns:DirectoryColumn<ReturnRow>[]=[
-  {key:'number',label:'Return',primary:true,render:r=><button type="button" className="text-button" onClick={()=>onNavigate('/sales-returns/history/'+r.returnRef)}>{r.returnNumber}</button>},
+  {key:'number',label:'Return',primary:true,render:r=><button type="button" className="text-button" onClick={()=>onNavigate('/sales-returns/history/'+r.returnRef)}>Return {r.returnNumber}</button>},
   {key:'date',label:'Date',render:r=>formatDay(r.businessDate)},{key:'invoice',label:'Original invoice',render:r=>r.originalInvoiceDisplay},{key:'branch',label:'Branch',render:r=>r.branchName},
   {key:'total',label:'Returned amount',numeric:true,render:r=>money(r.totalMinor)},{key:'refund',label:'Refund',numeric:true,render:r=>money(r.refundMinor)},{key:'credit',label:'Store credit',numeric:true,render:r=>money(r.creditMinor)}
  ];
@@ -96,7 +96,7 @@ export function CustomerActivity({me,branch,customer,onNavigate,onUnauthorized,o
   {key:'kind',label:'Type',render:r=>r.kind==='WARRANTY'?'Warranty':'Service'},{key:'status',label:'Status',render:r=><RecordStatusBadge label={r.state==='RESOLVED'?'Resolved':'Pending'} tone={r.state==='RESOLVED'?'success':'warning'}/>}
  ];
  return <>
-  {cards.length>0&&<div className="customer-kpi-area"><SummaryCards cards={cards} busy={false} caption="Sales totals cover your authorized branches; wallet is central store credit." label="Customer overview totals"/>{(summary?.error||balance?.error)&&<div className="workspace-card customer-kpi-error"><Alert value={summary?.error??balance?.error??null}/><button className="secondary-button" onClick={()=>setRevision(n=>n+1)}>Refresh totals</button></div>}</div>}
+  {cards.length>0&&<div className="customer-kpi-area"><SummaryCards cards={cards} busy={false} caption={canSales&&canBalance?"Sales totals cover your authorized branches; wallet is central store credit.":canSales?"Sales totals cover your authorized branches.":"Wallet balance is central store credit."} label="Customer overview totals"/>{(summary?.error||balance?.error)&&<div className="workspace-card customer-kpi-error"><Alert value={summary?.error??balance?.error??null}/><button className="secondary-button" onClick={()=>setRevision(n=>n+1)}>Refresh totals</button></div>}</div>}
   <nav className="customer-profile-tabs" aria-label="Customer information sections">{tabs.map(t=><button type="button" key={t.key} aria-pressed={current===t.key} onClick={()=>setTab(t.key)}>{t.label}</button>)}</nav>
   <div className="customer-activity-body" key={scope+'|'+current}>
   {current==='overview'&&<>{children}{canSales&&invoicePanel(true)}</>}

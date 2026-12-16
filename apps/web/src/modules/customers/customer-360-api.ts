@@ -12,7 +12,8 @@ export function parseCustomerSalesSummary(v:unknown):CustomerSalesSummary{
 }
 function product(v:unknown):CustomerPurchasedProduct{
  const x=record(v),id=label(x.id,73),quantity=string(x.quantity),serial=x.serial===null?null:label(x.serial,120);
- if(!/^[0-9a-f-]{36}:[0-9a-f-]{36}$/i.test(id)||!/^(0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(quantity)||/^0(?:\.0+)?$/.test(quantity))return bad();
+ const parts=id.split(':');if(parts.length!==2)return bad();ref(parts[0]);if(parts[1]!=='00000000-0000-0000-0000-000000000000')ref(parts[1]);
+ if((parts[1]==='00000000-0000-0000-0000-000000000000')!==(serial===null)||!/^(0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(quantity)||/^0(?:\.0+)?$/.test(quantity))return bad();
  const imeis=array(x.imeis,v=>{const s=string(v);return /^[0-9]{15}$/.test(s)?s:bad();});
  if(new Set(imeis).size!==imeis.length||serial===null&&imeis.length>0||serial!==null&&quantity!=='1')return bad();
  return {id,saleId:ref(x.saleId),invoiceDisplay:label(x.invoiceDisplay,160),branchName:label(x.branchName,160),businessDate:day(x.businessDate),productLabel:label(x.productLabel),quantity,unitLabel:label(x.unitLabel,80),serial,imeis};

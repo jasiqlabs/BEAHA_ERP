@@ -7877,16 +7877,16 @@
     "branch": "feature/beaha-customer-uiux-20261216",
     "base": "affb7784234ffb300d394db156a69410982ddd1b",
     "entry": "4c67730908448c09f561fba68396473d36e43ec3",
-    "status": "CUSTOMER_360_DESIGN_APPROVED",
+    "status": "CUSTOMER_360_SOURCE_CANDIDATE_OWNER_LOCAL_VERIFICATION_PENDING",
     "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
-    "scope": "Owner-requested customer directory including address, details, create/edit, lookup, correction, and permission-safe existing history integration.",
-    "next": "Implement bounded sales summary/products and exact linked customer filters; preserve existing wallet APIs.",
+    "scope": "Customer directory/forms/detail plus complete read-only Customer 360 profile with owner-scoped KPIs, invoice/product/serial/IMEI/wallet/return/linked complaint history",
+    "next": "Owner-local locked build/unit, actual responsive/integrated DB/API and independent review. Source candidate only. No merge/deploy.",
     "design": {
       "dld_sha256": "20d19fb76677f08ce05e10da7d190d681ced34efabae724f0f6e775e6fee3c42",
       "uiux_sha256": "a878467e0f0100f40636b65165d1ec122337bc2beaac3c44488888c22133589c",
       "reviewed_revision": "096be324bfe04367e86a6c401a1d0a7cd6ae1cf8"
     },
-    "backend_revision": "fdb6e0200170bada79253c7afc20eb318bac5a6b",
-    "frontend_revision": "d23c77900bc0f758ba48a5c1bc5572fbb560db1a"
+    "backend_revision": "ce32c61bd186246e6ffe52ebf2ea81dc83d13389",
+    "frontend_revision": "ad561b811a7e5cc6efd710b6a2d6d65d7089c296"
   }
 }
