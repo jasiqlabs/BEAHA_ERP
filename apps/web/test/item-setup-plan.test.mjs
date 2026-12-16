@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {blankSetup,setupGrants,prepareInitialSetup,hasSetup,initialRateAction,resolveInitialTargets} from '../src/modules/products/item-setup-plan.ts';
+import {blankSetup,setupGrants,prepareInitialSetup,hasSetup,initialRateAction,resolveInitialTargets,initialSkuConflict} from '../src/modules/products/item-setup-plan.ts';
 import {P} from '../src/modules/products/product-api.ts';
 import {R} from '../src/modules/products/pricing-api.ts';
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
@@ -72,4 +72,15 @@ test('cover ordering is immutable and remains attached to the correct variant th
  const x=sku('BLACK','00123',{Color:'Black'}),y=sku('WHITE','00124',{Color:'White'});
  const targets=resolveInitialTargets([make(x,{files:ordered,purchase:'20'}),make(y,{files:white,purchase:'21'})],[saved(y,2),saved(x,1)]);
  assert.deepEqual(targets.map(t=>[t.sku.id,t.plan.files.map(f=>f.name),t.plan.rate.purchaseMinor]),[[id(1),['black-back.png','black-front.png'],'2000'],[id(2),['white.png'],'2100']]);
+});
+
+test('draft identity validation follows backend code, barcode and variant uniqueness',()=>{
+ const a=sku('ABC','00123',{Color:'Black',Size:'M'});
+ assert.equal(initialSkuConflict([a,sku('abc','00124',{Color:'White'})])?.index,1);
+ assert.match(initialSkuConflict([a,sku('DEF','00123',{Color:'White'})])?.message??'',/barcode/);
+ assert.match(initialSkuConflict([a,sku('DEF','00124',{Size:'M',Color:'Black'})])?.message??'',/variant/);
+ assert.equal(initialSkuConflict([a,sku('DEF','123',{Color:'black'})]),null);
+ assert.equal(initialSkuConflict([sku('A',null,{}),sku('B',null,{Color:'Blue'})]),null);
+ assert.equal(initialSkuConflict([sku('A',null,{}),sku('B',null,{})])?.index,1);
+ assert.equal(initialSkuConflict([a]),null);
 });
