@@ -43,3 +43,10 @@ export async function originalSaleEligibility(tx:Tx,a:AuthorizedIdentity,branchV
  });
  return {saleRef:h.id,branchId:h.branch_id,customerId:h.customer_id,customerName:label(h.customer_snapshot?.name),invoiceDisplay:h.invoice_display,businessDate:h.business_date,classification:h.classification,roundingAdjustmentMinor:String(h.rounding_adjustment_minor),payableMinor:String(h.payable_minor),paidMinor:String(h.paid_minor),expectedFinanceMinor:String(h.expected_finance_minor),lines:originalLines};
 }
+
+/** Return owner applies its existing branch/action guard to the outer return query.
+ * This purpose-specific immutable reference subquery exposes no invoice data. */
+export function returnCustomerSales(tx:Tx,a:AuthorizedIdentity,customerValue:unknown){
+ requireActions(a,'customers.view','sales_returns.view','sales_returns.history');
+ return tx('sales_document').where({customer_id:id(customerValue,'customerId'),assembly_state:'COMPLETED'}).select('id');
+}

@@ -63,3 +63,5 @@ export function creditForReturn(input:WalletReturnCredit,tx:Tx,env:Env){return p
 
 export {walletReport} from './wallet-report.ts';
 export {walletReportChoices} from './report-choices.ts';
+
+export {creditCustomerIds} from './wallet-customer-directory.ts';

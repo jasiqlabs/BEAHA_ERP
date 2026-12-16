@@ -11,7 +11,7 @@ export {estimateConversionOptions} from './sales-estimate-conversion-options.ts'
 export {estimateInvoiceLink} from './sales-estimate-invoice-link.ts';
 
 /** BE16 original invoice read/lock seam; no return posting authority. */
-export {originalSaleCandidates,originalSaleEligibility} from './sales-return-source.ts';
+export {originalSaleCandidates,originalSaleEligibility,returnCustomerSales} from './sales-return-source.ts';
 
 export {complaintSaleIdentity,complaintInvoiceLink} from './sales-complaint-source.ts';
 
@@ -22,3 +22,5 @@ export {salePaymentReport} from './sales-payment-report.ts';
 export {saleTaxReport} from './sale-tax-report.ts';
 export {saleTaxSourceLabels} from './sale-tax-report.ts';
 export {saleReportChoices} from './report-choices.ts';
+
+export {purchasingCustomerIds} from './sales-customer-directory.ts';

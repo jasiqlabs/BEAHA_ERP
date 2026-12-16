@@ -49,12 +49,13 @@ test('lookup rejects directory, enumeration and unrelated request fields', () =>
 });
 test('directory input uses bounded pages and optional search only', () => {
   assert.deepEqual(parseCustomerDirectory({locationId:branch}), {locationId:branch,match:{kind:'all'},limit:25,cursor:undefined});
-  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'  Test Customer ',limit:'50',cursor:'abc_123'}),{locationId:branch,match:{kind:'namePrefix',value:'Test Customer'},limit:50,cursor:'abc_123'});
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'  Test Customer ',limit:'50',cursor:'abc_123'}),{locationId:branch,match:{kind:'partial',value:'Test Customer'},limit:50,cursor:'abc_123'});
 });
-test('directory uses exact normalized mobile, never partial mobile matching', () => {
+test('directory uses exact normalized mobile or partial name and mobile digits', () => {
   assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'+91 60000-00001'}).match,{kind:'exactMobile',value:'+916000000001'});
-  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'60000'}).match,{kind:'namePrefix',value:'60000'});
-  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'A%_!'}).match,{kind:'namePrefix',value:'A%_!'});
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'7999'}).match,{kind:'partial',value:'7999',mobileDigits:'7999'});
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'60000-000'}).match,{kind:'partial',value:'60000-000',mobileDigits:'60000000'});
+  assert.deepEqual(parseCustomerDirectory({locationId:branch,search:'A%_!'}).match,{kind:'partial',value:'A%_!'});
 });
 test('directory rejects oversized or malformed input without coercion', () => {
   for (const search of [null,[],5,'x'.repeat(121),'A\nB','\ud800']) assert.throws(()=>parseCustomerDirectory({locationId:branch,search}),invalid('search'));
@@ -75,4 +76,11 @@ test('edit and correction accept only their own fields and exact positive int64 
  for(const extra of [{mobile:'6000000001'},{createdBy:requestKey},{wallet:'0'}])assert.throws(()=>parseCustomerEdit({...base,name:'Test',...extra}));
  assert.throws(()=>parseCustomerEdit(base));assert.throws(()=>parseCustomerCorrection({...base,mobile:'6000000001',name:'Test'}));
  assert.deepEqual(parseCustomerDetail({locationId}),{locationId});assert.throws(()=>parseCustomerDetail({locationId,history:true}));
+});
+
+test('directory facets are explicit allowlisted inputs; older queries unchanged',()=>{
+ const x=parseCustomerDirectory({locationId:branch,includeSummary:'true',createdPeriod:'this_month',purchaseActivity:'purchased',storeCredit:'positive'});
+ assert.deepEqual(x.directory,{includeSummary:true,createdPeriod:'this_month',purchaseActivity:'purchased',storeCredit:'positive'});
+ for(const [field,value] of [['includeSummary',true],['includeSummary','false'],['createdPeriod','future'],['purchaseActivity','all'],['storeCredit',['positive']]])assert.throws(()=>parseCustomerDirectory({locationId:branch,[field]:value}),invalid(field));
+ assert.equal(parseCustomerDirectory({locationId:branch}).directory,undefined);
 });

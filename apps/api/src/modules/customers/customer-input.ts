@@ -49,11 +49,14 @@ export function parseCustomerLookup(query: unknown) {
   const input = fields(query, ['mobile', 'locationId']);
   return { mobile: normalizeCustomerMobile(input.mobile), locationId: ref(input.locationId, 'locationId') };
 }
+export function containsPattern(value: string): string {
+  return '%' + value.replace(/[!%_]/g, '!$&') + '%';
+}
 /** Directory-only input. Caller must separately enforce directory view and current branch scope.
  * Cursor format is bounded here; its authenticity and query/scope binding belong to the delivered server adapter.
  */
 export function parseCustomerDirectory(query: unknown) {
-  const input = fields(query, ['locationId'], ['search', 'cursor', 'limit']);
+  const input = fields(query, ['locationId'], ['search', 'cursor', 'limit', 'includeSummary', 'createdPeriod', 'purchaseActivity', 'storeCredit']);
   const raw = input.search === undefined ? '' : input.search;
   if (typeof raw !== 'string' || [...raw].length > 120 || /[\u0000-\u001f\u007f-\u009f\p{Surrogate}]/u.test(raw))
     return invalid('search', 'Enter up to 120 characters to search.');
@@ -69,9 +72,22 @@ export function parseCustomerDirectory(query: unknown) {
   const cursor = input.cursor;
   if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(cursor)))
     return invalid('cursor', 'Refresh the list to continue.');
-  // Non-mobile text is a name prefix only, never a phone-prefix or wildcard query.
-  const match = mobile ? { kind: 'exactMobile' as const, value: mobile } : search ? { kind: 'namePrefix' as const, value: search } : { kind: 'all' as const };
-  return { locationId: ref(input.locationId, 'locationId'), match, limit: Number(limit), cursor };
+  // Directory (customers.view) supports exact mobile or partial name/mobile digits; operational lookup stays exact mobile only.
+  const mobileDigits = !mobile && /^[+0-9 -]{1,40}$/.test(search) ? search.replace(/[^0-9]/g, '') : '';
+  const match = mobile
+    ? { kind: 'exactMobile' as const, value: mobile }
+    : search
+      ? { kind: 'partial' as const, value: search, ...(mobileDigits ? { mobileDigits } : {}) }
+      : { kind: 'all' as const };
+  const includeSummary=input.includeSummary;
+  if(includeSummary!==undefined&&includeSummary!=='true')return invalid('includeSummary','Choose valid customer filters.');
+  const createdPeriod=input.createdPeriod,purchaseActivity=input.purchaseActivity,storeCredit=input.storeCredit;
+  if(createdPeriod!==undefined&&createdPeriod!=='this_month'&&createdPeriod!=='last_month')return invalid('createdPeriod','Choose a valid date added filter.');
+  if(purchaseActivity!==undefined&&purchaseActivity!=='purchased'&&purchaseActivity!=='not_purchased')return invalid('purchaseActivity','Choose a valid purchase activity filter.');
+  if(storeCredit!==undefined&&storeCredit!=='positive'&&storeCredit!=='none')return invalid('storeCredit','Choose a valid store credit filter.');
+  const directory=includeSummary!==undefined||createdPeriod!==undefined||purchaseActivity!==undefined||storeCredit!==undefined
+    ?{includeSummary:includeSummary==='true',createdPeriod,purchaseActivity,storeCredit}:undefined;
+  return { locationId: ref(input.locationId, 'locationId'), match, limit: Number(limit), cursor, ...(directory?{directory}:{}) };
 }
 
 function revision(value:unknown):string{

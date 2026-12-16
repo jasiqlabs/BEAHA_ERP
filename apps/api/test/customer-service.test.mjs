@@ -110,3 +110,20 @@ test('US002 QA07 / US003 QA01-03: specific detail and receiving facade keep fiel
  const h=fixture(actor([A.lookup]));await assert.rejects(resolveCustomer(actor([A.lookup]),a,customer,h.tx,purpose),failure(403,'ACCESS_DENIED'));h.done();
  const wrong=fixture(allowed,[scope(null)]);await assert.rejects(customerSnapshot(allowed,b,customer,wrong.tx,purpose),failure(403,'ACCESS_DENIED'));wrong.done();
 });
+
+test('authorized directory adds address and creation time in its existing bounded query; other contexts denied',async()=>{
+ const created_at=new Date('2026-12-16T03:30:00.000Z');
+ const f=fixture(actor([A.view]),[scope(),['customers_customer','rows',[{...row,created_at,name_key:row.name.toLowerCase()}]]]);
+ const page=await f.service.list(req,{locationId:a});
+ assert.deepEqual(page,{items:[{...masked,address:row.address,createdAt:created_at.toISOString()}],nextCursor:null});
+ const selects=f.calls.filter(c=>c.table==='customers_customer'&&c.method==='select');
+ assert.equal(selects.length,1);assert.ok(selects[0].args.includes('address'));assert.ok(selects[0].args.includes('created_at'));
+ assert.ok(f.calls.some(c=>c.table==='customers_customer'&&c.method==='limit'));f.noWrites();f.done();
+ for(const loc of [null,location(a,'WAREHOUSE')]){
+  const g=fixture(actor([A.view]),[scope(loc)]);
+  await assert.rejects(g.service.list(req,{locationId:a}),failure(403,'ACCESS_DENIED'));
+  assert.ok(!g.calls.some(c=>c.table==='customers_customer'));g.noWrites();g.done();
+ }
+ const h=fixture(actor([A.lookup]));
+ await assert.rejects(h.service.list(req,{locationId:a}),failure(403,'ACCESS_DENIED'));h.noWrites();h.done();
+});

@@ -7,6 +7,10 @@ export type CustomerMinimal = {id:string;name:string;mobileDisplay:string};
 export function minimalCustomer(row: Pick<CustomerRow,'id'|'name'|'mobile_e164'>):CustomerMinimal {
   return {id:row.id,name:row.name,mobileDisplay:'+91 ••••••'+row.mobile_e164.slice(-4)};
 }
+/** Directory-only projection. Call only after customers.view and current branch authorization. */
+export function directoryCustomer(row:Pick<CustomerRow,'id'|'name'|'mobile_e164'|'address'>&{created_at:Date|string}){
+ return {...minimalCustomer(row),address:row.address,createdAt:new Date(row.created_at).toISOString()};
+}
 /** Specific record projection. Directory and history are never implied by edit/correction. */
 export function customerDetail(row:CustomerRow,actions:readonly string[]){
  const A=CUSTOMER_ACTION,allowedActions=[A.view,A.edit,A.correct].filter(a=>actions.includes(a));

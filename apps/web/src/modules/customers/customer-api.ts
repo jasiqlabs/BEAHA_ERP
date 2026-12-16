@@ -1,4 +1,4 @@
-import type {CustomerMinimal,CustomerDetail,CustomerPage,CustomerCreate,CustomerCreateResult,CustomerEdit,CustomerCorrection,OperationResult} from '@beaha/contracts';
+import type {CustomerMinimal,CustomerDirectoryItem,CustomerDetail,CustomerPage,CustomerCreate,CustomerCreateResult,CustomerEdit,CustomerCorrection,OperationResult} from '@beaha/contracts';
 import {record,string,array,params,segment,read,write,bad} from '../identity/admin-api.ts';
 export const C={view:'customers.view',lookup:'customers.lookup',create:'customers.create',edit:'customers.edit',correct:'customers.correct_mobile'} as const;
 export function validMobile(value:string){return /^[+0-9 -]{1,40}$/.test(value)&&/^(?:\+91)?[6-9][0-9]{9}$/.test(value.replace(/[ -]/g,''));}
@@ -8,6 +8,14 @@ function minimal(v:unknown):CustomerMinimal{
  const x=record(v),name=string(x.name),mobileDisplay=string(x.mobileDisplay);
  if(!name.trim()||[...name].length>120||!/^\+91 •{6}[0-9]{4}$/.test(mobileDisplay))return bad();
  return {id:uuid(x.id),name,mobileDisplay};
+}
+function directoryItem(v:unknown):CustomerDirectoryItem{
+ const x=record(v),base=minimal(v);
+ const address=Object.hasOwn(x,'address')?(x.address===null?null:string(x.address)):undefined;
+ const createdAt=Object.hasOwn(x,'createdAt')?string(x.createdAt):undefined;
+ if(address!==undefined&&address!==null&&[...address].length>500)return bad();
+ if(createdAt!==undefined&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(createdAt)||!Number.isFinite(Date.parse(createdAt))||new Date(createdAt).toISOString()!==createdAt))return bad();
+ return {...base,...(address!==undefined?{address}:{}),...(createdAt!==undefined?{createdAt}:{})};
 }
 function detail(v:unknown):CustomerDetail{
  const x=record(v),allowedActions=array(x.allowedActions,string);
@@ -21,11 +29,19 @@ function confirmation(v:unknown):OperationResult{
  const x=record(v);if(x.state!=='CONFIRMED')return bad();
  return {state:'CONFIRMED',resultRef:uuid(x.resultRef),resultVersion:version(x.resultVersion)};
 }
+export type CustomerDirectoryFilters={createdPeriod:''|'this_month'|'last_month';purchaseActivity:''|'purchased'|'not_purchased';storeCredit:''|'positive'|'none'};
+function directorySummary(v:unknown):NonNullable<CustomerPage['summary']>{
+ const x=record(v);
+ function count(value:unknown):number{if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0)return bad();return value;}
+ const total=count(x.total),newThisMonth=count(x.newThisMonth),purchasingCustomers=Object.hasOwn(x,'purchasingCustomers')?count(x.purchasingCustomers):undefined,storeCreditCustomers=Object.hasOwn(x,'storeCreditCustomers')?count(x.storeCreditCustomers):undefined;
+ if(newThisMonth>total||(purchasingCustomers!==undefined&&purchasingCustomers>total)||(storeCreditCustomers!==undefined&&storeCreditCustomers>total))return bad();
+ return {total,newThisMonth,...(purchasingCustomers!==undefined?{purchasingCustomers}:{}),...(storeCreditCustomers!==undefined?{storeCreditCustomers}:{})};
+}
 export const customerApi={
- async list(locationId:string,search:string,cursor:string|null):Promise<CustomerPage>{
-  const x=record(await read('/customers'+params({locationId,search,cursor,limit:25}))),items=array(x.items,minimal);
+ async list(locationId:string,search:string,cursor:string|null,filters?:CustomerDirectoryFilters):Promise<CustomerPage>{
+  const x=record(await read('/customers'+params({locationId,search,cursor,limit:25,...(filters?{includeSummary:'true',...filters}:{})}))),items=array(x.items,directoryItem);
   if(items.length>25||new Set(items.map(r=>r.id)).size!==items.length)return bad();
-  return {items,nextCursor:x.nextCursor===null?null:string(x.nextCursor)};
+  return {items,nextCursor:x.nextCursor===null?null:string(x.nextCursor),...(Object.hasOwn(x,'summary')?{summary:directorySummary(x.summary)}:{})};
  },
  async lookup(locationId:string,mobile:string):Promise<CustomerMinimal|null>{
   const x=await read('/customers/lookup'+params({locationId,mobile}));return x===null?null:minimal(x);

@@ -13,6 +13,10 @@ export class SalesController{
  operation(@Req() req:Request,@Param('key') key:string,@Query() q:unknown){if(!q||typeof q!=='object'||Array.isArray(q)||Object.keys(q).length!==1||!('action'in q)||q.action!=='sales.pos.complete')throw invalid('action','Choose the original sale operation.');return this.completion.status(this.read(req),key);}
  @Get() @Header('Cache-Control','private, no-store')
  list(@Req() req:Request,@Query() q:unknown){return this.history.list(this.read(req),q);}
+ @Get('customer/:id/summary') @Header('Cache-Control','private, no-store')
+ customerSummary(@Req() req:Request,@Param('id') id:string){return this.history.customerSummary(this.read(req),id);}
+ @Get('customer/:id/products') @Header('Cache-Control','private, no-store')
+ customerProducts(@Req() req:Request,@Param('id') id:string,@Query() q:unknown){return this.history.customerProducts(this.read(req),id,q);}
  @Get(':id/invoice.pdf') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff')
  async invoicePdf(@Req() req:Request,@Param('id') id:string){return new StreamableFile(await this.history.print(this.read(req),id),{type:'application/pdf',disposition:'attachment; filename="invoice.pdf"'});}
  @Get(':id/receipts/:ref.pdf') @Header('Cache-Control','private, no-store') @Header('X-Content-Type-Options','nosniff')

@@ -132,24 +132,28 @@
     "dld/customers": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/customers/dld.md",
-      "sha256": "e9cca456b5283fad1b67088b89b377d6bddb62bfdff13206f2a36efe450a3372",
+      "sha256": "20d19fb76677f08ce05e10da7d190d681ced34efabae724f0f6e775e6fee3c42",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; renewed owner request: continue one by one module and review fix in group and approve and move to next module",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb",
-      "note": "Exact DLD design only. No UIUX, Planning, source, independent review, actual DB tests or release acceptance. Later-owner integration and real configuration gates retained.",
+      "delegation_source": "Owner explicitly requested complete Customer View Details refactor after reviewing all remaining integrations; existing delegated design authority.",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/blob/096be324bfe04367e86a6c401a1d0a7cd6ae1cf8/specs/initiatives/beaha-erp/modules/customers/tasks.md",
+      "note": "Scoped Customer 360 design approval; prior content retained. No executed or independent acceptance.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "e9cca456b5283fad1b67088b89b377d6bddb62bfdff13206f2a36efe450a3372",
-        "rounds": 3,
+        "artifact_sha256": "20d19fb76677f08ce05e10da7d190d681ced34efabae724f0f6e775e6fee3c42",
+        "rounds": 1,
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
-        "method": "SAME_AGENT_EXPERT_DESIGN_REVIEW_NOT_INDEPENDENT",
+        "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7e7a80e50b1a22ec957d93eaa8b746cc9d76b9bb"
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/blob/096be324bfe04367e86a6c401a1d0a7cd6ae1cf8/specs/initiatives/beaha-erp/modules/customers/tasks.md"
       },
-      "approved_at": "2026-11-26T17:49:51Z"
+      "approved_at": "2026-12-16",
+      "supersedes": {
+        "sha256": "877ca852366b4b6a272bd36c611372bf360b7d7b568ea28d0bd0d03948bd4450",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/blob/8c157beefb02e911dacb8a20e1dbf46271bf6239/specs/initiatives/beaha-erp/modules/customers/tasks.md"
+      }
     },
     "dld/wallet": {
       "status": "DELEGATED_APPROVED",
@@ -854,23 +858,27 @@
     "uiux/customers": {
       "status": "DELEGATED_APPROVED",
       "artifact": "modules/customers/uiux.md",
-      "sha256": "6b0f720d4907e5d7e405009ae0a28e019c55a3a4beed3daa0e7ae1e14a3dbaa1",
+      "sha256": "a878467e0f0100f40636b65165d1ec122337bc2beaac3c44488888c22133589c",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "initiative.json:approval_policy; explicit final UX and module planning delegation 27 November 2026",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/eff170c0974a5a6767630ad0f5a6ceeee99fbe69",
-      "approved_at": "2026-11-27T02:06:56Z",
-      "note": "19 design states, 114 rendered panels, 21 QA, 60 UI case/client pairs; actual prerequisites, receiving integration and runtime remain separate.",
+      "delegation_source": "Owner explicitly requested complete Customer View Details refactor after reviewing all remaining integrations; existing delegated design authority.",
+      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/blob/096be324bfe04367e86a6c401a1d0a7cd6ae1cf8/specs/initiatives/beaha-erp/modules/customers/tasks.md",
+      "approved_at": "2026-12-16",
+      "note": "Scoped Customer 360 design approval; prior content retained. No executed or independent acceptance.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "6b0f720d4907e5d7e405009ae0a28e019c55a3a4beed3daa0e7ae1e14a3dbaa1",
-        "rounds": 3,
+        "artifact_sha256": "a878467e0f0100f40636b65165d1ec122337bc2beaac3c44488888c22133589c",
+        "rounds": 1,
         "open_critical": 0,
         "open_major": 0,
         "open_actionable": 0,
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/eff170c0974a5a6767630ad0f5a6ceeee99fbe69"
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/blob/096be324bfe04367e86a6c401a1d0a7cd6ae1cf8/specs/initiatives/beaha-erp/modules/customers/tasks.md"
+      },
+      "supersedes": {
+        "sha256": "90db68a532c1dfbb07c42f3be8c80ef9d8e4d676dde6e1dbf1a9edaf9fd876c2",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/blob/8c157beefb02e911dacb8a20e1dbf46271bf6239/specs/initiatives/beaha-erp/modules/customers/tasks.md"
       }
     },
     "planning/customers": {
@@ -1892,5 +1900,57 @@
       "scope": "Existing approved P17/P20–23 and B09/B23 form reuse; proposed local review packet, truthful pricing status and purchase blockers only. No new server activation, evidence verification, DB permission or live tax facts.",
       "review": "Exact accepted SVG bytes matched previous hashes. Actual current field/permission projections, draft/detail, location APIs and purchase quote guard reviewed. No legal choice inferred. Actual component/browser, resolver, DB and independent review pending."
     }
+  },
+  "customer_uiux_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner explicitly requested address and redesign; current request to complete; existing delegated design authority.",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "8c157beefb02e911dacb8a20e1dbf46271bf6239",
+    "artifacts": {
+      "modules/customers/dld.md": {
+        "sha256": "877ca852366b4b6a272bd36c611372bf360b7d7b568ea28d0bd0d03948bd4450"
+      },
+      "modules/customers/uiux.md": {
+        "sha256": "90db68a532c1dfbb07c42f3be8c80ef9d8e4d676dde6e1dbf1a9edaf9fd876c2"
+      }
+    },
+    "reference_sha256": "d7607bf9bb688065bcb7da69efd685827e50c55c4107ae2a98357ddddf96b9ac",
+    "review": "Exact previous DLD/UIUX/module and atlas digests matched; current PRD/HLD match existing approved PAY-D02 appendices and FR-018/BE-06 unchanged. Existing view permission authorizes address at detail; narrow list projection, no lookup scope widening. No new finance/stock/other owner contract; no schema. Existing QA definitions retained; resolver NOT_RUN; actual independent/visual/runtime gate pending."
+  },
+  "customer_360_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner directs complete customer view detail refactor on existing feature branch",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "096be324bfe04367e86a6c401a1d0a7cd6ae1cf8",
+    "artifacts": {
+      "modules/customers/dld.md": {
+        "sha256": "20d19fb76677f08ce05e10da7d190d681ced34efabae724f0f6e775e6fee3c42"
+      },
+      "modules/customers/uiux.md": {
+        "sha256": "a878467e0f0100f40636b65165d1ec122337bc2beaac3c44488888c22133589c"
+      }
+    },
+    "review": "Reviewed actual sales history, wallet, return, complaint controllers/services, location authorization, original line/unit schema and immutable inventory identifiers. No new permission grants or mutations. Existing exact customer planning retained. Explicit read-only integration pattern; resolver/build/independent review NOT_RUN."
+  },
+  "customer_directory_refinement_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner screenshots and explicit approval 'please now improve' following KPI/filter/form proposal; existing delegated design authority",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "7c0f996f8b74962a3ecb20ba217b469bb5268d77",
+    "artifacts": {
+      "modules/customers/dld.md": {
+        "sha256": "2abd657c48971d0db91a48398e54baae5abcca797e148c94dacbfb7984e3e536"
+      },
+      "modules/customers/uiux.md": {
+        "sha256": "e95d8faa5c943cfb9068cb85421cfc8632d9e2c6761be2376e44fd1988ba3599"
+      }
+    },
+    "review": "Prior exact DLD/UIUX hashes matched. PRD FR-018/HLD BE06, actual customer directory, owner sales history and wallet scopes, Users/Roles shared patterns reviewed. Current screenshots and approved pattern adaptation, not runtime acceptance. No new grants, mutations or schema. Resolver NOT_RUN."
   }
 }

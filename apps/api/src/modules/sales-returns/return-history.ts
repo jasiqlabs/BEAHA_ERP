@@ -1,6 +1,7 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,pageInput,requireActions,requireAdminKeys,cursorBinding,decodeCursor,encodeCursor,searchText} from '../identity/public.ts';
 import {returnReadBranches} from '../locations/public.ts';
+import {returnCustomerSales} from '../sales/public.ts';
 const ACTION='sales_returns.history';
 const MAX=9223372036854775807n;
 type Header={id:string;number:string;original_sale_id:string;branch_id:string;branch_name:string;business_date:string;posted_at:Date;reason:string;total_minor:string;refund_minor:string;credit_minor:string;document_rounding_minor:string;original_invoice_snapshot:Record<string,unknown>};
@@ -22,13 +23,15 @@ function headers(tx:Tx,a:AuthorizedIdentity){
 }
 export async function listReturnHistory(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
  requireActions(a,'sales_returns.view',ACTION);
- const {q,limit,cursor}=pageInput(raw,['branchIds','from','to','numberSearch']);
- const selected=branches(q.branchIds),from=date(q.from,'from'),to=date(q.to,'to'),search=searchText(q.numberSearch);
+ const {q,limit,cursor}=pageInput(raw,['branchIds','from','to','numberSearch','customerId']);
+ const selected=branches(q.branchIds),from=date(q.from,'from'),to=date(q.to,'to'),search=searchText(q.numberSearch),customerId=q.customerId===undefined?undefined:id(q.customerId,'customerId');
+ if(customerId)requireActions(a,'customers.view');
  if(from&&to&&from>to)throw invalid('to','Choose an end date on or after the start date.');
  if(search&&(!/^[1-9][0-9]{0,18}$/.test(search)||BigInt(search)>MAX))throw invalid('numberSearch','Enter a valid return number.');
  if(selected){const allowed=await returnReadBranches(tx,a).whereIn('l.id',selected);if(allowed.length!==selected.length)throw denied();}
- const key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'sales-return-history',{selected,from,to,search,limit}),anchor=decodeCursor(key,binding,cursor);
+ const key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'sales-return-history',{selected,from,to,search,limit,...(customerId?{customerId}:{})}),anchor=decodeCursor(key,binding,cursor);
  const query=headers(tx,a);
+ if(customerId)query.whereIn('r.original_sale_id',returnCustomerSales(tx,a,customerId));
  if(selected)query.whereIn('r.branch_id',selected);if(from)query.where('r.business_date','>=',from);if(to)query.where('r.business_date','<=',to);if(search)query.where('r.number',search);
  if(anchor)query.whereRaw('(r.business_date < ?::date OR (r.business_date = ?::date AND r.id > ?::uuid))',[anchor[0],anchor[0],anchor[1]]);
  const rows=await query.orderBy('r.business_date','desc').orderBy('r.id','asc').limit(limit+1) as Header[],page=rows.slice(0,limit),last=page.at(-1);
