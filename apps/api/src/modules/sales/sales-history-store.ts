@@ -68,15 +68,21 @@ export class SalesHistoryStore{
     .select('s.id as sale_id','s.invoice_display','b.name as branch_name','l.id as line_id','l.entered_qty','u.unit_id',
       tx.raw(unitSort+' AS unit_sort'),tx.raw("to_char(s.business_date,'YYYY-MM-DD') AS business_date"),
       tx.raw("l.product_snapshot->>'name' AS product_label"),tx.raw("l.product_snapshot->>'unitLabel' AS unit_label"));
-   if(anchor)query.whereRaw('(l.id,'+unitSort+') > (?::uuid,?::uuid)',anchor);
-   const rows=await query.orderBy('l.id').orderByRaw(unitSort).limit(limit+1) as {sale_id:string;invoice_display:string;branch_name:string;line_id:string;entered_qty:string;unit_id:string|null;unit_sort:string;business_date:string;product_label:string;unit_label:string}[];
+   if(anchor){
+    // The shared cursor validates the second anchor as a real UUID. The first
+    // carries the business date and optional physical-unit ordering sentinel.
+    const parts=anchor[0].split('|'),day=date(parts[0],'cursor'),unit=parts[1];
+    if(parts.length!==2||!day||!unit||!/^[0-9a-f-]{36}$/.test(unit))throw invalid('cursor','Refresh the list to continue.');
+    query.whereRaw('(s.business_date < ?::date OR (s.business_date = ?::date AND (l.id,'+unitSort+') > (?::uuid,?::uuid)))',[day,day,anchor[1],unit]);
+   }
+   const rows=await query.orderBy('s.business_date','desc').orderBy('l.id').orderByRaw(unitSort).limit(limit+1) as {sale_id:string;invoice_display:string;branch_name:string;line_id:string;entered_qty:string;unit_id:string|null;unit_sort:string;business_date:string;product_label:string;unit_label:string}[];
    const page=rows.slice(0,limit),last=page.at(-1);
    const identifiers=await historicalSaleIdentifiers(tx,a,page.flatMap(r=>r.unit_id?[r.unit_id]:[]));
    return {items:page.map(r=>{
     const device=r.unit_id?identifiers.get(r.unit_id):undefined;
     if(!r.product_label||!r.unit_label||r.unit_id&&!device)throw invalid('sale','The recorded product details could not be confirmed.');
     return {id:r.line_id+':'+r.unit_sort,saleId:r.sale_id,invoiceDisplay:r.invoice_display,branchName:r.branch_name,businessDate:r.business_date,productLabel:r.product_label,quantity:r.unit_id?'1':String(r.entered_qty),unitLabel:r.unit_id?'Physical unit':r.unit_label,serial:device?.serialDisplay??null,imeis:device?.imeis??[]};
-   }),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.line_id,last.unit_sort]):null};
+   }),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.business_date+'|'+last.unit_sort,last.line_id]):null};
   });
  }
  invoice(req:Req,saleValue:unknown){
