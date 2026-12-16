@@ -81,3 +81,26 @@
 .customer-address-disclosure p{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.45}
 .customer-address-disclosure[open] summary .customer-address{display:none}
 @media(max-width:767px){.customer-address-disclosure:not([open]) .customer-address{display:-webkit-box;-webkit-line-clamp:2}}
+
+/* Customer 360: responsive business profile, shared metric cards and directory tables. */
+.customer-profile{max-width:1440px}
+.customer-kpi-area{min-width:0}
+.customer-kpi-area .directory-summary{margin:0}
+.customer-kpi-error{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px;margin-top:12px}
+.customer-profile-tabs{display:flex;align-items:stretch;gap:4px;overflow-x:auto;max-width:100%;min-width:0;border-bottom:1px solid var(--border);background:var(--surface);border-radius:var(--card-radius) var(--card-radius) 0 0;padding-inline:12px}
+.customer-profile-tabs button{min-height:48px;flex:0 0 auto;white-space:nowrap;padding:10px 14px;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--secondary);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.customer-profile-tabs button[aria-pressed=true]{color:var(--action);border-bottom-color:var(--action)}
+.customer-profile-tabs button:hover{background:var(--action-soft);color:var(--action)}
+.customer-profile-tabs button:focus-visible{outline-offset:-3px}
+.customer-activity-body,.customer-activity-section{display:grid;gap:14px;min-width:0}
+.customer-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 20px;min-width:0}
+.customer-activity-heading h2,.customer-profile-info h2{font-size:16px;margin:0;line-height:1.4}
+.customer-activity-heading p{margin:4px 0 0;color:var(--secondary);font-size:13px;line-height:1.5}
+.customer-activity-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.customer-activity-actions button{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.customer-activity-actions svg{width:16px;height:16px}
+.customer-activity-section .directory-table th:nth-child(3),.customer-activity-section .directory-table th:nth-child(4){width:auto}
+.customer-activity-section .directory-table th.directory-number{width:124px}
+.customer-imeis{display:grid;gap:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.customer-wallet-amount{margin:10px 0;font-size:clamp(23px,3vw,32px);font-weight:700;overflow-wrap:anywhere}
+@media(max-width:767px){.customer-profile-tabs{padding-inline:4px}.customer-profile-tabs button{padding-inline:12px}.customer-activity-heading{padding:14px}.customer-activity-actions{width:100%}.customer-activity-actions button{flex:1 1 auto}}

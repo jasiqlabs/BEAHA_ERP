@@ -59,7 +59,7 @@ export function parseComplaintLookup(v:unknown,type:'CUSTOMER_MOBILE'|'SERIAL_OR
 function confirmed(v:unknown):OperationResult{const r=record(v);if(r.state!=='CONFIRMED')return bad();return {state:'CONFIRMED',resultRef:uuid(r.resultRef),resultVersion:version(r.resultVersion)};}
 function registration(v:unknown){const r=confirmed(v);if(r.resultVersion!=='1')return bad();return r;}
 function changed(v:unknown,id:string,expectedVersion:string){const r=confirmed(v);if(r.resultRef!==id||BigInt(r.resultVersion)!==BigInt(version(expectedVersion))+1n)return bad();return r;}
-export type ComplaintFilters={branchIds?:string;from?:string;to?:string;state?:'PENDING'|'RESOLVED';search?:string;skuId?:string;product?:string;brand?:string;category?:string};
+export type ComplaintFilters={branchIds?:string;from?:string;to?:string;state?:'PENDING'|'RESOLVED';search?:string;skuId?:string;product?:string;brand?:string;category?:string;customerId?:string};
 export const complaintApi={
  async list(filters:ComplaintFilters,cursorValue:string|undefined,actions:readonly string[]){return parseComplaintPage(await read('/complaints'+params({...filters,cursor:cursorValue})),actions);},
  async dashboard(filters:ComplaintFilters){return parseComplaintCounts(await read('/complaints/dashboard'+params(filters)));},

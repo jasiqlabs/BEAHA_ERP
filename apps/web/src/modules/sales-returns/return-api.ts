@@ -93,6 +93,6 @@ export function parseReturnHistoryDetail(v:unknown,expected:string):ReturnHistor
  return {...head,reason:recordedReason(x.reason),originalBusinessDate:day(x.originalBusinessDate),originalPayableMinor,originalPaidMinor,originalRoundingMinor:signedMinor(x.originalRoundingMinor),documentRoundingMinor,lines,settlements};
 }
 export const returnHistoryApi={
- list(q:{branchIds?:string;from?:string;to?:string;numberSearch?:string;cursor?:string}){return read('/sales-returns'+params({...q,limit:25})).then(parseReturnHistory);},
+ list(q:{branchIds?:string;from?:string;to?:string;numberSearch?:string;customerId?:string;cursor?:string}){return read('/sales-returns'+params({...q,limit:25})).then(parseReturnHistory);},
  detail(ref:string){return read('/sales-returns/'+segment(ref)).then(v=>parseReturnHistoryDetail(v,ref));}
 };
