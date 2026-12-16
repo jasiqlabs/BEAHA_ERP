@@ -30,3 +30,18 @@ test('directory totals and appointment buckets are validated and transported wit
  const q=new URL(adapter.calls[0].path,'https://example.test').searchParams;
  assert.equal(q.get('branchIds'),branch);assert.equal(q.get('bucket'),'overdue');assert.equal(q.get('sort'),'followup');assert.equal(q.get('includeSummary'),'true');
 });
+
+// Single-page contact selection: existing scoped reads and exact lookup only.
+const contactOptions=await import('../../web/src/modules/leads/lead-contact-options.ts');
+test('contact dropdown groups bounded lead results and exact customer match with distinct keys',async()=>{
+ const calls=[],c={id:lead,name:'Synthetic customer',mobileDisplay:'+91 ••••••1234'};
+ const r=await contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,readLeads:async(q,cursor)=>{calls.push(['lead',q,cursor]);return {items:[row],nextCursor:'next'};},lookupCustomer:async(m)=>{calls.push(['customer',m]);return c;}});
+ assert.deepEqual(r.items.map(x=>[x.id,x.kind]),[['lead:'+lead,'lead'],['customer:'+lead,'customer']]);assert.equal(r.items[1].mobile,'+919000001234');assert.equal(r.nextCursor,'next');assert.deepEqual(calls,[['lead','9000001234',null],['customer','+919000001234']]);
+});
+test('contact dropdown does not query a customer for name, partial mobile, cursor continuation or absent lookup permission',async()=>{
+ const never=async()=>{throw Error('unexpected customer lookup')};const readLeads=async()=>({items:[row],nextCursor:null});
+ for(const search of ['Synthetic','9000'])assert.equal((await contactOptions.loadLeadContactOptions({search,cursor:null,readLeads,lookupCustomer:never})).items.length,1);
+ assert.equal((await contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:'next',readLeads,lookupCustomer:never})).items.length,1);
+ assert.equal((await contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,readLeads})).items.length,1);
+ await assert.rejects(()=>contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,lookupCustomer:async()=>({id:customer,name:'Mismatch',mobileDisplay:'+91 ••••••9999'})}));
+});

@@ -15,3 +15,6 @@
 
 .searchable-select[data-placement=above] .searchable-select-panel{top:auto;bottom:calc(100% + 5px)}
 .searchable-select-options{max-height:var(--option-height,min(280px,40vh))}
+
+/* Optional grouped presentation; existing ungrouped consumers are unchanged. */
+.searchable-select-group+.searchable-select-group{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}.searchable-select-group-label{padding:8px 10px 4px;font-size:11px;letter-spacing:.035em;font-weight:650;text-transform:uppercase;color:var(--secondary)}

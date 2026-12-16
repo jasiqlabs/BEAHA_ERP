@@ -7924,11 +7924,13 @@
       "review": "Same-agent source review; actual post-change browser and independent QA pending"
     },
     "contact_selector": {
-      "status": "APPROVED_DESIGN_SOURCE_PENDING",
+      "status": "SOURCE_CANDIDATE_OWNER_LOCAL_VERIFICATION_PENDING",
       "entry": "144c768c22bc51049d31191e6d4d6ec29173eae7",
       "uiux_sha256": "2f363fc2511c5cfa8ec187ba1424e87276544a7a22b6337cc9fac10d4b511f02",
       "reference_sha256": "a3af743cfdf17de109576e5d1d77be42215fb94cbaf5a415f16fafcabc08fb69",
-      "next": "Implement optional shared selector presentation and lead form; original QA retained."
+      "next": "Owner-local build, original lead Web/API cases and browser interaction with dropdown, existing lead contact reuse, exact customer linking, manual create, edit/remove link, mobile/tablet and keyboard; regression shared selectors. No merge/deploy.",
+      "design_revision": "7ddb7ba2558070edd684b4eababba00c5380f942",
+      "review": "Same-agent source review; not independent"
     }
   }
 }
