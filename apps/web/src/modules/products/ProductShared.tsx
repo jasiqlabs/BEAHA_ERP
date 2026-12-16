@@ -19,7 +19,7 @@ export function useLoad<T>(load:()=>Promise<T>,key:string,onUnauthorized:()=>voi
 }
 export function useCursor(){
  const [stack,setStack]=useState<(string|null)[]>([null]);
- return {cursor:stack.at(-1)??null,previous:stack.length>1,reset:()=>setStack([null]),back:()=>setStack(s=>s.length>1?s.slice(0,-1):s),next:(cursor:string)=>setStack(s=>[...s,cursor])};
+ return {cursor:stack.at(-1)??null,pageNumber:stack.length,previous:stack.length>1,reset:()=>setStack([null]),back:()=>setStack(s=>s.length>1?s.slice(0,-1):s),next:(cursor:string)=>setStack(s=>[...s,cursor])};
 }
 export function Unavailable({onBack}:{onBack:()=>void}){return <main className="workspace-content"><Title title="Access unavailable" back={onBack}/><p role="alert">This product action is unavailable with your current access.</p></main>;}
 export function Empty({message='No matching records'}:{message?:string}){return <section className="workspace-card admin-empty"><h2>{message}</h2><p>Try another search or review your filters.</p></section>;}

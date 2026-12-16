@@ -26,14 +26,17 @@ export function DirectorySummaryCards({summary,busy,noun,status,onStatus,extra}:
  return <SummaryCards cards={cards} busy={busy} caption={busy?'Loading totals…':!summary?'Totals unavailable. Refresh to try again.':'Matching authorized records across all pages. Totals follow applied filters.'}/>;
 }
 
-/** Counts from the already authorized, bounded result page; never represented as directory totals. */
+/** Counts from an authorized bounded page; never represented as directory totals. */
 export function PageSummaryCards({cards,busy,available,label='Current page summary'}:{cards:readonly SummaryMetric[];busy:boolean;available:boolean;label?:string}){
- return <div className="stock-page-summary"><SummaryCards cards={available?cards:cards.map(c=>({...c,value:undefined}))} busy={busy} label={label} caption={busy?'Loading current page…':available?'Current page only · follows applied filters.':'Current page summary unavailable.'}/></div>;
+ return <SummaryCards cards={available?cards:cards.map(c=>({...c,value:undefined,disabled:true}))} busy={busy} label={label} caption={busy?'Loading current page…':available?'Counts are for this page. Filters apply to the authorized directory.':'Current page summary unavailable.'}/>;
 }
-export function PageStatusCards({rows,busy,noun,icon='box'}:{rows?:readonly {active:boolean}[];busy:boolean;noun:string;icon?:SummaryMetric['icon']}){
+type StatusFilter='all'|'active'|'inactive';
+/** Optional status actions use the caller's existing server filter, not a local page filter. */
+export function PageStatusCards({rows,busy,noun,icon='box',status,onStatus,allowAll=true}:{rows?:readonly {active:boolean}[];busy:boolean;noun:string;icon?:SummaryMetric['icon'];status?:StatusFilter;onStatus?:(value:StatusFilter)=>void;allowAll?:boolean}){
+ const action=(key:StatusFilter)=>onStatus&&(key!=='all'||allowAll)?{onSelect:()=>onStatus(key),selected:status===key}: {};
  return <PageSummaryCards busy={busy} available={rows!==undefined} label={noun+' on this page'} cards={[
-  {key:'shown',label:noun+' shown',value:rows?.length,icon,tone:'primary'},
-  {key:'active',label:'Active',value:rows?.filter(r=>r.active).length,icon:'shield',tone:'success'},
-  {key:'inactive',label:'Inactive',value:rows?.filter(r=>!r.active).length,icon:'close',tone:'neutral'}
+  {key:'shown',label:noun+' shown',value:rows?.length,icon,iconClass:'all',tone:'primary',...action('all')},
+  {key:'active',label:'Active',value:rows?.filter(r=>r.active).length,icon:'shield',iconClass:'active',tone:'success',...action('active')},
+  {key:'inactive',label:'Inactive',value:rows?.filter(r=>!r.active).length,icon:'close',iconClass:'inactive',tone:'danger',...action('inactive')}
  ]}/>;
 }
