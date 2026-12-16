@@ -116,7 +116,7 @@ export class PurchaseCompletionService{
    const prior=await findPrior();
    if(prior){if(prior.location_id!==location.id)throw denied();return recover(prior);}
    if(String(doc.version)!==x.expectedVersion)throw stale();
-   const f=await loadFacts(tx,a,doc,location),q=await reviewed(tx,a,f,this.policy,key);if(q.state!=='REVIEWED')throw required();
+   const f=await loadFacts(tx,a,doc,location),q=await reviewed(tx,a,f,this.policy,key);if(q.state!=='REVIEWED')throw new ApiFault(409,{code:'CONFIG_REQUIRED',message:q.message});
    if(q.fingerprint!==x.reviewedPolicyFingerprint)throw reReview();
    await tx.raw('SELECT pg_advisory_xact_lock(hashtextextended(?,0))',['purchase-invoice|'+JSON.stringify([doc.supplier_id,q.legalScope,doc.supplier_invoice_key])]);
    const duplicate=await tx('purchases_document').where({supplier_id:doc.supplier_id,legal_scope_key:q.legalScope,state:'COMPLETED'}).where('supplier_invoice_key',doc.supplier_invoice_key).first('id');if(duplicate)throw new ApiFault(409,{code:'DUPLICATE_PURCHASE_INVOICE',field:'invoiceNumber',message:'A purchase with this supplier invoice has already been completed.'});
