@@ -18,8 +18,14 @@ function projection(r:Row,a:AuthorizedIdentity){
  return {id:r.id,branchId:r.branch_id,branchName:r.branch_name,name:r.customer_name,mobileDisplay:'+91 ••••••'+r.mobile_e164.slice(-4),interestLabel:r.interest_label_snapshot,inquiryDate:r.inquiry_date,expectedTimeline:r.expected_timeline,status:r.status,version:String(r.version),...(r.assigned_name_snapshot?{assignedName:r.assigned_name_snapshot}:{}),...(r.status==='FOLLOW_UP_SCHEDULED'&&r.followup_at?{followupAt:new Date(r.followup_at).toISOString()}:{}),allowedActions:a.actions.filter(k=>(['leads.view','leads.history'].includes(k)||r.branch_active&&['leads.assign','leads.followup','leads.status','leads.edit'].includes(k)))};
 }
 function columns(tx:Tx){return ['i.id','i.branch_id','b.name as branch_name','b.active as branch_active','i.customer_name','i.mobile_e164','i.interest_label_snapshot','i.expected_timeline','i.assigned_name_snapshot','i.followup_at','i.status','i.version',tx.raw("to_char(i.inquiry_date,'YYYY-MM-DD') AS inquiry_date")];}
+export function leadDirectoryCounts(row:Record<string,unknown>|undefined){
+ const read=(k:string)=>{const v=row?.[k];if(typeof v!=='string'||!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v)))throw new ApiFault(503,{code:'LEAD_TOTALS_UNAVAILABLE',message:'Lead totals are temporarily unavailable. Refresh to try again.'});return Number(v);};
+ const result={total:read('total'),open:read('open'),overdue:read('overdue'),today:read('today'),upcoming:read('upcoming'),converted:read('converted'),lost:read('lost')};
+ if(result.open+result.converted+result.lost!==result.total||result.overdue+result.today+result.upcoming>result.open)throw new ApiFault(503,{code:'LEAD_TOTALS_UNAVAILABLE',message:'Lead totals are temporarily unavailable. Refresh to try again.'});
+ return result;
+}
 export async function listLeads(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Readonly<Record<string,string|undefined>>=process.env){
- const {q,limit,cursor}=pageInput(raw,['branchIds','from','to','status','search','employeeId','followupFrom','followupTo']);
+ const {q,limit,cursor}=pageInput(raw,['branchIds','from','to','status','search','employeeId','followupFrom','followupTo','includeSummary','bucket','sort']);
  const branchIds=q.branchIds===undefined?undefined:typeof q.branchIds==='string'&&q.branchIds.length<=3700?q.branchIds.split(',').map(v=>id(v,'branchIds')).sort():(()=>{throw invalid('branchIds','Choose assigned branches.');})();
  if(branchIds&&(!branchIds.length||branchIds.length>100||new Set(branchIds).size!==branchIds.length))throw invalid('branchIds','Choose distinct assigned branches.');
  if(branchIds&&(await leadReadBranches(tx,a).whereIn('l.id',branchIds)).length!==branchIds.length)throw denied();
@@ -28,19 +34,39 @@ export async function listLeads(tx:Tx,a:AuthorizedIdentity,raw:unknown,env:Reado
  const employeeId=q.employeeId===undefined?undefined:id(q.employeeId,'employeeId'),followupFrom=q.followupFrom===undefined?undefined:leadDate(q.followupFrom,'followupFrom'),followupTo=q.followupTo===undefined?undefined:leadDate(q.followupTo,'followupTo');
  if(followupFrom&&followupTo&&followupFrom>followupTo)throw invalid('followupTo','Choose an end date on or after the follow-up start date.');
  const status=q.status;if(status!==undefined&&!LEAD_STATES.some(v=>v===status))throw invalid('status','Choose a valid inquiry status.');
+ const bucket=q.bucket,sort=q.sort,includeSummary=q.includeSummary;
+ if(bucket!==undefined&&!['open','overdue','today','upcoming','scheduled'].some(v=>v===bucket))throw invalid('bucket','Choose a valid lead filter.');
+ if(sort!==undefined&&(sort!=='followup'||!['overdue','today','upcoming','scheduled'].some(v=>v===bucket)))throw invalid('sort','Choose an active follow-up view.');
+ if(includeSummary!==undefined&&includeSummary!=='true')throw invalid('includeSummary','Choose valid lead filters.');
+ const clock=new Date(),now=clock.toISOString(),local=new Date(clock.getTime()+19800000),nextDay=new Date(Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate()+1)-19800000).toISOString();
  const search=searchText(q.search);let mobile:string|undefined;
  if(search)try{mobile=normalizeCustomerMobile(search);}catch(e){if(!(e instanceof CustomerInputError))throw e;}
- const key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'leads-directory',{branchIds,from,to,status,search,employeeId,followupFrom,followupTo,limit}),anchor=decodeCursor(key,binding,cursor);
- const query=directory(tx,a).select(...columns(tx));
+ const key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'leads-directory',{branchIds,from,to,status,search,employeeId,followupFrom,followupTo,limit,...(bucket?{bucket}:{}),...(sort?{sort}:{})}),anchor=decodeCursor(key,binding,cursor);
+ const query=directory(tx,a);
  if(branchIds)query.whereIn('i.branch_id',branchIds);if(from)query.where('i.inquiry_date','>=',from);if(to)query.where('i.inquiry_date','<=',to);if(status!==undefined)query.where('i.status',String(status));
  if(employeeId)query.where('i.assigned_employee_id',employeeId);
  if(followupFrom||followupTo)query.where('i.status','FOLLOW_UP_SCHEDULED');
  if(followupFrom)query.whereRaw("i.followup_at >= (?::date::timestamp AT TIME ZONE 'Asia/Kolkata')",[followupFrom]);
  if(followupTo)query.whereRaw("i.followup_at < ((?::date+1)::timestamp AT TIME ZONE 'Asia/Kolkata')",[followupTo]);
  if(mobile)query.where('i.mobile_e164',mobile);else if(search)query.whereRaw("lower(i.customer_name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);
- if(anchor)query.whereRaw('(i.inquiry_date < ?::date OR (i.inquiry_date = ?::date AND i.id > ?::uuid))',[anchor[0],anchor[0],anchor[1]]);
- const rows=await query.orderBy('i.inquiry_date','desc').orderBy('i.id').limit(limit+1) as Row[],page=rows.slice(0,limit),last=page.at(-1);
- return {items:page.map(r=>projection(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[last.inquiry_date,last.id]):null};
+ const active="i.status = 'FOLLOW_UP_SCHEDULED' AND i.followup_at IS NOT NULL";
+ let summary: {total:number;open:number;overdue:number;today:number;upcoming:number;converted:number;lost:number}|undefined;
+ if(includeSummary==='true'){
+  const result=await query.clone().select(tx.raw("count(*)::text AS total"),tx.raw("count(*) FILTER (WHERE i.status IN ('NEW','IN_PROGRESS','FOLLOW_UP_SCHEDULED'))::text AS open"),tx.raw("count(*) FILTER (WHERE "+active+" AND i.followup_at < ?::timestamptz)::text AS overdue",[now]),tx.raw("count(*) FILTER (WHERE "+active+" AND i.followup_at >= ?::timestamptz AND i.followup_at < ?::timestamptz)::text AS today",[now,nextDay]),tx.raw("count(*) FILTER (WHERE "+active+" AND i.followup_at >= ?::timestamptz)::text AS upcoming",[nextDay]),tx.raw("count(*) FILTER (WHERE i.status='CONVERTED')::text AS converted"),tx.raw("count(*) FILTER (WHERE i.status='LOST')::text AS lost")).first() as Record<string,unknown>|undefined;
+  summary=leadDirectoryCounts(result);
+ }
+ if(bucket==='open')query.whereIn('i.status',['NEW','IN_PROGRESS','FOLLOW_UP_SCHEDULED']);
+ else if(bucket){query.where('i.status','FOLLOW_UP_SCHEDULED').whereNotNull('i.followup_at');
+  if(bucket==='overdue')query.where('i.followup_at','<',now);
+  if(bucket==='today')query.where('i.followup_at','>=',now).where('i.followup_at','<',nextDay);
+  if(bucket==='upcoming')query.where('i.followup_at','>=',nextDay);
+ }
+ if(anchor){
+  if(sort==='followup'){if(!Number.isFinite(Date.parse(anchor[0])))throw invalid('cursor','Refresh the list to continue.');query.whereRaw('(i.followup_at,i.id) > (?::timestamptz,?::uuid)',anchor);}
+  else query.whereRaw('(i.inquiry_date < ?::date OR (i.inquiry_date = ?::date AND i.id > ?::uuid))',[anchor[0],anchor[0],anchor[1]]);
+ }
+ const rows=await query.select(...columns(tx)).orderBy(sort==='followup'?'i.followup_at':'i.inquiry_date',sort==='followup'?'asc':'desc').orderBy('i.id').limit(limit+1) as Row[],page=rows.slice(0,limit),last=page.at(-1);
+ return {items:page.map(r=>projection(r,a)),nextCursor:rows.length>limit&&last?encodeCursor(key,binding,[sort==='followup'?new Date(last.followup_at!).toISOString():last.inquiry_date,last.id]):null,...(summary?{summary}:{})};
 }
 async function detailRow(tx:Tx,a:AuthorizedIdentity,ref:string){
  const row=await directory(tx,a).where('i.id',ref).select(...columns(tx),'i.customer_id','i.alternate_mobile_e164','i.interest_sku_id','i.interest_text','i.notes','i.assigned_employee_id').first() as Row|undefined;
@@ -51,10 +77,11 @@ export async function leadDetail(tx:Tx,a:AuthorizedIdentity,ref:unknown){
  return {...projection(r,a),...(r.assigned_employee_id?{assigneeActive:await leadAssigneeActive(tx,a,r.branch_id,r.assigned_employee_id)}:{}),mobile:r.mobile_e164,alternateMobile:r.alternate_mobile_e164,notes:r.notes,interestText:r.interest_text,...(r.interest_sku_id?{interestSkuId:r.interest_sku_id}:{}),...(r.customer_id&&a.actions.includes('customers.lookup')?{customerId:r.customer_id}:{})};
 }
 export async function leadProductOptions(tx:Tx,a:AuthorizedIdentity,raw:unknown){
- const x=leadFields(raw,['branchId','search'],['action']),branchId=id(x.branchId,'branchId'),search=searchText(x.search),action=x.action===undefined?ACTION:x.action;
- if(action!=='leads.create'&&action!=='leads.edit')throw invalid('action','Choose the inquiry action.');requireActions(a,'leads.view',action);await branch(tx,a,action,branchId);if(!search)return {items:[]};
+ const x=leadFields(raw,['branchId'],['search','action']),branchId=id(x.branchId,'branchId'),search=searchText(x.search),action=x.action===undefined?ACTION:x.action;
+ if(action!=='leads.create'&&action!=='leads.edit')throw invalid('action','Choose the inquiry action.');requireActions(a,'leads.view',action);await branch(tx,a,action,branchId);
  const q=leadInterestProducts(a,tx,action);
- const rows=await q.where(function(){this.whereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(s.item_code) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);}).orderBy('f.name').orderBy('s.id').limit(50) as {id:string;productName:string;itemCode:string}[];
+ if(search)q.where(function(){this.whereRaw("lower(f.name) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]).orWhereRaw("lower(s.item_code) LIKE lower(?) ESCAPE '!'",[prefixPattern(search)]);});
+ const rows=await q.orderBy('f.name').orderBy('s.id').limit(50) as {id:string;productName:string;itemCode:string}[];
  return {items:rows.map(r=>({id:r.id,label:interestLabel(r)}))};
 }
 function interestLabel(r:{productName:string;itemCode:string}){const s=r.productName+' · '+r.itemCode;if([...s].length>240)throw invalid('interestSkuId','The selected product label is too long. Review the product master.');return s;}

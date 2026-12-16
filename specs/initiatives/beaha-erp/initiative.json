@@ -7901,5 +7901,37 @@
       "frontend_revision": "c89502e112036fa72bd68d072694820b2fe89fb5",
       "source_review": "Same-agent backend and Web source review; no independent acceptance"
     }
+  },
+  "lead_uiux_20261216": {
+    "branch": "feature/beaha-lead-management-uiux-20261216",
+    "base": "edeb3d5c31890ec04cab7ab144143c8aeeee4465",
+    "pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "status": "LEAD_REFINEMENT_SOURCE_CANDIDATE_LOCAL_VERIFICATION_PENDING",
+    "design": {
+      "dld_sha256": "98bcc870a5d0c483c83613f641df61b126ba04348f29ee00f8abfaf2415ae67b",
+      "uiux_sha256": "002294f0e2cea346a6cadfc477875f24ff5cc1e7cb99bdc9fce78b8ef3472e84"
+    },
+    "next": "Owner-local Node24 locked build/unit, actual responsive integrated DB/API and original 29 QA cases; independent verification pending.",
+    "backend_revision": "22777d38835794fadf69be6354181953d5a16278",
+    "frontend_revision": "82557551befca708b8f39939cb24a6cfba9d3606",
+    "review": "Same-agent source review and fixes; not independent",
+    "layout_polish": {
+      "status": "SOURCE_CANDIDATE_OWNER_LOCAL_VISUAL_VERIFICATION_PENDING",
+      "entry": "3fb35e58707bb13313ddde9842fed7c592461643",
+      "uiux_sha256": "66d412f59456c33a49fef87e84e54cbaea9067277d692c4ccbd1535c20766097",
+      "next": "Owner-local verify both directory tables, create/edit heading and exclusive interest modes, detail actions, eligibility warning and timeline. No merge/deploy.",
+      "design_revision": "6f53a6df9fbf15f45bdde4e53e46e7f35970e3d1",
+      "review": "Same-agent source review; actual post-change browser and independent QA pending"
+    },
+    "contact_selector": {
+      "status": "SOURCE_CANDIDATE_OWNER_LOCAL_VERIFICATION_PENDING",
+      "entry": "144c768c22bc51049d31191e6d4d6ec29173eae7",
+      "uiux_sha256": "2f363fc2511c5cfa8ec187ba1424e87276544a7a22b6337cc9fac10d4b511f02",
+      "reference_sha256": "a3af743cfdf17de109576e5d1d77be42215fb94cbaf5a415f16fafcabc08fb69",
+      "next": "Owner-local build, original lead Web/API cases and browser interaction with dropdown, existing lead contact reuse, exact customer linking, manual create, edit/remove link, mobile/tablet and keyboard; regression shared selectors. No merge/deploy.",
+      "design_revision": "7ddb7ba2558070edd684b4eababba00c5380f942",
+      "review": "Same-agent source re-review and fixes; independent and runtime verification pending",
+      "implementation_revision": "e74c8840fed2332a972c801f4cf4bf76a0bf2ebe"
+    }
   }
 }

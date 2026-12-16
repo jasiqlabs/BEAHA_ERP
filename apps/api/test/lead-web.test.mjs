@@ -19,3 +19,34 @@ test('edit and status-check use exact original lead and next version; malformed 
 test('history retains prior appointment when status Lost, rejects invalid order and missing schedule',()=>{const old={status:'FOLLOW_UP_SCHEDULED',assignedEmployeeId:employee,assignedName:'Employee',followupAt:'2026-12-01T04:00:00Z'},after={...old,status:'LOST'},item={action:'STATUS',at:'2026-11-30T12:00:00Z',version:'4',priorState:old,newState:after};assert.deepEqual(web.parseLeadHistory({items:[item],nextCursor:null}).items[0].newState,after);assert.throws(()=>web.parseLeadHistory({items:[item,item],nextCursor:null}),{code:'BAD_RESPONSE'});assert.throws(()=>web.parseLeadHistory({items:[{...item,newState:{...old,followupAt:null}}],nextCursor:null}),{code:'BAD_RESPONSE'});});
 
 test('status choices exclude scheduling without the separate follow-up permission',()=>{assert.deepEqual(web.leadStatusChoices(false),['NEW','IN_PROGRESS','CONVERTED','LOST']);assert.deepEqual(web.leadStatusChoices(true),['NEW','IN_PROGRESS','FOLLOW_UP_SCHEDULED','CONVERTED','LOST']);});
+
+test('directory totals and appointment buckets are validated and transported without changing legacy responses',async()=>{
+ const summary={total:9,open:5,overdue:1,today:2,upcoming:1,converted:3,lost:1};
+ assert.deepEqual(web.parseLeadPage({items:[row],nextCursor:null,summary},viewer,branch).summary,summary);
+ assert.equal(web.parseLeadPage({items:[row],nextCursor:null},viewer,branch).summary,undefined);
+ for(const invalid of [{...summary,total:10},{...summary,overdue:-1},{...summary,today:6},{...summary,converted:'3'}])assert.throws(()=>web.parseLeadPage({items:[],nextCursor:null,summary:invalid},viewer),{code:'BAD_RESPONSE'});
+ adapter.reset({items:[],nextCursor:null,summary});
+ await web.leadApi.list({branchIds:branch,includeSummary:'true',bucket:'overdue',sort:'followup'},viewer);
+ const q=new URL(adapter.calls[0].path,'https://example.test').searchParams;
+ assert.equal(q.get('branchIds'),branch);assert.equal(q.get('bucket'),'overdue');assert.equal(q.get('sort'),'followup');assert.equal(q.get('includeSummary'),'true');
+});
+
+// Single-page contact selection: existing scoped reads and exact lookup only.
+const contactOptions=await import('../../web/src/modules/leads/lead-contact-options.ts');
+test('contact dropdown groups bounded lead results and exact customer match with distinct keys',async()=>{
+ const calls=[],c={id:lead,name:'Synthetic customer',mobileDisplay:'+91 ••••••1234'};
+ const r=await contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,readLeads:async(q,cursor)=>{calls.push(['lead',q,cursor]);return {items:[row],nextCursor:'next'};},lookupCustomer:async(m)=>{calls.push(['customer',m]);return c;}});
+ assert.deepEqual(r.items.map(x=>[x.id,x.kind]),[['lead:'+lead,'lead'],['customer:'+lead,'customer']]);assert.equal(r.items[1].mobile,'+919000001234');assert.equal(r.nextCursor,'next');assert.deepEqual(calls,[['lead','9000001234',null],['customer','+919000001234']]);
+});
+test('contact dropdown does not query a customer for name, partial mobile, cursor continuation or absent lookup permission',async()=>{
+ const never=async()=>{throw Error('unexpected customer lookup')};const readLeads=async()=>({items:[row],nextCursor:null});
+ for(const search of ['Synthetic','9000'])assert.equal((await contactOptions.loadLeadContactOptions({search,cursor:null,readLeads,lookupCustomer:never})).items.length,1);
+ assert.equal((await contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:'next',readLeads,lookupCustomer:never})).items.length,1);
+ assert.equal((await contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,readLeads})).items.length,1);
+ await assert.rejects(()=>contactOptions.loadLeadContactOptions({search:'9000001234',exactMobile:'+919000001234',cursor:null,lookupCustomer:async()=>({id:customer,name:'Mismatch',mobileDisplay:'+91 ••••••9999'})}));
+});
+
+test('contact options reject inconsistent exact-mobile inputs before any read',async()=>{
+ const never=async()=>{throw Error('unexpected network request')};
+ for(const [search,exactMobile] of [['Amit','+919000001234'],['9000','+919000001234'],['9000001234','+919000009999'],['9000001234','1234']])await assert.rejects(()=>contactOptions.loadLeadContactOptions({search,exactMobile,cursor:null,readLeads:never,lookupCustomer:never}),/complete mobile number/);
+});

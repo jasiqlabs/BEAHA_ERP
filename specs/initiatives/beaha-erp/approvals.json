@@ -1952,5 +1952,60 @@
       }
     },
     "review": "Prior exact DLD/UIUX hashes matched. PRD FR-018/HLD BE06, actual customer directory, owner sales history and wallet scopes, Users/Roles shared patterns reviewed. Current screenshots and approved pattern adaptation, not runtime acceptance. No new grants, mutations or schema. Resolver NOT_RUN."
+  },
+  "lead_uiux_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner explicitly approved proposed refactor",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reviewed_revision": "edeb3d5c31890ec04cab7ab144143c8aeeee4465",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "previous_current_hashes": [
+      "800ee30bfe5546f8a30787394e418fc6b7ad0663df1e1e7cfedcaf58a6897e62",
+      "92ada811f231ca2c8d52b3c8ed94e99296fdbaf7cbaf55ff09834529ca159cc0"
+    ],
+    "artifacts": {
+      "modules/leads/dld.md": {
+        "sha256": "98bcc870a5d0c483c83613f641df61b126ba04348f29ee00f8abfaf2415ae67b"
+      },
+      "modules/leads/uiux.md": {
+        "sha256": "002294f0e2cea346a6cadfc477875f24ff5cc1e7cb99bdc9fce78b8ef3472e84"
+      }
+    },
+    "review": "Original FR009, BR M3, HLD dependencies and 29 QA IDs retained. Reviewed current lead source and shared components; previous DLD includes later role audit. Resolver NOT_RUN; no runtime or independent acceptance."
+  },
+  "lead_layout_polish_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner screenshots and explicit approval 'now improve this' following proposed refinements",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reviewed_revision": "3fb35e58707bb13313ddde9842fed7c592461643",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "previous_uiux_sha256": "002294f0e2cea346a6cadfc477875f24ff5cc1e7cb99bdc9fce78b8ef3472e84",
+    "artifacts": {
+      "modules/leads/uiux.md": {
+        "sha256": "66d412f59456c33a49fef87e84e54cbaea9067277d692c4ccbd1535c20766097"
+      }
+    },
+    "review": "Current UIUX hash matched. Existing LeadManagement, DirectoryTable, FormPage, CSS and screenshot defects checked; existing DLD and original 29 QA definitions unchanged. Resolver NOT_RUN."
+  },
+  "lead_contact_selector_20261216": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner explicitly approves generated single-page reference: now refacotr according to this",
+    "harness_pin": "e39cba886c663b5bd94deee2b2715ccdfc8bb88e",
+    "reviewed_revision": "144c768c22bc51049d31191e6d4d6ec29173eae7",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "previous_uiux_sha256": "66d412f59456c33a49fef87e84e54cbaea9067277d692c4ccbd1535c20766097",
+    "artifacts": {
+      "modules/leads/uiux.md": {
+        "sha256": "2f363fc2511c5cfa8ec187ba1424e87276544a7a22b6337cc9fac10d4b511f02"
+      }
+    },
+    "reference": {
+      "filename": "a_clean_modern_saas_web_application_ui_beaha_erp.png",
+      "sha256": "a3af743cfdf17de109576e5d1d77be42215fb94cbaf5a415f16fafcabc08fb69",
+      "location": "Owner-approved in-chat reference; no runtime evidence"
+    },
+    "review": "Prior UIUX digest matched; current lead/customer list/detail/lookup contracts and server write identity checks reviewed. No new API or broader contact permission. Resolver NOT_RUN."
   }
 }
