@@ -45,3 +45,9 @@
 @media(max-width:359px){.stn-record,.stn-panel{padding:12px}.stn-choice{padding:10px}.stn-picker-heading button{width:100%}}
 
 .stock-status-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.stock-status-tabs [aria-pressed=true]{color:var(--action);border-color:var(--action);background:var(--action-soft);font-weight:650}
+
+.stn-draft-progress{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 14px;max-width:1100px}
+.stn-draft-progress li{display:flex;align-items:center;gap:8px;flex:1 1 145px;color:var(--secondary);border-bottom:2px solid var(--border);padding:10px 8px;font-size:13px;font-weight:600}
+.stn-draft-progress li span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--border);font-variant-numeric:tabular-nums}
+.stn-draft-progress li[aria-current=step]{border-color:var(--action);color:var(--action)}.stn-draft-progress li[aria-current=step] span{background:var(--action);color:white;border-color:var(--action)}
+@media(min-width:768px){.stn-page .admin-footer{justify-content:flex-end}.stn-page .admin-footer>button{width:auto;flex:0 0 auto}}
