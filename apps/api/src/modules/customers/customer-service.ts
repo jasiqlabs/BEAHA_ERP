@@ -45,8 +45,9 @@ function duplicate(error:unknown):never{
 export class CustomerService{
   private readonly auth:IdentityAuthService;
   private readonly env:Readonly<Record<string,string|undefined>>;
+  private readonly directorySources?:CustomerDirectorySources;
   private lastLookupLimitDiagnosticAt=0;
-  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,private readonly directorySources?:CustomerDirectorySources){this.auth=auth;this.env=env;}
+  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,directorySources?:CustomerDirectorySources){this.auth=auth;this.env=env;this.directorySources=directorySources;}
   async list(req:Request,input:unknown){
     const x=parse(()=>parseCustomerDirectory(input)),keys=requireAdminKeys(this.env);
     return this.auth.authorize(req.token,{actions:[A.view],interactive:true},async(tx,a)=>{
