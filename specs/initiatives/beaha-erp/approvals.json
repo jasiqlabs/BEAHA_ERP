@@ -2007,5 +2007,19 @@
       "location": "Owner-approved in-chat reference; no runtime evidence"
     },
     "review": "Prior UIUX digest matched; current lead/customer list/detail/lookup contracts and server write identity checks reviewed. No new API or broader contact permission. Resolver NOT_RUN."
+  },
+  "delivery_uiux_20261217": {
+    "status": "DELEGATED_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner explicitly approves preceding layout and requests implementation",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "177bfe732a9e6112a3610abf5b2f30d0430108c1",
+    "artifacts": {
+      "modules/delivery/uiux.md": {
+        "sha256": "d1e695d056e925f467cf20e55646d3fb99bba4ac3fc47333128a3943c57acda7"
+      }
+    },
+    "review": "Existing BE12 FR007/008, DLD, original 33 QA, current delivery adapter and shared presentation patterns; no new server behavior. Type aggregates deferred. Resolver and visual/runtime not run."
   }
 }

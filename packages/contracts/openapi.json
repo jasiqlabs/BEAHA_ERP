@@ -52314,6 +52314,13 @@
           "customerName": {
             "type": "string"
           },
+          "mobileDisplay": {
+            "type": "string",
+            "pattern": "^\\+91 •{6}[0-9]{4}$"
+          },
+          "address": {
+            "type": "string"
+          },
           "deliveryDate": {
             "type": "string",
             "format": "date"
@@ -52345,6 +52352,8 @@
           "number",
           "branchName",
           "customerName",
+          "mobileDisplay",
+          "address",
           "deliveryDate",
           "typeName",
           "state",
@@ -52394,6 +52403,10 @@
           },
           "customerName": {
             "type": "string"
+          },
+          "mobileDisplay": {
+            "type": "string",
+            "pattern": "^\\+91 •{6}[0-9]{4}$"
           },
           "deliveryDate": {
             "type": "string",
@@ -52467,6 +52480,7 @@
           "number",
           "branchName",
           "customerName",
+          "mobileDisplay",
           "deliveryDate",
           "typeName",
           "state",
