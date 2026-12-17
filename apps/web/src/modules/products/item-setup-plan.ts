@@ -9,7 +9,8 @@ export type InitialRate=Omit<ProductRatePatch,'expectedVersion'|'requestKey'>;
 export type ImageStage={stageId:string;expiresAt:string};
 export type SetupPlan={sku:ProductSkuDraft;rate:InitialRate;files:File[];stages?:ImageStage[]};
 export function confirmedImageStages(files:readonly File[],uploaded:ReadonlyMap<File,ImageStage>,now=Date.now()):ImageStage[]{
- return files.map(file=>{const stage=uploaded.get(file);if(!stage||!Number.isFinite(Date.parse(stage.expiresAt))||Date.parse(stage.expiresAt)<=now)throw new FormInputFault('Upload or refresh all selected images before saving the item.');return stage;});
+ const seen=new Set<string>();
+ return files.map(file=>{const stage=uploaded.get(file);if(!stage||!Number.isFinite(Date.parse(stage.expiresAt))||Date.parse(stage.expiresAt)<=now)throw new FormInputFault('Upload or refresh all selected images before saving the item.');if(seen.has(stage.stageId))throw new FormInputFault('Remove the repeated image selection before saving.');seen.add(stage.stageId);return stage;});
 }
 export type InitialSetup={actor:string;policyVersion:string;plans:SetupPlan[]};
 export const blankSetup=():SetupDraft=>({purchase:'',sale:'',minimum:'',mrp:'',discount:'',tax:null,files:[]});
