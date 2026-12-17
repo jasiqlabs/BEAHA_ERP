@@ -8024,7 +8024,7 @@
       "sales": {
         "artifacts": {
           "module.md": "f842bf0995f2e77c2a8248f8c83769ad9970a4bbc5e81780868367edfd66390d",
-          "dld.md": "93ff7ad68c038c62581d2ba09558b33188689b4569946f6995baf90226e73b73",
+          "dld.md": "134bd0da01f57d5cd6e5d2f9ca08acb105d0ac6875905d37cd59f04c770faf1a",
           "uiux.md": "28f31e1f2ecc861ddc6cb85a16490a767a84321c9bb7da4102bd91d7e49c82ea",
           "tasks.md": "91a8d7a0a45f948412ae57d67c40d86bfbb6c7a95986cd0f2ed5e2621c8185c9"
         },
@@ -8041,21 +8041,22 @@
       },
       "purchases": {
         "artifacts": {
-          "module.md": "dde4277f12f2bfadf5551413fcb02f3ef32a201608bbaf4a9e6585d818f46493",
-          "dld.md": "7f6039b8028ad51195faf7b99511134137a4e758199af1bcee1f45c9b33cd7fc",
-          "uiux.md": "893a85a8bae6a1709fb98b17e57de81c26374adeaa2f0416dc695fa0db264fd4",
-          "tasks.md": "c8214d66fad53cf142b3670a1448a6674093ae3c86ce795ea7bae79e0944fc8e"
+          "module.md": "dfd91671f34581b1449dddbe5d96c311b524e730108e95f13b86abb5fdd7d7e8",
+          "dld.md": "af7ebc0c6be0296669ee238afab9676d1d326ec39d8eed3df1a00500120c3622",
+          "uiux.md": "e32693f9087d4864dba27323ac775096a67ec61b8a7ca3a2c12b43604e6757ee",
+          "tasks.md": "77a743f4971da6e5b363130795febcddbd01dd609fbe70235b5a1680bcb7c2d6"
         },
-        "task_definitions_sha256": "997e9fd737049c50bd5d446ef11b0c2908a8bb0ac21af14e514be99a42f0f301",
+        "task_definitions_sha256": "9832047e851a93f56dda3f7941b97c29ac40bce249bed6e857067f92d2bfce64",
         "original_task_prefix_sha256": "32aafa83ecb0b39cd3a2f63636b7248932f8271094bdd4a993d51d4221e05ea3",
         "reference_sha256": "a3e15aae3d62486934bd887fd684004def4103fe35f9400ebd0567008ed96605",
         "reference_blob": "a4cc324e1e68d2f7c69b848d46e4367c3b2346d4",
         "story_ids": [
           "US-004",
-          "US-005"
+          "US-005",
+          "US-006"
         ],
-        "qa_cases": 13,
-        "status": "DRAFT_DETAILED_DESIGN_AND_STORY_REVIEW_PENDING_RETURN_GUARD"
+        "qa_cases": 19,
+        "status": "DRAFT_SETTLEMENT_SUPPLIER_PROFILE_AND_QA"
       },
       "sales-returns": {
         "artifacts": {
@@ -8125,6 +8126,12 @@
         "qa_cases": 9,
         "status": "DRAFT_RECEIVING_PROJECTION_AND_QA"
       }
+    },
+    "planning_inventory": {
+      "modules": 6,
+      "new_stories": 9,
+      "new_qa_cases": 64,
+      "stage": "AMENDMENTS_AUTHORED_EXACT_REVIEW_PENDING"
     }
   }
 }

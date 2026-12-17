@@ -82,6 +82,15 @@ US-005-QA03 | Concurrent reverse/retry/payment | submit two reversals and recove
 Verification: Forward and reverse exact QA trace per case, actual locked type/contract/unit, restricted nonproduction PostgreSQL migration/constraint/role/race/rollback, HTTP and desktop/tablet/mobile visual+interaction, original owner regression and independent review; NOT_RUN. Current source candidate and conditional live gates are separate.
 Dependencies: US-004 and exact verified period/entitlement/dependent-return rules; conditional BLOCKED until facts approved.
 
+### US-006 — Supplier financial profile and transaction statement
+Dependency: verified US004 projection/read owner; no public action before permission and runtime gates. Acceptance: DLD and UIUX supplier-profile amendment; source and database reconciliation required.
+- US-006-QA01: Scoped supplier summary and invoice totals reconcile. NOT_RUN.
+- US-006-QA02: Branch/warehouse and cost/settlement permission isolation; minimal lookup unchanged. NOT_RUN.
+- US-006-QA03: Period opening/running/closing, stable cursor and search reconcile. NOT_RUN.
+- US-006-QA04: Unknown historical returns show review-required, never invented zero. NOT_RUN.
+- US-006-QA05: Same US004 payment action and refresh; voucher reference and originals retained. NOT_RUN.
+- US-006-QA06: Responsive themes, loading/error/denial/revocation without protected-data leak. NOT_RUN.
+
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
@@ -255,3 +264,5 @@ Owner approved implementation in the current conversation. Existing feature bran
 | --- | --- | --- |
 | US-004 | BLOCKED | Planning amendment authored; private domain rule candidate may start only after exact design/reference/story verification; full receiving guard and migration/receipt policy before public write. Actual runtime/independent NOT_RUN. |
 | US-005 | BLOCKED | Verified correction entitlement/period and US004 prerequisite required; no activation. |
+
+| US-006 | BLOCKED | Defined; verified US004 owner projection and scoped permissions required. All six QA NOT_RUN. |
