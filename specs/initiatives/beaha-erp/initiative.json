@@ -7992,7 +7992,7 @@
     "transaction_first": {
       "entry": "e00e65d51908084cf43bc0aab80d712778de01ff",
       "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
-      "status": "IN_PROGRESS_SOURCE_IMPLEMENTED_VERIFICATION_PENDING",
+      "status": "OWNER_LOCAL_VERIFICATION_REPORTED_RELEASE_GATES_PENDING",
       "approval": "wallet_directory_20261217",
       "scope": "Owner explicitly accepts the transaction-first redesign and generated reference screens, requests safe continuation on feature/beaha-wallet-uiux-20261217, exact entry e00e65d51908084cf43bc0aab80d712778de01ff, reviewed Harness d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1 unchanged. NONPRODUCTION_ENGINEERING, HIGH risk read projection. Existing wallet history/credit/balance endpoints and write semantics unchanged. New directory requires wallet.history_view + customers.lookup + customers.view (bulk customer identity); no new grants; balance-only, credit-only and history-only without customer view retain individual permitted workflows, no bulk disclosure. Current retail working context still required by Web; backend historical branch scope independently authoritative. No merge, deployment, CI or location mutation.",
       "implementation_revision": "6d6fb34230107e0e7334bc62d5200557c307c12c",
@@ -8009,7 +8009,21 @@
         "resolver": "NOT_RUN",
         "merge": "NOT_AUTHORIZED"
       },
-      "next": "Owner-local locked full build and unit suites, original + WDIR case-specific integrated app-role database and responsive browser checks, independent review, repair/retest and separate owner merge authorization."
+      "next": "Owner-local locked full build and unit suites, original + WDIR case-specific integrated app-role database and responsive browser checks, independent review, repair/retest and separate owner merge authorization.",
+      "owner_verification_ref": "wallet_uiux_20261217.owner_verification"
+    },
+    "owner_verification": {
+      "tested_commit": "3a71ff9bcd1340881ccdf25a1a19c464f0ecc977",
+      "environment": "Owner-reported Node v24.19.0; local PostgreSQL beaha_erp",
+      "build": "OWNER_REPORTED_PASS exit 0; contracts/backend/web; 189 Vite modules",
+      "backend": "1052/1052 PASS, 0 skipped, 89.59s",
+      "web": "234/234 PASS, 0 skipped, 13.75s",
+      "merge_authorized": true,
+      "auto_deploy_authorized": "NOT_ESTABLISHED",
+      "integrated_role_finance": "PENDING_EVIDENCE",
+      "responsive_browser": "PENDING_EVIDENCE",
+      "independent_release_gate": "PENDING",
+      "status": "OWNER_LOCAL_VERIFICATION_REPORTED_RELEASE_GATES_PENDING"
     }
   }
 }
