@@ -2139,6 +2139,40 @@
         ],
         "qa_cases": 7,
         "status": "DRAFT_RECEIVING_GUARD_AND_CONDITIONAL_RETURN_RULE"
+      },
+      "customers": {
+        "artifacts": {
+          "module.md": "745c7e750b1039269bbd1672481121ca3712800d0d3b13476725d10dd5d9cdc9",
+          "dld.md": "b43bff4d406b673bec7649b361b0a848f3ab2696e78285498ec18c4add1fe028",
+          "uiux.md": "a52e3c1526ad18765652d3ceada929fe91dc1decb0b8c7c599c167fe6805c6d1",
+          "tasks.md": "6db89c326d090736b69ec837d154a9e9ff8553e5149dc1c83d841996b8491dda"
+        },
+        "task_definitions_sha256": "17e18aea12ad7d9e90298989144addde2ba66e8d4dd2ce59e8a96c885a9a583d",
+        "original_task_prefix_sha256": "e0b7b1335356dacafc0b7364d8edd085687c5d2cafa23a5885e890cfc4c8e104",
+        "reference_sha256": "d7607bf9bb688065bcb7da69efd685827e50c55c4107ae2a98357ddddf96b9ac",
+        "reference_blob": "297d40508350da27f336c1860c4160a2edfc4a11",
+        "story_ids": [
+          "US-004"
+        ],
+        "qa_cases": 9,
+        "status": "DRAFT_RECEIVING_PROJECTION_AND_QA"
+      },
+      "reporting": {
+        "artifacts": {
+          "module.md": "540645d050f6f94ce6d5730242722e777550cdc05195348b9b693f6dd1ac319f",
+          "dld.md": "c63c695ea9e1978b564c923da364e2838264c5f06746cd914d75dea646076ddf",
+          "uiux.md": "af17f7a342e6b5143ce2617ebe2e0bb4514c461368f8a3bcd68cc5d7d98f060b",
+          "tasks.md": "7ee66b6e9926a4653a6313553ad9a1ffd009f40328895a9e54330836d6a91999"
+        },
+        "task_definitions_sha256": "d6d7d412518f156b8df1168fde9c9a3b707bda087eb619c7aa94e7be389c6a51",
+        "original_task_prefix_sha256": "650dc4d7d536eb32eda2fda15c85d261e3c0d50b95dfd381060d7ced574768fa",
+        "reference_sha256": "b2496721230f63bc19a6723a359578b2f0a63c42bd1732840dd141a418d4e734",
+        "reference_blob": "33b4217e855f1c8ea0be6ab7522241893f756b7f",
+        "story_ids": [
+          "US-004"
+        ],
+        "qa_cases": 9,
+        "status": "DRAFT_RECEIVING_PROJECTION_AND_QA"
       }
     }
   }

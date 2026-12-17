@@ -47,6 +47,25 @@ Draft disposition for US-003-QA06: DEFERRED_TO_OWNER wallet/US-002 — original 
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Direct other-branch invoice/wallet/serial request specifically required at execution; NOT_RUN.
 Dependencies: US-002.
 
+
+## Outstanding payment amendment — owner-authorized conditional task definition
+
+### US-004 — Customer financial summary and transaction statement in existing profile
+Outcome: Authorized staff see accurate scoped customer dues and statement within current directory/profile and can use the same BE13 receipt flow.
+Requirements: FR-OP-001/004, FR-018, FR-OP-002 receiving; OP-D01–09 and existing BR-003/006.
+Scope: Owner typed read projection -> backend/permission review -> existing UI pattern C7/C8/C12/C14/C17–C19 -> integrated original and new QA trace. Native NOT_APPLICABLE (responsive Web only).
+Acceptance: US-004-QA01 | Authorized customer viewer with financial grant; two invoices 30,000 and 20,000, paid 20,000 and 20,000 | open directory/profile | Billed 50,000, settled 40,000, due 10,000; existing address/actions/history retained | Owner scoped aggregate, no duplicate party or independent balance | Desktop Web, Tablet Web, Mobile Web
+US-004-QA02 | Customer with 10,000 due A and 15,000 due B; actor A only | search, filter, profile, direct API | 10,000 only; cannot access B, no hidden count/amount | Current authorized location scope before aggregation and paging | Desktop Web, Tablet Web, Mobile Web
+US-004-QA03 | Invoice 20,000, receipt 10,000 before period, receipt 4,000 during period | filter statement by period | Opening 10,000, credit 4,000, closing 6,000 | Stable owner event projection; correct dates and cutoff | Desktop Web, Tablet Web, Mobile Web
+US-004-QA04 | Statement has multiple pages and same-time rows | paginate then search | Stable running balance, opening/closing unchanged by search | Cursor bound to scope/filter/as-of, no duplicate/missing rows | Desktop Web, Tablet Web, Mobile Web
+US-004-QA05 | Wallet allocation or verified finance allocation on original invoice | view summary and history | Store credit settlement not cash; finance expected not actual collected; customer due correct | Separate authorized facts; restricted finance data not leaked | Desktop Web, Tablet Web, Mobile Web
+US-004-QA06 | Historical return ambiguity or failed owner projection | open customer profile | Relevant due/statement marked unavailable, not false zero; ordinary profile remains usable | No speculative offset; existing unrelated owner reads preserved | Desktop Web, Tablet Web, Mobile Web
+US-004-QA07 | Eligible outstanding invoice, authorized collection actor | click Receive Payment, settle via BE13, return to profile | Same payment form/result, refreshed profile and history | Single BE13 command and receipt, no duplicate write or stale totals | Desktop Web, Tablet Web, Mobile Web
+US-004-QA08 | Permission revoked or working branch changed while request pending | change scope/reload from mobile | Discard old financial data; denied action, other tabs still usable | Current permissions enforced by server and cache keys | Desktop Web, Tablet Web, Mobile Web
+US-004-QA09 | Large directory and customer history | search balance filter/paginate | Responsive existing table/cards, fast bounded reads, empty/error/retry clear | Scoped set-based aggregate; no N+1/full-history browser loading | Desktop Web, Tablet Web, Mobile Web
+Verification: Actual dual source QA for each case, typed contract/build/unit, isolated DB/HTTP scope and reconciliation, representative performance, actual desktop/tablet/mobile interactions and independent review; all NOT_RUN for amendment.
+Dependencies: Actual BE13 owner settlement summary/statement, existing BE06 identity and approved BE13 UI; no reverse dependency.
+
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
@@ -264,3 +283,9 @@ Implemented the approved optional directory filters and all-matching counts. The
 
 ### Directory refinement — Web source candidate and review checkpoint
 Frontend commit c89502e112036fa72bd68d072694820b2fe89fb5 uses shared SummaryCards, DirectoryTable, RecordActions, Pager, Field and FormPage/FormPanel. One directory for customers.view: debounced name-prefix or exact-mobile search, date/purchase/credit selectors, clickable all-matching metrics and filter reset, page cursor reset on filter change, current actor/policy/branch request keys, stale-result suppression, explicit unavailable totals. Financial cards and selectors follow existing permissions; server denies unauthorized facets. Lookup-only roles retain exact lookup without directory disclosure. Add/Edit/Correct Mobile share centered form surfaces, required labels, placeholders, clear actions and guarded navigation. Create confirmation opens the profile only when a confirmed authorized record is returned and view is granted; duplicate recovery returns directory viewers to an exact search, or lookup-only users to their existing lookup. Short addresses are inline; long addresses retain disclosure. Existing Customer 360, mutation operation keys, correction permission and backend branch scope preserved. Reviewed actual source against approved scoped design and backend projection; added unexecuted Web adapter regression cases for query transport and summary parsing. No new dependencies, migrations, grants or write APIs. Same-agent source review only, not independent QA. Original QA statuses unchanged. Owner-local npm ci, npm run build, npm run test:backend:unit, npm run test:web:unit and actual DB/API/SQL performance, multi-branch denial, desktop/tablet/mobile/theme, duplicate/unknown-receipt/retry, filter/pagination and integrated customer workflows remain NOT_RUN. No release, merge or deployment.
+
+
+### Outstanding payment receiving progress
+| Story | State | Evidence / next |
+| --- | --- | --- |
+| US-004 | BLOCKED | Design drafted and exact reference verified; actual owner contract and exact approved receiving readiness required; runtime/independent NOT_RUN. |

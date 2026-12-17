@@ -78,6 +78,25 @@ US-001-QA12 | Manager granted A,W1,W2; another warehouse W3 not granted | Choose
 US-002-QA25 | Shared W1 linked to A and B; W2 separate; stock in transit | Compare consolidated and individual stock and STN totals | Actual W1 counted once, transit separate | Sum actual owner balance once; no duplicate physical unit or source/receipt amount | Desktop Web, Tablet Web, Mobile Web
 US-003-QA14 | Central HR, W1-only manager and reassigned staff | Compare employee counts and historical attendance across filters | Actual current employee count and original recorded workplace attendance | One profile/account; no inferred absences or unauthorized identities | Desktop Web, Tablet Web, Mobile Web
 US-003-QA15 | Manager without sensitive payroll grants and authorized payroll reviewer, issued slips across A/W1/W2 | Open consolidated and selected period/workplace payroll summaries; revoke grant | Only authorized issued totals; no individual salary leak, stale result or false zero | Current report and sensitive payroll permission before aggregation, immutable original facts; unavailable not zero | Desktop Web, Tablet Web, Mobile Web
+
+## Outstanding payment amendment — owner-authorized conditional task definition
+
+### US-004 — Outstanding and later-payment reports
+Outcome: Authorized staff reconcile scoped party/invoice dues and payment flow without altering existing report meaning.
+Requirements: FR-OP-007, FR-031, FR-OP-002/003/006 receiving; OP-D01–09 and existing BR-003/006.
+Scope: Owner typed read projection -> backend/permission review -> existing UI pattern Q02–Q07/Q14–Q16/Q25–Q27 -> integrated original and new QA trace. Native NOT_APPLICABLE (responsive Web only).
+Acceptance: US-004-QA01 | Two authorized customers and two suppliers with posted later payments | run outstanding reports | Party totals equal eligible invoice detail, no duplicate locations | Same owner projection and scoped snapshot | Desktop Web, Tablet Web, Mobile Web
+US-004-QA02 | Old invoice 20,000 and initial 10,000 before period; later receipt 4,000 inside period | compare as-of and collections reports | As-of due 6,000; period collections 4,000, no invoice-cohort confusion | Separate event date and issue date cutoffs | Desktop Web, Tablet Web, Mobile Web
+US-004-QA03 | Finance 50,000 invoice, customer paid 8,000, expected lender 40,000 | run customer outstanding | Customer due 2,000 where authorized; no fake lender receipt | Expected finance separated from external collections | Desktop Web, Tablet Web, Mobile Web
+US-004-QA04 | Original wallet allocation, actual external payment and later reversal | run payment-mode and collection reports | Wallet labeled allocation not cash; reversal separate/net clearly labeled | No duplication or alteration of initial payment rows | Desktop Web, Tablet Web, Mobile Web
+US-004-QA05 | Historical return with unresolved debt treatment or missing owner | run report | Report unavailable or explicitly incomplete, no misleading total; unaffected reports work | No invented zero or inferred write-off | Desktop Web, Tablet Web, Mobile Web
+US-004-QA06 | Actor lacks purchase cost/financial grant or selected location unauthorized | direct API, filter, drilldown | Restricted report/amount absent; unauthorized request denied | Current report + owner view/cost checks before aggregate | Desktop Web, Tablet Web, Mobile Web
+US-004-QA07 | Warehouse linked to two branches; actor has both and warehouse | run supplier outstanding | Warehouse actual location counted once | Distinct authorized location identity; no implicit association grant | Desktop Web, Tablet Web, Mobile Web
+US-004-QA08 | Existing sales, purchase, GST and payment-mode reports | compare historical result before/after new settlements | Original issue totals/tax and stock unchanged; additive current fields/flow labels | Preserve original report semantics and source contracts | Desktop Web, Tablet Web, Mobile Web
+US-004-QA09 | Large scoped report, date filter, pagination, mobile layout and revoked session | run, retry and drill into eligible original | Bounded results, responsive cards, clear empty/error, no stale protected data | Signed cursor/snapshot, current scope and independent drilldown guard | Desktop Web, Tablet Web, Mobile Web
+Verification: Actual dual source QA for each case, typed contract/build/unit, isolated DB/HTTP scope and reconciliation, representative performance, actual desktop/tablet/mobile interactions and independent review; all NOT_RUN for amendment.
+Dependencies: Actual BE13 and BE08 owner projections, verified BE16/17 effect handling or REVIEW_REQUIRED, existing report scope and cost guards.
+
 ## Execution progress
 
 BW07 DRAFT receiving amendment only. Original 48 QA preserved, four new cases require exact owner contracts and reference approval. Source tree ffacbdc4993b29547bfcc953335ad644bf290238 confirms missing BE16–20 owner implementations; BE21 remains dependency-gated. No report route, fake records or runtime claims. Existing original approvals retained as historical evidence; affected artifact approval requires actual delivered-owner revalidation.
@@ -322,3 +341,9 @@ Developer verification handoff candidate: use exact current consolidated branch,
 
 ### 1 December 2026 — final audit follow-up, Finance DO client integrity
 Entry 46b1cbfd0591e8d9c05325093ae61ee2dfbdcc91, Harness e39cba886c663b5bd94deee2b2715ccdfc8bb88e. Original US002-QA12/US003-QA13 conditional source candidate. Found parseReport accepted a configured Finance DO response with empty columns and missing finance totals, even with expected amount meaning. Fix 29250a902ccb9a844a04f5d8f2df97fdb0ba9455 (blob c7e5b845ec20d3d96dbceb6afb8a1ac4d7fef146), regression 2fcff47301c65f3ebc8439d269531b6ef693adef (blob 5b8f538c8318443e8637d7d63ac69a815e4567b3). Forward: existing committed scoped report owner returns all 13 columns, count and five exact amount totals; browser verifies full finite fields, nonnegative conserved amounts and real zero totals for configured-empty. Reverse: missing column/total, null raw net, nonconserved or negative row, unavailable report and missing action rejected; no synthesized amount or rendered misleading result. No actual tests/build/browser executed. Same-agent readback/source review only; actual BE14/Q28 approval and lender evidence remain. No formal acceptance or change to original requirements.
+
+
+### Outstanding payment receiving progress
+| Story | State | Evidence / next |
+| --- | --- | --- |
+| US-004 | BLOCKED | Design drafted and exact reference verified; actual owner contract and exact approved receiving readiness required; runtime/independent NOT_RUN. |
