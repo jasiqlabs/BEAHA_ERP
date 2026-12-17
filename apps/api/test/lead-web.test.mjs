@@ -50,3 +50,8 @@ test('contact options reject inconsistent exact-mobile inputs before any read',a
  const never=async()=>{throw Error('unexpected network request')};
  for(const [search,exactMobile] of [['Amit','+919000001234'],['9000','+919000001234'],['9000001234','+919000009999'],['9000001234','1234']])await assert.rejects(()=>contactOptions.loadLeadContactOptions({search,exactMobile,cursor:null,readLeads:never,lookupCustomer:never}),/complete mobile number/);
 });
+test('contact dropdown includes deduplicated directory customers when authorized',async()=>{
+ const c={id:customer,name:'Saifuzzma',mobileDisplay:'+91 ••••••7999'};
+ const r=await contactOptions.loadLeadContactOptions({search:'9000007999',exactMobile:'+919000007999',cursor:null,readCustomers:async()=>({items:[c,{id:branch,name:'Another',mobileDisplay:'+91 ••••••8888'}],nextCursor:null}),lookupCustomer:async()=>c});
+ assert.equal(r.items.length,2);assert.equal(r.items[0]?.mobile,'+919000007999');assert.equal(r.items[1]?.mobile,undefined);
+});
