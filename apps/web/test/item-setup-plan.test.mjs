@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {blankSetup,setupGrants,prepareInitialSetup,hasSetup,initialRateAction,resolveInitialTargets,initialSkuConflict} from '../src/modules/products/item-setup-plan.ts';
+import {blankSetup,setupGrants,prepareInitialSetup,hasSetup,initialRateAction,resolveInitialTargets,initialSkuConflict,confirmedImageStages} from '../src/modules/products/item-setup-plan.ts';
 import {P} from '../src/modules/products/product-api.ts';
 import {R} from '../src/modules/products/pricing-api.ts';
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
@@ -83,4 +83,16 @@ test('draft identity validation follows backend code, barcode and variant unique
  assert.equal(initialSkuConflict([sku('A',null,{}),sku('B',null,{Color:'Blue'})]),null);
  assert.equal(initialSkuConflict([sku('A',null,{}),sku('B',null,{})])?.index,1);
  assert.equal(initialSkuConflict([a]),null);
+});
+
+test('staged image links preserve cover ordering without a second file upload',()=>{
+ const a=new File(['one'],'one.png',{type:'image/png'}),b=new File(['two'],'two.png',{type:'image/png'}),now=Date.parse('2026-12-17T00:00:00Z');
+ const one={stageId:id(101),expiresAt:'2026-12-17T00:30:00Z'},two={stageId:id(102),expiresAt:'2026-12-17T00:30:00Z'};
+ const stages=new Map([[a,one],[b,two]]);
+ assert.deepEqual(confirmedImageStages([b,a],stages,now),[two,one]);
+ assert.deepEqual(confirmedImageStages([],stages,now),[]);
+ assert.throws(()=>confirmedImageStages([a],new Map(),now),/Upload or refresh/);
+ assert.throws(()=>confirmedImageStages([a],stages,Date.parse(one.expiresAt)),/Upload or refresh/);
+ assert.throws(()=>confirmedImageStages([a,a],stages,now),/repeated/);
+ assert.throws(()=>confirmedImageStages([a],new Map([[a,{...one,expiresAt:'invalid'}]]),now),/Upload or refresh/);
 });
