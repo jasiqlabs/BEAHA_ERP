@@ -33,3 +33,15 @@ test('delivery type status filters remain server-side and reject mismatched inac
  await fixture({items:[{...row,active:true}],nextCursor:null},async()=>assert.rejects(deliveryApi.types({active:false}),invalid));
  await fixture({items:[{id,name:'Hidden status'}],nextCursor:null},async()=>assert.rejects(deliveryApi.types({active:false}),invalid));
 });
+
+import {workspaceMenuNavigation,groupWorkspaceNavigation,workspaceMenuActivePath,locationReturnPath} from '../src/modules/identity/workspace-navigation.ts';
+const deliveryView='delivery.bookings.view',deliveryType='delivery.types.view',deliveryCreate='delivery.bookings.create',deliveryDashboard='delivery.dashboard.view';
+const deliveryNav=action=>[{path:'/delivery',label:'Delivery',allowedActions:[action]}];
+const deliveryPaths=(n,a)=>workspaceMenuNavigation(n,a).map(x=>x.path);
+test('delivery booking-only navigation does not reveal types',()=>assert.deepEqual(deliveryPaths(deliveryNav(deliveryView),[deliveryView]),['/delivery']));
+test('delivery type-only navigation has one authorized menu',()=>assert.deepEqual(deliveryPaths(deliveryNav(deliveryType),[deliveryType]),['/delivery/types']));
+test('both permitted delivery screens appear in the same group',()=>assert.deepEqual(groupWorkspaceNavigation(workspaceMenuNavigation(deliveryNav(deliveryView),[deliveryView,deliveryType]),[deliveryView,deliveryType]).map(x=>[x.label,x.items.map(y=>y.path)]),[['Delivery & service',['/delivery','/delivery/types']]]));
+test('missing delivery parent or parent grant does not expose a submenu',()=>{assert.deepEqual(deliveryPaths([], [deliveryType]),[]);assert.deepEqual(deliveryPaths(deliveryNav(deliveryView),[deliveryType]),[]);});
+test('delivery create-only and dashboard-only retain booking menu',()=>{for(const a of [deliveryCreate,deliveryDashboard])assert.deepEqual(deliveryPaths(deliveryNav(a),[a]),['/delivery']);});
+test('active path distinguishes delivery types and booking action routes',()=>{assert.equal(workspaceMenuActivePath('/delivery/types',[deliveryView,deliveryType]),'/delivery/types');assert.equal(workspaceMenuActivePath('/delivery/123/dispatch',[deliveryView,deliveryType]),'/delivery');assert.equal(workspaceMenuActivePath('/delivery',[deliveryType]),'/delivery/types');});
+test('delivery scope switch discards booking action route and retains permitted type list',()=>{assert.equal(locationReturnPath('/delivery/123/dispatch',deliveryNav(deliveryView),[deliveryView,deliveryType]),'/delivery');assert.equal(locationReturnPath('/delivery/types',deliveryNav(deliveryView),[deliveryView,deliveryType]),'/delivery/types');assert.equal(locationReturnPath('/delivery/types',deliveryNav(deliveryView),[]),'/home');});
