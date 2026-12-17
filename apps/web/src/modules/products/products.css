@@ -193,3 +193,45 @@
 .product-saved-variant-editor .product-inline-section{max-width:none}
 .product-unified-editor .product-save-note [tabindex="-1"]:focus-visible{outline:2px solid var(--action);outline-offset:3px}
 @media(max-width:639px){.product-saved-variant-body{padding:10px}}
+
+
+/* Item workspace only: approved December 17 refinement. No directory table selectors. */
+.product-unified-editor .product-unified-layout{gap:16px;align-items:start}
+.product-unified-editor .product-section{border-radius:12px;padding:18px;box-shadow:0 2px 8px #0f172a08}
+.product-unified-editor .product-section h2{font-size:17px;line-height:1.35;border:0;padding:0;margin:0}
+.product-section-description{font-size:13px;color:var(--secondary);margin:-5px 0 4px}
+.product-unified-editor .product-grid{gap:12px}
+.product-unified-editor .product-section .admin-input,.product-unified-editor .product-section .admin-select{min-height:40px}
+.product-unified-editor .product-quick-trigger{color:var(--action);background:var(--surface);width:40px;height:40px;min-height:40px}
+.product-tracking-info{display:grid;gap:5px;background:var(--action-soft);border:1px solid var(--border);padding:13px 14px;border-radius:9px}
+.product-tracking-info strong{font-size:14px}.product-tracking-info p{margin:0}
+.product-unified-editor .product-tag{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 10px;background:var(--action-soft);border-radius:8px;min-width:0}
+.product-unified-editor .product-editor-variant{overflow:hidden;border-radius:12px}
+.product-unified-editor .product-editor-columns{gap:12px;padding:12px}
+.product-unified-editor .product-editor-column{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface);align-content:start}
+.product-unified-editor .product-editor-column .product-attribute{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:6px}
+.product-unified-editor .product-editor-column .product-attribute button{grid-column:auto;align-self:end;width:32px;min-height:40px;padding:0;font-size:20px}
+.product-unified-editor .product-editor-column .product-advanced{padding:10px}
+.product-unified-editor .product-editor-column .product-advanced[open]>*:not(summary){margin-top:8px}
+.product-unified-editor .product-upload-zone{min-height:132px;padding:14px;border-radius:10px}
+.product-unified-editor .product-editor-image-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr))}
+.product-upload-ready{font-weight:600;color:var(--success,var(--text))}
+.product-upload-progress{display:grid;gap:5px;font-size:13px}
+.product-upload-progress progress{width:100%;accent-color:var(--action)}
+.product-upload-retry{display:grid;gap:8px;font-size:13px}.product-upload-retry p{margin:0}
+.product-quick-dialog{width:min(420px,calc(100vw - 32px));padding:24px}
+.product-quick-dialog .product-quick-info{margin:0 0 18px;padding:12px;border-radius:9px;background:var(--action-soft);font-size:13px}
+.product-quick-dialog .product-master-dialog-form{display:grid;gap:14px}
+.product-master-confirmation{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border:1px solid var(--border);border-radius:9px;background:var(--surface);font-size:13px;font-weight:600;color:var(--success,var(--text))}
+.product-save-dialog{width:min(520px,calc(100% - 32px));padding:24px;border-radius:16px}
+.product-save-heading{display:flex;gap:14px;align-items:center}
+.product-save-symbol{display:grid;place-items:center;width:48px;height:48px;flex:none;font-size:25px;color:var(--action);background:var(--action-soft);border-radius:14px}
+.product-save-heading p{margin:4px 0}.product-save-heading h2{margin:0;font-size:21px}
+.product-save-dialog progress{height:12px;margin:18px 0 8px}
+.product-save-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.product-save-checklist{padding:8px 12px;border:1px solid var(--border);border-radius:10px;margin:14px 0;background:var(--canvas)}
+.product-save-checklist p{font-size:13px;margin:6px 0}
+.product-save-dialog>.primary-button{width:100%;margin-top:12px}
+.product-unified-editor .product-inline-actions{max-width:none}
+@media(max-width:639px){.product-unified-editor .product-section{padding:12px}.product-unified-editor .product-editor-column{padding:10px}.product-unified-editor .product-editor-column .product-attribute{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.product-quick-dialog,.product-save-dialog{padding:18px}}
+:root[data-private-suspended="true"] .product-save-dialog,:root[data-private-suspended="true"] .product-save-dialog::backdrop{visibility:hidden}
