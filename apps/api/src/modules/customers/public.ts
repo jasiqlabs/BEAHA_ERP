@@ -93,3 +93,12 @@ export async function walletReportNames(tx:Tx,a:AuthorizedIdentity,refs:readonly
 export function walletReportChoiceNames(tx:Tx,a:AuthorizedIdentity,ids:ReturnType<Tx['queryBuilder']>){
  requireActions(a,'reports.wallet.view');return tx('customers_customer').whereIn('id',ids).select('id','name as label');
 }
+
+/** Minimal identity for already authorized wallet directory fact rows, not a customer search.
+ * Receiving wallet owner must scope ledger rows before passing their bounded page IDs. */
+export async function walletDirectoryCustomers(tx:Tx,a:AuthorizedIdentity,refs:readonly string[]){
+ requireActions(a,'wallet.history_view','customers.lookup','customers.view');if(refs.length>50)throw denied();
+ const ids=[...new Set(refs.map(r=>id(r,'customerId')))];if(!ids.length)return new Map<string,ReturnType<typeof minimalCustomer>>();
+ const rows=await tx<CustomerRow>('customers_customer').whereIn('id',ids).select('id','name','mobile_e164');
+ if(rows.length!==ids.length)throw denied();return new Map(rows.map(row=>[row.id,minimalCustomer(row)]));
+}
