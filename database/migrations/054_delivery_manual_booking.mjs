@@ -36,7 +36,7 @@ CREATE TABLE delivery_booking (
  FOREIGN KEY(branch_id,branch_type) REFERENCES locations_location(id,type) ON DELETE RESTRICT,
  customer_id uuid REFERENCES customers_customer(id) ON DELETE RESTRICT,
  customer_name varchar(120) NOT NULL CHECK(length(btrim(customer_name))>0),
- mobile_e164 varchar(13) NOT NULL CHECK(mobile_e164~'^\\+91[6-9][0-9]{9}$'),
+ mobile_e164 varchar(13) NOT NULL CHECK(mobile_e164~'^[+]91[6-9][0-9]{9}$'),
  address varchar(500) NOT NULL CHECK(length(btrim(address))>0),delivery_date date NOT NULL,
  type_id uuid NOT NULL REFERENCES delivery_type(id) ON DELETE RESTRICT,
  type_name_snapshot varchar(80) NOT NULL CHECK(length(btrim(type_name_snapshot))>0),
