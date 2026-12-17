@@ -2068,6 +2068,44 @@
     "client_written_scope": "NOT_VERIFIED",
     "return_correction_activation": "CONDITIONAL",
     "review": "SAME_AGENT_NOT_INDEPENDENT",
-    "hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998"
+    "hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998",
+    "owner_module_drafts": {
+      "sales": {
+        "artifacts": {
+          "module.md": "f842bf0995f2e77c2a8248f8c83769ad9970a4bbc5e81780868367edfd66390d",
+          "dld.md": "93ff7ad68c038c62581d2ba09558b33188689b4569946f6995baf90226e73b73",
+          "uiux.md": "28f31e1f2ecc861ddc6cb85a16490a767a84321c9bb7da4102bd91d7e49c82ea",
+          "tasks.md": "91a8d7a0a45f948412ae57d67c40d86bfbb6c7a95986cd0f2ed5e2621c8185c9"
+        },
+        "task_definitions_sha256": "8a23381a7a07f649dd92bbbc9c9d9b28f4f87e35540eb2767a61112441cd773e",
+        "original_task_prefix_sha256": "6e747e5519c73250672c48aaa1e1b84644a5080a39c78cc1060d748ec236bda9",
+        "reference_sha256": "bfc68b7360d81b4e30e7c4b9d8c03cdf7d9a4c439d9033774c3021a0ac95d253",
+        "reference_blob": "cddcca63a4c81698b06ffe90ad6bee94713d5237",
+        "story_ids": [
+          "US-004",
+          "US-005"
+        ],
+        "qa_cases": 13,
+        "status": "DRAFT_DETAILED_DESIGN_AND_STORY_REVIEW_PENDING_RETURN_GUARD"
+      },
+      "purchases": {
+        "artifacts": {
+          "module.md": "dde4277f12f2bfadf5551413fcb02f3ef32a201608bbaf4a9e6585d818f46493",
+          "dld.md": "7f6039b8028ad51195faf7b99511134137a4e758199af1bcee1f45c9b33cd7fc",
+          "uiux.md": "893a85a8bae6a1709fb98b17e57de81c26374adeaa2f0416dc695fa0db264fd4",
+          "tasks.md": "c8214d66fad53cf142b3670a1448a6674093ae3c86ce795ea7bae79e0944fc8e"
+        },
+        "task_definitions_sha256": "997e9fd737049c50bd5d446ef11b0c2908a8bb0ac21af14e514be99a42f0f301",
+        "original_task_prefix_sha256": "32aafa83ecb0b39cd3a2f63636b7248932f8271094bdd4a993d51d4221e05ea3",
+        "reference_sha256": "a3e15aae3d62486934bd887fd684004def4103fe35f9400ebd0567008ed96605",
+        "reference_blob": "a4cc324e1e68d2f7c69b848d46e4367c3b2346d4",
+        "story_ids": [
+          "US-004",
+          "US-005"
+        ],
+        "qa_cases": 13,
+        "status": "DRAFT_DETAILED_DESIGN_AND_STORY_REVIEW_PENDING_RETURN_GUARD"
+      }
+    }
   }
 }

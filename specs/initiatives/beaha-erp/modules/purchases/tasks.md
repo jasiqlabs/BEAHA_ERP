@@ -52,6 +52,36 @@ US-003-QA07 | Isolated delivered BE-01/02/05/07/08 prefix; BE-13 absent | Start 
 Verification: trace QA01–07 through actual scoped history/detail and protected cost/payment projections; test current grants and immutable stored amounts after master rate changes, bounded page50 and BE-07 contribution, actual prefix without BE-13. All NOT_RUN.
 Dependencies: US-002.
 
+
+## Outstanding-payment amendment — owner-authorized story definitions, conditional readiness
+
+### US-004 — Record an eligible later supplier payment
+Outcome: Authorized operator settles an original eligible completed invoice and gets a durable receipt/voucher and current balance.
+Requirements: FR-OP-002/003/004/006 as applicable, OP-D02–04/07–09, existing FR-023/027, BR-003/006
+Scope: Private exact paise policy, owner DB/authorization/transaction/typed API and verified receiving return guard -> expert review/fix/re-review -> existing detail/profile entry, summary, payment form, result and history -> case trace. Existing original-at-issue APIs unchanged. No activation until verified modes, document policy and receiving guard; use B01–B03, B08–B10, B12–B16, B24–B27, exact atlas in module.md/uiux.md. Native NOT_APPLICABLE (responsive browser-only).
+Acceptance: US-004-QA01 | Authorized operator; eligible completed ordinary purchase; 5,00,000 billed; 2,00,000 initially paid; 1,00,000 later; 2,00,000 remaining | record valid later payment | Distinct Payment voucher and correct remaining supplier payable | One appended immutable event, unchanged issue facts/stock and original allocations | Desktop Web, Tablet Web, Mobile Web
+US-004-QA02 | Eligible invoice and latest due 10,000 | submit zero, negative, >10,000 or invalid paise/mode | Field-specific validation; retain input | No event or receipt; server recomputes | Desktop Web, Tablet Web, Mobile Web
+US-004-QA03 | Two authorized operators, due 10,000 | simultaneous 8,000 and 5,000 | One confirmed, other sees current due and conflict | Same parent lock; net cannot exceed due | Desktop Web, Tablet Web, Mobile Web
+US-004-QA04 | Valid operation already committed | replay same key then altered payload; simulate timeout | Recover same Payment voucher; changed payload rejected | Unique actor/action/key + digest; one result | Desktop Web, Tablet Web, Mobile Web
+US-004-QA05 | View-only/revoked user; foreign location or wrong party | attempt detail/POST/status/print directly | Denied without protected facts | Recheck action, cost where applicable, original location and party; no mutation | Desktop Web, Tablet Web, Mobile Web
+US-004-QA06 | Existing completed invoice with initial receipts and no later payments | open history, record later and re-open old print | Original document and receipts unchanged; current due separately labeled | No UPDATE/DELETE to original header or initial allocations; compatible DTO | Desktop Web, Tablet Web, Mobile Web
+US-004-QA07 | Transaction fault after insert or audit, before commit | submit then query original operation | No false success; safe status/retry | Atomic rollback, no event/receipt or stock effects | Desktop Web, Tablet Web, Mobile Web
+US-004-QA08 | Historical return, unresolved finance (sales), or missing verified mode/document authority | open and try to settle | Review required, no new payment offered; old records remain visible | Fail closed, no speculative debt adjustment or provider call | Desktop Web, Tablet Web, Mobile Web
+US-004-QA09 | Authorized user on phone/tablet/desktop; pending/unknown/revoked session | review, submit, back/reload, recover, inspect receipt | Responsive labeled form; disabled during pending; clear recovery; no duplicate | Same server command across entry points, original key retained | Desktop Web, Tablet Web, Mobile Web
+US-004-QA10 | Existing return competes with later payment on same invoice | run both concurrently | Only safe approved outcome; no incorrect refund/debt | Shared parent serialization; conditional receiving guard; no stock repost | Desktop Web, Tablet Web, Mobile Web
+Verification: Forward and reverse exact QA trace per case, actual locked type/contract/unit, restricted nonproduction PostgreSQL migration/constraint/role/race/rollback, HTTP and desktop/tablet/mobile visual+interaction, original owner regression and independent review; NOT_RUN. Current source candidate and conditional live gates are separate.
+Dependencies: Actual merged completed document/identity/location source; receiving return guard and verified conditional facts before exposing write; BE06/BE21 projection consumers not required for core. Historic formal integrated acceptance not inferred.
+
+### US-005 — Correct an erroneous later supplier payment
+Outcome: Authorized financial corrector records a linked full reversal, preserving original event and receipt/voucher.
+Requirements: FR-OP-005/006, OP-D05/06
+Scope: Existing US004 event owner, restricted correction guard and transaction, confirmation, correction artifact and current balance; no actual cash movement or initial allocation change; use B01–B03, B08–B10, B12–B16, B24–B27, exact atlas in module.md/uiux.md. Native NOT_APPLICABLE (responsive browser-only).
+Acceptance: US-005-QA01 | Verified eligible erroneous subsequent supplier payment with no later dependent return; approved correction entitlement | reverse whole event with reason | Due restored, correction reference shown, original history kept | One compensating event with exact original amount; immutable originals | Desktop Web, Tablet Web, Mobile Web
+US-005-QA02 | Wrong invoice, another actor without grant, already reversed, unverified legal period or dependent refund | attempt correction | Denied / review required, no external refund | No insert; same-parent unique reversal, current authority verified | Desktop Web, Tablet Web, Mobile Web
+US-005-QA03 | Concurrent reverse/retry/payment | submit two reversals and recover timeout | Original correction result once; fresh due | Unique original reverse reference, parent lock, idempotency; no overpayment | Desktop Web, Tablet Web, Mobile Web
+Verification: Forward and reverse exact QA trace per case, actual locked type/contract/unit, restricted nonproduction PostgreSQL migration/constraint/role/race/rollback, HTTP and desktop/tablet/mobile visual+interaction, original owner regression and independent review; NOT_RUN. Current source candidate and conditional live gates are separate.
+Dependencies: US-004 and exact verified period/entitlement/dependent-return rules; conditional BLOCKED until facts approved.
+
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
@@ -218,3 +248,10 @@ Owner-authorized feature branch `feature/beaha-tax-configuration-workflow-202612
 
 ### 15 December 2026 — approved protected tax workflow source candidate
 Owner approved implementation in the current conversation. Existing feature branch, main baseline 2ec81288af0cfc2d5302c50ded53398f96286359; Harness e39cba886c663b5bd94deee2b2715ccdfc8bb88e. Exact scoped delegated DLD/UIUX/reference approval recorded in approvals.json at d267e8b (not independent QA or statutory approval). Source candidate through 922e5d6: protected manifest provisioning command, transaction-bound audit/replay and current version/scope checks; administrator review packet (no browser activation, no evidence assertion), truthful verified status and permission-safe purchase setup diagnostics, draft recovery and operator runbook docs/TAX_CONFIGURATION.md. Existing DB grants, schema, tax arithmetic, stock, payments and historical facts unchanged. Protected operator supports first activation and scoped purchase rule creation/replacement; existing active retail policy replacement/retirement remains separate. No new sales series or legal document approval. Executed 6 isolated JS operator tests (mocked transaction boundary for role/replay), 4 review packet tests with exact TS source type-only syntax removed, and 1 GST diagnostic test with type-only syntax removed: 11/11 focused checks passed. These are not locked Node 24 suites, real DB/transaction tests, browser or full integration QA. Regression tests added to repository suites; actual locked build/contracts, independent critical security/DB review, isolated PostgreSQL concurrency/rollback/replay and responsive browser verification remain NOT_RUN. Local checkout unavailable (GitHub DNS failure); no claim of production readiness. Existing original QA IDs/statuses retained. Source candidate implementation recorded; runtime/independent QA and actual statutory approval remain pending. QA-PUR-001 must remain saved until legally verified scoped configuration and authorized deployment; do not alter live data or circumvent completion guards. No CI, merge or deployment.
+
+
+### Outstanding-payment amendment progress — 17 December 2026
+| Story | State | Evidence / next |
+| --- | --- | --- |
+| US-004 | BLOCKED | Planning amendment authored; private domain rule candidate may start only after exact design/reference/story verification; full receiving guard and migration/receipt policy before public write. Actual runtime/independent NOT_RUN. |
+| US-005 | BLOCKED | Verified correction entitlement/period and US004 prerequisite required; no activation. |
