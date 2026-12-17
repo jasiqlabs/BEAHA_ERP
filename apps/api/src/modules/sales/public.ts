@@ -27,3 +27,7 @@ export {purchasingCustomerIds} from './sales-customer-directory.ts';
 
 /** Return-owner receiving read only; original header lock required. */
 export {hasLaterSaleSettlement} from './sales-settlement-service.ts';
+
+/** Candidate read projection for existing profile/report owners; scope checked within. */
+export {salesOutstandingSummary} from './sales-settlement-read.ts';
+export type {SaleReturnRefs} from './sales-settlement-read.ts';

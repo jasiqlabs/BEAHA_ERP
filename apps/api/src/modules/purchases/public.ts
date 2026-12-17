@@ -11,3 +11,7 @@ export {purchaseReportChoices} from './report-choices.ts';
 
 /** Return-owner receiving read only; original header lock required. */
 export {hasLaterPurchaseSettlement} from './purchase-settlement-service.ts';
+
+/** Candidate read projection for existing profile/report owners; scope checked within. */
+export {purchaseOutstandingSummary} from './purchase-settlement-read.ts';
+export type {PurchaseReturnRefs} from './purchase-settlement-read.ts';

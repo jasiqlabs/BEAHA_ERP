@@ -2356,6 +2356,13 @@
       "tests": "NOT_RUN_OWNER_LOCAL_VERIFICATION",
       "qa": "Partial source trace: BE13/BE08 US004 QA01–08/10 and BE16/17 US004 QA02–04; no full per-case or UI acceptance. No source closure.",
       "remaining": "Verified authority integration, app posting grants/registration, typed contracts, new receipt rendering, read projections and consumer UI/report. Correction/return debt-first blocked by verified facts; all runtime/independent checks deferred to local."
+    },
+    "read_candidate": {
+      "status": "SOURCE_CANDIDATE_NOT_INDEPENDENT",
+      "entry": "3410d15795f17d51badeeae504d4f562bef26c31",
+      "scope": "Private owner scoped aggregate SQL, date cutoff and incomplete-history projection for BE13/08. Actual return-owner as-of reference adapters; no direct earlier-owner query of later owner tables. Source also adds focused unit test definitions for purchase input/reconciliation and read date/amount policy. Tests NOT_RUN_OWNER_DIRECTED.",
+      "review": "Same-agent source review; SQL uses generated bound owner scope and return refs, filters by completed_at/as-of event date, reconciling original paid and later net, excludes incomplete balances, distinguishes expected finance from external receipts, rejects ungranted finance totals and unauthorized requested locations. No browser aggregation or independent ledger. Still requires local SQL/type/contract/authorization and historical reconciliation testing. Not registered public API, no frontend/report consumer or statement pagination yet. Existing issue APIs unchanged.",
+      "qa": "Partial BE13/08 original owner and future receiving read source only; 64 QA cases remain integrated NOT_RUN. No invented acceptance."
     }
   }
 }

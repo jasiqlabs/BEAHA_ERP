@@ -10,3 +10,9 @@ export async function hasCommittedSaleReturn(tx:Tx,originalSaleRef:string):Promi
  // settlement in either case; the caller must not infer debt reduction.
  return true;
 }
+
+/** Internal read adapter. The settlement owner must join only already-scoped
+ * original invoice references; no amounts or party identities cross this seam. */
+export function saleReturnRefsAt(tx:Tx,endExclusive:string){
+ return tx('sales_returns_document').where('posted_at','<',endExclusive).distinct('original_sale_id as document_id');
+}
