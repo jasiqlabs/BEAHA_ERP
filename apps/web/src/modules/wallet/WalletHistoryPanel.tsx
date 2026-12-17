@@ -1,6 +1,7 @@
 import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
-import {DirectoryTable,DirectoryRecordName,RecordStatusBadge,DirectoryRowAction} from '../../shared/DirectoryTable.tsx';
+import {DirectoryTable,DirectoryRecordName,RecordStatusBadge} from '../../shared/DirectoryTable.tsx';
+import {RecordActions} from '../identity/RecordActions.tsx';
 import {WorkspaceIcon} from '../../shared/WorkspaceIcon.tsx';
 import {useDebouncedSearch} from '../../shared/use-debounced-search.ts';
 import type {AuthMe,CustomerMinimal,WalletHistoryEntry,WalletHistoryPage} from '@beaha/contracts';
@@ -45,7 +46,7 @@ export function WalletHistoryPanel({me,customer,onUnauthorized,revision=0}:{me:A
  {key:'branch',label:'Branch',render:e=>e.locationName},
  {key:'status',label:'Type',render:e=><RecordStatusBadge label={e.direction==='CREDIT'?'Credit':'Debit'} tone={e.direction==='CREDIT'?'success':'neutral'}/>},
  {key:'amount',label:'Amount',numeric:true,render:e=><strong className={e.direction==='CREDIT'?'wallet-positive':'wallet-negative'}>{e.direction==='CREDIT'?'+':'−'}{inrText(e.amountMinor)}</strong>},
- {key:'actions',label:'Actions',render:e=><DirectoryRowAction label="View details" onClick={()=>setDetail(e)}/>}
+ {key:'actions',label:'Actions',render:e=><RecordActions name={customer.name} scopeKey={key} onUnauthorized={onUnauthorized} actions={[{label:'View details',path:'details'}]} onNavigate={action=>{if(action==='details')setDetail(e);}}/>}
  ]}>{!data.items.length&&<div className="wallet-empty"><WorkspaceIcon name="receipt"/><h3>No matching transactions</h3><p>No ledger entries were found in this selected scope and page.</p></div>}<Pager count={data.items.length} pageNumber={pages.length} previous={pages.length>1} next={!!data.nextCursor} busy={false} onPrevious={()=>{setDetail(null);setPages(p=>p.length>1?p.slice(0,-1):p);}} onNext={()=>{setDetail(null);const next=data.nextCursor;if(next)setPages(p=>p.at(-1)===next?p:[...p,next]);}}/></DirectoryTable></>}
  {detail&&data?.items.some(x=>x.entryRef===detail.entryRef)&&<WalletDialog title={detail.direction==='CREDIT'?'Credit transaction':'Debit transaction'} onClose={()=>setDetail(null)}><div className="wallet-receipt-amount"><RecordStatusBadge label={detail.direction==='CREDIT'?'Credit':'Debit'} tone={detail.direction==='CREDIT'?'success':'neutral'}/><strong>{detail.direction==='CREDIT'?'+':'−'}{inrText(detail.amountMinor)}</strong></div><ReadField label="Source" value={detail.sourceLabel}/><ReadField label="Branch" value={detail.locationName}/><ReadField label="Recorded time" value={dateLabel(detail.at)}/>{detail.referenceDisplay&&<ReadField label="Reference" value={detail.referenceDisplay}/>}<p className="workspace-note">Read-only ledger entry. No global running balance is displayed.</p><div className="wallet-dialog-actions"><button className="primary-button" onClick={()=>setDetail(null)}>Done</button></div></WalletDialog>}</section>;
 }
