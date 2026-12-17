@@ -92,8 +92,9 @@
 /* Transaction-first directory uses the same responsive cards, table and modal primitives. */
 .wallet-directory>.directory-summary{margin:0}
 .wallet-directory .directory-summary-value{font-size:clamp(20px,2vw,28px)}
-.wallet-directory-filters{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end;gap:12px}
-.wallet-directory-filters .wallet-filter-actions{grid-column:1/-1;padding-top:0;justify-content:flex-end}
+.wallet-directory-filters{grid-template-columns:minmax(200px,1.35fr) minmax(175px,1.15fr) repeat(3,minmax(140px,1fr));align-items:end;gap:16px}
+.wallet-directory-filters .wallet-filter-actions{grid-column:1/-1;padding-top:0;justify-content:flex-end;gap:10px}
+.wallet-directory-filters .wallet-filter-actions>button{width:auto}
 .wallet-directory-filters .searchable-select{min-width:0}
 .wallet-directory-filters .admin-select{min-height:42px;width:100%;min-width:0}
 .wallet-directory .directory-table th.directory-number{width:128px}
@@ -104,6 +105,7 @@
 .wallet-dialog .wallet-credit-context:has(.searchable-select){grid-template-columns:minmax(0,1fr);align-items:start}
 .wallet-dialog .wallet-credit-context .searchable-select{min-width:0}
 .wallet-dialog .wallet-credit-context .searchable-select-panel{max-width:100%}
+@media(max-width:1100px){.wallet-directory-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:767px){
  .wallet-directory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
  .wallet-directory-filters>.searchable-select,.wallet-directory-filters>.wallet-branch-picker{grid-column:1/-1}
