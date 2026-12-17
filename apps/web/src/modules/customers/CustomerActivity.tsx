@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import type {ReactNode} from 'react';
-import type {AuthMe,LocationOption,CustomerDetail,SaleSummary,CustomerPurchasedProduct,WalletHistoryEntry,ReturnHistorySummary,ComplaintSummary} from '@beaha/contracts';
+import type {AuthMe,LocationOption,CustomerDetail,SaleSummary,CustomerPurchasedProduct,ReturnHistorySummary,ComplaintSummary} from '@beaha/contracts';
 import {SummaryCards} from '../../shared/DirectorySummary.tsx';
 import type {SummaryMetric} from '../../shared/DirectorySummary.tsx';
 import {DirectoryTable,RecordStatusBadge} from '../../shared/DirectoryTable.tsx';
@@ -10,6 +10,7 @@ import {Alert,Busy,Pager,notice} from '../identity/AdminShared.tsx';
 import type {Notice} from '../identity/AdminShared.tsx';
 import {salesHistoryApi} from '../sales/sales-history-api.ts';
 import {walletApi,inrText,W} from '../wallet/wallet-api.ts';
+import {WalletWorkspace} from '../wallet/WalletManagement.tsx';
 import {returnHistoryApi} from '../sales-returns/return-api.ts';
 import {complaintApi} from '../complaints/complaint-api.ts';
 import {customer360Api} from './customer-360-api.ts';
@@ -44,16 +45,16 @@ function HistoryTable<T extends {id:string}>({label,description,scopeKey,load,co
 export function CustomerActivity({me,branch,customer,onNavigate,onUnauthorized,onInvoiceHistory,children}:Props){
  const may=(...keys:string[])=>keys.every(k=>me.deliveredActions.includes(k));
  const canSales=may(historyAction),canProducts=may(historyAction,invoiceAction);
- const canBalance=may('customers.lookup',W.balance),canWalletHistory=may('customers.lookup',W.history);
+ const canBalance=may('customers.lookup',W.balance),canWalletHistory=may('customers.lookup',W.history),canWalletCredit=may('customers.lookup','locations.context',W.credit)&&branch.type==='BRANCH'&&branch.active;
  const canReturns=may('sales_returns.view','sales_returns.history'),canComplaints=may('complaints.view');
- const [tab,setTab]=useState<Tab>('overview'),[revision,setRevision]=useState(0);
+ const [tab,setTab]=useState<Tab>('overview'),[revision,setRevision]=useState(0),[walletRevision,setWalletRevision]=useState(0);
  const scope=JSON.stringify([me.user.id,me.policyVersion,branch.id,customer.id]);
  const summary=useRead(canSales,scope+'|sales|'+revision,()=>customer360Api.summary(customer.id),onUnauthorized);
- const balance=useRead(canBalance,scope+'|wallet|'+revision,()=>walletApi.balance(customer.id,branch.id),onUnauthorized);
+ const balance=useRead(canBalance,scope+'|wallet|'+revision+'|'+walletRevision,()=>walletApi.balance(customer.id,branch.id),onUnauthorized);
  const tabs:{key:Tab;label:string}[]=[{key:'overview',label:'Overview'}];
  if(canSales)tabs.push({key:'invoices',label:'Invoices'});
  if(canProducts)tabs.push({key:'products',label:'Purchased products'});
- if(canBalance||canWalletHistory)tabs.push({key:'wallet',label:'Wallet'});
+ if(canBalance||canWalletHistory||canWalletCredit)tabs.push({key:'wallet',label:'Wallet'});
  if(canReturns)tabs.push({key:'returns',label:'Returns'});
  if(canComplaints)tabs.push({key:'complaints',label:'Complaints & warranty'});
  const current=tabs.some(t=>t.key===tab)?tab:'overview';
@@ -77,13 +78,6 @@ export function CustomerActivity({me,branch,customer,onNavigate,onUnauthorized,o
   {key:'serial',label:'Serial number',render:r=>r.serial??'Not applicable'},
   {key:'imei',label:'IMEI',render:r=>r.imeis.length?<div className="customer-imeis">{r.imeis.map(v=><span key={v}>{v}</span>)}</div>:r.serial===null?'Not applicable':'Not recorded'}
  ];
- type WalletRow=WalletHistoryEntry&{id:string};
- const walletColumns:DirectoryColumn<WalletRow>[]=[
-  {key:'entry',label:'Transaction',primary:true,render:r=><>{r.sourceLabel}<small className="directory-secondary">{r.referenceDisplay??'No reference'}</small></>},
-  {key:'date',label:'Date',render:r=>formatInstant(r.at)},{key:'branch',label:'Branch',render:r=>r.locationName},
-  {key:'direction',label:'Type',render:r=><RecordStatusBadge label={r.direction==='CREDIT'?'Credit':'Debit'} tone={r.direction==='CREDIT'?'success':'neutral'}/>},
-  {key:'amount',label:'Amount',numeric:true,render:r=>money(r.amountMinor)}
- ];
  type ReturnRow=ReturnHistorySummary&{id:string};
  const returnColumns:DirectoryColumn<ReturnRow>[]=[
   {key:'number',label:'Return',primary:true,render:r=><button type="button" className="text-button" onClick={()=>onNavigate('/sales-returns/history/'+r.returnRef)}>Return {r.returnNumber}</button>},
@@ -102,7 +96,7 @@ export function CustomerActivity({me,branch,customer,onNavigate,onUnauthorized,o
   {current==='overview'&&<>{children}{canSales&&invoicePanel(true)}</>}
   {current==='invoices'&&canSales&&invoicePanel()}
   {current==='products'&&canProducts&&<HistoryTable label="Purchased products" description="Original completed invoice items and recorded physical identifiers, including items later returned." scopeKey={scope} load={cursor=>customer360Api.products(customer.id,cursor)} columns={productColumns} onUnauthorized={onUnauthorized}/>}
-  {current==='wallet'&&<>{canBalance&&<section className="workspace-card customer-profile-info"><h2>Available store credit</h2><p className="customer-wallet-amount">{balance?.data?money(balance.data.balanceMinor):balance?'Unavailable':'Loading…'}</p><p className="customer-muted">Central store credit, not the net movement in the displayed history.</p></section>}{canWalletHistory&&<HistoryTable label="Wallet transactions" description="Credit and debit entries in your authorized branches." scopeKey={scope} load={async cursor=>{const p=await walletApi.history(customer.id,{},cursor);return {items:p.items.map(r=>({...r,id:r.entryRef})),nextCursor:p.nextCursor};}} columns={walletColumns} onUnauthorized={onUnauthorized}/>}</>}
+  {current==='wallet'&&<WalletWorkspace key={scope} me={me} branch={branch} customer={customer} embedded externalBalance={balance} onCreditRecorded={()=>setWalletRevision(n=>n+1)} onNavigate={onNavigate} onUnauthorized={onUnauthorized} onBack={()=>onNavigate('/customers')}/>} 
   {current==='returns'&&canReturns&&<HistoryTable label="Sales returns" description="Completed returns linked to this customer's original invoices in authorized branches." scopeKey={scope} load={async cursor=>{const p=await returnHistoryApi.list({customerId:customer.id,cursor:cursor??undefined});return {items:p.items.map(r=>({...r,id:r.returnRef})),nextCursor:p.nextCursor};}} columns={returnColumns} onUnauthorized={onUnauthorized}/>}
   {current==='complaints'&&canComplaints&&<HistoryTable label="Complaints & warranty" description="Complaint and warranty records explicitly linked to this customer in authorized branches." scopeKey={scope} load={cursor=>complaintApi.list({customerId:customer.id},cursor??undefined,me.deliveredActions)} columns={complaintColumns} onUnauthorized={onUnauthorized}/>}
   </div>
