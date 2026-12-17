@@ -31,29 +31,47 @@
     "prd": {
       "status": "DELEGATED_APPROVED",
       "artifact": "prd.md",
-      "sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
+      "sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
       "approved_by": "ChatGPT (GPT-6.2)",
       "approval_mode": "OWNER_DELEGATED",
-      "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
-      "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
-      "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN.",
+      "delegation_source": "17 December 2026 owner: 'approved , complete all the planning in this step and then start implementation'",
+      "approved_at": "2026-12-17",
+      "evidence": "Owner in-chat approval; draft PRD at fa7f572cdda1a42bb9371756e0eebffc3c61d466",
+      "note": "Bounded internal product requirements; commercial/client consent, legal and conditional money rules remain gated; not independent or release.",
       "quality_review": {
         "status": "COMPLETE",
-        "artifact_sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
+        "artifact_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
         "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
         "reviewer": "ChatGPT (GPT-6.2)",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
-        "note": "Owner-confirmed BW03–08; actual prior employee BRANCH restrictions and planned BE21 reviewed. Existing BW01/02 preserved; primary workplace may be either location type, independent grants and sensitive fields, one profile/day/period, historical attribution, no change in approved payroll or legal rules, scoped consolidated reports and negative RBAC checks. Same-agent requirements review, no independent or runtime clearance. Exact UTF8 SHA verified against prior and abc vector.",
-        "open_critical": 0,
-        "open_major": 0,
-        "open_actionable": 0,
-        "rounds": 1
+        "note": "Reconciled existing scope and approved conditional rules; no unconditional activation. Resolver NOT_RUN; runtime NOT_RUN."
       },
       "supersedes": {
-        "sha256": "7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f",
-        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3a44fedbebbd66d364a02078f39b08f1a805edd7"
-      },
-      "approved_at": "2026-11-30"
+        "status": "DELEGATED_APPROVED",
+        "artifact": "prd.md",
+        "sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
+        "approved_by": "ChatGPT (GPT-6.2)",
+        "approval_mode": "OWNER_DELEGATED",
+        "delegation_source": "30 November 2026 explicit owner approval of sales return business rules and delegated specification approval",
+        "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+        "note": "Exact affected amendment; ordinary product rules approved, actual statutory/finance activation remains conditional. Existing scope, QA IDs and visual atlas preserved. Same-agent design review, not independent. Resolver NOT_RUN.",
+        "quality_review": {
+          "status": "COMPLETE",
+          "artifact_sha256": "0863976506563b406cd2c63d2a1bdc082095f4125112c141d45ec319d6eeef01",
+          "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+          "reviewer": "ChatGPT (GPT-6.2)",
+          "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/7740db2ebc1b2fb3a81f635dbac694e0fd3e3635",
+          "note": "Owner-confirmed BW03–08; actual prior employee BRANCH restrictions and planned BE21 reviewed. Existing BW01/02 preserved; primary workplace may be either location type, independent grants and sensitive fields, one profile/day/period, historical attribution, no change in approved payroll or legal rules, scoped consolidated reports and negative RBAC checks. Same-agent requirements review, no independent or runtime clearance. Exact UTF8 SHA verified against prior and abc vector.",
+          "open_critical": 0,
+          "open_major": 0,
+          "open_actionable": 0,
+          "rounds": 1
+        },
+        "supersedes": {
+          "sha256": "7414e17a7a71b78dc8797d1843b366b34426d15b98a13085a3bdb89d4e810a9f",
+          "evidence": "https://github.com/jasiqlabs/BEAHA_ERP/commit/3a44fedbebbd66d364a02078f39b08f1a805edd7"
+        },
+        "approved_at": "2026-11-30"
+      }
     },
     "hld": {
       "status": "DELEGATED_APPROVED",
@@ -2021,5 +2039,16 @@
       }
     },
     "review": "Existing BE12 FR007/008, DLD, original 33 QA, current delivery adapter and shared presentation patterns; no new server behavior. Type aggregates deferred. Resolver and visual/runtime not run."
+  },
+  "outstanding_payment_management_20261217": {
+    "authority": "17 December 2026 owner: 'approved , complete all the planning in this step and then start implementation'",
+    "branch": "feature/beaha-outstanding-payment-management-20261217",
+    "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "status": "PRD_DELEGATED_APPROVED_INTERNAL_CONDITIONAL",
+    "prd_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
+    "br_addendum_sha256": "b54fe1237e1856fcdc2376f70412d095f529391d598bbac0c53f242f2a548d12",
+    "client_written_scope": "NOT_VERIFIED",
+    "return_correction_activation": "CONDITIONAL",
+    "review": "SAME_AGENT_NOT_INDEPENDENT"
   }
 }
