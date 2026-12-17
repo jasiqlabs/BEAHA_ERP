@@ -2035,5 +2035,18 @@
       }
     },
     "review": "Original W01–20 and BE11 DLD/QA; existing permission-specific exact-paise and recovery API; BE06/BE12 patterns. No new business behavior. Resolver and runtime not run."
+  },
+  "wallet_directory_20261217": {
+    "status": "OWNER_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner accepts revised transaction-first plan and generated reference, requests implementation same branch",
+    "reviewed_revision": "e00e65d51908084cf43bc0aab80d712778de01ff",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "method": "OWNER_DELEGATED_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "scope": "Owner explicitly accepts the transaction-first redesign and generated reference screens, requests safe continuation on feature/beaha-wallet-uiux-20261217, exact entry e00e65d51908084cf43bc0aab80d712778de01ff, reviewed Harness d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1 unchanged. NONPRODUCTION_ENGINEERING, HIGH risk read projection. Existing wallet history/credit/balance endpoints and write semantics unchanged. New directory requires wallet.history_view + customers.lookup + customers.view (bulk customer identity); no new grants; balance-only, credit-only and history-only without customer view retain individual permitted workflows, no bulk disclosure. Current retail working context still required by Web; backend historical branch scope independently authoritative. No merge, deployment, CI or location mutation.",
+    "artifacts": [
+      "modules/wallet/dld.md",
+      "modules/wallet/uiux.md"
+    ],
+    "review": "Existing owner scope, ledger projection and original financial contracts; new read only, narrower bulk grant conjunction."
   }
 }
