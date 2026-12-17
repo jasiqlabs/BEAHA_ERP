@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {creditReceipt,inrMinor,inrText,illustrativeBalance,historyPage,walletApi} from '../src/modules/wallet/wallet-api.ts';
+import {creditReceipt,inrMinor,inrText,illustrativeBalance,historyPage,directoryPage,walletApi} from '../src/modules/wallet/wallet-api.ts';
 const ref='00000000-0000-4000-8000-000000000001',branch='00000000-0000-4000-8000-000000000002',receipt={confirmed:true,entryRef:ref,amountMinor:'10000'};
 test('exact INR conversion and supported bigint bounds',()=>{
  for(const invalid of ['0','0.00','-1','+1','1.001','1e3','01','1.',' 1','1 ','92233720368547758.08'])assert.equal(inrMinor(invalid),null);
@@ -79,5 +79,44 @@ test('ledger pagination carries selected multiple branches and dates, all scope 
   assert.deepEqual(await walletApi.history(ref,filters,cursor),{items:[],netMinor:'10000',nextCursor:null});
   globalThis.fetch=async(url)=>{const p=new URL(url,'https://fixture.invalid').searchParams;assert.equal(p.has('locationIds'),false);assert.equal(p.has('cursor'),false);return Response.json(history);};
   assert.deepEqual(await walletApi.history(ref,{},null),history);
+ }finally{globalThis.fetch=old;}
+});
+
+const directoryCustomer={id:branch,name:'Test customer',mobileDisplay:'+91 ••••••1234'};
+const directoryEntry={...entry,customer:directoryCustomer,actorDisplay:'Test operator'};
+const creditDirectory={creditMinor:entry.amountMinor,debitMinor:'0',netMinor:entry.amountMinor,creditCount:'1',customerCount:'1',items:[directoryEntry],nextCursor:null};
+test('directory preserves exact totals and masked identity, rejects unrelated private projections',()=>{
+ assert.deepEqual(directoryPage(creditDirectory),creditDirectory);
+ for(const bad of [
+  {...creditDirectory,currentBalance:'0'},
+  {...creditDirectory,netMinor:'0'},
+  {...creditDirectory,creditCount:'0'},
+  {...creditDirectory,customerCount:'2'},
+  {...creditDirectory,creditMinor:'1',netMinor:'1'},
+  {...creditDirectory,items:[directoryEntry,directoryEntry]},
+  {...creditDirectory,items:[{...directoryEntry,actorId:ref}]},
+  {...creditDirectory,items:[{...directoryEntry,actorDisplay:ref}]},
+  {...creditDirectory,items:[{...directoryEntry,balanceAfterMinor:'1'}]},
+  {...creditDirectory,items:[{...directoryEntry,customer:{...directoryCustomer,mobile:'9876543210'}}]},
+  {...creditDirectory,items:[{...directoryEntry,customer:{...directoryCustomer,mobileDisplay:'+919876543210'}}]},
+  {...creditDirectory,nextCursor:'invalid cursor'}
+ ])assert.throws(()=>directoryPage(bad));
+ assert.throws(()=>directoryPage(creditDirectory,{customerId:ref}));
+ assert.throws(()=>directoryPage(creditDirectory,{source:'RETURN_CREDIT'}));
+ assert.throws(()=>directoryPage(creditDirectory,{direction:'DEBIT'}));
+});
+test('customer history aggregates all movements, including empty cursor pages and exact signed values',()=>{
+ const debit={...directoryEntry,entryRef:'00000000-0000-4000-8000-000000000009',direction:'DEBIT',sourceLabel:'Sale debit',amountMinor:'9007199254740994'};
+ const mixed={...creditDirectory,debitMinor:debit.amountMinor,netMinor:'-1',items:[debit,directoryEntry]};
+ assert.deepEqual(directoryPage(mixed,{customerId:branch,direction:'ALL'}),mixed);
+ assert.deepEqual(directoryPage({...mixed,items:[]},{customerId:branch,direction:'ALL'}),{...mixed,items:[]});
+ assert.throws(()=>directoryPage(mixed));
+ assert.equal(inrText(mixed.netMinor),'−₹0.01');
+});
+test('directory GET sends bounded filters and cursor without financial writes',async()=>{
+ const old=globalThis.fetch;
+ try{
+  globalThis.fetch=async(url,init)=>{const u=new URL(url,'https://fixture.invalid');assert.equal(u.pathname,'/api/v1/wallet/credit-directory');assert.equal(u.searchParams.get('customerId'),branch);assert.equal(u.searchParams.get('locationIds'),branch);assert.equal(u.searchParams.get('from'),'2026-12-01');assert.equal(u.searchParams.get('to'),'2026-12-17');assert.equal(u.searchParams.get('source'),'MANUAL_CREDIT');assert.equal(u.searchParams.get('direction'),'CREDIT');assert.equal(u.searchParams.get('cursor'),'page_2');assert.equal(u.searchParams.get('limit'),'25');assert.equal(init.method,undefined);return Response.json(creditDirectory);};
+  assert.deepEqual(await walletApi.directory({customerId:branch,locationIds:branch,from:'2026-12-01',to:'2026-12-17',source:'MANUAL_CREDIT',direction:'CREDIT'},'page_2'),creditDirectory);
  }finally{globalThis.fetch=old;}
 });
