@@ -14,7 +14,7 @@ function NewItemWorkspace(props:Props){
  const {me,onNavigate}=props,back=()=>onNavigate(root);
  const [saved,setSaved]=useState<{id:string;setup:InitialSetup}|null>(null);
  const open=(id:string)=>onNavigate(can(me,P.view)?root+'/'+id:root);
- return <><FamilyForm props={props} completing={!!saved} onDone={(id,setup)=>{if(setup&&can(me,P.view))setSaved({id,setup});else open(id);}} onCancel={back} onRefresh={back}/>{saved&&<InitialItemSetup props={props} id={saved.id} setup={saved.setup} onFinish={()=>open(saved.id)}/>}</>;
+ return <><FamilyForm props={props} completing={!!saved} onDone={(id,setup)=>{setSaved({id,setup:setup??{actor:me.user.id,policyVersion:me.policyVersion,plans:[]}});}} onCancel={back} onRefresh={back}/>{saved&&<InitialItemSetup props={props} id={saved.id} setup={saved.setup} onFinish={()=>open(saved.id)}/>}</>;
 }
 export function ProductManagement(props:Props){
  const {me,path,onNavigate}=props,back=()=>onNavigate(root);
