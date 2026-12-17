@@ -43,3 +43,41 @@ test('history branch selector rejects unrelated projections, duplicate ids and m
   }
  }finally{globalThis.fetch=old;}
 });
+
+import {walletLookupKind,walletScopeAccess} from '../src/modules/wallet/wallet-ui-policy.ts';
+test('single wallet picker never broadens a partial numeric lookup or ungranted name search',()=>{
+ assert.equal(walletLookupKind('Rahul',true,false),'name');
+ assert.equal(walletLookupKind('Rahul',false,false),'none');
+ for(const q of ['', '  ', '9876','+91 9876','999999999','123-45'])assert.equal(walletLookupKind(q,true,false),'none');
+ for(const canName of [true,false])assert.equal(walletLookupKind('9876543210',canName,true),'mobile');
+});
+test('wallet workspace projects only separate authorized capabilities; credit is retail-branch only',()=>{
+ const active={type:'BRANCH',active:true}, lookup='customers.lookup',ctx='locations.context',credit='wallet.credit',balance='wallet.balance_view',history='wallet.history_view';
+ assert.deepEqual(walletScopeAccess([lookup,ctx,credit],active),{balance:false,history:false,credit:true});
+ assert.deepEqual(walletScopeAccess([lookup,balance],active),{balance:true,history:false,credit:false});
+ assert.deepEqual(walletScopeAccess([lookup,history],active),{balance:false,history:true,credit:false});
+ assert.deepEqual(walletScopeAccess([ctx,credit,balance,history],active),{balance:false,history:false,credit:false});
+ for(const location of [{type:'WAREHOUSE',active:true},{type:'BRANCH',active:false}])assert.equal(walletScopeAccess([lookup,ctx,credit],location).credit,false);
+ assert.equal(walletScopeAccess([lookup,credit],active).credit,false);
+ assert.deepEqual(walletScopeAccess([lookup,ctx,credit,balance,history],active),{balance:true,history:true,credit:true});
+});
+test('manual credit sends exact paise and CSRF; confirmed-only receipt, recovery cannot expose balance',async()=>{
+ const old=globalThis.fetch;const key='00000000-0000-4000-8000-000000000003';
+ try{
+  globalThis.fetch=async(url,init)=>{assert.equal(url,'/api/v1/wallet/customers/'+ref+'/credit');assert.equal(init.method,'POST');assert.equal(new Headers(init.headers).get('X-CSRF-Token'),'csrf-test');assert.deepEqual(JSON.parse(init.body),{locationId:branch,amountMinor:'10000',requestKey:key});return Response.json(receipt);};
+  assert.deepEqual(await walletApi.credit(ref,{locationId:branch,amountMinor:'10000',requestKey:key},'csrf-test',false),receipt);
+  globalThis.fetch=async(url,init)=>{assert.equal(url,'/api/v1/wallet/operations/'+key+'?action=wallet.credit');assert.equal(init.method,undefined);return Response.json(receipt);};
+  assert.deepEqual(await walletApi.operation(key,'wallet.credit',false),receipt);
+  globalThis.fetch=async()=>Response.json({...receipt,currentBalance:{balanceMinor:'10000',version:'1'}});
+  await assert.rejects(walletApi.operation(key,'wallet.credit',false));
+ }finally{globalThis.fetch=old;}
+});
+test('ledger pagination carries selected multiple branches and dates, all scope omits location filter',async()=>{
+ const second='00000000-0000-4000-8000-000000000004',cursor='page_2',filters={locationIds:branch+','+second,from:'2026-12-01',to:'2026-12-17'},old=globalThis.fetch;
+ try{
+  globalThis.fetch=async(url,init)=>{const p=new URL(url,'https://fixture.invalid').searchParams;assert.equal(p.get('locationIds'),filters.locationIds);assert.equal(p.get('from'),filters.from);assert.equal(p.get('to'),filters.to);assert.equal(p.get('cursor'),cursor);assert.equal(p.get('limit'),'25');return Response.json({items:[],netMinor:'10000',nextCursor:null});};
+  assert.deepEqual(await walletApi.history(ref,filters,cursor),{items:[],netMinor:'10000',nextCursor:null});
+  globalThis.fetch=async(url)=>{const p=new URL(url,'https://fixture.invalid').searchParams;assert.equal(p.has('locationIds'),false);assert.equal(p.has('cursor'),false);return Response.json(history);};
+  assert.deepEqual(await walletApi.history(ref,{},null),history);
+ }finally{globalThis.fetch=old;}
+});
