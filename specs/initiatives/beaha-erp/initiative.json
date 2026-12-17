@@ -7971,8 +7971,8 @@
     "owner_direction": "17 December 2026 owner: 'approved , complete all the planning in this step and then start implementation'",
     "plan": "outstanding-payment-management-plan.md",
     "plan_commit": "c3d7649fbb4301df2580ddc9fbd10502db7b290b",
-    "stage": "MODULE_PLANNING",
-    "status": "SIX_AFFECTED_MODULES_PLANNING_DRAFTED",
+    "stage": "DEVELOPMENT_PRIVATE_CHECKPOINT",
+    "status": "DESIGN_ENVELOPE_APPROVED_PRIVATE_ARITHMETIC_READY",
     "draft_prd": {
       "commit": "fa7f572cdda1a42bb9371756e0eebffc3c61d466",
       "blob": "31a7a4d1ff755599a430283fa71a3f1c17fd7c92",
@@ -8014,10 +8014,10 @@
     },
     "blockers": [
       "Client mutual written scope acceptance before added feature release",
-      "Verified return and correction entitlement/period/CA evidence before affected activation",
-      "Exact affected module/DLD/UIUX/story approvals, visual bytes and concrete prerequisite contracts before source."
+      "Verified return/correction entitlement and actual receipt/mode applicability before affected activation",
+      "Resolver and exact public owner contract/readiness verification, restricted DB integration and independent review before public story acceptance"
     ],
-    "next": "Integrated design review, supplier profile projection supplement, exact readiness and eligible private source start.",
+    "next": "Implement private settlement-money.ts and focused tests only, source review and record actual execution; public owner stories remain gated.",
     "approved_prd_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
     "approved_hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998",
     "module_drafts": {
@@ -8131,7 +8131,141 @@
       "modules": 6,
       "new_stories": 9,
       "new_qa_cases": 64,
-      "stage": "AMENDMENTS_AUTHORED_EXACT_REVIEW_PENDING"
+      "stage": "DESIGN_ENVELOPE_APPROVED_CONDITIONAL_STORY_GATES_RETAINED"
+    },
+    "design_envelope": {
+      "status": "DELEGATED_APPROVED",
+      "scope": "Exact bounded design envelope and first private sales US-004 arithmetic checkpoint only; no public posting, migration, source closure or conditional business activation.",
+      "approval_mode": "OWNER_DELEGATED",
+      "authority": "17 December 2026 owner: 'approved , complete all the planning in this step and then start implementation'",
+      "reviewer": "ChatGPT (GPT-6.2)",
+      "review_method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+      "reviewed_commit": "e350c70a60ffb294680c0926771ca4142d290e01",
+      "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+      "exact_module_amendments": {
+        "sales": {
+          "artifacts": {
+            "module.md": "f842bf0995f2e77c2a8248f8c83769ad9970a4bbc5e81780868367edfd66390d",
+            "dld.md": "134bd0da01f57d5cd6e5d2f9ca08acb105d0ac6875905d37cd59f04c770faf1a",
+            "uiux.md": "28f31e1f2ecc861ddc6cb85a16490a767a84321c9bb7da4102bd91d7e49c82ea",
+            "tasks.md": "91a8d7a0a45f948412ae57d67c40d86bfbb6c7a95986cd0f2ed5e2621c8185c9"
+          },
+          "task_definitions_sha256": "8a23381a7a07f649dd92bbbc9c9d9b28f4f87e35540eb2767a61112441cd773e",
+          "original_task_prefix_sha256": "6e747e5519c73250672c48aaa1e1b84644a5080a39c78cc1060d748ec236bda9",
+          "reference_sha256": "bfc68b7360d81b4e30e7c4b9d8c03cdf7d9a4c439d9033774c3021a0ac95d253",
+          "reference_blob": "cddcca63a4c81698b06ffe90ad6bee94713d5237",
+          "story_ids": [
+            "US-004",
+            "US-005"
+          ],
+          "qa_cases": 13,
+          "status": "DRAFT_DETAILED_DESIGN_AND_STORY_REVIEW_PENDING_RETURN_GUARD"
+        },
+        "purchases": {
+          "artifacts": {
+            "module.md": "dfd91671f34581b1449dddbe5d96c311b524e730108e95f13b86abb5fdd7d7e8",
+            "dld.md": "af7ebc0c6be0296669ee238afab9676d1d326ec39d8eed3df1a00500120c3622",
+            "uiux.md": "e32693f9087d4864dba27323ac775096a67ec61b8a7ca3a2c12b43604e6757ee",
+            "tasks.md": "77a743f4971da6e5b363130795febcddbd01dd609fbe70235b5a1680bcb7c2d6"
+          },
+          "task_definitions_sha256": "9832047e851a93f56dda3f7941b97c29ac40bce249bed6e857067f92d2bfce64",
+          "original_task_prefix_sha256": "32aafa83ecb0b39cd3a2f63636b7248932f8271094bdd4a993d51d4221e05ea3",
+          "reference_sha256": "a3e15aae3d62486934bd887fd684004def4103fe35f9400ebd0567008ed96605",
+          "reference_blob": "a4cc324e1e68d2f7c69b848d46e4367c3b2346d4",
+          "story_ids": [
+            "US-004",
+            "US-005",
+            "US-006"
+          ],
+          "qa_cases": 19,
+          "status": "DRAFT_SETTLEMENT_SUPPLIER_PROFILE_AND_QA"
+        },
+        "sales-returns": {
+          "artifacts": {
+            "module.md": "07c65d81fd13de0723df187df3e635b1155373f3984c7a921a285a9641a3e3ce",
+            "dld.md": "3d7e3e96ec6598f8226c7d402dee3ea88b159e693663fc342ab05ec90934d156",
+            "uiux.md": "60a5245543fc3e5203a78d66e80ca4b99ce413f92766311a27c32aac51b399e1",
+            "tasks.md": "230b7ca25731ad256f200a449b17e05a73e140c7c7a420aca2f4448136cba8c2"
+          },
+          "task_definitions_sha256": "d6d7ef086ea3871e49c730a2acbf87195dac5d22f9be86e2679959f1fb5610d2",
+          "original_task_prefix_sha256": "facfa1e1abcd71b7cd53b5b01502ddba99de6767845108462bfc21200239701a",
+          "reference_sha256": "6d9ee83d88956cb6795fa6f8fc2eff353891d89f4a94cc95d15633214aa23170",
+          "reference_blob": "d56861a8b5ff05066204a4eb3929ef1a6a760eef",
+          "story_ids": [
+            "US-004"
+          ],
+          "qa_cases": 7,
+          "status": "DRAFT_RECEIVING_GUARD_AND_CONDITIONAL_RETURN_RULE"
+        },
+        "purchase-returns": {
+          "artifacts": {
+            "module.md": "2f05a519731e3cea7bf417f3a155a1293983d49ab271cf67025fe7ed5c2de9a1",
+            "dld.md": "46fee5d71dcaef04413ee9a363209155771d89ab98fb3a665ab6c3bb7c91c4b3",
+            "uiux.md": "3e8669d85ef60f1fd48262ce3f1e883511eb8aa394c13a3b57c1d28de5c0e414",
+            "tasks.md": "c2093d1b5b2acd8e5f4e979089cfd3b226fc72409c7722cb7d3e2187ae0d259d"
+          },
+          "task_definitions_sha256": "1b2f6715a0905552cb114c4560746435ae018eacd1e3dd453a406fe6e74a59c1",
+          "original_task_prefix_sha256": "9a179153f065b058dbcfe732ccb0caed68b40293216d13badad653d40ce4cf24",
+          "reference_sha256": "796a6d53cd32fc35e61a50e821ffa980586c908bc75ebd9f229366528c678be5",
+          "reference_blob": "ac1d6aa707df1a218a8b1a8b1aca2a006fdebbb7",
+          "story_ids": [
+            "US-004"
+          ],
+          "qa_cases": 7,
+          "status": "DRAFT_RECEIVING_GUARD_AND_CONDITIONAL_RETURN_RULE"
+        },
+        "customers": {
+          "artifacts": {
+            "module.md": "745c7e750b1039269bbd1672481121ca3712800d0d3b13476725d10dd5d9cdc9",
+            "dld.md": "b43bff4d406b673bec7649b361b0a848f3ab2696e78285498ec18c4add1fe028",
+            "uiux.md": "a52e3c1526ad18765652d3ceada929fe91dc1decb0b8c7c599c167fe6805c6d1",
+            "tasks.md": "6db89c326d090736b69ec837d154a9e9ff8553e5149dc1c83d841996b8491dda"
+          },
+          "task_definitions_sha256": "17e18aea12ad7d9e90298989144addde2ba66e8d4dd2ce59e8a96c885a9a583d",
+          "original_task_prefix_sha256": "e0b7b1335356dacafc0b7364d8edd085687c5d2cafa23a5885e890cfc4c8e104",
+          "reference_sha256": "d7607bf9bb688065bcb7da69efd685827e50c55c4107ae2a98357ddddf96b9ac",
+          "reference_blob": "297d40508350da27f336c1860c4160a2edfc4a11",
+          "story_ids": [
+            "US-004"
+          ],
+          "qa_cases": 9,
+          "status": "DRAFT_RECEIVING_PROJECTION_AND_QA"
+        },
+        "reporting": {
+          "artifacts": {
+            "module.md": "540645d050f6f94ce6d5730242722e777550cdc05195348b9b693f6dd1ac319f",
+            "dld.md": "c63c695ea9e1978b564c923da364e2838264c5f06746cd914d75dea646076ddf",
+            "uiux.md": "af17f7a342e6b5143ce2617ebe2e0bb4514c461368f8a3bcd68cc5d7d98f060b",
+            "tasks.md": "7ee66b6e9926a4653a6313553ad9a1ffd009f40328895a9e54330836d6a91999"
+          },
+          "task_definitions_sha256": "d6d7d412518f156b8df1168fde9c9a3b707bda087eb619c7aa94e7be389c6a51",
+          "original_task_prefix_sha256": "650dc4d7d536eb32eda2fda15c85d261e3c0d50b95dfd381060d7ced574768fa",
+          "reference_sha256": "b2496721230f63bc19a6723a359578b2f0a63c42bd1732840dd141a418d4e734",
+          "reference_blob": "33b4217e855f1c8ea0be6ab7522241893f756b7f",
+          "story_ids": [
+            "US-004"
+          ],
+          "qa_cases": 9,
+          "status": "DRAFT_RECEIVING_PROJECTION_AND_QA"
+        }
+      },
+      "readback": "24/24 exact module artifact digests and 6/6 task-definition digests matched; six prior atlas byte hashes verified and retained; 9 stories and 64 new cases mapped.",
+      "review_findings": [
+        "Separate original and current amounts; distinguish expected finance from receipts.",
+        "Return owners provide same-parent receiving guard; no direct cross-owner table dependency or debt write-off.",
+        "Protect source scope, audit/idempotency, existing historical prints and permissions; independent DB and runtime reviews are not complete.",
+        "Supplier/profile/report reads depend on verified owner projections; no partial aggregate from browser.",
+        "Exact private arithmetic contract in sales/purchases DLD; no legal, payment-mode, receipt, return, correction or runtime policy activated."
+      ],
+      "resolver": "NOT_RUN",
+      "gates": {
+        "private_checkpoint": "APPROVED_FOR_NONPRODUCTION_PRIVATE_SOURCE_CANDIDATE",
+        "public_owner_stories": "BLOCKED_PENDING_EXACT_IMPLEMENTATION_CONTRACT_AND_RETURN_GUARD_VERIFICATION",
+        "conditional_return_correction": "BLOCKED_UNVERIFIED_RULE_ENTITLEMENT",
+        "runtime": "NOT_RUN",
+        "independent_review": "NOT_RUN",
+        "release": "BLOCKED"
+      }
     }
   }
 }
