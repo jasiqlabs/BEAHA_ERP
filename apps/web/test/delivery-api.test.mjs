@@ -45,3 +45,12 @@ test('missing delivery parent or parent grant does not expose a submenu',()=>{as
 test('delivery create-only and dashboard-only retain booking menu',()=>{for(const a of [deliveryCreate,deliveryDashboard])assert.deepEqual(deliveryPaths(deliveryNav(a),[a]),['/delivery']);});
 test('active path distinguishes delivery types and booking action routes',()=>{assert.equal(workspaceMenuActivePath('/delivery/types',[deliveryView,deliveryType]),'/delivery/types');assert.equal(workspaceMenuActivePath('/delivery/123/dispatch',[deliveryView,deliveryType]),'/delivery');assert.equal(workspaceMenuActivePath('/delivery',[deliveryType]),'/delivery/types');});
 test('delivery scope switch discards booking action route and retains permitted type list',()=>{assert.equal(locationReturnPath('/delivery/123/dispatch',deliveryNav(deliveryView),[deliveryView,deliveryType]),'/delivery');assert.equal(locationReturnPath('/delivery/types',deliveryNav(deliveryView),[deliveryView,deliveryType]),'/delivery/types');assert.equal(locationReturnPath('/delivery/types',deliveryNav(deliveryView),[]),'/home');});
+
+
+test('delivery pages preserve scoped cursor filters and all-authorized selection omits branch ID',async()=>{
+ const nextCursor='fixture_cursor';
+ await fixture({items:[summary],nextCursor},async calls=>{const page=await deliveryApi.list({branchIds:id,state:'PENDING',limit:25});assert.equal(page.nextCursor,nextCursor);const query=new URL(calls[0].url,'https://fixture.invalid').searchParams;assert.equal(query.get('branchIds'),id);assert.equal(query.get('limit'),'25');assert.equal(query.get('state'),'PENDING');});
+ await fixture({items:[],nextCursor:null},async calls=>{const page=await deliveryApi.list({branchIds:id,state:'PENDING',cursor:nextCursor,limit:25});assert.equal(page.items.length,0);const query=new URL(calls[0].url,'https://fixture.invalid').searchParams;assert.equal(query.get('cursor'),nextCursor);assert.equal(query.get('branchIds'),id);assert.equal(query.get('state'),'PENDING');});
+ await fixture({items:[summary],nextCursor:null},async calls=>{await deliveryApi.list({branchIds:undefined,limit:25});const query=new URL(calls[0].url,'https://fixture.invalid').searchParams;assert.equal(query.has('branchIds'),false);assert.equal(query.has('cursor'),false);});
+ await fixture({total:'1',pending:'1',scheduled:'0',dispatched:'0',completed:'0'},async calls=>{await deliveryApi.dashboard({branchIds:undefined});assert.equal(new URL(calls[0].url,'https://fixture.invalid').searchParams.has('branchIds'),false);});
+});
