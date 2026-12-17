@@ -64,7 +64,8 @@ function Directory(p:Props){
  {scheduled&&<p className="delivery-note">Showing future pending deliveries only.</p>}{!validRange&&<Alert value={{message:'Choose an end date on or after the start date.'}}/>}</section>
  {canView&&validRange&&(result.error?<LoadError value={result.error} retry={result.refresh}/>:result.busy&&!result.data?<Skeleton message="Loading bookings…"/>:result.data&&<>{result.busy&&<span role="status" className="delivery-note">Refreshing bookings…</span>}{result.data.items.length?<DirectoryTable label="Delivery bookings" rows={result.data.items} columns={[
  {key:'booking',label:'Booking',primary:true,render:x=><DirectoryRecordName name={x.number} onOpen={()=>p.onNavigate(root+'/'+x.id)}/>},
- {key:'customer',label:'Customer',render:x=><span className="delivery-customer-name">{x.customerName}</span>},
+ {key:'customer',label:'Customer',render:x=><><span className="delivery-customer-name">{x.customerName}</span><small className="directory-secondary">{x.mobileDisplay}</small></>},
+ {key:'address',label:'Address',render:x=><span className="delivery-address-cell">{x.address}</span>},
  {key:'location',label:'Branch and date',render:x=><>{x.branchName}<small className="directory-secondary">{dateLabel(x.deliveryDate)}</small></>},
  {key:'type',label:'Delivery type',render:x=>x.typeName},
  {key:'status',label:'Status',render:x=><DeliveryBadge state={x.state}/>},

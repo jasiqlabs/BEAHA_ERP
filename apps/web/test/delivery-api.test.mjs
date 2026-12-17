@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {D,deliveryApi,bookingSummary} from '../src/modules/delivery/delivery-api.ts';
 const id='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
-const summary={id,number:'DB-1',branchName:'Branch A',customerName:'Example',deliveryDate:'2026-11-28',typeName:'Home delivery',state:'PENDING',version:'1',allowedActions:[D.view,D.dispatch]};
+const summary={id,number:'DB-1',branchName:'Branch A',customerName:'Example',mobileDisplay:'+91 ••••••1234',address:'Main Road, Patna',deliveryDate:'2026-11-28',typeName:'Home delivery',state:'PENDING',version:'1',allowedActions:[D.view,D.dispatch]};
 const invalid=e=>e.details?.code==='INVALID_RESPONSE';
 async function fixture(body,work){const orig=globalThis.fetch;const calls=[];globalThis.fetch=async(url,init)=>{calls.push({url,init});return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}});};try{await work(calls);}finally{globalThis.fetch=orig;}}
 test('dashboard counts reconcile, scheduled subset, and filters are encoded',async()=>{
@@ -12,7 +12,7 @@ test('dashboard counts reconcile, scheduled subset, and filters are encoded',asy
 });
 test('booking projection rejects illegal actions, invalid dates and duplicate or empty cursor pages',async()=>{
  assert.deepEqual(bookingSummary(summary),summary);
- for(const bad of [{...summary,state:'DELIVERED'},{...summary,deliveryDate:'2026-02-30'},{...summary,allowedActions:[D.view,'sales.pos.complete']},{...summary,allowedActions:[D.view,D.view]}])assert.throws(()=>bookingSummary(bad),invalid);
+ for(const bad of [{...summary,state:'DELIVERED'},{...summary,deliveryDate:'2026-02-30'},{...summary,mobileDisplay:'+919801001234'},{...summary,address:' '},{...summary,allowedActions:[D.view,'sales.pos.complete']},{...summary,allowedActions:[D.view,D.view]}])assert.throws(()=>bookingSummary(bad),invalid);
  for(const bad of [{items:[summary,summary],nextCursor:null},{items:[],nextCursor:'cursor'},{items:[summary],nextCursor:'bad cursor'}])await fixture(bad,async()=>assert.rejects(deliveryApi.list({}),invalid));
 });
 test('selectors cannot expose inactive choices for writes',async()=>{

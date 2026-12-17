@@ -52315,6 +52315,13 @@ export const openApi ={
           "customerName": {
             "type": "string"
           },
+          "mobileDisplay": {
+            "type": "string",
+            "pattern": "^\\+91 •{6}[0-9]{4}$"
+          },
+          "address": {
+            "type": "string"
+          },
           "deliveryDate": {
             "type": "string",
             "format": "date"
@@ -52346,6 +52353,8 @@ export const openApi ={
           "number",
           "branchName",
           "customerName",
+          "mobileDisplay",
+          "address",
           "deliveryDate",
           "typeName",
           "state",

@@ -10,7 +10,7 @@ function branches(v:unknown){if(v===undefined)return undefined;if(typeof v!=='st
 function date(v:unknown){return v===undefined?undefined:input(()=>deliveryDate(v));}
 function summary(a:AuthorizedIdentity,b:ReadRow){
  const actions=[D.view,...(b.state==='PENDING'&&b.branch_active&&a.actions.includes(D.edit)?[D.edit]:[]),...(b.state==='PENDING'&&b.branch_active&&a.actions.includes(D.dispatch)?[D.dispatch]:[]),...(b.state==='DISPATCHED'&&b.branch_active&&a.actions.includes(D.deliver)?[D.deliver]:[]),...(a.actions.includes(D.history)?[D.history]:[]),...(b.photo_id&&a.actions.includes(D.photoView)?[D.photoView]:[])];
- return {id:b.id,number:'DB-'+String(b.number),branchName:b.branch_name,customerName:b.customer_name,deliveryDate:b.date_display,typeName:b.type_name_snapshot,state:b.state,version:String(b.version),allowedActions:actions};
+ return {id:b.id,number:'DB-'+String(b.number),branchName:b.branch_name,customerName:b.customer_name,mobileDisplay:'+91 ••••••'+b.mobile_e164.slice(-4),address:b.address,deliveryDate:b.date_display,typeName:b.type_name_snapshot,state:b.state,version:String(b.version),allowedActions:actions};
 }
 async function filteredBranches(tx:Tx,a:AuthorizedIdentity,action:string,refs:string[]|undefined){
  const q=deliveryBranches(tx,a,action);
@@ -19,8 +19,8 @@ async function filteredBranches(tx:Tx,a:AuthorizedIdentity,action:string,refs:st
  return {query:q};
 }
 function bookingQuery(tx:Tx,scope:ReturnType<typeof deliveryBranches>,detail=false){
- const q=tx('delivery_booking as b').join(scope.as('s'),'s.id','b.branch_id').select('b.id','b.number','b.branch_id','b.customer_name','b.type_name_snapshot','b.photo_id','b.state','b.version','s.name as branch_name','s.active as branch_active',tx.raw("to_char(b.delivery_date,'YYYY-MM-DD') AS date_display"));
- if(detail)q.select('b.customer_id','b.mobile_e164','b.address','b.type_id','b.instructions');return q;
+ const q=tx('delivery_booking as b').join(scope.as('s'),'s.id','b.branch_id').select('b.id','b.number','b.branch_id','b.customer_name','b.mobile_e164','b.address','b.type_name_snapshot','b.photo_id','b.state','b.version','s.name as branch_name','s.active as branch_active',tx.raw("to_char(b.delivery_date,'YYYY-MM-DD') AS date_display"));
+ if(detail)q.select('b.customer_id','b.type_id','b.instructions');return q;
 }
 function dateScope<T extends {where:(...args:any[])=>any}>(b:T,from:string|undefined,to:string|undefined){if(from)b.where('b.delivery_date','>=',from);if(to)b.where('b.delivery_date','<=',to);return b;}
 export class DeliveryRead{
