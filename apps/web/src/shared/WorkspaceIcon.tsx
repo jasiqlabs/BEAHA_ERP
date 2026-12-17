@@ -75,6 +75,7 @@ const metadata:Record<string,{icon:IconName;description:string}>={
  '/sales-returns/history':{icon:'history',description:'Review recorded returns in your assigned branches'},
  '/pos':{icon:'cart',description:'Review a sales cart in your authorized retail branch'},
  '/delivery':{icon:'truck',description:'Manage authorized delivery bookings'},
+ '/delivery/types':{icon:'settings',description:'Configure delivery types and availability'},
  '/wallet':{icon:'wallet',description:'Find and manage authorized customer store credit'},
  '/discounts':{icon:'tag',description:'Configure authorized discount rules'},
  '/coupons':{icon:'ticket',description:'Configure and review coupons'},
