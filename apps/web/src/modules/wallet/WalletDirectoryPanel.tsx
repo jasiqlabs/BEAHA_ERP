@@ -1,7 +1,8 @@
 import {useEffect,useId,useState} from 'react';
 import type {ReactNode} from 'react';
 import type {AuthMe,CustomerMinimal,WalletDirectoryEntry,WalletDirectoryPage} from '@beaha/contracts';
-import {DirectoryTable,DirectoryRecordName,DirectoryRowAction,RecordStatusBadge} from '../../shared/DirectoryTable.tsx';
+import {DirectoryTable,DirectoryRecordName,RecordStatusBadge} from '../../shared/DirectoryTable.tsx';
+import {RecordActions} from '../identity/RecordActions.tsx';
 import {SummaryCards} from '../../shared/DirectorySummary.tsx';
 import type {SummaryMetric} from '../../shared/DirectorySummary.tsx';
 import {WorkspaceIcon} from '../../shared/WorkspaceIcon.tsx';
@@ -63,7 +64,7 @@ export function WalletDirectoryPanel({me,customer,revision=0,active=true,onUnaut
  {key:'actor',label:'Recorded by',render:e=>e.actorDisplay},
  ...(fixed?[{key:'status',label:'Type',render:(e:WalletDirectoryEntry)=><RecordStatusBadge label={e.direction==='CREDIT'?'Credit':'Debit'} tone={e.direction==='CREDIT'?'success':'neutral'}/>}]:[]),
  {key:'amount',label:'Amount',numeric:true,render:e=><strong className={e.direction==='CREDIT'?'wallet-positive':'wallet-negative'}>{e.direction==='CREDIT'?'+':'−'}{inrText(e.amountMinor)}</strong>},
- {key:'actions',label:'Actions',render:e=><div className="wallet-row-actions">{!fixed&&onOpenCustomer&&<DirectoryRowAction label="View history" onClick={()=>onOpenCustomer(e.customer)}/>}<DirectoryRowAction label="View details" onClick={()=>setDetail(e)}/></div>}
+ {key:'actions',label:'Actions',render:e=><RecordActions name={e.customer.name} scopeKey={key} onUnauthorized={onUnauthorized} actions={[...(!fixed&&onOpenCustomer?[{label:'View history',path:'history'}]:[]),{label:'View details',path:'details'}]} onNavigate={action=>{if(action==='history'&&!fixed&&onOpenCustomer)onOpenCustomer(e.customer);else if(action==='details')setDetail(e);}}/>}
  ]}>{!data.items.length&&<div className="wallet-empty"><WorkspaceIcon name="receipt"/><h3>No matching transactions</h3><p>{fixed?'Try another branch, source or date range.':'Try another customer, branch, source or date range.'}</p></div>}
  <Pager count={data.items.length} pageNumber={currentPages.length} previous={currentPages.length>1} next={!!data.nextCursor} busy={false} onPrevious={()=>{setDetail(null);setPages(p=>p.length>1?p.slice(0,-1):p);}} onNext={()=>{setDetail(null);const next=data.nextCursor;if(next)setPages(p=>p.at(-1)===next?p:[...p,next]);}}/></DirectoryTable>}
  {detail&&data?.items.some(e=>e.entryRef===detail.entryRef)&&<WalletDialog title="Transaction details" onClose={()=>setDetail(null)}><div className="wallet-receipt-amount"><RecordStatusBadge label={detail.direction==='CREDIT'?'Credit':'Debit'} tone={detail.direction==='CREDIT'?'success':'neutral'}/><strong>{detail.direction==='CREDIT'?'+':'−'}{inrText(detail.amountMinor)}</strong></div><ReadField label="Customer" value={detail.customer.name}/><ReadField label="Branch" value={detail.locationName}/><ReadField label="Recorded by" value={detail.actorDisplay}/><ReadField label="Source" value={detail.sourceLabel}/><ReadField label="Date & time" value={dateLabel(detail.at)}/>{detail.referenceDisplay&&<ReadField label="Reference" value={detail.referenceDisplay}/>}<div className="wallet-dialog-actions"><button type="button" className="primary-button" onClick={()=>setDetail(null)}>Done</button></div></WalletDialog>}
