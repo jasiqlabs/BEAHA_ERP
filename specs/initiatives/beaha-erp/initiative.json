@@ -7964,5 +7964,60 @@
       "independent_release_gate": "PENDING",
       "status": "OWNER_LOCAL_VERIFICATION_REPORTED_RELEASE_GATES_PENDING"
     }
+  },
+  "outstanding_payment_management_20261217": {
+    "branch": "feature/beaha-outstanding-payment-management-20261217",
+    "entry_main": "4b745699a48a42849905067f0499ee7c32ef63fa",
+    "owner_direction": "17 December: add prior plan in separate feature branch, then 'please complete next step'; authorized draft scope and PRD preparation only; no inferred client consent or exact new financial/design approval.",
+    "plan": "outstanding-payment-management-plan.md",
+    "plan_commit": "c3d7649fbb4301df2580ddc9fbd10502db7b290b",
+    "stage": "PRD_AMENDMENT",
+    "status": "IN_REVIEW_BLOCKED_DECISION",
+    "draft_prd": {
+      "commit": "fa7f572cdda1a42bb9371756e0eebffc3c61d466",
+      "blob": "31a7a4d1ff755599a430283fa71a3f1c17fd7c92",
+      "prior_approved_baseline_blob": "eb3decffd7999c1314ef6ee4c4f6556400ca889a",
+      "prior_approved_baseline_commit": "4b745699a48a42849905067f0499ee7c32ef63fa",
+      "approval": "PENDING_EXACT_APPROVAL",
+      "proposed_requirements": [
+        "FR-OP-001",
+        "FR-OP-002",
+        "FR-OP-003",
+        "FR-OP-004",
+        "FR-OP-005",
+        "FR-OP-006",
+        "FR-OP-007"
+      ],
+      "decision_group": "OP-D01–09"
+    },
+    "harness": {
+      "observed_main": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+      "recorded_reviewed_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+      "root_blob": "6b6e3ccb6f9e4c152de2ce5c6f88b2cc6de79d5b",
+      "prd_skill_blob": "e8a5b849e96fa1974b9e10edcc99f4ea0d6eaa3e",
+      "execution_policy_blob": "ecd58ae2480cfaab0d7459ef80eca6de870a61ef",
+      "scope": "Documentation-only continuation; BE06-specific engineering adoption unchanged, new scope adoption required before engineering."
+    },
+    "review": {
+      "method": "SAME_AGENT_REQUIREMENTS_REVIEW_NOT_INDEPENDENT",
+      "findings_addressed": [
+        "Preserve initial versus current settlement facts",
+        "Distinguish expected lender allocation and wallet from actual external collection",
+        "Debt-first return rule is conditional, no automatic write-off",
+        "Restrict payment correction and supplier modes; no new financial permission by default",
+        "Define date cutoff and period flow versus invoice cohort",
+        "Keep historical approvals and exact original baseline bytes in Git"
+      ],
+      "resolver": "NOT_RUN",
+      "runtime": "NOT_RUN",
+      "independent": "NOT_RUN"
+    },
+    "blockers": [
+      "OP-D01 mutual written scope disposition for supplier settlement/statements/reports and new financial actions",
+      "OP-D05 exact correction entitlement, period and evidence",
+      "OP-D06 explicit revised return/debt treatment and client/CA applicable rules",
+      "Exact approval of draft PRD and remaining OP-D02–09 design choices; separate new scope Harness adoption before engineering"
+    ],
+    "next": "Obtain exact scope and business-rule approval, record actual agreement/addendum and exact PRD digest in existing approval records; then HLD and affected existing modules' DLD/UIUX/Planning/story and QA approvals. No code or deployment."
   }
 }
