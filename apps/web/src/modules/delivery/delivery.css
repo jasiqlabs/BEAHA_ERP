@@ -22,7 +22,6 @@
 .delivery-content .delivery-filters .admin-field,.delivery-content .delivery-type-search .admin-field{gap:6px}
 .delivery-content .delivery-filters .admin-input,.delivery-type-search .admin-input{width:100%;min-width:0;min-height:42px;box-sizing:border-box}
 .delivery-branch-filter{display:flex;flex-direction:column;gap:4px}
-.delivery-branch-filter>.text-button{align-self:flex-start;text-align:left;min-height:32px;padding:0;white-space:normal}
 .delivery-toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:23px}
 .delivery-icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .delivery-content .directory-summary{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -120,3 +119,6 @@
 .delivery-contact-type{font-size:11px;font-weight:600;color:var(--secondary);background:var(--neutral-soft);border-radius:20px;padding:4px 8px;flex:none}
 .delivery-contact-linked{margin:0;font-size:13px;line-height:1.5;color:var(--secondary)}
 @media(max-width:767px){.delivery-contact-picker-row{grid-template-columns:minmax(0,1fr)}.delivery-contact-picker-row>.delivery-add-contact{justify-self:start}.delivery-contact-option{gap:7px;flex-wrap:wrap}.delivery-contact-option-main{flex-basis:calc(100% - 45px)}}
+
+/* Empty results keep the same reachable pagination controls as populated directories. */
+.delivery-empty-pager{width:100%;min-width:0;border-top:1px solid var(--border);padding-top:12px;text-align:left}.delivery-empty-pager .admin-pager{flex-wrap:wrap;gap:10px}
