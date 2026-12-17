@@ -26,3 +26,10 @@ test('operation receipt must identify requested booking; history must follow leg
  await fixture({items:[h,{...h,fromState:'PENDING',toState:'DELIVERED'}]},async()=>assert.rejects(deliveryApi.history(id),invalid));
  await fixture({items:[h,{...h,fromState:'PENDING',toState:'DISPATCHED'},{...h,fromState:'DISPATCHED',toState:'DELIVERED'}]},async()=>assert.equal((await deliveryApi.history(id)).length,3));
 });
+
+test('delivery type status filters remain server-side and reject mismatched inactive results',async()=>{
+ const row={id,name:'Inactive',active:false,version:'1',allowedActions:[D.typeView]};
+ await fixture({items:[row],nextCursor:null},async calls=>{assert.equal((await deliveryApi.types({active:false,search:'In',limit:25})).items[0].active,false);const params=new URL(calls[0].url,'https://fixture.invalid').searchParams;assert.equal(params.get('active'),'false');assert.equal(params.get('search'),'In');});
+ await fixture({items:[{...row,active:true}],nextCursor:null},async()=>assert.rejects(deliveryApi.types({active:false}),invalid));
+ await fixture({items:[{id,name:'Hidden status'}],nextCursor:null},async()=>assert.rejects(deliveryApi.types({active:false}),invalid));
+});
