@@ -2058,5 +2058,29 @@
     "reconciled_revision": "fbaaeb9d8ffa61adf5c2ef7ee2cad4c1e9956ba2",
     "reviewer": "ChatGPT (GPT-6.2), delegated design self-review; not independent",
     "reference_evidence": "Canonical UIUX describes accepted in-chat mockups and shared W01–W20 patterns; new mockup image bytes not recovered, no visual acceptance asserted."
+  },
+  "discounts_uiux_20261217": {
+    "status": "OWNER_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner explicitly approves generated references and implementation in separate feature branch",
+    "scope": "Owner explicitly accepts generated BE-10 reference screens and requests implementation on separate branch feature/beaha-discounts-uiux-20261217, entry 9fbdfe3d4d41edc262eb930fa600c97f13285ab7. Scoped NONPRODUCTION_ENGINEERING existing UI refinement, exact reviewed latest Harness d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1 under standing owner latest-main/delegated authority (prior general e39cba886c663b5bd94deee2b2715ccdfc8bb88e). Same-agent compatibility review of exact root, execution policy, Handoff/Development/Frontend and UI standard: existing PRD FR-032/022, D04, HLD and approved DLD, permissions, transactional redemption and original 33 QA unchanged. No backend, schema, grant, API, business logic, dependency, global shell changes, CI, merge or deployment. Directory counts explicitly current page if no total exists; no unapproved aggregate endpoint or per-row lookup. Independent/actual runtime/resolver checks remain required; stop on incompatibility, failed applicable checks or revoked authority.",
+    "reviewed_revision": "9fbdfe3d4d41edc262eb930fa600c97f13285ab7",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "method": "OWNER_DELEGATED_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "artifacts": {
+      "modules/discounts/uiux.md": {
+        "git_blob": "1f35130a552dd47fbfe38f27e943afa6d30c4c8c"
+      }
+    },
+    "reference_sha256": {
+      "usage": "1a36607ebae0bfc778b33c834419d7a70b3833d8b8cb3c877d41e1c3aa46a90b",
+      "coupon form": "e0e893d2465fad9b1362e4d1e58ea61296f7914b56f826815b09896320005dbb",
+      "rule list": "afa16c60ae134b11041766ed38c06d6f5d8d3f38ed9cbb557c60f6156a7c5cbe",
+      "rule detail": "0fe9a95b60fafaf5f09b110a3a104dbefd0afd5fa6f3f06d668fb9b1d1ca3217",
+      "coupon list": "ccf0cb4ccf605605e38aec79d9f39a07e353e87ca9d643a75332e37c5a938e48",
+      "rule form": "3640c572dc30c6ae5a79d7f5728d89498d2e43938ea3ad57af62f21428ca07d9",
+      "overview/details board": "d80f3ee9b587c1e22d93670170602712358e0986d8d7b0d321b979df1d3c955f"
+    },
+    "reference_evidence": "Original PNG bytes inspected and SHA-256 computed locally; conversation attachments, not binary Git blobs. Written UIUX bound to exact Git blob; SHA256 of written artifact pending calculation.",
+    "reviewer": "ChatGPT (GPT-6.2)"
   }
 }
