@@ -466,3 +466,5 @@ export type IssuedPayrollSummary = { count: number; grossMinor: string; deductio
 export type CustomerSalesSummary = { invoiceCount: string; totalMinor: string; lastPurchaseDate: string | null; };
 export type CustomerPurchasedProduct = { id: string; saleId: string; invoiceDisplay: string; branchName: string; businessDate: string; productLabel: string; quantity: string; unitLabel: string; serial: string | null; imeis: Array<string>; };
 export type CustomerPurchasedProductPage = { items: Array<CustomerPurchasedProduct>; nextCursor: string | null; };
+export type WalletDirectoryEntry = { entryRef: string; direction: "CREDIT" | "DEBIT"; amountMinor: string; locationName: string; sourceLabel: string; referenceDisplay: string | null; at: string; customer: CustomerMinimal; actorDisplay: string; };
+export type WalletDirectoryPage = { creditMinor: string; debitMinor: string; netMinor: string; creditCount: string; customerCount: string; items: Array<WalletDirectoryEntry>; nextCursor: string | null; };
