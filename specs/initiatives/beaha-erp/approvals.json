@@ -2021,5 +2021,19 @@
       }
     },
     "review": "Existing BE12 FR007/008, DLD, original 33 QA, current delivery adapter and shared presentation patterns; no new server behavior. Type aggregates deferred. Resolver and visual/runtime not run."
+  },
+  "wallet_uiux_20261217": {
+    "status": "OWNER_APPROVED_SCOPED_DESIGN",
+    "authority": "Owner explicitly accepts preceding in-chat design and requests implementation",
+    "reviewer": "ChatGPT (GPT-6.2)",
+    "method": "OWNER_DELEGATED_EXPERT_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
+    "harness_pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "reviewed_revision": "4b745699a48a42849905067f0499ee7c32ef63fa",
+    "artifacts": {
+      "modules/wallet/uiux.md": {
+        "sha256": "86948591f88b1efac027994eeb0183da446381faee3e0c086e09d4bef4767e58"
+      }
+    },
+    "review": "Original W01–20 and BE11 DLD/QA; existing permission-specific exact-paise and recovery API; BE06/BE12 patterns. No new business behavior. Resolver and runtime not run."
   }
 }
