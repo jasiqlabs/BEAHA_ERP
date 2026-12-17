@@ -7933,5 +7933,16 @@
       "review": "Same-agent source re-review and fixes; independent and runtime verification pending",
       "implementation_revision": "e74c8840fed2332a972c801f4cf4bf76a0bf2ebe"
     }
+  },
+  "delivery_uiux_20261217": {
+    "branch": "feature/beaha-delivery-uiux-20261217",
+    "entry": "177bfe732a9e6112a3610abf5b2f30d0430108c1",
+    "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+    "scope": "BE12 existing UI only",
+    "approval": "delivery_uiux_20261217",
+    "uiux_sha256": "d1e695d056e925f467cf20e55646d3fb99bba4ac3fc47333128a3943c57acda7",
+    "status": "IN_PROGRESS",
+    "adoption": "Owner approves preceding in-chat BE-12 design and requests implementation in separate branch, retaining functionality, logic and security. Branch feature/beaha-delivery-uiux-20261217, entry 177bfe732a9e6112a3610abf5b2f30d0430108c1. Latest central main d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1 verified; prior generally reviewed e39cba886c663b5bd94deee2b2715ccdfc8bb88e. New BE-12 bounded NONPRODUCTION_ENGINEERING compatibility review under standing owner latest-main and delegated nonproduction authority, not automatic expansion of BE-06 adoption. Read exact root, execution policy, Handoff/Development/Frontend and UI standard. Requirements, delivered API, state, scope and migration 115 unchanged. No CI, main writes, deploy or independent acceptance. Original 33 QA IDs retained; resolver, runtime and independent review remain required. Stop on incompatible contract, failed checks, missing authority or revoked authority.",
+    "verification": "Owner-reported baseline only; current revision not tested"
   }
 }
