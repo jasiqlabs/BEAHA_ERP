@@ -7988,6 +7988,13 @@
       "merge": "NOT_AUTHORIZED_PENDING_TESTS",
       "scope": "No backend, API, migration or dependency changes."
     },
-    "next": "Locked Node24 build/full backend+web tests, actual responsive light/dark browser and integrated role/scope/concurrency/recovery tests, independent QA, no merge until complete and owner authorization."
+    "next": "Locked Node24 build/full backend+web tests, actual responsive light/dark browser and integrated role/scope/concurrency/recovery tests, independent QA, no merge until complete and owner authorization.",
+    "transaction_first": {
+      "entry": "e00e65d51908084cf43bc0aab80d712778de01ff",
+      "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+      "status": "IN_PROGRESS",
+      "approval": "wallet_directory_20261217",
+      "scope": "Owner explicitly accepts the transaction-first redesign and generated reference screens, requests safe continuation on feature/beaha-wallet-uiux-20261217, exact entry e00e65d51908084cf43bc0aab80d712778de01ff, reviewed Harness d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1 unchanged. NONPRODUCTION_ENGINEERING, HIGH risk read projection. Existing wallet history/credit/balance endpoints and write semantics unchanged. New directory requires wallet.history_view + customers.lookup + customers.view (bulk customer identity); no new grants; balance-only, credit-only and history-only without customer view retain individual permitted workflows, no bulk disclosure. Current retail working context still required by Web; backend historical branch scope independently authoritative. No merge, deployment, CI or location mutation."
+    }
   }
 }
