@@ -245,3 +245,11 @@
 .product-unified-editor .product-inline-actions{padding:10px 0;justify-content:flex-end}
 .product-quick-dialog .product-inline-actions{position:sticky;bottom:0;background:var(--surface);padding:12px 0}
 @media(max-width:639px){.product-quick-dialog{width:100vw;border-radius:0}.product-unified-editor .product-saved-variant-table,.product-unified-editor .product-shared-summary{padding:12px}}
+
+.product-quick-dialog[open]{display:flex;flex-direction:column;gap:12px}
+.product-quick-dialog .product-master-dialog-head{margin:0}
+.product-quick-dialog .product-quick-info{margin:0}
+.product-quick-dialog .product-inline-actions{margin-top:auto}
+.product-unified-editor .product-section .product-quick-trigger{margin-top:26px}
+.product-save-dialog .product-save-symbol{line-height:1}
+.product-unified-editor .product-inline-actions{position:sticky;bottom:0;background:var(--surface);z-index:2;border-top:1px solid var(--border)}
