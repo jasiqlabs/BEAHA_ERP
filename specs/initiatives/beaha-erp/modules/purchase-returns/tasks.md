@@ -148,3 +148,10 @@ Entry 854fb935c858b4d5d1186563839ec06c39e44bb7; authorized branch, exact Harness
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-004 | BLOCKED | Design draft complete; reconcile exact owner event contracts and approve guard; debt-first posting unverified. Runtime/independent NOT_RUN. |
+
+
+#### 17 December source-first storage checkpoint
+Candidate migration source only; 116/117 immutable later settlement tables and source amount/ordinal/lineage guard; 118 bidirectional return exclusion. No migrations executed. SELECT-only app privileges intentionally withhold posting until verified document/mode policy and reviewed service/guards; reverse insert intentionally blocked pending verified entitlement.
+Same-agent database/finance source review only; source columns checked against migrations 061,037,090,093,096,098, latest prefix 115. Explicit composite FK and unique business reference, immutable events, numeric aggregate, original header lock, rejects overpayment, mismatched before/after, finance, historical return combinations, non-current transaction snapshots. Server time in Asia/Kolkata. Existing RC return transaction path unchanged when no later events; non-RC legacy return use not verified. Runtime migration compatibility, app-role grants, locking/concurrency, legacy regression and independent DB review NOT_RUN. No source completion.
+Owner transaction/store/service, public contract and actual activation rules; receiving quote/complete source guard; read projections/UI/report integrations. Before any posting, verify actual receipt/voucher and mode authority and approve app INSERT/action grants; do not widen in this checkpoint.
+All affected original QA cases remain NOT_RUN. No story or predecessor accepted.

@@ -7972,7 +7972,7 @@
     "plan": "outstanding-payment-management-plan.md",
     "plan_commit": "c3d7649fbb4301df2580ddc9fbd10502db7b290b",
     "stage": "DEVELOPMENT_PRIVATE_CHECKPOINT",
-    "status": "PRIVATE_SALES_SOURCE_AND_RETURN_GUARD_CANDIDATE",
+    "status": "SETTLEMENT_SCHEMA_AND_RETURN_GUARDS_SOURCE_CANDIDATE",
     "draft_prd": {
       "commit": "fa7f572cdda1a42bb9371756e0eebffc3c61d466",
       "blob": "31a7a4d1ff755599a430283fa71a3f1c17fd7c92",
@@ -8018,7 +8018,7 @@
       "Resolver and exact public owner contract/readiness verification, restricted DB integration and independent review before public story acceptance",
       "Named authorized Neon QA branch is archived; restore authorized isolated test capability before actual transaction/migration verification. No substitute live database."
     ],
-    "next": "Public owner transaction/store/API, additive migrations/grants, bidirectional DB guards, verified receipt/voucher policy and correction/return entitlement, supplier/customer/report consumer implementation and actual integration/visual/independent gates.",
+    "next": "Owner transaction/store/service, public contract and actual activation rules; receiving quote/complete source guard; read projections/UI/report integrations. Before any posting, verify actual receipt/voucher and mode authority and approve app INSERT/action grants; do not widen in this checkpoint.",
     "approved_prd_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
     "approved_hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998",
     "module_drafts": {
@@ -8313,6 +8313,23 @@
       },
       "qa": "Partial source/unit evidence BE13 US004 QA01/02/05/06/08/10 and BE16 US004 QA02/03/04; not integrated case PASS. No later payment is recorded. BE16 reverse guard and live race verification still pending.",
       "remaining": "Public owner transaction/store/API, additive migrations/grants, bidirectional DB guards, verified receipt/voucher policy and correction/return entitlement, supplier/customer/report consumer implementation and actual integration/visual/independent gates."
+    },
+    "source_first_continuation": {
+      "authority": "17 December 2026 owner: \"you don;t need to build or run in your environmetn , i will do that locally so compelte all the development\"",
+      "entry": "5a2c0549c7de6d01a924beeb0e6f42e2d89c0614",
+      "pin": "d9e705611a1f4127c0d7c0c9fafab2f52b1aacf1",
+      "mode": "SOURCE_CANDIDATE_LOCAL_RUNTIME_DEFERRED",
+      "status": "IN_PROGRESS",
+      "runtime": "NOT_RUN_OWNER_DIRECTED",
+      "no_acceptance": true
+    },
+    "storage_candidate": {
+      "entry": "5a2c0549c7de6d01a924beeb0e6f42e2d89c0614",
+      "owner_direction": "17 December 2026 owner: \"you don;t need to build or run in your environmetn , i will do that locally so compelte all the development\"",
+      "scope": "Candidate migration source only; 116/117 immutable later settlement tables and source amount/ordinal/lineage guard; 118 bidirectional return exclusion. No migrations executed. SELECT-only app privileges intentionally withhold posting until verified document/mode policy and reviewed service/guards; reverse insert intentionally blocked pending verified entitlement.",
+      "review": "Same-agent database/finance source review only; source columns checked against migrations 061,037,090,093,096,098, latest prefix 115. Explicit composite FK and unique business reference, immutable events, numeric aggregate, original header lock, rejects overpayment, mismatched before/after, finance, historical return combinations, non-current transaction snapshots. Server time in Asia/Kolkata. Existing RC return transaction path unchanged when no later events; non-RC legacy return use not verified. Runtime migration compatibility, app-role grants, locking/concurrency, legacy regression and independent DB review NOT_RUN. No source completion.",
+      "runtime": "NOT_RUN_OWNER_LOCAL_VERIFICATION",
+      "remaining": "Owner transaction/store/service, public contract and actual activation rules; receiving quote/complete source guard; read projections/UI/report integrations. Before any posting, verify actual receipt/voucher and mode authority and approve app INSERT/action grants; do not widen in this checkpoint."
     }
   }
 }

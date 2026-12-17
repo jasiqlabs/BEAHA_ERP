@@ -2338,6 +2338,15 @@
       "approval": "OWNER_AUTHORIZED_CONTINUATION_WITHIN_EXISTING_PRIVATE_DESIGN_SCOPE",
       "status": "PRIVATE_CANDIDATE_ONLY",
       "public_owner_gates_unchanged": true
+    },
+    "storage_candidate": {
+      "status": "SOURCE_CANDIDATE_NOT_INDEPENDENT",
+      "entry": "5a2c0549c7de6d01a924beeb0e6f42e2d89c0614",
+      "owner_direction": "17 December 2026 owner: \"you don;t need to build or run in your environmetn , i will do that locally so compelte all the development\"",
+      "scope": "Candidate migration source only; 116/117 immutable later settlement tables and source amount/ordinal/lineage guard; 118 bidirectional return exclusion. No migrations executed. SELECT-only app privileges intentionally withhold posting until verified document/mode policy and reviewed service/guards; reverse insert intentionally blocked pending verified entitlement.",
+      "review": "Same-agent database/finance source review only; source columns checked against migrations 061,037,090,093,096,098, latest prefix 115. Explicit composite FK and unique business reference, immutable events, numeric aggregate, original header lock, rejects overpayment, mismatched before/after, finance, historical return combinations, non-current transaction snapshots. Server time in Asia/Kolkata. Existing RC return transaction path unchanged when no later events; non-RC legacy return use not verified. Runtime migration compatibility, app-role grants, locking/concurrency, legacy regression and independent DB review NOT_RUN. No source completion.",
+      "runtime": "NOT_RUN_OWNER_LOCAL_VERIFICATION",
+      "remaining": "Owner transaction/store/service, public contract and actual activation rules; receiving quote/complete source guard; read projections/UI/report integrations. Before any posting, verify actual receipt/voucher and mode authority and approve app INSERT/action grants; do not widen in this checkpoint."
     }
   }
 }
