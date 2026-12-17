@@ -216,3 +216,7 @@ Entry c46e8a9008f4c23e0ee51b77627633048668ef2e. Existing approved DLD protected 
 | Story | State | Evidence / next |
 | --- | --- | --- |
 | US-004 | BLOCKED | Design draft complete; reconcile exact owner event contracts and approve guard; debt-first posting unverified. Runtime/independent NOT_RUN. |
+
+
+#### 17 December continuation — BE16 US004 private source presence adapter
+`settlement-return-guard.ts:hasCommittedSaleReturn` uses original_sale_id on existing owned return table under caller original header lock. Only true/false presence; any unexpected existing row blocks, errors propagate. Six new grouped tests include scripted query-shape and failure checks; no real database, lock/race or reverse guard evidence. Story remains BLOCKED; no runtime change to existing return workflows. No dependent story accepted.

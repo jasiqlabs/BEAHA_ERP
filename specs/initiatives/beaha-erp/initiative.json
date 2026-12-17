@@ -7972,7 +7972,7 @@
     "plan": "outstanding-payment-management-plan.md",
     "plan_commit": "c3d7649fbb4301df2580ddc9fbd10502db7b290b",
     "stage": "DEVELOPMENT_PRIVATE_CHECKPOINT",
-    "status": "PRIVATE_ARITHMETIC_SOURCE_CANDIDATE_FOCUSED_CHECKS_PASS",
+    "status": "PRIVATE_SALES_SOURCE_AND_RETURN_GUARD_CANDIDATE",
     "draft_prd": {
       "commit": "fa7f572cdda1a42bb9371756e0eebffc3c61d466",
       "blob": "31a7a4d1ff755599a430283fa71a3f1c17fd7c92",
@@ -8015,9 +8015,10 @@
     "blockers": [
       "Client mutual written scope acceptance before added feature release",
       "Verified return/correction entitlement and actual receipt/mode applicability before affected activation",
-      "Resolver and exact public owner contract/readiness verification, restricted DB integration and independent review before public story acceptance"
+      "Resolver and exact public owner contract/readiness verification, restricted DB integration and independent review before public story acceptance",
+      "Named authorized Neon QA branch is archived; restore authorized isolated test capability before actual transaction/migration verification. No substitute live database."
     ],
-    "next": "Exact owner transaction/API/receipt policy and receiving guard implementation review; only then migration/API/frontend/integration. Conditional cases remain gated.",
+    "next": "Public owner transaction/store/API, additive migrations/grants, bidirectional DB guards, verified receipt/voucher policy and correction/return entitlement, supplier/customer/report consumer implementation and actual integration/visual/independent gates.",
     "approved_prd_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
     "approved_hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998",
     "module_drafts": {
@@ -8286,6 +8287,32 @@
       },
       "qa": "Partial unit evidence for US004-QA01/02/06; all original/new end-to-end QA remain NOT_RUN.",
       "next": "Exact owner transaction/API/receipt policy and receiving guard implementation review; only then migration/API/frontend/integration. Conditional cases remain gated."
+    },
+    "owner_checkpoint": {
+      "owner_direction": "17 December 2026: now complete all the development in same feature branch",
+      "entry": "458ecdd26a2069597718e241b5a3f09fa4ef8f8b",
+      "scope": "BE13 US004 private owner input, source reconciliation and BE16 receiving presence check only; no new runtime route, grant, migration, financial posting or dependent story acceptance",
+      "design_review": "Existing exact approved design envelope; sales module/DLD/UIUX and return module/DLD Git blobs matched e350c70a60ffb294680c0926771ca4142d290e01. Prior reference digest evidence retained; no new approved business rules.",
+      "source_digests": {
+        "apps/api/src/modules/sales/sales-settlement-policy.ts": "98ba07a5e544b9b90a31f7485f17928018495b5cd98a456cc17bcd1de949ef7f",
+        "apps/api/src/modules/sales/sales-settlement-source.ts": "545093fc4d5fe01ce3b7dd9c4412d81c5b695531c174f86eecb91537a66be19d",
+        "apps/api/src/modules/sales-returns/settlement-return-guard.ts": "76218e6731972eb16d621d69f9b9a01f1c43a892da78c95ff51da352ea6017ec",
+        "apps/api/test/sales-settlement-policy.test.mjs": "dec21c9d404099ae907cfd6af6dd75df52a1d9682878f05f9a2b1ff50df5bc60"
+      },
+      "review": "Owner-delegated same-agent source review, not independent. Deny unknown/protected request fields, validate positive canonical paise, reject unsupported wallet/lender modes, separate issue wallet and external receipts, validate allocation order/count/amount/unique display, require current original-location grants before header lock, use same source header as return completion, fail closed on missing adapter or any historical return. No new source mutation or posting. The loader is source-reviewed only; its actual Knex/authorization/lock behavior and error mapping remain unverified. No payment policy, receipt number, idempotent durable write or return reverse-side DB guard yet.",
+      "executed": {
+        "focused_unit": "13/13 PASS (6 new, 7 arithmetic rerun), Node 22.16.0 --experimental-strip-types on exact isolated source/test bytes; return presence query uses scripted transaction double",
+        "isolated_typecheck": "PASS TypeScript 5.8.3 strict noUncheckedIndexedAccess NodeNext, pure policy and arithmetic only",
+        "loader_runtime": "NOT_RUN",
+        "locked_build": "NOT_RUN: direct GitHub checkout DNS failure; isolated Node22 not locked Node24",
+        "resolver": "NOT_RUN",
+        "db": "NOT_RUN: authorized Neon QA branch qa-be13-series-20261128 verified archived; no substitute database/provisioning",
+        "http": "NOT_RUN",
+        "visual": "NOT_RUN",
+        "independent": "NOT_RUN"
+      },
+      "qa": "Partial source/unit evidence BE13 US004 QA01/02/05/06/08/10 and BE16 US004 QA02/03/04; not integrated case PASS. No later payment is recorded. BE16 reverse guard and live race verification still pending.",
+      "remaining": "Public owner transaction/store/API, additive migrations/grants, bidirectional DB guards, verified receipt/voucher policy and correction/return entitlement, supplier/customer/report consumer implementation and actual integration/visual/independent gates."
     }
   }
 }
