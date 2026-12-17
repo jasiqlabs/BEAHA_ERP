@@ -17,7 +17,7 @@ export function WalletSkeleton({message,rows=3}:{message:string;rows?:number}){r
 type Option={id:string;name:string};
 type Filters={locationIds?:string;from?:string;to?:string};
 const dateLabel=(s:string)=>new Date(s).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'});
-function BranchChoices({selected,onSelect,onUnauthorized}:{selected:Option[];onSelect:(x:Option[])=>void;onUnauthorized:()=>void}){
+export function BranchChoices({selected,onSelect,onUnauthorized}:{selected:Option[];onSelect:(x:Option[])=>void;onUnauthorized:()=>void}){
  const [open,setOpen]=useState(false),[search,setSearch]=useState(''),[term,setTerm]=useState(''),[pages,setPages]=useState<(string|null)[]>([null]),[rev,setRev]=useState(0),[r,setR]=useState<{key:string;items:Option[];nextCursor:string|null;error:Notice|null}|null>(null),cursor=pages.at(-1)??null,key=JSON.stringify([term,cursor,rev]),root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),searchRef=useRef<HTMLInputElement>(null),panelId=useId();
  useDebouncedSearch(search,term,value=>{setTerm(value);setPages([null]);},open);
  useEffect(()=>{if(!open)return;let live=true;void walletApi.historyBranches(term,cursor).then(p=>{if(live)setR({key,...p,error:null});}).catch(e=>{if(live){const error=notice(e);setR({key,items:[],nextCursor:null,error});if(error.status===401)onUnauthorized();}});return()=>{live=false;};},[open,key]);
