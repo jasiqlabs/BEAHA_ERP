@@ -31,3 +31,5 @@ export {hasLaterSaleSettlement} from './sales-settlement-service.ts';
 /** Candidate read projection for existing profile/report owners; scope checked within. */
 export {salesOutstandingSummary} from './sales-settlement-read.ts';
 export type {SaleReturnRefs} from './sales-settlement-read.ts';
+
+export {salesSettlementStatement} from './sales-settlement-read.ts';

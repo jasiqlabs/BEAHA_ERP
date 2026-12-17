@@ -7972,7 +7972,7 @@
     "plan": "outstanding-payment-management-plan.md",
     "plan_commit": "c3d7649fbb4301df2580ddc9fbd10502db7b290b",
     "stage": "DEVELOPMENT_PRIVATE_CHECKPOINT",
-    "status": "ORDINARY_SETTLEMENT_AND_SCOPED_READ_SOURCE_CANDIDATE",
+    "status": "OWNER_SETTLEMENT_STATEMENT_SOURCE_CANDIDATE",
     "draft_prd": {
       "commit": "fa7f572cdda1a42bb9371756e0eebffc3c61d466",
       "blob": "31a7a4d1ff755599a430283fa71a3f1c17fd7c92",
@@ -8018,7 +8018,7 @@
       "Resolver and exact public owner contract/readiness verification, restricted DB integration and independent review before public story acceptance",
       "Named authorized Neon QA branch is archived; restore authorized isolated test capability before actual transaction/migration verification. No substitute live database."
     ],
-    "next": "Implement statement/event pagination, verified document authority/template and actual typed API registration, then profile and report consumers. Correction/return rules remain conditional; runtime local.",
+    "next": "Public typed contract/verified policy/document integration, UI/report consumers and local verification. Correction/debt-first remain gated.",
     "approved_prd_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
     "approved_hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998",
     "module_drafts": {
@@ -8344,6 +8344,12 @@
       "scope": "Private owner scoped aggregate SQL, date cutoff and incomplete-history projection for BE13/08. Actual return-owner as-of reference adapters; no direct earlier-owner query of later owner tables. Source also adds focused unit test definitions for purchase input/reconciliation and read date/amount policy. Tests NOT_RUN_OWNER_DIRECTED.",
       "review": "Same-agent source review; SQL uses generated bound owner scope and return refs, filters by completed_at/as-of event date, reconciling original paid and later net, excludes incomplete balances, distinguishes expected finance from external receipts, rejects ungranted finance totals and unauthorized requested locations. No browser aggregation or independent ledger. Still requires local SQL/type/contract/authorization and historical reconciliation testing. Not registered public API, no frontend/report consumer or statement pagination yet. Existing issue APIs unchanged.",
       "qa": "Partial BE13/08 original owner and future receiving read source only; 64 QA cases remain integrated NOT_RUN. No invented acceptance."
+    },
+    "statement_candidate": {
+      "entry": "88001690506f44b6b0deb147c619a37b3b840747",
+      "scope": "Owner-side party transaction statement SQL candidate: scoped posted issue, initial allocations, expected finance allocation distinct from cash, later receipts/payments and potential authorized reversal rows; stable keyset, signed existing cursor with frozen cutoff, search after running balance and date opening/closing. Unresolved return or restricted finance history yields no fabricated balances; no new UI or API activation.",
+      "review": "Same-agent source review; original source rows and invoice scope retained; date-filter and search preserve balance arithmetic, page max 50, expected-finance receipt identity checked, opening/closing reconcile against owner due totals, invalid negatives fail closed. SQL and cursor integration not executed; no claim of stable behavior under concurrent commits or independent review. Source-only; local tests required.",
+      "tests": "NOT_RUN_OWNER_DIRECTED"
     }
   }
 }

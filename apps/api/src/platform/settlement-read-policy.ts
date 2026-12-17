@@ -24,8 +24,16 @@ export function settlementAggregate(row:SettlementAggregateRow,asOf:string){
  const inconsistent=()=>new ApiFault(409,{code:'SETTLEMENT_REVIEW_REQUIRED',message:'The recorded payment totals could not be confirmed.'});
  if(!integer(row.invoice_count)||!integer(row.unresolved_count)||!integer(row.billed_minor)||BigInt(row.unresolved_count)>BigInt(row.invoice_count))throw inconsistent();
  const base={invoiceCount:row.invoice_count,billedMinor:row.billed_minor,asOf,unresolvedCount:row.unresolved_count};
- if(row.unresolved_count!=='0')return {...base,state:'REVIEW_REQUIRED' as const,message:'Some invoice payment histories require verification before an outstanding total can be shown.'};
+ if(row.unresolved_count!=='0')return {invoiceCount:base.invoiceCount,billedMinor:base.billedMinor,asOf,state:'REVIEW_REQUIRED' as const,message:'Some invoice payment histories require verification before an outstanding total can be shown.'};
  if(!integer(row.settled_minor)||!integer(row.due_minor)||!integer(row.pending_count)||BigInt(row.pending_count)>BigInt(row.invoice_count)||BigInt(row.settled_minor)+BigInt(row.due_minor)>BigInt(row.billed_minor))throw inconsistent();
  if(row.external_minor!==undefined&&(!integer(row.external_minor)||BigInt(row.external_minor)>BigInt(row.settled_minor)))throw inconsistent();
  return {...base,state:'AVAILABLE' as const,settledMinor:row.settled_minor,outstandingMinor:row.due_minor,pendingInvoiceCount:row.pending_count,...(row.external_minor!==undefined?{externalCollectedMinor:row.external_minor}:{})};
+}
+
+export function statementAnchor(value:string){
+ try{
+  const x=JSON.parse(value);
+  if(!Array.isArray(x)||x.length!==3||typeof x[0]!=='string'||typeof x[1]!=='string'||!Number.isFinite(Date.parse(x[0]))||!Number.isFinite(Date.parse(x[1]))||!Number.isInteger(x[2])||x[2]<0||x[2]>3||Date.parse(x[1])>Date.parse(x[0]))throw Error('cursor');
+  return {snapshot:x[0] as string,occurredAt:x[1] as string,priority:x[2] as number};
+ }catch{throw new ApiFault(422,{code:'VALIDATION',field:'cursor',message:'Refresh the transaction statement to continue.'});}
 }
