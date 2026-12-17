@@ -5,14 +5,14 @@
 .discount-page .directory-summary{margin-bottom:16px}
 .discount-page .directory-panel{margin-bottom:12px}
 .discount-page .directory-table .directory-value{white-space:normal;overflow-wrap:anywhere}
-.discount-page .directory-table .directory-actions{width:86px}
+.discount-page .directory-table th.directory-actions{width:86px}
 .discount-page .directory-table .directory-status{white-space:nowrap}
 .discount-filter{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(140px,1fr) minmax(140px,1fr) auto;align-items:end;gap:14px;max-width:none;margin-bottom:16px;padding:18px}
 .discount-filter:has(#discount-search):not(:has(#discount-application)){grid-template-columns:minmax(180px,2fr) minmax(140px,1fr) auto}
 .discount-filter .admin-actions{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;justify-content:flex-end;margin:0}
 .discount-filter .admin-actions>button{width:auto;white-space:nowrap}
 .discount-validity{display:grid;gap:4px;line-height:1.35}
-.discount-validity small{font-size:12px;color:var(--muted)}
+.discount-validity small{font-size:12px;color:var(--secondary)}
 .discount-editor{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(250px,1fr);align-items:start;gap:18px;max-width:1350px}
 .discount-editor-main,.discount-editor-summary{min-width:0}
 .discount-editor-main .discount-panel{margin-bottom:14px}
@@ -56,7 +56,7 @@
 .discount-empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:34px 16px;color:var(--text)}
 .discount-empty svg{width:36px;height:36px;color:var(--action)}
 .discount-empty h2{font-size:17px;margin:0}
-.discount-empty p{margin:0;color:var(--muted)}
+.discount-empty p{margin:0;color:var(--secondary)}
 .discount-review-dialog{width:min(620px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 64px #0003;overflow:auto}
 .discount-review-dialog::backdrop{background:#11182766}
 .discount-review-dialog>header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border);gap:12px}
@@ -66,5 +66,12 @@
 .discount-page button:focus-visible,.discount-page input:focus-visible,.discount-page select:focus-visible{outline:2px solid var(--action);outline-offset:2px}
 @media(max-width:1150px){.discount-filter{grid-template-columns:repeat(3,minmax(0,1fr))}.discount-filter:has(#discount-search):not(:has(#discount-application)){grid-template-columns:repeat(2,minmax(0,1fr))}.discount-filter .admin-actions{grid-column:1/-1;justify-content:flex-start}}
 @media(max-width:1023px){.discount-editor{grid-template-columns:1fr}.discount-editor-summary{position:static}.discount-detail-grid{grid-template-columns:1fr}}
-@media(max-width:767px){.discount-filter,.discount-filter:has(#discount-search):not(:has(#discount-application)),.discount-filter-grid{grid-template-columns:1fr}.discount-panel{padding:16px}.discount-filter{padding:14px}.discount-filter .admin-actions{justify-content:stretch}.discount-filter .admin-actions>button{flex:1}.discount-section-heading>button{min-height:44px}.discount-page .admin-footer button{width:100%}.discount-page .directory-table .directory-actions{width:auto}.discount-review-dialog>header,.discount-review-body,.discount-review-actions{padding:14px}.discount-review-actions button{flex:1}.discount-remove{width:44px;height:44px}.discount-product-search{max-width:none;width:100%}}
+@media(max-width:767px){.discount-filter,.discount-filter:has(#discount-search):not(:has(#discount-application)),.discount-filter-grid{grid-template-columns:1fr}.discount-panel{padding:16px}.discount-filter{padding:14px}.discount-filter .admin-actions{justify-content:stretch}.discount-filter .admin-actions>button{flex:1}.discount-section-heading>button{min-height:44px}.discount-page .admin-footer button{width:100%}.discount-page .directory-table th.directory-actions{width:auto}.discount-review-dialog>header,.discount-review-body,.discount-review-actions{padding:14px}.discount-review-actions button{flex:1}.discount-remove{width:44px;height:44px}.discount-product-search{max-width:none;width:100%}}
 @media(max-width:359px){.discount-panel{padding:12px}.discount-option{padding:10px}}
+
+.discount-eligibility-group{display:grid;gap:10px;min-width:0}
+.discount-eligibility-group+.discount-eligibility-group{border-top:1px solid var(--border);padding-top:14px}
+.discount-eligibility-group h3{font-size:14px;margin:0;color:var(--text)}
+.discount-progress{padding:16px 20px;margin-bottom:18px;display:grid;gap:8px}
+.discount-progress progress{width:100%;height:10px;accent-color:var(--action)}
+.discount-progress p{margin:0;color:var(--secondary);font-size:13px}
