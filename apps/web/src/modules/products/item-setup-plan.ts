@@ -6,7 +6,11 @@ import {P,validProductImage} from './product-api.ts';
 export type TaxChoice={id:string;name:string};
 export type SetupDraft={purchase:string;sale:string;minimum:string;mrp:string;discount:''|'true'|'false';tax:TaxChoice|null;files:File[]};
 export type InitialRate=Omit<ProductRatePatch,'expectedVersion'|'requestKey'>;
-export type SetupPlan={sku:ProductSkuDraft;rate:InitialRate;files:File[]};
+export type ImageStage={stageId:string;expiresAt:string};
+export type SetupPlan={sku:ProductSkuDraft;rate:InitialRate;files:File[];stages?:ImageStage[]};
+export function confirmedImageStages(files:readonly File[],uploaded:ReadonlyMap<File,ImageStage>,now=Date.now()):ImageStage[]{
+ return files.map(file=>{const stage=uploaded.get(file);if(!stage||!Number.isFinite(Date.parse(stage.expiresAt))||Date.parse(stage.expiresAt)<=now)throw new FormInputFault('Upload or refresh all selected images before saving the item.');return stage;});
+}
 export type InitialSetup={actor:string;policyVersion:string;plans:SetupPlan[]};
 export const blankSetup=():SetupDraft=>({purchase:'',sale:'',minimum:'',mrp:'',discount:'',tax:null,files:[]});
 export function setupGrants(actions:readonly string[]){
