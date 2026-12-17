@@ -2068,7 +2068,8 @@
     "method": "OWNER_DELEGATED_DESIGN_SELF_REVIEW_NOT_INDEPENDENT",
     "artifacts": {
       "modules/discounts/uiux.md": {
-        "git_blob": "1f35130a552dd47fbfe38f27e943afa6d30c4c8c"
+        "git_blob": "1f35130a552dd47fbfe38f27e943afa6d30c4c8c",
+        "sha256": "b6b7ebbd6cbdc220cfb9441ad0080628ed89f8ec3ee4cc0a72dcb8c6d12fd89e"
       }
     },
     "reference_sha256": {
@@ -2080,7 +2081,7 @@
       "rule form": "3640c572dc30c6ae5a79d7f5728d89498d2e43938ea3ad57af62f21428ca07d9",
       "overview/details board": "d80f3ee9b587c1e22d93670170602712358e0986d8d7b0d321b979df1d3c955f"
     },
-    "reference_evidence": "Original PNG bytes inspected and SHA-256 computed locally; conversation attachments, not binary Git blobs. Written UIUX bound to exact Git blob; SHA256 of written artifact pending calculation.",
+    "reference_evidence": "Original PNG bytes inspected and SHA-256 computed locally; conversation attachments, not binary Git blobs. Written UIUX exact Git blob and SHA-256 verified by readback.",
     "reviewer": "ChatGPT (GPT-6.2)"
   }
 }
