@@ -12,12 +12,12 @@ import {walletApi,inrText} from './wallet-api.ts';
 import type {WalletDirectoryFilters} from './wallet-api.ts';
 
 type BranchOption={id:string;name:string};
-type Props={me:AuthMe;customer?:CustomerMinimal;revision?:number;onUnauthorized:()=>void;onOpenCustomer?:(customer:CustomerMinimal)=>void;renderCustomerPicker?:(customer:CustomerMinimal|null,onSelect:(customer:CustomerMinimal|null)=>void)=>ReactNode};
+type Props={me:AuthMe;active?:boolean;customer?:CustomerMinimal;revision?:number;onUnauthorized:()=>void;onOpenCustomer?:(customer:CustomerMinimal)=>void;renderCustomerPicker?:(customer:CustomerMinimal|null,onSelect:(customer:CustomerMinimal|null)=>void)=>ReactNode};
 const dateLabel=(s:string)=>new Date(s).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'});
 const countLabel=(s:string|undefined)=>s===undefined?undefined:BigInt(s).toLocaleString('en-IN');
 type Source=NonNullable<WalletDirectoryFilters['source']>;
 
-export function WalletDirectoryPanel({me,customer,revision=0,onUnauthorized,onOpenCustomer,renderCustomerPicker}:Props){
+export function WalletDirectoryPanel({me,customer,revision=0,active=true,onUnauthorized,onOpenCustomer,renderCustomerPicker}:Props){
  const fixed=!!customer,field=useId();
  const [chosen,setChosen]=useState<CustomerMinimal|null>(null),[branches,setBranches]=useState<BranchOption[]>([]),[from,setFrom]=useState(''),[to,setTo]=useState(''),[source,setSource]=useState<Source|''>(''),[direction,setDirection]=useState<'CREDIT'|'DEBIT'|'ALL'>(fixed?'ALL':'CREDIT');
  const [filters,setFilters]=useState<WalletDirectoryFilters>(()=>({customerId:customer?.id,direction:fixed?'ALL':'CREDIT'})),[pages,setPages]=useState<(string|null)[]>([null]),[pageRevision,setPageRevision]=useState(revision),[rev,setRev]=useState(0),[detail,setDetail]=useState<WalletDirectoryEntry|null>(null),[error,setError]=useState<Notice|null>(null);
@@ -25,7 +25,7 @@ export function WalletDirectoryPanel({me,customer,revision=0,onUnauthorized,onOp
  const currentPages=pageRevision===revision?pages:[null],cursor=currentPages.at(-1)??null,key=JSON.stringify([me.user.id,me.policyVersion,filters,cursor,rev,revision]),current=result?.key===key?result:null,data=current?.data;
  const allowed=me.deliveredActions.includes('wallet.history_view')&&me.deliveredActions.includes('customers.lookup')&&me.deliveredActions.includes('customers.view');
  useEffect(()=>{if(pageRevision!==revision){setPageRevision(revision);setPages([null]);setDetail(null);}},[revision,pageRevision]);
- useEffect(()=>{if(!allowed)return;let live=true;void walletApi.directory(filters,cursor).then(data=>{if(live)setResult({key,data,error:null});}).catch(e=>{if(live){const error=notice(e);setResult({key,data:null,error});if(error.status===401)onUnauthorized();}});return()=>{live=false;};},[key,allowed]);
+ useEffect(()=>{if(!allowed||!active)return;let live=true;void walletApi.directory(filters,cursor).then(data=>{if(live)setResult({key,data,error:null});}).catch(e=>{if(live){const error=notice(e);setResult({key,data:null,error});if(error.status===401)onUnauthorized();}});return()=>{live=false;};},[key,allowed,active]);
  function update(next:WalletDirectoryFilters){setFilters(next);setPages([null]);setDetail(null);setError(null);setRev(n=>n+1);}
  function apply(){if(from&&to&&from>to){setError({message:'Choose an end date on or after the start date.'});return;}update({customerId:customer?.id??chosen?.id,locationIds:branches.length?branches.map(b=>b.id).join(','):undefined,from:from||undefined,to:to||undefined,direction:fixed?direction:'CREDIT',source:source||undefined});}
  function clear(){setChosen(null);setBranches([]);setFrom('');setTo('');setSource('');setDirection(fixed?'ALL':'CREDIT');update({customerId:customer?.id,direction:fixed?'ALL':'CREDIT'});}
@@ -41,6 +41,7 @@ export function WalletDirectoryPanel({me,customer,revision=0,onUnauthorized,onOp
   {key:'count',label:'Credit transactions',value:countLabel(data?.creditCount),icon:'receipt',tone:'primary'},
   {key:'customers',label:'Customers credited',value:countLabel(data?.customerCount),icon:'users',tone:'neutral'}
  ];
+ if(!active)return null;
  if(!allowed)return <section className="workspace-card wallet-panel"><p role="alert">You do not have access to the transaction directory.</p></section>;
  return <section className="wallet-ledger wallet-directory" aria-label={fixed?'Customer store credit history':'Store credit directory'}>
  <SummaryCards cards={cards} busy={!current} label={fixed?'Customer transaction totals':'Store credit totals'} caption={!current?'Loading totals…':current.error?'Totals unavailable. Refresh to try again.':fixed?'Totals follow applied filters across all pages. Net movement is not the available balance.':'Credits across your authorized branches and applied filters, including all result pages.'}/>
