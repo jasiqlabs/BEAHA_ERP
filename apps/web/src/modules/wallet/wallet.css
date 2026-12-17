@@ -48,7 +48,7 @@
 .wallet-positive{color:var(--success)}
 .wallet-negative{color:var(--text)}
 .wallet-ledger .directory-number{font-variant-numeric:tabular-nums}
-.wallet-ledger .directory-actions{width:116px;white-space:nowrap}
+.wallet-ledger .directory-actions{width:88px;white-space:nowrap}
 .wallet-empty{display:grid;gap:8px;justify-items:center;text-align:center;padding:28px;min-width:0}
 .wallet-empty h2,.wallet-empty h3,.wallet-empty p{margin:0}
 .wallet-empty>p{color:var(--secondary)}
@@ -96,11 +96,8 @@
 .wallet-directory-filters .wallet-filter-actions{grid-column:1/-1;padding-top:0;justify-content:flex-end}
 .wallet-directory-filters .searchable-select{min-width:0}
 .wallet-directory-filters .admin-select{min-height:42px;width:100%;min-width:0}
-.wallet-directory .directory-table th.directory-actions{width:132px}
 .wallet-directory .directory-table th.directory-number{width:128px}
 .wallet-directory .directory-table th.directory-status{width:86px}
-.wallet-directory .directory-table .directory-actions .text-button{min-height:32px;white-space:normal;overflow-wrap:anywhere;padding:4px 0}
-.wallet-directory .wallet-row-actions{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .wallet-directory .directory-value .enterprise-record-name{max-width:100%;min-width:0;white-space:normal}
 .wallet-directory .directory-value .enterprise-avatar{flex:none}
 .wallet-credit-only{display:contents}
@@ -112,8 +109,6 @@
  .wallet-directory-filters>.searchable-select,.wallet-directory-filters>.wallet-branch-picker{grid-column:1/-1}
  .wallet-directory-filters .wallet-filter-actions{justify-content:stretch}
  .wallet-directory-filters .wallet-filter-actions>button{flex:1 1 120px;min-height:44px}
- .wallet-directory .directory-table .directory-actions .text-button{min-height:44px}
- .wallet-directory .wallet-row-actions{flex-direction:row;flex-wrap:wrap;gap:4px 12px}
  .wallet-directory .directory-summary-value{font-size:22px}
 }
 @media(max-width:380px){.wallet-directory-filters{grid-template-columns:minmax(0,1fr)}}
