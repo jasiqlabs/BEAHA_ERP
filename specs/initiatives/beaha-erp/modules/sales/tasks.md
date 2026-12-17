@@ -420,5 +420,9 @@ Source walkthrough recorded for all 43 original cases (including retained earlie
 ### Outstanding-payment amendment progress — 17 December 2026
 | Story | State | Evidence / next |
 | --- | --- | --- |
-| US-004 | BLOCKED | Planning amendment authored; private domain rule candidate may start only after exact design/reference/story verification; full receiving guard and migration/receipt policy before public write. Actual runtime/independent NOT_RUN. |
+| US-004 | IN_PROGRESS | Private arithmetic source candidate started after scoped design approval; 7 focused tests and isolated strict TS check passed. Full owner implementation, receiving guard, runtime and independent review pending. All story end-to-end QA NOT_RUN. |
 | US-005 | BLOCKED | Verified correction entitlement/period and US004 prerequisite required; no activation. |
+
+
+#### 17 December private arithmetic checkpoint
+Pure neutral policy only; not imported by runtime or API, no migrations or grants. Exact source SHA-256 f6e3988a59c585e1ae9346dd92c43a2fcf04ba659bc35c122702927ef1bbda53; exact test SHA-256 e26c6384d84275df4395f3b8292227acc9701d3ebe8c6d46cdd7f7e8fed79865. Same-agent code review; found and fixed parameter-property strip incompatibility and rejected whitespace/noncanonical money; re-review no open arithmetic findings within this narrow slice. Caller must validate verified source and lock before invoking; no concurrent transaction or provider claim. 7/7 PASS; node v22.16.0 --experimental-strip-types --test on exact isolated bytes; PASS tsc 5.8.3 strict noUncheckedIndexedAccess ES2022 nodenext noEmit on exact isolated source. First strip-only run failed for TypeScript parameter property; corrected and reran. Locked full build, DB, HTTP, actual browser, resolver and independent review NOT_RUN. Partial unit evidence for US004-QA01/02/06; all original/new end-to-end QA remain NOT_RUN. No deployment or merge.
