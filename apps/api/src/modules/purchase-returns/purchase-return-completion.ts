@@ -6,6 +6,7 @@ import {resolveScope} from '../locations/public.ts';
 import {removePurchaseReturnStock} from '../inventory/public.ts';
 import type {PurchaseReturnStockLine} from '../inventory/public.ts';
 import {purchaseReturnReason,purchaseReturnSource} from './purchase-return-source-service.ts';
+import {hasLaterPurchaseSettlement} from '../purchases/public.ts';
 import {validatePurchaseReturnSelection,PurchaseReturnEligibilityError} from './purchase-return-eligibility.ts';
 import {minor,purchaseSourceDigest,preparePurchaseReturn,settlementEntries,signPurchaseReturn,matchesPurchaseReturn,PurchaseReturnMoneyError,PurchaseReturnPermissionError} from './purchase-return-financial.ts';
 import type {PurchaseSource,Authority,History,PriorAmounts,Settlement,Selection,Basis} from './purchase-return-financial.ts';
@@ -112,6 +113,7 @@ export async function completePurchaseReturn(tx:Tx,a:AuthorizedIdentity,raw:unkn
  const old=await prior(tx,a,x.requestKey);if(old){if(old.location_id!==x.locationId)throw denied();assertSamePayload(old.payload_digest,digest);return outcome(tx,a,old);}
  await scoped(tx,a,x.locationId,ACTION,'ACTIVE_WRITE');await settlementScope(tx,a,x.locationId,entries,'ACTIVE_WRITE');
  const {source,eligibility}=await purchaseReturnSource(tx,a,x.locationId,x.originalPurchaseRef,'complete');
+ if(await hasLaterPurchaseSettlement(tx,source.purchaseRef))throw config();
  const selection=checked(()=>validatePurchaseReturnSelection(eligibility,x.lines)),policy=await authority(tx,source);
  if(!policy)throw config();
  const history=await financialHistory(tx,source);

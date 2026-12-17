@@ -1,6 +1,6 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {invalid,requireActions,denied} from '../identity/public.ts';
-import {originalSaleCandidates,originalSaleEligibility} from '../sales/public.ts';
+import {originalSaleCandidates,originalSaleEligibility,hasLaterSaleSettlement} from '../sales/public.ts';
 import {eligibleSoldReturnUnits} from '../inventory/public.ts';
 import {buildReturnEligibility,validateReturnSelection,ReturnEligibilityError} from './return-eligibility.ts';
 import {prepareFinancialReturn,signFinancialReturn} from './return-financial-review.ts';
@@ -52,6 +52,7 @@ export async function reviewReturnEligibility(tx:Tx,a:AuthorizedIdentity,branchI
  const {source,eligibility}=await returnSource(tx,a,branchId,saleRef,'quote');
  const selection=checked(()=>validateReturnSelection(eligibility,lines));
  const unavailable={status:'CONFIG_REQUIRED' as const,invoiceDisplay:source.invoiceDisplay,selection,message:'Return financial rules must be configured and verified before calculating or completing this return.'};
+ if(await hasLaterSaleSettlement(tx,source.saleRef))return {...unavailable,message:'Payment history needs verification before this return can be completed.'};
  if(!resolveFinancial)return unavailable;
  const authority=await resolveFinancial(tx,a,source);if(!authority)return unavailable;
  const history=await financialHistory(tx,source.saleRef);
@@ -72,6 +73,7 @@ export async function prepareLockedReturnCompletion(tx:Tx,a:AuthorizedIdentity,i
  const reason=returnReason(input.reason);
  const {source,eligibility}=await returnSource(tx,a,input.branchId,input.originalSaleRef,'complete');
  const selection=checked(()=>validateReturnSelection(eligibility,input.lines));
+ if(await hasLaterSaleSettlement(tx,source.saleRef))throw new ApiFault(409,{code:'RETURN_CONFIG_REQUIRED',message:'Payment history needs verification before this return can be completed.'});
  const authority=await resolveFinancial(tx,a,source);
  if(!authority)throw new ApiFault(409,{code:'RETURN_CONFIG_REQUIRED',message:'Verified return financial rules are required before completing this return.'});
  const history=await financialHistory(tx,source.saleRef);

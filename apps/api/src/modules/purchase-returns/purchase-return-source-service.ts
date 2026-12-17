@@ -1,6 +1,6 @@
 import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {denied,invalid,requireActions} from '../identity/public.ts';
-import {originalPurchaseCandidates,originalPurchaseEligibility} from '../purchases/public.ts';
+import {originalPurchaseCandidates,originalPurchaseEligibility,hasLaterPurchaseSettlement} from '../purchases/public.ts';
 import {eligiblePurchaseReturnStock} from '../inventory/public.ts';
 import {buildPurchaseReturnEligibility,validatePurchaseReturnSelection,PurchaseReturnEligibilityError} from './purchase-return-eligibility.ts';
 type PriorRow={source_purchase_line_id:string;base_qty:string;unit_id:string|null};
@@ -45,6 +45,7 @@ export async function reviewPurchaseReturnEligibility<T>(tx:Tx,a:AuthorizedIdent
  if(settlement.length&&!financial)throw denied();
  const {source,eligibility}=await purchaseReturnSource(tx,a,locationId,purchaseRef,'quote');
  const selection=checked(()=>validatePurchaseReturnSelection(eligibility,lines));
+ if(await hasLaterPurchaseSettlement(tx,source.purchaseRef))return {status:'CONFIG_REQUIRED' as const,invoiceDisplay:source.invoiceDisplay,selection,message:'Payment history needs verification before this purchase return can be completed.'};
  if(financial)return financial(tx,a,source,selection,normalizedReason,settlement);
  return {status:'CONFIG_REQUIRED' as const,invoiceDisplay:source.invoiceDisplay,selection,message:'Verified supplier return and settlement rules are required before calculating or completing this purchase return.'};
 }

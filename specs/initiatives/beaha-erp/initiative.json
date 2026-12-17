@@ -7972,7 +7972,7 @@
     "plan": "outstanding-payment-management-plan.md",
     "plan_commit": "c3d7649fbb4301df2580ddc9fbd10502db7b290b",
     "stage": "DEVELOPMENT_PRIVATE_CHECKPOINT",
-    "status": "SETTLEMENT_SCHEMA_AND_RETURN_GUARDS_SOURCE_CANDIDATE",
+    "status": "ORDINARY_SETTLEMENT_TRANSACTION_SOURCE_CANDIDATE",
     "draft_prd": {
       "commit": "fa7f572cdda1a42bb9371756e0eebffc3c61d466",
       "blob": "31a7a4d1ff755599a430283fa71a3f1c17fd7c92",
@@ -8018,7 +8018,7 @@
       "Resolver and exact public owner contract/readiness verification, restricted DB integration and independent review before public story acceptance",
       "Named authorized Neon QA branch is archived; restore authorized isolated test capability before actual transaction/migration verification. No substitute live database."
     ],
-    "next": "Owner transaction/store/service, public contract and actual activation rules; receiving quote/complete source guard; read projections/UI/report integrations. Before any posting, verify actual receipt/voucher and mode authority and approve app INSERT/action grants; do not widen in this checkpoint.",
+    "next": "Verified authority integration, app posting grants/registration, typed contracts, new receipt rendering, read projections and consumer UI/report. Correction/return debt-first blocked by verified facts; all runtime/independent checks deferred to local.",
     "approved_prd_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
     "approved_hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998",
     "module_drafts": {
@@ -8330,6 +8330,14 @@
       "review": "Same-agent database/finance source review only; source columns checked against migrations 061,037,090,093,096,098, latest prefix 115. Explicit composite FK and unique business reference, immutable events, numeric aggregate, original header lock, rejects overpayment, mismatched before/after, finance, historical return combinations, non-current transaction snapshots. Server time in Asia/Kolkata. Existing RC return transaction path unchanged when no later events; non-RC legacy return use not verified. Runtime migration compatibility, app-role grants, locking/concurrency, legacy regression and independent DB review NOT_RUN. No source completion.",
       "runtime": "NOT_RUN_OWNER_LOCAL_VERIFICATION",
       "remaining": "Owner transaction/store/service, public contract and actual activation rules; receiving quote/complete source guard; read projections/UI/report integrations. Before any posting, verify actual receipt/voucher and mode authority and approve app INSERT/action grants; do not widen in this checkpoint."
+    },
+    "transaction_candidate": {
+      "entry": "9e10e69c497608b6d2856fdea16f3f691c0e6226",
+      "scope": "Ordinary owner transaction source candidate for BE13/BE08; strict purchase input and source reconciliation; current authorization, original scope, same header lock, current later net, protected policy resolver interface, operation digest/advisory lock/replay, immutable insert/result/status and both legacy return quote/complete guards. Actual policy resolver, grant and route registration intentionally absent until approval/verification; no reversal or debt-offset enabled.",
+      "review": "Same-agent source review (not independent), exact current owner public seams and migration columns checked. No customer/supplier identity edits, invoice/stock/wallet writes or fabricated mode authority. Old return quote/complete now checks new table; migrations/grants 116–118 are required before runtime, legacy test doubles may need adjustment. Both stores require real protected mode/document authority callback and return presence adapter; app INSERT privileges intentionally withheld. No route or client consumes unverified contracts. Need exact public contract, receipt/voucher rendering and verified authority before exposure. Existing scoped auth transaction wraps durable result; source not executed.",
+      "tests": "NOT_RUN_OWNER_LOCAL_VERIFICATION",
+      "qa": "Partial source trace: BE13/BE08 US004 QA01–08/10 and BE16/17 US004 QA02–04; no full per-case or UI acceptance. No source closure.",
+      "remaining": "Verified authority integration, app posting grants/registration, typed contracts, new receipt rendering, read projections and consumer UI/report. Correction/return debt-first blocked by verified facts; all runtime/independent checks deferred to local."
     }
   }
 }

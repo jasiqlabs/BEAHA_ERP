@@ -24,3 +24,6 @@ export {saleTaxSourceLabels} from './sale-tax-report.ts';
 export {saleReportChoices} from './report-choices.ts';
 
 export {purchasingCustomerIds} from './sales-customer-directory.ts';
+
+/** Return-owner receiving read only; original header lock required. */
+export {hasLaterSaleSettlement} from './sales-settlement-service.ts';
