@@ -1,4 +1,4 @@
-import type {WalletBalance,WalletCreditInput,WalletCreditReceipt,WalletCurrentBalance,WalletHistoryPage,WalletHistoryEntry} from '@beaha/contracts';
+import type {WalletBalance,WalletCreditInput,WalletCreditReceipt,WalletCurrentBalance,WalletHistoryPage,WalletHistoryEntry,WalletDirectoryPage,WalletDirectoryEntry} from '@beaha/contracts';
 import {bad,record,string,page,segment,read,write,params} from '../identity/admin-api.ts';
 export const W={credit:'wallet.credit',balance:'wallet.balance_view',history:'wallet.history_view'} as const;
 const MAX=9223372036854775807n;
@@ -26,7 +26,36 @@ export function historyPage(v:unknown):WalletHistoryPage{
  if(p.items.length>25||new Set(p.items.map(e=>e.entryRef)).size!==p.items.length||p.nextCursor!==null&&!/^[A-Za-z0-9_-]{1,4096}$/.test(p.nextCursor))return bad();
  return {...p,netMinor};
 }
+
+export type WalletDirectoryFilters={customerId?:string;locationIds?:string;from?:string;to?:string;direction?:'CREDIT'|'DEBIT'|'ALL';source?:'MANUAL_CREDIT'|'RETURN_CREDIT'|'SALE_DEBIT'};
+function aggregate(v:unknown,signed=false){
+ const s=string(v);if(!(signed?/^(0|-?[1-9][0-9]{0,39})$/:/^(0|[1-9][0-9]{0,39})$/).test(s))return bad();return s;
+}
+function businessLabel(v:unknown,max:number){const s=string(v);if(!s.trim()||[...s].length>max||/[\u0000-\u001f\u007f]/u.test(s)||/^[0-9a-f-]{36}$/i.test(s))return bad();return s;}
+export function directoryPage(v:unknown,filters:WalletDirectoryFilters={}):WalletDirectoryPage{
+ const x=record(v);exactFields(x,['creditMinor','debitMinor','netMinor','creditCount','customerCount','items','nextCursor']);
+ const creditMinor=aggregate(x.creditMinor),debitMinor=aggregate(x.debitMinor),netMinor=aggregate(x.netMinor,true),creditCount=aggregate(x.creditCount),customerCount=aggregate(x.customerCount);
+ if(BigInt(creditMinor)-BigInt(debitMinor)!==BigInt(netMinor)||BigInt(customerCount)>BigInt(creditCount)||(creditCount==='0')!==(creditMinor==='0')||(creditCount==='0')!==(customerCount==='0'))return bad();
+ const direction=filters.direction??'CREDIT';
+ if(direction==='CREDIT'&&debitMinor!=='0'||direction==='DEBIT'&&creditMinor!=='0')return bad();
+ const p=page(v,raw=>{
+  const e=record(raw);exactFields(e,['entryRef','direction','amountMinor','locationName','sourceLabel','referenceDisplay','at','customer','actorDisplay']);
+  const {customer:rawCustomer,actorDisplay:rawActor,...entry}=e;
+  const h=historyPage({netMinor:'0',items:[entry],nextCursor:null}).items[0]!;
+  const customer=record(rawCustomer);exactFields(customer,['id','name','mobileDisplay']);
+  const id=ref(customer.id),name=businessLabel(customer.name,120),mobileDisplay=string(customer.mobileDisplay);
+  if(!/^\+91 •{6}[0-9]{4}$/.test(mobileDisplay)||filters.customerId&&id!==filters.customerId||direction!=='ALL'&&h.direction!==direction)return bad();
+  const source=filters.source;
+  if(source&&h.sourceLabel!==({MANUAL_CREDIT:'Manual credit',RETURN_CREDIT:'Return credit',SALE_DEBIT:'Sale debit'} as const)[source])return bad();
+  return {...h,customer:{id,name,mobileDisplay},actorDisplay:businessLabel(rawActor,120)} satisfies WalletDirectoryEntry;
+ });
+ if(p.items.length>25||new Set(p.items.map(e=>e.entryRef)).size!==p.items.length||p.nextCursor!==null&&!/^[A-Za-z0-9_-]{1,4096}$/.test(p.nextCursor))return bad();
+ const credits=p.items.filter(e=>e.direction==='CREDIT'),debits=p.items.filter(e=>e.direction==='DEBIT');
+ if(BigInt(credits.length)>BigInt(creditCount)||BigInt(new Set(credits.map(e=>e.customer.id)).size)>BigInt(customerCount)||credits.reduce((sum,e)=>sum+BigInt(e.amountMinor),0n)>BigInt(creditMinor)||debits.reduce((sum,e)=>sum+BigInt(e.amountMinor),0n)>BigInt(debitMinor))return bad();
+ return {creditMinor,debitMinor,netMinor,creditCount,customerCount,...p};
+}
 export const walletApi={
+ async directory(filters:WalletDirectoryFilters,cursor:string|null):Promise<WalletDirectoryPage>{return directoryPage(await read('/wallet/credit-directory'+params({...filters,cursor,limit:25})),filters);},
  async balance(id:string,locationId:string):Promise<WalletBalance>{const x=record(await read('/wallet/customers/'+segment(id)+'/balance'+params({locationId})));exactFields(x,['customerId','balanceMinor','version']);if(ref(x.customerId)!==id)return bad();return {customerId:id,...balance({balanceMinor:x.balanceMinor,version:x.version})};},
  async history(id:string,filters:{locationIds?:string;from?:string;to?:string},cursor:string|null){return historyPage(await read('/wallet/customers/'+segment(id)+'/entries'+params({...filters,cursor,limit:25})));},
  async historyBranches(search:string,cursor:string|null){const raw=record(await read('/wallet/history-branches'+params({search,cursor,limit:25})));exactFields(raw,['items','nextCursor']);const p=page(raw,v=>{const x=record(v);exactFields(x,['id','name']);return {id:ref(x.id),name:string(x.name)};});if(p.items.length>25||new Set(p.items.map(e=>e.id)).size!==p.items.length||p.nextCursor!==null&&!/^[A-Za-z0-9_-]{1,4096}$/.test(p.nextCursor))return bad();return p;},
