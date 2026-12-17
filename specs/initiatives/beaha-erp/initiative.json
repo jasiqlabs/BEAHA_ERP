@@ -7972,7 +7972,7 @@
     "plan": "outstanding-payment-management-plan.md",
     "plan_commit": "c3d7649fbb4301df2580ddc9fbd10502db7b290b",
     "stage": "MODULE_PLANNING",
-    "status": "CORE_OWNER_PLANNING_DRAFTED",
+    "status": "SETTLEMENT_RETURN_DESIGNS_DRAFTED",
     "draft_prd": {
       "commit": "fa7f572cdda1a42bb9371756e0eebffc3c61d466",
       "blob": "31a7a4d1ff755599a430283fa71a3f1c17fd7c92",
@@ -8017,7 +8017,7 @@
       "Verified return and correction entitlement/period/CA evidence before affected activation",
       "Exact affected module/DLD/UIUX/story approvals, visual bytes and concrete prerequisite contracts before source."
     ],
-    "next": "Complete receiving return/customer/report designs, verify exact patterns, contracts and readiness before implementation. Preserve original approvals.",
+    "next": "Finish customer/report receiving module design and integrate cross-module readiness.",
     "approved_prd_sha256": "d81f4f5f886a608076bbf584d31f4b86a6be7f20db9e43bf52ebc6a2b3193527",
     "approved_hld_sha256": "934a95da1a064d04d4c5ecb9a6f761c5744a18b404cfafc2636077fbb4d28998",
     "module_drafts": {
@@ -8056,6 +8056,40 @@
         ],
         "qa_cases": 13,
         "status": "DRAFT_DETAILED_DESIGN_AND_STORY_REVIEW_PENDING_RETURN_GUARD"
+      },
+      "sales-returns": {
+        "artifacts": {
+          "module.md": "07c65d81fd13de0723df187df3e635b1155373f3984c7a921a285a9641a3e3ce",
+          "dld.md": "3d7e3e96ec6598f8226c7d402dee3ea88b159e693663fc342ab05ec90934d156",
+          "uiux.md": "60a5245543fc3e5203a78d66e80ca4b99ce413f92766311a27c32aac51b399e1",
+          "tasks.md": "230b7ca25731ad256f200a449b17e05a73e140c7c7a420aca2f4448136cba8c2"
+        },
+        "task_definitions_sha256": "d6d7ef086ea3871e49c730a2acbf87195dac5d22f9be86e2679959f1fb5610d2",
+        "original_task_prefix_sha256": "facfa1e1abcd71b7cd53b5b01502ddba99de6767845108462bfc21200239701a",
+        "reference_sha256": "6d9ee83d88956cb6795fa6f8fc2eff353891d89f4a94cc95d15633214aa23170",
+        "reference_blob": "d56861a8b5ff05066204a4eb3929ef1a6a760eef",
+        "story_ids": [
+          "US-004"
+        ],
+        "qa_cases": 7,
+        "status": "DRAFT_RECEIVING_GUARD_AND_CONDITIONAL_RETURN_RULE"
+      },
+      "purchase-returns": {
+        "artifacts": {
+          "module.md": "2f05a519731e3cea7bf417f3a155a1293983d49ab271cf67025fe7ed5c2de9a1",
+          "dld.md": "46fee5d71dcaef04413ee9a363209155771d89ab98fb3a665ab6c3bb7c91c4b3",
+          "uiux.md": "3e8669d85ef60f1fd48262ce3f1e883511eb8aa394c13a3b57c1d28de5c0e414",
+          "tasks.md": "c2093d1b5b2acd8e5f4e979089cfd3b226fc72409c7722cb7d3e2187ae0d259d"
+        },
+        "task_definitions_sha256": "1b2f6715a0905552cb114c4560746435ae018eacd1e3dd453a406fe6e74a59c1",
+        "original_task_prefix_sha256": "9a179153f065b058dbcfe732ccb0caed68b40293216d13badad653d40ce4cf24",
+        "reference_sha256": "796a6d53cd32fc35e61a50e821ffa980586c908bc75ebd9f229366528c678be5",
+        "reference_blob": "ac1d6aa707df1a218a8b1a8b1aca2a006fdebbb7",
+        "story_ids": [
+          "US-004"
+        ],
+        "qa_cases": 7,
+        "status": "DRAFT_RECEIVING_GUARD_AND_CONDITIONAL_RETURN_RULE"
       }
     }
   }

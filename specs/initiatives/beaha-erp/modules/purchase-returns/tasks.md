@@ -53,6 +53,23 @@ US-003-QA07 | Committed return; source price changes; separate service return | 
 Verification: trace original QA through UI, API, auth, owner persistence and applicable consumer; actual isolated DB/provider/visual tests and independent source closure later, NOT_RUN. Unauthorized access or duplicate return specifically tested.
 Dependencies: US-002.
 
+
+## Outstanding-payment amendment — owner-authorized conditional task definition
+
+### US-004 — Preserve return integrity with subsequent invoice settlements
+Outcome: Authorized return user receives correct verified entitlement or actionable safe block, and an invoice settlement cannot race a return into an incorrect balance.
+Requirements: FR-OP-006, OP-D05/06; existing FR-028/029 and BR-003/006.
+Scope: Purpose-bound receiving guard, original source lock and current settlement fact, backend/DB review then existing return review/confirmation/error patterns P02–P08, P09–P12; conditional debt treatment remains blocked until exact verified client/CA approval. Native NOT_APPLICABLE.
+Acceptance: US-004-QA01 | Ordinary original invoice with no later settlement | repeat existing valid return | Existing review, receipt/credit cap and stock effects unchanged | Original source/authority and original QA outcomes unchanged | Desktop Web, Tablet Web, Mobile Web
+US-004-QA02 | Original invoice with later payment, no verified revised entitlement | open review/try posting | Review required; no unsupported refund or debt adjustment | Current settlement source read under parent lock; no return/stock/wallet mutation | Desktop Web, Tablet Web, Mobile Web
+US-004-QA03 | Historical posted return with ambiguous debt treatment | attempt later settlement from owner | Review required, historical return still visible | Purpose-bound guard denies new money write; no implicit write-off | Desktop Web, Tablet Web, Mobile Web
+US-004-QA04 | Two operators race return and later settlement | submit both | Only safe eligible outcome; stale/review-required otherwise | Same original header lock and symmetric guard; no partial or duplicate effect | Desktop Web, Tablet Web, Mobile Web
+US-004-QA05 | Client/CA verified ordinary return debt-first rule, eligible 15,000, due 10,000, actual eligible received 20,000 | review then complete after exact separate approval | 10,000 debt adjustment and at most 5,000 verified residual settlement | Debt + cash refund/credit <= eligible value, no double adjustment, atomic stock/money/audit | Desktop Web, Tablet Web, Mobile Web
+US-004-QA06 | Unpaid or finance-linked/ambiguous payment, denied scope or revoked grant | attempt review/confirm | Zero eligible refund where unpaid or configuration/permission-required as applicable | No unverified external payment or lender settlement; no protected facts leaked | Desktop Web, Tablet Web, Mobile Web
+US-004-QA07 | Return completed then retry or race correction | recover original result and attempt incompatible reversal | Same return result; correction blocked when dependent | Immutable event, no second stock/refund/credit, original reversal guarded | Desktop Web, Tablet Web, Mobile Web
+Verification: Dual forward/reverse source trace each case, existing return unit/HTTP/DB/stock and concurrency rollback, permission, responsive browser and independent verification; actual NOT_RUN. QA05 conditional not executable before verified policy; no false PASS.
+Dependencies: Actual BE-08 later-settlement read contract and existing delivered return source; conditional money rule activation separately gated.
+
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
@@ -125,3 +142,9 @@ Entry 484b20634d779f7364b86ecc3a765c0f99d8164e; authorized branch and reviewed H
 
 ### US003 consolidated verification and BE17 module review — 30 November 2026
 Entry 854fb935c858b4d5d1186563839ec06c39e44bb7; authorized branch, exact Harness e9790436c302eb4b18a610dd6647b9b995244ccb, development/QA/database skills read. Separate-purpose same-agent expert review, NOT independent. History source 5d3b03b29dbd6edc84352321f541f0d1595da644 and pre-fix Web parser b66273cce411f3a9b57a5dfe776564cb919a89a5 verified by git hash-object. Initial actual Node22.16 --experimental-strip-types --test history+integration 11/11 PASS. Review found status-check receipt was structurally validated but not matched to the original reviewed invoice/amounts, unlike direct completion. Fix uses existing useLogicalMutation third callback payload (backward-compatible with earlier callbacks), original expected receipt in both paths; exact updated parser 27792497a89a2885b6a1ee349a43023c465498f5 and registered history test 96668d4d4366abf3641b404fec702ea9e4af637f verified by git hash-object; actual affected rerun 12/12 PASS, synthetic identity/Knex/HTTP boundaries. Other earlier unchanged tests retained. Exact committed OpenAPI and generated TS agree with API source using existing generation logic, seven BE17 routes, actual npm generation command NOT_RUN. Actual Neon QA isolated migration 096–099 plus completed synthetic original purchase with serialized device and service, posted return/stock journal/supplier settlement/operation/audit, forced deferred constraints, duplicate original physical row and operation denial, wrong acquisition FK, immutable original/header/line/authority, late-failure stock rollback, history scope predicates, full contained rollback PASS as migrator. Initial fixture failed on generated columns and missing base family unit, both fixed in fixture without product schema changes. Final executed combined SQL blob 04ad1dc8d8f68ca49c561c8881fe920746aa1607; reusable fixture body recorded separately without duplicating migrations. Actual branch read confirms prior restricted beaha_app purchase/inventory grants missing and migrator cannot assume app. No full locked Node24 dependency checkout, no app-role HTTP or two-session race, no full build/resolver/db_guard, no live React/Chromium (owner-directed), no actual legal posting authority, no independent reviewer. See qa.md for seven individual dual source walkthroughs, consolidated disposition and remaining gates. All 29 original IDs have dual source dispositions across this tracker and qa.md, not 29 integrated PASS. All three BE17 stories remain candidate IN_PROGRESS; no SOURCE_COMPLETE/TESTED/acceptance/release. Continue only named authorized dependency-ready candidate work; BE18 is next eligible candidate after actual dependencies confirmed.
+
+
+### Outstanding payment receiving progress
+| Story | State | Evidence / next |
+| --- | --- | --- |
+| US-004 | BLOCKED | Design draft complete; reconcile exact owner event contracts and approve guard; debt-first posting unverified. Runtime/independent NOT_RUN. |

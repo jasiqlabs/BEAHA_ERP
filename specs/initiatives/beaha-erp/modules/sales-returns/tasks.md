@@ -71,6 +71,23 @@ Verification: trace original QA through UI, API, auth, owner persistence and app
 
 Dependencies: US-002.
 
+
+## Outstanding-payment amendment — owner-authorized conditional task definition
+
+### US-004 — Preserve return integrity with subsequent invoice settlements
+Outcome: Authorized return user receives correct verified entitlement or actionable safe block, and an invoice settlement cannot race a return into an incorrect balance.
+Requirements: FR-OP-006, OP-D05/06; existing FR-028/029 and BR-003/006.
+Scope: Purpose-bound receiving guard, original source lock and current settlement fact, backend/DB review then existing return review/confirmation/error patterns R02–R08, R09–R12; conditional debt treatment remains blocked until exact verified client/CA approval. Native NOT_APPLICABLE.
+Acceptance: US-004-QA01 | Ordinary original invoice with no later settlement | repeat existing valid return | Existing review, receipt/credit cap and stock effects unchanged | Original source/authority and original QA outcomes unchanged | Desktop Web, Tablet Web, Mobile Web
+US-004-QA02 | Original invoice with later payment, no verified revised entitlement | open review/try posting | Review required; no unsupported refund or debt adjustment | Current settlement source read under parent lock; no return/stock/wallet mutation | Desktop Web, Tablet Web, Mobile Web
+US-004-QA03 | Historical posted return with ambiguous debt treatment | attempt later settlement from owner | Review required, historical return still visible | Purpose-bound guard denies new money write; no implicit write-off | Desktop Web, Tablet Web, Mobile Web
+US-004-QA04 | Two operators race return and later settlement | submit both | Only safe eligible outcome; stale/review-required otherwise | Same original header lock and symmetric guard; no partial or duplicate effect | Desktop Web, Tablet Web, Mobile Web
+US-004-QA05 | Client/CA verified ordinary return debt-first rule, eligible 15,000, due 10,000, actual eligible received 20,000 | review then complete after exact separate approval | 10,000 debt adjustment and at most 5,000 verified residual settlement | Debt + cash refund/credit <= eligible value, no double adjustment, atomic stock/money/audit | Desktop Web, Tablet Web, Mobile Web
+US-004-QA06 | Unpaid or finance-linked/ambiguous payment, denied scope or revoked grant | attempt review/confirm | Zero eligible refund where unpaid or configuration/permission-required as applicable | No unverified external payment or lender settlement; no protected facts leaked | Desktop Web, Tablet Web, Mobile Web
+US-004-QA07 | Return completed then retry or race correction | recover original result and attempt incompatible reversal | Same return result; correction blocked when dependent | Immutable event, no second stock/refund/credit, original reversal guarded | Desktop Web, Tablet Web, Mobile Web
+Verification: Dual forward/reverse source trace each case, existing return unit/HTTP/DB/stock and concurrency rollback, permission, responsive browser and independent verification; actual NOT_RUN. QA05 conditional not executable before verified policy; no false PASS.
+Dependencies: Actual BE-13 later-settlement read contract and existing delivered return source; conditional money rule activation separately gated.
+
 ## Execution progress
 | Story | State | Evidence / next |
 | --- | --- | --- |
@@ -193,3 +210,9 @@ Entry baf9131391771b29739c0770946936df579a7192; latest exact Harness e9790436c30
 
 ### BE16 database authority reconciliation — 30 November 2026
 Entry c46e8a9008f4c23e0ee51b77627633048668ef2e. Existing approved DLD protected exact-effect rule and BE17 reconciliation pattern, no change to business amounts, role permissions, UI or API. Sales completion service already verifies active actor-bound exact posting and review evidence under identity/source locks, but the deferred database aggregate trigger only checked totals/operation/audit. Forward migration 103 replaces the existing trigger function, preserving all original reconciliation and adding active matching review+posting authority, actor, source branch/customer/classification, null-safe template, current supported ordinary source and verified receipt bound. Same-agent database source review NOT independent; CRITICAL existing design, db_guard NOT_CHECKED because complete checkout/independent reviewer unavailable. Affected US-001-QA08, US-002-QA01/02/03/07/08/11 and original wallet receiving guards: before commit, mismatch causes 23514 and rolls back full UoW; no authorized effects bypass existing service/HMAC and current scope. No new grant, no migration persisted. Actual isolated Neon PG18.7 test on qa-be13-series-20261128 as beaha_migrator: exact replaced function body with pg_temp function qualifier, synthetic temporary tables, actual initially deferred constraint trigger, one matching aggregate succeeded and eight negative subtransactions (retired posting, retired review, wrong actor, source customer, template, unsupported finance source, review branch, excess verified entitlement) rejected with check_violation; outer sentinel rollback; readback confirmed public return table/function absent and original sale table present. Synthetic SQL function component, NOT full actual migration prefix, app role, concurrency or posting proof. Readiness requires 103; actual focused Node22.16 test rerun 4/4 PASS, committed blob verification e7ecdda23eda84e3d02425653b703cec14f6e111 / 5d0e4a4af22c55b709922fb9518e16944b531d0c. Prior unchanged tests retained. No live React/Chromium, no deployment/merge/production change.
+
+
+### Outstanding payment receiving progress
+| Story | State | Evidence / next |
+| --- | --- | --- |
+| US-004 | BLOCKED | Design draft complete; reconcile exact owner event contracts and approve guard; debt-first posting unverified. Runtime/independent NOT_RUN. |
