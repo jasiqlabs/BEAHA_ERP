@@ -31,6 +31,7 @@ const sections=[
   [
     "Delivery & service",
     "/delivery",
+    "/delivery/types",
     "/complaints"
   ],
   [
@@ -87,6 +88,7 @@ export function workspaceSubmenuEntries(navigation:readonly NavigationRoot[],act
  const parent=(path:string)=>navigation.some(n=>n.path===path&&n.allowedActions.length>0&&n.allowedActions.every(has));
  const entries:MenuEntry[]=[];
  const add=(path:string,label:string,...required:string[])=>{if(required.every(has))entries.push({path,label,allowedActions:required});};
+ if(parent('/delivery'))add('/delivery/types','Delivery types','delivery.types.view');
  if(parent('/leads'))add('/leads/follow-ups','Follow-ups','leads.view');
  if(parent('/attendance')){
   add('/attendance/records','Attendance records','attendance.records.view');
@@ -110,11 +112,12 @@ export function workspaceSubmenuEntries(navigation:readonly NavigationRoot[],act
 export function workspaceMenuNavigation(navigation:readonly MenuEntry[],actions:readonly string[]):MenuEntry[]{
  const sub=workspaceSubmenuEntries(navigation,actions);
  const permitted=navigation.filter(n=>n.allowedActions.length>0&&n.allowedActions.every(a=>actions.includes(a)));
- const roots=permitted.filter(n=>!(n.path==='/attendance'&&sub.some(s=>s.path.startsWith('/attendance/')&&!s.path.startsWith('/attendance/payroll')))&&!(n.path==='/administration/locations'&&sub.some(s=>s.path.startsWith(n.path+'/'))));
- return [...roots.map(n=>n.path==='/employees'?{...n,label:'Employee directory'}:n.path==='/leads'?{...n,label:'All leads'}:n),...sub.filter(n=>!roots.some(r=>r.path===n.path))];
+ const roots=permitted.filter(n=>!(n.path==='/delivery'&&sub.some(s=>s.path==='/delivery/types')&&!['delivery.bookings.view','delivery.bookings.create','delivery.dashboard.view'].some(has=>actions.includes(has)))&&!(n.path==='/attendance'&&sub.some(s=>s.path.startsWith('/attendance/')&&!s.path.startsWith('/attendance/payroll')))&&!(n.path==='/administration/locations'&&sub.some(s=>s.path.startsWith(n.path+'/'))));
+ return [...roots.map(n=>n.path==='/employees'?{...n,label:'Employee directory'}:n.path==='/leads'?{...n,label:'All leads'}:n.path==='/delivery'?{...n,label:'Delivery bookings'}:n),...sub.filter(n=>!roots.some(r=>r.path===n.path))];
 }
 export function workspaceMenuSubgroup(path:string):string{
  if(path==='/leads'||path==='/leads/follow-ups')return 'Leads';
+ if(path==='/delivery'||path==='/delivery/types')return 'Delivery';
  if(path==='/employees')return 'Employees';
  if(['/attendance','/attendance/records','/attendance/roster'].includes(path))return 'Attendance';
  if(['/attendance/payroll','/attendance/payroll/payslips'].includes(path))return 'Payroll';
@@ -125,6 +128,8 @@ export function workspaceMenuSubgroup(path:string):string{
 }
 /** Legacy root URLs keep the exact destination priority used by App. */
 export function workspaceMenuActivePath(path:string,actions:readonly string[]){
+ if(path.startsWith('/delivery/')&&path!=='/delivery/types')return '/delivery';
+ if(path==='/delivery'&&actions.includes('delivery.types.view')&&!['delivery.bookings.view','delivery.bookings.create','delivery.dashboard.view'].some(a=>actions.includes(a)))return '/delivery/types';
  if(path.startsWith('/leads/')&&path!=='/leads/follow-ups')return '/leads';
  if(path==='/attendance'){
   if(actions.includes('attendance.own.mark'))return '/attendance/mark';
