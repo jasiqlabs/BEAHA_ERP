@@ -3,8 +3,8 @@ import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,requireActions,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys} from '../identity/public.ts';
 import {saleReadBranches} from '../locations/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {settlementAggregate,settlementDateRange,statementAnchor} from '../../platform/settlement-read-policy.ts';
-import type {SettlementAggregateRow} from '../../platform/settlement-read-policy.ts';
+import {settlementAggregate,settlementDateRange,settlementDocumentSummary,statementAnchor} from '../../platform/settlement-read-policy.ts';
+import type {SettlementAggregateRow,SettlementDocumentRow} from '../../platform/settlement-read-policy.ts';
 /** Return owner supplies a source-ref query, not a foreign-module write or
  * unrestricted projection. The owner read below intersects it with scoped invoices. */
 export type SaleReturnRefs=(tx:Tx,endExclusive:string)=>Knex.QueryBuilder;
@@ -72,13 +72,29 @@ export async function salesOutstandingSummary(tx:Tx,a:AuthorizedIdentity,filter:
  coalesce(sum(payable_minor::numeric),0)::text AS billed_minor,
  CASE WHEN bool_or(review_required) THEN NULL ELSE coalesce(sum(settled),0)::text END AS settled_minor,
  CASE WHEN bool_or(review_required) THEN NULL ELSE coalesce(sum(due),0)::text END AS due_minor,
- CASE WHEN bool_or(review_required) THEN NULL ELSE count(*) FILTER(WHERE due>0)::text END AS pending_count
+ CASE WHEN bool_or(review_required) THEN NULL ELSE count(*) FILTER(WHERE due>0)::text END AS pending_count,
+ CASE WHEN bool_or(review_required) THEN NULL ELSE coalesce(sum(expected_minor::numeric),0)::text END AS expected_minor
  ,CASE WHEN bool_or(review_required) THEN NULL ELSE coalesce(sum(external_total),0)::text END AS external_minor
  FROM facts`,bindings);
  const row=result.rows[0] as SettlementAggregateRow|undefined;
  if(!row)throw new ApiFault(409,{code:'SETTLEMENT_REVIEW_REQUIRED',message:'The recorded payment totals could not be confirmed.'});
  if(filter.documentId!==undefined&&row.invoice_count!=='1')throw absent();
  return settlementAggregate(row,range.asOf);
+}
+
+/** Internal candidate for the DLD single-invoice summary contract. The
+ * receiving HTTP route and mutation actions remain gated. */
+export async function salesDocumentSettlementSummary(tx:Tx,a:AuthorizedIdentity,documentValue:unknown,returnRefs?:SaleReturnRefs){
+ const documentId=strictId(documentValue,'invoice');
+ const {sql,bindings}=await salesSettlementFactsQuery(tx,a,{documentId},returnRefs,new Date().toISOString());
+ const result=await tx.raw(sql+`
+ SELECT payable_minor::text AS payable_minor,paid_minor::text AS paid_minor,later_net::text AS later_net,
+ settled::text AS settled,due::text AS due,expected_minor::text AS expected_minor,review_required
+ FROM facts`,bindings);
+ const rows=result.rows as SettlementDocumentRow[];
+ if(rows.length===0)throw absent();
+ if(rows.length!==1)throw new ApiFault(409,{code:'SETTLEMENT_REVIEW_REQUIRED',message:'The recorded invoice payment totals could not be confirmed.'});
+ return settlementDocumentSummary(rows[0], 'sales');
 }
 
 type StatementRow={id:string;documentId:string;occurredAt:string;priority:number;kind:string;display:string;locationName:string;sourceDisplay:string;debitMinor:string;creditMinor:string;runningMinor:string;mode:string|null};

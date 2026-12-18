@@ -1,3 +1,5 @@
+import {salesDocumentSettlementSummary} from './sales-settlement-read.ts';
+import type {SaleReturnRefs} from './sales-settlement-read.ts';
 import type {AuthorizedIdentity,IdentityAuthService,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,pageInput,requireActions,requireAdminKeys,cursorBinding,decodeCursor,encodeCursor,searchText,prefixPattern} from '../identity/public.ts';
 import {saleReadBranches} from '../locations/public.ts';
@@ -27,7 +29,11 @@ function receiptView(r:Receipt){return {id:r.id,ordinal:r.ordinal,mode:r.mode,am
 /** Only immutable committed records; scope is part of the SQL query before rows,
  * not a UI-only filter. No protected snapshots, internal evidence or live pricing. */
 export class SalesHistoryStore{
- constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>){}
+ constructor(private readonly auth:IdentityAuthService,private readonly env:Readonly<Record<string,string|undefined>>,private readonly settlementReturns?:SaleReturnRefs){}
+ /** Candidate only; no HTTP registration or write action. */
+ documentSettlement(req:Req,value:unknown){
+  return this.auth.authorize(req.token,{actions:[HISTORY,INVOICE,'sales.settlement.view'],interactive:true},(tx,a)=>salesDocumentSettlementSummary(tx,a,value,this.settlementReturns));
+ }
  list(req:Req,input:unknown){
   const {q,limit,cursor}=pageInput(input,['branchIds','from','to','invoiceSearch','customerId']);
   const selected=branches(q.branchIds),from=date(q.from,'from'),to=date(q.to,'to'),search=searchText(q.invoiceSearch),customerId=q.customerId===undefined?undefined:id(q.customerId,'customerId');

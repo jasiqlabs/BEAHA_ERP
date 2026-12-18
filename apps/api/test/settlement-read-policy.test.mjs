@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {settlementDateRange,settlementAggregate} from '../src/platform/settlement-read-policy.ts';
+import {settlementDateRange,settlementAggregate,settlementDocumentSummary} from '../src/platform/settlement-read-policy.ts';
 import {parseLaterPurchasePayment,reconcilePurchaseIssue,reviewOrdinaryPurchasePayment,PurchaseSettlementInputError} from '../src/modules/purchases/purchase-settlement-policy.ts';
 import {SettlementMoneyError} from '../src/platform/settlement-money.ts';
 const now=new Date('2026-12-17T19:00:00Z');
@@ -33,4 +33,22 @@ test('supplier source reconciles original free-text payments without inventing m
 test('supplier command rejects protected fields, unapproved modes, malformed money',()=>{
  assert.deepEqual(parseLaterPurchasePayment(command),command);
  for(const change of [{mode:'BANK_TRANSFER'},{mode:'WALLET'},{amountMinor:'0'},{amountMinor:'100\n'},{amountMinor:'01'},{supplierId:'x'},{locationId:'x'},{receiptDisplay:'x'}])assert.throws(()=>parseLaterPurchasePayment({...command,...change}),PurchaseSettlementInputError);
+});
+
+test('document settlement separates original issue, later settlements and current due',()=>{
+ const invoice={payable_minor:'3000000',paid_minor:'2000000',later_net:'600000',settled:'2600000',due:'400000',expected_minor:'0',review_required:false};
+ assert.deepEqual(settlementDocumentSummary(invoice,'sales'),{state:'AVAILABLE',issuePayableMinor:'3000000',issuePaidMinor:'2000000',laterNetMinor:'600000',currentSettledMinor:'2600000',currentOutstandingMinor:'400000',allowedActions:['sales.settlement.view']});
+ const finance={...invoice,payable_minor:'5000000',paid_minor:'800000',later_net:'0',settled:'800000',due:'200000',expected_minor:'4000000'};
+ assert.equal(settlementDocumentSummary(finance,'sales').expectedFinanceMinor,'4000000');
+ assert.throws(()=>settlementDocumentSummary(finance,'purchases'));
+ const review=settlementDocumentSummary({...finance,review_required:true},'sales');
+ assert.equal(review.state,'REVIEW_REQUIRED');
+ assert.equal(Object.hasOwn(review,'currentOutstandingMinor'),false);
+ assert.equal(Object.hasOwn(review,'expectedFinanceMinor'),false);
+ for(const changes of [{settled:'2600001'},{due:'399999'},{later_net:'-1'},{paid_minor:'3000001'}])assert.throws(()=>settlementDocumentSummary({...invoice,...changes},'sales'));
+});
+test('aggregate requires exact conservation including noncash expected finance',()=>{
+ assert.throws(()=>settlementAggregate({...row,due_minor:'1999999'},'2026-12-17'));
+ assert.equal(settlementAggregate({...row,billed_minor:'6000000',expected_minor:'1000000'},'2026-12-17').state,'AVAILABLE');
+ assert.throws(()=>settlementAggregate({...row,expected_minor:'1'},'2026-12-17'));
 });

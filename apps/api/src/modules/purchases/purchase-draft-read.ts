@@ -1,3 +1,5 @@
+import {purchaseDocumentSettlementSummary} from './purchase-settlement-read.ts';
+import type {PurchaseReturnRefs} from './purchase-settlement-read.ts';
 import {absent,denied,invalid,id,requireActions,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys,actorLabels} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {resolveScope,purchaseReadLocations,purchaseDraftLegalLocation} from '../locations/public.ts';
@@ -42,7 +44,11 @@ const quantity=(v:string)=>String(v).includes('.')?String(v).replace(/0+$/,'').r
 /** Scoped draft-only reads. Cost and proposal projections require explicit cost_view. */
 export class PurchaseDraftRead{
  private readonly auth:IdentityAuthService;private readonly env:Readonly<Record<string,string|undefined>>;
- constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>){this.auth=auth;this.env=env;}
+ constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,private readonly settlementReturns?:PurchaseReturnRefs){this.auth=auth;this.env=env;}
+ /** Candidate only; no HTTP registration or write action. */
+ documentSettlement(req:Req,value:unknown){
+  return this.auth.authorize(req.token,{actions:['purchases.view','purchases.cost_view','purchases.settlement.view'],interactive:true},(tx,a)=>purchaseDocumentSettlementSummary(tx,a,value,this.settlementReturns));
+ }
  async suppliers(req:Req,query:unknown,minimal=false){
   const {q,limit,cursor}=pageInput(query,['locationId','search']),location=queryScope(q.locationId),search=searchText(q.search),key=requireAdminKeys(this.env).cursor,action=minimal?'suppliers.lookup':'suppliers.view';
   return this.auth.authorize(req.token,{actions:[action],interactive:true},async(tx,a)=>{
