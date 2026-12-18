@@ -8048,6 +8048,12 @@
       "independent": "NOT_RUN",
       "resolver": "NOT_RUN",
       "merge": "NOT_AUTHORIZED"
+    },
+    "shared_presentation_correction": {
+      "revision": "0b6189d9eb49545e0b7cf622bcb5838badd204d8",
+      "scope": "Shared enterprise wrapper, KPI selection and filter layout for Discounts and Coupons",
+      "verification": "Exact source readback and 8 source assertions PASS; shared CSS inspected. Browser, full build and integrated/independent QA NOT_RUN.",
+      "backend": "UNCHANGED"
     }
   }
 }
