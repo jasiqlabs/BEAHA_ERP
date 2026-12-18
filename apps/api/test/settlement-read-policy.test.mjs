@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {settlementDateRange,settlementAggregate,settlementDocumentSummary} from '../src/platform/settlement-read-policy.ts';
+import {settlementDateRange,settlementAggregate,settlementDocumentSummary,settlementHistoryEvent,settlementHistoryOrdinal} from '../src/platform/settlement-read-policy.ts';
 import {parseLaterPurchasePayment,reconcilePurchaseIssue,reviewOrdinaryPurchasePayment,PurchaseSettlementInputError} from '../src/modules/purchases/purchase-settlement-policy.ts';
 import {SettlementMoneyError} from '../src/platform/settlement-money.ts';
 const now=new Date('2026-12-17T19:00:00Z');
@@ -51,4 +51,15 @@ test('aggregate requires exact conservation including noncash expected finance',
  assert.throws(()=>settlementAggregate({...row,due_minor:'1999999'},'2026-12-17'));
  assert.equal(settlementAggregate({...row,billed_minor:'6000000',expected_minor:'1000000'},'2026-12-17').state,'AVAILABLE');
  assert.throws(()=>settlementAggregate({...row,expected_minor:'1'},'2026-12-17'));
+});
+
+test('later event history returns only validated immutable amounts, not source ordering metadata',()=>{
+ const event={id:command.requestKey,kind:'RECORD',display:'Receipt 01',amountMinor:'600000',beforeOutstandingMinor:'1000000',afterOutstandingMinor:'400000',recordedAt:'2026-12-17T10:20:30.000000Z',mode:'CASH',ordinal:'3'};
+ const projected=settlementHistoryEvent(event);
+ assert.equal(projected.afterOutstandingMinor,'400000');
+ assert.equal(Object.hasOwn(projected,'ordinal'),false);
+ assert.equal(settlementHistoryEvent({...event,kind:'REVERSE',beforeOutstandingMinor:'400000',afterOutstandingMinor:'1000000'}).kind,'REVERSE');
+ for(const changes of [{mode:'WALLET'},{amountMinor:'0'},{afterOutstandingMinor:'400001'},{ordinal:'0'},{recordedAt:'unknown'}])assert.throws(()=>settlementHistoryEvent({...event,...changes}));
+ assert.equal(settlementHistoryOrdinal('3'),'3');
+ for(const cursor of ['0','01','-1','9223372036854775808'])assert.throws(()=>settlementHistoryOrdinal(cursor));
 });

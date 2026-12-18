@@ -1,4 +1,4 @@
-import {purchaseDocumentSettlementSummary} from './purchase-settlement-read.ts';
+import {purchaseDocumentSettlementSummary,purchaseDocumentSettlementHistory} from './purchase-settlement-read.ts';
 import type {PurchaseReturnRefs} from './purchase-settlement-read.ts';
 import {absent,denied,invalid,id,requireActions,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys,actorLabels} from '../identity/public.ts';
 import type {IdentityAuthService,AuthorizedIdentity,Tx} from '../identity/public.ts';
@@ -45,6 +45,10 @@ const quantity=(v:string)=>String(v).includes('.')?String(v).replace(/0+$/,'').r
 export class PurchaseDraftRead{
  private readonly auth:IdentityAuthService;private readonly env:Readonly<Record<string,string|undefined>>;
  constructor(auth:IdentityAuthService,env:Readonly<Record<string,string|undefined>>,private readonly settlementReturns?:PurchaseReturnRefs){this.auth=auth;this.env=env;}
+ /** Candidate only; no HTTP registration or write action. */
+ documentSettlementHistory(req:Req,value:unknown,input:unknown){
+  return this.auth.authorize(req.token,{actions:['purchases.view','purchases.cost_view','purchases.settlement.view'],interactive:true},(tx,a)=>purchaseDocumentSettlementHistory(tx,a,value,input,this.env,this.settlementReturns));
+ }
  /** Candidate only; no HTTP registration or write action. */
  documentSettlement(req:Req,value:unknown){
   return this.auth.authorize(req.token,{actions:['purchases.view','purchases.cost_view','purchases.settlement.view'],interactive:true},(tx,a)=>purchaseDocumentSettlementSummary(tx,a,value,this.settlementReturns));

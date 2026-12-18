@@ -51,3 +51,18 @@ export function settlementDocumentSummary(row:SettlementDocumentRow,owner:'sales
  if(!integer(row.settled)||!integer(row.due)||!integer(row.expected_minor)||(owner==='purchases'&&row.expected_minor!=='0')||BigInt(row.paid_minor)+BigInt(row.later_net)!==BigInt(row.settled)||BigInt(row.settled)+BigInt(row.due)+BigInt(row.expected_minor)!==BigInt(row.payable_minor))throw inconsistent();
  return {...base,state:'AVAILABLE' as const,currentSettledMinor:row.settled,currentOutstandingMinor:row.due,...(owner==='sales'&&row.expected_minor!=='0'?{expectedFinanceMinor:row.expected_minor}:{})};
 }
+
+export type SettlementHistoryRow={id:string;kind:'RECORD'|'REVERSE';display:string;amountMinor:string;beforeOutstandingMinor:string;afterOutstandingMinor:string;recordedAt:string;mode:string;ordinal:string};
+export function settlementHistoryEvent(row:SettlementHistoryRow){
+ const integer=(v:unknown):v is string=>typeof v==='string'&&/^(0|[1-9][0-9]*)$/.test(v)&&v===v.trim()&&v.length<=19&&BigInt(v)<=9223372036854775807n;
+ const fail=()=>new ApiFault(409,{code:'SETTLEMENT_REVIEW_REQUIRED',message:'The recorded payment history could not be confirmed.'});
+ if(!row||!integer(row.amountMinor)||row.amountMinor==='0'||!integer(row.ordinal)||row.ordinal==='0'||!integer(row.beforeOutstandingMinor)||!integer(row.afterOutstandingMinor)||!row.display||!row.display.trim()||!['CASH','UPI','CARD'].includes(row.mode)||!['RECORD','REVERSE'].includes(row.kind)||!Number.isFinite(Date.parse(row.recordedAt)))throw fail();
+ const diff=BigInt(row.beforeOutstandingMinor)-BigInt(row.afterOutstandingMinor);
+ if(diff!==(row.kind==='RECORD'?BigInt(row.amountMinor):-BigInt(row.amountMinor)))throw fail();
+ const {ordinal,...view}=row;
+ return view;
+}
+export function settlementHistoryOrdinal(value:string){
+ if(!/^[1-9][0-9]{0,18}$/.test(value)||BigInt(value)>9223372036854775807n)throw new ApiFault(422,{code:'VALIDATION',field:'cursor',message:'Refresh the payment history to continue.'});
+ return value;
+}

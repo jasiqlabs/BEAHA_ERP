@@ -3,8 +3,8 @@ import type {AuthorizedIdentity,Tx} from '../identity/public.ts';
 import {absent,denied,id,invalid,requireActions,pageInput,searchText,prefixPattern,cursorBinding,encodeCursor,decodeCursor,requireAdminKeys} from '../identity/public.ts';
 import {saleReadBranches} from '../locations/public.ts';
 import {ApiFault} from '../../platform/http-fault.ts';
-import {settlementAggregate,settlementDateRange,settlementDocumentSummary,statementAnchor} from '../../platform/settlement-read-policy.ts';
-import type {SettlementAggregateRow,SettlementDocumentRow} from '../../platform/settlement-read-policy.ts';
+import {settlementAggregate,settlementDateRange,settlementDocumentSummary,settlementHistoryEvent,settlementHistoryOrdinal,statementAnchor} from '../../platform/settlement-read-policy.ts';
+import type {SettlementAggregateRow,SettlementDocumentRow,SettlementHistoryRow} from '../../platform/settlement-read-policy.ts';
 /** Return owner supplies a source-ref query, not a foreign-module write or
  * unrestricted projection. The owner read below intersects it with scoped invoices. */
 export type SaleReturnRefs=(tx:Tx,endExclusive:string)=>Knex.QueryBuilder;
@@ -95,6 +95,34 @@ export async function salesDocumentSettlementSummary(tx:Tx,a:AuthorizedIdentity,
  if(rows.length===0)throw absent();
  if(rows.length!==1)throw new ApiFault(409,{code:'SETTLEMENT_REVIEW_REQUIRED',message:'The recorded invoice payment totals could not be confirmed.'});
  return settlementDocumentSummary(rows[0], 'sales');
+}
+
+/** Later events only: original issue receipts/history remain on their existing
+ * routes. Reauthorize and intersect current scoped documents on every page. */
+export async function salesDocumentSettlementHistory(tx:Tx,a:AuthorizedIdentity,documentValue:unknown,input:unknown,env:Readonly<Record<string,string|undefined>>,returnRefs?:SaleReturnRefs){
+ const documentId=strictId(documentValue,'invoice'),{limit,cursor}=pageInput(input,[]);
+ const key=requireAdminKeys(env).cursor,binding=cursorBinding(key,a,'sales-document-settlement-history',{documentId,limit});
+ const anchor=decodeCursor(key,binding,cursor),ordinal=anchor?settlementHistoryOrdinal(anchor[0]):null;
+ const {sql,bindings,cutoff}=await salesSettlementFactsQuery(tx,a,{documentId},returnRefs,new Date().toISOString());
+ const result=await tx.raw(sql+`,
+ event_page AS (
+ SELECT e.id,e.kind,e.document_display,e.amount_minor,e.before_due_minor,e.after_due_minor,e.recorded_at,e.mode,e.ordinal
+ FROM sales_later_settlement e JOIN facts f ON f.id=e.document_id
+ WHERE NOT f.review_required AND e.recorded_at<?::timestamptz
+ AND (?::bigint IS NULL OR (e.ordinal,e.id)<(?::bigint,?::uuid))
+ ORDER BY e.ordinal DESC,e.id DESC LIMIT ?
+ )
+ SELECT f.review_required,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('id',id,'kind',kind,'display',document_display,'amountMinor',amount_minor::text,'beforeOutstandingMinor',before_due_minor::text,'afterOutstandingMinor',after_due_minor::text,'recordedAt',to_char(recorded_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'mode',mode,'ordinal',ordinal::text) ORDER BY ordinal DESC,id DESC) FROM event_page),'[]'::jsonb) AS events
+ FROM facts f`,[...bindings,cutoff,ordinal,ordinal,anchor?.[1]??null,limit+1]);
+ const rows=result.rows as {review_required:boolean;events:SettlementHistoryRow[]}[];
+ if(rows.length===0)throw absent();
+ const row=rows[0];
+ if(rows.length!==1||typeof row.review_required!=='boolean'||!Array.isArray(row.events)||row.events.length>limit+1)throw new ApiFault(409,{code:'SETTLEMENT_REVIEW_REQUIRED',message:'The recorded payment history could not be confirmed.'});
+ if(row.review_required)return {state:'REVIEW_REQUIRED' as const,message:'Payment history needs verification before later payments can be shown.',rows:[],nextCursor:null};
+ const items=row.events.slice(0,limit),last=items.at(-1);
+ const views=items.map(settlementHistoryEvent);
+ return {state:'AVAILABLE' as const,rows:views,nextCursor:row.events.length>limit&&last?encodeCursor(key,binding,[last.ordinal,last.id]):null};
 }
 
 type StatementRow={id:string;documentId:string;occurredAt:string;priority:number;kind:string;display:string;locationName:string;sourceDisplay:string;debitMinor:string;creditMinor:string;runningMinor:string;mode:string|null};
