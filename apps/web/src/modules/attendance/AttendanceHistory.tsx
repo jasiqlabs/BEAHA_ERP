@@ -13,6 +13,7 @@ import {displayBusinessDate,displayAttendanceTime} from './attendance-mark-api.t
 import {attendanceHistoryApi,HISTORY,RECORDS,PHOTO} from './attendance-history-api.ts';
 import type {Status} from './attendance-history-api.ts';
 import {WorkspaceIcon} from '../../shared/WorkspaceIcon.tsx';
+import {SelectDropdown} from '../../shared/SelectDropdown.tsx';
 import './attendance.css';
 type Props={employeeId?:string;employeeName?:string;workingLocation?:LocationOption;me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own:boolean};
 const allowed=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
@@ -39,7 +40,7 @@ function FilterForm({initial,own,onApply,onCancel,onUnauthorized}:{initial:Filte
  return <section className="enterprise-filter-panel attendance-inline-filter" aria-label="Attendance filters"><h2>Filter records</h2><form id="attendance-history-filter" className="attendance-filter-fields" onSubmit={submit} noValidate>
  <Field id="from" label="From" error={error}><input className="admin-input" id="from" type="date" value={draft.from} onChange={e=>setDraft({...draft,from:e.target.value})} required/></Field>
  <Field id="to" label="To" error={error}><input className="admin-input" id="to" type="date" value={draft.to} onChange={e=>setDraft({...draft,to:e.target.value})} required/></Field>
- {!own&&<Field id="status" label="Status"><select className="admin-select" id="status" value={draft.status} onChange={e=>setDraft({...draft,status:e.target.value as Filter['status']})}><option value="">All</option>{(Object.keys(label) as Status[]).map(s=><option key={s} value={s}>{label[s]}</option>)}</select></Field>}</form>
+ {!own&&<SelectDropdown id="status" label="Status" value={draft.status} options={[{value:'',label:'All'},...(Object.keys(label) as Status[]).map(s=>({value:s,label:label[s]}))]} onChange={v=>setDraft({...draft,status:v as Filter['status']})}/>}</form>
  {!own&&<BranchPicker selected={draft.branches} onSelected={branches=>setDraft(x=>({...x,branches}))} onUnauthorized={onUnauthorized}/>}
  <p className="workspace-note">Select today or earlier. Missing schedules are not treated as absence.</p><div className="admin-actions"><button className="primary-button" type="submit" form="attendance-history-filter">Apply filters</button>{onCancel&&<button className="secondary-button" onClick={onCancel}>Cancel</button>}</div></section>;
 }

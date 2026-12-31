@@ -1,6 +1,6 @@
 .workspace-card.directory-panel{padding:0;overflow-x:auto;container-type:inline-size;container-name:directory}
-.directory-table{width:100%;border-collapse:collapse;table-layout:auto;text-align:left;font-size:14px}
-.directory-table th{font-size:12px;letter-spacing:.025em;font-weight:650;color:var(--secondary);background:var(--canvas);padding:14px 16px;text-align:left;vertical-align:middle}
+.directory-table{width:100%;border-collapse:collapse;table-layout:auto;text-align:left;font-size:15px}
+.directory-table th{font-size:13px;letter-spacing:.025em;font-weight:650;color:var(--secondary);background:var(--canvas);padding:14px 16px;text-align:left;vertical-align:middle}
 .directory-table td{padding:14px 16px;border-top:1px solid var(--border);vertical-align:middle;overflow-wrap:anywhere}
 .directory-table tbody tr:hover{background:var(--action-soft)}
 .directory-primary{font-weight:650}
@@ -8,7 +8,7 @@
 .directory-mobile-label{display:none}
 .directory-value{min-width:0;overflow-wrap:anywhere}
 .directory-value .text-button{white-space:nowrap}
-.record-status{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:5px 10px;font-size:12px;font-weight:650;line-height:1.3;white-space:nowrap}
+.record-status{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:5px 10px;font-size:13px;font-weight:650;line-height:1.3;white-space:nowrap}
 .record-status>span{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .record-active{color:var(--success);background:var(--success-soft)}
 .record-inactive{color:var(--secondary);background:var(--neutral-soft)}
@@ -26,7 +26,7 @@
 .directory-table{table-layout:fixed}.directory-table th.directory-actions{width:88px;white-space:nowrap}.directory-table th.directory-mobile-number{width:144px}.directory-table th.directory-status{width:112px}.directory-table th.directory-number{width:100px}.directory-table .directory-actions .text-button{white-space:nowrap;overflow-wrap:normal}.directory-table .directory-mobile-number .directory-value{overflow-wrap:normal}
 @container directory (max-width:850px){.directory-table .directory-mobile-number .directory-value{overflow-wrap:anywhere}.directory-table .directory-actions .text-button{max-width:100%}}
 
-.directory-secondary{display:block;color:var(--secondary);font-size:12px;font-weight:400;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.directory-secondary{display:block;color:var(--secondary);font-size:13px;font-weight:400;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
 
 /* Long monetary values remain readable in table and mobile-card layouts. */
 .directory-table th.directory-number{width:124px}.directory-table td.directory-number{text-align:right}.directory-table th.directory-number{text-align:right}.directory-amounts{font-variant-numeric:tabular-nums;display:grid;gap:4px}.directory-amounts .pos-preview-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:12px}.directory-amounts .pos-preview-line strong{margin-left:auto;overflow-wrap:anywhere}.directory-record-links .pos-register-actions{display:grid;gap:6px;justify-items:stretch}.directory-record-links .secondary-button{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:13px;padding:8px 10px}.directory-table .directory-actions .text-button{min-height:40px;white-space:normal;overflow-wrap:anywhere}
