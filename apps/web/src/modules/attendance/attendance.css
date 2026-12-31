@@ -79,3 +79,62 @@
 .enterprise-admin.attendance-content.roster-records .directory-table td:nth-child(3){font-variant-numeric:tabular-nums}
 .roster-records .attendance-confirmed{margin:0 0 12px}
 @media(max-width:600px){.enterprise-admin .roster-selection-panel{grid-template-columns:minmax(0,1fr);padding:14px}.roster-selection-panel>.primary-button{width:100%}.roster-steps{gap:6px 12px}.roster-step-number{width:22px;height:22px;flex-basis:22px}.enterprise-admin.attendance-content .roster-editor-card{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+/* Premium Employee Portal, Clock in/out & My Attendance layout */
+.employee-portal-stack{display:grid;gap:16px;max-width:1160px}
+.employee-portal-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:center;padding:24px;border:1px solid var(--border);background:linear-gradient(135deg,var(--surface) 65%,var(--action-soft) 100%)}
+.employee-portal-identity,.employee-portal-workplace{display:flex;align-items:center;gap:16px;min-width:0}
+.employee-portal-workplace{padding-left:20px;border-left:1px solid var(--border)}
+.employee-portal-avatar,.employee-portal-workplace-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--action-soft);color:var(--action);flex:none}
+.employee-portal-avatar .workspace-icon,.employee-portal-workplace-icon .workspace-icon{width:24px;height:24px}
+.employee-portal-welcome{min-width:0;display:grid;gap:4px}
+.employee-portal-welcome h2{margin:0;font-size:clamp(20px,2vw,24px);line-height:1.25}
+.employee-portal-hero .admin-read-field{margin:0;padding:0;border:0}
+.employee-portal-hero .readonly-value{min-height:0;padding:0;font-weight:650;font-size:15px}
+.employee-portal-access{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--action-soft);border:1px solid color-mix(in srgb,var(--action) 20%,var(--border));color:var(--text);font-size:14px;font-weight:500}
+.employee-portal-access .workspace-icon{width:18px;height:18px;color:var(--action);flex:none}
+.employee-portal-links{display:flex;flex-wrap:wrap;gap:12px}
+.employee-portal-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 20px;border-radius:999px;font-weight:650;width:auto}
+.employee-portal-cta .workspace-icon{width:18px;height:18px}
+.employee-attendance-summary{padding:22px;gap:16px}
+.employee-attendance-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.employee-attendance-header h2{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:17px}
+.employee-attendance-header h2 .workspace-icon{width:18px;height:18px;color:var(--action)}
+.employee-attendance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-top:12px;border-top:1px solid var(--border)}
+.employee-attendance-stat{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.employee-attendance-stat>.workspace-icon{width:18px;height:18px;color:var(--action);margin-top:2px;flex:none}
+.employee-attendance-stat .admin-read-field{margin:0;padding:0;border:0;min-width:0}
+.employee-attendance-stat .readonly-value{min-height:0;padding:2px 0 0;font-weight:650}
+.employee-attendance-status{display:block;font-size:16px;line-height:1.35;color:var(--success)}
+.attendance-summary-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;padding:18px 20px;max-width:1160px}
+.attendance-stat-item{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.attendance-stat-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--action-soft);color:var(--action);flex:none}
+.attendance-stat-icon .workspace-icon{width:18px;height:18px}
+.attendance-stat-item .admin-read-field{margin:0;padding:0;border:0;min-width:0}
+.attendance-stat-item .readonly-value{min-height:0;padding:2px 0 0;font-weight:650}
+.attendance-mark-workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:16px;max-width:1160px;margin-top:16px;align-items:stretch}
+.attendance-mark-workspace .attendance-selfie{margin-block:0;max-width:none;display:flex;flex-direction:column;gap:14px}
+.attendance-selfie h2,.attendance-location-card h2{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:17px}
+.attendance-selfie h2 .workspace-icon,.attendance-location-card h2 .workspace-icon{width:18px;height:18px;color:var(--action)}
+.attendance-selfie-dropzone{display:grid;place-items:center;gap:10px;text-align:center;padding:24px 16px;border:1.5px dashed color-mix(in srgb,var(--action) 35%,var(--border));border-radius:12px;background:var(--canvas);min-height:176px}
+.attendance-selfie-dropzone img{margin-bottom:4px}
+.attendance-selfie-placeholder{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--action-soft);color:var(--action)}
+.attendance-selfie-placeholder .workspace-icon{width:24px;height:24px}
+.attendance-selfie .admin-actions{display:flex;flex-wrap:wrap;gap:10px}
+.attendance-selfie .admin-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.attendance-selfie .admin-actions button .workspace-icon{width:16px;height:16px}
+.attendance-ready-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:28px 24px;background:linear-gradient(160deg,var(--action-soft) 0%,var(--surface) 100%);border:1px solid color-mix(in srgb,var(--action) 22%,var(--border))}
+.attendance-ready-badge{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--surface);color:var(--action);box-shadow:var(--card-shadow)}
+.attendance-ready-badge .workspace-icon{width:28px;height:28px}
+.attendance-ready-card h2{margin:0;font-size:20px}
+.attendance-ready-card p{margin:0;max-width:34ch;color:var(--secondary);font-size:14px;line-height:1.5}
+.attendance-ready-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;margin-top:6px}
+.attendance-ready-actions .primary-button{min-width:180px;border-radius:999px;min-height:46px}
+.attendance-location-card{max-width:1160px;margin-top:16px;display:grid;gap:10px;justify-items:start}
+.attendance-tabs button{border-radius:999px;font-weight:600}
+.attendance-tabs [aria-current=page]{background:var(--action-soft);border-color:var(--action);color:var(--action);font-weight:650}
+.attendance-toolbar-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.attendance-toolbar-btn .workspace-icon{width:15px;height:15px}
+.attendance-content .directory-panel{overflow-x:auto}
+@media(max-width:1023px){.employee-attendance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-mark-workspace{grid-template-columns:1fr}}
+@media(max-width:767px){.employee-portal-hero{grid-template-columns:1fr;padding:18px;gap:16px}.employee-portal-workplace{padding-left:0;padding-top:14px;border-left:0;border-top:1px solid var(--border)}.employee-portal-links{flex-direction:column}.employee-portal-cta{width:100%}.employee-attendance-grid{grid-template-columns:1fr;gap:12px}.attendance-ready-actions .primary-button{width:100%}.attendance-selfie .admin-actions button{width:100%}}

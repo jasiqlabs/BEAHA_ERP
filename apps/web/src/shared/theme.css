@@ -1,9 +1,13 @@
-:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182435;background:#F5F7FA;color-scheme:light;--nav:#12243A;--action:#1D4ED8;--canvas:#F5F7FA;--surface:#FFFFFF;--text:#182435;--secondary:#526278;--border:#D9E1EA;--on-action:#FFFFFF;--radius:8px;--danger:#B42318}
+/* Fonts: Playfair Display (Headings) + Roboto Condensed (Body) */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap");
+
+:root{--font-heading:"Playfair Display",serif;--font-body:"Roboto Condensed",sans-serif;font-family:var(--font-body);color:#182435;background:#F5F7FA;color-scheme:light;--nav:#12243A;--action:#1D4ED8;--canvas:#F5F7FA;--surface:#FFFFFF;--text:#182435;--secondary:#526278;--border:#D9E1EA;--on-action:#FFFFFF;--radius:8px;--danger:#B42318}
 :root[data-theme="dark"]{color-scheme:dark;--canvas:#101827;--surface:#182436;--text:#E8EEF7;--secondary:#9CAEC4;--border:#40516A;--action:#75A7FF;--on-action:#101827;--danger:#FDA29B;color:var(--text);background:var(--canvas)}
 @media(prefers-color-scheme:dark){:root[data-theme="system"]{color-scheme:dark;--canvas:#101827;--surface:#182436;--text:#E8EEF7;--secondary:#9CAEC4;--border:#40516A;--action:#75A7FF;--on-action:#101827;--danger:#FDA29B;color:var(--text);background:var(--canvas)}}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;min-width:0}
-button,input,select,textarea{font:inherit}
+body{margin:0;min-width:0;font-family:var(--font-body);font-optical-sizing:auto}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-optical-sizing:auto}
+button,input,select,textarea{font:inherit;font-family:var(--font-body)}
 :focus-visible{outline:3px solid var(--action);outline-offset:3px}
 
 /* Shared control refinements use the existing semantic theme, including Dark/System. */
@@ -14,7 +18,7 @@ button,input,select,textarea{font:inherit}
 .text-button:not(:disabled):hover{text-decoration:underline;text-underline-offset:3px}
 
 /* Workspace semantic tokens; no new dependencies or fonts. */
-:root{--card-radius:14px;--card-shadow:0 2px 6px rgba(15,32,60,.04);--action-soft:#eaf0ff;--success:#166534;--success-soft:#e6f5ec;--neutral-soft:#eef2f6;--canvas:#f5f7fb;--nav:#101e36;color:var(--text);background:var(--canvas)}
+:root{--card-radius:14px;--card-shadow:0 1px 3px rgba(15,32,60,.05),0 4px 14px rgba(15,32,60,.03);--action-soft:#eaf0ff;--success:#166534;--success-soft:#e6f5ec;--neutral-soft:#eef2f6;--canvas:#f5f7fb;--nav:#101e36;color:var(--text);background:var(--canvas)}
 :root[data-theme="dark"]{--action-soft:#243b5c;--success:#9ee2b5;--success-soft:#1b392f;--neutral-soft:#26354a;--card-shadow:none}
 @media(prefers-color-scheme:dark){:root[data-theme="system"]{--action-soft:#243b5c;--success:#9ee2b5;--success-soft:#1b392f;--neutral-soft:#26354a;--card-shadow:none;--canvas:#101827}}
 

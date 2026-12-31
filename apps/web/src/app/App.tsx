@@ -97,12 +97,14 @@ export function App(){
     try{
       const current=await authApi.me(interactive);
       if(id!==sequence.current||loggingOut.current)return;
+      if(id===sequence.current)refreshing.current=false;
       const identity=current.user.id+':'+current.policyVersion;
       if(verifiedActor.current!==identity){suspend();closeLocationDialog();if(verifiedActor.current&&!verifiedActor.current.startsWith(current.user.id+':')){clearWorkingLocationPreference();locationNeedsReview.current=null;setWorkingLocation(null);}}
       verifiedActor.current=identity;verifiedSequence.current=id;
       retainLogicalOperations(current.user.id,current.deliveredActions);setMe(current);active.current=true;csrf.current=current.csrfToken;
       if(interactive)lastInteractive.current=Date.now();
       setScreen('private');
+      if(document.visibilityState!=='hidden')reveal();
     }catch(e){
       if(id!==sequence.current||loggingOut.current)return;
       const wasActive=active.current;suspend();active.current=false;verifiedActor.current='';setWorkingLocation(null);setMe(null);csrf.current='';
@@ -121,10 +123,11 @@ export function App(){
       }
       if(loggingOut.current||!active.current)return;
       // Focus and visibility can arrive together. Coalesce only an already masked access check.
-      if(!force&&refreshing.current&&document.documentElement.dataset.privateSuspended==='true')return;
-      void refresh(false,true);
+      const wasSuspended=document.documentElement.dataset.privateSuspended==='true';
+      if(!force&&refreshing.current&&wasSuspended)return;
+      void refresh(false,wasSuspended);
     }
-    function hidden(){if(document.visibilityState==='hidden'&&active.current){suspend();++sequence.current;refreshing.current=false;}else if(document.visibilityState==='visible'&&active.current)restore();}
+    function hidden(){if(document.visibilityState==='visible'&&active.current)restore();}
     function pagehide(){if(active.current){suspend();++sequence.current;refreshing.current=false;}}
     function pageshow(e:PageTransitionEvent){if(e.persisted)restore(true);}
     const focusRestore=()=>restore(),onlineRestore=()=>restore(true);
@@ -189,7 +192,7 @@ export function App(){
   useEffect(()=>{
     if(!streamActor)return;
     let disposed=false;
-    const recheck=()=>{if(!disposed&&active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,true);};
+    const recheck=()=>{if(!disposed&&active.current&&!loggingOut.current&&document.visibilityState==='visible'&&navigator.onLine!==false)void refresh(false,false);};
     const stop=connectPolicyStream({onReady(reconnect){policyStreamReady.current=true;setWorkspaceLiveConnected(true);if(reconnect)recheck();notifyLocalWorkspace('read');},onLost(){policyStreamReady.current=false;setWorkspaceLiveConnected(false);},onRecheck(){policyStreamReady.current=false;setWorkspaceLiveConnected(false);recheck();},onRead(){if(!disposed&&active.current&&!loggingOut.current)notifyLocalWorkspace('read');}});
     return ()=>{disposed=true;policyStreamReady.current=false;setWorkspaceLiveConnected(false);stop();};
   },[streamActor,refresh]);
@@ -208,7 +211,7 @@ export function App(){
     closeLocationDialog();
     if(to==='/working-location'&&me)returnFromLocation.current={actor:me.user.id,policyVersion:me.policyVersion,path:locationReturnPath(path,me.navigation,me.deliveredActions)};
     else returnFromLocation.current=null;
-    currentPath.current=to;setPath(to);navIndex.current++;history.pushState(navState(),'',to);void refresh(true,true);
+    currentPath.current=to;setPath(to);navIndex.current++;history.pushState(navState(),'',to);void refresh(true,false);
   }
   function selectLocation(option:LocationOption,policyVersion:string,fixed:boolean):boolean{
     if(!me||!active.current||loggingOut.current||document.documentElement.dataset.privateSuspended==='true'||verifiedActor.current!==me.user.id+':'+policyVersion||me.policyVersion!==policyVersion||!me.deliveredActions.includes('locations.context'))return false;

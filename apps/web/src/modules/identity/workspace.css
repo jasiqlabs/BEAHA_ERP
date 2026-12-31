@@ -8,8 +8,8 @@
 .brand-short{display:none}
 .workspace-sidebar nav,.workspace-drawer nav{display:grid;gap:4px;align-content:start}
 .nav-group{font-size:10px;color:#b1c2df;letter-spacing:.11em;font-weight:700;margin:14px 10px 5px}
-.workspace-sidebar nav button,.workspace-drawer nav button{display:flex;align-items:center;gap:11px;min-height:44px;overflow-wrap:anywhere;text-align:left;border:0;border-radius:9px;background:transparent;color:inherit;padding:9px 11px;font-size:14px;font-weight:500;cursor:pointer}
-.workspace-sidebar nav button.selected,.workspace-drawer nav button.selected{background:#2854e7;color:white;font-weight:650}
+.workspace-sidebar nav button,.workspace-drawer nav button{display:flex;align-items:center;gap:11px;min-height:44px;overflow-wrap:anywhere;text-align:left;border:0;border-radius:9px;background:transparent;color:inherit;padding:9px 11px;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.workspace-sidebar nav button.selected,.workspace-drawer nav button.selected{background:#2854e7;color:white;font-weight:650;box-shadow:0 2px 8px rgba(40,84,231,.28)}
 .workspace-sidebar nav button:not(.selected):hover,.workspace-drawer nav button:not(.selected):hover,.workspace-account:hover{background:#29415e}
 .workspace-sidebar :focus-visible,.workspace-drawer :focus-visible{outline-color:#a9c0ff}
 .workspace-account{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 7px 4px;border:0;border-top:1px solid #34445e;background:transparent;color:white;text-align:left;min-width:0;cursor:pointer}

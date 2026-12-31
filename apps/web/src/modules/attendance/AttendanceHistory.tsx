@@ -12,6 +12,7 @@ import type {Notice} from '../identity/AdminShared.tsx';
 import {displayBusinessDate,displayAttendanceTime} from './attendance-mark-api.ts';
 import {attendanceHistoryApi,HISTORY,RECORDS,PHOTO} from './attendance-history-api.ts';
 import type {Status} from './attendance-history-api.ts';
+import {WorkspaceIcon} from '../../shared/WorkspaceIcon.tsx';
 import './attendance.css';
 type Props={employeeId?:string;employeeName?:string;workingLocation?:LocationOption;me:AuthMe;onNavigate:(path:string)=>void;onUnauthorized:()=>void;own:boolean};
 const allowed=(me:AuthMe,a:string)=>me.deliveredActions.includes(a);
@@ -72,13 +73,13 @@ function Results(props:Props&{filter:Filter;onFilters:()=>void;filterEditor?:Rea
  useActiveReadRefresh(!selected&&!state.busy,()=>setRev(n=>n+1));
  if(selected&&!own&&allowed(me,RECORDS))return <Detail row={selected} me={me} onBack={()=>{pending();setRev(x=>x+1);}} onUnauthorized={onUnauthorized}/>;
  const data=state.data,counts=data&&'counts'in data?data.counts:null;
- return <main className="workspace-content enterprise-admin attendance-content"><Title title={own?'My attendance history':'Attendance records'} subtitle={(props.employeeName?props.employeeName+' · ':'')+displayBusinessDate(filter.from)+' – '+displayBusinessDate(filter.to)}/>
+ return <main className="workspace-content enterprise-admin attendance-content"><Title title={own?'My attendance history':'Attendance records'} subtitle={(props.employeeName?props.employeeName+' · ':own?'Your attendance records for the selected period · ':'')+displayBusinessDate(filter.from)+' – '+displayBusinessDate(filter.to)}/>
  {own&&<Tabs {...props}/>} {!own&&<SummaryCards label="Attendance overview" busy={state.busy} cards={[
  {key:'present',label:'Present',value:counts?.present,icon:'shield',tone:'success',description:'Confirmed marks'},
  {key:'absent',label:'Absent',value:counts?.absent,icon:'close',tone:'danger',description:'Elapsed scheduled days only'},
  {key:'notMarked',label:'Not yet marked',value:counts?.notMarked,icon:'clock',tone:'warning',description:'Scheduled today'},
  {key:'unknown',label:'Unknown',value:counts?.unknown,icon:'calendar',tone:'neutral',description:'No mark, nonworking day or unverified schedule'}
- ]} caption={state.busy?'Loading totals…':!counts?'Totals unavailable. Refresh to try again.':'Totals reflect selected workplaces and date range, before the status filter. Automatic and manual schedules use verified workplace evidence. Nonworking days and unverified schedules are not counted absent.'}/>}<div className="enterprise-filter-panel directory-search-toolbar"><div className="directory-search-actions"><DirectoryControls limit={limit} busy={state.busy} onLimit={v=>{pending();setLimit(v);setStack([null]);}}/><button className="secondary-button" aria-expanded={!!props.filterEditor} onClick={props.onFilters}>Filters</button><button className="secondary-button" disabled={state.busy} onClick={()=>{pending();setStack([null]);setRev(n=>n+1);}}>Refresh</button></div></div>
+ ]} caption={state.busy?'Loading totals…':!counts?'Totals unavailable. Refresh to try again.':'Totals reflect selected workplaces and date range, before the status filter. Automatic and manual schedules use verified workplace evidence. Nonworking days and unverified schedules are not counted absent.'}/>}<div className="enterprise-filter-panel directory-search-toolbar"><div className="directory-search-actions"><DirectoryControls limit={limit} busy={state.busy} onLimit={v=>{pending();setLimit(v);setStack([null]);}}/><button className="secondary-button attendance-toolbar-btn" aria-expanded={!!props.filterEditor} onClick={props.onFilters}><WorkspaceIcon name="settings"/><span>Filters</span></button><button className="secondary-button attendance-toolbar-btn" disabled={state.busy} onClick={()=>{pending();setStack([null]);setRev(n=>n+1);}}><WorkspaceIcon name="refresh"/><span>Refresh</span></button></div></div>
  {props.filterEditor}
  {!own&&<p className="workspace-note">{filter.branches.length?filter.branches.map(x=>x.name).join(', '):'All authorized workplaces'} · {filter.status?label[filter.status]:'All statuses'}</p>}
  {state.busy?<Busy/>:state.error?<Alert value={state.error}/>:data?<>
