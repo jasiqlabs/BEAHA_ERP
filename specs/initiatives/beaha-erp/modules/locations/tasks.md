@@ -344,3 +344,18 @@ Exact source revision 27eea6e8aeedea88fa7d6950412d9bbd0e7b93fd; 086 migration bl
 
 ### BW01 association list/chooser offline verification — 30 November 2026
 PASS: active and inactive related list, next/previous, link/unlink selection callback only, read-only controls hidden using actual canManageAssociations in synthetic shell, active opposite choices, search, exact query and no-store/same-origin, duplicate parser rejects, retry, denied, empty, expired-session callback. Inspected mobile light and desktop dark. Node22.16.0 React19.3.0 esbuild0.25.12 Chromium144.0.7559.96 Playwright1.57.0; reused verified 12-part offline bundle. 6/6 viewport/theme configurations 1440x900,768x1024,390x844 light/dark; no page errors or selected-state horizontal overflow. Manually extracted actual component and parser, actual shared requestJson, synthetic shell/API responses and fixture CSS. Full blobs not verified for extracted functions; not actual application route, backend scope, full accepted visual reference, secure mutation or independent QA. Full AssociationForm confirmation, mutation, recovery and actual actor scopes NOT_RUN. Source f3e42fe992b98ea0cd94f7f9a18379f8e69b5073; exact referenced blobs, fixture/bundle/script and screenshots recorded in initiative.json. US004 stays IN_PROGRESS and original integrated cases NOT_RUN. No source change.
+
+
+### Manual QA & UI/UX Verification Checkpoint — 1 January 2027 (Branch `feature/beaha-employee-portal-uiux-20261231-1516`)
+- **Environment**: Local Node `v24.24.0` at `http://localhost:10000`, Neon PostgreSQL 18.7 (`beaha_erp`).
+- **Backend Unit Tests**: `83 / 83` BE-02 tests passed.
+- **Manual Walkthroughs Completed**:
+  - `US-001` (Branches, Warehouses, Legal Registrations): Created `BEAHA Nawada Branch`, verified duplicate-name rejection, created `BEAHA Nawada Warehouse`, created `BEAHA Nawada Traders` legal registration (`stateCode: 10`, `GSTIN: 10AABCU9603R1ZM`), and linked it to `BEAHA Nawada Warehouse` (`Manage registration link`).
+  - `US-004` (Branch–Warehouse Associations): Linked `BEAHA Nawada Branch` to `BEAHA Nawada Warehouse` via `Manage associations -> Link a branch`.
+  - `US-003` (Deactivate & History): Inspected `View history` on `BEAHA Nawada Branch`, deactivated `BEAHA Nawada Branch`, and confirmed it is no longer selectable in `Choose location`.
+  - `US-002` (Scoped Access): Assigned only `BEAHA Patna Showroom` to Nakul (`+919065015409`) and verified in Incognito login that Nakul is fixed to `BEAHA Patna Showroom` with no unpermitted branches/warehouses exposed.
+- **UI/UX Fixes & Redesigns**:
+  - Scoped **Royal Indigo (`#4f46e5`) + Soft Lavender (`#f6f5fc` / `#eeecfb`) + Premium White** theme to `LocationManagement.tsx` / `locations.css` (Light & Dark/System modes), reusing `SelectDropdown`, `SearchableSelect`, `DirectoryTable`, `DirectoryControls`, `DirectorySummaryCards`, and `WorkspaceIcon`.
+  - Fixed `Link a branch` icon/text horizontal alignment, `Select`/`Unlink` single-line action column width, association empty-state card, and `.location-search-wrap` search icon positioning outside `.locations-directory-page`.
+  - Verified live browser QA across `1440x900`, `1366x768`, `1024x768`, `768x1024`, `390x844`, `360x800` with 0 console/network errors.
+- **Note**: Non-production local manual verification only; formal independent acceptance remains separate.

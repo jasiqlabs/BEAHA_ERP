@@ -430,3 +430,18 @@ Entry `88aa612bb4ba12aa47a5c4d171d7bba3f4aef64c`; reviewed Harness `e39cba886c66
 
 ### Consolidated system issue source repair — 1 December 2026
 Entry `9f8388dc26784276078243022c58e131ae33899f`; reviewed Harness `e39cba886c663b5bd94deee2b2715ccdfc8bb88e`; same-agent source review, not independent. NFR-06/07/08 and affected existing owner stories. Forward trace: owner mutation receipt within authorized transaction -> successful commit -> scoped ephemeral event -> authenticated relevant active read refresh. Reverse trace: event audience uses current permission/scope; rollback publishes nothing; reconnect/focus rereads the permitted API; disconnected state displays freshness warning. Self-service events bind exact employee profile. Interrupted logical submissions deny new shared mutations until prior outcome reconciliation; original in-memory recovery remains available; no sensitive transaction data in browser storage. Finance explicit committed-invoice resume checks original cashier/current scope/CSRF; durable claim and attempt audit; stale in-flight becomes UNKNOWN, never automatically resend uncertain outcomes. Shared operational directories retain authorized fields/actions. Regression source authored; build, unit, browser, API, DB, performance and independent verification NOT_RUN_OWNER_DIRECTED. Forced-reload receipt retrieval, exhaustive owner-case coverage, measured latency, actual visual acceptance, and unattended finance sweep are not verified or implemented as applicable. Preserve latest approved finance design prohibiting periodic worker; no new authorization, provider activation, merge or deploy.
+
+
+### Manual QA & UI/UX Verification Checkpoint — 1 January 2027 (Branch `feature/beaha-employee-portal-uiux-20261231-1516`)
+- **Environment**: Local Node `v24.24.0` (`npm run start:backend` serving API `/api/v1` + built `apps/web/dist` at `http://localhost:10000`), Neon PostgreSQL 18.7 (`beaha_erp`, 115 migrations), `AISENSY_API_KEY=local-dev`.
+- **Backend Unit Tests**: `112 / 112` BE-01 tests passed.
+- **Manual Walkthroughs Completed**:
+  - `US-002` (OTP Login & Session): Verified OTP login for Super Admin (`+917999109861`), Employee (`+919065015409`, Nakul), and `+919065015408` (Nakul Gupta), inactive user login block, and OTP resend cooldown.
+  - `US-003` (Profile, Theme, Sign out): Verified profile view, Light/Dark theme switch, and Sign out.
+  - `US-004` & `US-005` (Users Directory, Create, Edit, Status): Verified Users directory, creating/editing user accounts, and deactivating/activating users.
+  - `US-006` & `US-007` (Roles & Scoped Revocation): Verified Roles directory, created `Showroom Supervisor` role, tested scoped login, and verified role deactivation revokes active session.
+- **UI/UX Fixes & Redesigns**:
+  - Fixed `App.tsx` `hidden()` / `restore()` / `recheck()` / `navigate()` blinking/loading loop after login.
+  - Redesigned Employee Portal, Clock in / out, and My Attendance with `Playfair Display` + `Roboto Condensed`, reusable `SelectDropdown`, and refined sidebar scrollbar/spacing.
+  - Improved input borders (`--input-border` in `theme.css` & `admin.css`) and replaced native selects with `SelectDropdown` in `RoleManagement.tsx`.
+- **Note**: Non-production local manual verification only; formal independent acceptance and production release remain separate gates.
