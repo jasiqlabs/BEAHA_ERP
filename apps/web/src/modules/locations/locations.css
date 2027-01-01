@@ -20,3 +20,40 @@
 .location-link-card{max-width:900px}.location-link-card h2{grid-column:1/-1;font-size:16px;margin:0}.location-link-card .workspace-note{grid-column:1/-1}.location-link-card .searchable-select{min-width:0}.location-link-card .admin-field{min-width:0}
 
 .location-association-card{grid-template-columns:minmax(0,1fr)}.location-association-card>.directory-panel{grid-column:1/-1;min-width:0;width:100%}.location-association-card>.admin-pager{grid-column:1/-1}
+
+/* Royal Indigo + Soft Lavender + Premium White theme scoped to Locations directory */
+.workspace-main:has(.locations-directory-page){--action:#4f46e5;--action-soft:#eeecfb;--canvas:#f6f5fc;--border:#e2e0f0;--text:#141b33;--card-shadow:0 2px 10px rgba(79,70,229,.05);background:var(--canvas)}
+:root[data-theme="dark"] .workspace-main:has(.locations-directory-page){--action:#818cf8;--action-soft:#25284a;--canvas:#101827;--border:#374162;--text:#e8eef7;--card-shadow:none}
+@media(prefers-color-scheme:dark){:root[data-theme="system"] .workspace-main:has(.locations-directory-page){--action:#818cf8;--action-soft:#25284a;--canvas:#101827;--border:#374162;--text:#e8eef7;--card-shadow:none}}
+.locations-directory-page .admin-title-row h1{border-left:4px solid var(--action);padding-left:12px}
+.locations-directory-page .location-create-btn{border-radius:999px;padding:10px 20px;min-height:44px;font-weight:650;box-shadow:0 4px 12px color-mix(in srgb,var(--action) 25%,transparent)}
+.locations-directory-page .location-tabs{width:max-content;max-width:100%;padding:5px;border:1px solid var(--border);border-radius:999px;background:var(--surface);box-shadow:var(--card-shadow);gap:6px;margin:12px 0 18px}
+.locations-directory-page .location-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;min-height:40px;padding:8px 18px;border-radius:999px;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--secondary);transition:background-color .15s ease,color .15s ease}
+.locations-directory-page .location-tabs button:hover:not([aria-current=page]){background:var(--action-soft);color:var(--action)}
+.locations-directory-page .location-tabs button[aria-current=page]{background:var(--action);color:var(--on-action);box-shadow:0 2px 8px color-mix(in srgb,var(--action) 28%,transparent)}
+.locations-directory-page .location-tabs button .workspace-icon{width:16px;height:16px}
+.locations-directory-page .directory-summary{gap:14px;align-items:stretch}
+.locations-directory-page .directory-summary-card{display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px solid var(--border);border-radius:14px;box-shadow:var(--card-shadow);background:linear-gradient(135deg,var(--surface) 60%,var(--action-soft) 100%)}
+.locations-directory-page .directory-summary-card:nth-child(2){background:linear-gradient(135deg,var(--surface) 60%,var(--success-soft) 100%)}
+.locations-directory-page .directory-summary-card:nth-child(3){background:linear-gradient(135deg,var(--surface) 60%,color-mix(in srgb,var(--danger) 10%,var(--surface)) 100%)}
+.locations-directory-page .directory-summary-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--action-soft);color:var(--action);flex:none}
+.locations-directory-page .directory-summary-card:nth-child(2) .directory-summary-icon{background:var(--success-soft);color:var(--success)}
+.locations-directory-page .directory-summary-card:nth-child(3) .directory-summary-icon{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger)}
+.locations-directory-page .directory-summary-icon .workspace-icon{width:22px;height:22px}
+.locations-directory-page .directory-summary-content{display:grid;gap:2px;min-width:0}
+.locations-directory-page .directory-summary-value{margin-top:2px;font-size:28px}
+.locations-directory-page .enterprise-filter-panel{border:1px solid var(--border);border-radius:14px;box-shadow:var(--card-shadow);padding:18px 20px;background:var(--surface)}
+.locations-directory-page .location-filter-title{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
+.locations-directory-page .location-filter-title .workspace-icon{width:16px;height:16px;color:var(--action)}
+.locations-directory-page .location-search-wrap{position:relative;display:flex;align-items:center}
+.locations-directory-page .location-search-wrap .workspace-icon{position:absolute;left:12px;width:16px;height:16px;color:var(--secondary);pointer-events:none}
+.locations-directory-page .location-search-wrap .admin-input{padding-left:36px}
+.locations-directory-page .location-toolbar-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;min-height:40px}
+.locations-directory-page .location-toolbar-btn .workspace-icon{width:15px;height:15px}
+.locations-directory-page .directory-panel{border:1px solid var(--border);border-radius:14px;box-shadow:var(--card-shadow)}
+.locations-directory-page .location-address-cell,.locations-directory-page .location-reg-linked{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+.locations-directory-page .location-address-cell .workspace-icon,.locations-directory-page .location-reg-linked .workspace-icon{width:15px;height:15px;color:var(--action);flex:none}
+.locations-directory-page .location-muted-cell{color:var(--secondary)}
+.locations-directory-page .location-type-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--action-soft);color:var(--action);font-size:13px;font-weight:600;white-space:nowrap}
+.locations-directory-page .location-type-pill .workspace-icon{width:14px;height:14px}
+@media(max-width:767px){.locations-directory-page .location-tabs{width:100%;border-radius:14px}.locations-directory-page .location-tabs button{flex:1 1 110px;padding:8px 12px}.locations-directory-page .directory-summary{grid-template-columns:1fr}.locations-directory-page .directory-summary-card{padding:14px 16px}.locations-directory-page .enterprise-filter-panel{padding:14px}}
