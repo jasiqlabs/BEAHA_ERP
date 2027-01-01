@@ -38,7 +38,7 @@
  html[data-private-suspended=true] .payslip-print-authorized{display:none!important}
 }
 
-.attendance-scope-card{display:grid;gap:12px;max-width:880px;padding:16px;min-width:0}.attendance-scope-card h2{font-size:16px;margin:0}.attendance-scope-card>.primary-button{justify-self:start}.attendance-scope-chips{display:flex;flex-wrap:wrap;gap:8px}.attendance-scope-chips .attendance-selected{padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px}.attendance-content .directory-panel{margin-top:12px}@media(max-width:480px){.attendance-scope-card{padding:12px}.attendance-scope-card>.primary-button{width:100%}}
+.attendance-scope-card{display:grid;gap:12px;max-width:880px;padding:16px;min-width:0}.attendance-scope-card.centered-form-body{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.attendance-scope-card h2{font-size:16px;margin:0}.attendance-scope-card>.primary-button{justify-self:start;width:auto;min-width:136px;min-height:44px;white-space:nowrap}.attendance-scope-chips{display:flex;flex-wrap:wrap;gap:8px}.attendance-scope-chips .attendance-selected{padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px}.attendance-content .directory-panel{margin-top:12px}@media(max-width:600px){.attendance-scope-card{padding:12px}.attendance-scope-card.centered-form-body{grid-template-columns:minmax(0,1fr)}.attendance-scope-card>.primary-button{width:100%}}
 
 .payroll-scope-toolbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(80px,.6fr) auto;gap:12px;align-items:end;padding:16px;max-width:1100px;min-width:0}.payroll-scope-toolbar>.primary-button{white-space:nowrap;min-height:44px}.payroll-scope-toolbar .admin-field{min-width:0}.payroll-section-heading{grid-column:1/-1;font-size:16px;margin:0;padding:16px 0 4px;border-top:1px solid var(--border)}.payroll-section-heading:first-child{border:0;padding-top:0}.payroll-policy-form{max-width:1040px}@media(max-width:1100px){.payroll-scope-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.payroll-scope-toolbar{grid-template-columns:1fr;padding:12px}.payroll-scope-toolbar>.primary-button{width:100%}}
 
@@ -138,3 +138,121 @@
 .attendance-content .directory-panel{overflow-x:auto}
 @media(max-width:1023px){.employee-attendance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-mark-workspace{grid-template-columns:1fr}}
 @media(max-width:767px){.employee-portal-hero{grid-template-columns:1fr;padding:18px;gap:16px}.employee-portal-workplace{padding-left:0;padding-top:14px;border-left:0;border-top:1px solid var(--border)}.employee-portal-links{flex-direction:column}.employee-portal-cta{width:100%}.employee-attendance-grid{grid-template-columns:1fr;gap:12px}.attendance-ready-actions .primary-button{width:100%}.attendance-selfie .admin-actions button{width:100%}}
+
+
+/* Employee schedule spacious two-column redesign (Royal Indigo + Soft Lavender + Premium White) */
+.workspace-main:has(.roster-editor-page){--action:#4f46e5;--action-soft:#eeecfb;--canvas:#f6f5fc;--border:#e2e0f0;--input-border:#b4b1d4;--text:#141b33;--card-shadow:0 6px 24px rgba(79,70,229,.06);background:var(--canvas)}
+:root[data-theme="dark"] .workspace-main:has(.roster-editor-page){--action:#818cf8;--action-soft:#25284a;--canvas:#101827;--border:#374162;--input-border:#586d8e;--text:#e8eef7;--card-shadow:none}
+@media(prefers-color-scheme:dark){:root[data-theme="system"] .workspace-main:has(.roster-editor-page){--action:#818cf8;--action-soft:#25284a;--canvas:#101827;--border:#374162;--input-border:#586d8e;--text:#e8eef7;--card-shadow:none}}
+
+.workspace-content.enterprise-admin.roster-editor-page{max-width:none;width:100%;padding:24px clamp(16px,2.5vw,32px) 32px;display:grid;gap:18px;align-content:start}
+.roster-editor-page .admin-page-heading{margin:0}
+.roster-editor-page .admin-back{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;margin-bottom:10px;border-radius:999px;background:var(--action-soft);color:var(--action);font-weight:600;text-decoration:none}
+.roster-editor-page .admin-back:hover{background:color-mix(in srgb,var(--action) 16%,transparent)}
+.roster-editor-page .admin-title-row h1{border-left:4px solid var(--action);padding-left:12px;margin:0}
+.roster-meta-subtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 0}
+.roster-meta-item{display:inline-flex;align-items:center;gap:6px}
+.roster-meta-item .workspace-icon{width:16px;height:16px;color:var(--action);flex:none}
+.roster-meta-sep{color:var(--border)}
+
+.roster-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.roster-section-card{display:flex;flex-direction:column;gap:18px;padding:24px;border:1px solid var(--border);border-radius:16px;box-shadow:var(--card-shadow);background:var(--surface);min-width:0}
+.roster-section-head{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.roster-section-badge{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--action-soft);color:var(--action);flex:none}
+.roster-section-badge .workspace-icon{width:22px;height:22px}
+.roster-section-head h2{margin:0;font-size:18px;line-height:1.3;color:var(--text)}
+.roster-section-sub{margin:2px 0 0;font-size:13px;color:var(--secondary)}
+.roster-section-body{display:grid;gap:16px;min-width:0;align-content:start}
+.roster-fieldset{border:0;margin:0;padding:0;display:grid;gap:16px;min-width:0}
+
+.roster-readonly-field{display:grid;gap:6px;min-width:0}
+.roster-field-label{font-size:13px;font-weight:600;color:var(--text)}
+.roster-readonly-box{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--canvas) 75%,var(--surface));color:var(--text);font-size:15px}
+.roster-readonly-icon .workspace-icon{width:17px;height:17px;color:var(--action);flex:none}
+
+.roster-time-wrap{position:relative;display:flex;align-items:center}
+.roster-time-wrap .workspace-icon{position:absolute;left:12px;width:17px;height:17px;color:var(--action);pointer-events:none}
+.roster-time-wrap .admin-input{width:100%;min-height:44px;padding-left:38px;border-radius:10px}
+.roster-info-callout{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--action-soft);color:var(--text);font-size:13px;line-height:1.45}
+.roster-info-callout .workspace-icon{width:18px;height:18px;color:var(--action);flex:none}
+.roster-editor-note{margin:0}
+
+.roster-editor-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding:16px 24px;border:1px solid var(--border);border-radius:14px;box-shadow:var(--card-shadow);background:var(--surface)}
+.roster-editor-footer>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:10px;width:auto}
+.roster-editor-footer>.primary-button{min-width:156px;box-shadow:0 4px 14px color-mix(in srgb,var(--action) 28%,transparent)}
+.roster-editor-footer>button .workspace-icon{width:16px;height:16px}
+
+@media(max-width:1023px){.roster-editor-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){
+ .workspace-content.enterprise-admin.roster-editor-page{padding:16px 12px 24px;gap:14px}
+ .roster-section-card{padding:18px 16px;border-radius:14px}
+ .roster-editor-footer{padding:14px 16px}
+ .roster-editor-footer>button{flex:1 1 100%;width:100%}
+}
+
+
+/* Unified Royal Indigo + Soft Lavender + Premium White system across Attendance pages */
+.workspace-main:has(.attendance-content){--action:#4f46e5;--action-soft:#eeecfb;--canvas:#f6f5fc;--border:#e2e0f0;--input-border:#b4b1d4;--text:#141b33;--card-shadow:0 6px 24px rgba(79,70,229,.06);background:var(--canvas)}
+:root[data-theme="dark"] .workspace-main:has(.attendance-content){--action:#818cf8;--action-soft:#25284a;--canvas:#101827;--border:#374162;--input-border:#586d8e;--text:#e8eef7;--card-shadow:none}
+@media(prefers-color-scheme:dark){:root[data-theme="system"] .workspace-main:has(.attendance-content){--action:#818cf8;--action-soft:#25284a;--canvas:#101827;--border:#374162;--input-border:#586d8e;--text:#e8eef7;--card-shadow:none}}
+
+.workspace-content.enterprise-admin.attendance-content:not(.centered-form-page){max-width:none;width:100%;padding:24px clamp(16px,2.5vw,32px) 32px;display:grid;gap:18px;align-content:start}
+.attendance-content .admin-title-row h1{border-left:4px solid var(--action);padding-left:12px}
+.attendance-content .attendance-summary-strip,.attendance-content .attendance-mark-workspace,.attendance-content .attendance-location-card,.attendance-content .attendance-receipt-card,.attendance-content .enterprise-filter-panel,.attendance-content .directory-panel,.attendance-content .admin-empty{max-width:none}
+.attendance-content .attendance-summary-strip,.attendance-content .attendance-selfie,.attendance-content .attendance-ready-card,.attendance-content .attendance-location-card,.attendance-content .attendance-receipt-card,.attendance-content .enterprise-filter-panel,.attendance-content .directory-panel{border:1px solid var(--border);border-radius:16px;box-shadow:var(--card-shadow)}
+.attendance-content .attendance-tabs{margin:0;gap:8px}
+.attendance-content .attendance-tabs button{min-height:42px;padding:8px 18px}
+.attendance-content .attendance-tabs button[aria-current=page]{background:var(--action);color:var(--on-action);border-color:var(--action);box-shadow:0 2px 8px color-mix(in srgb,var(--action) 28%,transparent)}
+
+.attendance-receipt-card{display:grid;gap:18px;padding:24px;background:var(--surface)}
+.attendance-receipt-title{flex:1;min-width:0}
+.attendance-receipt-title h2{margin:0;font-size:18px;line-height:1.3;color:var(--text)}
+.attendance-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.attendance-receipt-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--border)}
+.attendance-receipt-actions>button{min-height:44px;padding:10px 20px;border-radius:10px;width:auto}
+.attendance-receipt-actions>.primary-button{min-width:170px;box-shadow:0 4px 14px color-mix(in srgb,var(--action) 28%,transparent)}
+
+@media(max-width:767px){
+ .workspace-content.enterprise-admin.attendance-content:not(.centered-form-page){padding:16px 12px 24px;gap:14px}
+ .attendance-receipt-card{padding:18px 16px;border-radius:14px}
+ .attendance-receipt-grid{grid-template-columns:minmax(0,1fr)}
+ .attendance-receipt-actions>button{flex:1 1 100%;width:100%}
+}
+
+
+/* Payroll settings two-column redesign (Royal Indigo + Soft Lavender + Premium White) */
+.payroll-policy-page{display:grid;gap:18px;width:100%}
+.payroll-policy-card{display:grid;gap:20px;padding:24px;border:1px solid var(--border);border-radius:16px;box-shadow:var(--card-shadow);background:var(--surface);max-width:none}
+.payroll-policy-card>.workspace-note{margin:0}
+.payroll-policy-form,.payroll-policy-fieldset{display:grid;gap:22px;min-width:0;max-width:none!important}
+.payroll-rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.payroll-rule-group{display:grid;gap:14px;align-content:start;min-width:0}
+.payroll-rule-group .payroll-section-heading{padding:0;border:0}
+.payroll-auto-check{margin-top:4px}
+
+.payroll-calendar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.payroll-calendar-col{display:grid;gap:16px;min-width:0;align-content:start}
+.payroll-calendar-right{padding-left:24px;border-left:1px solid var(--border)}
+.payroll-subhead-banner{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:var(--canvas);border:1px solid var(--border)}
+.payroll-subhead-banner h2{margin:0;font-size:18px;line-height:1.3;color:var(--text)}
+.payroll-accent-sub{margin:0;font-size:15px;font-weight:700;color:var(--text);border-left:3px solid var(--action);padding-left:10px}
+.payroll-weekdays-list{display:grid;gap:6px}
+.payroll-day-check{display:flex;align-items:center;gap:12px;min-height:38px;padding:6px 10px;border-radius:9px;border:1px solid transparent;transition:background-color .15s ease,border-color .15s ease}
+.payroll-day-check:hover{background:var(--canvas)}
+.payroll-day-check:has(input:checked){background:var(--action-soft);border-color:color-mix(in srgb,var(--action) 28%,var(--border))}
+.payroll-day-check input[type=checkbox],.payroll-confirm-callout input[type=checkbox],.payroll-auto-check input[type=checkbox]{width:18px;height:18px;accent-color:var(--action);border-radius:5px;cursor:pointer;flex:none}
+.payroll-confirm-callout{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:12px;background:var(--action-soft);border:1px solid var(--border);font-size:13.5px;line-height:1.45;color:var(--text)}
+.payroll-confirm-callout .workspace-icon{width:18px;height:18px;color:var(--action);flex:none;margin-top:2px}
+.payroll-holiday-controls{display:grid;gap:12px;justify-items:start}
+.payroll-holiday-controls .admin-field{width:100%}
+.payroll-holiday-controls .admin-input{min-height:44px;border-radius:10px}
+.payroll-add-date-btn{border-radius:999px;padding:8px 18px;min-height:40px}
+
+@media(max-width:1023px){
+ .payroll-rules-grid,.payroll-calendar-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+ .payroll-calendar-right{padding-left:0;padding-top:20px;border-left:0;border-top:1px solid var(--border)}
+}
+@media(max-width:767px){
+ .payroll-policy-card{padding:18px 16px;border-radius:14px}
+ .payroll-add-date-btn{width:100%}
+}

@@ -1,4 +1,5 @@
 import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
+import type {ReactNode} from 'react';
 import './searchable-select.css';
 
 export type SelectOption={value:string;label:string};
@@ -14,10 +15,11 @@ type Props={
   invalid?:boolean;
   describedBy?:string;
   placeholder?:string;
+  leadingIcon?:ReactNode;
 };
 
 /** Reusable custom dropdown matching SearchableSelect UI/UX for static option lists. */
-export function SelectDropdown({id:propId,label,value,options,onChange,disabled,inline,invalid,describedBy,placeholder}:Props){
+export function SelectDropdown({id:propId,label,value,options,onChange,disabled,inline,invalid,describedBy,placeholder,leadingIcon}:Props){
   const uid=useId(),id=propId??uid,panelId=uid+'-panel',labelId=uid+'-label';
   const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
   const [open,setOpen]=useState(false);
@@ -79,8 +81,8 @@ export function SelectDropdown({id:propId,label,value,options,onChange,disabled,
         disabled={disabled}
         onClick={()=>{if(open)close(true);else if(document.documentElement.dataset.privateSuspended!=='true')setOpen(true);}}
       >
-        <span id={id+'-value'}>{display}</span>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open?'m6 15 6-6 6 6':'m6 9 6 6 6-6'}/></svg>
+        <span className="searchable-select-trigger-main">{leadingIcon&&<span className="searchable-select-leading" aria-hidden="true">{leadingIcon}</span>}<span id={id+'-value'}>{display}</span></span>
+        <svg className="searchable-select-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open?'m6 15 6-6 6 6':'m6 9 6 6 6-6'}/></svg>
       </button>
       {open&&(
         <div id={panelId} className="searchable-select-panel">

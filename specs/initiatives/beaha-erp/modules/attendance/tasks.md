@@ -398,3 +398,18 @@ NOT_RUN full locked Node24 build, full Web/backend suite, actual migration/grant
 ### US-008 local developer verification report — 14 December 2026
 
 Owner-supplied summary, tested exact branch revision `e58f6029a75eef9e2b13b0e72e224c3c7324055a`, Node v24.19.0. Reported PASS: npm run build (contracts, backend TypeScript, Web TypeScript/Vite 179 modules); migration 114/114 and privileges/114_automatic_roster.sql; backend unit 1034/1034, Web unit 210/210, zero failed/skipped. Raw logs, precise database target and role proof not supplied; this is owner-reported local verification, not independently executed by this agent. No production DB change inferred. automatic-roster.pg.test.mjs, live browser E2E and independent QA NOT_RUN in this pass. Prior 9 isolated PostgreSQL checks retained separately. Original integrated QA IDs remain pending; no formal QA PASS or release acceptance. Both Render services auto-deploy from main; merge remains blocked by release gates. Complete isolated PostgreSQL test runner, actual integrated HTTP/DB and responsive Web payroll, attendance, authorization, concurrency and immutable payslip regression, independent review and release approval. Confirm target deployment migration/privileges and readiness before authorized merge. Do not rerun unchanged build/unit suites solely for a documentation checkpoint.
+
+
+### Manual QA & UI/UX Verification Checkpoint — 1 January 2027 (Branch `feature/beaha-employee-portal-uiux-20261231-1516`)
+- **Environment**: Local Node `v24.24.0` at `http://localhost:10000`, Neon PostgreSQL 18.7 (`beaha_erp`).
+- **Manual Walkthroughs Completed**:
+  - `US-001` (Workplace Settings & Roster): Verified `BEAHA Patna Showroom` workplace settings (`09:00:00`, Geofence `Disabled`) and saved `Nakul` daily schedule (`Scheduled`, `09:00:00`) for `1 Jan 2027`.
+  - `US-002` & `US-004` (Selfie Clock-in, Clock-out & Own History): Logged in as `Nakul` (`+919065015409`) in Incognito; uploaded selfie to record Clock-in (`02:58:52 pm IST`) and Clock-out (`03:18:00 pm IST`), and verified both timestamps and `Present` status in `My attendance history`.
+  - `US-003` (Attendance Records & Private Selfies): Verified `Attendance records` summary (`Present: 1`, `Absent: 0`, `Unknown: 7` with unconfigured schedules not counted absent) and viewed `Private clock-in selfie` and `Private clock-out selfie` for `Nakul`.
+  - `US-005` & `US-006` (Monthly Payroll & Issued Payslips): Verified `Monthly payroll` (`BEAHA Patna Showroom · December 2026`) shows `Blocked` (`Required attendance or verified schedule information is incomplete`), `Payroll review` shows `Payroll not ready` + `Company name is not configured`, and `Issued payslips` shows empty state (`No issued payslips available.`).
+  - `US-007` (Warehouse Payroll Settings): Opened `Payroll settings` for `BEAHA Nawada Warehouse · February 2027`.
+- **UI/UX Redesigns & Reusable Component Improvements**:
+  - Unified Attendance & Payroll (`Clock in / out`, `Clock-in/out recorded` receipt, `My attendance history`, `Attendance records`, `Attendance detail`, `Private selfie`, `Workplace settings`, `Employee schedule`, `Payroll settings`) on the scoped **Royal Indigo + Soft Lavender + Premium White** design system (Light & Dark/System themes) in `AttendanceMark.tsx`, `AttendanceHistory.tsx`, `AttendanceSetup.tsx`, `PayrollManagement.tsx`, and `attendance.css`.
+  - Enhanced shared `SelectDropdown` (`SelectDropdown.tsx`) with optional `leadingIcon` and replaced native `<select>` elements in `AttendanceSetup.tsx` and `PayrollManagement.tsx`.
+  - **Verification**: `npm run build:web` passed; `npm run test:web:unit` `237 / 237` passed.
+- **Note**: Non-production local manual verification only; formal independent acceptance remains separate.
